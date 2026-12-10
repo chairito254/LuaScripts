@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryAssistStrength\\Component\\PetCarryAssistSelectComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryAssistStrength\\Component\\PetCarryAssistSelectComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -183,12 +183,12 @@ function PetCarryAssistSelectComponent:onPropSelectChanged(uList)
 	local data = uList.selectedItem
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+		autoHor = true,
 		autoClose = true,
 		checkTouchBegin = false,
 		padding = 160,
 		shouldAddGraphicRaycaster = false,
 		hierarchyMode = 0,
-		autoHor = true,
 		id = data.itemId,
 		num = data.ownNum,
 		invId = data.invId,

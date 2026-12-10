@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,7 +11,7 @@ local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local SysConfigData = require("Data.sys_config_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local TopLogoActionStateComponent = require("Guis.Panels.TopLogo.Component.TopLogoActionStateComponent")
 local TopLogoTeamSpeechComponent = require("Guis.Panels.TopLogo.Component.TopLogoTeamSpeechComponent")
@@ -96,6 +96,14 @@ TopLogoCtrl.messages = {
 		"onPlayerHubCharacterStateChanged",
 		true
 	},
+	[MessageName.STAMINA_COST_MODE_CHANGED] = {
+		"onPlayerHubCharacterStateChanged",
+		true
+	},
+	[MessageName.PLAYER_COMBAT_STATUS_UPDATE] = {
+		"onPlayerHubCharacterStateChanged",
+		true
+	},
 	[MessageName.PLAYER_ENDURANCE_CHANGE] = {
 		"onPlayerHubMaxEnduranceChange",
 		true
@@ -156,8 +164,10 @@ end
 function TopLogoCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
-	self.topLogoRoot = self.view.transform:Find("TopLogoRoot"):GetComponent("TopLogoRoot")
-	self.topLogoUContainerRoot = self.view.transform:Find("PreContainerRoot")
+	local objectReference = self.view.transform:GetComponent("ObjectReference")
+
+	self.topLogoRoot = objectReference:GetRefValue("topLogoRoot")
+	self.topLogoUContainerRoot = objectReference:GetRefValue("preContainerRootTransform")
 
 	self:refreshTopLogoConfig()
 	pg.global.uiMgr:SetTopLogoRoot(self.topLogoRoot)

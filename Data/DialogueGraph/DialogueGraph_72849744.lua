@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72849744.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72849744.lua
 
 return {
 	dialogueId = 72849744,
@@ -29,9 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -43,11 +40,10 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -58,7 +54,11 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true
 					}
 				}
 			},
@@ -95,14 +95,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0
@@ -137,6 +137,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 2
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

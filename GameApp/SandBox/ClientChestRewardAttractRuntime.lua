@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\ClientChestRewardAttractRuntime.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\ClientChestRewardAttractRuntime.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -288,8 +288,8 @@ function ClientChestRewardAttractRuntime:_dispatchAbsorbBatchWave(batchId)
 	local tipBatch = self._rewardTipBatches[batchId]
 	local rewardBatch = {
 		tipAppended = false,
-		settledCount = 0,
 		dispatched = true,
+		settledCount = 0,
 		rewardId = rewardId,
 		rewardNum = rewardNum,
 		tipQuality = batch.tipQualityList[rewardBatchIndex],
@@ -346,8 +346,8 @@ function ClientChestRewardAttractRuntime:startAbsorbBatch(snapshot, cfg)
 	end
 
 	self._rewardTipBatches[batchId] = {
-		dispatchFinished = false,
 		activeVisualCount = 0,
+		dispatchFinished = false,
 		showTip = snapshot.showTip,
 		streamOpened = streamOpened == true,
 		rewardBatches = {}

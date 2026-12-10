@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62177210.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62177210.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 62177210,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,12 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = false,
-					showHud = false,
-					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -42,7 +36,13 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
-					modeType = 0
+					modeType = 0,
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
+					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = false
 				}
 			},
 			flowIn = {
@@ -51,8 +51,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -68,6 +68,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -85,8 +89,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -99,8 +103,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

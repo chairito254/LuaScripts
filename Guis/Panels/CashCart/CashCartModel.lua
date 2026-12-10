@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashCart\\CashCartModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashCart\\CashCartModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CashCartModel")
 local Class = require("Core.Framework.Class")
@@ -292,8 +292,8 @@ function CashCartModel:getPurchaseConfirmationData()
 
 		confirmation.counts[commodityId] = count
 		confirmation.items[#confirmation.items + 1] = {
-			hideOwnNum = true,
 			ownNum = 1,
+			hideOwnNum = true,
 			id = itemId,
 			sourceItemId = commodity.itemId,
 			skipConditionConvert = itemId ~= commodity.itemId,

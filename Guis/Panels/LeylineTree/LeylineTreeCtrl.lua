@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LeylineTree\\LeylineTreeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LeylineTree\\LeylineTreeCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -8,7 +8,7 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HotkeyConst = require("Const.HotkeyConst")
 local Lume = require("Core.Common.lume")
 local LeylineTreeLevelData = require("Data.leylinetree_level_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local RedDotConst = require("Const.RedDotConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -314,9 +314,9 @@ function LeylineTreeCtrl:renderNourishBtn()
 		self.view.progressCountDown1:Reset(1, 1)
 		self.view.progressCountDown2:Reset(1, 1)
 		self.view.progressCountDown3:Reset(1, 1)
-		self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-		self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-		self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
+		self.view.energyButton1UButton:TryChangePage("Energy", 1)
+		self.view.energyButton2UButton:TryChangePage("Energy", 1)
+		self.view.energyButton3UButton:TryChangePage("Energy", 1)
 	else
 		LuaUIUtils.setCountDownTime(self.view.countDownUCountDown, lastDailyRefreshTs + totalDailySeconds, UIConst.TimeType.Short)
 		self.view.tipsUWidget:SetActive(true)
@@ -325,23 +325,23 @@ function LeylineTreeCtrl:renderNourishBtn()
 			self.view.progressCountDown1:Reset(1, 1)
 			self.view.progressCountDown2:Reset(1, 1)
 			self.view.progressCountDown3:Play(curTime, totalDailySeconds)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
+			self.view.energyButton1UButton:TryChangePage("Energy", 1)
+			self.view.energyButton2UButton:TryChangePage("Energy", 1)
+			self.view.energyButton3UButton:TryChangePage("Energy", 0)
 		elseif curCreatePlentyCount == -1 then
 			self.view.progressCountDown1:Reset(1, 1)
 			self.view.progressCountDown2:Play(curTime, totalDailySeconds)
 			self.view.progressCountDown3:Reset(0, 1)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
+			self.view.energyButton1UButton:TryChangePage("Energy", 1)
+			self.view.energyButton2UButton:TryChangePage("Energy", 0)
+			self.view.energyButton3UButton:TryChangePage("Energy", 0)
 		else
 			self.view.progressCountDown1:Play(curTime, totalDailySeconds)
 			self.view.progressCountDown2:Reset(0, 1)
 			self.view.progressCountDown3:Reset(0, 1)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
+			self.view.energyButton1UButton:TryChangePage("Energy", 0)
+			self.view.energyButton2UButton:TryChangePage("Energy", 0)
+			self.view.energyButton3UButton:TryChangePage("Energy", 0)
 		end
 	end
 end
@@ -473,24 +473,12 @@ function LeylineTreeCtrl:addListener()
 			return
 		end
 
-		if self.muteInject then
-			self:confirmGotoLeylineTree()
-
-			return
-		end
-
 		self:onNourishBtnClick()
 	end
 
 	function self.view.btnWeatherUButton.luaClick()
 		if pg.game.input:isUsingGamepad() and (self.imprintInjectedCount < self.requiredNourishPoints or self.imprintInjectedCount < self.requiredWeatherPoints) then
 			pg.global.showBubbleMessageRaw(pg.getGameString("UNLOCK_LEYLINETREE_SKILL"), 2)
-
-			return
-		end
-
-		if self.muteInject then
-			self:confirmGotoLeylineTree()
 
 			return
 		end
@@ -847,7 +835,7 @@ function LeylineTreeCtrl:onNourishCountChanged(info)
 end
 
 function LeylineTreeCtrl:onNourishBtnClick()
-	pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, {
+	pg.game.leylineTree:openTreePanel({
 		to = "Nourish",
 		leylineTreeId = self.leylineTreeId
 	})
@@ -875,7 +863,7 @@ function LeylineTreeCtrl:confirmGotoLeylineTree()
 end
 
 function LeylineTreeCtrl:onWeatherBtnClick()
-	pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, {
+	pg.game.leylineTree:openTreePanel({
 		to = "Weather",
 		leylineTreeId = self.leylineTreeId
 	})

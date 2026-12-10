@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91405168.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91405168.lua
 
 return {
 	schema = 1,
@@ -30,21 +30,29 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
@@ -52,15 +60,7 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						quest = true,
-						teamSpeech = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
+						battleRoom = true
 					}
 				}
 			},
@@ -91,12 +91,12 @@ return {
 				}
 			},
 			fields = {
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -129,6 +129,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 3
 			},
@@ -192,6 +196,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -226,6 +234,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},

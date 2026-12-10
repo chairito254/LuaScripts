@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\GCRootProfiler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\GCRootProfiler.lua
 
 local GCRootProfiler = {}
 local rawNext = rawget(_G, "raw_next") or next
@@ -8,8 +8,8 @@ local DEFAULT_MAX_NODES = 1000000
 local DEFAULT_MAX_PATHS = 1
 local DEFAULT_MAX_SECONDS = 60
 local REFERENCE_TYPES = {
-	userdata = true,
 	table = true,
+	userdata = true,
 	["function"] = true,
 	thread = true
 }

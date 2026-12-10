@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\OffLine\\OffLineLDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\OffLine\\OffLineLDComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
@@ -24,8 +24,8 @@ end
 
 function OffLineLDComponent:bindComponent()
 	self.ball = self:getBaseComponentCls("ball").new(self, self.ballBarUWidget.transform, {
-		needLoadRes = false,
-		compName = "ball"
+		compName = "ball",
+		needLoadRes = false
 	})
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower004_cp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower004_cp.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,15 +11,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower004_cp = {
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "float",
 				name = "disToTgtForSkillMon",
+				type = "float",
+				value = "0",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "goBackDist",
+				type = "float",
+				value = "0",
 				const = 0
 			}
 		},

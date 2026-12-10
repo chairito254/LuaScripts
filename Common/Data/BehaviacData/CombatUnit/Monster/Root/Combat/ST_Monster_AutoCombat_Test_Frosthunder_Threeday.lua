@@ -1,48 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Frosthunder_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Frosthunder_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 	behavior = {
-		version = 28,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Frosthunder_Threeday",
+		version = 28,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
+				type = "int",
 				name = "bubbleCount",
 				const = 0,
-				type = "int",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "16",
 			class = "Sequence",
+			id = "16",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "0",
-						class = "Wait",
-						properties = {
-							{
-								Time = {
-									const = 0
-								}
-							}
-						},
-						attachments = {},
-						children = {}
-					}
-				},
-				{
-					node = {
-						id = "18",
 						class = "DecoratorLoop",
+						id = "18",
 						properties = {
 							{
 								Count = {
@@ -60,15 +45,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 						children = {
 							{
 								node = {
-									id = "19",
 									class = "Sequence",
+									id = "19",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "20",
 												class = "Assignment",
+												id = "20",
 												properties = {
 													{
 														CastRight = "false"
@@ -90,8 +75,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 										},
 										{
 											node = {
-												id = "21",
 												class = "Condition",
+												id = "21",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -113,8 +98,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 										},
 										{
 											node = {
-												id = "28",
 												class = "Assignment",
+												id = "28",
 												properties = {
 													{
 														CastRight = "false"
@@ -150,8 +135,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 										},
 										{
 											node = {
-												id = "29",
 												class = "Assignment",
+												id = "29",
 												properties = {
 													{
 														CastRight = "false"
@@ -187,22 +172,22 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 										},
 										{
 											node = {
-												id = "30",
 												class = "Selector",
+												id = "30",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "31",
 															class = "Sequence",
+															id = "31",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "33",
 																		class = "Condition",
+																		id = "33",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -224,8 +209,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																},
 																{
 																	node = {
-																		id = "4",
 																		class = "Action",
+																		id = "4",
 																		properties = {
 																			{
 																				Method = {
@@ -286,15 +271,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 													},
 													{
 														node = {
-															id = "32",
 															class = "Sequence",
+															id = "32",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "37",
 																		class = "Condition",
+																		id = "37",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -316,8 +301,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																},
 																{
 																	node = {
-																		id = "38",
 																		class = "Condition",
+																		id = "38",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -339,8 +324,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																},
 																{
 																	node = {
-																		id = "39",
 																		class = "Action",
+																		id = "39",
 																		properties = {
 																			{
 																				Method = {
@@ -401,15 +386,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 													},
 													{
 														node = {
-															id = "2",
 															class = "Sequence",
+															id = "2",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "5",
 																		class = "Condition",
+																		id = "5",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -431,8 +416,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																},
 																{
 																	node = {
-																		id = "6",
 																		class = "SelectorProbability",
+																		id = "6",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -442,8 +427,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					id = "7",
 																					class = "DecoratorWeight",
+																					id = "7",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -458,8 +443,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "59",
 																								class = "Action",
+																								id = "59",
 																								properties = {
 																									{
 																										Method = {
@@ -499,8 +484,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "56",
 																					class = "DecoratorWeight",
+																					id = "56",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -515,8 +500,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "58",
 																								class = "Action",
+																								id = "58",
 																								properties = {
 																									{
 																										Method = {
@@ -556,8 +541,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "8",
 																					class = "DecoratorWeight",
+																					id = "8",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -572,15 +557,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "10",
 																								class = "Sequence",
+																								id = "10",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "12",
 																											class = "Action",
+																											id = "12",
 																											properties = {
 																												{
 																													Method = {
@@ -620,8 +605,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "14",
 																											class = "Action",
+																											id = "14",
 																											properties = {
 																												{
 																													Method = {
@@ -661,8 +646,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "15",
 																											class = "Action",
+																											id = "15",
 																											properties = {
 																												{
 																													Method = {
@@ -708,8 +693,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "44",
 																					class = "DecoratorWeight",
+																					id = "44",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -724,15 +709,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "40",
 																								class = "Sequence",
+																								id = "40",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "41",
 																											class = "Action",
+																											id = "41",
 																											properties = {
 																												{
 																													Method = {
@@ -772,8 +757,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "42",
 																											class = "Action",
+																											id = "42",
 																											properties = {
 																												{
 																													Method = {
@@ -813,8 +798,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "43",
 																											class = "Action",
+																											id = "43",
 																											properties = {
 																												{
 																													Method = {
@@ -854,8 +839,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "49",
 																											class = "Action",
+																											id = "49",
 																											properties = {
 																												{
 																													Method = {
@@ -901,8 +886,8 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "60",
 																					class = "DecoratorWeight",
+																					id = "60",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -917,15 +902,15 @@ local ST_Monster_AutoCombat_Test_Frosthunder_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "61",
 																								class = "Sequence",
+																								id = "61",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "62",
 																											class = "Action",
+																											id = "62",
 																											properties = {
 																												{
 																													Method = {

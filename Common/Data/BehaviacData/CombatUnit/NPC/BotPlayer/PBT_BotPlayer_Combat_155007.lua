@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155007.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155007.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_155007 = {
 	behavior = {
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_155007",
-		version = 157,
 		useForRoute = false,
+		version = 157,
 		agenttype = "BotPlayerAgent",
 		properties = {},
 		pars = {
 			{
 				name = "tCurrentPet",
 				type = "int",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "tCurrentPetHpPercent",
 				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "tSwitchPetId",
 				type = "int",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "tTargetSkillId",
 				type = "int",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "tCurrentEp",
 				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},
@@ -4788,11 +4788,11 @@ local PBT_BotPlayer_Combat_155007 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				transition = false,
+																				class = "Precondition",
+																				id = "155",
 																				effector = false,
 																				precondition = true,
-																				id = "155",
-																				class = "Precondition",
+																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -4861,11 +4861,11 @@ local PBT_BotPlayer_Combat_155007 = {
 															properties = {},
 															attachments = {
 																{
-																	transition = false,
+																	class = "Precondition",
+																	id = "155",
 																	effector = false,
 																	precondition = true,
-																	id = "155",
-																	class = "Precondition",
+																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"

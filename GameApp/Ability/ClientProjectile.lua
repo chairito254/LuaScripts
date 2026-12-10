@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientProjectile.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientProjectile.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local PhysicsLayerConst = require("Common.Const.PhysicsLayerConst")
 local Const = require("Common.Const.Const")
 local CombatLogger = require("Common.Ability.CombatLogger")
 local ClientSwitch = require("Common.ClientSwitch")
-local Utils = require("Utils.Utils")
+local Utils = require("Common.Utils.Utils")
 local ProjectileConst = require("Common.Const.ProjectileConst")
 local CombatActionTool = require("Common.Ability.CombatActionTool")
 local VoxelUtils = require("Common.Utils.VoxelUtils")
@@ -76,7 +76,7 @@ function ClientProjectile:activate(deltaSeconds)
 		return
 	end
 
-	self:tickHeightAboveGround(oldPos, deltaSeconds)
+	self:tickHeightAboveGround(oldPos, deltaSeconds * (self.owner.authoritativeBehaviorTimeScale or 1))
 
 	local newPos = Vector3.getFromCache()
 
@@ -120,7 +120,7 @@ function ClientProjectile:activate(deltaSeconds)
 
 	ClientProjectile.currentProjectile = self
 
-	local isDestroyByECS = pg.global.physicsMgr:ProjectileCast(oldPos, self.rot, isSweepSphere and AbilityConst.LX_GEOMETRY_TYPE_SPHERE or AbilityConst.LX_GEOMETRY_TYPE_BOX, isSweepSphere and self.sweepRadius or self.projectileTemplate.sweepBoxSize[1], isSweepSphere and 0 or self.projectileTemplate.sweepBoxSize[2], isSweepSphere and 0 or self.projectileTemplate.sweepBoxSize[3], groundSweepRadius, dir, moveDistance, 0, false, self.projectileTemplate.hasAttackDataInOnProjectileHit ~= false)
+	local isDestroyByECS = pg.global.physicsMgr:ProjectileCast(oldPos, self.rot, isSweepSphere and AbilityConst.LX_GEOMETRY_TYPE_SPHERE or AbilityConst.LX_GEOMETRY_TYPE_BOX, isSweepSphere and self.sweepRadius or self.projectileTemplate.sweepBoxSize[1], isSweepSphere and 0 or self.projectileTemplate.sweepBoxSize[2], isSweepSphere and 0 or self.projectileTemplate.sweepBoxSize[3], groundSweepRadius, dir, moveDistance, 0, false, self.projectileTemplate.hasAttackDataInOnProjectileHit ~= false, self.startPos)
 
 	ClientProjectile.currentProjectile = nil
 
@@ -280,7 +280,11 @@ function ClientProjectile:onHitCollider(hitPoint, hitNormal, hitDistance, collid
 		physxComponent.onProjectileHit(self)
 
 		if self.isDestroyed and LoggerManager.checkLogger(LoggerConst.DEBUG) then
-			CombatLogger.debug("projectile destroy by onProjectileHit callback", self.owner.actorId, self.instanceId)
+			CombatLogger.debug("projectile destroy by onProjectileHit callback", self.srcActorId, self.instanceId)
+		end
+
+		if not physxComponent.onProjectileHit then
+			return false
 		end
 
 		self.curHitIdx = self.curHitIdx + 1
@@ -472,21 +476,25 @@ function ClientProjectile.raycastCallback()
 	raycastCache[12] = (isEnd or self.isDestroyed) and 1 or 0
 end
 
-function ClientProjectile:onStart(isRest)
+function ClientProjectile:onStart(creatorCombatContext)
 	self.destination = nil
 
-	Projectile.onStart(self)
+	local instanceId = self.instanceId
 
-	if not isRest then
-		self.isSetEffectConfigPos = nil
+	Projectile.onStart(self, creatorCombatContext)
 
-		if ClientProjectile.projEffectId then
-			self.effectInstanceId = ClientProjectile.projEffectId
-			self.isSetEffectConfigPos = true
-		else
-			self:addGameObject()
-			self:addEffect()
-		end
+	if not self.combatContext or self.instanceId ~= instanceId then
+		return
+	end
+
+	self.isSetEffectConfigPos = nil
+
+	if ClientProjectile.projEffectId then
+		self.effectInstanceId = ClientProjectile.projEffectId
+		self.isSetEffectConfigPos = true
+	else
+		self:addGameObject()
+		self:addEffect()
 	end
 
 	self:startProjectileAudio()

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientStaticNpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientStaticNpc.lua
 
 local class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Bitset = require("Common.Bitset")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -19,7 +19,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local MessageName = require("Const.MessageName")
 local AiConst = require("Common.Const.AiConst")
-local Utils = require("Utils.Utils")
+local Utils = require("Common.Utils.Utils")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local ClientStaticNpc = class.Class("ClientStaticNpc", ClientEntity)
 local ClientEModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientEModelComponent")

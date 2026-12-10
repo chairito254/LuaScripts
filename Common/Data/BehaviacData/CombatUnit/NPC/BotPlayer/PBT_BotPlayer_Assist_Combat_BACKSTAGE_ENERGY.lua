@@ -1,86 +1,86 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_ENERGY.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_ENERGY.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Assist_Combat_BACKSTAGE_ENERGY = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "BotPlayerAgent",
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Assist_Combat_BACKSTAGE_ENERGY",
+		agenttype = "BotPlayerAgent",
 		version = 99,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				name = "tCurrentPet",
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "tCurrentPetHpPercent",
-				value = "0"
+				value = "0",
+				type = "float",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tSwitchPetId",
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tTargetSkillId",
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "tCurrentEp",
-				value = "0"
+				value = "0",
+				type = "float",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tTeammateId1",
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tTeammateId2",
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tTeammateId3",
-				value = "0"
-			},
-			{
-				type = "float",
-				const = 0,
-				name = "tCurrentBreakPercent",
-				value = "0"
-			},
-			{
-				type = "float",
-				const = 0,
-				name = "tCurrentSp",
-				value = "0"
-			},
-			{
+				value = "0",
 				type = "int",
-				const = 0,
-				name = "tSupportSkillId",
-				value = "0"
+				const = 0
 			},
 			{
+				name = "tCurrentBreakPercent",
+				value = "0",
 				type = "float",
-				const = 0,
+				const = 0
+			},
+			{
+				name = "tCurrentSp",
+				value = "0",
+				type = "float",
+				const = 0
+			},
+			{
+				name = "tSupportSkillId",
+				value = "0",
+				type = "int",
+				const = 0
+			},
+			{
 				name = "tMaxSkillDist",
-				value = "0"
+				value = "0",
+				type = "float",
+				const = 0
 			}
 		},
 		attachments = {},

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPlayerHubComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPlayerHubComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Utils = require("Common.Utils.Utils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -18,7 +18,6 @@ local DIRTY = {
 	HP = "hp",
 	SHIELD_ROOT_VISIBLE = "shieldRootVisible"
 }
-local SHIELD_RED_FRAME_NAME = "RedFrame"
 
 function TopLogoPlayerHubComponent:ctor(refUContainer, topLogoItem)
 	TopLogoPlayerHubComponent.super.ctor(self, refUContainer, topLogoItem)
@@ -31,10 +30,6 @@ function TopLogoPlayerHubComponent:onCtor()
 
 	function self.m_onStaminaTick()
 		self:m_doStaminaTick()
-	end
-
-	function self.m_onStaminaFlightStateTick()
-		self:m_doStaminaFlightStateTick()
 	end
 
 	function self.m_onDelayHidden()
@@ -84,7 +79,11 @@ function TopLogoPlayerHubComponent:m_isCurrentPawn()
 end
 
 function TopLogoPlayerHubComponent:m_shouldKeepStaminaVisible()
-	return self:m_isCurrentPawn() and self.entity and self.entity.FLY_ST and self.entity:FLY_ST()
+	if not self:m_isCurrentPawn() or not self.entity.FLY_ST or not self.entity:FLY_ST() or not pg.me then
+		return false
+	end
+
+	return pg.me:isFlightStaminaCostEnabled()
 end
 
 function TopLogoPlayerHubComponent:m_isTeamMate()
@@ -176,12 +175,14 @@ function TopLogoPlayerHubComponent:notifyPawnChanged()
 		if self:checkContainerLoaded() then
 			self:m_syncStaminaVisualImmediately(curStamina)
 		end
+	elseif self.m_keepFlightStaminaVisible or self.isShow or self.delayHiddenTimer then
+		self:resetStaminaDisplay()
 	end
 
 	local active = self:syncPawnActiveState()
 
 	if active then
-		local shouldShowStamina = pg.me and (pg.me:getStamina() < pg.me.maxStamina or self:m_shouldKeepStaminaVisible())
+		local hasMissingStamina = curStamina and curStamina < pg.me.maxStamina
 
 		self.m_pendingRefresh = true
 
@@ -190,17 +191,18 @@ function TopLogoPlayerHubComponent:notifyPawnChanged()
 
 			if isCurrentPawn then
 				self:refreshMaxEnduranceValue()
-				self:m_syncStaminaVisualImmediately(curStamina)
 			end
 
-			if shouldShowStamina then
+			if hasMissingStamina then
 				self:onEnduranceChange(true)
 			end
+
+			self:onCharacterStateChanged()
 		else
 			self:markDirty(DIRTY.MAX_END)
 			self:markDirty(DIRTY.HP)
 
-			if shouldShowStamina then
+			if hasMissingStamina then
 				self:markDirty(DIRTY.STAMINA)
 			end
 
@@ -314,8 +316,8 @@ end
 function TopLogoPlayerHubComponent:m_initStaminaState()
 	self.fullAni = "VX_Node_Hud_PlayerHub_Stamina_StaFull"
 	self.addAni = "VX_Node_Hud_PlayerHub_Stamina_SliderUp"
-	self.staminaAngleRate = 2.2222222222222223
-	self.staminaOneSegment = 100
+	self.staminaAngleRate = 2.6666666666666665
+	self.staminaOneSegment = 120
 
 	if pg.me then
 		self.dashCost = pg.me:getOneDashCost() or 0
@@ -337,7 +339,7 @@ function TopLogoPlayerHubComponent:m_initStaminaState()
 	self.isShow = false
 	self.barState = 0
 	self.reduceTimers = {}
-	self.staminaFlightStateTimer = nil
+	self.m_keepFlightStaminaVisible = false
 	self._staminaRootVisibleReq = true
 end
 
@@ -579,6 +581,12 @@ function TopLogoPlayerHubComponent:refreshTopLogoInfo(callFromUpdate)
 			if self:checkAndResetDirty(DIRTY.STAMINA_ROOT_VISIBLE) then
 				self:setStaminaRootVisible(self._staminaRootVisibleReq)
 			end
+
+			if self.m_keepFlightStaminaVisible and self.staminaRootUWidget and self.staminaRootUWidget.renderOpacity <= 0.0001 then
+				self.m_keepFlightStaminaVisible = false
+			end
+
+			self:onCharacterStateChanged()
 		end
 	end
 
@@ -587,7 +595,8 @@ end
 
 function TopLogoPlayerHubComponent:resetRender()
 	self:m_stopStaminaTick()
-	self:m_stopStaminaFlightStateTick()
+
+	self.m_keepFlightStaminaVisible = false
 
 	if self.warningTimer then
 		self:killTimer(self.warningTimer)
@@ -631,7 +640,6 @@ end
 
 function TopLogoPlayerHubComponent:onDestroy()
 	self:m_stopStaminaTick()
-	self:m_stopStaminaFlightStateTick()
 
 	if self.warningTimer then
 		self:killTimer(self.warningTimer)
@@ -809,23 +817,9 @@ function TopLogoPlayerHubComponent:m_getPointRedFrameUWidget(pointUComponent)
 		return nil
 	end
 
-	local okFind, redFrameT = pcall(function()
-		return pointT:Find(SHIELD_RED_FRAME_NAME)
-	end)
+	local objectReference = pointUComponent:GetComponent("ObjectReference")
 
-	if not okFind or redFrameT == nil or IsNil(redFrameT) then
-		return nil
-	end
-
-	local okGet, redFrameUWidget = pcall(function()
-		return redFrameT:GetComponent("UWidget")
-	end)
-
-	if not okGet or redFrameUWidget == nil or IsNil(redFrameUWidget) then
-		return nil
-	end
-
-	return redFrameUWidget
+	return objectReference:GetRefValue("redFrameUWidget")
 end
 
 function TopLogoPlayerHubComponent:m_resetPointRedFrame(pointUComponent)
@@ -903,9 +897,13 @@ function TopLogoPlayerHubComponent:onPlayerHubLifeAlive()
 end
 
 function TopLogoPlayerHubComponent:onCharacterStateChanged()
-	if not self:m_shouldKeepStaminaVisible() then
+	local keepVisible = self:m_shouldKeepStaminaVisible()
+
+	if self.m_keepFlightStaminaVisible == keepVisible or not self:checkFinalVisible() or not self:checkContainerLoaded() then
 		return
 	end
+
+	self.m_keepFlightStaminaVisible = keepVisible
 
 	self:onEnduranceChange(true)
 end
@@ -979,20 +977,8 @@ function TopLogoPlayerHubComponent:onEnduranceChange(staticShow)
 		self.isShow = true
 		self.ticId = self:startTimer(self.m_onStaminaTick, self.deltaTime, true)
 	end
-end
 
-function TopLogoPlayerHubComponent:m_startStaminaFlightStateTick()
-	if self.staminaFlightStateTimer == nil then
-		self.staminaFlightStateTimer = self:startTimer(self.m_onStaminaFlightStateTick, 0.1, true)
-	end
-end
-
-function TopLogoPlayerHubComponent:m_stopStaminaFlightStateTick()
-	if self.staminaFlightStateTimer then
-		self:killTimer(self.staminaFlightStateTimer)
-
-		self.staminaFlightStateTimer = nil
-	end
+	return true
 end
 
 function TopLogoPlayerHubComponent:m_stopStaminaTick()
@@ -1011,15 +997,6 @@ function TopLogoPlayerHubComponent:m_stopStaminaTick()
 	self.isShow = false
 end
 
-function TopLogoPlayerHubComponent:m_doStaminaFlightStateTick()
-	if self:m_shouldKeepStaminaVisible() then
-		return
-	end
-
-	self:m_stopStaminaFlightStateTick()
-	self:onEnduranceChange()
-end
-
 function TopLogoPlayerHubComponent:m_doStaminaTick()
 	if not pg.me then
 		return
@@ -1027,7 +1004,6 @@ function TopLogoPlayerHubComponent:m_doStaminaTick()
 
 	if not self:m_isCurrentPawn() then
 		self:m_stopStaminaTick()
-		self:m_stopStaminaFlightStateTick()
 
 		return
 	end
@@ -1036,7 +1012,6 @@ function TopLogoPlayerHubComponent:m_doStaminaTick()
 
 	if ctrl and ctrl.isPawnSwitchTransiting and ctrl:isPawnSwitchTransiting() then
 		self:m_stopStaminaTick()
-		self:m_stopStaminaFlightStateTick()
 
 		return
 	end
@@ -1056,11 +1031,9 @@ function TopLogoPlayerHubComponent:m_doStaminaTick()
 	if curRealValue >= pg.me.maxStamina then
 		self:m_stopStaminaTick()
 
-		if self:m_shouldKeepStaminaVisible() then
-			self:m_startStaminaFlightStateTick()
-		else
-			self:m_stopStaminaFlightStateTick()
+		self.m_keepFlightStaminaVisible = self:m_shouldKeepStaminaVisible()
 
+		if not self.m_keepFlightStaminaVisible then
 			if self.staminaRootAni and not self.staminaRootAni:IsPlaying(self.addAni) and self.playerHubUComponent then
 				self.playerHubUComponent:TryChangePage("StaWarning", 2)
 			end
@@ -1078,7 +1051,8 @@ end
 
 function TopLogoPlayerHubComponent:resetStaminaDisplay()
 	self:m_stopStaminaTick()
-	self:m_stopStaminaFlightStateTick()
+
+	self.m_keepFlightStaminaVisible = false
 
 	if self.warningTimer then
 		self:killTimer(self.warningTimer)
@@ -1105,6 +1079,10 @@ function TopLogoPlayerHubComponent:resetStaminaDisplay()
 		self.playerHubUComponent:TryChangePage("StaWarning", 0)
 	end
 
+	if self.staminaRootAni then
+		self.staminaRootAni:Stop()
+	end
+
 	if self.staminaRootUWidget then
 		self.staminaRootUWidget.renderOpacity = 0
 	end
@@ -1114,8 +1092,6 @@ function TopLogoPlayerHubComponent:m_doDelayHiddenFire()
 	self.delayHiddenTimer = nil
 
 	if self:m_shouldKeepStaminaVisible() then
-		self:m_startStaminaFlightStateTick()
-
 		return
 	end
 
@@ -1158,6 +1134,8 @@ function TopLogoPlayerHubComponent:calculateCurrentShowValue()
 			self:killReduceTimer()
 
 			if self.reduceFillUImage then
+				self.reduceFillUImage.fillAmount = curValueReduce / self.staminaAngleRate / 360
+
 				self.reduceFillUImage:SetActive(true)
 			end
 
@@ -1184,13 +1162,11 @@ function TopLogoPlayerHubComponent:calculateCurrentShowValue()
 end
 
 function TopLogoPlayerHubComponent:killReduceTimer()
-	if self.reduceTimers then
-		for _, tid in ipairs(self.reduceTimers) do
-			self:killTimer(tid)
-		end
-	end
+	for timerId in pairs(self.reduceTimers) do
+		self:killTimer(timerId)
 
-	self.reduceTimers = {}
+		self.reduceTimers[timerId] = nil
+	end
 end
 
 function TopLogoPlayerHubComponent:m_syncStaminaVisualImmediately(curStamina)
@@ -1242,28 +1218,34 @@ function TopLogoPlayerHubComponent:m_syncStaminaVisualImmediately(curStamina)
 end
 
 function TopLogoPlayerHubComponent:setEnduranceValue(curShowValue, curShowValueReduce)
-	self.curEnduranceValue = curShowValue
-	self.curEnduranceValueReduce = curShowValueReduce
+	if self.curEnduranceValue ~= curShowValue then
+		self.curEnduranceValue = curShowValue
 
-	local curRate = curShowValue / self.staminaAngleRate / 360
+		local curRate = curShowValue / self.staminaAngleRate / 360
 
-	if self.normalFillUImage then
-		self.normalFillUImage.fillAmount = curRate
-	end
-
-	if self.fxFillUImage then
-		self.fxFillUImage.fillAmount = curRate
-	end
-
-	local reduceRate = (curShowValueReduce or 0) / self.staminaAngleRate / 360
-	local reduceTimer = self:startTimer(function()
-		if self.reduceFillUImage then
-			self.reduceFillUImage.fillAmount = reduceRate
+		if self.normalFillUImage then
+			self.normalFillUImage.fillAmount = curRate
 		end
-	end, self.warnDelayTime)
 
-	if self.reduceTimers then
-		table.insert(self.reduceTimers, reduceTimer)
+		if self.fxFillUImage then
+			self.fxFillUImage.fillAmount = curRate
+		end
+	end
+
+	if self.curEnduranceValueReduce ~= curShowValueReduce then
+		self.curEnduranceValueReduce = curShowValueReduce
+
+		local reduceRate = curShowValueReduce / self.staminaAngleRate / 360
+		local timerId
+
+		timerId = self:startTimer(function()
+			self.reduceTimers[timerId] = nil
+
+			if self.reduceFillUImage then
+				self.reduceFillUImage.fillAmount = reduceRate
+			end
+		end, self.warnDelayTime)
+		self.reduceTimers[timerId] = true
 	end
 
 	if self.staminaRootUWidget and pg.me then
@@ -1346,14 +1328,7 @@ function TopLogoPlayerHubComponent:refreshMaxEnduranceValue()
 		self.playerHubUComponent:TryChangePage("StaAdd", showSecondLimit and 1 or 0)
 	end
 
-	if maxValue < self.curEnduranceValue then
-		self.curEnduranceValue = maxValue
-		self.curEnduranceValueReduce = maxValue
-	end
-
-	if maxValue < self.targetValue then
-		self.targetValue = maxValue
-	end
+	self:m_syncStaminaVisualImmediately()
 end
 
 function TopLogoPlayerHubComponent:onEnduranceNotEnough()
@@ -1361,19 +1336,11 @@ function TopLogoPlayerHubComponent:onEnduranceNotEnough()
 end
 
 function TopLogoPlayerHubComponent:showEnduranceAddFx()
-	if not self:shouldBeActive() then
+	if not self:checkFinalVisible() or not self:checkContainerLoaded() then
 		return
 	end
 
-	if not self:m_isCurrentPawn() then
-		return
-	end
-
-	if not self:checkVisibleAndMarkDirty(nil) then
-		return
-	end
-
-	if self.playerHubUComponent then
+	if self.playerHubUComponent and self:onEnduranceChange(true) then
 		self.playerHubUComponent:InvokeCallback(CS.XGUI.EInvokeTime.User2)
 	end
 end

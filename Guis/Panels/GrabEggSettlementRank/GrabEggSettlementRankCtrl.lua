@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlementRank\\GrabEggSettlementRankCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlementRank\\GrabEggSettlementRankCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggSettlementRankCtrl")
@@ -106,7 +106,8 @@ function GrabEggSettlementRankCtrl:closeSettlement()
 
 	pg.global.ui:open(UIConst.UI_ID_GRAB_EGGS_BAG, {
 		settlement = true,
-		bagType = UIConst.GRAB_EGG_BAG_TYPE.INVENTORY
+		bagType = UIConst.GRAB_EGG_BAG_TYPE.INVENTORY,
+		settlementDifficulty = self.model.difficulty
 	})
 	self:close()
 end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91406665.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91406665.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -37,16 +37,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = 91139721,
+				npcId = 201846,
 				matchAudioDuration = true,
 				duration = 6.25,
 				disableCamera = false,
 				chatType = 2,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = 91139721,
-				npcId = 201846
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -54,8 +58,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -68,8 +72,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

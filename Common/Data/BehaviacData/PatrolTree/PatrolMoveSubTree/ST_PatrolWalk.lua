@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolWalk.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolWalk.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolWalk = {
 	behavior = {
-		version = 7,
 		useForRoute = false,
 		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolWalk",
 		agenttype = "WxAgent",
+		version = 7,
 		properties = {},
 		pars = {
 			{
@@ -18,14 +18,14 @@ local ST_PatrolWalk = {
 			},
 			{
 				type = "float",
-				name = "patrolMaxTime",
 				const = 15,
+				name = "patrolMaxTime",
 				value = "15"
 			},
 			{
 				type = "float",
-				name = "tPatrolSpeed",
 				const = -1,
+				name = "tPatrolSpeed",
 				value = "-1"
 			},
 			{
@@ -42,8 +42,8 @@ local ST_PatrolWalk = {
 			},
 			{
 				type = "bool",
-				name = "tUseAccurateArrive",
 				const = false,
+				name = "tUseAccurateArrive",
 				value = "false"
 			}
 		},

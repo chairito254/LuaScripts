@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91283837.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91283837.lua
 
 return {
+	dialogueId = 91283837,
 	schema = 1,
 	startNodeId = 2,
-	dialogueId = 91283837,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -39,10 +39,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -53,13 +49,11 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
 					toplogoComList = {
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
 						quest = true,
 						photo = true,
 						petFertility = true,
@@ -69,7 +63,13 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true
 					}
 				}
 			},
@@ -97,12 +97,12 @@ return {
 				staticIdVInput = 91284765
 			},
 			fields = {
+				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 3,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = false,
-				cameraPreset = 0
+				enableDefaultLookAt = false
 			},
 			flowIn = {
 				In = 0
@@ -162,16 +162,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 990080,
-				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 990080,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -219,16 +223,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 990081,
-				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 990081,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -277,15 +285,15 @@ return {
 			kind = 5,
 			inputs = {
 				playableStateVInput = "EnvBehav_Clap",
-				defaultTransStateVInput = "EnvBehav_Clap",
-				staticIdVInput = 91284772
+				staticIdVInput = 91284772,
+				defaultTransStateVInput = "EnvBehav_Clap"
 			},
 			fields = {
+				templateId = 990081,
 				processingTime = 1.333,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 990081
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -298,11 +306,11 @@ return {
 				staticIdVInput = 91284765
 			},
 			fields = {
+				templateId = 990081,
 				processingTime = 4.967,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 990081
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -312,15 +320,15 @@ return {
 			kind = 5,
 			inputs = {
 				playableStateVInput = "AI_IdleSpecial03",
-				defaultTransStateVInput = "AI_IdleSpecial03",
-				staticIdVInput = 91284772
+				staticIdVInput = 91284772,
+				defaultTransStateVInput = "AI_IdleSpecial03"
 			},
 			fields = {
+				templateId = 990081,
 				processingTime = 2.167,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 990081
+				entityType = 2
 			},
 			flowIn = {
 				In = 0

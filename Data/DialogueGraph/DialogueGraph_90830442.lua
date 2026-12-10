@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830442.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830442.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 90830442,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
@@ -40,9 +42,7 @@ return {
 					hideInteractionSign = false,
 					showHud = true,
 					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = false
+					disableSpaceFollow = true
 				}
 			},
 			flowIn = {
@@ -83,12 +83,12 @@ return {
 				}
 			},
 			fields = {
+				enableDefaultLookAt = true,
+				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0
+				enableGroupLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -143,11 +143,15 @@ return {
 				}
 			},
 			fields = {
-				duration = 5,
+				npcId = 880913,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 5,
 				portCount = 2,
 				npcStaticId = -1,
-				npcId = 880913,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,
@@ -253,11 +257,15 @@ return {
 				}
 			},
 			fields = {
-				duration = 5,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,
@@ -440,11 +448,15 @@ return {
 				}
 			},
 			fields = {
-				duration = 5,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,

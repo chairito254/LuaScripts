@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91555992.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91555992.lua
 
 return {
+	startNodeId = 2,
 	dialogueId = 91555992,
 	schema = 1,
-	startNodeId = 2,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -39,6 +39,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -49,27 +53,23 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					hideInteractionSign = true,
-					hideMarkShare = false,
-					hideTopLogo = true,
-					blockCameraZoom = true,
 					toplogoComList = {
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
+						alert = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
+						battleRoom = true,
+						actionState = true,
+						photo = true,
+						quest = true,
+						petFertility = true,
+						petExchange = true,
+						vlog = true,
+						teamSpeech = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true
+						bubble = true
 					}
 				}
 			},
@@ -79,14 +79,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -110,6 +110,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -119,8 +123,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -144,6 +148,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -153,8 +161,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -178,6 +186,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -187,8 +199,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -212,6 +224,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -221,8 +237,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -246,6 +262,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -255,8 +275,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				}
 			}
@@ -272,8 +292,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 1
+						nodeId = 1,
+						portId = "End"
 					}
 				}
 			}

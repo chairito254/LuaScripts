@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GamePadNavigation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GamePadNavigation.lua
 
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
@@ -14,6 +14,9 @@ local GamePadNavigation = Class.LightClass("GamePadNavigation", UIComponent)
 
 GamePadNavigation.LEFT_STICK_MOVE_THRESHOLD = 0.6
 GamePadNavigation.FUNCTION_INDEX = {
+	RIGHT_STICK = 18,
+	LEFT_STICK = 17,
+	START = 16,
 	SELECT = 15,
 	RIGHT = 14,
 	LEFT = 13,
@@ -28,17 +31,14 @@ GamePadNavigation.FUNCTION_INDEX = {
 	A = 4,
 	B = 3,
 	Y = 2,
-	X = 1,
-	RIGHT_STICK = 18,
-	LEFT_STICK = 17,
-	START = 16
+	X = 1
 }
 GamePadNavigation.MOVE_DIRECTION = {
+	UP = -1,
 	NONE = 0,
 	RIGHT = -4,
 	LEFT = -3,
-	DOWN = -2,
-	UP = -1
+	DOWN = -2
 }
 GamePadNavigation.MATCH_MODE = {
 	MATCH_FIRST = 2,
@@ -1502,10 +1502,11 @@ end
 function GamePadNavigation:setButtonFocus(button, state)
 	button:TryChangePage("GamePadFocus", state)
 
-	local console = button.transform:Find("ConsoleSelected")
+	local objectReference = button:GetComponent("ObjectReference")
+	local console = objectReference and objectReference:GetRefValue("consoleSelectedUComponent")
 
 	if console then
-		console:GetComponent("UComponent"):TryChangePage("GamePadFocus", state)
+		console:TryChangePage("GamePadFocus", state)
 	end
 end
 

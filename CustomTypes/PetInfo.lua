@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\PetInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\PetInfo.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CustomDict = require("Core.PropertySync.CustomDict")
@@ -7,6 +7,7 @@ local lume = require("Core.Common.lume")
 local logger = require("Core.Log.LoggerManager").getLogger("PetInfo")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = Utils.checkClient() and require("Utils.ClientTextUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ObjHelper = require("Common.ObjHelper")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
@@ -72,6 +73,34 @@ function PetInfo:init(dict)
 	self._warehouseSyncing = false
 
 	PetInfo.super.init(self, dict)
+
+	if ClientTextUtils then
+		self:m_stripCustomNameTags()
+	end
+end
+
+function PetInfo:m_stripCustomNameTags()
+	local customName = ClientTextUtils.removeRichText(self.customName)
+
+	self._properties.customName = customName
+
+	return customName
+end
+
+function PetInfo:roinit(name, value, owner, parent, fixed, aoiscopeForLazy)
+	PetInfo.super.roinit(self, name, value, owner, parent, fixed, aoiscopeForLazy)
+
+	if ClientTextUtils and value.__bin_data == nil and value.customName ~= nil then
+		self:m_stripCustomNameTags()
+	end
+end
+
+function PetInfo:rochange(value)
+	PetInfo.super.rochange(self, value)
+
+	if ClientTextUtils and value.customName ~= nil then
+		self:m_stripCustomNameTags()
+	end
 end
 
 function PetInfo:repr()
@@ -835,7 +864,20 @@ function PetInfo.genInitDictFromBreedEggInfo(eggInfo)
 end
 
 function PetInfo.genInitDictFromDispatchEggInfo(eggInfo)
-	if not eggInfo or not PetData[eggInfo.templateId] then
+	local petData = eggInfo and PetData[eggInfo.templateId]
+
+	if not petData then
+		return nil
+	end
+
+	local researchData = PetResearchContentData[petData.petPrototypeId]
+
+	if not researchData then
+		researchData = PetResearchContentData[petData.baseFormPet]
+		eggInfo.templateId = petData.baseFormPet
+	end
+
+	if not researchData then
 		return nil
 	end
 
@@ -850,7 +892,7 @@ function PetInfo.genInitDictFromDispatchEggInfo(eggInfo)
 		local individualLevelInfo = {
 			individualLevelList = eggInfo.basePropertyindividualLevelList
 		}
-		local basePropertyList = require("CustomTypes.BasePropertyList").genInitDict(ObjHelper.TYPE_PET_INFO, PetData[eggInfo.templateId], nil, {}, individualLevelInfo)
+		local basePropertyList = require("CustomTypes.BasePropertyList").genInitDict(ObjHelper.TYPE_PET_INFO, petData, nil, {}, individualLevelInfo)
 
 		initInfo.basePropertyList = basePropertyList
 		initInfo.propertyScoreStage = eggInfo.propertyScoreStage or Utils.getBaseIndividualInitStageNew(basePropertyList, eggInfo.templateId, 0)

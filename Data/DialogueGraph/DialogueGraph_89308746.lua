@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89308746.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89308746.lua
 
 return {
+	dialogueId = 89308746,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 89308746,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,12 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
@@ -38,13 +44,13 @@ return {
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
 					toplogoComList = {
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
+						petChat = true,
+						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
@@ -53,13 +59,7 @@ return {
 						alert = true,
 						actionState = true,
 						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true
+						teamSpeech = true
 					}
 				}
 			},
@@ -126,10 +126,14 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 1,
+				npcId = 500079,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
-				npcId = 500079
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -160,10 +164,14 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 1,
+				npcId = 500079,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
-				npcId = 500079
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0

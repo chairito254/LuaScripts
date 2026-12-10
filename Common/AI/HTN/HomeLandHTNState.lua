@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HTN\\HomeLandHTNState.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HTN\\HomeLandHTNState.lua
 
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local Const = require("Common.Const.Const")
@@ -7,13 +7,13 @@ local HomeObjectData = require("Data.home_object_data")
 local HomeLandHTNState = {}
 
 HomeLandHTNState.StateName = {
-	TargetStoreId = 102,
 	TargetOrnamentId = 101,
 	TargetOperId = 100,
 	CloseToTransportTarget = 6,
 	HasTransportTarget = 5,
+	CloseToWorkPosition = 4,
 	HasWorkTarget = 3,
-	CloseToWorkPosition = 4
+	TargetStoreId = 102
 }
 HomeLandHTNState.StateFunction = {
 	[HomeLandHTNState.StateName.HasWorkTarget] = function(entity, worldState)

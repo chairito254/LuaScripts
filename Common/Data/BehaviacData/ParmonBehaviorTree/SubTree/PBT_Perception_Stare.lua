@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Stare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Stare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_Stare = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Stare",
-		useForRoute = false,
-		version = 14,
 		agenttype = "CombatAgent",
+		version = 14,
+		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Stare",
 		properties = {},
 		pars = {
 			{
+				type = "int",
+				value = "0",
 				name = "tSensorTgtId",
-				value = "0",
-				const = 0,
-				type = "int"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "tMaxTime",
-				value = "0",
-				const = 0,
-				type = "float"
+				const = 0
 			},
 			{
-				name = "tRandomTime",
+				type = "float",
 				value = "0",
-				const = 0,
-				type = "float"
+				name = "tRandomTime",
+				const = 0
 			}
 		},
 		attachments = {},
@@ -36,8 +36,8 @@ local PBT_Perception_Stare = {
 			properties = {},
 			attachments = {
 				{
-					transition = false,
 					id = "46",
+					transition = false,
 					class = "Effector",
 					effector = true,
 					precondition = false,
@@ -189,8 +189,8 @@ local PBT_Perception_Stare = {
 									},
 									attachments = {
 										{
-											transition = false,
 											id = "24",
+											transition = false,
 											class = "Precondition",
 											effector = false,
 											precondition = true,

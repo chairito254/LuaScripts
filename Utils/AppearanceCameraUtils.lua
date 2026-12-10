@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceCameraUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceCameraUtils.lua
 
 local AppearanceData = require("Data.appearance_data")
 local AppearancePointData = require("Data.appearance_point_data")

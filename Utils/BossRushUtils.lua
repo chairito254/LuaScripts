@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BossRushUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BossRushUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local BossRushBuffData = require("Data.bossrush_buff_data")
@@ -42,9 +42,9 @@ function BossRushUtils.getCycleData()
 	local isOpen = BossRushUtils.checkIsOpen()
 
 	if isOpen then
-		return BossRushCycleData[pg.me.curBossRushCycleId]
+		return BossRushCycleData[pg.me.curBossRushCycleId], pg.me.curBossRushCycleId
 	else
-		return BossRushCycleData[pg.me.nextBossRushCycleId]
+		return BossRushCycleData[pg.me.nextBossRushCycleId], pg.me.nextBossRushCycleId
 	end
 end
 
@@ -115,12 +115,12 @@ end
 function BossRushUtils.getUnlockMingameBuffs()
 	local res = {
 		{
-			isMiniGame = true,
-			state = 2
+			state = 2,
+			isMiniGame = true
 		},
 		{
-			isMiniGame = true,
-			state = 2
+			state = 2,
+			isMiniGame = true
 		}
 	}
 	local buffs = pg.me.space.unlockMingameBuffs or {}
@@ -196,8 +196,8 @@ end
 function BossRushUtils.getSelectBatBuffs(isNew)
 	local res = {
 		{
-			index = 0,
 			state = 1,
+			index = 0,
 			isNew = isNew or false
 		}
 	}
@@ -223,8 +223,8 @@ function BossRushUtils.getHistoryRecordBatBuffs(isOpen, bossId)
 
 	if recordBuffs[1] then
 		table.insert(res, {
-			index = 0,
 			state = 0,
+			index = 0,
 			buffId = recordBuffs[1]
 		})
 	end
@@ -246,15 +246,15 @@ function BossRushUtils.getHistoryRecordSeasonBuffs(isOpen, bossId, isHistory)
 
 	if recordBuffs[1] then
 		table.insert(res, {
-			index = 0,
 			state = 0,
+			index = 0,
 			buffId = recordBuffs[1],
 			isHistory = isHistory
 		})
 	else
 		table.insert(res, {
-			index = 0,
 			isUnlock = false,
+			index = 0,
 			state = 0,
 			buffId = 0,
 			isHistory = isHistory
@@ -263,15 +263,15 @@ function BossRushUtils.getHistoryRecordSeasonBuffs(isOpen, bossId, isHistory)
 
 	if recordBuffs[2] then
 		table.insert(res, {
-			index = 0,
 			state = 0,
+			index = 0,
 			buffId = recordBuffs[2],
 			isHistory = isHistory
 		})
 	else
 		table.insert(res, {
-			index = 0,
 			isUnlock = false,
+			index = 0,
 			state = 0,
 			buffId = 0,
 			isHistory = isHistory
@@ -596,15 +596,35 @@ function BossRushUtils.getLevelIdRoad(levelId)
 	end
 end
 
-function BossRushUtils.getLevelTagInfos(levelId)
-	local levelData = BossRushLevelData[levelId]
+local levelRoadConfigs1 = {
+	"bossLeft",
+	"bossMid",
+	"bossRight"
+}
+local levelRoadConfigs2 = {
+	"Left",
+	"Mid",
+	"Right"
+}
 
-	if not levelData then
+function BossRushUtils.getLevelIdRoadSuffix(cycleData, levelId)
+	for i, title in ipairs(levelRoadConfigs1) do
+		if cycleData[title] == levelId then
+			return levelRoadConfigs2[i]
+		end
+	end
+end
+
+function BossRushUtils.getLevelTagInfos(levelId)
+	local cycleData = BossRushUtils.getCycleData()
+
+	if not cycleData then
 		return {}
 	end
 
+	local road = BossRushUtils.getLevelIdRoadSuffix(cycleData, levelId)
 	local tags = {}
-	local recommendTags = levelData.positiveTag or {}
+	local recommendTags = cycleData["positiveTag" .. road] or {}
 
 	for _, tag in ipairs(recommendTags) do
 		local text = BossRushUITagData[tag] and pg.getLocalizationText(BossRushUITagData[tag].ui_tag_name) or tag
@@ -615,7 +635,7 @@ function BossRushUtils.getLevelTagInfos(levelId)
 		})
 	end
 
-	local unrecommendTags = levelData.negativeTag or {}
+	local unrecommendTags = cycleData["negativeTag" .. road] or {}
 
 	for _, tag in ipairs(unrecommendTags) do
 		local text = BossRushUITagData[tag] and pg.getLocalizationText(BossRushUITagData[tag].ui_tag_name) or tag
@@ -644,7 +664,15 @@ function BossRushUtils.requestTeamRoom()
 		return
 	end
 
-	if space.bossRushResultPending or pg.global.ui:checkUIOpen(UIConst.UI_ID_BOSS_RUSH_BATTLE_RESULT) or pg.global.ui:checkUIOpen(UIConst.UI_ID_BOSS_RUSH_BATTLE_DETAIL_RESULT) or pg.global.ui:checkUIOpen(UIConst.UI_ID_TEAM_ROOM) then
+	if pg.global.ui:checkUIOpen(UIConst.UI_ID_BOSS_RUSH_BATTLE_RESULT) then
+		if not space.bossRushReplayPending then
+			return
+		end
+
+		pg.global.ui:close(UIConst.UI_ID_BOSS_RUSH_BATTLE_RESULT)
+
+		space.bossRushReplayPending = nil
+	elseif space.bossRushResultPending or pg.global.ui:checkUIOpen(UIConst.UI_ID_BOSS_RUSH_BATTLE_DETAIL_RESULT) or pg.global.ui:checkUIOpen(UIConst.UI_ID_TEAM_ROOM) then
 		return
 	end
 

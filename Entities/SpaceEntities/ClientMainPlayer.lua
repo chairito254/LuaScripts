@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientMainPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientMainPlayer.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,7 +11,7 @@ local ClientConst = require("Const.ClientConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local BddDataMgr = require("Core.Framework.BddDataMgr")
@@ -28,6 +28,7 @@ local Utils = require("Common.Utils.Utils")
 local getProtoCodec = Utils.protoCodec
 local CommonSwitch = require("Common.CommonSwitch")
 local ClientSwitch = require("Common.ClientSwitch")
+local LuaJitUtils = require("Utils.LuaJitUtils")
 local SkillHitDisplacementControl = require("GameApp.Controller.Utils.SkillHitDisplacementControl")
 local GmToolUtils = require("Utils.GmToolUtils")
 local PlayerLevelData = require("Data.player_level_data")
@@ -49,7 +50,6 @@ local BLOCKED_HOMELAND_ENTRY_WAIT_INTERVAL = 0.5
 local BLOCKED_HOMELAND_ENTRY_WAIT_MAX_COUNT = 10
 local LAST_HOTFIX_CONTENT_KEY = "lastClientHotfixContent"
 local PetBasePrototypeData = require("Data.pet_base_prototype_data")
-local PetProtoTypeData = require("Data.pet_prototype_data")
 
 local function clientCacheVerifyLog(category, event, detail)
 	return
@@ -107,6 +107,7 @@ local ClientLeylineTreeComponent = require("Entities.SpaceEntities.PlayerCompone
 local ClientLeylineFlowerComponent = require("Entities.SpaceEntities.PlayerComponent.ClientLeylineFlowerComponent")
 local ClientTotemComponent = require("Entities.SpaceEntities.PlayerComponent.ClientTotemComponent")
 local ClientScreenComponent = require("Entities.SpaceEntities.PlayerComponent.ClientScreenComponent")
+local ClientSplineTeleportComponent = require("Entities.SpaceEntities.PlayerComponent.ClientSplineTeleportComponent")
 local ClientPlayerSlotMachineComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerSlotMachineComponent")
 local ClientPlayerCommonExchangeComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerCommonExchangeComponent")
 local ClientSpecialTrainComponent = require("Entities.SpaceEntities.PlayerComponent.ClientSpecialTrainComponent")
@@ -124,7 +125,6 @@ local ClientPlayerQuizComponent = require("Entities.SpaceEntities.PlayerComponen
 local ClientPlayerRobEggComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerRobEggComponent")
 local ClientGrabEggComponent = require("Entities.SpaceEntities.PlayerComponent.ClientGrabEggComponent")
 local ClientDangerBgmComponent = require("Entities.SpaceEntities.CommonComponent.ClientDangerBgmComponent")
-local ClientListenerComponent = require("Entities.SpaceEntities.CommonComponent.ClientListenerComponent")
 local ClientPlayerPipelineComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerPipelineComponent")
 local ClientPhotoStudioComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPhotoStudioComponent")
 local ClientPhotographyStudioComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPhotographyStudioComponent")
@@ -198,6 +198,7 @@ local PlayerComponents = {
 	ClientLeylineFlowerComponent,
 	ClientTotemComponent,
 	ClientScreenComponent,
+	ClientSplineTeleportComponent,
 	ClientPlayerSlotMachineComponent,
 	ClientPlayerCommonExchangeComponent,
 	ClientSpecialTrainComponent,
@@ -213,7 +214,6 @@ local PlayerComponents = {
 	ClientPlayerRobEggComponent,
 	ClientGrabEggComponent,
 	ClientDangerBgmComponent,
-	ClientListenerComponent,
 	ClientFluteComponent,
 	ClientPlayerPipelineComponent,
 	ClientPhotoStudioComponent,
@@ -269,6 +269,7 @@ end
 function ClientMainPlayer:init(bdict)
 	local ret = ClientMainPlayer.super.init(self, bdict)
 
+	pg.global.sdkManager:setLoadingRoleUid(self.uid)
 	ClientCache.attach(self)
 
 	GlobalData.Player = self
@@ -288,6 +289,18 @@ end
 
 function ClientMainPlayer:postInit(bdict)
 	ClientMainPlayer.super.postInit(self, bdict)
+end
+
+function ClientMainPlayer:__syncProperty__(propertyId, opType, name, value, triggerCb)
+	ClientMainPlayer.super.__syncProperty__(self, propertyId, opType, name, value, triggerCb)
+
+	local event = pg.game and pg.game.event
+
+	if event and event.taskMarkSyncRoots and self == pg.me then
+		local container = propertyId > 0 and self:_getCachedProperty(propertyId) or nil
+
+		event:onTaskMarkPropertySynced(container, name)
+	end
 end
 
 function ClientMainPlayer:onSyncPos(x, y, z, playerDistance)
@@ -612,11 +625,18 @@ function ClientMainPlayer:onTeleportSpaceIn(spaceClass, spaceDict, fromReconnect
 			end
 
 			local entity = EntityManager.getEntity(spaceDict.id)
+
+			if entity ~= nil then
+				entity.keepDungeonChestStates = true
+			end
+
 			local space = ClientUtils.replaceClientEntity(entity, spaceDict.id, spaceDict)
 
 			space.gameTime = gameTime
 
 			self:enterSpace(space)
+		elseif not pg.space.banEcs then
+			pg.game.ecs:resumeNativeUploads(spaceDict.ecsFullState)
 		end
 
 		pg.game.markShare:refreshAroundInfoStamp()
@@ -693,6 +713,7 @@ function ClientMainPlayer:onBecomePlayer()
 end
 
 function ClientMainPlayer:onLoseServer()
+	self:postComponentMethod("onLoseServer")
 	ClientUtils.tryWithLogError(function()
 		ClientCache.flush(self)
 	end)
@@ -862,7 +883,7 @@ function ClientMainPlayer:RPC_SC_GmModifyClientDesignTable(contents)
 	end
 end
 
-function ClientMainPlayer:onBeControlled(oldEnt, skipRebuildFSM)
+function ClientMainPlayer:onBeControlled(oldEnt, seamlessSource)
 	self:addEModelComponent(Const.COMPONENT_INDEX_IK)
 	self.eModel:SetEnable(Const.COMPONENT_INDEX_IK, true)
 
@@ -879,7 +900,7 @@ function ClientMainPlayer:onBeControlled(oldEnt, skipRebuildFSM)
 	self.eModel.controllerData.canClimb = false
 	self.eModel.controllerData.canSwimDash = false
 
-	ClientMainPlayer.super.onBeControlled(self, oldEnt, skipRebuildFSM)
+	ClientMainPlayer.super.onBeControlled(self, oldEnt, seamlessSource)
 
 	local curPosition = self:getPosition():Clone()
 
@@ -919,8 +940,8 @@ function ClientMainPlayer:onEnterSpace()
 
 	clientGameFlowUtil.onMainPlayerEnterSpace(self)
 
-	if self.space.loadPendingInitialSandbox then
-		self.space:loadPendingInitialSandbox()
+	if self.space.requestInitialSandboxLoading then
+		self.space:requestInitialSandboxLoading()
 	end
 
 	ClientMainPlayer.super.onEnterSpace(self)
@@ -947,6 +968,8 @@ function ClientMainPlayer:onEnterSpace()
 	if not self.space:isMultiPlayerEnv() then
 		self.fpsRangeHandle = self:addRangeEvent(Const.TRAP_EVENT_ID_SYNC_FPS_RANGE, 20, 20)
 	end
+
+	self.abilityPreloadRangeHandle = self:addRangeEvent(Const.TRAP_EVENT_ID_ABILITY_PRELOAD_RANGE, 20, 20)
 
 	if pg.global.physicsMgr then
 		local isBeginnerScene = self.space.sceneId == Const.SCENE_ID.BEGINNER
@@ -977,6 +1000,12 @@ function ClientMainPlayer:onLeaveSpace()
 		self:removeRangeEvent(self.fpsRangeHandle, false)
 
 		self.fpsRangeHandle = nil
+	end
+
+	if self.abilityPreloadRangeHandle ~= nil then
+		self:removeRangeEvent(self.abilityPreloadRangeHandle, true)
+
+		self.abilityPreloadRangeHandle = nil
 	end
 
 	if self.topLogoPlayerHandle ~= nil then
@@ -1169,7 +1198,7 @@ function ClientMainPlayer:playTeleportAnim()
 			return
 		end
 
-		if pg.me.space and pg.me.space:isNpcDuel() then
+		if pg.me.space and pg.me.space:isNpcDuel() or pg.game.npcDuel and pg.game.npcDuel:isLeavingNpcDuel() then
 			AnimationUtils.playAnimationState(self, CharacterStateConst.IDLE)
 
 			return
@@ -1425,6 +1454,14 @@ function ClientMainPlayer:resetCommonSwitch(switch)
 	if needRebuildAppearanceItemCardHide then
 		require("Utils.AppearanceItemCardVisibilityOverride").rebuildFromCommonSwitch()
 	end
+
+	LuaJitUtils.applyClientSwitch()
+
+	local event = pg.game and pg.game.event
+
+	if event then
+		event:onTaskMarkSwitchesUpdated()
+	end
 end
 
 function ClientMainPlayer:RPC_SC_Notify_CommonSwitch(switch)
@@ -1471,6 +1508,10 @@ end
 
 function ClientMainPlayer:on_reducedMaxEp_changed(oldv, newv)
 	facade:SendMessageCommand(MessageName.MAIN_PLAYER_EP_CHANGE)
+end
+
+function ClientMainPlayer:on_castSkillFreeEpCnt_changed(oldv, newv)
+	facade:SendMessageCommand(MessageName.ON_ABILITY_EP_COST_CHANGED)
 end
 
 function ClientMainPlayer:on_maxHp_changed(oldv, newv)
@@ -1761,7 +1802,7 @@ function ClientMainPlayer:setInScene(isInScene, isReset, extraInfo)
 			self.space:flushLogicTimeMainScene()
 		end
 
-		self.space:onRenderTimePeriodChange()
+		self.space:onRenderTimePeriodChange(true)
 	end
 end
 
@@ -2065,50 +2106,6 @@ function ClientMainPlayer:deletePetRedDotRecords(clientKey, keys)
 	return true
 end
 
-function ClientMainPlayer:getPetCurWater(key, defaultValue)
-	if not self:isPetWaterStorageSessionReady() then
-		return defaultValue
-	end
-
-	local runtimeDict = self._petWaterStorageSession.values
-
-	if runtimeDict == nil or runtimeDict[key] == nil then
-		return defaultValue
-	end
-
-	return runtimeDict[key]
-end
-
-function ClientMainPlayer:setPetCurWater(key, value, maxWater)
-	if not self:isPetWaterStorageSessionReady() then
-		return
-	end
-
-	if value ~= nil and maxWater == nil then
-		local petInfo = self:getPetInfo(key)
-		local config = petInfo and PetProtoTypeData[petInfo.petPrototypeId or 0]
-
-		if config == nil then
-			return
-		end
-
-		maxWater = config.maxWater or 0
-	end
-
-	local runtimeDict = self._petWaterStorageSession.values
-
-	if value == nil or maxWater <= 0 then
-		if runtimeDict then
-			runtimeDict[key] = nil
-		end
-
-		return
-	end
-
-	self._petWaterStorageSession.values = runtimeDict or {}
-	self._petWaterStorageSession.values[key] = value
-end
-
 function ClientMainPlayer:onEnterTrap(actorId, eventId)
 	if eventId == Const.TRAP_EVENT_ID_AI_PERCEPTIBILITY then
 		local curPet = self:getCurPetEntity()
@@ -2125,6 +2122,12 @@ function ClientMainPlayer:onEnterTrap(actorId, eventId)
 			ent.inMainPlayerTrap = true
 
 			ent:refreshSyncFpsRange()
+		end
+	elseif eventId == Const.TRAP_EVENT_ID_ABILITY_PRELOAD_RANGE then
+		local ent = pg.getEntityByActorId(actorId)
+
+		if ent ~= nil and ent.onAbilityPreloadRangeChanged ~= nil then
+			ent:onAbilityPreloadRangeChanged(true)
 		end
 	elseif eventId == Const.TRAP_EVENT_ID_TOPLOGO_PLAYER or eventId == Const.TRAP_EVENT_ID_TOPLOGO_OTHER then
 		local ent = pg.getEntityByActorId(actorId)
@@ -2151,6 +2154,12 @@ function ClientMainPlayer:onLeaveTrap(actorId, eventId)
 			ent.inMainPlayerTrap = false
 
 			ent:refreshSyncFpsRange()
+		end
+	elseif eventId == Const.TRAP_EVENT_ID_ABILITY_PRELOAD_RANGE then
+		local ent = pg.getEntityByActorId(actorId)
+
+		if ent ~= nil and ent.onAbilityPreloadRangeChanged ~= nil then
+			ent:onAbilityPreloadRangeChanged(false)
 		end
 	elseif eventId == Const.TRAP_EVENT_ID_TOPLOGO_PLAYER or eventId == Const.TRAP_EVENT_ID_TOPLOGO_OTHER then
 		local ent = pg.getEntityByActorId(actorId)
@@ -2216,6 +2225,10 @@ function ClientMainPlayer:RPC_SC_NotifyScrollingtext(data)
 	self.scrollingtext = data
 
 	pg.game.marquee:updateMarqueeInfo(self.scrollingtext)
+end
+
+function ClientMainPlayer:RPC_SC_PlayerTeamPuppetMark(data)
+	pg.game.grabEgg:syncTeamPuppetMark(data)
 end
 
 function ClientMainPlayer:RPC_SC_SyncTeamEntityData(posData)
@@ -2320,8 +2333,6 @@ function ClientMainPlayer:getMovingEntityPosData(entityId, outPos)
 end
 
 function ClientMainPlayer:CallServerMsgTeleportToScene(sceneId, portalId, ignoreCheck)
-	print(string.format("@fjs TrackTele TeleportToScene scene[%d], port[%d], stk[%s]", sceneId, portalId, debug.traceback()))
-
 	local function cbFunc()
 		pg.me:serverMsg("RPC_CS_TeleportToScene", sceneId, portalId, ignoreCheck)
 	end
@@ -2345,8 +2356,6 @@ function ClientMainPlayer:CallServerMsgTeleportToScene(sceneId, portalId, ignore
 end
 
 function ClientMainPlayer:CallServerMsgTeleportToPhase(sceneId, pos)
-	print(string.format("@fjs TrackTele TeleportToPhase scene[%d], pos[%f, %f, %f], stk[%s]", sceneId, pos.x, pos.y, pos.z, debug.traceback()))
-
 	local function cbFunc()
 		pg.me:serverMsg("RPC_CS_TeleportToDynamicPhase", sceneId, pos)
 	end
@@ -2383,8 +2392,6 @@ function ClientMainPlayer:CallGMWithParamCB(cmdName, params, cbFunc)
 		return false
 	end
 
-	print(string.format("@fjs TrackTele CallGMWithParamCB cmd[%s], param[%s], stk[%s]", cmdName, table.val_to_str(params), debug.traceback()))
-
 	local sceneID = 0
 
 	if params ~= nil then
@@ -2408,8 +2415,6 @@ function ClientMainPlayer:CallGMWithParamCB(cmdName, params, cbFunc)
 end
 
 function ClientMainPlayer:CheckAndCallServerTeleport(sceneId, funcCB)
-	print(string.format("@fjs TrackTele CheckAndCallServerMsgTeleport scene[%d], stk[%s]", sceneId, debug.traceback()))
-
 	local luaCSConst = require("Common.Const.LuaCSConst")
 	local clientXPartUtil = require("Utils.ClientXPartUtil")
 	local sceneID = sceneId
@@ -2424,12 +2429,6 @@ function ClientMainPlayer:CheckAndCallServerTeleport(sceneId, funcCB)
 	}
 
 	clientXPartUtil.hookMainPlayerTeleportToScene(arg, funcCB)
-end
-
-function ClientMainPlayer:isPetWaterStorageSessionReady()
-	local session = self._petWaterStorageSession
-
-	return session ~= nil and session.writer ~= nil and session.writer == self._petWaterStorageWriter and session.uid == self.uid
 end
 
 function ClientMainPlayer:sendRazerEventOnAllPetDie()

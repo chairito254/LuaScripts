@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
-		version = 51,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11",
+		useForRoute = false,
+		version = 51,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				type = "float",
+				name = "disToTgtForSkillMon",
 				value = "0",
-				name = "disToTgtForSkillMon"
+				const = 0
 			},
 			{
-				const = 0,
 				type = "float",
+				name = "goBackDist",
 				value = "0",
-				name = "goBackDist"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "247",
 			class = "DecoratorLoop",
+			id = "247",
 			properties = {
 				{
 					Count = {
@@ -44,15 +44,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 			children = {
 				{
 					node = {
-						id = "230",
 						class = "Sequence",
+						id = "230",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "245",
 									class = "Assignment",
+									id = "245",
 									properties = {
 										{
 											CastRight = "false"
@@ -74,8 +74,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 							},
 							{
 								node = {
-									id = "244",
 									class = "Condition",
+									id = "244",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -97,8 +97,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 							},
 							{
 								node = {
-									id = "243",
 									class = "Assignment",
+									id = "243",
 									properties = {
 										{
 											CastRight = "false"
@@ -134,8 +134,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 							},
 							{
 								node = {
-									id = "242",
 									class = "Assignment",
+									id = "242",
 									properties = {
 										{
 											CastRight = "false"
@@ -171,15 +171,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 							},
 							{
 								node = {
-									id = "236",
 									class = "IfElse",
+									id = "236",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "249",
 												class = "Condition",
+												id = "249",
 												properties = {
 													{
 														Operator = "LessEqual"
@@ -206,15 +206,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 										},
 										{
 											node = {
-												id = "231",
 												class = "Sequence",
+												id = "231",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "248",
 															class = "Action",
+															id = "248",
 															properties = {
 																{
 																	Method = {
@@ -239,8 +239,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 													},
 													{
 														node = {
-															id = "217",
 															class = "Action",
+															id = "217",
 															properties = {
 																{
 																	Method = {
@@ -268,8 +268,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 										},
 										{
 											node = {
-												id = "235",
 												class = "Action",
+												id = "235",
 												properties = {
 													{
 														Method = {
@@ -297,8 +297,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Summon_Rogue11 = {
 							},
 							{
 								node = {
-									id = "343",
 									class = "Action",
+									id = "343",
 									properties = {
 										{
 											Method = {

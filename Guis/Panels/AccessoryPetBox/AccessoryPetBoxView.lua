@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetBox\\AccessoryPetBoxView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetBox\\AccessoryPetBoxView.lua
 
 local Class = require("Core.Framework.Class")
+local GameStringConfig = require("Data.gamestring_config_data")
 local UIView = require("Guis.UIView")
 local AccessoryPetBoxView = Class.LightClass("AccessoryPetBoxView", UIView)
 
@@ -29,12 +30,15 @@ function AccessoryPetBoxView:findObjects()
 end
 
 function AccessoryPetBoxView:applyPetInfoLayout()
-	local title = self.objectReference:GetRefValue("petInfoBasic")
+	local titleTransform = self.objectReference:GetRefValue("petInfoBasic")
 
-	title.gameObject:SetActiveEx(false)
+	self.titleUComponent = titleTransform:GetComponent("UComponent")
 
-	self.titleUComponent = title:GetComponent("UComponent")
-	self.objectReference:GetRefValue("wearTitle").textId = "穿搭详情"
+	self.titleUComponent.gameObject:SetActiveEx(false)
+
+	local wearPanelTitle = self.objectReference:GetRefValue("wearTitle")
+
+	wearPanelTitle.textId = tostring(GameStringConfig.APPEARANCE_CURRENT_SUIT.desc)
 	self.listAccessories.layoutTool.horizontalAlignment = CS.XGUI.EHorizontalAlignment.Left
 end
 

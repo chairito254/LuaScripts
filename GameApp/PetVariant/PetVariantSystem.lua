@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetVariant\\PetVariantSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetVariant\\PetVariantSystem.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Const = require("Common.Const.Const")

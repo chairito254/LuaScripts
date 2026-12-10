@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91092594.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91092594.lua
 
 return {
-	schema = 1,
 	startNodeId = 2,
 	dialogueId = 91092594,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -56,6 +56,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideMarkShare = true,
+					hideInteractionSign = false,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -68,9 +70,9 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
 					toplogoComList = {
+						vlog = true,
+						teamSpeech = true,
 						quest = true,
 						photo = true,
 						petFertility = true,
@@ -83,9 +85,7 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true
+						actionState = true
 					}
 				}
 			},
@@ -118,6 +118,10 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 2,
 				npcStaticId = 52417422,
 				npcId = 400102,
 				matchAudioDuration = true,
@@ -126,8 +130,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -218,6 +222,11 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
 				npcStaticId = 52417422,
 				npcId = 400102,
 				matchAudioDuration = true,
@@ -226,9 +235,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				anim = "Story_Announce_Start",
-				skipTime = 0,
-				portCount = 1,
 				animCfg = {
 					"Story_Announce_Start",
 					"Story_Announce_Loop",
@@ -287,6 +295,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1.5
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -308,11 +319,11 @@ return {
 				loopDurationVInput = 5
 			},
 			fields = {
-				templateId = 401052,
-				processingTime = 5.833,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 401052,
+				processingTime = 5.833,
 				aniStateList = {
 					"Story_Announce_Start",
 					"Story_Announce_Loop",
@@ -343,14 +354,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				visualizeDOF = false,
-				recombineQuality = 0,
-				openDof = true,
 				focalDistance = 117,
 				fStop = 22.03,
 				cameraId = 91103985,
-				squeezeFactor = 1
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = true
 			},
 			flowIn = {
 				In = 0
@@ -429,29 +440,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							outWeight = 0,
-							weightedMode = 0,
-							value = 0,
 							time = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							outWeight = 0,
+							value = 0,
+							weightedMode = 0
 						},
 						{
-							inTangent = 1,
-							outWeight = 0,
-							weightedMode = 0,
-							value = 1,
 							time = 1,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							outWeight = 0,
+							value = 1,
+							weightedMode = 0
 						}
 					}
 				}
@@ -469,12 +479,12 @@ return {
 				}
 			},
 			fields = {
-				cameraPreset = 0,
-				resetOrientation = true,
-				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				enableDefaultLookAt = true,
+				cameraPreset = 0,
+				resetOrientation = true,
+				reactPreset = 0
 			},
 			flowIn = {
 				In = 0

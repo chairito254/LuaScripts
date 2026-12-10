@@ -1,45 +1,45 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Chase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Chase.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Chase = {
 	behavior = {
-		useForRoute = false,
-		version = 14,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Chase",
+		version = 14,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				const = 0,
+				name = "tTargetActorId",
 				value = "0",
-				name = "tTargetActorId"
+				const = 0
 			},
 			{
 				type = "SpeedRateType",
-				value = "Mid",
 				name = "",
+				value = "Mid",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "Speed",
 				value = "0",
-				name = "Speed"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "10",
 						class = "Action",
+						id = "10",
 						properties = {
 							{
 								Method = {
@@ -82,8 +82,8 @@ local PBT_Behav_Com_Chase = {
 				},
 				{
 					node = {
-						id = "7",
 						class = "DecoratorLoop",
+						id = "7",
 						properties = {
 							{
 								Count = {
@@ -101,15 +101,15 @@ local PBT_Behav_Com_Chase = {
 						children = {
 							{
 								node = {
-									id = "8",
 									class = "Sequence",
+									id = "8",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Action",
+												id = "4",
 												properties = {
 													{
 														Method = {
@@ -167,8 +167,8 @@ local PBT_Behav_Com_Chase = {
 										},
 										{
 											node = {
-												id = "9",
 												class = "ReferencedBehavior",
+												id = "9",
 												properties = {
 													{
 														ReferenceBehavior = {

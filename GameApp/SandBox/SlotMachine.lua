@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SlotMachine.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SlotMachine.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
@@ -86,30 +86,33 @@ function SlotMachine:onSandboxReady()
 
 	self.fxRoot = self.shell.gameObject.transform:Find("Fx")
 	self.camera = self.shell.gameObject.transform:Find("Camera")
-	self.canvasRoot = self.shell.gameObject.transform:Find("Canvas")
-	self.leftPanel = self.canvasRoot:Find("Left")
-	self.midPanel = self.canvasRoot:Find("Mid")
-	self.rightPanel = self.canvasRoot:Find("Right")
+
+	local objectReference = self.shell.gameObject:GetComponent("ObjectReference")
+
+	self.canvasRoot = objectReference:GetRefValue("canvasRectTransform")
+	self.leftPanel = objectReference:GetRefValue("leftPanelRectTransform")
+	self.midPanel = objectReference:GetRefValue("midPanelRectTransform")
+	self.rightPanel = objectReference:GetRefValue("rightPanelRectTransform")
 	self.leftImages = {}
 
-	for i = 0, self.leftPanel.childCount - 1 do
-		table.insert(self.leftImages, self.leftPanel:GetChild(i))
+	for i = 1, 7 do
+		table.insert(self.leftImages, objectReference:GetRefValue("leftImage" .. i .. "RectTransform"))
 	end
 
 	table.insert(self.scrollImgs, self.leftImages)
 
 	self.midImages = {}
 
-	for i = 0, self.midPanel.childCount - 1 do
-		table.insert(self.midImages, self.midPanel:GetChild(i))
+	for i = 1, 7 do
+		table.insert(self.midImages, objectReference:GetRefValue("midImage" .. i .. "RectTransform"))
 	end
 
 	table.insert(self.scrollImgs, self.midImages)
 
 	self.rightImages = {}
 
-	for i = 0, self.rightPanel.childCount - 1 do
-		table.insert(self.rightImages, self.rightPanel:GetChild(i))
+	for i = 1, 7 do
+		table.insert(self.rightImages, objectReference:GetRefValue("rightImage" .. i .. "RectTransform"))
 	end
 
 	table.insert(self.scrollImgs, self.rightImages)

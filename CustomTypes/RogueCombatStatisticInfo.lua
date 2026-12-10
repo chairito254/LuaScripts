@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\RogueCombatStatisticInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\RogueCombatStatisticInfo.lua
 
 local Class = require("Core.Framework.Class")
 local CustomDict = require("Core.PropertySync.CustomDict")
@@ -144,6 +144,29 @@ function RogueCombatStatisticInfo:receiveHeal(realVal, combatContext)
 		return
 	end
 
+	local visitedCreations = {}
+	local creationDepth = 0
+	local maxCreationDepth = 10
+
+	while srcEntity and Utils.isCreation(srcEntity) do
+		if maxCreationDepth <= creationDepth then
+			CombatLogger.warn("rogue heal statistic creation master depth exceeded, templateId=%s, maxDepth=%s", srcEntity.templateId, maxCreationDepth)
+
+			return
+		end
+
+		creationDepth = creationDepth + 1
+
+		if visitedCreations[srcEntity] then
+			CombatLogger.warn("rogue heal statistic creation master cycle, templateId=%s", srcEntity.templateId)
+
+			return
+		end
+
+		visitedCreations[srcEntity] = true
+		srcEntity = srcEntity:getMasterEntity()
+	end
+
 	if not srcEntity then
 		CombatLogger.warn("rogue heal statistic missing srcEntity, abilityId=%s, buffTemplateId=%s, projectileTemplateId=%s", combatContext.abilityId, combatContext.buffTemplateId, combatContext.projectileTemplateId)
 
@@ -170,14 +193,14 @@ function RogueCombatStatisticInfo:receiveHeal(realVal, combatContext)
 		if Utils.isPlayer(srcEntity) then
 			srcEntity = srcEntity:getCurPetEntity()
 		else
-			CombatLogger.error("undefine heal case", srcEntity.className, srcEntity.templateId, combatContext.abilityId or combatContext.buffTemplateId or combatContext.projectileTemplateId)
+			CombatLogger.info("undefine heal case", srcEntity.className, srcEntity.templateId, combatContext.abilityId or combatContext.buffTemplateId or combatContext.projectileTemplateId)
 
 			return
 		end
 	end
 
 	if not srcEntity then
-		CombatLogger.warn("rogue heal statistic missing pet entity after player convert, abilityId=%s, buffTemplateId=%s, projectileTemplateId=%s", combatContext.abilityId, combatContext.buffTemplateId, combatContext.projectileTemplateId)
+		CombatLogger.info("rogue heal statistic missing pet entity after player convert, abilityId=%s, buffTemplateId=%s, projectileTemplateId=%s", combatContext.abilityId, combatContext.buffTemplateId, combatContext.projectileTemplateId)
 
 		return
 	end

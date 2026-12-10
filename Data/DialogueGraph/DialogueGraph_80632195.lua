@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80632195.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80632195.lua
 
 return {
 	startNodeId = 1,
@@ -30,6 +30,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = false,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -42,8 +43,7 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true
+					modeType = 2
 				}
 			},
 			flowIn = {
@@ -126,17 +126,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -214,17 +218,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -279,17 +287,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 12,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -350,17 +362,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -438,17 +454,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 9,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -539,11 +559,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 1,
 				templateId = 1004100,
 				processingTime = 0.933,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 1
 			},
 			flowIn = {
 				In = 0
@@ -561,11 +581,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 1,
 				templateId = 1004100,
 				processingTime = 3.05,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 1
 			},
 			flowIn = {
 				In = 0
@@ -609,11 +629,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 1,
-				isLooping = false,
 				templateId = 1004100,
 				processingTime = 1.033,
 				playAniType = 1,
+				entityType = 1,
+				isLooping = false,
 				aniStateList = {
 					"Behav_CryStart",
 					"Behav_CryLoop",

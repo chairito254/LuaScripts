@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HomeLandGoap\\HomeLandGoal.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HomeLandGoap\\HomeLandGoal.lua
 
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeLandGoal = {}
@@ -47,9 +47,9 @@ function HomeLandGoal.checkPreconditionState(action, currentState)
 end
 
 HomeLandGoal.GOAL_NAME = {
+	MoveToTarget = "moveToTarget",
 	EntityNeedWork = "entityNeedWork",
-	HasWorkTarget = "hasWorkTarget",
-	MoveToTarget = "moveToTarget"
+	HasWorkTarget = "hasWorkTarget"
 }
 
 return HomeLandGoal

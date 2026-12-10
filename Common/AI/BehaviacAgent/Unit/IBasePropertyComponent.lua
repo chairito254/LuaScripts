@@ -1,14 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IBasePropertyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IBasePropertyComponent.lua
 
 local Class = require("Core.Framework.Class")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local AiConst = require("Common.Const.AiConst")
+local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local PuppetData = require("Data.puppet_data")
 local sysConfigData = require("Data.sys_config_data")
 local Utils = require("Common.Utils.Utils")
 local VehicleUtils = require("Common.Utils.VehicleUtils")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
+local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local ResPointUtils = require("Common.Utils.ResPointUtils")
 local ListPool = require("Common.Container.ListPool")
 local lume = require("Core.Common.lume")
@@ -17,7 +19,20 @@ local string_isNilOrEmpty = string.isNilOrEmpty
 local string_notNilOrEmpty = string.notNilOrEmpty
 local table_clearArray = table.clearArray
 local ipairs = ipairs
+local bit = bit
 local IBasePropertyComponent = Class.Component("IBasePropertyComponent")
+
+local function getWorldDayTime(component)
+	if Utils.checkClient() then
+		return pg.space:getTimePeriod()
+	end
+
+	if component.ent.space then
+		return component.ent.space.timePeriod
+	end
+
+	return 0
+end
 
 function IBasePropertyComponent:getAIBlackboardValue(actorId, blackboardName)
 	actorId = actorId == 0 and self.ent.actorId or actorId
@@ -88,17 +103,13 @@ function IBasePropertyComponent:getBornState()
 end
 
 function IBasePropertyComponent:getDayTime()
-	if Utils.checkClient() then
-		local worldDayTime = pg.space:getTimePeriod()
+	local worldDayTime = getWorldDayTime(self)
 
-		return AiConst.WorldDayTime2AIDayTime[worldDayTime] or AiConst.AIDayTimeType.None
-	elseif self.ent.space then
-		local worldDayTime = self.ent.space.timePeriod
+	return AiConst.WorldDayTime2AIDayTime[worldDayTime] or AiConst.AIDayTimeType.None
+end
 
-		return AiConst.WorldDayTime2AIDayTime[worldDayTime] or AiConst.AIDayTimeType.None
-	end
-
-	return 0
+function IBasePropertyComponent:getDayTimeV2()
+	return getWorldDayTime(self)
 end
 
 function IBasePropertyComponent:getEntConfigData(actorId, propertyName)
@@ -166,7 +177,7 @@ function IBasePropertyComponent:isMasterOnSpecialRideWithoutPetSeat()
 
 	local master = ent:getMasterEntity()
 
-	return VehicleUtils.isEntityOnSpecialRideWithoutPetSeat(master)
+	return VehicleUtils.shouldPetFollowSpecialRide(ent, master)
 end
 
 function IBasePropertyComponent:getForbidFollowMasterCharStateList()
@@ -292,6 +303,36 @@ function IBasePropertyComponent:getPuppetData(actorId, dataKey, safeGet, default
 	return ret
 end
 
+function IBasePropertyComponent:getPatrolData(actorId, baseSpeedRateType, baseSpeed)
+	if actorId == 0 then
+		actorId = self.ent.actorId or 0
+	end
+
+	local ent = pg.getEntityByActorId(actorId)
+	local configData = ent and ent.templateId and PuppetData[ent.templateId]
+	local speedRateType = configData and BaseEnum.SpeedRateType[configData.patrolSpeedRateTypeOverwrite]
+
+	if speedRateType == nil then
+		return baseSpeedRateType, baseSpeed
+	end
+
+	local speed = configData.patrolSpeedOverwrite
+
+	if speed == nil or speed == 0 then
+		if speedRateType == BaseEnum.SpeedRateType.Slow then
+			speed = AIControllerUtils.getWalkSpeed(ent)
+		elseif speedRateType == BaseEnum.SpeedRateType.Mid then
+			speed = AIControllerUtils.getRunSpeed(ent)
+		elseif speedRateType == BaseEnum.SpeedRateType.Fast then
+			speed = AIControllerUtils.getSprintSpeed(ent)
+		else
+			speed = 1
+		end
+	end
+
+	return speedRateType, speed
+end
+
 function IBasePropertyComponent:getSelfId()
 	return self.ent.actorId
 end
@@ -317,6 +358,24 @@ function IBasePropertyComponent._checkRouteDayTime(routeDayTag, setDayTime)
 	end
 
 	return true
+end
+
+function IBasePropertyComponent._checkRouteDayTimeV2(routeDayTagV2, setDayTime)
+	if routeDayTagV2 and routeDayTagV2 > 0 and setDayTime and setDayTime > 0 then
+		local dayTimeFlag = bit.lshift(1, setDayTime - 1)
+
+		return bit.band(routeDayTagV2, dayTimeFlag) ~= 0
+	end
+
+	return true
+end
+
+function IBasePropertyComponent._checkRouteDayTimeByRouteRef(routeRef, setDayTime)
+	return IBasePropertyComponent._checkRouteDayTime(routeRef.dayTag, setDayTime)
+end
+
+function IBasePropertyComponent._checkRouteDayTimeV2ByRouteRef(routeRef, setDayTime)
+	return IBasePropertyComponent._checkRouteDayTimeV2(routeRef.dayTagV2, setDayTime)
 end
 
 function IBasePropertyComponent._checkRouteOtherTag(routeOtherTags, setOtherTag1, setOtherTag2, setOtherTag3)
@@ -384,19 +443,27 @@ function IBasePropertyComponent._getValidWeight(weight)
 end
 
 function IBasePropertyComponent:getRouteIdFromEntitySimple(actorId)
-	local dayTime = self:getDayTime()
 	local weatherId = self:getCurWeatherId(0)
 	local meteorologyId = self:getCurMeteorologyId(0)
+	local dayTime = self:getDayTime()
 
 	return self:getRouteIdFromEntity(actorId, dayTime, weatherId, meteorologyId, self.ent)
 end
 
-function IBasePropertyComponent:getRouteIdFromEntity(actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
-	local ent = actorId == 0 and self.ent or pg.getEntityByActorId(actorId)
+function IBasePropertyComponent:getRouteIdFromEntitySimpleV2(actorId)
+	local weatherId = self:getCurWeatherId(0)
+	local meteorologyId = self:getCurMeteorologyId(0)
+	local dayTime = self:getDayTimeV2()
+
+	return self:getRouteIdFromEntityV2(actorId, dayTime, weatherId, meteorologyId, self.ent)
+end
+
+local function getRouteIdFromEntityByDayTimeChecker(component, dayTimeChecker, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	local ent = actorId == 0 and component.ent or pg.getEntityByActorId(actorId)
 	local routeRefList = ent:getPatrolRouteRefList()
 
 	for _, routeRef in ipairs(routeRefList) do
-		if IBasePropertyComponent._checkRouteDayTime(routeRef.dayTag, dayTime) and IBasePropertyComponent._checkRouteWeatherId(routeRef.weatherIds, weatherId) and IBasePropertyComponent._checkRouteMeteorologyId(routeRef.meteorologyIds, meteorologyId) and IBasePropertyComponent._checkRouteEntityTag(routeRef.entityTagRoute, entityOrEntityTag) and IBasePropertyComponent._checkRouteOtherTag(routeRef.otherTags, otherTag1, otherTag2, otherTag3) then
+		if dayTimeChecker(routeRef, dayTime) and IBasePropertyComponent._checkRouteWeatherId(routeRef.weatherIds, weatherId) and IBasePropertyComponent._checkRouteMeteorologyId(routeRef.meteorologyIds, meteorologyId) and IBasePropertyComponent._checkRouteEntityTag(routeRef.entityTagRoute, entityOrEntityTag) and IBasePropertyComponent._checkRouteOtherTag(routeRef.otherTags, otherTag1, otherTag2, otherTag3) then
 			local routeIdSets = routeRef.routeGroup or AiConst.DefaultNullTable
 
 			if #routeIdSets > 1 then
@@ -431,6 +498,14 @@ function IBasePropertyComponent:getRouteIdFromEntity(actorId, dayTime, weatherId
 	return 0
 end
 
+function IBasePropertyComponent:getRouteIdFromEntity(actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	return getRouteIdFromEntityByDayTimeChecker(self, IBasePropertyComponent._checkRouteDayTimeByRouteRef, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+end
+
+function IBasePropertyComponent:getRouteIdFromEntityV2(actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	return getRouteIdFromEntityByDayTimeChecker(self, IBasePropertyComponent._checkRouteDayTimeV2ByRouteRef, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+end
+
 function IBasePropertyComponent:getRouteIdFromResPoint(getWithIndex, fixPointId, index)
 	local actorId, pointId = ResPointUtils.FromFixPointId(fixPointId)
 
@@ -442,19 +517,27 @@ function IBasePropertyComponent:getRouteIdFromResPoint(getWithIndex, fixPointId,
 end
 
 function IBasePropertyComponent:checkRouteIdIsValidSimple(routeId, actorId)
-	local dayTime = self:getDayTime()
 	local weatherId = self:getCurWeatherId(0)
 	local meteorologyId = self:getCurMeteorologyId(0)
+	local dayTime = self:getDayTime()
 
 	return self:checkRouteIdIsValid(routeId, actorId, dayTime, weatherId, meteorologyId, self.ent)
 end
 
-function IBasePropertyComponent:checkRouteIdIsValid(routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
-	local ent = actorId == 0 and self.ent or pg.getEntityByActorId(actorId)
+function IBasePropertyComponent:checkRouteIdIsValidSimpleV2(routeId, actorId)
+	local weatherId = self:getCurWeatherId(0)
+	local meteorologyId = self:getCurMeteorologyId(0)
+	local dayTime = self:getDayTimeV2()
+
+	return self:checkRouteIdIsValidV2(routeId, actorId, dayTime, weatherId, meteorologyId, self.ent)
+end
+
+local function checkRouteIdIsValidByDayTimeChecker(component, dayTimeChecker, routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	local ent = actorId == 0 and component.ent or pg.getEntityByActorId(actorId)
 	local routeRefList = ent:getPatrolRouteRefList()
 
 	for _, routeRef in ipairs(routeRefList) do
-		if IBasePropertyComponent._checkRouteDayTime(routeRef.dayTag, dayTime) and IBasePropertyComponent._checkRouteWeatherId(routeRef.weatherIds, weatherId) and IBasePropertyComponent._checkRouteMeteorologyId(routeRef.meteorologyIds, meteorologyId) and IBasePropertyComponent._checkRouteEntityTag(routeRef.entityTagRoute, entityOrEntityTag) and IBasePropertyComponent._checkRouteOtherTag(routeRef.otherTags, otherTag1, otherTag2, otherTag3) then
+		if dayTimeChecker(routeRef, dayTime) and IBasePropertyComponent._checkRouteWeatherId(routeRef.weatherIds, weatherId) and IBasePropertyComponent._checkRouteMeteorologyId(routeRef.meteorologyIds, meteorologyId) and IBasePropertyComponent._checkRouteEntityTag(routeRef.entityTagRoute, entityOrEntityTag) and IBasePropertyComponent._checkRouteOtherTag(routeRef.otherTags, otherTag1, otherTag2, otherTag3) then
 			local routeIdSets = routeRef.routeGroup or AiConst.DefaultNullTable
 
 			for _, routeIdSet in ipairs(routeIdSets) do
@@ -470,6 +553,14 @@ function IBasePropertyComponent:checkRouteIdIsValid(routeId, actorId, dayTime, w
 	end
 
 	return false
+end
+
+function IBasePropertyComponent:checkRouteIdIsValid(routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	return checkRouteIdIsValidByDayTimeChecker(self, IBasePropertyComponent._checkRouteDayTimeByRouteRef, routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+end
+
+function IBasePropertyComponent:checkRouteIdIsValidV2(routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
+	return checkRouteIdIsValidByDayTimeChecker(self, IBasePropertyComponent._checkRouteDayTimeV2ByRouteRef, routeId, actorId, dayTime, weatherId, meteorologyId, entityOrEntityTag, otherTag1, otherTag2, otherTag3)
 end
 
 return IBasePropertyComponent

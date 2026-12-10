@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetContextUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetContextUIProxy.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -21,7 +21,14 @@ return function(PetManagementUtils)
 		return PetManagementUtils.contextOwner == owner
 	end
 
+	function PetManagementUtils._resetTemplateDisplayType(param)
+		PetManagementUtils.displayType = param and param.displayType or UIConst.PET_SLOT_DISPLAY_TYPE.Normal
+	end
+
 	function PetManagementUtils.initTemplate(infoPanelTrans, midPanelTrans, param)
+		PetManagementUtils._resetTemplateDisplayType(param)
+
+		PetManagementUtils.onlyRenderMidPanel = false
 		PetManagementUtils.subDisplayType = UIConst.PET_SLOT_SUB_DISPLAY_TYPE.Normal
 		PetManagementUtils.param = param
 
@@ -38,6 +45,8 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils.initSimpleMidTemplate(midPanelTrans, param, isForbidAutoSelected, subDisplayType)
+		PetManagementUtils._resetTemplateDisplayType(param)
+
 		PetManagementUtils.subDisplayType = subDisplayType or UIConst.PET_SLOT_SUB_DISPLAY_TYPE.Normal
 
 		if isForbidAutoSelected then
@@ -71,6 +80,8 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._innerDestroy()
+		PetManagementUtils.cancelNormalSlotLoads()
+
 		for key, value in pairs(PetManagementUtils) do
 			if type(value) ~= "function" then
 				PetManagementUtils[key] = nil

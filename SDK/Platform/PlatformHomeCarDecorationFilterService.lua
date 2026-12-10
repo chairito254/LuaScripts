@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformHomeCarDecorationFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformHomeCarDecorationFilterService.lua
 
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -6,8 +6,8 @@ local logger = require("SDK.Platform.PlatformLogger")
 local PlatformHomeCarDecorationFilterService = {}
 
 PlatformHomeCarDecorationFilterService.Decision = {
-	Unknown = "unknown",
 	Block = "block",
+	Unknown = "unknown",
 	Allow = "allow"
 }
 PlatformHomeCarDecorationFilterService.REASON_SELF_HOME_CAR_DECORATION = "self_home_car_decoration"

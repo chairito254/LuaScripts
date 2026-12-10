@@ -1,75 +1,75 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CustomLoopAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CustomLoopAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_CustomLoopAnimation = {
 	behavior = {
 		agenttype = "CombatAgent",
+		useForRoute = true,
 		name = "PatrolTree/PatrolSubTree/ST_CustomLoopAnimation",
 		version = 5,
-		useForRoute = true,
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "float",
 				name = "tWaitTime",
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
 				const = "",
-				type = "string",
 				name = "tEmojiBubbleKey",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				const = 5,
-				type = "float",
 				name = "tEmojiBubbleTimeout",
-				value = "5"
+				value = "5",
+				type = "float"
 			},
 			{
 				const = "",
-				type = "string",
 				name = "tAnimationStartKey",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				const = "",
-				type = "string",
 				name = "tAnimationLoopKey",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				const = "",
-				type = "string",
 				name = "tAnimationEndKey",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				const = 5,
-				type = "float",
 				name = "tAnimationTimeout",
-				value = "5"
+				value = "5",
+				type = "float"
 			},
 			{
 				const = false,
-				type = "bool",
 				name = "tIsLoop",
-				value = "false"
+				value = "false",
+				type = "bool"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -94,8 +94,8 @@ local ST_CustomLoopAnimation = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {
@@ -129,8 +129,8 @@ local ST_CustomLoopAnimation = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {

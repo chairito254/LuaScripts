@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeCar\\HomeCarGroup.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeCar\\HomeCarGroup.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -72,6 +72,18 @@ function HomeCarGroup:tickHomeCarGroup()
 		self.waitDestroyTime = nil
 	end
 
+	local retry = self.carEntityRetry
+
+	if retry then
+		if not valid or self.carEntity or retry.space ~= pg.space or pg.game.homeCar:getHomeCarGroup(self.playerUID) ~= self then
+			self.carEntityRetry = nil
+		elseif Time.frameCount > retry.frame and pg.global.scene.isSceneReady and pg.global.scene:isSceneValid() then
+			self.carEntityRetry = nil
+
+			ClientUtils.tryWithLogErrorEx(self.createOrUpdateCarEntity, self, true)
+		end
+	end
+
 	return valid
 end
 
@@ -101,6 +113,7 @@ function HomeCarGroup:loadFullCampData(campCarEnt, basicInfo)
 end
 
 function HomeCarGroup:unloadFullCampData()
+	self.carEntityRetry = nil
 	self.campCarEnt = nil
 
 	self:destroyOrnamentEntities()
@@ -209,6 +222,10 @@ function HomeCarGroup:leaveSpaceEntities(space)
 		return
 	end
 
+	if self.carEntityRetry and self.carEntityRetry.space == space then
+		self.carEntityRetry = nil
+	end
+
 	self:leaveEntitySpace(self.boardEntity, space)
 	self:leaveEntitySpace(self.carEntity, space)
 
@@ -260,8 +277,9 @@ function HomeCarGroup:destroyGroupEntities()
 	self:destroyOrnamentEntities()
 end
 
-function HomeCarGroup:createOrUpdateCarEntity()
+function HomeCarGroup:createOrUpdateCarEntity(isRetry)
 	if not self.carEntity then
+		local createSpace = pg.space
 		local placeConfig = self:getHomePlaceConfig()
 		local carPosition, carRotation = self:getCarPlacePosition(placeConfig.carPosition)
 
@@ -270,12 +288,29 @@ function HomeCarGroup:createOrUpdateCarEntity()
 			position = carPosition,
 			rotation = carRotation
 		})
+
+		if not self.carEntity then
+			self.carEntityRetry = nil
+
+			if not isRetry and createSpace then
+				self.carEntityRetry = {
+					space = createSpace,
+					frame = Time.frameCount
+				}
+			end
+
+			return
+		end
 	end
+
+	self.carEntityRetry = nil
 
 	self.carEntity:setCarData(self.basicInfo)
 end
 
 function HomeCarGroup:destroyCarEntity()
+	self.carEntityRetry = nil
+
 	if self.carEntity then
 		ClientUtils.safeDestroy(self.carEntity)
 

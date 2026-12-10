@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Attribute\\ActorCombatAttribute.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Attribute\\ActorCombatAttribute.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -39,7 +39,7 @@ function ActorCombatAttribute:ctor(actorInterface, attributeModifier)
 				}
 			end
 
-			if puppetData.walkSpeedRange then
+			if puppetData.walkspeedRange then
 				self.walkSpeedRange = {
 					puppetData.walkspeedRange[1],
 					puppetData.walkspeedRange[2]
@@ -73,7 +73,7 @@ function ActorCombatAttribute:ctor(actorInterface, attributeModifier)
 				}
 			end
 
-			if petData.walkSpeedRange then
+			if petData.walkspeedRange then
 				self.walkSpeedRange = {
 					petData.walkspeedRange[1],
 					petData.walkspeedRange[2]
@@ -229,6 +229,26 @@ end
 
 function ActorCombatAttribute:getGroupAttribute(attributeId)
 	return self:getAttribValue(attributeId)
+end
+
+function ActorCombatAttribute.clampAttributeValue(attributeId, value)
+	local range = pg.global.abilityMgr.attributeRangeMap[attributeId]
+
+	if not range then
+		return value
+	end
+
+	local min, max = unpack(range)
+
+	if min ~= nil and value < min then
+		return min
+	end
+
+	if max ~= nil and max < value then
+		return max
+	end
+
+	return value
 end
 
 function ActorCombatAttribute.checkAttributeValue(attributeId, value)
@@ -461,7 +481,13 @@ function ActorCombatAttribute:getDashSpeedRatio()
 end
 
 function ActorCombatAttribute:getEggModeSpeedRatio()
-	return self:getRawGroupAttribRatioValue(AttributeConst.speed_ratio_egg_mode_v)
+	local ratio = self:getRawGroupAttribRatioValue(AttributeConst.speed_ratio_egg_mode_v)
+
+	if self.entity and self.entity.fallenEggMode then
+		ratio = ratio * self:getRawAttribRatioValue(AttributeConst.speed_ratio_fallen_v)
+	end
+
+	return ratio
 end
 
 function ActorCombatAttribute:getDBNOSpeedRatio()
@@ -558,8 +584,8 @@ function ActorCombatAttribute:getWalkSpeed()
 	local curModelScale = self.actorInterface:getCurModelScale() or 1
 	local walkSpeed = self:getRawSpeed(AttributeConst.walkspeed_v) * curModelScale
 
-	if self.walkspeedRange then
-		walkSpeed = math.clamp(walkSpeed, self.walkspeedRange[1], self.walkspeedRange[2])
+	if self.walkSpeedRange then
+		walkSpeed = math.clamp(walkSpeed, self.walkSpeedRange[1], self.walkSpeedRange[2])
 	end
 
 	return (walkSpeed + self._baseAttr[AttributeConst.walkspeed_cur]) * self:getRawAttribRatioValue(AttributeConst.speed_ratio_walk_v) * self:getRawGroupAttribRatioValue(AttributeConst.speed_ratio_load_adjustment_v)

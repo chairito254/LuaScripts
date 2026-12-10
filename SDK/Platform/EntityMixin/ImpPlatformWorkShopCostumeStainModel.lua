@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformWorkShopCostumeStainModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformWorkShopCostumeStainModel.lua
 
 local M = {}
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 
 function M:onSubmitChanged(index, name, sprite, callback)
 	local function wrappedCallback(res, ...)

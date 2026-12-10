@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10222_Elite.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10222_Elite.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10222_Elite = {
 	behavior = {
-		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10222_Elite",
+		useForRoute = false,
 		version = 62,
 		agenttype = "PuppetAgent",
 		properties = {},
@@ -13,69 +13,69 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 			{
 				name = "CurrentDistToTarget",
 				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
 				name = "CurrentBoxDistToTarget",
 				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
 				name = "goBackDist",
 				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
 				name = "skillStopDist",
 				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
 				name = "tWeight_Group_SideWalk",
 				type = "int",
-				value = "100",
-				const = 100
+				const = 100,
+				value = "100"
 			},
 			{
 				name = "tWeight_Group_Wait",
 				type = "int",
-				value = "100",
-				const = 100
+				const = 100,
+				value = "100"
 			},
 			{
 				name = "tWeight_Group_Angry",
 				type = "int",
-				value = "100",
-				const = 100
+				const = 100,
+				value = "100"
 			},
 			{
 				name = "attackWeight",
 				type = "int",
-				value = "100",
-				const = 100
+				const = 100,
+				value = "100"
 			},
 			{
 				name = "sideWalkWeight",
 				type = "int",
-				value = "10",
-				const = 10
+				const = 10,
+				value = "10"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "344",
 			class = "Sequence",
+			id = "344",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "347",
 						class = "Assignment",
+						id = "347",
 						properties = {
 							{
 								CastRight = "false"
@@ -97,8 +97,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "346",
 						class = "Condition",
+						id = "346",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -120,8 +120,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "345",
 						class = "Assignment",
+						id = "345",
 						properties = {
 							{
 								CastRight = "false"
@@ -157,8 +157,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "351",
 						class = "Assignment",
+						id = "351",
 						properties = {
 							{
 								CastRight = "false"
@@ -180,8 +180,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "352",
 						class = "Assignment",
+						id = "352",
 						properties = {
 							{
 								CastRight = "false"
@@ -203,22 +203,22 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "394",
 						class = "Sequence",
+						id = "394",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "390",
 									class = "IfElse",
+									id = "390",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "389",
 												class = "Condition",
+												id = "389",
 												properties = {
 													{
 														Operator = "GreaterEqual"
@@ -240,8 +240,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 										},
 										{
 											node = {
-												id = "392",
 												class = "Action",
+												id = "392",
 												properties = {
 													{
 														Method = {
@@ -299,8 +299,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 										},
 										{
 											node = {
-												id = "391",
 												class = "Noop",
+												id = "391",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -311,8 +311,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 							},
 							{
 								node = {
-									id = "395",
 									class = "Action",
+									id = "395",
 									properties = {
 										{
 											Method = {
@@ -352,15 +352,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 							},
 							{
 								node = {
-									id = "423",
 									class = "IfElse",
+									id = "423",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "425",
 												class = "Condition",
+												id = "425",
 												properties = {
 													{
 														Operator = "Greater"
@@ -382,8 +382,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 										},
 										{
 											node = {
-												id = "426",
 												class = "Action",
+												id = "426",
 												properties = {
 													{
 														Method = {
@@ -423,8 +423,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 										},
 										{
 											node = {
-												id = "396",
 												class = "Action",
+												id = "396",
 												properties = {
 													{
 														Method = {
@@ -470,8 +470,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "DecoratorLoop",
+						id = "3",
 						properties = {
 							{
 								Count = {
@@ -489,8 +489,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 						children = {
 							{
 								node = {
-									id = "348",
 									class = "SelectorProbability",
+									id = "348",
 									properties = {
 										{
 											UntilSuccessOrEnd = false
@@ -500,8 +500,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 									children = {
 										{
 											node = {
-												id = "349",
 												class = "DecoratorWeight",
+												id = "349",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -516,29 +516,29 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 												children = {
 													{
 														node = {
-															id = "376",
 															class = "Sequence",
+															id = "376",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "413",
 																		class = "Sequence",
+																		id = "413",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "411",
 																					class = "IfElse",
+																					id = "411",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "412",
 																								class = "Condition",
+																								id = "412",
 																								properties = {
 																									{
 																										Operator = "Greater"
@@ -560,8 +560,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "418",
 																								class = "Action",
+																								id = "418",
 																								properties = {
 																									{
 																										Method = {
@@ -601,8 +601,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "410",
 																								class = "Noop",
+																								id = "410",
 																								properties = {},
 																								attachments = {},
 																								children = {}
@@ -613,8 +613,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																			},
 																			{
 																				node = {
-																					id = "414",
 																					class = "SelectorProbability",
+																					id = "414",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -624,8 +624,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																					children = {
 																						{
 																							node = {
-																								id = "416",
 																								class = "DecoratorWeight",
+																								id = "416",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -640,15 +640,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																								children = {
 																									{
 																										node = {
-																											id = "428",
 																											class = "Sequence",
+																											id = "428",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "431",
 																														class = "Action",
+																														id = "431",
 																														properties = {
 																															{
 																																Method = {
@@ -706,8 +706,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																												},
 																												{
 																													node = {
-																														id = "419",
 																														class = "Action",
+																														id = "419",
 																														properties = {
 																															{
 																																Method = {
@@ -753,8 +753,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "415",
 																								class = "DecoratorWeight",
+																								id = "415",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -769,15 +769,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																								children = {
 																									{
 																										node = {
-																											id = "429",
 																											class = "Sequence",
+																											id = "429",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "432",
 																														class = "Action",
+																														id = "432",
 																														properties = {
 																															{
 																																Method = {
@@ -835,8 +835,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																												},
 																												{
 																													node = {
-																														id = "420",
 																														class = "Action",
+																														id = "420",
 																														properties = {
 																															{
 																																Method = {
@@ -882,8 +882,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "421",
 																								class = "DecoratorWeight",
+																								id = "421",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -898,15 +898,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																								children = {
 																									{
 																										node = {
-																											id = "430",
 																											class = "Sequence",
+																											id = "430",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "433",
 																														class = "Action",
+																														id = "433",
 																														properties = {
 																															{
 																																Method = {
@@ -964,8 +964,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																												},
 																												{
 																													node = {
-																														id = "422",
 																														class = "Action",
+																														id = "422",
 																														properties = {
 																															{
 																																Method = {
@@ -1017,15 +1017,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																},
 																{
 																	node = {
-																		id = "407",
 																		class = "Sequence",
+																		id = "407",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "408",
 																					class = "Compute",
+																					id = "408",
 																					properties = {
 																						{
 																							Operator = "Add"
@@ -1052,8 +1052,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																			},
 																			{
 																				node = {
-																					id = "406",
 																					class = "Assignment",
+																					id = "406",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1084,8 +1084,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 										},
 										{
 											node = {
-												id = "350",
 												class = "DecoratorWeight",
+												id = "350",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -1100,22 +1100,22 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 												children = {
 													{
 														node = {
-															id = "359",
 															class = "Sequence",
+															id = "359",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "404",
 																		class = "Sequence",
+																		id = "404",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "405",
 																					class = "Assignment",
+																					id = "405",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1137,8 +1137,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																			},
 																			{
 																				node = {
-																					id = "403",
 																					class = "Assignment",
+																					id = "403",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1163,22 +1163,22 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																},
 																{
 																	node = {
-																		id = "364",
 																		class = "Selector",
+																		id = "364",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "363",
 																					class = "Sequence",
+																					id = "363",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "374",
 																								class = "Condition",
+																								id = "374",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -1200,8 +1200,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "362",
 																								class = "Condition",
+																								id = "362",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1223,8 +1223,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "369",
 																								class = "Compute",
+																								id = "369",
 																								properties = {
 																									{
 																										Operator = "Sub"
@@ -1251,15 +1251,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "361",
 																								class = "Selector",
+																								id = "361",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "360",
 																											class = "Action",
+																											id = "360",
 																											properties = {
 																												{
 																													Method = {
@@ -1299,8 +1299,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																									},
 																									{
 																										node = {
-																											id = "365",
 																											class = "Action",
+																											id = "365",
 																											properties = {
 																												{
 																													Method = {
@@ -1340,15 +1340,15 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																			},
 																			{
 																				node = {
-																					id = "366",
 																					class = "Sequence",
+																					id = "366",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "367",
 																								class = "Condition",
+																								id = "367",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1370,8 +1370,8 @@ local ST_Monster_AutoCombat_Egg_10222_Elite = {
 																						},
 																						{
 																							node = {
-																								id = "368",
 																								class = "Action",
+																								id = "368",
 																								properties = {
 																									{
 																										Method = {

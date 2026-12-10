@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_HeartBreak.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_HeartBreak.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_HeartBreak = {
 	behavior = {
-		version = 5,
-		useForRoute = true,
 		agenttype = "CombatAgent",
+		version = 5,
 		name = "PatrolTree/PatrolSubTree/ST_HeartBreak",
+		useForRoute = true,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {
@@ -54,8 +54,8 @@ local ST_HeartBreak = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Wait",
+						id = "4",
 						properties = {
 							{
 								Time = {

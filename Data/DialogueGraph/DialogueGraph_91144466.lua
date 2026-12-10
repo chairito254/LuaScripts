@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91144466.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91144466.lua
 
 return {
 	schema = 1,
@@ -29,21 +29,25 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
-					showHud = true,
-					hideTopLogo = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
-					blockCameraZoom = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
 					toplogoComList = {
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
 						bubble = true,
 						alert = true,
 						actionState = true,
@@ -54,11 +58,7 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true
+						npc = true
 					}
 				}
 			},
@@ -85,6 +85,8 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -94,7 +96,9 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0

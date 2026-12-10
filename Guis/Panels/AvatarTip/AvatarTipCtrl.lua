@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarTip\\AvatarTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarTip\\AvatarTipCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -97,6 +97,10 @@ end
 function AvatarTipCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	ClientTextUtils.setText(self.view.contextText, pg.getLocalizationText(info.desc))
+
+	if info.autoSaveData and not info.isFeedTrial and not pg.me then
+		pg.global.sdkManager:reportLoadingStep("open_avatar_restore_dialog", "success")
+	end
 end
 
 function AvatarTipCtrl:onShow()

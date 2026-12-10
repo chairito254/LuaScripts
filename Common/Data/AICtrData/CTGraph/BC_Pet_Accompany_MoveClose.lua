@@ -1,7 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Pet_Accompany_MoveClose.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Pet_Accompany_MoveClose.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 5
+
 local _C = CTHelper.SafeCall
 
 function _M.executeTickLodTrigger(flow)

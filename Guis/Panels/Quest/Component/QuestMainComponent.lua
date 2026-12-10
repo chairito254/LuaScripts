@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\Component\\QuestMainComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\Component\\QuestMainComponent.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
@@ -14,7 +14,19 @@ local RedDotConst = require("Const.RedDotConst")
 local QuestMainComponent = Class.LightClass("QuestMainComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 
-local function setLocationText(text, location)
+local function setLocationText(text, location, placeUWidget, locationIconTransform)
+	if NotNil(placeUWidget) then
+		placeUWidget:SetActive(location ~= nil)
+	elseif NotNil(locationIconTransform) then
+		locationIconTransform.gameObject:SetActiveEx(location ~= nil)
+	end
+
+	if location == nil then
+		ClientTextUtils.setText(text, "")
+
+		return
+	end
+
 	if location.gameString then
 		ClientTextUtils.setText(text, pg.getGameString(location.gameString))
 	else
@@ -23,24 +35,31 @@ local function setLocationText(text, location)
 end
 
 local ANIName = {
-	ANI_SECTION_LEFT_OUT = "VX_Node_Story_Chapter_LeftOut",
-	ANI_PANEL_IN = "VX_Pb_Quest_In",
 	ANI_SECTION_RIGHT_IN = "VX_Node_Story_Chapter_RightIn",
-	ANI_SECTION_LEFT_IN = "VX_Node_Story_Chapter_LeftIn",
-	ANI_SECTION_RIGHT_OUT = "VX_Node_Story_Chapter_RightOut",
 	ANI_SECTION_NORMAL_IN = "VX_Node_Story_Chapter_PreviousLine_In",
+	ANI_SECTION_RIGHT_OUT = "VX_Node_Story_Chapter_RightOut",
+	ANI_PANEL_IN = "VX_Pb_Quest_In",
 	ANI_SECTION_NORMAL_LOOP = "VX_Node_Story_Chapter_Loop",
-	ANI_ATB_IN = "VX_Pb_Quest_HandBook_In"
+	ANI_SECTION_LEFT_OUT = "VX_Node_Story_Chapter_LeftOut",
+	ANI_SECTION_LEFT_IN = "VX_Node_Story_Chapter_LeftIn"
+}
+local EMPTY_TAB_BG_TYPES = {
+	[QuestConst.MainType.Story] = 0,
+	[QuestConst.MainType.Quest] = 4,
+	[QuestConst.MainType.Adventure] = 3,
+	[QuestConst.MainType.Clue] = 1
+}
+local RECOMMEND_LEVEL_COLORS = {
+	[0] = "FFB2B2",
+	"FFEF82",
+	"BDF561"
 }
 local DETAIL_TYPE = {
-	CHAPTER = 1,
-	CLUE_TIP = 4,
 	CLUE = 3,
-	SECTION = 2
+	SECTION = 2,
+	CHAPTER = 1,
+	CLUE_TIP = 4
 }
-
-QuestMainComponent.BG_NORAML_EMPTY = "$UI_Img_Quest_BgImage.png"
-QuestMainComponent.BG_CLUE_EMPTY = "$UI_Img_Quest_ClueBgImage.png"
 
 function QuestMainComponent:ctor(ctrl)
 	UIComponent.ctor(self, ctrl)
@@ -49,17 +68,71 @@ function QuestMainComponent:ctor(ctrl)
 	self:init()
 end
 
+function QuestMainComponent:updateQuestBackground(pageIndex)
+	if pageIndex < 0 or pageIndex > 5 then
+		return
+	end
+
+	self.view.root:TryChangePage("TaskType", pageIndex, false, false, false)
+end
+
+function QuestMainComponent:onDestroy()
+	if self.view and NotNil(self.view.mainPanel) and self.view.mainPanel.luaTryChangePage == self.backgroundControllerChanged then
+		self.view.mainPanel.luaTryChangePage = nil
+	end
+end
+
 function QuestMainComponent:init()
-	return
+	local success, pageIndex = self.view.mainPanel:TryGetCurrentPage("TaskType")
+
+	if success then
+		self:updateQuestBackground(pageIndex)
+	end
 end
 
 function QuestMainComponent:onInputDeviceChanged(deviceType)
 	return
 end
 
+function QuestMainComponent:refreshDetailContent()
+	self.view:refreshDetailContentRefs()
+
+	function self.view.taskObjectiveList.luaRenderItem(button, index, data)
+		self:onRenderQuestObjectiveItem(button, index, data)
+	end
+
+	function self.view.clueTargetUList.luaRenderItem(button, index, data)
+		self:onRenderQuestObjectiveItem(button, index, data)
+	end
+end
+
 function QuestMainComponent:addListener()
+	function self.backgroundControllerChanged(controllerName, pageIndex)
+		if controllerName == "TaskType" then
+			self:updateQuestBackground(pageIndex)
+		end
+	end
+
+	self.view.mainPanel.luaTryChangePage = self.backgroundControllerChanged
+
 	function self.view.chapterTypeList.luaRenderItem(button, index, data)
 		self:onRenderChapterTypeItem(button, index, data)
+	end
+
+	if self.view.listTempClueUList then
+		function self.view.listTempClueUList.luaRenderItem(button, index, data)
+			if data.clues then
+				local clueList = button:GetComponent("ObjectReference"):GetRefValue("clueListUList")
+
+				function clueList.luaRenderItem(clueButton, clueIndex, clueData)
+					self:onRenderClueItem(clueButton, clueIndex, clueData.chapterTypeData)
+				end
+
+				clueList:SetList(data.clues)
+			else
+				self:onRenderChapterTypeItem(button, index, data.chapterTypeData)
+			end
+		end
 	end
 
 	function self.view.taskObjectiveList.luaRenderItem(button, index, data)
@@ -88,6 +161,20 @@ function QuestMainComponent:addListener()
 
 	function self.view.sourceBtn.luaClick()
 		self:onclickSourceBtn()
+	end
+
+	if self.view.clueTraceBtn then
+		function self.view.clueTraceBtn.luaClick()
+			self:traceQuestByType(true)
+		end
+
+		function self.view.clueCancelBtn.luaClick()
+			self:traceQuestByType(false)
+		end
+
+		function self.view.clueGoBtn.luaClick()
+			self:onclickSourceBtn()
+		end
 	end
 
 	function self.view.filterBtn.luaClick()
@@ -122,6 +209,10 @@ function QuestMainComponent:onQuestTraceChange(data)
 		questId = data.questId
 	elseif data ~= nil and data.questData ~= nil then
 		questId = data.questData.configId
+	end
+
+	if self.curDetailType == DETAIL_TYPE.CLUE_TIP and self.adventureGotoClueQuestId == questId then
+		self:refreshClueTipState()
 	end
 
 	if self.curQuestId ~= nil and self.curQuestId == questId then
@@ -178,29 +269,98 @@ function QuestMainComponent:onShow(mainType, selectQuestId)
 	end
 
 	self.view.mainPanel:TryChangePage("Type", 0)
-	self.view.mainPanel:TryChangePage("TaskManual", mainType - 1)
+	self.view.root:TryChangePage("TaskManual", mainType - 1)
+	self:refreshDetailContent()
 
 	self.allSubTypes, self.selectInfo = self.model:getAllChapterTypes(mainType, selectQuestId)
-	self.autoSelectEmptyChapterId = self.selectInfo ~= nil and self.selectInfo.sectionId == nil and self.selectInfo.chapterId or nil
 
-	local hasSubTypes = #self.allSubTypes > 0
+	local isDefaultAdventure = mainType == QuestConst.MainType.Adventure and selectQuestId == nil
 
-	if hasSubTypes then
-		local selectIndex = self.selectInfo and self.selectInfo.index or nil
+	if isDefaultAdventure then
+		self.selectInfo = nil
 
-		self.view.chapterTypeList:SetList(self.allSubTypes)
+		for i, data in ipairs(self.allSubTypes) do
+			if data.tIndex ~= 1 then
+				local section = data.sections and data.sections[1] or data
 
-		if selectIndex ~= nil then
-			TimerManager.addSpecificFrameCb(2, false, function()
-				if self.view then
-					self.view.chapterTypeList:GoToIndex(selectIndex, true)
-				end
-			end)
+				self.selectInfo = {
+					chapterType = data.chapterType,
+					chapterId = data.chapterId,
+					sectionId = section.sectionId,
+					index = i - 1
+				}
+
+				break
+			end
 		end
 	end
 
+	self.autoSelectEmptyChapterId = self.selectInfo ~= nil and self.selectInfo.sectionId == nil and self.selectInfo.chapterId or nil
+
+	local hasSubTypes = #self.allSubTypes > 0
+	local chapterTypeList = self.view.chapterTypeList
+	local listData = self.allSubTypes
+	local selectIndex = self.selectInfo and self.selectInfo.index or nil
+
+	if mainType == QuestConst.MainType.Clue and self.view.listTempClueUList then
+		chapterTypeList = self.view.listTempClueUList
+		listData = {}
+
+		local clueGroup, clueTitleIndex
+
+		selectIndex = nil
+
+		local selectedQuestId = self.selectInfo and self.selectInfo.questId
+
+		for _, data in ipairs(self.allSubTypes) do
+			if data.tIndex == 1 then
+				listData[#listData + 1] = {
+					tIndex = 0,
+					chapterTypeData = data
+				}
+				clueTitleIndex = #listData - 1
+				clueGroup = nil
+			else
+				if not clueGroup then
+					clueGroup = {
+						tIndex = 1,
+						clues = {}
+					}
+					listData[#listData + 1] = clueGroup
+				end
+
+				clueGroup.clues[#clueGroup.clues + 1] = {
+					tIndex = 0,
+					chapterTypeData = data
+				}
+
+				if data.quest.questId == selectedQuestId then
+					selectIndex = clueTitleIndex or #listData - 1
+				end
+			end
+		end
+	end
+
+	self.currentChapterTypeList = chapterTypeList
+
+	chapterTypeList:SetList(listData)
+
+	if isDefaultAdventure then
+		chapterTypeList:GoToIndex(0, true)
+	end
+
+	if hasSubTypes and selectIndex ~= nil and not isDefaultAdventure then
+		local listDataSource = self.allSubTypes
+
+		TimerManager.addSpecificFrameCb(2, false, function()
+			if self.view and self.currentChapterTypeList == chapterTypeList and self.allSubTypes == listDataSource then
+				chapterTypeList:GoToIndex(selectIndex, true)
+			end
+		end)
+	end
+
 	if mainType == QuestConst.MainType.Adventure or mainType == QuestConst.MainType.Clue then
-		local ret, intro = self.model:getMapAreaFilterIntro()
+		local ret, intro = self.model:getMapAreaFilterIntro(mainType)
 
 		if ret then
 			ClientTextUtils.setText(self.view.filterBtnTxt, intro)
@@ -219,16 +379,16 @@ function QuestMainComponent:onShow(mainType, selectQuestId)
 		self.view.mainPanel:TryChangePage("Empty", hasSubTypes and 0 or 1)
 	end
 
+	ClientTextUtils.setText(self.view.emptyQuestText, pg.getGameString("QUEST_EMPTY_NO_QUEST"))
+	ClientTextUtils.setText(self.view.emptyFilterText, pg.getGameString("QUEST_EMPTY_NO_FIND_QUEST"))
+
 	if hasSubTypes then
 		self.view.rootAni:Play(ANIName.ANI_PANEL_IN)
 	else
+		self:updateQuestBackground(EMPTY_TAB_BG_TYPES[mainType])
 		self.view.mainPanel:TryChangePage("Forbid", 0)
 		self.view.clueBtnUWidget:SetActive(false)
 		LuaUIUtils.setUIViewVisible(self.view.clueCountdownUWidget, false)
-
-		local imagePanel = mainType == QuestConst.MainType.Clue and QuestMainComponent.BG_CLUE_EMPTY or QuestMainComponent.BG_NORAML_EMPTY
-
-		self.view.mainBg:SetUrlWithCallback(imagePanel, nil)
 	end
 end
 
@@ -399,12 +559,10 @@ function QuestMainComponent:onRenderSectionItem(btn, index, data)
 	local location = self.model:getSectionLocation(data.chapterId, data.sectionId)
 
 	btn:TryChangePage("Clue", location ~= nil and 0 or 1)
+	setLocationText(itemComs.locationTxt, not isUnReceive and location or nil)
 
 	if location ~= nil then
-		if not isUnReceive then
-			setLocationText(itemComs.locationTxt, location)
-		else
-			ClientTextUtils.setText(itemComs.locationTxt, "")
+		if isUnReceive then
 			btn:TryChangePage("Clue", 1)
 		end
 	else
@@ -413,7 +571,8 @@ function QuestMainComponent:onRenderSectionItem(btn, index, data)
 
 	local isTracing = QuestUtils.isQuestTracing(questId) or QuestUtils.isRootQuestTracing(questId)
 	local isQuitHomeland = QuestUtils.needQuitOtherHomeland(questId)
-	local forbid = QuestUtils.needQuitTeam(questId) or isQuitHomeland or QuestUtils.isQuestGroupForbidByBlacklist(questId) or QuestUtils.hasRunCondServerTimeRestriction(questId)
+	local mutexBlocked = QuestUtils.hasReceivedQuestInMutexGroup(QuestUtils.getQuestMutexId(questId), questId)
+	local forbid = QuestUtils.needQuitTeam(questId) or isQuitHomeland or QuestUtils.isQuestGroupForbidByBlacklist(questId) or QuestUtils.hasRunCondServerTimeRestriction(questId) or mutexBlocked
 
 	btn:TryChangePage("Track", isTracing and not forbid and 1 or 0)
 	btn:TryChangePage("Forbid", forbid and 1 or 0)
@@ -478,7 +637,7 @@ function QuestMainComponent:onRenderSectionItem(btn, index, data)
 end
 
 function QuestMainComponent:onRenderClueItem(btn, index, data)
-	local itemComs = self.view:getMainQuestChapterItemComs(btn)
+	local itemComs = self.view:getClueItemComs(btn)
 	local questId = data.quest.questId
 	local questConfig = QuestUtils.getQuestConfig(questId)
 
@@ -486,23 +645,18 @@ function QuestMainComponent:onRenderClueItem(btn, index, data)
 		return
 	end
 
-	ClientTextUtils.setTextWithId(itemComs.nameTxt, questConfig.name)
-	itemComs.closeTag:SetActive(false)
+	ClientTextUtils.setTextWithId(itemComs.txtNameUSDFText, questConfig.name)
+	itemComs.countdownUWidget:SetActive(false)
 
 	if QuestUtils.hasCloseCondTimeToken(questId) then
-		itemComs.closeTag:SetActive(true)
-		ClientTextUtils.setText(itemComs.closeTagText, pg.getGameString("QUEST_TIME_TOKEN_TIME_LIMITED"))
+		itemComs.countdownUWidget:SetActive(true)
+		ClientTextUtils.setText(itemComs.textUSDFText, pg.getGameString("QUEST_TIME_TOKEN_TIME_LIMITED"))
 	end
 
 	local location = self.model:getClueLocation(questId)
 
 	btn:TryChangePage("Clue", location ~= nil and 0 or 1)
-
-	if location ~= nil then
-		setLocationText(itemComs.locationTxt, location)
-	else
-		ClientTextUtils.setTextWithId(itemComs.clueTxt, questConfig.name)
-	end
+	setLocationText(itemComs.locationInfoUSDFText, location, nil, itemComs.locationIconRectTransform)
 
 	local isTracing = pg.game.map:checkTrackMarkExists(questId)
 	local isQuitHomeland = QuestUtils.needQuitOtherHomeland(questId)
@@ -531,6 +685,11 @@ function QuestMainComponent:onRenderClueItem(btn, index, data)
 			return
 		end
 
+		if self.curSectionBtn and self.curSectionBtn ~= btn then
+			self.curSectionBtn.isSelected = false
+		end
+
+		self.curSectionBtn = btn
 		btn.isSelected = true
 
 		self.model:setClueRedPointState(questId)
@@ -547,6 +706,7 @@ function QuestMainComponent:onRenderClueItem(btn, index, data)
 
 	if self.selectInfo ~= nil and self.selectInfo.questId == questId then
 		self.selectInfo = nil
+		btn.isSelected = false
 
 		btn.luaClick()
 	end
@@ -568,6 +728,7 @@ function QuestMainComponent:onClickChapterItem(data)
 	self.curDetailType = DETAIL_TYPE.CHAPTER
 
 	self.view.mainPanel:TryChangePage("Type", 1)
+	self:refreshDetailContent()
 	self.view.mainPanel:TryChangePage("Select", 1)
 
 	self.curChapterData = data
@@ -578,15 +739,11 @@ function QuestMainComponent:onClickChapterItem(data)
 	ClientTextUtils.setTextWithId(self.view.titleInfoUSDFText, "")
 	ClientTextUtils.setTextWithId(self.view.taskUSDFText, chapterData.chapterDesc)
 	self.view.mainPanel:TryChangePage("Clue", 1)
-
-	if chapterData.imagePanel then
-		self.view.mainBg:SetUrlWithCallback(chapterData.imagePanel, nil)
-	end
-
 	self:refreshChapterProgressReward(data.chapterId)
 	self.view.clueBtnUWidget:SetActive(false)
 	LuaUIUtils.setUIViewVisible(self.view.clueCountdownUWidget, false)
 	self.view.mainPanel:TryChangePage("Forbid", 0)
+	self.view.root:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 end
 
 function QuestMainComponent:onClickSectionItem(data)
@@ -610,24 +767,15 @@ function QuestMainComponent:onClickSectionItem(data)
 
 	local isClueQuest = QuestUtils.isQuestOfClueQuestType(sectionConfig.gotoClueQuestId)
 
-	if not isUnReceive or not isClueQuest then
-		self.view.mainBg:SetUrlWithCallback(sectionConfig.imagePanel, nil)
-	end
-
 	if isUnReceive then
 		if isClueQuest then
 			local chapterQuestId = self.curQuestId
 
 			self:onClueTipPanel(true, sectionConfig.gotoClueQuestId)
 			self:refreshCloseQuestTip(chapterQuestId)
-			self.view.mainBg:SetUrlWithCallback(sectionConfig.imagePanel, function()
-				if self.view.clueUWidget then
-					self.view.clueUWidget:SetActive(false)
-					self.view.clueUWidget:SetActive(true)
-				end
-			end)
 		else
 			self.view.mainPanel:TryChangePage("Type", 0)
+			self:refreshDetailContent()
 			self.view.mainPanel:TryChangePage("Select", 0)
 			self:refreshCloseQuestTip(self.curQuestId)
 			ClientTextUtils.setTextWithId(self.view.chapterTxt, sectionConfig.sectionName)
@@ -635,10 +783,10 @@ function QuestMainComponent:onClickSectionItem(data)
 			ClientTextUtils.setText(self.view.titleTxt, "")
 			self.view.mainPanel:TryChangePage("HasReward", 1)
 			self.view.mainPanel:TryChangePage("Clue", 1)
+			setLocationText(self.view.questLocationTxt, nil, self.view.placeUWidget)
 			self.view.taskObjectiveList:SetList({})
 			self:refreshAdventureGotoClueBtn(data)
 			self.view.mainPanel:TryChangePage("Tracking", 4)
-			self.view.targetUWidget:SetActive(false)
 			self.view.mainPanel:TryChangePage("SourceState", 0)
 		end
 
@@ -652,12 +800,8 @@ function QuestMainComponent:onClickSectionItem(data)
 	end
 
 	self.view.mainPanel:TryChangePage("Type", 0)
+	self:refreshDetailContent()
 	self.view.mainPanel:TryChangePage("Select", 0)
-	self.view.targetUWidget:SetActive(true)
-
-	if self.view.targetUSDFText then
-		ClientTextUtils.setText(self.view.targetUSDFText, pg.getGameString("QUEST_CLUE_TITLE_TEXT"))
-	end
 
 	local questConfig = QuestUtils.getQuestConfig(self.curQuestId)
 
@@ -666,18 +810,10 @@ function QuestMainComponent:onClickSectionItem(data)
 	local location = self.model:getSectionLocation(data.chapterId, data.sectionId)
 
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
-
-	if location ~= nil then
-		setLocationText(self.view.questLocationTxt, location)
-	end
-
+	setLocationText(self.view.questLocationTxt, location, self.view.placeUWidget)
 	ClientTextUtils.setText(self.view.questDescTxt, pg.getLocalizationText(sectionConfig.startDesc))
 
 	local isFined = QuestUtils.isQuestFinished(self.curQuestId)
-
-	self.view.targetUWidget:SetActive(true)
-	ClientTextUtils.setText(self.view.targetUSDFText, pg.getGameString("QUEST_QUEST_TITLE_TEXT"))
-
 	local ojectives, firstUnfinishedIndex = QuestUtils.getReceivedQuestObjectives(self.curQuestId)
 
 	self.view.taskObjectiveList:SetList(ojectives)
@@ -760,7 +896,7 @@ function QuestMainComponent:onClickSectionItem(data)
 
 	self.view.mainPanel:TryChangePage("Forbid", forbid and 1 or 0)
 	self:refreshTracingState(self.curQuestId, forbid)
-	self.view.rootAni:Play(ANIName.ANI_ATB_IN)
+	self.view.root:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 
 	if self.curQuestId > 0 then
 		local taskType = QuestUtils.getCurSideQuestShowType(self.curQuestId)
@@ -849,11 +985,11 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 	self.curDetailType = DETAIL_TYPE.CLUE_TIP
 
 	self.view.mainPanel:TryChangePage("Type", 2)
+	self:refreshDetailContent()
 	self.view.mainPanel:TryChangePage("Select", 0)
 	LuaUIUtils.setUIViewVisible(self.view.nextBtn, false)
 	LuaUIUtils.setUIViewVisible(self.view.preBtn, false)
-	self.view.clueBtnUWidget:SetActive(false)
-	self.view.blurStaticUWidget:SetActive(false)
+	self.view.clueBtnUWidget:SetActive(true)
 	LuaUIUtils.setUIViewVisible(self.view.clueCountdownUWidget, false)
 
 	local curQuestId = self.adventureGotoClueQuestId
@@ -877,13 +1013,8 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 	local location = self.model:getClueLocation(curQuestId)
 
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
-
-	if location ~= nil then
-		setLocationText(self.view.clueLocationInfoText, location)
-	end
-
+	setLocationText(self.view.clueLocationInfoText, location, nil, self.view.clueLocationIconRectTransform)
 	ClientTextUtils.setTextWithId(self.view.clueTaskText, questConfig.fullDesc)
-	ClientTextUtils.setText(self.view.clueTargetUSDFText, pg.getGameString("QUEST_CLUE_TITLE_TEXT"))
 
 	local isFined = QuestUtils.isQuestFinished(curQuestId)
 
@@ -895,12 +1026,7 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 
 	local ojectives, firstUnfinishedIndex = QuestUtils.getReceivedQuestObjectives(curQuestId, true)
 
-	self.skipObjectiveItemAni = true
-
 	self.view.clueTargetUList:SetList(ojectives)
-	self:startTimer(function()
-		self.skipObjectiveItemAni = nil
-	end, 0.1)
 
 	local isAssessmentTask = QuestUtils.isAssessmentTask(curQuestId)
 
@@ -931,10 +1057,31 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 		self.view.mainPanel:TryChangePage("HasReward", #rewardItems > 0 and 0 or 1)
 	end
 
+	self:refreshClueTipState(ojectives)
+	self.view.root:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
+	LuaUIUtils.setUIViewVisible(self.view.clueBtnFoldUpUButton, not hindBtn)
+end
+
+function QuestMainComponent:refreshClueTipState(ojectives)
+	local curQuestId = self.adventureGotoClueQuestId
+
+	ojectives = ojectives or QuestUtils.getReceivedQuestObjectives(curQuestId, true)
+	self.curSubQuestId = nil
+	self.curSourceId = nil
+
 	self.view.mainPanel:TryChangePage("SourceState", 0)
 
 	local isQuitHomeland = QuestUtils.needQuitOtherHomeland(curQuestId)
 	local forbid = QuestUtils.needQuitTeam(curQuestId) or isQuitHomeland or QuestUtils.isQuestGroupForbidByBlacklist(curQuestId, ojectives) or QuestUtils.hasRunCondServerTimeRestriction(curQuestId)
+	local mutexBlocked, occupyingQuestId = QuestUtils.hasReceivedQuestInMutexGroup(QuestUtils.getQuestMutexId(self.curQuestId), self.curQuestId)
+
+	if mutexBlocked then
+		local chapterId, sectionId = QuestUtils.getQuestGroupChapterInfo(occupyingQuestId)
+
+		mutexBlocked = chapterId > 0 and sectionId > 0 and self.model:getSectionInfo(chapterId, sectionId) ~= nil
+	end
+
+	forbid = forbid or mutexBlocked
 
 	if not forbid then
 		for i = 1, #ojectives do
@@ -964,10 +1111,46 @@ function QuestMainComponent:onClueTipPanel(hindBtn, gotoClueQuestId)
 
 	self.view.mainPanel:TryChangePage("Forbid", forbid and 1 or 0)
 	self:setForbidTipsText(curQuestId, forbid, ojectives)
+
+	if mutexBlocked then
+		ClientTextUtils.setText(self.view.forbidText, pg.getGameString("QUEST_MUTEX_FORBID_TIP"))
+	end
+
 	self:refreshTracingState(curQuestId, forbid)
-	self.view.rootAni:Play(ANIName.ANI_ATB_IN)
-	self.view.clueBtnUWidget:SetActive(false)
-	LuaUIUtils.setUIViewVisible(self.view.clueBtnFoldUpUButton, not hindBtn)
+	self.view.clueBtnUWidget:SetActive(mutexBlocked)
+
+	if mutexBlocked then
+		self:refreshMutexQuestJumpBtn(occupyingQuestId)
+	end
+end
+
+function QuestMainComponent:refreshMutexQuestJumpBtn(occupyingQuestId)
+	local chapterId, sectionId = QuestUtils.getQuestGroupChapterInfo(occupyingQuestId)
+
+	if chapterId <= 0 or sectionId <= 0 then
+		self.view.clueBtnUWidget:SetActive(false)
+
+		return
+	end
+
+	local sectionConfig = self.model:getSectionInfo(chapterId, sectionId)
+
+	if not sectionConfig then
+		self.view.clueBtnUWidget:SetActive(false)
+
+		return
+	end
+
+	local taskType = QuestUtils.getCurSideQuestShowType(occupyingQuestId)
+
+	self.view.adventureGotoClueBtn:TryChangePage("TaskType", taskType.taskType)
+	self.view.adventureGotoClueBtn:TryChangePage("IconType", 0)
+
+	local objOR = self.view.adventureGotoClueBtn:GetComponent("ObjectReference")
+	local taskName = pg.getLocalizationText(sectionConfig.sectionName)
+	local text = string.format(pg.getGameString("QUEST_MUTEX_JUMP_TIP"), taskName)
+
+	ClientTextUtils.setText(objOR:GetRefValue("textUSDFText"), text)
 end
 
 function QuestMainComponent:onRefreshCluePanel(index, data)
@@ -975,45 +1158,44 @@ function QuestMainComponent:onRefreshCluePanel(index, data)
 	self.isGotoClueClicked = false
 
 	self.view.mainPanel:TryChangePage("Type", 0)
+	self:refreshDetailContent()
 	self.view.mainPanel:TryChangePage("Select", 0)
 	LuaUIUtils.setUIViewVisible(self.view.nextBtn, false)
 	LuaUIUtils.setUIViewVisible(self.view.preBtn, false)
 	self.view.clueBtnUWidget:SetActive(false)
 	LuaUIUtils.setUIViewVisible(self.view.clueCountdownUWidget, false)
 
+	local detailComs = self.view:getWorldRumorDetailComs()
+
+	function detailComs.taskObjectiveList.luaRenderItem(button, objectiveIndex, objectiveData)
+		self:onRenderQuestObjectiveItem(button, objectiveIndex, objectiveData)
+	end
+
 	self.curQuestId = data.quest.questId
 
 	local questConfig = QuestUtils.getQuestConfig(self.curQuestId)
 
-	ClientTextUtils.setTextWithId(self.view.chapterTxt, questConfig.name)
+	ClientTextUtils.setTextWithId(detailComs.chapterTxt, questConfig.name)
 
 	if questConfig.shortDesc ~= nil then
-		ClientTextUtils.setTextWithId(self.view.titleTxt, questConfig.shortDesc)
+		ClientTextUtils.setTextWithId(detailComs.titleTxt, questConfig.shortDesc)
 	else
-		ClientTextUtils.setTextWithId(self.view.titleTxt, "")
+		ClientTextUtils.setTextWithId(detailComs.titleTxt, "")
 	end
 
 	local location = self.model:getClueLocation(self.curQuestId)
 
 	self.view.mainPanel:TryChangePage("Clue", location ~= nil and 0 or 1)
-
-	if location ~= nil then
-		setLocationText(self.view.questLocationTxt, location)
-	end
-
-	ClientTextUtils.setTextWithId(self.view.questDescTxt, questConfig.fullDesc)
+	setLocationText(detailComs.questLocationTxt, location, nil, detailComs.locationIconRectTransform)
+	ClientTextUtils.setTextWithId(detailComs.questDescTxt, questConfig.fullDesc)
 
 	local isFined = QuestUtils.isQuestFinished(self.curQuestId)
-
-	self.view.targetUWidget:SetActive(true)
-	ClientTextUtils.setText(self.view.targetUSDFText, pg.getGameString("QUEST_CLUE_TITLE_TEXT"))
-
 	local ojectives, firstUnfinishedIndex = QuestUtils.getReceivedQuestObjectives(self.curQuestId)
 
-	self.view.taskObjectiveList:SetList(ojectives)
+	detailComs.taskObjectiveList:SetList(ojectives)
 
 	if firstUnfinishedIndex ~= nil then
-		self.view.taskObjectiveList:GoToIndex(firstUnfinishedIndex - 1)
+		detailComs.taskObjectiveList:GoToIndex(firstUnfinishedIndex - 1)
 	end
 
 	local isAssessmentTask = QuestUtils.isAssessmentTask(self.curQuestId)
@@ -1045,10 +1227,6 @@ function QuestMainComponent:onRefreshCluePanel(index, data)
 		self.view.mainPanel:TryChangePage("HasReward", #rewardItems > 0 and 0 or 1)
 	end
 
-	local clueCatalog = self.model:getClueCatalogConfig(questConfig.listId)
-
-	self.view.mainBg:SetUrlWithCallback(clueCatalog.imagePanel, nil)
-
 	local isQuitHomeland = QuestUtils.needQuitOtherHomeland(self.curQuestId)
 	local forbid = QuestUtils.needQuitTeam(self.curQuestId) or isQuitHomeland or QuestUtils.isQuestGroupForbidByBlacklist(self.curQuestId, ojectives) or QuestUtils.hasRunCondServerTimeRestriction(self.curQuestId, ojectives)
 
@@ -1074,7 +1252,7 @@ function QuestMainComponent:onRefreshCluePanel(index, data)
 	self.view.mainPanel:TryChangePage("Forbid", forbid and 1 or 0)
 	self:setForbidTipsText(self.curQuestId, forbid, ojectives)
 	self:refreshTracingState(self.curQuestId, forbid)
-	self.view.rootAni:Play(ANIName.ANI_ATB_IN)
+	self.view.root:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 
 	if self.curQuestId > 0 then
 		local taskType = QuestUtils.getCurSideQuestShowType(self.curQuestId)
@@ -1163,12 +1341,53 @@ function QuestMainComponent:refreshSourceBtn()
 	end
 end
 
+function QuestMainComponent:refreshClueTipButtons(questId, forbidTrack)
+	if not self.view.clueTraceBtn or self.curDetailType ~= DETAIL_TYPE.CLUE_TIP then
+		return
+	end
+
+	ClientTextUtils.setText(self.view.clueTraceBtnTxt, pg.getGameString("SPECIAL_TRAIN_TRACK"))
+	ClientTextUtils.setText(self.view.clueCancelBtnTxt, pg.getGameString("UNTRACK"))
+
+	local sourceConfig = self.curSourceId and ItemSourceData[self.curSourceId]
+
+	ClientTextUtils.setText(self.view.clueGoBtnTxt, sourceConfig and pg.getLocalizationText(sourceConfig.buttonTxt) or "")
+
+	local canTrace = not forbidTrack and not QuestUtils.isQuestFinished(questId)
+
+	if canTrace and QuestUtils.isQuestOfClueQuestType(questId) then
+		canTrace = false
+
+		local objectives = QuestUtils.getReceivedQuestObjectives(questId)
+
+		for _, objective in ipairs(objectives) do
+			if objective.questId and QuestUtils.canQuestObjShowArrowFlag(objective.questId) and QuestUtils.isClueReveal(objective.questId) then
+				canTrace = true
+
+				break
+			end
+		end
+	end
+
+	local isTracing = QuestUtils.isQuestTracing(questId)
+
+	if QuestUtils.isQuestOfClueQuestType(questId) then
+		isTracing = pg.game.map:checkTrackMarkExists(questId)
+	end
+
+	self.view.clueTraceBtn:SetActive(canTrace and not isTracing)
+	self.view.clueCancelBtn:SetActive(canTrace and isTracing)
+	self.view.clueGoBtn:SetActive(not forbidTrack and self.curSourceId ~= nil)
+end
+
 function QuestMainComponent:refreshTracingState(questId, forbidTrack)
 	if self.view == nil then
 		return
 	end
 
 	forbidTrack = forbidTrack or false
+
+	self:refreshClueTipButtons(questId, forbidTrack)
 
 	if forbidTrack then
 		self.view.mainPanel:TryChangePage("Tracking", 4)
@@ -1329,7 +1548,7 @@ end
 function QuestMainComponent:onRenderQuestObjectiveItem(btn, index, data)
 	local coms = self.view:getMainQuestQuestObjItemComs(btn)
 
-	self:playItemInAni(index, btn, coms.ani, self.model.VXAniName.Quest_Objective_Item_In, self.skipObjectiveItemAni)
+	LuaUIUtils.setUIViewVisible(btn, true)
 
 	local questId = data.questId
 	local isFined = data.isFined
@@ -1410,7 +1629,7 @@ function QuestMainComponent:onRenderQuestObjectiveItem(btn, index, data)
 	local callId = QuestUtils.getQuestCallId(questId)
 
 	if callId > 0 then
-		coms.btnPhone:SetActive(true)
+		coms.btnPhone:SetActive(false)
 
 		function coms.btnPhone.luaClick()
 			pg.game.dialogue:playDialogueGraph(callId)
@@ -1426,7 +1645,11 @@ function QuestMainComponent:onRenderQuestObjectiveItem(btn, index, data)
 
 		coms.tagUImage:SetActive(true)
 		btn:TryChangePage("TagType", showStyle)
-		ClientTextUtils.setText(coms.tagTextUSDFText, string.format(pg.getGameString("QUEST_RECOMMEND_LEVEL_MANUAL_TEXT"), recommendLevel))
+
+		local levelText = ClientTextUtils.applyTextColor(string.format("Lv.%d", recommendLevel), "#" .. RECOMMEND_LEVEL_COLORS[showStyle])
+		local levelFormat = pg.getGameString("QUEST_RECOMMEND_LEVEL_MANUAL_TEXT"):gsub("%%d", "%%s")
+
+		ClientTextUtils.setText(coms.tagTextUSDFText, string.format(levelFormat, levelText))
 	end
 
 	btn:TryChangePage("Complete", 0)
@@ -1537,9 +1760,15 @@ function QuestMainComponent:onclickSourceBtn()
 	end
 
 	if isShowSourceBtn then
-		if (sourceId == QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.NIGHT or sourceId == QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.DAY) and pg.game.weather:hasAreaTimePeriod() then
+		if QuestUtils.isTimePeriodSwitchSourceId(sourceId) and pg.game.weather:hasAreaTimePeriod() then
 			pg.global.ui.tips:showTextTip(pg.getGameString("QUEST_CANNOT_TIME_SWITCH"))
 
+			return
+		end
+
+		local sourceConfig = ItemSourceData[sourceId]
+
+		if not sourceConfig then
 			return
 		end
 
@@ -1547,16 +1776,36 @@ function QuestMainComponent:onclickSourceBtn()
 
 		data.clueSeekID = sourceId
 
-		table.merge(data, ItemSourceData[sourceId])
+		table.merge(data, sourceConfig)
+
+		local sourceButton = self.curDetailType == DETAIL_TYPE.CLUE_TIP and self.view.clueGoBtn or self.view.sourceBtn
+
 		LuaUIUtils.clueSeek(data, function()
 			if self.ctrl then
 				self.ctrl:dismiss()
 			end
-		end, self.view.sourceBtn)
+		end, sourceButton)
 	end
 end
 
 function QuestMainComponent:onclickAdventureGotoClue()
+	if self.curDetailType == DETAIL_TYPE.CLUE_TIP then
+		local questId = self.adventureGotoClueQuestId
+		local blocked, occupyingQuestId = QuestUtils.hasReceivedQuestInMutexGroup(QuestUtils.getQuestMutexId(self.curQuestId), self.curQuestId)
+
+		if blocked then
+			local _, sectionId = QuestUtils.getQuestGroupChapterInfo(occupyingQuestId)
+
+			if sectionId and sectionId > 0 then
+				self.ctrl:selectTabByMainType(QuestConst.QUEST_MANUAL_JUMP_TYPE.QUEST, sectionId)
+			end
+		else
+			self:refreshClueTipState()
+		end
+
+		return
+	end
+
 	self.isGotoClueClicked = true
 
 	local isClueQuest = QuestUtils.isQuestOfClueQuestType(self.adventureGotoClueQuestId)
@@ -1633,14 +1882,15 @@ function QuestMainComponent:onclickFilterBtn()
 			self.selectedAreaIds = areaIds
 
 			self:onShow(self.mainType)
-		end
+		end,
+		self.mainType
 	})
 end
 
 function QuestMainComponent:onclickFilterDeleteBtn()
 	self.selectedAreaIds = {}
 
-	pg.game.map:saveMapAreaSelectedSetting(self.selectedAreaIds)
+	pg.game.map:saveMapAreaSelectedSetting(self.selectedAreaIds, self.mainType)
 	self:onShow(self.mainType)
 end
 
@@ -1703,6 +1953,8 @@ function QuestMainComponent:refreshChapterProgressReward(chapterId)
 
 			segmentProgress = progressInfo.curProgress >= data.progressThreshold and 1 or progressInfo.curProgress <= data.prevThreshold and 0 or (progressInfo.curProgress - data.prevThreshold) / (data.progressThreshold - data.prevThreshold)
 			progressUProgress.value = segmentProgress
+
+			button:TryChangePage("Progress", progressInfo.curProgress >= data.progressThreshold and 0 or 1)
 		end
 	end
 

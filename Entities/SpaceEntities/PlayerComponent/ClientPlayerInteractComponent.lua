@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerInteractComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -385,6 +385,10 @@ function ClientPlayerInteractComponent:clearActionStateInteraction()
 end
 
 function ClientPlayerInteractComponent:showFirstAidPlayerInteraction()
+	if self.fallenEggMode then
+		return
+	end
+
 	facade:SendMessageCommand(MessageName.ENTER_TRIGGER, {
 		needCheckDis = true,
 		dist = 0,
@@ -392,6 +396,10 @@ function ClientPlayerInteractComponent:showFirstAidPlayerInteraction()
 		interactionType = InteractionConst.INTERACTION_TYPE_FALLEN_AID,
 		actionPrototypeId = InteractionConst.STYLE_CONST.FALLEN_AID,
 		preCheckFunc = function()
+			if self.fallenEggMode then
+				return false
+			end
+
 			if self:FALLEN_AID_ST() then
 				local toastId = Utils.isTargetInSelfRescue(self) and NoticeDef.TARGET_IN_SELF_RESCUING or NoticeDef.CANNOT_RESCUE_TARGET_BE_RESCUED_BY_OTHERS
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeSeasonStationBuild\\HomeSeasonStationBuildModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeSeasonStationBuild\\HomeSeasonStationBuildModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -211,8 +211,8 @@ function HomeSeasonStationBuildModel:getMembers()
 
 	if not hasSelf then
 		result[#result + 1] = {
-			hasPlayerName = true,
 			isSelf = true,
+			hasPlayerName = true,
 			uid = player.uid,
 			name = player.playerName,
 			contribution = personalConstruction

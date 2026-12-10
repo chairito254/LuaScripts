@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_MidBurst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_MidBurst.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_MidBurst = {
 	behavior = {
-		version = 93,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_MidBurst",
 		useForRoute = false,
+		version = 93,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_MidBurst",
 		properties = {},
 		pars = {
 			{
-				const = 0,
+				value = "0",
 				type = "float",
-				name = "disToTgtForSkillMon",
-				value = "0"
+				const = 0,
+				name = "disToTgtForSkillMon"
 			},
 			{
-				const = 0,
+				value = "0",
 				type = "float",
-				name = "goBackDist",
-				value = "0"
+				const = 0,
+				name = "goBackDist"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureDesign\\HomelandFurnitureDesignView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureDesign\\HomelandFurnitureDesignView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandFurnitureDesignView")
 local Class = require("Core.Framework.Class")
@@ -36,6 +36,8 @@ function HomelandFurnitureDesignView:registerObjects()
 	self.txtApplyUSDFText = objectReference:GetRefValue("txtApplyUSDFText")
 	self.placeHolderUSDFText = objectReference:GetRefValue("placeHolderUSDFText")
 	self.listTab3thUList = objectReference:GetRefValue("listTab3thUList")
+	self.btnAddUButton = objectReference:GetRefValue("btnAddUButton")
+	self.txtPlotAddNameUSDFText = objectReference:GetRefValue("txtPlotAddNameUSDFText")
 end
 
 function HomelandFurnitureDesignView:initView()

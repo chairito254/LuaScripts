@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10191_Shelly\\ST_Wild_10191_GrassGame.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10191_Shelly\\ST_Wild_10191_GrassGame.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Wild_10191_GrassGame = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Wild/10191_Shelly/ST_Wild_10191_GrassGame",
-		version = 5,
 		useForRoute = true,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10191_Shelly/ST_Wild_10191_GrassGame",
+		version = 5,
 		properties = {},
 		pars = {},
 		attachments = {},

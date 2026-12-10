@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662592.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662592.lua
 
 return {
 	schema = 1,
@@ -47,6 +47,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
@@ -57,11 +61,11 @@ return {
 					showHud = false,
 					hideAllUI = true,
 					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
 					toplogoComList = {
+						petExchange = true,
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
@@ -73,11 +77,7 @@ return {
 						teamSpeech = true,
 						quest = true,
 						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true
+						petFertility = true
 					}
 				}
 			},
@@ -108,12 +108,12 @@ return {
 				}
 			},
 			fields = {
-				resetOrientation = true,
-				reactPreset = 2,
-				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 2
+				cameraPreset = 2,
+				resetOrientation = true,
+				reactPreset = 2,
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -193,10 +193,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				pitchSpeedRatioVInput = 0.016,
 				fovBlendFuncVInput = "Linear",
 				yawSpeedRatioVInput = 0.005,
 				targetZoomVInput = 0.07,
-				pitchSpeedRatioVInput = 0.016,
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -218,8 +218,9 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400102,
@@ -227,7 +228,10 @@ return {
 				duration = 9.25,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -338,6 +342,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -364,7 +371,6 @@ return {
 			},
 			fields = {
 				setPosition = true,
-				reset = false,
 				setRotation = false
 			},
 			flowIn = {

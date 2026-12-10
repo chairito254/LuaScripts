@@ -1,7 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\ClientSwitch.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\ClientSwitch.lua
 
 local isPublish = not _G_IsDebugMode
 local ClientSwitch = {
+	EnableWorldRaceMultiDistance = false,
+	EnableMobileSkillBtnClickVer = true,
+	EnableArrowTip3DSpaceMode = false,
+	EnableHitPresentationFrameLimit = true,
+	EnableEffectMpeLodDown = true,
+	OnlyDrawLatestAttackBox = false,
+	EnableDrawAbilityGizmo = false,
+	EnableLuaJit = true,
 	EnableCrashSightExceptionCustomLog = true,
 	EnableDebugAoi = false,
 	ChemElementDebug = false,
@@ -24,12 +32,7 @@ local ClientSwitch = {
 	EnablePlayerInfo = false,
 	NvidiaVoiceTest = false,
 	EnableGMESDK = true,
-	EnableWorldRaceMultiDistance = false,
-	EnableMobileSkillBtnClickVer = true,
-	EnableArrowTip3DSpaceMode = false,
-	EnableEffectMpeLodDown = true,
-	OnlyDrawLatestAttackBox = false,
-	EnableDrawAbilityGizmo = false,
+	EnableBigBallEntityLoadCenter = true,
 	ClientEnableDebugLog = _G_IsDebugMode and true
 }
 

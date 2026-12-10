@@ -1,6 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EventContainerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EventContainerComponent.lua
 
-local logger = require("Core.Log.LoggerManager").getLogger("PetSaveComponent")
+local logger = require("Core.Log.LoggerManager").getLogger("EventContainerComponent")
 local Class = require("Core.Framework.Class")
 local RedDotConst = require("Const.RedDotConst")
 local ClientConst = require("Const.ClientConst")
@@ -66,10 +66,16 @@ function EventContainerComponent:initView()
 end
 
 function EventContainerComponent:onEnterPage(eventId)
+	if self.isDestroyed then
+		return
+	end
+
+	local contentUrl = self:getContentUrl(eventId or self.eventId)
+	local contentChanged = self.contentUrl ~= nil and self.contentUrl ~= contentUrl
 	local eventChanged = eventId and self.eventId ~= eventId
 	local isCurrentPageShowing = self.enterStage == EventContainerComponent.EnterStage.Visible and self.refUContainer.transform and self.refUContainer.transform.gameObject.activeSelf
 
-	if self:checkContentLoaded() and not eventChanged and isCurrentPageShowing then
+	if self:checkContentLoaded() and not eventChanged and not contentChanged and isCurrentPageShowing then
 		logger:warn("[EventContainerTiming] lightRefresh eventId=%s eventType=%s loaded=true stage=%s", tostring(self.eventId), tostring(self.eventType), tostring(self.enterStage))
 		self:onBeforeRefreshPage()
 		self:refreshPage()
@@ -78,15 +84,20 @@ function EventContainerComponent:onEnterPage(eventId)
 		return
 	end
 
-	if self.isDestroyed then
-		return
-	end
-
 	self.prepareEnterSerial = self.prepareEnterSerial + 1
 
 	local enterSerial = self.prepareEnterSerial
 
 	self.enterStage = EventContainerComponent.EnterStage.Preparing
+
+	if contentChanged then
+		self:onBeforeContentChange()
+
+		self.refContainersLoaded = false
+		self.listenerAdded = false
+	end
+
+	self.contentUrl = contentUrl
 
 	logger:warn("[EventContainerTiming] enterStart serial=%s fromEventId=%s targetEventId=%s loaded=%s eventChanged=%s", tostring(enterSerial), tostring(self.eventId), tostring(eventId), tostring(self:checkContentLoaded()), tostring(eventChanged))
 
@@ -103,14 +114,20 @@ function EventContainerComponent:onEnterPage(eventId)
 	end
 
 	if not self:checkContentLoaded() then
-		if self.refUContainer:CheckURLLoaded() then
+		if self.refUContainer:CheckURLLoaded(contentUrl) then
 			logger:warn("[EventContainerTiming] rootAlreadyLoaded serial=%s eventId=%s", tostring(enterSerial), tostring(self.eventId))
 			self:onContentLoaded()
 		else
 			logger:warn("[EventContainerTiming] rootLoadStart serial=%s eventId=%s", tostring(enterSerial), tostring(self.eventId))
-			self.refUContainer:LoadDefaultUrlManually(function()
+			self.refUContainer:SetUrlWithCallback(contentUrl, function(content)
 				if self.isDestroyed or self.prepareEnterSerial ~= enterSerial then
 					logger:warn("[EventContainerTiming] rootLoadSkip serial=%s currentSerial=%s eventId=%s", tostring(enterSerial), tostring(self.prepareEnterSerial), tostring(self.eventId))
+
+					return
+				end
+
+				if IsNil(content) then
+					logger:error("Activity content load failed eventId=%s phase=%s url=%s", tostring(self.eventId), tostring(self.eventPhase), tostring(contentUrl))
 
 					return
 				end
@@ -234,6 +251,14 @@ function EventContainerComponent:onEnterPlayEvent()
 	local playSound = moveInSound or "SFX_UI_ActivePage_MoveInCommon"
 
 	pg.game.audio:playEvent(playSound)
+end
+
+function EventContainerComponent:getContentUrl(eventId)
+	return self.refUContainer.defaultUrl
+end
+
+function EventContainerComponent:onBeforeContentChange()
+	return
 end
 
 function EventContainerComponent:addListener()

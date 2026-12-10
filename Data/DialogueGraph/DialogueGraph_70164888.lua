@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_70164888.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_70164888.lua
 
 return {
 	schema = 1,
@@ -105,6 +105,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

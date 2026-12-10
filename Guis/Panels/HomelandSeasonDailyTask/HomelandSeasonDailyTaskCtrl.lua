@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonDailyTask\\HomelandSeasonDailyTaskCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonDailyTask\\HomelandSeasonDailyTaskCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -12,47 +12,40 @@ local EventConst = require("Common.Const.EventConst")
 local RedDotConst = require("Const.RedDotConst")
 local ItemSourceData = require("Data.item_source_data")
 local UIConst = require("Const.UIConst")
-local logger = require("Core.Log.LoggerManager").getLogger("HomelandSeasonDailyTaskCtrl")
-local OPEN_UI_EVENT = "openUI"
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
+local HomelandSeasonDailyTaskCtrl = Class.LightClass("HomelandSeasonDailyTaskCtrl", UICtrl)
 
-local function isHomeOrderSource(sourceData)
-	local param = sourceData and sourceData.param
-	local paramType = type(param)
+HomelandSeasonDailyTaskCtrl.HOME_SELL_SOURCE_ID = 100021
 
-	if paramType ~= "table" and paramType ~= "userdata" then
-		return false
-	end
-
-	if param[1] ~= OPEN_UI_EVENT then
-		return false
-	end
-
-	local uiArgs = param[2]
-	local uiArgsType = type(uiArgs)
-
-	if uiArgsType ~= "table" and uiArgsType ~= "userdata" then
-		return false
-	end
-
-	return uiArgs[1] == UIConst.UI_ID_HOME_ORDER
-end
-
-local function isInOtherHomeland()
+function HomelandSeasonDailyTaskCtrl.getTaskGoNotice(sourceData, sourceId)
 	local player = pg.me
 	local space = player and player.space
 
-	if not space or not space.isHomeland or not space:isHomeland() then
-		return false
+	if not space then
+		return
 	end
 
-	if not space.isSelfHomeland then
-		return false
+	if sourceId == HomelandSeasonDailyTaskCtrl.HOME_SELL_SOURCE_ID and space:isHomeland() and not space:isSelfHomeland(player) then
+		return NoticeDef.HOME_SEASON_TASK_BACK_SELF_HOME, UIConst.UI_ID_HOMELAND_MAIN_PAGE
 	end
 
-	return not space:isSelfHomeland(player)
+	if sourceData.type ~= LuaUIUtils.ITEM_SOURCE_TYPE_EVENT then
+		return
+	end
+
+	local eventData = LuaUIUtils.findItemSourceEvent(sourceData.param, {
+		openUI = true
+	})
+	local uiId = eventData and eventData[2] and eventData[2][1]
+
+	if uiId == UIConst.UI_ID_HOME_ORDER then
+		if not space:isHomeland() or not space:isSelfHomeland(player) then
+			return NoticeDef.HOME_SEASON_TASK_BACK_SELF_HOME, UIConst.UI_ID_HOMELAND_MAIN_PAGE
+		end
+	elseif uiId == UIConst.UI_ID_HOMELAND_MAIN_PAGE and (not space:isHomeCamp() or not space:isSelfHomeCamp(player)) then
+		return NoticeDef.HOME_SEASON_TASK_BACK_SELF_CAMP
+	end
 end
-
-local HomelandSeasonDailyTaskCtrl = Class.LightClass("HomelandSeasonDailyTaskCtrl", UICtrl)
 
 HomelandSeasonDailyTaskCtrl.ITEM_STATE = {
 	CAN_RECEIVE = 2,
@@ -77,6 +70,13 @@ HomelandSeasonDailyTaskCtrl.messages = {
 		true
 	}
 }
+
+function HomelandSeasonDailyTaskCtrl:getViewResId(info)
+	local seasonId = pg.me and pg.me.homeSeasonId
+	local resourceConfig = HomeSeasonSkinResourceData[seasonId]
+
+	return resourceConfig and resourceConfig.dailyPrefab
+end
 
 function HomelandSeasonDailyTaskCtrl:onCreate(info)
 	self.lifecycleId = (self.lifecycleId or 0) + 1
@@ -270,10 +270,27 @@ function HomelandSeasonDailyTaskCtrl:renderTaskItem(button, index, data)
 				return
 			end
 
-			if isHomeOrderSource(sourceData) and isInOtherHomeland() then
-				pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_ORDER_BACK_SELF_HOME)
+			local noticeId, redirectUiId = HomelandSeasonDailyTaskCtrl.getTaskGoNotice(sourceData, sourceId)
 
-				return
+			if noticeId then
+				pg.global.showBubbleMessage(noticeId)
+			end
+
+			if redirectUiId then
+				local redirectSourceData = {}
+
+				table.merge(redirectSourceData, sourceData)
+
+				redirectSourceData.type = LuaUIUtils.ITEM_SOURCE_TYPE_EVENT
+				redirectSourceData.param = {
+					"openUI",
+					{
+						redirectUiId
+					}
+				}
+				redirectSourceData.confirmTitle = nil
+				redirectSourceData.confirmTxt = nil
+				sourceData = redirectSourceData
 			end
 
 			pg.global.ui:closeAllNormalPanel()
@@ -295,13 +312,10 @@ function HomelandSeasonDailyTaskCtrl:onReceiveTaskClick(data)
 		return
 	end
 
-	self.pendingTaskIds[taskId] = true
-
-	self.view.listTaskUList:RefreshList()
-	pg.me:reqReceiveHomeSeasonTaskReward(taskId, CallbackHandler(self, "onReceiveTaskRewardCallback", self.lifecycleId, taskId))
+	pg.me:serverMsg("RPC_CS_ReceiveAllHomeSeasonTaskReward", CallbackHandler(self, "onReceiveTaskRewardCallback", self.lifecycleId, taskId))
 end
 
-function HomelandSeasonDailyTaskCtrl:onReceiveTaskRewardCallback(lifecycleId, taskId, code, receivedTaskId)
+function HomelandSeasonDailyTaskCtrl:onReceiveTaskRewardCallback(lifecycleId, taskId, code)
 	if lifecycleId ~= self.lifecycleId or not self._isOpen or not self.view then
 		return
 	end
@@ -322,13 +336,7 @@ function HomelandSeasonDailyTaskCtrl:onReceiveTaskRewardCallback(lifecycleId, ta
 		return
 	end
 
-	if receivedTaskId ~= taskId then
-		logger:error("home season task reward response mismatch requestTaskId=%s responseTaskId=%s", tostring(taskId), tostring(receivedTaskId))
-
-		self.pendingTaskIds[taskId] = nil
-
-		self:refreshUI()
-	end
+	self:refreshUI()
 end
 
 return HomelandSeasonDailyTaskCtrl

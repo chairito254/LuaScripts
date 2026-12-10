@@ -1,7 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10041_LevelMsg_ShowMimicry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10041_LevelMsg_ShowMimicry.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 28
+
 local _C = CTHelper.SafeCall
 local _P = CTHelper.DoPatrolBehavior
 local _B = CTHelper.BeginBehaviourV2

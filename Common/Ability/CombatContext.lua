@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatContext.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -25,8 +25,10 @@ function CombatContext:init(actorId)
 	self.abilityId = nil
 	self.abilityStoreType = nil
 	self.timelineId = nil
+	self.directHitParams = nil
 	self.isCutSceneFastForwarding = nil
 	self.timelineNotifyTime = nil
+	self.clientFastForwardUses = nil
 	self.buffTemplateId = nil
 	self.buffThinkCount = nil
 	self.chainAttackCnt = nil
@@ -163,6 +165,14 @@ function CombatContext:clear()
 		pg.global.abilityMgr.constCasterInfoPool:returnObject(self.constCasterInfo)
 	end
 
+	if self.skillDamageCalcModifier then
+		if pg.component ~= "client" then
+			pg.global.abilityMgr:releaseSkillDamageCalcModifier(self.skillDamageCalcModifier)
+		end
+
+		self.skillDamageCalcModifier = nil
+	end
+
 	local nodeStack = self.nodeStack
 
 	if nodeStack then
@@ -174,6 +184,22 @@ function CombatContext:clear()
 	self.nodeStack = nodeStack
 	self.refCnt = 0
 	self.isDead = true
+end
+
+function CombatContext:setSkillDamageCalcModifier(modifier)
+	if pg.component == "client" then
+		return
+	end
+
+	if self.skillDamageCalcModifier == modifier then
+		return
+	end
+
+	if self.skillDamageCalcModifier then
+		pg.global.abilityMgr:releaseSkillDamageCalcModifier(self.skillDamageCalcModifier)
+	end
+
+	self.skillDamageCalcModifier = pg.global.abilityMgr:retainSkillDamageCalcModifier(modifier)
 end
 
 function CombatContext:addDamageUITag(tag)
@@ -228,7 +254,7 @@ function CombatContext:getTemplateId()
 	end
 end
 
-function CombatContext:getDynamicInfo(dynamicInfo, runtimeTargetInfo, damageData, isSetMetatable)
+function CombatContext:getDynamicInfo(dynamicInfo, runtimeTargetInfo, damageData, isSetMetatable, isForRPC)
 	local dynamicInfo = dynamicInfo or {}
 
 	dynamicInfo.runtimeTargetInfo = self.runtimeTargetInfo and self.runtimeTargetInfo:getRawTable(runtimeTargetInfo)
@@ -237,12 +263,11 @@ function CombatContext:getDynamicInfo(dynamicInfo, runtimeTargetInfo, damageData
 	dynamicInfo.chainAttackCnt = self.chainAttackCnt
 	dynamicInfo.chargeTime = self.chargeTime
 	dynamicInfo.nodeStack = Utils.deepCopyTable(self.nodeStack, dynamicInfo.nodeStack)
-	dynamicInfo.eventData = self.eventData and self:deepCopyEventData(self.eventData, isSetMetatable)
+	dynamicInfo.eventData = self.eventData and self:deepCopyEventData(self.eventData, isSetMetatable, isForRPC)
 	dynamicInfo.iterNumber = self.iterNumber
 	dynamicInfo.waterAbsorbCount = self.waterAbsorbCount
 	dynamicInfo.beAttackActorId = self.beAttackActorId
 	dynamicInfo.overrideGameTime = self.overrideGameTime
-	dynamicInfo.inActOnTargets = self.inActOnTargets
 	dynamicInfo.followPhantomActorId = self.followPhantomActorId
 
 	return dynamicInfo
@@ -258,7 +283,7 @@ function CombatContext:getRPCDynamicInfo()
 	lume.clear(damageDataCache)
 	lume.clear(dynamicInfoCache.nodeStack)
 
-	return self:getDynamicInfo(dynamicInfoCache, runtimeTargetInfoCache, damageDataCache, false)
+	return self:getDynamicInfo(dynamicInfoCache, runtimeTargetInfoCache, damageDataCache, false, true)
 end
 
 function CombatContext:getStaticInfo()
@@ -271,20 +296,20 @@ function CombatContext:getStaticInfo()
 	}
 end
 
-function CombatContext:deepCopyEventData(eventData, isSetMetatable)
+function CombatContext:deepCopyEventData(eventData, isSetMetatable, isForRPC)
 	if type(eventData) ~= "table" then
 		return eventData
 	end
 
 	if eventData.className == "CombatContext" then
-		return eventData:clone(isSetMetatable)
+		return eventData:clone(isSetMetatable, isForRPC)
 	end
 
 	local ret = {}
 
 	for k, v in pairs(eventData) do
 		if type(v) == "table" and v ~= self then
-			ret[k] = self:deepCopyEventData(v, isSetMetatable)
+			ret[k] = self:deepCopyEventData(v, isSetMetatable, isForRPC)
 		else
 			ret[k] = v
 		end
@@ -331,6 +356,15 @@ function CombatContext.convert(ownerEntity, dynamicInfo)
 	dynamicInfo.BPName = nil
 	dynamicInfo.castingCombatContextId = nil
 	dynamicInfo.overrideAtk = nil
+	dynamicInfo.skillDamageCalcModifier = combatContext.skillDamageCalcModifier
+	dynamicInfo.curEpCost = combatContext.curEpCost
+	dynamicInfo.activeSkillDamageCalcInfo = combatContext.activeSkillDamageCalcInfo
+	dynamicInfo.activeSkillDamageTargetCalcInfo = combatContext.activeSkillDamageTargetCalcInfo
+	dynamicInfo.projectileHitTargetIndex = combatContext.projectileHitTargetIndex
+	dynamicInfo.inActOnTargets = combatContext.inActOnTargets
+	dynamicInfo.actOnTargetsBatchId = combatContext.actOnTargetsBatchId
+	dynamicInfo.actOnTargetsNodeId = combatContext.actOnTargetsNodeId
+	dynamicInfo.actOnTargetsTargetIndex = combatContext.actOnTargetsTargetIndex
 
 	CombatHitTargetInfo.convert(dynamicInfo.runtimeTargetInfo)
 
@@ -343,9 +377,16 @@ function CombatContext.convert(ownerEntity, dynamicInfo)
 	return dynamicInfo
 end
 
-function CombatContext:clone(isSetMetatable)
+function CombatContext:clone(isSetMetatable, isForRPC)
 	local combatContext = self
-	local dynamicInfo = self:getDynamicInfo(nil, nil, nil, isSetMetatable)
+	local dynamicInfo = self:getDynamicInfo(nil, nil, nil, isSetMetatable, isForRPC)
+
+	if not isForRPC then
+		dynamicInfo.inActOnTargets = self.inActOnTargets
+		dynamicInfo.actOnTargetsBatchId = self.actOnTargetsBatchId
+		dynamicInfo.actOnTargetsNodeId = self.actOnTargetsNodeId
+		dynamicInfo.actOnTargetsTargetIndex = self.actOnTargetsTargetIndex
+	end
 
 	dynamicInfo.constCasterInfo = self.constCasterInfo and CombatCasterInfo.clone(self.constCasterInfo)
 	dynamicInfo.isClone = true
@@ -391,6 +432,10 @@ function CombatContext:initNodeMap()
 end
 
 function CombatContext:getHitActionTimelineParam()
+	if self.directHitParams then
+		return self.directHitParams
+	end
+
 	local timeline = self:timeline()
 
 	if timeline ~= nil and timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT then

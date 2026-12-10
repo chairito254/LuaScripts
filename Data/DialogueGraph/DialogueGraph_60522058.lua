@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60522058.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60522058.lua
 
 return {
 	schema = 1,
@@ -29,8 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -43,10 +41,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					toplogoComList = {
-						bubble = true,
-						alert = true,
-						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -58,7 +55,10 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						actionState = true
 					}
 				}
 			},
@@ -114,6 +114,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.5,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
@@ -122,8 +127,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.5
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -162,6 +166,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.5,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
@@ -170,8 +179,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.5
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -196,6 +204,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.5,
 				portCount = 2,
 				npcStaticId = -1,
 				npcId = -1,
@@ -204,8 +217,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.5
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -276,6 +288,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.1,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
@@ -284,8 +301,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -430,6 +446,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.1,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
@@ -438,8 +459,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -478,6 +498,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0.1,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
@@ -486,8 +511,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0.1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -676,8 +700,8 @@ return {
 		[31] = {
 			kind = 69,
 			inputs = {
-				sandboxIDVInput = 60358154,
-				staticDVInput = 65991463
+				staticDVInput = 65991463,
+				sandboxIDVInput = 60358154
 			}
 		}
 	},

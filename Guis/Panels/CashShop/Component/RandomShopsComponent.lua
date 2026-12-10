@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\RandomShopsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\RandomShopsComponent.lua
 
 local Class = require("Core.Framework.Class")
 local CashShopContainerComponent = require("Guis.Panels.CashShop.Component.CashShopContainerComponent")
@@ -29,12 +29,12 @@ local SHOW_STATE = {
 	UNOPENED = 0
 }
 local RIGHT_STATE = {
-	PROP = 0,
-	EMPTY = 2
+	EMPTY = 2,
+	PROP = 0
 }
 local EMPTY_STATE = {
-	SOLD_OUT = 1,
-	NO_SELECTION = 0
+	NO_SELECTION = 0,
+	SOLD_OUT = 1
 }
 local PRIZE_TIER_IMG_STATE = {
 	3,
@@ -56,7 +56,7 @@ function RandomShopsComponent:findObjects()
 	else
 		CashShopContainerComponent.findObjects(self)
 
-		objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+		objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	end
 
 	self.shopBuyUComponent = objectReference:GetRefValue("shopBuyUComponent")

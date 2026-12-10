@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\EventReturnItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\EventReturnItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
 local UIConst = require("Const.UIConst")
 local GameEventData = require("Data.game_event_data")
 local GameEventTypeData = require("Data.game_event_type_data")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local EventReturnItem = Class.LightClass("EventReturnItem", BaseQueueItem)
 
 function EventReturnItem:onInit()
@@ -12,6 +13,14 @@ function EventReturnItem:onInit()
 end
 
 function EventReturnItem:onUpdate()
+	local running = self:firstRunItem()
+
+	if running and running.popVisible and not running.confirmed and not ActivityPopUtils.isInCdnPopTime(running.popConfig) then
+		running.popVisible = false
+
+		pg.global.ui:close(UIConst.UI_ID_EVENT_RETURN_POP)
+	end
+
 	if self:isQueueEmpty() or self:isReachTheLimit() then
 		return
 	end
@@ -19,6 +28,15 @@ function EventReturnItem:onUpdate()
 	local data = self:dequeue()
 
 	self:addRunItem(data)
+
+	if not ActivityPopUtils.isInCdnPopTime(data.popConfig) then
+		data.popSkipped = true
+
+		self:finishPopup(data)
+
+		return
+	end
+
 	pg.global.ui:open(UIConst.UI_ID_EVENT_RETURN_POP, data, nil, self:guardRunCallback(data, function()
 		if data.confirmed then
 			local eventTypeData = GameEventTypeData[GameEventData[data.eventId].eventType]
@@ -43,7 +61,7 @@ function EventReturnItem:finishPopup(data)
 	self:removeItem(data)
 
 	if callback then
-		callback()
+		callback(not data.popSkipped)
 	end
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SequelElevator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SequelElevator.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
@@ -12,10 +12,22 @@ function SequelElevator:ctor(sandbox, spawnInfo, syncInfo)
 end
 
 function SequelElevator:onSandboxReady()
-	return
+	self.sequelElevatorSB = self.shell.gameObject:GetComponent("SequelElevatorSB")
+end
+
+function SequelElevator:requestTrigger()
+	self:serverMsg("RPC_CS_Trigger")
+end
+
+function SequelElevator:RPC_SC_Trigger()
+	if self.sequelElevatorSB then
+		self.sequelElevatorSB:TriggerFromAuthority()
+	end
 end
 
 function SequelElevator:destroy()
+	self.sequelElevatorSB = nil
+
 	SequelElevator.super.destroy(self)
 end
 

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90672281.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90672281.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 90672281,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					applyStateConflict = false,
-					pauseNearbyMonsterAI = false,
-					enhanceAmbientIntensity = false,
-					exitCatchMode = false,
-					resetAllActions = false,
 					blockEvent = false,
 					modeType = 1,
 					blockCameraZoom = false,
@@ -43,22 +38,27 @@ return {
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
+					applyStateConflict = false,
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = false,
 					toplogoComList = {
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
 						chat = false,
 						callFriends = true,
+						petChat = true,
+						npc = true,
 						bubble = false,
 						alert = true,
+						petExchange = true,
+						petFertility = true,
+						photo = true,
+						quest = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true
+						multiPlayer = true,
+						combat = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -91,14 +91,14 @@ return {
 			flowOut = {
 				False = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				True = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -120,14 +120,14 @@ return {
 			flowOut = {
 				False = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				},
 				True = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -139,12 +139,12 @@ return {
 			},
 			valueIn = {
 				castEntityIdVInput = {
-					nodeId = 10,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 10
 				},
 				targetEntityIdVInput = {
-					nodeId = 11,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 11
 				}
 			},
 			flowIn = {
@@ -153,8 +153,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -170,8 +170,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -183,12 +183,12 @@ return {
 			},
 			valueIn = {
 				castEntityIdVInput = {
-					nodeId = 8,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 8
 				},
 				targetEntityIdVInput = {
-					nodeId = 9,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 9
 				}
 			},
 			flowIn = {
@@ -197,8 +197,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}

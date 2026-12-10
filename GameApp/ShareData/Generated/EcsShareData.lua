@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\EcsShareData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\EcsShareData.lua
 
 local LuaCSharpArr = require("Utils.LuaCSharpArr")
 local inx2Getter = {
@@ -74,16 +74,16 @@ shareDataCreator.schema = {
 	count = 3,
 	fields = {
 		compressedId = {
-			kind = "double",
-			slot = 1
+			slot = 1,
+			kind = "double"
 		},
 		state = {
-			kind = "int",
-			slot = 2
+			slot = 2,
+			kind = "int"
 		},
 		ability = {
-			kind = "int",
-			slot = 3
+			slot = 3,
+			kind = "int"
 		}
 	}
 }

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetAttributeUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetAttributeUIProxy.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Const = require("Common.Const.Const")
@@ -14,8 +14,10 @@ local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local NoticeDef = require("Common.NoticeDef")
 local ItemUtils = require("Common.Utils.ItemUtils")
-local ItemConst = require("Common.Const.ItemConst")
 local BaseProperty = require("CustomTypes.BaseProperty")
+local ItemData = require("Data.item_data")
+local ItemEffectData = require("Data.item_effect_data")
+local ItemSelectionTipsUtils = require("Common.Utils.ItemSelectionTipsUtils")
 
 return function(PetManagementUtils)
 	function PetManagementUtils._setTotalAttribute(petId)
@@ -54,7 +56,14 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._previewMaxLevel(needModify)
-		local pet = pg.me:getPetInfo(PetManagementUtils.petId)
+		local addedRadar = PetManagementUtils.addedRadar
+
+		if IsNil(addedRadar) then
+			return
+		end
+
+		local petId = PetManagementUtils.petId
+		local pet = pg.me:getPetInfo(petId)
 
 		if pet == nil then
 			return
@@ -65,10 +74,16 @@ return function(PetManagementUtils)
 		end
 
 		PetManagementUtils.root:TryChangePage("MaxLevel", PetManagementUtils.previewed and 1 or 0)
-		PetManagementUtils.addedRadar.transform.gameObject:SetActiveEx(true)
+		addedRadar.transform.gameObject:SetActiveEx(true)
 
 		if PetManagementUtils.previewed then
 			Utils.genBasePropertyPreview(pet, Const.PROP_PREVIEW_MAX_LEVEL, {}, function(result)
+				local isCurrentPreview = PetManagementUtils.petId == petId and PetManagementUtils.addedRadar == addedRadar and PetManagementUtils.previewed
+
+				if not isCurrentPreview or IsNil(addedRadar) then
+					return
+				end
+
 				local addedRatioGroup = {}
 
 				for i = Const.BASE_PROPERTY_HP_IDX, Const.BASE_PROPERTY_ATK_MAG_IDX do
@@ -91,7 +106,7 @@ return function(PetManagementUtils)
 					addedRatioGroup[i] = result[i].indLv / PetPropLevelMaxData[i]
 				end
 
-				PetManagementUtils.addedRadar:SetSixProps(addedRatioGroup[Const.BASE_PROPERTY_HP_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_IDX], addedRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
+				addedRadar:SetSixProps(addedRatioGroup[Const.BASE_PROPERTY_HP_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_IDX], addedRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
 			end)
 		else
 			PetManagementUtils._setTotalAttribute(PetManagementUtils.petId)
@@ -225,10 +240,8 @@ return function(PetManagementUtils)
 		local recommend = petData.recommend_attr
 		local propLevels = pg.game.petManage:getPetPropLevels(petInfo)
 		local isHideVx = extraInfo and extraInfo.isHideVx or false
-
-		PetManagementUtils.defaultRatioGroup = {}
-		PetManagementUtils.addedRatioGroup = {}
-
+		local defaultRatioGroup = {}
+		local addedRatioGroup = {}
 		local isTrained = 0
 
 		for i = Const.BASE_PROPERTY_HP_IDX, Const.BASE_PROPERTY_ATK_MAG_IDX do
@@ -321,8 +334,8 @@ return function(PetManagementUtils)
 				refContainer.propLevelCmpGroup[i]:TryChangePage("State", 2)
 			end
 
-			PetManagementUtils.defaultRatioGroup[i] = displayBaseLevel / baseAndLearnMax
-			PetManagementUtils.addedRatioGroup[i] = baseAndActiveTotalLv / baseAndLearnMax
+			defaultRatioGroup[i] = displayBaseLevel / baseAndLearnMax
+			addedRatioGroup[i] = baseAndActiveTotalLv / baseAndLearnMax
 
 			if displayLearnLevel > 0 then
 				isTrained = isTrained + 1
@@ -335,13 +348,13 @@ return function(PetManagementUtils)
 			end
 		end
 
-		refContainer.defaultRadar:SetSixProps(PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_HP_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_ATK_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_DEF_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
-		refContainer.addedRadar:SetSixProps(PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_HP_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_ATK_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_DEF_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
+		refContainer.defaultRadar:SetSixProps(defaultRatioGroup[Const.BASE_PROPERTY_HP_IDX], defaultRatioGroup[Const.BASE_PROPERTY_ATK_IDX], defaultRatioGroup[Const.BASE_PROPERTY_DEF_IDX], defaultRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], defaultRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], defaultRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
+		refContainer.addedRadar:SetSixProps(addedRatioGroup[Const.BASE_PROPERTY_HP_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_IDX], addedRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], addedRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], addedRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
 		refContainer.addedRadar.transform.gameObject:SetActiveEx(isTrained > 0)
 
 		if isHideVx then
 			for k, v in pairs(refContainer and refContainer.propCmpGroup or EMPTY_TABLE) do
-				local vx = v and v.transform:Find("VX")
+				local vx = v:GetComponent("ObjectReference"):GetRefValue("vxRectTransform")
 
 				if NotNil(vx) then
 					vx:SetLocalScaleEx(0, 0, 0)
@@ -417,6 +430,224 @@ return function(PetManagementUtils)
 		return false
 	end
 
+	local function renderEnhanceItemTip(component, item, petInfo, propLevels)
+		local refs = component:GetComponent("ObjectReference")
+		local cfg = ItemData[item.id]
+		local name = pg.getLocalizationText(cfg.itemName)
+
+		ClientTextUtils.setText(refs:GetRefValue("title"), string.format("%s %d/%d", name, item.used, item.max))
+
+		local detail = string.format("%s × %d", name, item.cost)
+
+		if cfg.funcRep then
+			detail = pg.getLocalizationText(cfg.funcRep) .. "\n" .. detail
+		end
+
+		ClientTextUtils.setText(refs:GetRefValue("detailText"), detail)
+
+		local gains = {}
+
+		for index = 1, Const.BASE_PROPERTY_CNT do
+			local prop = petInfo.basePropertyList[index]
+			local gain = prop[item.field] or 0
+
+			if gain > 0 then
+				gains[#gains + 1] = {
+					level = propLevels[index],
+					gain = gain
+				}
+			end
+		end
+
+		local list = refs:GetRefValue("attributeList")
+
+		function list.luaRenderItem(row, _, data)
+			local rowRefs = row:GetComponent("ObjectReference")
+
+			ClientTextUtils.setText(rowRefs:GetRefValue("attributeName"), pg.getLocalizationText(data.level.l18nNameKey))
+			ClientTextUtils.setText(rowRefs:GetRefValue("attributeDelta"), "+" .. data.gain)
+
+			rowRefs:GetRefValue("attributeIcon").url = data.level.iconUrl
+		end
+
+		list:SetList(gains)
+		list:SetActive(#gains > 0)
+	end
+
+	function PetManagementUtils.resolveEnhanceUseRow(isMark, used, maxCount, canUse, noticeId)
+		local titleKey = "PET_USE_ITEM_ENHANCE_PROP"
+
+		if isMark then
+			titleKey = "PET_USE_ITEM_ENHANCE_RECOMMEND_PROP"
+		end
+
+		local infoPage = 1
+		local tipKey
+
+		if isMark and used < maxCount and not canUse then
+			if noticeId == NoticeDef.PET_CANNOT_USE_ITEM then
+				infoPage = 0
+				tipKey = "NO_RECOMMENDED_PROP"
+			elseif noticeId == NoticeDef.ERROR_ALL_MAX_ENHANCED then
+				infoPage = 0
+				tipKey = "PET_USE_ITEM_ENHANCE_RECOMMEND_PROP_TIP"
+			end
+		end
+
+		return titleKey, true, infoPage, tipKey
+	end
+
+	local function renderEnhanceItems(list, petInfo, propLevels, readOnly)
+		local petId = petInfo.id
+
+		readOnly = readOnly or not pg.me.pets[petId]
+
+		local items = {
+			{
+				cost = 1,
+				field = "enhancedCount",
+				id = PetConfigData.PET_ENHANCE_PROP_ITEMID or 151000,
+				used = Utils.getPetPropertyEnhancedCount(petInfo),
+				max = PetConfigData.PET_PROPENHANCE_MAX_COUNT or 2
+			}
+		}
+		local markId = PetConfigData.PET_ENHANCE_RECOMMENDED_PROP_ITEMID
+		local markEffect = ItemEffectData[markId]
+		local markMax = 1
+		local markUsed = Utils.getPetRecommendEnhanceCount(petInfo)
+		local _, showMark = PetManagementUtils.resolveEnhanceUseRow(true, markUsed, markMax, true, nil)
+
+		if ItemData[markId] and markEffect and markEffect.params and (markEffect.params[1] or 0) > 0 and showMark then
+			items[#items + 1] = {
+				field = "iLvMk",
+				id = markId,
+				used = markUsed,
+				max = markMax,
+				cost = markEffect.params[1]
+			}
+		end
+
+		function list.luaRenderItem(button, _, item)
+			local refs = button:GetComponent("ObjectReference")
+
+			ItemSelectionTipsUtils.clearLongPressTips(button)
+
+			button.interactable = true
+
+			local itemIcon = refs:GetRefValue("itemIcon")
+
+			itemIcon:SetActive(true)
+
+			local cfg = ItemData[item.id]
+			local isMark = item.id == markId
+			local canRecommend, recommendNotice = true
+
+			if isMark then
+				canRecommend, recommendNotice = Utils.checkPetRecommendEnhance(petInfo)
+			end
+
+			local titleKey, _, infoPage, tipKey = PetManagementUtils.resolveEnhanceUseRow(isMark, item.used, item.max, canRecommend, recommendNotice)
+			local limited = item.used >= item.max or isMark and not canRecommend
+			local canOpenUse = not readOnly and not limited
+			local blockRowClick = infoPage == 0
+			local showMarkNotice = not readOnly and isMark and not blockRowClick and item.used < item.max
+
+			button:TryChangePage("Limit", limited and 1 or 0)
+			button:TryChangePage("info", infoPage)
+			ClientTextUtils.setText(button.title, pg.getGameString(titleKey))
+			ClientTextUtils.setText(refs:GetRefValue("countText"), item.used .. "/" .. item.max)
+
+			itemIcon.url = cfg.icon
+
+			refs:GetRefValue("shineHint"):SetActive(canOpenUse and not isMark and pg.game.petManage:getIsShowShineTip(petInfo))
+			ClientTextUtils.setText(refs:GetRefValue("shineHintText"), pg.getGameString("PET_USE_ITEM_ENHANCE_PROP_TIP"))
+
+			local comInfo = refs:GetRefValue("comInfoUButton")
+
+			if NotNil(comInfo) then
+				if tipKey then
+					comInfo.enabledTooltip = true
+					comInfo.tooltipMode = CS.XGUI.ETooltipMode.Click
+
+					comInfo:SetPopupDirection(CS.XGUI.EPopupDirection.Right)
+					LuaUIUtils.bindCommonTipInfo(comInfo, pg.getGameString(tipKey))
+				else
+					comInfo.luaRenderTooltip = nil
+				end
+			end
+
+			function button.luaRenderTooltip(_, component)
+				renderEnhanceItemTip(component, item, petInfo, propLevels)
+			end
+
+			local clickable = not blockRowClick and (canOpenUse or showMarkNotice)
+
+			button.enabledTooltip = not isMark or not clickable
+			button.luaClick = nil
+			button.tooltipMode = (clickable or blockRowClick) and CS.XGUI.ETooltipMode.None or CS.XGUI.ETooltipMode.Click
+
+			if isMark and item.used >= item.max then
+				button.tooltipMode = CS.XGUI.ETooltipMode.None
+
+				function button.luaClick()
+					pg.global.showBubbleMessageById(NoticeDef.ERROR_ALREADY_ENHANCED)
+				end
+			elseif clickable then
+				if not isMark then
+					ItemSelectionTipsUtils.bindLongPressTips(button, function()
+						button:OpenTooltip()
+					end)
+					button:SetHotkeyConsoleBar("CONSOLE_BAR_VIEW", 0)
+				end
+
+				function button.luaClick()
+					if ItemSelectionTipsUtils.consumeLongPressClick(button) or not pg.me.pets[petId] then
+						return
+					end
+
+					if LuaUIUtils.checkWarehousePetOperationLocked(petId, PetWarehouseConst.PetWarehouseText.FRUIT_USE_FORBIDDEN) or PetManagementUtils.checkHomePetOperationLocked(petId) then
+						return
+					end
+
+					if isMark then
+						local usable, noticeId = Utils.checkPetRecommendEnhance(pg.me.pets[petId])
+
+						if usable and pg.me.petBoxMap:getPetIndex(petId) == nil then
+							usable = false
+						end
+
+						if not usable then
+							if noticeId ~= NoticeDef.ERROR_ALL_MAX_ENHANCED and noticeId ~= NoticeDef.ERROR_ALREADY_ENHANCED then
+								noticeId = NoticeDef.PET_FORM_CHANGE_ITEM_INVALID
+							end
+
+							pg.global.showBubbleMessageById(noticeId)
+
+							return
+						end
+					end
+
+					local props = LuaUIUtils.getInventoryProps(cfg.invId, nil, item.id)
+
+					if (ItemUtils.getItemCountById(pg.me, item.id) or 0) < item.cost or not props[1] then
+						pg.global.showBubbleMessageById(NoticeDef.ITEM_COUNT_LACK)
+
+						return
+					end
+
+					pg.global.ui:open(UIConst.UI_ID_INVENTORY_PET_PROP_USE, {
+						propData = props[1],
+						sType = ItemEffectData[item.id].sType,
+						petId = petId
+					})
+				end
+			end
+		end
+
+		list:SetActive(true)
+		list:SetList(items)
+	end
+
 	function PetManagementUtils.setPetRatioUINode(petInfo, refUComp, forbidTooltip, isDecodeJson, isPlayCrownVx)
 		if not petInfo then
 			return
@@ -452,7 +683,7 @@ return function(PetManagementUtils)
 		local iconUImage = refObj and refObj:GetRefValue("iconUImage")
 		local particleStarUWidget = refObj and refObj:GetRefValue("particleStarUWidget")
 		local iconMaxUWidget = refObj and refObj:GetRefValue("iconMaxUWidget")
-		local glassesTs = iconUImage and iconUImage.transform and iconUImage.transform:Find("IconGlasses")
+		local glassesTs = refObj:GetRefValue("iconGlassesRectTransform")
 		local isCatchReporting = true
 
 		if isDecodeJson then
@@ -488,11 +719,7 @@ return function(PetManagementUtils)
 					local liveGlasses = glassesTs
 
 					if IsNil(liveGlasses) then
-						local iconTransform = iconUImage.transform
-
-						if NotNil(iconTransform) then
-							liveGlasses = iconTransform:Find("IconGlasses")
-						end
+						liveGlasses = refObj:GetRefValue("iconGlassesRectTransform")
 					end
 
 					if IsNil(liveGlasses) then
@@ -518,11 +745,7 @@ return function(PetManagementUtils)
 					local liveGlasses = glassesTs
 
 					if IsNil(liveGlasses) then
-						local iconTransform = iconUImage.transform
-
-						if NotNil(iconTransform) then
-							liveGlasses = iconTransform:Find("IconGlasses")
-						end
+						liveGlasses = refObj:GetRefValue("iconGlassesRectTransform")
 					end
 
 					if IsNil(liveGlasses) then
@@ -559,21 +782,8 @@ return function(PetManagementUtils)
 					local txtBaseUSDFText = objectReference:GetRefValue("txtBaseUSDFText")
 					local txtLvUSDFText = objectReference:GetRefValue("txtLvUSDFText")
 					local listUList = objectReference:GetRefValue("listUList")
-					local btnUseUComponent = objectReference:GetRefValue("btnUseUComponent")
-					local btnUWidget = objectReference:GetRefValue("btnUWidget")
 
-					btnUWidget:SetActive(not isForbidPetPropUseBtn)
-
-					local iconPropUImage = objectReference:GetRefValue("iconPropUImage")
-					local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
-					local txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
-					local useTxtTipsUSDFText = objectReference:GetRefValue("useTxtTipsUSDFText")
-					local rayBoxUWidget = objectReference:GetRefValue("rayBoxUWidget")
-					local btnUseUButton = objectReference:GetRefValue("btnUseUButton")
-					local tipsUWidget = objectReference:GetRefValue("tipsUWidget")
-					local descUWidget = objectReference:GetRefValue("descUWidget")
-					local txtDescUSDFText = objectReference:GetRefValue("txtDescUSDFText")
-
+					objectReference:GetRefValue("btnUWidget"):SetActive(false)
 					PetManagementUtils.setPetRatioUINode(petInfo, newRatioNodeUComp)
 
 					local templateId = petInfo.templateId
@@ -620,67 +830,9 @@ return function(PetManagementUtils)
 
 					listUList:SetList(propLevels)
 
-					local usedCount, maxCount = pg.game.petManage:getPetPropLevelMaxInfo(petId)
-					local isReachedMax = maxCount <= usedCount
-
-					btnUseUComponent:TryChangePage("Limit", isReachedMax and 1 or 0)
-
-					if not isReachedMax then
-						TimerManager.addNextFrameCb(function()
-							if IsNil(tipsUWidget) then
-								return
-							end
-
-							local showShineTip = pg.game.petManage:getIsShowShineTip(petInfo)
-
-							tipsUWidget:SetActive(showShineTip)
-						end)
-					end
-
-					rayBoxUWidget:SetActive(not isReachedMax)
-
-					local name = isReachedMax and pg.getGameString("PET_USE_ITEM_ENHANCE_PROP_REACHEDMAX") or pg.getGameString("PET_USE_ITEM_ENHANCE_PROP")
-
-					ClientTextUtils.setText(txtNameUSDFText, name or "")
-					ClientTextUtils.setText(txtNumUSDFText, usedCount .. "/" .. maxCount)
-					ClientTextUtils.setText(useTxtTipsUSDFText, pg.getGameString("PET_USE_ITEM_ENHANCE_PROP_TIP") or "")
-
-					local itemSimpleInfo = PetManagementUtils.getPetEnhancePropUseItemUIInfo()
-
-					iconPropUImage.url = itemSimpleInfo.icon or ""
-
-					if not isReachedMax and not isForbidPetPropUseBtn then
-						function btnUseUButton.luaClick()
-							if LuaUIUtils.checkWarehousePetOperationLocked(petId, PetWarehouseConst.PetWarehouseText.FRUIT_USE_FORBIDDEN) then
-								return
-							end
-
-							if PetManagementUtils.checkHomePetOperationLocked(petId) then
-								return
-							end
-
-							local itemId = PetConfigData.PET_ENHANCE_PROP_ITEMID or 151000
-							local haveCount = ItemUtils.getItemCountById(pg.me, itemId) or 0
-
-							if haveCount < 1 then
-								pg.global.showBubbleMessageById(NoticeDef.ITEM_COUNT_LACK)
-
-								return
-							end
-
-							local retItems = LuaUIUtils.getInventoryProps(2, nil, itemId)
-
-							pg.global.ui:open(UIConst.UI_ID_INVENTORY_PET_PROP_USE, {
-								propData = retItems and retItems[1],
-								sType = ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE,
-								petId = petId
-							})
-						end
-					else
-						btnUseUButton.luaClick = nil
-					end
-
-					local curExtraCntByEvent = petInfo and petInfo.propertyCountByEvent or 0
+					local readOnly = isForbidPetPropUseBtn or isDecodeJson or isCatchReporting
+					local descUWidget = objectReference:GetRefValue("descUWidget")
+					local curExtraCntByEvent = petInfo.propertyCountByEvent or 0
 					local maxExtraCntByEvent = PetConfigData.individualPropEnhanceTimesMax or 0
 
 					if curExtraCntByEvent > 0 then
@@ -690,10 +842,12 @@ return function(PetManagementUtils)
 
 						fStr = (not fStr or fStr == "" or fStr == "PET_EVENT_ENHANCE_PROP") and "PET_EVENT_ENHANCE_PROP: %s/%s" or fStr
 
-						ClientTextUtils.setText(txtDescUSDFText, string.format(fStr, curExtraCntByEvent, maxExtraCntByEvent))
+						ClientTextUtils.setText(objectReference:GetRefValue("txtDescUSDFText"), string.format(fStr, curExtraCntByEvent, maxExtraCntByEvent))
 					else
 						descUWidget:SetActive(false)
 					end
+
+					renderEnhanceItems(objectReference:GetRefValue("useList"), petInfo, propLevels, readOnly)
 				end
 			else
 				btnTipsUButton.luaRenderTooltip = nil

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeBookRedDotUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeBookRedDotUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Const = require("Common.Const.Const")
@@ -177,7 +177,7 @@ function HomeBookRedDotUtils.hasThirdNew(thirdType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByThirdType(thirdType)) do
-		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -193,7 +193,7 @@ function HomeBookRedDotUtils.hasSecondNew(secondType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesBySecondType(secondType)) do
-		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -209,7 +209,7 @@ function HomeBookRedDotUtils.hasFirstNew(firstType)
 	end
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByFirstType(firstType)) do
-		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+		if data[entry.id] == true and HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
 			return true
 		end
 	end
@@ -229,7 +229,7 @@ function HomeBookRedDotUtils.markSecondRead(secondType)
 	local firstType
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesBySecondType(secondType)) do
-		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
 			if snapshot[entry.id] then
 				snapshot[entry.id] = nil
 				changed = true
@@ -273,7 +273,7 @@ function HomeBookRedDotUtils.canReceiveOrnamentSetReward(setId)
 		return false
 	end
 
-	if player:isOrnamentSetRewardReceived(setId) then
+	if HomeBookDataUtils.isEntryBlacklisted(setId, "compose") or player:isOrnamentSetRewardReceived(setId) then
 		return false
 	end
 

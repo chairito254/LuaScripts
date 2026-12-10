@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketHistory\\TradeMarketHistoryModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketHistory\\TradeMarketHistoryModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TradeMarketHistoryModel")
 local Class = require("Core.Framework.Class")
@@ -15,13 +15,13 @@ function TradeMarketHistoryModel.getHistoryTabData()
 	local ret = {}
 
 	table.insert(ret, {
-		name = "SHOP_BUY",
 		tIndex = 0,
+		name = "SHOP_BUY",
 		historyType = TradeMarketHistoryModel.HistoryType.Buy
 	})
 	table.insert(ret, {
-		name = "CONSIGNMENT",
 		tIndex = 2,
+		name = "CONSIGNMENT",
 		historyType = TradeMarketHistoryModel.HistoryType.Sell
 	})
 

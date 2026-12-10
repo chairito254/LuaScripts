@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\Utils\\BillboardEntityBridge.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\Utils\\BillboardEntityBridge.lua
 
 local BillboardData = require("Data.pet_billboard_data")
 local PuppetData = require("Data.puppet_data")

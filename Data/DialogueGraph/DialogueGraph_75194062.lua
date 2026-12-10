@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_75194062.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_75194062.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "Play",
-						nodeId = 3
+						nodeId = 3,
+						portId = "Play"
 					}
 				}
 			}
@@ -54,14 +54,14 @@ return {
 				audioEventVInput = "BGM_ARK_01"
 			},
 			fields = {
+				fadeInTime = 0,
 				enableFadeOut = false,
 				enableFadeIn = false,
-				fadeOutTime = 0,
-				fadeInTime = 0
+				fadeOutTime = 0
 			},
 			flowIn = {
-				Stop = 1,
-				Play = 0
+				Play = 0,
+				Stop = 1
 			}
 		},
 		{
@@ -75,16 +75,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				npcId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -92,14 +96,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				ShowFinOut = {
 					{
-						portId = "Stop",
-						nodeId = 3
+						nodeId = 3,
+						portId = "Stop"
 					}
 				}
 			}

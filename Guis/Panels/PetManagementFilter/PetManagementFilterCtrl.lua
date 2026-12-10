@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementFilter\\PetManagementFilterCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementFilter\\PetManagementFilterCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -110,6 +110,7 @@ function PetManagementFilterCtrl:addListener()
 		end
 
 		self:clearFilter()
+		self.view.inputFilterUInputField:SetTextWithoutNotify(self.filter.keyword or "")
 		self:clearSort()
 		self:setAllFilters()
 		self:checkBotButtonsStatus()
@@ -471,18 +472,6 @@ end
 
 function PetManagementFilterCtrl:clearFilter()
 	self.filter = {
-		isFavoriteType5 = false,
-		isFavoriteType4 = false,
-		isFavoriteType3 = false,
-		isFavoriteType2 = false,
-		isFavoriteType1 = false,
-		isFavoriteType0 = false,
-		isDark = false,
-		isRainbow = false,
-		isBoss = false,
-		isShiny = false,
-		isNormal = false,
-		keyword = "",
 		isSwim = false,
 		isGlide = false,
 		isClimb = false,
@@ -504,6 +493,18 @@ function PetManagementFilterCtrl:clearFilter()
 		isFavoriteType8 = false,
 		isFavoriteType7 = false,
 		isFavoriteType6 = false,
+		isFavoriteType5 = false,
+		isFavoriteType4 = false,
+		isFavoriteType3 = false,
+		isFavoriteType2 = false,
+		isFavoriteType1 = false,
+		isFavoriteType0 = false,
+		isDark = false,
+		isRainbow = false,
+		isBoss = false,
+		isShiny = false,
+		isNormal = false,
+		keyword = "",
 		filterType = self.filterType,
 		elements = {}
 	}

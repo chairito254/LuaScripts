@@ -1,15 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\CaptureFsm.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\CaptureFsm.lua
 
 local FsmState = {
-	E = 2,
+	Empty = 0,
 	S = 3,
-	T = 1,
-	Empty = 0
+	E = 2,
+	T = 1
 }
 local FsmCommand = {
+	SwitchItem = 3,
 	EnterExit = 2,
-	Throw = 1,
-	SwitchItem = 3
+	Throw = 1
 }
 local FsmRule = {
 	[FsmState.Empty] = {

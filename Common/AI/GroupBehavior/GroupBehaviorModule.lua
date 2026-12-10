@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\GroupBehavior\\GroupBehaviorModule.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\GroupBehavior\\GroupBehaviorModule.lua
 
 local Class = require("Core.Framework.Class")
 local GroupBehaviourConst = require("Common.Const.GroupBehaviourConst")

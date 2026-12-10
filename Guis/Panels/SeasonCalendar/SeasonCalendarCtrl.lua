@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonCalendar\\SeasonCalendarCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonCalendar\\SeasonCalendarCtrl.lua
 
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")

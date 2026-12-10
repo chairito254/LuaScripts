@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\LoginView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\LoginView.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -81,7 +81,7 @@ function LoginView:hideLoginWhenCloudXBOX()
 		return
 	end
 
-	local windows = self.root.transform:Find("Windows")
+	local windows = self.objectReference:GetRefValue("windowsTransform")
 
 	if windows == nil then
 		return
@@ -188,7 +188,7 @@ function LoginView:initView()
 		local pos = Vector3(2000, 0, 2000)
 		local player = Client.createLocalPlayer(pos)
 
-		pg.game.loading:enterOfflineScene(100, player)
+		pg.global.scene:enterOfflineScene(100, player)
 	end
 
 	LuaUIUtils.setUIViewVisible(self.inputField, not SDKLoginConfig.isEnabled())
@@ -241,7 +241,11 @@ function LoginView:initView()
 		end
 	end
 
-	self.serviceBtn:SetActive(pg.global.sdkManager:canOpenHelpCenter())
+	self:refreshServiceButtonVisible()
+end
+
+function LoginView:refreshServiceButtonVisible()
+	self.serviceBtn:SetActive(not pg.global.platform:isDomesticAndroidHardcoreChannel() and pg.global.sdkManager:canOpenHelpCenter())
 end
 
 function LoginView:connectToMirrorServer()

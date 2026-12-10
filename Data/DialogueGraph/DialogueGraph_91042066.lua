@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91042066.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91042066.lua
 
 return {
 	schema = 1,
@@ -29,6 +29,10 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -39,11 +43,11 @@ return {
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					toplogoComList = {
+						multiPlayer = true,
+						combat = true,
+						chat = false,
+						callFriends = true,
 						bubble = false,
 						alert = true,
 						battleRoom = true,
@@ -55,11 +59,7 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = false,
-						callFriends = true
+						npc = true
 					}
 				}
 			},
@@ -84,12 +84,12 @@ return {
 				}
 			},
 			fields = {
+				cameraPreset = 0,
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -114,16 +114,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 2,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0

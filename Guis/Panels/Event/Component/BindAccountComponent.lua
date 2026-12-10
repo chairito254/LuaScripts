@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\BindAccountComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\BindAccountComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("BindAccountComponent")
@@ -18,16 +18,16 @@ local CHANNEL_TYPE_MINI_PROGRAM = "MiniProgram"
 local CHANNEL_TYPE_WE_COM = "WeCom"
 local MINI_PROGRAM_API_HOSTS = {
 	test = {
-		cn = "priv-platform-yimoo-api-test.funplus.com.cn",
-		global = "priv-platform-yimoo-api-test.funplus.com"
+		global = "priv-platform-yimoo-api-test.funplus.com",
+		cn = "priv-platform-yimoo-api-test.funplus.com.cn"
 	},
 	stage = {
-		cn = "priv-platform-yimoo-api-stage.funplus.com.cn",
-		global = "priv-platform-yimoo-api-stage.funplus.com"
+		global = "priv-platform-yimoo-api-stage.funplus.com",
+		cn = "priv-platform-yimoo-api-stage.funplus.com.cn"
 	},
 	prod = {
-		cn = "priv-platform-yimoo-api.funplus.com.cn",
-		global = "priv-platform-yimoo-api.funplus.com"
+		global = "priv-platform-yimoo-api.funplus.com",
+		cn = "priv-platform-yimoo-api.funplus.com.cn"
 	}
 }
 local MINI_PROGRAM_URL_LINK_PATH = "/api/game/url-link"
@@ -63,7 +63,7 @@ function BindAccountComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	if not self.objectReference then
 		return
@@ -438,8 +438,8 @@ function BindAccountComponent:_onQRCodeReceived(data)
 	local requestEventId = self._qrCodeRequestEventId
 	local requestTypeName = self._qrCodeRequestTypeName
 	local headers = {
-		Accept = "application/json",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json"
 	}
 	local request = HttpRequest(WE_COM_QR_CODE_API_HOST, nil, HttpRequest.Method.POST, WE_COM_QR_CODE_API_PATH, headers, requestBody, true)
 
@@ -557,8 +557,8 @@ function BindAccountComponent:_requestMiniProgramUrlLink()
 		uid = uid
 	})
 	local headers = {
-		Accept = "application/json",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json"
 	}
 	local request = HttpRequest(self:_getMiniProgramApiHost(), nil, HttpRequest.Method.POST, MINI_PROGRAM_URL_LINK_PATH, headers, body, true)
 	local proxy = HttpClientProxy()

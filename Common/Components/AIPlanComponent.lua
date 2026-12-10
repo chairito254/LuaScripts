@@ -1,8 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AIPlanComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AIPlanComponent.lua
 
 local Class = require("Core.Framework.Class")
 local AiConst = require("Common.Const.AiConst")
-local PatrolPlan = require("Common.AI.BehaviacAgent.Unit.Plan.PatrolPlan")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local BornEcologyPlan = require("Common.AI.BehaviacAgent.Unit.Plan.BornEcologyPlan")
 local Utils = require("Common.Utils.Utils")
@@ -14,8 +13,6 @@ local EBTRootState = BaseEnum.EBTRootState
 local ParmonBehaviorGroupData = require("Data.parmon_behavior_group_data")
 local ParmonBehaivorData = require("Data.parmon_behavior_data")
 local PuppetData = require("Data.puppet_data")
-local PetData = require("Data.pet_data")
-local ConditionUtils = require("Common.AICt.ConditionUtils")
 local EventPlan = require("Common.AI.BehaviacAgent.Unit.Plan.EventPlan")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -24,22 +21,14 @@ local AIUtils = require("Common.Utils.AIUtils")
 local CTUtils = require("Common.AI.ConditionTrigger.CTUtils")
 local CTRConst = require("Common.AICt.CTRConst")
 local FlowFinishType = CTRConst.FlowFinishType
-local CTRFlow = require("Common.AICt.CTRFlow")
-local CTFlow = require("Common.AI.ConditionTrigger.CTFlow")
 local lume = require("Core.Common.lume")
 local AttributeConst = require("Common.Const.AttributeConst")
 local CTRPool = require("Common.AICt.CTRPool")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PetBallConfigData = require("Data.pet_ball_config_data")
+local SysConfigData = require("Data.sys_config_data")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
-local HomeLandUtils = require("Common.Utils.HomeLandUtils")
-local HomeLandOperateData = require("Data.homeland_operate_data")
-local AnimationUtils = require("Common.Utils.AnimationUtils")
-local HomeEventTypeData = require("Data.home_event_type_data")
-local HomeObjectData = require("Data.home_object_data")
-local HomelandConfigData = require("Data.homeland_config_data")
 local AIBehaviorGroupTemplate = require("Common.AI.AIBehaviorGroupTemplate")
-local Const = require("Common.Const.Const")
 local BehaviorTableSlot = AiConst.BEHAVIOR_TABLE_SLOT
 local ipairs = ipairs
 local stringNotNilOrEmpty = string.notNilOrEmpty
@@ -376,101 +365,46 @@ function AIPlanComponent:_getPlanCd(behaviourID)
 end
 
 local function flowCheckAction(flow)
-	if not AIUtils.checkOpenBCOptimize() then
-		local self = flow.__owner
-		local tParmonBehaivorData = ParmonBehaivorData[flow._behaviourID]
+	local self = flow.__owner
+	local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
 
-		if AiConst.AI_DEBUG.EVENT_LOG and LoggerManager.checkLogger(LoggerConst.INFO) then
-			logger:info("@cyj、shd、zqd - [" .. self.actorId .. " 触发蓝图]: 【" .. flow.graphId .. "】 : " .. inspect(flow.context))
-		end
-
-		local eventPlan = EventPlan.GetEventPlan(flow, tParmonBehaivorData, flow._behaviourID)
-
-		self:setCurrentAIParmonPlan(eventPlan, true)
-		self:setAIPlanCd(flow._behaviourID, self:_getPlanCd(flow._behaviourID), AiConst.BEHAVIOR_CD_REASON.StartCD)
-	else
-		local self = flow.__owner
-		local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
-
-		if AiConst.AI_DEBUG.EVENT_LOG and LoggerManager.checkLogger(LoggerConst.INFO) then
-			logger:info("@cyj、shd、zqd - [" .. self.actorId .. " 触发蓝图]: 【" .. flow.__graphId .. "】 : " .. inspect(flow.__context))
-		end
-
-		local eventPlan = EventPlan.GetEventPlan(flow, tParmonBehaivorData, flow.__behaviourId)
-
-		self:setCurrentAIParmonPlan(eventPlan, true)
-		self:setAIPlanCd(flow.__behaviourId, self:_getPlanCd(flow.__behaviourId), AiConst.BEHAVIOR_CD_REASON.StartCD)
+	if AiConst.AI_DEBUG.EVENT_LOG and LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("@cyj、shd、zqd - [" .. self.actorId .. " 触发蓝图]: 【" .. flow.__graphId .. "】 : " .. inspect(flow.__context))
 	end
+
+	local eventPlan = EventPlan.GetEventPlan(flow, tParmonBehaivorData, flow.__behaviourId)
+
+	self:setCurrentAIParmonPlan(eventPlan, true)
+	self:setAIPlanCd(flow.__behaviourId, self:_getPlanCd(flow.__behaviourId), AiConst.BEHAVIOR_CD_REASON.StartCD)
 end
 
 local function flowCheckFailAction(flow)
-	if not AIUtils.checkOpenBCOptimize() then
-		local self = flow.__owner
-		local tParmonBehaivorData = ParmonBehaivorData[flow._behaviourID]
+	local self = flow.__owner
+	local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
 
-		self:setAIPlanCd(flow._behaviourID, tParmonBehaivorData.coolDownFailImmediately, AiConst.BEHAVIOR_CD_REASON.ActiveFailCD)
-	else
-		local self = flow.__owner
-		local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
-
-		self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownFailImmediately, AiConst.BEHAVIOR_CD_REASON.ActiveFailCD)
-	end
+	self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownFailImmediately, AiConst.BEHAVIOR_CD_REASON.ActiveFailCD)
 end
 
 local function flowDisposeAction(flow, flowFinishType)
-	if not AIUtils.checkOpenBCOptimize() then
-		local self = flow.__owner
+	local self = flow.__owner
+	local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
 
-		if flow.context._plan then
-			flow.context._plan:destroy()
-
-			flow.context._plan = nil
-		end
-
-		local tParmonBehaivorData = ParmonBehaivorData[flow._behaviourID]
-
-		if flowFinishType ~= FlowFinishType.Finish then
-			self:setAIPlanCd(flow._behaviourID, tParmonBehaivorData.coolDownFail, AiConst.BEHAVIOR_CD_REASON.FailCD)
-		else
-			self:setAIPlanCd(flow._behaviourID, tParmonBehaivorData.coolDownSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessCD)
-		end
-
-		local tBehavGcdTagList = tParmonBehaivorData.behavGcdTag
-
-		if tBehavGcdTagList then
-			for _, tBehavGcdTag in ipairs(tBehavGcdTagList) do
-				for _, tbBehaviorID in ipairs(self.AIPlan.behaviorPriorityList) do
-					if tbBehaviorID ~= flow._behaviourID and lume.findInList(ParmonBehaivorData[tbBehaviorID].behavGcdTag, tBehavGcdTag) then
-						if flowFinishType ~= FlowFinishType.Finish then
-							self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdFail, AiConst.BEHAVIOR_CD_REASON.FailGCD, flow._behaviourID)
-						else
-							self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessGCD, flow._behaviourID)
-						end
-					end
-				end
-			end
-		end
+	if flowFinishType ~= FlowFinishType.Finish then
+		self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownFail, AiConst.BEHAVIOR_CD_REASON.FailCD)
 	else
-		local self = flow.__owner
-		local tParmonBehaivorData = ParmonBehaivorData[flow.__behaviourId]
+		self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessCD)
+	end
 
-		if flowFinishType ~= FlowFinishType.Finish then
-			self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownFail, AiConst.BEHAVIOR_CD_REASON.FailCD)
-		else
-			self:setAIPlanCd(flow.__behaviourId, tParmonBehaivorData.coolDownSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessCD)
-		end
+	local tBehavGcdTagList = tParmonBehaivorData.behavGcdTag
 
-		local tBehavGcdTagList = tParmonBehaivorData.behavGcdTag
-
-		if tBehavGcdTagList then
-			for _, tBehavGcdTag in ipairs(tBehavGcdTagList) do
-				for _, tbBehaviorID in ipairs(self.AIPlan.behaviorPriorityList) do
-					if tbBehaviorID ~= flow.__behaviourId and lume.findInList(ParmonBehaivorData[tbBehaviorID].behavGcdTag, tBehavGcdTag) then
-						if flowFinishType ~= FlowFinishType.Finish then
-							self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdFail, AiConst.BEHAVIOR_CD_REASON.FailGCD, flow.__behaviourId)
-						else
-							self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessGCD, flow.__behaviourId)
-						end
+	if tBehavGcdTagList then
+		for _, tBehavGcdTag in ipairs(tBehavGcdTagList) do
+			for _, tbBehaviorID in ipairs(self.AIPlan.behaviorPriorityList) do
+				if tbBehaviorID ~= flow.__behaviourId and lume.findInList(ParmonBehaivorData[tbBehaviorID].behavGcdTag, tBehavGcdTag) then
+					if flowFinishType ~= FlowFinishType.Finish then
+						self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdFail, AiConst.BEHAVIOR_CD_REASON.FailGCD, flow.__behaviourId)
+					else
+						self:setAIPlanCd(tbBehaviorID, tParmonBehaivorData.behavGcdSuccess, AiConst.BEHAVIOR_CD_REASON.SuccessGCD, flow.__behaviourId)
 					end
 				end
 			end
@@ -491,29 +425,13 @@ function AIPlanComponent:_onAIEvent(behaviourID, name, type, context)
 		return
 	end
 
-	if not AIUtils.checkOpenBCOptimize() then
-		local runGraph = ConditionUtils.getGraph(ctrGraphId)
-		local flow = CTRFlow.GetFlow(context, runGraph)
+	local flow = CTUtils.GetFlow(self, behaviourID, ctrGraphId, false)
 
-		flow:bindActorAndBehavior(self.actorId, behaviourID)
+	flow.__activeCallback = flowCheckAction
+	flow.__activeFailCallback = flowCheckFailAction
+	flow.__inactiveCallback = flowDisposeAction
 
-		flow.__triggerName = name
-		flow.__triggerType = type
-		flow.__owner = self
-		flow.__checkAction = flowCheckAction
-		flow.__checkFailAction = flowCheckFailAction
-		flow.__disposeFunc = flowDisposeAction
-
-		flow:startFlow()
-	else
-		local flow = CTUtils.GetFlow(self, behaviourID, ctrGraphId, false)
-
-		flow.__activeCallback = flowCheckAction
-		flow.__activeFailCallback = flowCheckFailAction
-		flow.__inactiveCallback = flowDisposeAction
-
-		flow:execute(type, name, context)
-	end
+	flow:execute(type, name, context)
 end
 
 function AIPlanComponent:removeAIAlListeners()
@@ -643,6 +561,8 @@ function AIPlanComponent:initAllAIBehaivor()
 			if emergenceOverrideData and stringNotNilOrEmpty(emergenceOverrideData.behavGroupId) then
 				behaviourGroupId = emergenceOverrideData.behavGroupId
 			end
+		elseif AIUtils.checkPuppetLabelOverrideBehav(self) then
+			behaviourGroupId = SysConfigData.PET_Label_OVERRIDE_BEHAV.behavGroupId
 		end
 	elseif Utils.isVirtualPet(self) then
 		behaviourGroupId = PetBallConfigData.petBallBehavGroup

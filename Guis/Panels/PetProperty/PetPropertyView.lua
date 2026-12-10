@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetProperty\\PetPropertyView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetProperty\\PetPropertyView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -8,10 +8,7 @@ function PetPropertyView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.listUList = self.objectReference:GetRefValue("listUList")
 	self.btnBackUButton = self.objectReference:GetRefValue("btnBackUButton")
-
-	local bgBlurTransform = self.transform:Find("Blur/BgBlur")
-
-	self.bgBlurUIBlurEffect = bgBlurTransform and bgBlurTransform:GetComponent("UIBlurEffect")
+	self.bgBlurUIBlurEffect = self.objectReference:GetRefValue("bgBlurUIBlurEffect")
 end
 
 function PetPropertyView:initView()

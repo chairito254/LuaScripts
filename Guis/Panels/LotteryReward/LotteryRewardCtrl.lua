@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryReward\\LotteryRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryReward\\LotteryRewardCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -108,12 +108,6 @@ function LotteryRewardCtrl:refreshConfirmGamepad()
 
 	if hotKeyContent and not IsNil(hotKeyContent) then
 		hotKeyContentObject = hotKeyContent.gameObject
-	else
-		local keyTransform = button.transform:Find("LayoutBox/Key") or button.transform:Find("PanelText/Key") or button.transform:Find("Key")
-
-		if keyTransform and not IsNil(keyTransform) then
-			hotKeyContentObject = keyTransform.gameObject
-		end
 	end
 
 	if hotKeyContentObject then

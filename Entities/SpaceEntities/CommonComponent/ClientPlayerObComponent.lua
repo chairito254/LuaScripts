@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPlayerObComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPlayerObComponent.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -146,6 +146,36 @@ function ClientPlayerObComponent:getObserveTargetEntity()
 	end
 
 	local targetEntity = pg.getEntityByUid(self.observeTargetUid)
+
+	if targetEntity and not targetEntity.destroyed then
+		local function getReadyControlledEgg(eggId)
+			local egg = ToBool(eggId) and pg.getEntity(eggId)
+			local eggEModel = getEModel(egg)
+
+			if eggEModel and egg.isRobSpaceEgg and egg.controller == targetEntity.id and egg.space == targetEntity.space and egg.isInScene and eggEModel.isModelLoaded then
+				return egg
+			end
+		end
+
+		local egg = getReadyControlledEgg(targetEntity.controlEggId)
+
+		if egg then
+			return egg
+		end
+
+		local grabEgg = pg.game and pg.game.grabEgg
+
+		for eggId, syncData in pairs(grabEgg and grabEgg.eggSyncData or {}) do
+			if syncData.controller == targetEntity.id then
+				egg = getReadyControlledEgg(eggId)
+
+				if egg then
+					return egg
+				end
+			end
+		end
+	end
+
 	local targetEModel = getEModel(targetEntity)
 
 	if targetEModel and targetEntity.isInScene and targetEModel.isModelLoaded then
@@ -207,7 +237,7 @@ function ClientPlayerObComponent:applyObserveBinding()
 		return false
 	end
 
-	local bindingValid = self.observeFollowActive and self.observeFollowBackup ~= nil and observeEModel.followEntity == targetEModel and observeEModel.enableFollow == true and observeEModel.checkFollowVisible == false
+	local bindingValid = self.observeFollowActive and self.observeFollowBackup ~= nil and observeEModel.followEntity == targetEModel and observeEModel.enableFollow == true and observeEModel.checkFollowVisible == false and pg.game.camera.targetPlayer == (targetEntity.isRobSpaceEgg and targetEntity or self)
 
 	if not bindingValid then
 		if not self:setObserveFollowTarget(targetEntity) then
@@ -217,7 +247,19 @@ function ClientPlayerObComponent:applyObserveBinding()
 		self.observeFollowActive = true
 
 		self:snapMeToTarget(targetEntity)
-		self:resetCameraToMe()
+
+		if targetEntity.isRobSpaceEgg then
+			local camera = pg.game.camera
+			local previousTarget = camera.finalTargetPlayer
+
+			camera:setTargetPlayer(targetEntity, 0)
+
+			if previousTarget == targetEntity then
+				camera:applyTargetPlayer(camera:getTargetPlayer(), 0)
+			end
+		else
+			self:resetCameraToMe()
+		end
 	end
 
 	return true

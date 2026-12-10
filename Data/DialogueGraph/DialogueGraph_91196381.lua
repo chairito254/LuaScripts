@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91196381.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91196381.lua
 
 return {
 	schema = 1,
@@ -39,10 +39,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -53,11 +49,11 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
 					toplogoComList = {
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
 						photo = true,
 						petFertility = true,
 						petExchange = true,
@@ -68,7 +64,11 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true
 					}
 				}
 			},
@@ -96,12 +96,12 @@ return {
 				staticIdVInput = 91329900
 			},
 			fields = {
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
 				resetOrientation = false,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -149,16 +149,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
 				matchAudioDuration = true,
-				duration = 12,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				duration = 12
 			},
 			flowIn = {
 				In = 0
@@ -200,16 +204,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
 				matchAudioDuration = true,
-				duration = 11.88,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				duration = 11.88
 			},
 			flowIn = {
 				In = 0
@@ -263,16 +271,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
 				matchAudioDuration = true,
-				duration = 8.5,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				duration = 8.5
 			},
 			flowIn = {
 				In = 0
@@ -369,16 +381,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				animationLayerVInput = 4,
 				staticIdVInput = 91329900,
-				playableStateVInput = "Talk_Righthand"
+				playableStateVInput = "Talk_Righthand",
+				animationLayerVInput = 4
 			},
 			fields = {
-				isLooping = false,
-				entityType = 0,
 				templateId = 301,
 				processingTime = 2,
-				playAniType = 1
+				playAniType = 1,
+				isLooping = false,
+				entityType = 0
 			},
 			flowIn = {
 				In = 0
@@ -387,17 +399,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				animationLayerVInput = 4,
-				staticIdVInput = 91329900,
-				playableStateVInput = "Story_Dialogue_Start"
+				playableStateVInput = "Story_Dialogue_Start",
+				playStartLoopEndVInput = true,
+				staticIdVInput = 91329900
 			},
 			fields = {
-				isLooping = false,
-				entityType = 0,
 				templateId = 303,
 				processingTime = 1,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 0,
 				aniStateList = {
 					"Story_Dialogue_Start",
 					"Story_Dialogue_Loop",

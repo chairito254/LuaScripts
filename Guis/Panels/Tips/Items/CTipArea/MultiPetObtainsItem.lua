@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\MultiPetObtainsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\MultiPetObtainsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -167,6 +167,7 @@ function MultiPetObtainsItem:openLastPetManagement(data)
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+		enableQuickLinkFormation = true,
 		petId = lastPetInfo.id
 	})
 	self:recycleToast(data)
@@ -223,8 +224,8 @@ function MultiPetObtainsItem:getPetTypeCountInfo(data)
 
 					if not formCountInfo then
 						formCountInfo = {
-							state = 1,
 							count = 0,
+							state = 1,
 							formId = formId,
 							templateId = templateId
 						}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetManageSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetManageSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -148,7 +148,6 @@ function PetManageSystem:onDestroy()
 	PetManageSystem.super.onDestroy(self)
 	self:resetInheritDataModel()
 	self:resetCarryInfos()
-	self:clearPetWaterStorageSession()
 	self:clearSeasonCrystalConsumePlan()
 end
 
@@ -160,7 +159,6 @@ function PetManageSystem:onBackToLogin()
 		self.petWarehouseManager:clear("logout")
 	end
 
-	self:clearPetWaterStorageSession()
 	self:clearSeasonCrystalConsumePlan()
 end
 
@@ -192,8 +190,6 @@ function PetManageSystem:onPlayerInit(player)
 		if self.petWarehouseManager then
 			self.petWarehouseManager:onPlayerInit(player)
 		end
-
-		self:bindPetWaterStorageSession(player)
 	end
 end
 
@@ -451,7 +447,7 @@ function PetManageSystem:hasPetCultivationByInfo(petInfo)
 		return true
 	end
 
-	if Utils.getPetPropertyEnhancedCount(petInfo) > 0 then
+	if Utils.getPetPropertyEnhancedCount(petInfo) > 0 or Utils.getPetRecommendEnhanceCount(petInfo) > 0 then
 		return true
 	end
 
@@ -1488,9 +1484,9 @@ function PetManageSystem:buildConvertRowsFromReplacedInfo(replacedInfo, player)
 
 		if not row then
 			row = {
+				selectable = false,
 				deficit = 0,
 				isSeasonalCrystal = false,
-				selectable = false,
 				oriItemId = oriItemId,
 				sources = {}
 			}
@@ -1762,48 +1758,6 @@ function PetManageSystem:_commitRecyclePetVisual(player, reason)
 			})
 		end
 	end
-end
-
-function PetManageSystem:bindPetWaterStorageSession(player)
-	if player == nil or player ~= pg.me then
-		return false
-	end
-
-	local uid = player.uid
-
-	if uid == nil or uid == "" or uid == 0 or uid == "0" then
-		return false
-	end
-
-	local session = self._petWaterStorageSession
-
-	if session == nil or session.uid ~= uid then
-		self:clearPetWaterStorageSession()
-
-		session = {
-			uid = uid
-		}
-		self._petWaterStorageSession = session
-	end
-
-	if player._petWaterStorageSession ~= session or player._petWaterStorageWriter ~= session.writer then
-		session.writer = {}
-		player._petWaterStorageSession = session
-		player._petWaterStorageWriter = session.writer
-	end
-
-	return true
-end
-
-function PetManageSystem:clearPetWaterStorageSession()
-	local session = self._petWaterStorageSession
-
-	if session then
-		session.writer = nil
-		session.values = nil
-	end
-
-	self._petWaterStorageSession = nil
 end
 
 return PetManageSystem

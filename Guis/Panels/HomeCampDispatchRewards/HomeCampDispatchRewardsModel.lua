@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampDispatchRewards\\HomeCampDispatchRewardsModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampDispatchRewards\\HomeCampDispatchRewardsModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampDispatchRewardsModel")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local HomeCampDispatchRewardsModel = Class.LightClass("HomeCampDispatchRewardsModel", UIModel)
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 
 function HomeCampDispatchRewardsModel:setDispatchRewardsParams(params)
 	params = type(params) == "table" and params or {}
@@ -28,9 +28,9 @@ function HomeCampDispatchRewardsModel:getDispatchPetsAndRewards()
 		return {}
 	end
 
-	local retPetsInfo = HomeCampUtils.getCampPetsOffLineInfo(self.m_petIds)
+	local retPetsInfo = ClientHomeCampUtils.getCampPetsOffLineInfo(self.m_petIds)
 	local ret = {}
-	local preDispatchRewardIdNumsListDict = HomeCampUtils.getPreDispatchRewardIdNumsListDict()
+	local preDispatchRewardIdNumsListDict = ClientHomeCampUtils.getPreDispatchRewardIdNumsListDict()
 
 	for index, v in ipairs(retPetsInfo) do
 		local idNumsList = preDispatchRewardIdNumsListDict[index] or {}

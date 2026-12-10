@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeason\\HomeBookSeasonCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeason\\HomeBookSeasonCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -75,7 +75,9 @@ end
 
 function HomeBookSeasonCtrl:refreshView()
 	if self.view.tMPUSDFText then
-		ClientTextUtils.setText(self.view.tMPUSDFText, self.model:getTitle())
+		local category = HomeBookDataUtils.getFirstType(HomeBookDataUtils.SEASON_CATEGORY_ID)
+
+		ClientTextUtils.setTextWithId(self.view.tMPUSDFText, category and category.name)
 	end
 
 	if self.view.listItemUList then

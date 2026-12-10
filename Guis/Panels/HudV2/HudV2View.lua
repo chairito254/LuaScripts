@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2View.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2View.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HudV2View")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")

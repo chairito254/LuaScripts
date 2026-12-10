@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\PaymentShopsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\PaymentShopsComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PaymentShopsComponent")
 local Class = require("Core.Framework.Class")
@@ -18,7 +18,7 @@ function PaymentShopsComponent:findObjects()
 
 	CashShopContainerComponent.findObjects(self)
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listProducts = objectReference:GetRefValue("listProducts")
 	self.btnWebPay = objectReference:GetRefValue("btnWebPay")

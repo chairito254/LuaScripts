@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionUnitBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionUnitBase.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -26,6 +26,10 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetPrototypeData = require("Data.pet_prototype_data")
 local TextHelperBase = require("GameApp.Interaction.TextHelper.TextHelperBase")
 local PetFamilyData = require("Data.pet_family_data")
+local DialogueUIBridge = require("GameApp.Communication.DialogueUIBridge")
+local TimerManager = require("Core.Timer.TimerManager")
+local Const = require("Common.Const.Const")
+local SafeCallbackWithStatusAndReturn = require("Core.Framework.SafeCallbackWithStatusAndReturn")
 local ToBool = ToBool
 local InteractionUnitBase = Class.LightClass("InteractionUnitBase")
 local InteractionConst = require("Common.Const.InteractionConst")
@@ -485,6 +489,10 @@ function InteractionUnitBase:checkInteractAngle()
 		local cfgData = ent:getConfigData()
 
 		if cfgData and cfgData.checkAngle then
+			if cfgData.checkAngle == 180 then
+				return true
+			end
+
 			if self:getInteractAngle() > cfgData.checkAngle then
 				return false
 			end
@@ -493,8 +501,14 @@ function InteractionUnitBase:checkInteractAngle()
 		end
 	end
 
-	if self.interactData and self.interactData.checkAngle and self:getInteractAngle() > self.interactData.checkAngle then
-		return false
+	if self.interactData and self.interactData.checkAngle then
+		if self.interactData.checkAngle == 180 then
+			return true
+		end
+
+		if self:getInteractAngle() > self.interactData.checkAngle then
+			return false
+		end
 	end
 
 	return true
@@ -794,71 +808,18 @@ function InteractionUnitBase:checkHandlePetEthnicGroup(param)
 
 		if not ret then
 			if dialogType == 1 then
-				pg.game.dialogue:playDialogueGraph(id, nil, nil, {
+				local request = self.petEthnicQuickLinkRequest
+				local onFinishCallback = request and request.onFinishCallback
+
+				if onFinishCallback then
+					request.isDialogueGraph = true
+				end
+
+				pg.game.dialogue:playDialogueGraph(id, onFinishCallback, nil, {
 					src = DialogueConst.SrcType.Interaction
 				})
 			else
-				local ethnicGroup = specialEthnicId
-
-				if ethnicGroup == nil then
-					ethnicGroup = interactEntity ~= nil and interactEntity:getConfigData() ~= nil and interactEntity:getConfigData().ethnicGroup or nil
-				end
-
-				local petsInfo = ClientUtils.findCanLinkedPetsInBag(nil, nil, ethnicGroup)
-
-				ClientUtils.sortCanLinkedPetsInBag(petsInfo)
-
-				local petName, extraText
-				local extraInfo = {}
-
-				if petsInfo ~= nil and #petsInfo > 0 then
-					local petInfo = petsInfo[1]
-
-					petName = petInfo.customName
-
-					local prototypeData = PetPrototypeData[petInfo.petPrototypeId]
-
-					if string.isNilOrEmpty(petName) then
-						petName = prototypeData and pg.getLocalizationText(prototypeData.name) or nil
-					end
-
-					extraInfo.extraText = petName and pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT1"), petName) or nil
-					extraInfo.branch = {}
-					extraInfo.branch[1] = {
-						optionText = pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT2"), petName),
-						btnIcon = LuaUIUtils.getPetIcon(prototypeData.iconName, LuaUIUtils.PET_ICON)
-					}
-					extraInfo.branch[2] = {
-						optionText = pg.getGameString("PET_UNKNOWDIALOGUE_TEXT3"),
-						btnIcon = AddressDataConst.UI_EXIT_INTERACT_ICON
-					}
-
-					function extraInfo.callback(branchIndex)
-						if branchIndex == 1 then
-							ClientUtils.quickLinkByPetId(petInfo.id, function(ret)
-								if ret then
-									self:tryInteractive(param)
-								else
-									pg.game.communication:resetEntityRotation()
-								end
-							end)
-						else
-							pg.game.communication:resetEntityRotation()
-						end
-					end
-				else
-					local prototypeData = Utils.getPetPrototypeData(interactEntity)
-					local familyData = PetFamilyData[prototypeData.ethnicGroup]
-
-					petName = prototypeData and pg.getLocalizationText(familyData.name) or nil
-					extraInfo.extraText = petName and pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT"), petName) or nil
-				end
-
-				extraInfo.src = DialogueConst.SrcType.Interaction
-				extraInfo.overrideNameTemplateId = self.overrideNpcTemplateId
-
-				pg.game.communication:setEntityInitRotation(interactEntity)
-				pg.game.communication:startNpcDialog(id, interactEntity.id, extraInfo)
+				self:playPetEthnicDialogue(id, interactEntity, specialEthnicId, param)
 			end
 
 			return false
@@ -866,6 +827,273 @@ function InteractionUnitBase:checkHandlePetEthnicGroup(param)
 	end
 
 	return true
+end
+
+function InteractionUnitBase:playPetEthnicDialogue(id, interactEntity, specialEthnicId, param)
+	local ethnicGroup = specialEthnicId
+
+	if ethnicGroup == nil then
+		ethnicGroup = interactEntity ~= nil and interactEntity:getConfigData() ~= nil and interactEntity:getConfigData().ethnicGroup or nil
+	end
+
+	local petsInfo = ClientUtils.findCanLinkedPetsInBag(nil, nil, ethnicGroup)
+
+	ClientUtils.sortCanLinkedPetsInBag(petsInfo)
+
+	local petName, extraText
+	local extraInfo = {}
+
+	if petsInfo ~= nil and #petsInfo > 0 then
+		local petInfo = petsInfo[1]
+
+		petName = petInfo.customName
+
+		local prototypeData = PetPrototypeData[petInfo.petPrototypeId]
+
+		if string.isNilOrEmpty(petName) then
+			petName = prototypeData and pg.getLocalizationText(prototypeData.name) or nil
+		end
+
+		extraInfo.extraText = petName and pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT1"), petName) or nil
+		extraInfo.branch = {}
+		extraInfo.branch[1] = {
+			optionText = pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT2"), petName),
+			btnIcon = LuaUIUtils.getPetIcon(prototypeData.iconName, LuaUIUtils.PET_ICON)
+		}
+		extraInfo.branch[2] = {
+			optionText = pg.getGameString("PET_UNKNOWDIALOGUE_TEXT3"),
+			btnIcon = AddressDataConst.UI_EXIT_INTERACT_ICON
+		}
+
+		function extraInfo.callback(branchIndex)
+			self:onPetEthnicDialogueBranchSelected(branchIndex, petInfo, interactEntity, param)
+		end
+	else
+		local prototypeData = Utils.getPetPrototypeData(interactEntity)
+		local ethnicGroup = prototypeData and prototypeData.ethnicGroup
+		local familyData = ethnicGroup and PetFamilyData[ethnicGroup] or nil
+
+		if familyData then
+			petName = pg.getLocalizationText(familyData.name)
+			extraInfo.extraText = petName and pg.getFormatText(pg.getGameString("PET_UNKNOWDIALOGUE_TEXT"), petName) or nil
+		else
+			local globalTextId = 1075443987
+
+			extraInfo.extraText = pg.getLocalizationText(globalTextId)
+		end
+	end
+
+	extraInfo.src = DialogueConst.SrcType.Interaction
+	extraInfo.overrideNameTemplateId = self.overrideNpcTemplateId
+
+	pg.game.communication:setEntityInitRotation(interactEntity)
+	pg.game.communication:startNpcDialog(id, interactEntity.id, extraInfo)
+end
+
+function InteractionUnitBase:onPetEthnicDialogueBranchSelected(branchIndex, petInfo, interactEntity, param)
+	if branchIndex ~= 1 then
+		pg.game.communication:resetEntityRotation()
+
+		return
+	end
+
+	if self.petEthnicQuickLinkRequest then
+		return
+	end
+
+	local player, space, oldPawn = pg.me, pg.space, pg.pawn
+	local dialogue = pg.game.dialogue
+	local request = {
+		player = player,
+		space = space,
+		npcGlobalId = self.globalId,
+		npcEntityId = interactEntity.id
+	}
+
+	self.petEthnicQuickLinkRequest = request
+
+	DialogueUIBridge.addFinishCallback(function()
+		local timerId, exitTimerId
+
+		local function stopTimer()
+			if timerId then
+				TimerManager.removeTimer(timerId)
+
+				timerId = nil
+			end
+		end
+
+		local function finish()
+			stopTimer()
+
+			if exitTimerId then
+				TimerManager.removeTimer(exitTimerId)
+
+				exitTimerId = nil
+			end
+
+			if self.petEthnicQuickLinkRequest == request then
+				self.petEthnicQuickLinkRequest = nil
+			end
+
+			if dialogue.petEthnicQuickLinkRequest == request then
+				dialogue.petEthnicQuickLinkRequest = nil
+			end
+		end
+
+		request.cancel = finish
+
+		local function isValid()
+			return self.petEthnicQuickLinkRequest == request and pg.me == player and pg.space == space and self:getEntity() == interactEntity and pg.pawn and not player:isControllingExploreEnt() and (pg.pawn == oldPawn or pg.pawn == player or pg.pawn.id == petInfo.id)
+		end
+
+		if not isValid() then
+			finish()
+
+			return
+		end
+
+		local linkPetInfo = player.pets and player.pets[petInfo.id]
+
+		if linkPetInfo ~= nil and linkPetInfo.hpRatio <= 0 then
+			finish()
+			pg.game.communication:resetEntityRotation()
+			player:tryRefreshAiIds(true, 111, true)
+
+			return
+		end
+
+		function request.onFinishCallback()
+			if self.petEthnicQuickLinkRequest ~= request or request.exiting then
+				return
+			end
+
+			request.exiting = true
+			request.awaitingDialogue = false
+
+			stopTimer()
+
+			local nextExitAttempt = 0
+
+			local function tryExit()
+				if self.petEthnicQuickLinkRequest ~= request or pg.me ~= player or pg.space ~= space or not pg.pawn or player:isControllingExploreEnt() or pg.pawn ~= player and pg.pawn.id ~= petInfo.id then
+					finish()
+
+					return
+				end
+
+				if pg.pawn == player then
+					finish()
+
+					if oldPawn ~= player and oldPawn.id ~= petInfo.id and not self.petEthnicQuickLinkRequest and player.pets and player.pets[oldPawn.id] then
+						player:requestQuickLinkPet(oldPawn.id)
+					end
+
+					return
+				end
+
+				if Time.realSecondCache < nextExitAttempt then
+					return
+				end
+
+				nextExitAttempt = Time.realSecondCache + 5
+
+				if not player:requestSwitchToPlayer(Const.CLIENT_SWITCH_REASON.Dialogue, nil, tryExit) then
+					nextExitAttempt = Time.realSecondCache + 1
+				end
+			end
+
+			exitTimerId = TimerManager.addRepeatTimer(0.2, tryExit)
+
+			tryExit()
+		end
+
+		local confirmed, continued = false, false
+		local expires = Time.realSecondCache + 10
+
+		timerId = TimerManager.addRepeatTimer(0.05, function()
+			if request.isDialogueGraph then
+				stopTimer()
+
+				return
+			end
+
+			if not isValid() or continued and pg.pawn.id ~= petInfo.id then
+				if confirmed then
+					request.onFinishCallback()
+				else
+					finish()
+				end
+
+				return
+			end
+
+			local pet = pg.getEntity(petInfo.id)
+
+			if not continued and confirmed and pet and pg.pawn == pet and not pet.isDestroyed and pet:checkSummon() and not player.inSwitchAnim then
+				continued = true
+				expires = Time.realSecondCache + 10
+				request.awaitingDialogue = true
+				request.startingInteraction = true
+				dialogue.petEthnicQuickLinkRequest = request
+
+				local ok, ret = SafeCallbackWithStatusAndReturn(self.tryInteractive, self, param)
+
+				request.startingInteraction = nil
+
+				if not ok or ret == false and not request.isDialogueGraph then
+					request.onFinishCallback()
+
+					return
+				end
+			end
+
+			if continued then
+				local communication = pg.game.communication
+
+				if request.isDialogueGraph then
+					stopTimer()
+
+					return
+				elseif communication.isInDialogueGraphControl then
+					finish()
+
+					return
+				elseif communication.curChatType == DialogueConst.ChatType.DIALOGUE and communication.targetEntity == interactEntity then
+					stopTimer()
+					pg.global.ui.dialogue:registerFinishCallback(request.onFinishCallback)
+
+					return
+				elseif communication.curChatType ~= DialogueConst.ChatType.NONE then
+					finish()
+
+					return
+				end
+			end
+
+			if Time.realSecondCache >= expires then
+				if confirmed then
+					request.onFinishCallback()
+				else
+					finish()
+				end
+			end
+		end)
+
+		player:requestQuickLinkPet(petInfo.id, function(ret)
+			local valid = isValid()
+
+			if not ret or not valid then
+				if not ret and valid then
+					pg.game.communication:resetEntityRotation()
+				end
+
+				finish()
+			else
+				confirmed = true
+			end
+		end)
+	end)
 end
 
 return InteractionUnitBase

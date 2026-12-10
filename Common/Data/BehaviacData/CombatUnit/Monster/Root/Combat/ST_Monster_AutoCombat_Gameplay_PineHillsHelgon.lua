@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Gameplay_PineHillsHelgon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Gameplay_PineHillsHelgon.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Gameplay_PineHillsHelgon",
 		version = 20,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				const = 7,
 				type = "float",
+				const = 7,
 				value = "7"
 			},
 			{
 				name = "goBackDist",
-				const = 0,
 				type = "float",
+				const = 0,
 				value = "0"
 			},
 			{
 				name = "tgtNoAuth",
-				const = 0,
 				type = "int",
+				const = 0,
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "164",
 			class = "DecoratorLoop",
+			id = "164",
 			properties = {
 				{
 					Count = {
@@ -50,15 +50,15 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 			children = {
 				{
 					node = {
-						id = "165",
 						class = "Sequence",
+						id = "165",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "163",
 									class = "Assignment",
+									id = "163",
 									properties = {
 										{
 											CastRight = "false"
@@ -80,8 +80,8 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 							},
 							{
 								node = {
-									id = "212",
 									class = "Assignment",
+									id = "212",
 									properties = {
 										{
 											CastRight = "false"
@@ -103,29 +103,29 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 							},
 							{
 								node = {
-									id = "174",
 									class = "Selector",
+									id = "174",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "157",
 												class = "Sequence",
+												id = "157",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "213",
 															class = "Selector",
+															id = "213",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "211",
 																		class = "Condition",
+																		id = "211",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -158,8 +158,8 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 																},
 																{
 																	node = {
-																		id = "214",
 																		class = "Condition",
+																		id = "214",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -195,22 +195,22 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 													},
 													{
 														node = {
-															id = "175",
 															class = "Selector",
+															id = "175",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "177",
 																		class = "Sequence",
+																		id = "177",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "167",
 																					class = "Action",
+																					id = "167",
 																					properties = {
 																						{
 																							Method = {
@@ -264,11 +264,11 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 																					},
 																					attachments = {
 																						{
+																							class = "Precondition",
+																							effector = false,
 																							transition = false,
 																							id = "173",
 																							precondition = true,
-																							class = "Precondition",
-																							effector = false,
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -297,8 +297,8 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 																			},
 																			{
 																				node = {
-																					id = "166",
 																					class = "Action",
+																					id = "166",
 																					properties = {
 																						{
 																							Method = {
@@ -341,8 +341,8 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 																},
 																{
 																	node = {
-																		id = "176",
 																		class = "True",
+																		id = "176",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -356,8 +356,8 @@ local ST_Monster_AutoCombat_Gameplay_PineHillsHelgon = {
 										},
 										{
 											node = {
-												id = "168",
 												class = "Action",
+												id = "168",
 												properties = {
 													{
 														Method = {

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91311678.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91311678.lua
 
 return {
-	startNodeId = 1,
-	schema = 1,
 	dialogueId = 91311678,
+	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,6 +29,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
@@ -37,13 +43,13 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -52,13 +58,7 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true
+						alert = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -86,21 +86,25 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 9,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 9
 				}
 			},
 			fields = {
+				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 3,
 				npcStaticId = 91279964,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 6.62,
-				disableCamera = false,
-				chatType = 3
+				disableCamera = false
 			},
 			flowIn = {
 				In = 0
@@ -108,20 +112,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -137,8 +141,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -151,8 +155,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -168,8 +172,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -195,14 +199,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 91585468,
-				visualizeDOF = false
+				cameraId = 91585468
 			},
 			flowIn = {
 				In = 0
@@ -220,21 +224,20 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 9,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 9
 				}
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
 							inTangent = 0,
-							value = 0,
 							inWeight = 0,
+							value = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							time = 0,
@@ -242,8 +245,8 @@ return {
 						},
 						{
 							inTangent = 1,
-							value = 1,
 							inWeight = 0,
+							value = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							time = 1,

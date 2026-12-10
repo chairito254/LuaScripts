@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetTipsUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetTipsUIProxy.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")

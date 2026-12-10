@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SpecialRidden.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SpecialRidden.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SpecialRidden = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_SpecialRidden",
-		version = 11,
 		useForRoute = false,
+		version = 11,
+		name = "ParmonBehaviorTree/SubTree/PBT_SpecialRidden",
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
+				type = "vector<float>",
 				value = "0:",
 				name = "tFlyCenterPos",
-				type = "vector<float>",
 				const = {}
 			}
 		},
@@ -35,11 +35,11 @@ local PBT_SpecialRidden = {
 						},
 						attachments = {
 							{
+								precondition = true,
+								class = "Precondition",
 								transition = false,
 								effector = false,
-								precondition = true,
 								id = "6",
-								class = "Precondition",
 								properties = {
 									{
 										BinaryOperator = "And"

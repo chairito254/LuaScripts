@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPetGhost.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPetGhost.lua
 
 local class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -11,6 +11,7 @@ local ClientTopLogoComponent = require("Entities.SpaceEntities.CommonComponent.C
 local ClientMotionComponent = require("Entities.SpaceEntities.CommonComponent.ClientMotionComponent")
 local ClientPlayerInteractComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerInteractComponent")
 local ClientModelTransmogComponent = require("Entities.SpaceEntities.CommonComponent.ClientModelTransmogComponent")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientPetGhost = class.Class("ClientPetGhost", ClientPawnEntity)
 
 ClientPetGhost.PET_GHOST_PM_PRESET = "Digital_Boss_Blue"
@@ -54,7 +55,7 @@ function ClientPetGhost:tryBindMaster()
 	self.master = master
 	master.mappingPetGhost = self
 	self.uid = master.uid
-	self.playerName = master.playerName
+	self.playerName = ClientTextUtils.stripPlayerNameTags(master.playerName)
 
 	return true
 end

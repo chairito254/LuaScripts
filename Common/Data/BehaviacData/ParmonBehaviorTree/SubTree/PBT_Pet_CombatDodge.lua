@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CombatDodge.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CombatDodge.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_CombatDodge = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CombatDodge",
 		version = 9,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				name = "tTargetActorId",
-				type = "int",
 				const = 0,
+				type = "int",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local PBT_Pet_CombatDodge = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {

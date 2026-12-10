@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformNameMaskService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformNameMaskService.lua
 
 local PlatformTextCommunicationService = require("SDK.Platform.PlatformTextCommunicationService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -9,66 +9,66 @@ local logger = require("SDK.Platform.PlatformLogger")
 local PlatformNameMaskService = {}
 
 PlatformNameMaskService.Action = {
+	TeamMatchPlayerName = "ugc_team_match_player_name",
+	RankBasePlayerName = "ugc_rank_base_player_name",
+	TeamInvitePlayerName = "ugc_team_invite_player_name",
+	BossRushChallengeResultMemberName = "ugc_boss_rush_challenge_result_member_name",
+	LoadingTeamMemberName = "ugc_loading_team_member_name",
+	BossRushChallengeMemberName = "ugc_boss_rush_challenge_member_name",
+	TeamRoomMemberName = "ugc_team_room_member_name",
+	TestNameAlive = "ugc_name_alive",
 	FriendSetupFriendName = "ugc_friend_setup_friend_name",
-	KickSpaceFollowName = "ugc_kick_space_follow_name",
+	TestNameNew = "ugc_name_new",
 	FriendSetupAddMemberName = "ugc_friend_setup_add_member_name",
-	InfoPlayerCardName = "ugc_info_player_card_name",
+	TestNameOld = "ugc_name_old",
 	InviteFriendListName = "ugc_invite_friend_list_name",
-	AccusationName = "ugc_accusation_name",
+	TopLogoCarBoardName = "ugc_top_logo_car_board_name",
 	DungeonInvitePopupPlayerName = "ugc_dungeon_invite_popup_player_name",
-	MarkShareViewName = "ugc_mark_share_view_name",
+	TopLogoSubName = "ugc_top_logo_sub_name",
 	DungeonInviteName = "ugc_dungeon_invite_name",
-	HomeCarName = "ugc_home_car_name",
+	TopLogoName = "ugc_top_logo_name",
 	ChatChannelLastMessagePlayerName = "ugc_chat_channel_last_message_player_name",
-	HomeCarOrnament = "ugc_home_car_ornament",
+	InteractSwitchPlayerName = "ugc_interact_switch_player_name",
 	ChatMessagePlayerName = "ugc_chat_message_player_name",
-	HomeCampVisitName = "ugc_home_camp_visit_name",
+	InteractSwitchPetName = "ugc_interact_switch_pet_name",
 	ChatGroupChannelName = "ugc_chat_group_channel_name",
-	HomeCampInviteFriendName = "ugc_home_camp_invite_friend_name",
+	PetExchangeTipPlayerName = "ugc_pet_exchange_tip_player_name",
 	ChatChannelName = "ugc_chat_channel_name",
-	HomeStationManageName = "ugc_home_station_manage_name",
+	PetExchangePlayerName = "ugc_pet_exchange_player_name",
 	FriendTitlePrefixName = "ugc_friend_title_prefix_name",
-	HomeNameTip = "ugc_home_name_tip",
+	PetDetailSourceName = "ugc_pet_detail_source_name",
 	FriendOnlineToastName = "ugc_friend_online_toast_name",
-	HomeCampCustomName = "ugc_home_camp_custom_name",
+	PetUtilSourceName = "ugc_pet_util_source_name",
 	FriendshipToastName = "ugc_friendship_toast_name",
 	MailGiftGiverName = "ugc_mail_gift_giver_name",
 	FriendshipUpName = "ugc_friendship_up_name",
-	PetUtilSourceName = "ugc_pet_util_source_name",
+	HomeCampCustomName = "ugc_home_camp_custom_name",
 	FriendIntimacyName = "ugc_friend_intimacy_name",
-	PetDetailSourceName = "ugc_pet_detail_source_name",
+	HomeNameTip = "ugc_home_name_tip",
 	FriendGiftName = "ugc_friend_gift_name",
-	PetExchangePlayerName = "ugc_pet_exchange_player_name",
+	HomeStationManageName = "ugc_home_station_manage_name",
 	FriendNewComponentName = "ugc_friend_new_component_name",
-	PetExchangeTipPlayerName = "ugc_pet_exchange_tip_player_name",
+	HomeCampInviteFriendName = "ugc_home_camp_invite_friend_name",
 	FriendInviteListName = "ugc_friend_invite_list_name",
-	InteractSwitchPetName = "ugc_interact_switch_pet_name",
+	HomeCampVisitName = "ugc_home_camp_visit_name",
 	FriendAddName = "ugc_friend_add_name",
-	InteractSwitchPlayerName = "ugc_interact_switch_player_name",
+	HomeCarOrnament = "ugc_home_car_ornament",
 	FriendApplyName = "ugc_friend_apply_name",
-	TopLogoName = "ugc_top_logo_name",
+	HomeCarName = "ugc_home_car_name",
 	FriendRecommendName = "ugc_friend_recommend_name",
-	TopLogoSubName = "ugc_top_logo_sub_name",
+	MarkShareViewName = "ugc_mark_share_view_name",
 	FriendListName = "ugc_friend_list_name",
-	TopLogoCarBoardName = "ugc_top_logo_car_board_name",
-	ExitFollowName = "ugc_exit_follow_name",
-	TestNameOld = "ugc_name_old",
-	FollowEnterName = "ugc_follow_enter_name",
-	TestNameNew = "ugc_name_new",
-	InviteSpaceFollowRetName = "ugc_invite_space_follow_ret_name",
-	TestNameAlive = "ugc_name_alive",
-	SpaceFollowRequestRetName = "ugc_space_follow_request_ret_name",
-	BossRushChallengeMemberName = "ugc_boss_rush_challenge_member_name",
-	SpaceFollowGiveConfirmName = "ugc_space_follow_give_confirm_name",
-	BossRushChallengeResultMemberName = "ugc_boss_rush_challenge_result_member_name",
-	ToastName = "ugc_toast_name",
-	RankBasePlayerName = "ugc_rank_base_player_name",
-	TeamMatchRefuseName = "ugc_team_match_refuse_name",
+	AccusationName = "ugc_accusation_name",
 	CashGiftReceiverName = "ugc_cash_gift_receiver_name",
-	TeamMatchPlayerName = "ugc_team_match_player_name",
-	TeamInvitePlayerName = "ugc_team_invite_player_name",
-	LoadingTeamMemberName = "ugc_loading_team_member_name",
-	TeamRoomMemberName = "ugc_team_room_member_name"
+	InfoPlayerCardName = "ugc_info_player_card_name",
+	KickSpaceFollowName = "ugc_kick_space_follow_name",
+	ExitFollowName = "ugc_exit_follow_name",
+	FollowEnterName = "ugc_follow_enter_name",
+	InviteSpaceFollowRetName = "ugc_invite_space_follow_ret_name",
+	ToastName = "ugc_toast_name",
+	SpaceFollowRequestRetName = "ugc_space_follow_request_ret_name",
+	TeamMatchRefuseName = "ugc_team_match_refuse_name",
+	SpaceFollowGiveConfirmName = "ugc_space_follow_give_confirm_name"
 }
 PlatformNameMaskService.FriendSelectionListActions = {
 	[PlatformNameMaskService.Action.FriendGiftName] = true,
@@ -220,12 +220,12 @@ function PlatformNameMaskService.resolveBlockPlayerInfo(uid, playerInfo)
 	return playerInfo
 end
 
-function PlatformNameMaskService.isBlockedByLocalUser(playerInfo)
+function PlatformNameMaskService.isBlockedByLocalUser(playerInfo, useCachedBlockList)
 	if type(PlatformSocialService.peekPlatformUserBlockedByLocalUser) ~= "function" then
 		return false
 	end
 
-	return PlatformSocialService:peekPlatformUserBlockedByLocalUser(playerInfo)
+	return PlatformSocialService:peekPlatformUserBlockedByLocalUser(playerInfo, useCachedBlockList)
 end
 
 function PlatformNameMaskService.makeAllowContext(reason)
@@ -327,7 +327,7 @@ function PlatformNameMaskService:getMaskedPlayerName(uid)
 	return PlatformNameMaskService.ensureMaskedName(uid)
 end
 
-function PlatformNameMaskService:checkNameVisibilityNow(uid, playerInfo, action)
+function PlatformNameMaskService:checkNameVisibilityNow(uid, playerInfo, action, useCachedBlockList)
 	local resolvedPlayerInfo = PlatformNameMaskService.resolveSeedPlayerInfo(uid, playerInfo)
 
 	if PlatformNameMaskService.isLocalPlayer(uid, resolvedPlayerInfo) then
@@ -341,7 +341,7 @@ function PlatformNameMaskService:checkNameVisibilityNow(uid, playerInfo, action)
 	end
 
 	local blockPlayerInfo = PlatformNameMaskService.resolveBlockPlayerInfo(uid, resolvedPlayerInfo)
-	local blockState = PlatformNameMaskService.isBlockedByLocalUser(blockPlayerInfo)
+	local blockState = PlatformNameMaskService.isBlockedByLocalUser(blockPlayerInfo, useCachedBlockList)
 
 	if blockState == true or blockState == nil then
 		local reason = blockState == true and "local_block_list" or "local_block_list_pending"
@@ -355,7 +355,7 @@ function PlatformNameMaskService:checkNameVisibilityNow(uid, playerInfo, action)
 end
 
 function PlatformNameMaskService:resolveNameVisibility(action, uid, playerInfo, onResolved)
-	local decision, visible, resolvedPlayerInfo, context = self:checkNameVisibilityNow(uid, playerInfo, action)
+	local decision, visible, resolvedPlayerInfo, context = self:checkNameVisibilityNow(uid, playerInfo, action, true)
 
 	if type(onResolved) == "function" then
 		onResolved(visible ~= false, resolvedPlayerInfo, context or {})
@@ -416,7 +416,7 @@ function PlatformNameMaskService.resolveDisplayName(options, createMaskedName)
 		return rawText, true, options.playerInfo, PlatformNameMaskService.makeAllowContext("non_console_family")
 	end
 
-	local decision, visible, resolvedInfo, context = PlatformNameMaskService:checkNameVisibilityNow(options.uid, options.playerInfo, options.action)
+	local decision, visible, resolvedInfo, context = PlatformNameMaskService:checkNameVisibilityNow(options.uid, options.playerInfo, options.action, true)
 
 	if visible == false then
 		local display = createMaskedName ~= false and PlatformNameMaskService.ensureMaskedName(options.uid) or PlatformNameMaskService.peekMaskedName(options.uid) or rawText

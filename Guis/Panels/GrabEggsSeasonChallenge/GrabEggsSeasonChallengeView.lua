@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -10,6 +10,7 @@ function GrabEggsSeasonChallengeView:findObjects()
 	self.rootUComponent = self.widget
 	self.challengeUList = objectReference:GetRefValue("challengeUList")
 	self.btnReceiveUButton = objectReference:GetRefValue("btnReceiveUButton")
+	self.btnBackUButton = objectReference:GetRefValue("btnBackUButton")
 	self.goldCountUSDFText = objectReference:GetRefValue("goldCountUSDFText")
 	self.silverCountUSDFText = objectReference:GetRefValue("silverCountUSDFText")
 	self.copperCountUSDFText = objectReference:GetRefValue("copperCountUSDFText")

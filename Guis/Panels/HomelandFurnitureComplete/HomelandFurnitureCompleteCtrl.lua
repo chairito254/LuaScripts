@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComplete\\HomelandFurnitureCompleteCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComplete\\HomelandFurnitureCompleteCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -276,7 +276,7 @@ end
 
 function HomelandFurnitureCompleteCtrl:refreshTitle()
 	if self.view.txtTitleUSDFText then
-		local titleKey = self.model.isPlan and "HOMELAND_FURNITURE_COMPLETE_PLAN_TITLE" or "HOMELAND_FURNITURE_COMPLETE_COMBINATION_TITLE"
+		local titleKey = (self.model.isPlan or self.model.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT) and "HOMELAND_FURNITURE_COMPLETE_PLAN_TITLE" or "HOMELAND_FURNITURE_COMPLETE_COMBINATION_TITLE"
 
 		ClientTextUtils.setText(self.view.txtTitleUSDFText, pg.getGameString(titleKey))
 	end
@@ -506,6 +506,12 @@ function HomelandFurnitureCompleteCtrl:onCompleteButtonClick()
 		return
 	end
 
+	if not model:canBuyItems(rpcItems) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
+
+		return
+	end
+
 	pg.global.ui:open(UIConst.UI_ID_HOMELAND_FURNITURE_COMPLETE_CONFIRM, {
 		completionModel = model,
 		confirmCb = function(confirmedItems)
@@ -531,6 +537,13 @@ function HomelandFurnitureCompleteCtrl:requestComplete(rpcItems)
 
 			return
 		end
+	end
+
+	if not self.model:canBuyItems(rpcItems) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
+		self:refreshView()
+
+		return
 	end
 
 	self.isSubmitting = true

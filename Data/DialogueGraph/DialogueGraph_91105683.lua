@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91105683.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91105683.lua
 
 return {
-	dialogueId = 91105683,
 	schema = 1,
 	startNodeId = 2,
+	dialogueId = 91105683,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -56,21 +56,24 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					modeType = 2,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
+					exitCatchMode = true,
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
 					hideAllUI = true,
-					blockCameraZoom = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
 					toplogoComList = {
+						multiPlayer = true,
+						combat = true,
+						chat = true,
 						callFriends = true,
 						bubble = true,
 						alert = true,
@@ -82,10 +85,7 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true
+						npc = true
 					}
 				}
 			},
@@ -173,7 +173,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0
 			},
 			flowIn = {
@@ -207,7 +211,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0
 			},
 			flowIn = {
@@ -264,7 +272,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0
 			},
 			flowIn = {
@@ -298,7 +310,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0
 			},
 			flowIn = {
@@ -332,7 +348,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				activePanelAnim = false,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0
 			},
 			flowIn = {
@@ -366,6 +386,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				activePanelAnim = false,
+				animInName = "UI_Ani_Dialogue_Show",
 				portCount = 1,
 				anim = "Emotion_Nod",
 				skipTime = 0,
@@ -411,6 +435,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1.5
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -426,9 +453,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Talk_Shrug",
 				loopDurationVInput = 5,
-				staticIdVInput = 52417422
+				staticIdVInput = 52417422,
+				playableStateVInput = "Talk_Shrug"
 			},
 			fields = {
 				templateId = 401052,
@@ -444,8 +471,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 2,
-				staticIdVInput = 52417422
+				staticIdVInput = 52417422,
+				lookAtEntityStaticIdVInput = 2
 			},
 			flowIn = {
 				In = 0
@@ -454,8 +481,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 52417422,
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				lookAtEntityStaticIdVInput = 52417422
 			},
 			flowIn = {
 				In = 0
@@ -464,10 +491,10 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Emotion_Anxious_Start",
 				loopDurationVInput = 5,
 				staticIdVInput = 52417422,
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				playableStateVInput = "Emotion_Anxious_Start"
 			},
 			fields = {
 				templateId = 402,
@@ -506,14 +533,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 336,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 120,
 				fStop = 20,
-				cameraId = 91113356
+				cameraId = 91113356,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -548,14 +575,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 91113358
+				cameraId = 91113358,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -564,8 +591,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				staticIdVInput = 2,
 				maxLimitTimeVInput = 10,
+				staticIdVInput = 2,
 				targetEulerAngleVInput = {
 					0,
 					110.73,
@@ -578,29 +605,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					preWrapMode = 8,
 					postWrapMode = 8,
 					keys = {
 						{
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0,
-							time = 0,
+							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0
+							value = 0,
+							weightedMode = 0,
+							time = 0,
+							outWeight = 0
 						},
 						{
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0,
-							time = 1,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0
+							value = 1,
+							weightedMode = 0,
+							time = 1,
+							outWeight = 0
 						}
 					}
 				}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualPlayer.lua
 
 local Class = require("Core.Framework.Class")
 local ClientSimpleVirtualEntity = require("Entities.ClientSimpleVirtualEntity")
@@ -29,7 +29,7 @@ function ClientSimpleVirtualPlayer:init(dict)
 
 	if dict then
 		self._cashShopStainPreviewSource = dict.cashShopStainPreviewSource
-		self._cashShopStainPreview = self._cashShopStainPreviewSource and self._cashShopStainPreviewSource._cashShopStainPreview
+		self._cashShopStainPreview = self._cashShopStainPreviewSource and (dict.cashShopMirrorStainPlan or self._cashShopStainPreviewSource._cashShopStainPreview)
 		self.copyEntity = dict.copyEntity
 		self.isAppearancePreview = dict.isAppearancePreview == true
 		self.templateId = self.copyEntity and self.copyEntity.templateId or dict.templateId
@@ -57,9 +57,43 @@ function ClientSimpleVirtualPlayer:postInitializeComponents()
 	self.eModel.isMainAuthority = true
 end
 
+function ClientSimpleVirtualPlayer:scheduleSnapshotAppearanceRestore()
+	if not self.isSnapshotAppearancePreview or self.snapshotAppearanceRestorePending then
+		return
+	end
+
+	local view = self.eModel and self.eModel.modelModelView
+
+	if not view or not view.firstLoaded then
+		return
+	end
+
+	self.snapshotAppearanceRestorePending = true
+
+	self:addTimer(0, function()
+		self.snapshotAppearanceRestorePending = nil
+
+		local customization = self.appearanceCustomization
+		local currentView = self.eModel and self.eModel.modelModelView
+
+		if not currentView or not currentView.firstLoaded or not customization or customization.disposed or self.appearanceCustomizationDisposed then
+			return
+		end
+
+		local ok, err = customization.persistence:restoreAuthoritative()
+
+		if not ok and err then
+			require("Core.Log.LoggerManager").getLogger("ClientSimpleVirtualPlayer"):error("restore snapshot appearance form failed: %s", tostring(err))
+		end
+
+		customization.tailorComponent:reapply(AppearanceData)
+	end)
+end
+
 function ClientSimpleVirtualPlayer:onModelRefreshed()
 	ClientSimpleVirtualPlayer.super.onModelRefreshed(self)
 	pgUtils.DisablePlayerLight(self.eModel)
+	self:scheduleSnapshotAppearanceRestore()
 end
 
 function ClientSimpleVirtualPlayer:onAnimatorReady()
@@ -173,6 +207,7 @@ function ClientSimpleVirtualPlayer:refreshAppearance()
 	local bodySize = modelView.modelInfo:GetBodySize()
 
 	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
+	self:scheduleSnapshotAppearanceRestore()
 end
 
 function ClientSimpleVirtualPlayer:getAppearanceConfigId(slotId, applyPreview, ignorePreviewSetToZero)

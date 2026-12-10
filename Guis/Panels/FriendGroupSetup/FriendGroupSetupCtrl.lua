@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendGroupSetup\\FriendGroupSetupCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendGroupSetup\\FriendGroupSetupCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -51,10 +51,10 @@ function FriendGroupSetupCtrl:addListener()
 			button.luaClick = data.btnFunc
 		else
 			LuaUIUtils.renderPlayerAvatarButton(button, {
-				hideLevel = true,
 				canOpenInfoPlayerCard = true,
 				showOnlineState = true,
 				showNewbie = true,
+				hideLevel = true,
 				playerId = data.playerId,
 				playerInfo = data.playerInfo,
 				avatarType = LuaUIUtils.PLAYER_AVATAR_TYPE.CHAT,

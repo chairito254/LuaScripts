@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UIView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UIView.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -7,6 +7,7 @@ local logger = LoggerManager.getLogger("UIView")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
+local UIConst = require("Const.UIConst")
 local UIView = Class.LightClass("UIView")
 local MAX_BATCH_COUNT = 128
 
@@ -51,7 +52,9 @@ function UIView:destroy(hasUISceneBlackCover)
 		end
 	end
 
-	if hasUISceneBlackCover then
+	local uiConfig = UIConst.UI_CONFIGS[uid]
+
+	if hasUISceneBlackCover or uiConfig.enableMainCamera then
 		self:delayDestroyUIView()
 	else
 		pg.global.ui:markUIPendingDestroy(uid)

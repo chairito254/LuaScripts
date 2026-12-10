@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoDownloadTemplate\\PhotoDownloadTemplateCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoDownloadTemplate\\PhotoDownloadTemplateCtrl.lua
 
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
@@ -32,6 +32,7 @@ function PhotoDownloadTemplateCtrl:onCreate(info)
 	self.avatarShareInfo = info.avatarShareInfo
 	self.isPhotographyStudioShare = info.isPhotographyStudioShare or false
 	self.codeStr = nil
+	self.presetImgKey = nil
 end
 
 function PhotoDownloadTemplateCtrl:addListener()
@@ -113,23 +114,19 @@ function PhotoDownloadTemplateCtrl:captureTemplate(callback)
 	self:updateAdaptation()
 
 	local captureView = self.view
-	local frame = captureView.widgetRectTransform
+	local bgCaptureScreenUWidget = captureView.bgCaptureScreenUWidget
+	local frame = captureView.photoBgRectTransform
 	local rect = frame.rect
 	local bottomLeft = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMin, rect.yMin, 0))
 	local topRight = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMax, rect.yMax, 0))
-	local photo = captureView.photoUImage.rectTransform
-	local photoRect = photo.rect
-	local photoBottomLeft = UIUtils.WorldToScreenPoint(photo:TransformPoint(photoRect.xMin, photoRect.yMin, 0))
-	local photoTopRight = UIUtils.WorldToScreenPoint(photo:TransformPoint(photoRect.xMax, photoRect.yMax, 0))
-	local left = math.ceil(math.max(bottomLeft.x, photoBottomLeft.x))
+	local left = math.ceil(bottomLeft.x)
 	local bottom = math.ceil(bottomLeft.y)
-	local right = math.floor(math.min(topRight.x, photoTopRight.x))
-	local top = math.floor(math.min(topRight.y, photoTopRight.y))
+	local right = math.floor(topRight.x)
+	local top = math.floor(topRight.y)
 	local position = Vector2(left, bottom)
 	local width = right - left
 	local height = top - bottom
 	local photoMaskUMask = captureView.photoMaskUMask
-	local bgCaptureScreenUWidget = captureView.bgCaptureScreenUWidget
 	local maskSprite = photoMaskUMask.maskSprite
 
 	local function restoreCapture()
@@ -228,6 +225,14 @@ function PhotoDownloadTemplateCtrl:onOpen(info)
 end
 
 function PhotoDownloadTemplateCtrl:refreshUI()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	self.view.photoUImage.url = nil
 	self.view.photoUImage.sprite = nil
 
@@ -300,19 +305,22 @@ function PhotoDownloadTemplateCtrl:refreshUI()
 		local presetStr = Utils.encodeToStr(self.templateInfo.id) or ""
 
 		pg.game.camera.photoCameraMode.cameraMode:SetQRCode(self.view.qRImgURawImage, presetStr)
-		pg.global.ui.photo.model:queryPresetImg(self.templateInfo.imgKey, function(sprite, id)
+
+		self.presetImgKey = self.templateInfo.imgKey
+
+		photoModel:queryPresetImg(self.templateInfo.imgKey, function(sprite, id)
 			if self:checkUIOpen() and id == self.templateInfo.id then
 				self.view.photoUImage.sprite = sprite
 
 				self:updateAdaptation()
 			end
-		end, self.templateInfo.id)
+		end, self.templateInfo.id, photoModel.PRESET_IMG_CACHE_POLICY.TRANSIENT)
 
 		self.view.btnSaveUButton.interactable = not pg.global.mobileCameraMgr:IsPresetImageExist(tostring(self.codeStr))
 	else
 		local templateInfo = self.templateInfo
 
-		self.view.photoUImage:SetUrlWithCallback(preset.icon, function()
+		self.view.photoUImage:SetUrlWithCallback(preset.icon or templateInfo.picUrl, function()
 			if self:checkUIOpen() and self.templateInfo == templateInfo then
 				self:updateAdaptation()
 			end
@@ -504,13 +512,35 @@ function PhotoDownloadTemplateCtrl:updateAdaptation()
 		return
 	end
 
-	local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+	local photoRatio = photoSize.x / photoSize.y
+
+	self.isPortraitPhoto = photoSize.x < photoSize.y
+
+	self.view.widget:TryChangePage("SceneState", self.isPortraitPhoto and 1 or 0)
+
 	local adaptation = self.view.adaptationBoxUXAdaptionRect
 
 	adaptation.useCustomResolution = true
 
 	adaptation:SetCustomResolutionEx(photoSize.x, photoSize.y)
-	frame:SetSizeDeltaEx(photoSize.x * scale - contentSizeDelta.x - anchorWidth, photoSize.y * scale - contentSizeDelta.y - anchorHeight)
+
+	local mask = self.view.maskRectTransform
+	local maskSizeDelta = self.view.photoMaskSizeDelta
+
+	if self.isPortraitPhoto then
+		frame:SetSizeDeltaEx(frameSizeDelta.x, frameSizeDelta.y)
+
+		local maskAnchorWidth = mask.parent.rect.width * (mask.anchorMax.x - mask.anchorMin.x)
+
+		mask:SetSizeDeltaEx(mask.rect.height * photoRatio - maskAnchorWidth, maskSizeDelta.y)
+	else
+		mask:SetSizeDeltaEx(maskSizeDelta.x, maskSizeDelta.y)
+
+		local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+
+		frame:SetSizeDeltaEx(photoSize.x * scale - contentSizeDelta.x - anchorWidth, photoSize.y * scale - contentSizeDelta.y - anchorHeight)
+	end
+
 	adaptation.rectTransform:SetAnchorMinEx(0.5, 0.5)
 	adaptation.rectTransform:SetAnchorMaxEx(0.5, 0.5)
 	adaptation.rectTransform:SetPivotEx(0.5, 0.5)
@@ -551,6 +581,14 @@ function PhotoDownloadTemplateCtrl:clearAvatarShareImages()
 end
 
 function PhotoDownloadTemplateCtrl:onDestroy()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	if self.restorePreviewCapture then
 		self.restorePreviewCapture()
 	end

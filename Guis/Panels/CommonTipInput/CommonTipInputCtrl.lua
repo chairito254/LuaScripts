@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonTipInput\\CommonTipInputCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonTipInput\\CommonTipInputCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CommonTipInputCtrl")
 local MessageName = require("Const.MessageName")
@@ -28,7 +28,7 @@ function CommonTipInputCtrl.getNameMaxLen(characterLimit)
 	return math.floor(characterLimit / 2)
 end
 
-function CommonTipInputCtrl:normalizeInputText()
+function CommonTipInputCtrl:normalizeInputText(forSubmit)
 	local inputField = self.view and self.view.inputField
 
 	if IsNil(inputField) then
@@ -37,10 +37,18 @@ function CommonTipInputCtrl:normalizeInputText()
 		return self.normalizedText
 	end
 
+	local inputText = inputField.text or ""
+
+	if self.plainTextOnly and not forSubmit and string.find(inputText, "<", 1, true) then
+		self.normalizedText = inputText
+
+		return inputText
+	end
+
 	local maxLen = self.nameMaxLen or 0
 
 	if maxLen <= 0 then
-		self.normalizedText = inputField.text or ""
+		self.normalizedText = inputText
 
 		return self.normalizedText
 	end
@@ -73,12 +81,46 @@ function CommonTipInputCtrl:addListener()
 	function self.view.btnCopyUButton.luaClick()
 		local clipboardText = UIUtils.ClipboardReader()
 
-		if not string.isNilOrEmpty(clipboardText) then
-			self.view.inputField.text = clipboardText
-
-			self:normalizeInputText()
-			self:refreshInputBtn(string.isNilOrEmpty(self.view.inputField.text))
+		if string.isNilOrEmpty(clipboardText) then
+			return
 		end
+
+		if self.plainTextOnly and ClientTextUtils.containsRichText(clipboardText) then
+			ClientTextUtils.checkPlainTextInput(clipboardText)
+
+			return
+		end
+
+		if self.plainTextOnly then
+			local maxLen = self.nameMaxLen or 0
+
+			if maxLen > 0 then
+				local validText, _, filtered = ClientTextUtils.getValidName(clipboardText, maxLen)
+
+				clipboardText = validText
+
+				if filtered then
+					pg.global.showBubbleMessageRaw(pg.getGameString("INPUT_TEXT_UNSUPPORTED_CHAR_REMOVED"))
+				end
+			end
+
+			if self.view.inputField.SetTextWithoutNotify then
+				self.view.inputField:SetTextWithoutNotify(clipboardText)
+			else
+				self.view.inputField.text = clipboardText
+			end
+
+			self.normalizedText = clipboardText
+
+			self:refreshInputBtn(string.isNilOrEmpty(clipboardText))
+
+			return
+		end
+
+		self.view.inputField.text = clipboardText
+
+		self:normalizeInputText()
+		self:refreshInputBtn(string.isNilOrEmpty(self.view.inputField.text))
 	end
 
 	function self.view.btnDeleteUButton.luaClick()
@@ -111,6 +153,7 @@ function CommonTipInputCtrl:showInputInternal(title, confirmCb, cancelCb, extraC
 
 	local characterLimit = extraConfig.characterLimit or 14
 
+	self.plainTextOnly = extraConfig.plainTextOnly == true
 	self.nameMaxLen = CommonTipInputCtrl.getNameMaxLen(characterLimit)
 
 	if characterLimit > 0 then
@@ -140,7 +183,11 @@ function CommonTipInputCtrl:showInputInternal(title, confirmCb, cancelCb, extraC
 	self:refreshInputBtn(string.isNilOrEmpty(self.view.inputField.text))
 
 	function self.view.btnConfirm.luaClick()
-		local inputText = self:normalizeInputText()
+		if self.plainTextOnly and not ClientTextUtils.checkPlainTextInput(self.view.inputField.text) then
+			return
+		end
+
+		local inputText = self:normalizeInputText(true)
 
 		if extraConfig.emptyAsCancel and string.isNilOrEmpty(inputText) then
 			self:close()
@@ -164,6 +211,10 @@ function CommonTipInputCtrl:showInputInternal(title, confirmCb, cancelCb, extraC
 			end
 		else
 			pg.me:sensitiveWordsCheck(inputText, function(text)
+				if extraConfig.plainTextOnly and text ~= inputText and not ClientTextUtils.checkPlainTextInput(text) then
+					return
+				end
+
 				if confirmCb then
 					if confirmCb(text) then
 						return

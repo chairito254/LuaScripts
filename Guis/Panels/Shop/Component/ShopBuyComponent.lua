@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\Component\\ShopBuyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\Component\\ShopBuyComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,6 +19,7 @@ local UIConst = require("Const.UIConst")
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
+local Time = require("Core.Common.Time")
 local ItemSourceData = require("Data.item_source_data")
 local CatchRoguePhaseData = require("Data.catch_rogue_phase_data")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
@@ -33,14 +34,14 @@ local GRAB_EGG_SHOP_ITEM_TYPES = {
 }
 
 ShopBuyComponent.SHOP_BUY_STATE = {
-	SBS_NORMAL = 0,
-	SBS_LIMIT_NUM = 7,
 	SBS_FREE = 6,
 	SBS_NOT_ENOUGH_COIN = 5,
 	SBS_LOCKED = 4,
 	SBS_SELL_OUT = 3,
 	SBS_NOT_ENOUGH_BAG = 2,
-	SBS_NOT_ENOUGH_COUNT = 1
+	SBS_NOT_ENOUGH_COUNT = 1,
+	SBS_NORMAL = 0,
+	SBS_LIMIT_NUM = 7
 }
 
 function ShopBuyComponent:ctor(ctrl, param)
@@ -61,38 +62,114 @@ function ShopBuyComponent:init()
 
 	local shopTags, locateShopTag, locateShopItemId, classifyId = self.model:getSellShopTags(self.param)
 
-	self.shopTags = shopTags
+	self.candidateShopTags = shopTags
+	self.curShopTagType = nil
+	self.paginationId = nil
+	self.locateShopTagType = locateShopTag
+	self.pendingShopItemId = locateShopItemId
+	self.pendingPaginationId = nil
+	self.shopClassifyId = classifyId
 
-	if #shopTags > 0 then
-		self.locateShopTagType = locateShopTag
-		self.locateShopItemId = locateShopItemId
-		self.shopClassifyId = classifyId
-
-		self.model:prepareShopRefreshList(shopTags)
-		self:requestShopRefreshLists(shopTags)
-		self.view.uIPrefabShopPanelUComponent:TryChangePage("HaveTab", 0)
-
-		local shopTagList = self:getShopTagList()
-
-		if shopTagList then
-			shopTagList:SetList(shopTags)
-		end
-
-		if self.ctrl.isRogue then
-			self.curBuyList = self.view.pbBuyListRogue
-			self.curShopTagType = shopTags[1].id
-
-			self:onRefreshBuyShopList(self.curShopTagType)
-		end
-
-		if self.ctrl.isAFKShop then
-			self.view.tabUWidget.gameObject:SetActiveEx(#shopTags > 1)
-		end
+	if self.model:containsShopTag(shopTags, ShopConst.ShopTagId.Mystic) then
+		ClientActivityUtils.markMysteriousMerchantRead()
 	end
+
+	if self.ctrl.isRogue then
+		self.curBuyList = self.view.pbBuyListRogue
+	end
+
+	self.model:prepareShopRefreshList(shopTags)
+	self:refreshVisibleShopTabs()
+	self:requestShopRefreshLists(shopTags)
 end
 
 function ShopBuyComponent:getShopTagList()
 	return self.view.listTabIconUList or self.view.pbBuyListTag
+end
+
+function ShopBuyComponent:refreshVisibleShopTabs()
+	local tags, pages, nextChange = self.model:getVisibleShopTabs(self.candidateShopTags)
+
+	self.visiblePagesByTag = pages
+	self.shopTags = tags
+
+	self.ctrl:killTimer(self.saleTimeTimer)
+
+	self.saleTimeTimer = nil
+
+	if nextChange then
+		self.saleTimeTimer = self.ctrl:startTimer(function()
+			self.saleTimeTimer = nil
+
+			self:refreshVisibleShopTabs()
+		end, math.max(0.05, nextChange - Time.secondCache))
+	end
+
+	local previous = self.curShopTagType
+	local target = self.locateShopTagType
+	local itemId, paginationId
+
+	if target and pages[target] and pages[target][-1] then
+		itemId = self.pendingShopItemId
+		paginationId = self.pendingPaginationId
+	elseif previous and pages[previous] and pages[previous][-1] then
+		target = previous
+	else
+		target = tags[1] and tags[1].id
+	end
+
+	if not self.model:isShopRefreshPending(self.locateShopTagType) then
+		self.locateShopTagType, self.pendingShopItemId, self.pendingPaginationId = nil
+	end
+
+	self.curShopTagType = target
+
+	if previous ~= target then
+		self.paginationId = nil
+	end
+
+	local tagList = self:getShopTagList()
+
+	if tagList then
+		tagList:SetList(tags)
+	end
+
+	if self.ctrl.isAFKShop then
+		self.view.tabUWidget.gameObject:SetActiveEx(#tags > 1)
+	end
+
+	if not target then
+		self.view.uIPrefabShopPanelUComponent:TryChangePage("HaveTab", 0)
+
+		if self.view.listTabSubUList then
+			self.view.listTabSubUList:SetList({})
+		end
+
+		self.curBuyList:SetList({})
+
+		if self.view.listCoins then
+			self.view.listCoins:SetList({})
+		end
+
+		self.ctrl:onBuyShopListRefreshed(nil, {}, nil)
+		self:setItemInfoEmpty(true)
+
+		return
+	end
+
+	if previous ~= target then
+		self.ctrl:onShopTagSelected(target)
+	end
+
+	local keepBuyCount = previous == target and not itemId
+
+	itemId = itemId or keepBuyCount and self.curShopItemId or nil
+
+	if self.ctrl.isRogue then
+		self:onRefreshBuyShopList(target, itemId, nil, keepBuyCount)
+	else
+		self:onRefreshSubTabList(target, itemId, paginationId or self.paginationId, keepBuyCount)
+	end
 end
 
 function ShopBuyComponent:getItemInfoContainer()
@@ -144,7 +221,7 @@ function ShopBuyComponent:requestShopRefreshLists(shopTags)
 		local refreshLimit = tagCfg and tagCfg.refreshLimit or 0
 
 		if refreshType > 0 and refreshLimit > 0 then
-			pg.me:serverMsg("RPC_CS_GetShopRefreshList", tagId, function(err, idList)
+			pg.me:serverMsg("RPC_CS_GetShopRefreshList", tagId, function(err, globalIds, personalIds)
 				if requestToken ~= self._refreshRequestToken or not self.model then
 					return
 				end
@@ -157,19 +234,19 @@ function ShopBuyComponent:requestShopRefreshLists(shopTags)
 
 				self._pendingAsyncRefreshTags[tagId] = nil
 
-				self:applyShopRefreshListResult(tagId, err, idList)
+				self:applyShopRefreshListResult(tagId, err, globalIds, personalIds)
 			end)
 		end
 	end
 end
 
-function ShopBuyComponent:applyShopRefreshListResult(tagId, err, idList)
+function ShopBuyComponent:applyShopRefreshListResult(tagId, err, globalIds, personalIds)
 	if not self.model then
 		return
 	end
 
 	if err == NoticeDef.SUCCESS then
-		self.model:setShopRefreshList(tagId, idList or {})
+		self.model:setShopRefreshList(tagId, globalIds or {}, personalIds)
 	elseif err == NoticeDef.SHOP_REFRESH_TAG_DISABLED then
 		self.model:setShopRefreshDisabled(tagId)
 	else
@@ -180,12 +257,10 @@ function ShopBuyComponent:applyShopRefreshListResult(tagId, err, idList)
 		end
 	end
 
-	if self.curShopTagType == tagId then
-		self:onRefreshBuyShopList(self.curShopTagType, self.locateShopItemId, self.paginationId)
-	end
+	self:refreshVisibleShopTabs()
 end
 
-function ShopBuyComponent:onMysteriousMerchantRefresh(err, idList)
+function ShopBuyComponent:onMysteriousMerchantRefresh(err, globalIds, personalIds)
 	local tagId = ShopConst.ShopTagId.Mystic
 
 	if not self._pendingAsyncRefreshTags or not self._pendingAsyncRefreshTags[tagId] then
@@ -194,7 +269,7 @@ function ShopBuyComponent:onMysteriousMerchantRefresh(err, idList)
 
 	self._pendingAsyncRefreshTags[tagId] = nil
 
-	self:applyShopRefreshListResult(tagId, err, idList)
+	self:applyShopRefreshListResult(tagId, err, globalIds, personalIds)
 end
 
 function ShopBuyComponent:onShow()
@@ -202,6 +277,16 @@ function ShopBuyComponent:onShow()
 end
 
 function ShopBuyComponent:navigateTo(shopTag, groupId, shopItemId)
+	if shopTag and self.model:isShopRefreshPending(shopTag) then
+		self.locateShopTagType, self.pendingShopItemId, self.pendingPaginationId = shopTag, shopItemId, groupId
+
+		return
+	end
+
+	if not self.curShopTagType or shopTag and not self.model:containsShopTag(self.shopTags, shopTag) then
+		return
+	end
+
 	self.locateShopItemId = shopItemId
 
 	if self.ctrl.isRogue then
@@ -241,6 +326,9 @@ function ShopBuyComponent:navigateTo(shopTag, groupId, shopItemId)
 end
 
 function ShopBuyComponent:onDestroy()
+	self.ctrl:killTimer(self.saleTimeTimer)
+
+	self.saleTimeTimer = nil
 	self._refreshRequestToken = (self._refreshRequestToken or 0) + 1
 	self._pendingAsyncRefreshTags = nil
 	self.curShopItemId = nil
@@ -312,6 +400,7 @@ function ShopBuyComponent:onSetShopTagItem(button, index, data)
 
 	function button.luaClick(btn, subData)
 		button.isSelected = true
+		self.locateShopTagType = nil
 		self.curShopTagType = data.id
 		self.paginationId = nil
 
@@ -321,19 +410,29 @@ function ShopBuyComponent:onSetShopTagItem(button, index, data)
 		self.locateShopItemId = nil
 	end
 
-	if self.locateShopTagType ~= nil and self.locateShopTagType == data.id or self.curShopTagType == nil and self.locateShopTagType == nil then
-		button.luaClick()
-
-		self.locateShopTagType = nil
-	end
+	button.isSelected = self.curShopTagType == data.id
 
 	if self.ctrl.isAFKShop then
-		button:TryChangePage("Status", index)
+		for i, tag in ipairs(self.candidateShopTags) do
+			if tag.id == data.id then
+				button:TryChangePage("Status", i - 1)
+
+				break
+			end
+		end
 	end
 end
 
-function ShopBuyComponent:onRefreshSubTabList(shopTagType, locateShopItemId, locatePaginationId)
-	local thirdTabList = self.model:getThirdTabList(shopTagType)
+function ShopBuyComponent:onRefreshSubTabList(shopTagType, locateShopItemId, locatePaginationId, keepBuyCount)
+	local thirdTabList = {}
+	local visiblePages = self.visiblePagesByTag[shopTagType]
+
+	for _, tab in ipairs(self.model:getThirdTabList(shopTagType)) do
+		if visiblePages and visiblePages[tab.paginationId] then
+			thirdTabList[#thirdTabList + 1] = tab
+		end
+	end
+
 	local haveThirdList = thirdTabList and next(thirdTabList) and true or false
 	local showLeftTab = self.shopTags and #self.shopTags > 1
 	local pageId = 0
@@ -363,11 +462,18 @@ function ShopBuyComponent:onRefreshSubTabList(shopTagType, locateShopItemId, loc
 			end
 		end
 
+		self.paginationId = thirdTabList[selectIndex + 1].paginationId
+		self.refreshingSubTabs = true
+
 		self.view.listTabSubUList:SetList(thirdTabList)
 		self.view.listTabSubUList:SelectItem(selectIndex)
+
+		self.refreshingSubTabs = false
 	else
-		self:onRefreshBuyShopList(shopTagType, locateShopItemId)
+		self.paginationId = nil
 	end
+
+	self:onRefreshBuyShopList(shopTagType, locateShopItemId, self.paginationId, keepBuyCount)
 end
 
 function ShopBuyComponent:_refreshSeasonTagInfo()
@@ -420,7 +526,7 @@ function ShopBuyComponent:_findShopItemIndex(shopItems, shopItemId)
 	return nil
 end
 
-function ShopBuyComponent:onRefreshBuyShopList(shopTagType, locateShopItemId, paginationId)
+function ShopBuyComponent:onRefreshBuyShopList(shopTagType, locateShopItemId, paginationId, keepBuyCount)
 	self:_refreshSeasonTagInfo()
 	self.ctrl:refreshCurrency(shopTagType)
 
@@ -451,7 +557,10 @@ function ShopBuyComponent:onRefreshBuyShopList(shopTagType, locateShopItemId, pa
 		self:onShowBuyShopItemDetail(locateShopItemId)
 	elseif itemCount > 0 then
 		self.curBuyList:SelectItem(locateIndex)
-		self:onShowBuyShopItemDetail(items[locateIndex + 1].id)
+
+		local selectedId = items[locateIndex + 1].id
+
+		self:onShowBuyShopItemDetail(selectedId, keepBuyCount and selectedId == locateShopItemId)
 	elseif extensionItemCount > 0 then
 		self:onShowBuyShopItemDetail(extensionItems[1].id)
 	else
@@ -660,6 +769,11 @@ end
 function ShopBuyComponent:refreshItemLimitInfo(button, itemComs, shopItemConfig, shopItemId)
 	local hasLimit, limitTitle, limitHadBuyCount, limitTotalCount = self.model:getShopItemLimitInfo(shopItemConfig, shopItemId)
 	local limitLeft = math.max(0, (limitTotalCount or 0) - (limitHadBuyCount or 0))
+
+	if self.ctrl.isRogue and limitTotalCount == 1 then
+		hasLimit = false
+	end
+
 	local limitText = ClientCashShopUtils.refreshItemLimit(button, itemComs.limitTextUSDFText, hasLimit, limitTitle, limitLeft, limitTotalCount)
 
 	return hasLimit, limitLeft, limitText
@@ -800,9 +914,15 @@ function ShopBuyComponent:onRefreshItemInfo(button, index, data)
 		propComs.iconRecommendUImage:SetActiveFastestAndMarkIgnoreLayout(false)
 	end
 
-	local curGameId = pg.me:getCatchRogueCurGameId()
-	local gameBallItemIds = curGameId and CatchRoguePhaseData[curGameId] and CatchRoguePhaseData[curGameId].gameBallType or nil
-	local showExclusive = gameBallItemIds ~= nil and table.contains(gameBallItemIds, itemId)
+	local showExclusive = data.isPersonal == true
+
+	if not showExclusive then
+		local curGameId = pg.me:getCatchRogueCurGameId()
+		local gameBallItemIds = curGameId and CatchRoguePhaseData[curGameId] and CatchRoguePhaseData[curGameId].gameBallType or nil
+
+		showExclusive = gameBallItemIds ~= nil and table.contains(gameBallItemIds, itemId)
+	end
+
 	local showTagRight = showExclusive or isNew or (shopItemConfig.tagType or 0) > 0
 	local exclusiveContainer = propComs.exclusiveUContainer
 
@@ -842,7 +962,7 @@ end
 function ShopBuyComponent:onSubTabSelected(uList)
 	local sData = uList.selectedItem
 
-	if sData == nil then
+	if self.refreshingSubTabs or sData == nil or self.paginationId == sData.paginationId then
 		return
 	end
 
@@ -916,64 +1036,6 @@ function ShopBuyComponent:onShowBuyShopItemDetail(shopItemId, keepBuyCount)
 	end
 end
 
-function ShopBuyComponent:onClickPropPriceRuleBtn()
-	if self.curShopItemId == nil then
-		return
-	end
-
-	local shopItemConfig = self.model:getShopItemConfig(self.curShopItemId)
-
-	if shopItemConfig.levelCost == nil or #shopItemConfig.levelCost == 0 then
-		return
-	end
-
-	local items = {}
-
-	for i = 1, #shopItemConfig.levelCost do
-		local levelCost = shopItemConfig.levelCost[i]
-		local temp
-
-		if i == 1 then
-			temp = string.format("%d-%d", 1, levelCost[1] - 1)
-
-			table.insert(items, {
-				shopItemConfig.cost[1],
-				shopItemConfig.cost[1][2],
-				temp
-			})
-		else
-			local levelCostPre = shopItemConfig.levelCost[i - 1]
-
-			temp = string.format("%d-%d", levelCostPre[1], levelCost[1] - 1)
-
-			table.insert(items, {
-				shopItemConfig.cost[1],
-				levelCostPre[2],
-				temp
-			})
-		end
-
-		if i == #shopItemConfig.levelCost then
-			temp = string.format("%d+", levelCost[1])
-
-			table.insert(items, {
-				shopItemConfig.cost[1],
-				levelCost[2],
-				temp
-			})
-		end
-	end
-end
-
-function ShopBuyComponent:onRefreshPropPriceRuleItem(button, index, data)
-	local propComs = self.view:getBuyPropPriceRuleComs(button)
-
-	propComs.icon.url = LuaUIUtils.getIconByItemId(data[1][1], LuaUIUtils.ITEM_ICON_TYPE.ICON_SMALL)
-
-	ClientTextUtils.setText(propComs.nameTxt, pg.getLocalizationText(data[3]))
-	ClientTextUtils.setText(propComs.numberTxt, pg.getLocalizationText(data[2]))
-end
-
 function ShopBuyComponent:GetBuyState(shopItemId)
 	local isUnlock = self.model:isPropUnlock(shopItemId)
 
@@ -1023,7 +1085,7 @@ function ShopBuyComponent:getPurchaseModuleData(shopItemConfig)
 
 	local isLocked = self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_LOCKED
 	local isSellOut = self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_SELL_OUT
-	local hideBottomContainer = self.model.isSpecialCommodityOwned and self.model:isSpecialCommodityOwned(shopItemConfig) or false
+	local hideBottomContainer = self.model.shouldDisplayCommodityAsOwned and self.model:shouldDisplayCommodityAsOwned(shopItemConfig, isSellOut) or false
 	local coinCost = {}
 	local itemCost = {}
 
@@ -1163,9 +1225,7 @@ function ShopBuyComponent:tryOpenQuickPay(notEnoughItems)
 				itemNum = (shopItemConfig.itemNum or 1) * self.buyCount,
 				needCount = costIdNums[costItemId],
 				currencyID = costItemId,
-				buyCallBack = function()
-					self:onConfirmToBuy()
-				end
+				buyCallBack = self:getPurchaseResumeCallback()
 			})
 
 			return true
@@ -1242,12 +1302,75 @@ function ShopBuyComponent:requestBuyCommodity(shopClassifyId, shopItemId, buyCou
 	self:performBuyCommodity(shopClassifyId, shopItemId, buyCount)
 end
 
-function ShopBuyComponent:onConfirmToBuy()
+function ShopBuyComponent:getPurchaseResumeCallback(confirmedCostIdNums, confirmedExchangeNum)
+	local shopId, itemId, count = self.shopClassifyId, self.curShopItemId, self.buyCount
+	local drawId = self.ctrl.drawId
+
+	return function()
+		if self.curShopItemId == itemId and self.buyCount == count and self.shopClassifyId == shopId and self.ctrl and self.ctrl.shopBuyComponent == self and self.ctrl.drawId == drawId then
+			self:onConfirmToBuy(confirmedCostIdNums, confirmedExchangeNum)
+		end
+	end
+end
+
+function ShopBuyComponent:openConfiguredBuyConfirm(config, costs, exchangeNum, costIdNums)
+	local firstCostId, firstIcon, amounts = nil, "", {}
+
+	for i, cost in ipairs(costs) do
+		local costId = LuaUIUtils.getConditionConvertedItemId(cost[1])
+		local icon = LuaUIUtils.getItemShowText(costId, true)
+
+		if i == 1 then
+			firstCostId, firstIcon = costId, icon
+			amounts[i] = tostring(cost[2])
+		else
+			amounts[i] = icon .. tostring(cost[2])
+		end
+	end
+
+	local key = config.checktext
+	local desc = pg.getFormatText(self.model:getGameString(key and key ~= "" and key or "SHOP_BUY_SELF"), firstIcon, firstCostId and table.concat(amounts, " + ") or "0")
+
+	if exchangeNum > 0 then
+		desc = desc .. "\n" .. self:getBoundCashExchangeText(exchangeNum)
+	end
+
+	pg.global.ui.commonUseConfirm:open({
+		muteCheckEnough = true,
+		type = 1,
+		hideSource = true,
+		title = self.model:getGameString("SHOP_BUY_READY"),
+		tipTop = desc,
+		data = {
+			{
+				config.itemId,
+				(config.itemNum or 1) * self.buyCount,
+				hideOwnNum = true,
+				ownNum = 1
+			}
+		},
+		costId = exchangeNum > 0 and ItemConst.ITEM_SPECIAL_MONEY_COIN_BOUND or firstCostId,
+		exchangeCostId = exchangeNum > 0 and ItemConst.ITEM_SPECIAL_MONEY_CASH_BOUND or nil,
+		hideCurrency = not firstCostId and 1 or nil,
+		shopBuyOwner = self.ctrl,
+		confirmCb = self:getPurchaseResumeCallback(costIdNums, exchangeNum)
+	})
+end
+
+function ShopBuyComponent:onConfirmToBuy(confirmedCostIdNums, confirmedExchangeNum)
+	local config = self.model and self.curShopItemId and self.model:getShopItemConfig(self.curShopItemId)
+
+	if not config then
+		return
+	end
+
 	if self.ctrl and self.ctrl.checkBuyCommodityAvailable and not self.ctrl:checkBuyCommodityAvailable() then
 		return
 	end
 
-	if self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_NOT_ENOUGH_COIN then
+	local buyState = self:GetBuyState(self.curShopItemId)
+
+	if buyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_NOT_ENOUGH_COIN then
 		local ret, items, hasLockedItem = self.model:isCurrencyEnough(self.curShopItemId, self.buyCount)
 
 		if not ret then
@@ -1267,13 +1390,9 @@ function ShopBuyComponent:onConfirmToBuy()
 				pg.global.showBubbleMessage(NoticeDef.SHOP_ITEM_NOT_ENOUGH, pg.getLocalizationText(itemConfig.itemName))
 			end
 		end
-	elseif self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_NOT_ENOUGH_COUNT then
-		-- block empty
-	elseif self.curBuyState == ShopBuyComponent.SHOP_BUY_STATE.SBS_NOT_ENOUGH_BAG then
-		-- block empty
 	end
 
-	if self.curBuyState ~= ShopBuyComponent.SHOP_BUY_STATE.SBS_NORMAL and self.curBuyState ~= ShopBuyComponent.SHOP_BUY_STATE.SBS_FREE then
+	if buyState ~= ShopBuyComponent.SHOP_BUY_STATE.SBS_NORMAL and buyState ~= ShopBuyComponent.SHOP_BUY_STATE.SBS_FREE then
 		return
 	end
 
@@ -1281,9 +1400,22 @@ function ShopBuyComponent:onConfirmToBuy()
 		return
 	end
 
-	local exchangeNum = self.model:getBoundCashExchangeNum(self.curShopItemId, self.buyCount)
+	local exchangeNum = self.model:getBoundCashExchangeNum(self.curShopItemId, self.buyCount) or 0
 
-	if exchangeNum and exchangeNum > 0 then
+	if config.ischeck == 1 then
+		local costs = self.model:getBuyPriceInfo(self.curShopItemId, self.buyCount) or {}
+		local costIdNums = self.model:getAdjustedCostIdNums(costs)
+
+		if confirmedExchangeNum ~= exchangeNum or not Utils.isTableEqual(confirmedCostIdNums, costIdNums) then
+			self:openConfiguredBuyConfirm(config, costs, exchangeNum, costIdNums)
+		else
+			self:performBuyCommodity(self.shopClassifyId, self.curShopItemId, self.buyCount)
+		end
+
+		return
+	end
+
+	if exchangeNum > 0 then
 		local shopClassifyId = self.shopClassifyId
 		local shopItemId = self.curShopItemId
 		local buyCount = self.buyCount
@@ -1298,17 +1430,21 @@ function ShopBuyComponent:onConfirmToBuy()
 	self:requestBuyCommodity(self.shopClassifyId, self.curShopItemId, self.buyCount)
 end
 
-function ShopBuyComponent:openBoundCashExchangeConfirm(exchangeNum, confirmCb)
+function ShopBuyComponent:getBoundCashExchangeText(exchangeNum)
 	local cashDesc = pg.getFormatText("{0} {1}", LuaUIUtils.getItemShowText(ItemConst.ITEM_SPECIAL_MONEY_CASH_BOUND), exchangeNum)
 	local coinDesc = pg.getFormatText("{0} {1}", LuaUIUtils.getItemShowText(ItemConst.ITEM_SPECIAL_MONEY_COIN_BOUND), exchangeNum)
-	local changeDesc = pg.getFormatText(self.model:getGameString("SHOPMALL_EXCHANGE_TEXT"), cashDesc, coinDesc)
+
+	return pg.getFormatText(self.model:getGameString("SHOPMALL_EXCHANGE_TEXT"), cashDesc, coinDesc)
+end
+
+function ShopBuyComponent:openBoundCashExchangeConfirm(exchangeNum, confirmCb)
 	local shopItemConfig = self.model:getShopItemConfig(self.curShopItemId)
 
 	pg.global.ui.commonUseConfirm:open({
 		muteCheckEnough = true,
 		type = 1,
 		title = self.model:getGameString("SHOP_BUY_READY"),
-		tipTop = changeDesc,
+		tipTop = self:getBoundCashExchangeText(exchangeNum),
 		data = {
 			{
 				shopItemConfig.itemId,

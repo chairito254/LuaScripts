@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandProduceBuffUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandProduceBuffUtils.lua
 
 local Time = require("Core.Common.Time")
 local Utils = require("Common.Utils.Utils")
@@ -157,20 +157,28 @@ function HomelandProduceBuffUtils.getRatios(space, ornamentId)
 	return workRatio, electricBonus, timeRatio, workloadRatio
 end
 
-function HomelandProduceBuffUtils.getWorkRatio(space, ornamentId, facilityInfo, opId)
-	local workRatio = HomelandProduceBuffUtils.getRatios(space, ornamentId)
+function HomelandProduceBuffUtils.getWorkRatio(space, ornamentId, facilityInfo, opId, buffWorkRatio)
+	local workRatio = buffWorkRatio or HomelandProduceBuffUtils.getRatios(space, ornamentId)
 
 	return Utils.getFinalEnvWorkRatio(facilityInfo, opId) * workRatio
 end
 
-function HomelandProduceBuffUtils.getFormulaTime(space, ornamentId, formulaInfo)
-	local _, _, timeRatio = HomelandProduceBuffUtils.getRatios(space, ornamentId)
+function HomelandProduceBuffUtils.getFormulaTime(space, ornamentId, formulaInfo, timeRatio)
+	if timeRatio == nil then
+		local _, _, currentTimeRatio = HomelandProduceBuffUtils.getRatios(space, ornamentId)
+
+		timeRatio = currentTimeRatio
+	end
 
 	return math.ceil(formulaInfo.time * timeRatio)
 end
 
-function HomelandProduceBuffUtils.getFormulaWorkload(space, ornamentId, formulaInfo)
-	local _, _, _, workloadRatio = HomelandProduceBuffUtils.getRatios(space, ornamentId)
+function HomelandProduceBuffUtils.getFormulaWorkload(space, ornamentId, formulaInfo, workloadRatio)
+	if workloadRatio == nil then
+		local _, _, _, currentWorkloadRatio = HomelandProduceBuffUtils.getRatios(space, ornamentId)
+
+		workloadRatio = currentWorkloadRatio
+	end
 
 	return math.ceil((formulaInfo.workload or 0) * workloadRatio)
 end

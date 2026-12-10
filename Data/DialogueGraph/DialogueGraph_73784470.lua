@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73784470.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73784470.lua
 
 return {
+	dialogueId = 73784470,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 73784470,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -117,9 +117,9 @@ return {
 			fields = {
 				fStop = 4,
 				cameraId = 73784471,
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				visualizeDOF = false,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 0
@@ -147,6 +147,12 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 3,
 				npcStaticId = -1,
@@ -154,9 +160,7 @@ return {
 				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 3
 			},
 			flowIn = {
 				In = 0
@@ -232,6 +236,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -247,8 +254,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				isFadeInVInput = true,
 				durationVInput = 0.1,
+				isFadeInVInput = true,
 				staticIdVInput = 2
 			},
 			flowIn = {
@@ -266,8 +273,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				isFadeInVInput = true,
 				durationVInput = 0.1,
+				isFadeInVInput = true,
 				staticIdVInput = 1
 			},
 			flowIn = {

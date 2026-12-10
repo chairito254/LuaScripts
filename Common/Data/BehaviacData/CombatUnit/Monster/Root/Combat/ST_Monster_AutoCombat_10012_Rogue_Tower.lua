@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10012_Rogue_Tower.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10012_Rogue_Tower.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10012_Rogue_Tower",
 		version = 70,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10012_Rogue_Tower",
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				name = "disToTgtForSkillMon",
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "disToTgtForSkillMon"
 			},
 			{
 				const = 0,
-				name = "goBackDist",
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "goBackDist"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "239",
 			class = "IfElse",
+			id = "239",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "238",
 						class = "Condition",
+						id = "238",
 						properties = {
 							{
 								Operator = "LessEqual"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 				},
 				{
 					node = {
-						id = "237",
 						class = "Sequence",
+						id = "237",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "229",
 									class = "Action",
+									id = "229",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 							},
 							{
 								node = {
-									id = "299",
 									class = "Assignment",
+									id = "299",
 									properties = {
 										{
 											CastRight = "false"
@@ -121,8 +121,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 							},
 							{
 								node = {
-									id = "326",
 									class = "Action",
+									id = "326",
 									properties = {
 										{
 											Method = {
@@ -150,8 +150,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 				},
 				{
 					node = {
-						id = "247",
 						class = "DecoratorLoop",
+						id = "247",
 						properties = {
 							{
 								Count = {
@@ -169,15 +169,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 						children = {
 							{
 								node = {
-									id = "230",
 									class = "Sequence",
+									id = "230",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "245",
 												class = "Assignment",
+												id = "245",
 												properties = {
 													{
 														CastRight = "false"
@@ -204,8 +204,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 										},
 										{
 											node = {
-												id = "244",
 												class = "Condition",
+												id = "244",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -227,8 +227,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 										},
 										{
 											node = {
-												id = "243",
 												class = "Assignment",
+												id = "243",
 												properties = {
 													{
 														CastRight = "false"
@@ -264,8 +264,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 										},
 										{
 											node = {
-												id = "242",
 												class = "Assignment",
+												id = "242",
 												properties = {
 													{
 														CastRight = "false"
@@ -301,15 +301,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 										},
 										{
 											node = {
-												id = "236",
 												class = "IfElse",
+												id = "236",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "249",
 															class = "Condition",
+															id = "249",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -336,15 +336,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 													},
 													{
 														node = {
-															id = "231",
 															class = "Sequence",
+															id = "231",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "248",
 																		class = "Action",
+																		id = "248",
 																		properties = {
 																			{
 																				Method = {
@@ -369,8 +369,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																},
 																{
 																	node = {
-																		id = "217",
 																		class = "Action",
+																		id = "217",
 																		properties = {
 																			{
 																				Method = {
@@ -398,8 +398,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 													},
 													{
 														node = {
-															id = "235",
 															class = "Action",
+															id = "235",
 															properties = {
 																{
 																	Method = {
@@ -427,15 +427,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 										},
 										{
 											node = {
-												id = "241",
 												class = "IfElse",
+												id = "241",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "289",
 															class = "Condition",
+															id = "289",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -457,15 +457,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 													},
 													{
 														node = {
-															id = "327",
 															class = "Sequence",
+															id = "327",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "291",
 																		class = "Action",
+																		id = "291",
 																		properties = {
 																			{
 																				Method = {
@@ -523,8 +523,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																},
 																{
 																	node = {
-																		id = "328",
 																		class = "Action",
+																		id = "328",
 																		properties = {
 																			{
 																				Method = {
@@ -567,15 +567,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 													},
 													{
 														node = {
-															id = "225",
 															class = "IfElse",
+															id = "225",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "290",
 																		class = "Condition",
+																		id = "290",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -602,15 +602,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																},
 																{
 																	node = {
-																		id = "219",
 																		class = "Sequence",
+																		id = "219",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "361",
 																					class = "SelectorProbability",
+																					id = "361",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -620,8 +620,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "362",
 																								class = "DecoratorWeight",
+																								id = "362",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -636,15 +636,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "380",
 																											class = "Sequence",
+																											id = "380",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "381",
 																														class = "Action",
+																														id = "381",
 																														properties = {
 																															{
 																																Method = {
@@ -684,8 +684,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "383",
 																														class = "Action",
+																														id = "383",
 																														properties = {
 																															{
 																																Method = {
@@ -725,8 +725,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "384",
 																														class = "Action",
+																														id = "384",
 																														properties = {
 																															{
 																																Method = {
@@ -766,8 +766,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "382",
 																														class = "Action",
+																														id = "382",
 																														properties = {
 																															{
 																																Method = {
@@ -813,8 +813,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "363",
 																								class = "DecoratorWeight",
+																								id = "363",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -829,15 +829,15 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "365",
 																											class = "Sequence",
+																											id = "365",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "376",
 																														class = "Action",
+																														id = "376",
 																														properties = {
 																															{
 																																Method = {
@@ -877,8 +877,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "377",
 																														class = "Action",
+																														id = "377",
 																														properties = {
 																															{
 																																Method = {
@@ -927,8 +927,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "223",
 																					class = "Action",
+																					id = "223",
 																					properties = {
 																						{
 																							Method = {
@@ -953,8 +953,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "227",
 																					class = "Action",
+																					id = "227",
 																					properties = {
 																						{
 																							Method = {
@@ -979,8 +979,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "350",
 																					class = "SelectorProbability",
+																					id = "350",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -990,8 +990,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "349",
 																								class = "DecoratorWeight",
+																								id = "349",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1006,8 +1006,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "353",
 																											class = "Action",
+																											id = "353",
 																											properties = {
 																												{
 																													Method = {
@@ -1035,8 +1035,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "351",
 																								class = "DecoratorWeight",
+																								id = "351",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1051,8 +1051,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "352",
 																											class = "Action",
+																											id = "352",
 																											properties = {
 																												{
 																													Method = {
@@ -1086,8 +1086,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																},
 																{
 																	node = {
-																		id = "329",
 																		class = "SelectorProbability",
+																		id = "329",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -1097,8 +1097,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																		children = {
 																			{
 																				node = {
-																					id = "331",
 																					class = "DecoratorWeight",
+																					id = "331",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1113,22 +1113,22 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "218",
 																								class = "Sequence",
+																								id = "218",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "385",
 																											class = "Sequence",
+																											id = "385",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "386",
 																														class = "Action",
+																														id = "386",
 																														properties = {
 																															{
 																																Method = {
@@ -1168,8 +1168,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "388",
 																														class = "Action",
+																														id = "388",
 																														properties = {
 																															{
 																																Method = {
@@ -1209,8 +1209,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "389",
 																														class = "Action",
+																														id = "389",
 																														properties = {
 																															{
 																																Method = {
@@ -1250,8 +1250,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "387",
 																														class = "Action",
+																														id = "387",
 																														properties = {
 																															{
 																																Method = {
@@ -1294,8 +1294,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																									},
 																									{
 																										node = {
-																											id = "340",
 																											class = "SelectorProbability",
+																											id = "340",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1305,8 +1305,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																											children = {
 																												{
 																													node = {
-																														id = "341",
 																														class = "DecoratorWeight",
+																														id = "341",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1321,8 +1321,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "345",
 																																	class = "Action",
+																																	id = "345",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1350,8 +1350,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "342",
 																														class = "DecoratorWeight",
+																														id = "342",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1366,8 +1366,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "346",
 																																	class = "Action",
+																																	id = "346",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1404,8 +1404,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "332",
 																					class = "DecoratorWeight",
+																					id = "332",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1420,22 +1420,22 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "338",
 																								class = "Sequence",
+																								id = "338",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "390",
 																											class = "Sequence",
+																											id = "390",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "391",
 																														class = "Action",
+																														id = "391",
 																														properties = {
 																															{
 																																Method = {
@@ -1475,8 +1475,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "393",
 																														class = "Action",
+																														id = "393",
 																														properties = {
 																															{
 																																Method = {
@@ -1516,8 +1516,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "394",
 																														class = "Action",
+																														id = "394",
 																														properties = {
 																															{
 																																Method = {
@@ -1557,8 +1557,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "392",
 																														class = "Action",
+																														id = "392",
 																														properties = {
 																															{
 																																Method = {
@@ -1601,8 +1601,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																									},
 																									{
 																										node = {
-																											id = "339",
 																											class = "SelectorProbability",
+																											id = "339",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1612,8 +1612,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																											children = {
 																												{
 																													node = {
-																														id = "343",
 																														class = "DecoratorWeight",
+																														id = "343",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1628,8 +1628,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "347",
 																																	class = "Action",
+																																	id = "347",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1657,8 +1657,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "344",
 																														class = "DecoratorWeight",
+																														id = "344",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1673,8 +1673,8 @@ local ST_Monster_AutoCombat_10012_Rogue_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "348",
 																																	class = "Action",
+																																	id = "348",
 																																	properties = {
 																																		{
 																																			Method = {

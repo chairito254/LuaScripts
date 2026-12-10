@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatFriend.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatFriend.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,6 +11,7 @@ local RedDotConst = require("Const.RedDotConst")
 local logger = LoggerManager.getLogger("ChatSystem")
 local TriggerConst = require("Common.Const.TriggerConst")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientConst = require("Const.ClientConst")
 local Time = require("Core.Common.Time")
 local FriendSourceData = require("Data.friend_source_data")
@@ -25,13 +26,13 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 
 ChatSystem.AddFriendCD = 600
 ChatSystem.AddFriendSource = {
+	PlayerCard = 7,
+	Team = 6,
+	ChatChannel = 5,
 	FaceToFace = 4,
 	FriendRecommend = 3,
 	SystemRecommend = 2,
-	Search = 1,
-	PlayerCard = 7,
-	Team = 6,
-	ChatChannel = 5
+	Search = 1
 }
 
 function ChatSystem:recvFriendList(result, resp)
@@ -77,8 +78,8 @@ function ChatSystem:addFriendListItem(playerId)
 	local friendList = self.friendList[2].subItems
 
 	friendList[#friendList + 1] = {
-		type = 0,
 		tIndex = 0,
+		type = 0,
 		playerId = playerId
 	}
 	self.friendIdSet[playerId] = true
@@ -207,7 +208,7 @@ function ChatSystem:setFriendGroup(groupId, groupName, isBlackList)
 	self.friendGroupList[groupIndex] = {
 		subCount = 0,
 		id = groupId,
-		groupLabel = groupName,
+		groupLabel = ClientTextUtils.removeRichText(groupName),
 		groupFriendData = groupFriendData,
 		expand = tabExpand,
 		totalCount = #groupFriendData,
@@ -287,7 +288,7 @@ end
 function ChatSystem:editFriendGroupName(groupId, groupName)
 	local friendGroup = self:getFriendGroup(groupId)
 
-	friendGroup.groupLabel = groupName
+	friendGroup.groupLabel = ClientTextUtils.removeRichText(groupName)
 
 	local function innerSort(a, b)
 		if a.id == Const.CHAT.CHAT_DEFAULT_LIST_GROUP_ID then
@@ -360,8 +361,8 @@ function ChatSystem:showVariantFriendInvite(playerId, onAccept, onReject, onTime
 		end
 
 		pg.global.ui.tips:addHudNotice(playerId, playerInfo, "", SysConfigData.WAIT_APPLICANT_TIME, onAccept, onReject, onTimeout or onReject, {
-			type = 8,
 			tIndex = 1,
+			type = 8,
 			funcName = Const.FUNCTION_NAME.FRIEND
 		})
 	end
@@ -421,12 +422,12 @@ function ChatSystem:recvFriendRequestList(result, resp)
 				local sourceText = pg.getLocalizationText(FriendSourceData[decodedInfo.sourceId].friendsourceText)
 
 				if not string.isNilOrEmpty(decodedInfo.channelName) then
-					sourceText = pg.getFormatText(sourceText, decodedInfo.channelName)
+					sourceText = pg.getFormatText(sourceText, ClientTextUtils.removeRichText(decodedInfo.channelName))
 				end
 
 				self.friendRequestList[#self.friendRequestList + 1] = {
-					type = 1,
 					tIndex = 0,
+					type = 1,
 					playerId = item.uid,
 					sourceId = decodedInfo.sourceId,
 					sourceText = sourceText
@@ -484,7 +485,7 @@ function ChatSystem:recvQueryPlayerInfoList(type, info, result, resp)
 		local sourceText = pg.getLocalizationText(FriendSourceData[decompressedInfo.sourceId].friendsourceText)
 
 		if not string.isNilOrEmpty(decompressedInfo.channelName) then
-			sourceText = pg.getFormatText(sourceText, decompressedInfo.channelName)
+			sourceText = pg.getFormatText(sourceText, ClientTextUtils.removeRichText(decompressedInfo.channelName))
 		end
 
 		if self.refuseHudNoticeCount == nil or self.refuseHudNoticeCount < 2 then
@@ -587,8 +588,8 @@ function ChatSystem:recvQueryPlayerInfo(uid, type, result, resp, cb, extraInfo)
 
 		if succeeded and not string.isNilOrEmpty(uid) then
 			playerInfo[1] = {
-				type = 2,
 				tIndex = 0,
+				type = 2,
 				playerId = uid
 			}
 		end
@@ -706,7 +707,7 @@ function ChatSystem:recvApplyFriend(result, targetId, info)
 		addFriendText = pg.getLocalizationText(addFriendText)
 
 		if decompressedInfo.sourceId == pg.game.chat.AddFriendSource.ChatChannel then
-			addFriendText = pg.getFormatText(addFriendText, decompressedInfo.channelName or "")
+			addFriendText = pg.getFormatText(addFriendText, ClientTextUtils.removeRichText(decompressedInfo.channelName))
 		end
 
 		if not decompressedInfo.skipCreateChat then
@@ -829,12 +830,12 @@ function ChatSystem:recvFriendApply(applyId, info)
 	local sourceText = pg.getLocalizationText(FriendSourceData[decompressedInfo.sourceId].friendsourceText)
 
 	if not string.isNilOrEmpty(decompressedInfo.channelName) then
-		sourceText = pg.getFormatText(sourceText, decompressedInfo.channelName)
+		sourceText = pg.getFormatText(sourceText, ClientTextUtils.removeRichText(decompressedInfo.channelName))
 	end
 
 	self.friendRequestList[#self.friendRequestList + 1] = {
-		type = 1,
 		tIndex = 0,
+		type = 1,
 		playerId = applyId,
 		sourceId = decompressedInfo.sourceId,
 		sourceText = sourceText
@@ -953,23 +954,24 @@ function ChatSystem:visitHome(playerId, playerInfo, confirmCallback)
 		return
 	end
 
-	local function enterHomeland()
-		if pg.me and pg.me.space and Utils.isSpaceDungeon(pg.me.space.spaceType) then
-			pg.global.ui.tips:showTextTip(pg.getGameString("APPLY_TEAM_STATUS_ERROR"))
-
-			return
-		end
-
-		if confirmCallback then
-			confirmCallback()
-		end
-
-		pg.me:enterHomelandByUid(playerId)
-	end
-
 	local confirmKey = playerInfo.homelandHasTillableFacility == true and "HOMELAND_VISIT_TILLABLE_CONFIRM" or "HOMELAND_VISIT_CONFIRM"
 
-	pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString(confirmKey), enterHomeland)
+	pg.me:enterHomelandByUid(playerId, {
+		confirmKey = confirmKey,
+		onConfirm = function(enter)
+			if pg.me.space and Utils.isSpaceDungeon(pg.me.space.spaceType) then
+				pg.global.ui.tips:showTextTip(pg.getGameString("APPLY_TEAM_STATUS_ERROR"))
+
+				return
+			end
+
+			if confirmCallback then
+				confirmCallback()
+			end
+
+			enter()
+		end
+	})
 end
 
 function ChatSystem:syncTeamMembersInfo(teamInfo)

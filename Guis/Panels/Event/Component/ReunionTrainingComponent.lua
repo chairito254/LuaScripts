@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReunionTrainingComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReunionTrainingComponent.lua
 
 local Class = require("Core.Framework.Class")
 local RedDotConst = require("Const.RedDotConst")
@@ -19,7 +19,7 @@ function ReunionTrainingComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.eventTitleUContainer = objectReference:GetRefValue("eventTitleUContainer")
@@ -35,10 +35,7 @@ function ReunionTrainingComponent:findObjects()
 	self.listRewardUList = objectReference:GetRefValue("listRewardUList")
 	self.txtRewardTitle = objectReference:GetRefValue("txtRewardTitle")
 	self.txtRewardTips = objectReference:GetRefValue("txtRewardTips")
-
-	local btnReadyTxtName = self.rootUComponent:Find("SafeBoxMobile/Window/Layout/Widget/Task/BtnReady/TxtName")
-
-	self.btnReadyTxtNameUSDFText = btnReadyTxtName and btnReadyTxtName:GetComponent("USDFText") or nil
+	self.btnReadyTxtNameUSDFText = objectReference:GetRefValue("btnReadyTxtNameUSDFText")
 	self.vxEffUWidgetRows = {}
 	self.vxEffUWidgetCols = {}
 

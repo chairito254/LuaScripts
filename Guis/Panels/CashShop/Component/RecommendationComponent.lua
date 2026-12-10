@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\RecommendationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\RecommendationComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("RecommendationComponent")
 local Class = require("Core.Framework.Class")
@@ -48,7 +48,7 @@ function RecommendationComponent:findObjects()
 
 	CashShopContainerComponent.findObjects(self)
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listUList = objectReference:GetRefValue("listUList")
 	self.imgBG = objectReference:GetRefValue("imgBG")
@@ -106,6 +106,16 @@ function RecommendationComponent:_ensureProductInformationInitialized()
 end
 
 function RecommendationComponent:_bindBattlePassListeners()
+	if self.btnGoToUButton then
+		function self.btnGoToUButton.luaClick()
+			if not ClientCashShopUtils.canOpenBattlePass() then
+				return
+			end
+
+			pg.global.ui:open(UIConst.UI_ID_BP_PERMIT)
+		end
+	end
+
 	if self.btnGoBP then
 		function self.btnGoBP.luaClick()
 			if not ClientCashShopUtils.canOpenBattlePass() then
@@ -245,6 +255,16 @@ function RecommendationComponent:_refreshDeferredDetails(showMode)
 				return
 			end
 		else
+			local battlePassRoot = refs:GetRefValue("rootUComponent")
+
+			if not NotNil(battlePassRoot) then
+				logger:error("战令详情缺少 rootUComponent 引用")
+
+				return
+			end
+
+			battlePassRoot:TryChangePage("Type", 2)
+
 			local keys = {
 				"txtBPName",
 				"txtBPPetName",
@@ -254,7 +274,9 @@ function RecommendationComponent:_refreshDeferredDetails(showMode)
 				"txtBPBuff",
 				"btnGoBP",
 				"txtBtnGoBP",
-				"btnBPEgg"
+				"btnBPEgg",
+				"btnGoToUButton",
+				"txtNameUSDFText"
 			}
 
 			for _, key in ipairs(keys) do
@@ -292,15 +314,87 @@ function RecommendationComponent:_refreshProductInformation(data, commodityInfo)
 			self.productInformation:suspendRecommendationDetails()
 		end
 	else
-		CashShopContainerComponent._refreshProductInformation(self, data, commodityInfo)
+		local detailData = data
+
+		if data.dec ~= nil then
+			detailData = {}
+
+			for key, value in pairs(data) do
+				detailData[key] = value
+			end
+
+			detailData.dec = nil
+		end
+
+		CashShopContainerComponent._refreshProductInformation(self, detailData, commodityInfo)
 	end
 end
 
 function RecommendationComponent:isSpecialSceneData(data)
+	if self._alternateLotteryEntry and data == self._currentData then
+		return true
+	end
+
 	return data and data.bgType == CashShopConst.BgType.SPECIAL_SCENE or false
 end
 
+function RecommendationComponent:getAlternateLotterySuitId()
+	return self._alternateLotteryEntry and self._alternateLotteryEntry.changeSuit
+end
+
+function RecommendationComponent:_resolveCommodityItemId(data)
+	local alternateSuitId = data == self._currentData and self:getAlternateLotterySuitId()
+
+	if alternateSuitId then
+		return alternateSuitId
+	end
+
+	return CashShopContainerComponent._resolveCommodityItemId(self, data)
+end
+
+function RecommendationComponent:toggleLotteryDisplay()
+	local data = self._currentData
+
+	if not data or data.showModle ~= CashShopConst.ShowModle.Lottery then
+		return
+	end
+
+	local entry = GachaEntryData[tonumber(data.drawId)]
+
+	if not LotteryUtils.canSwitchDisplay(entry) then
+		return
+	end
+
+	if self._alternateLotteryEntry then
+		self._alternateLotteryEntry = nil
+	else
+		self._alternateLotteryEntry = entry
+	end
+
+	self._showingPet = false
+
+	if self.productInformation.suitPowerInteractionComponent then
+		self.productInformation.suitPowerInteractionComponent:clearPreviewState(true)
+	end
+
+	self:refreshCommodInfo(data)
+end
+
+function RecommendationComponent:restoreLotteryDisplayOnFailure(failedRes)
+	local entry = self._alternateLotteryEntry
+
+	if entry and self.ctrl:_normalizeCashShopExSceneRes(entry.changeScene) == failedRes then
+		self._alternateLotteryEntry = nil
+
+		self:refreshCommodInfo(self._currentData)
+	end
+end
+
 function RecommendationComponent:_getSpecialSceneRes(data)
+	if self._alternateLotteryEntry and data == self._currentData then
+		return self._alternateLotteryEntry.changeScene
+	end
+
 	if not self:isSpecialSceneData(data) then
 		return nil
 	end
@@ -333,7 +427,7 @@ function RecommendationComponent:_getSpecialSceneTimelineRes(data)
 end
 
 function RecommendationComponent:getInitialSpecialSceneRes()
-	local entries = self:_sortRecommendationListByCommodityState(self.model:getRecommendationLists())
+	local entries = self.model:getRecommendationLists()
 	local firstEntry = entries and entries[1]
 
 	if firstEntry and firstEntry.tIndex == 0 then
@@ -350,6 +444,12 @@ function RecommendationComponent:getSpecialSceneLoadingUI(data)
 end
 
 function RecommendationComponent:refreshCommodInfo(data)
+	local previous = self._currentData
+
+	if not data or not previous or previous.id ~= data.id or previous.commodityId ~= data.commodityId or previous.drawId ~= data.drawId or data.showModle ~= CashShopConst.ShowModle.Lottery then
+		self._alternateLotteryEntry = nil
+	end
+
 	self._currentData = data
 
 	local independentDetails = data and self:_usesIndependentDetails(data.showModle)
@@ -374,8 +474,10 @@ function RecommendationComponent:refreshCommodInfo(data)
 	end
 
 	if specialSceneRes then
+		local alternateEntry = self._alternateLotteryEntry
+
 		CashShopContainerComponent.refreshCommodInfo(self, data, function()
-			if self._currentData ~= data or not self.ctrl or not self.ctrl.switchCashShopExScene then
+			if self._currentData ~= data or self._alternateLotteryEntry ~= alternateEntry or self._detailPageActive == false or not self.ctrl or not self.ctrl.switchCashShopExScene then
 				return
 			end
 
@@ -450,6 +552,7 @@ function RecommendationComponent:refreshCommodInfo(data)
 		local isLotteryRecommendation = showModle == CashShopConst.ShowModle.Lottery
 		local lotteryEntryConfig = isLotteryRecommendation and GachaEntryData[tonumber(data.drawId)] or nil
 
+		self.productInformation:setLotteryDisplaySwitch(LotteryUtils.canSwitchDisplay(lotteryEntryConfig), self._alternateLotteryEntry ~= nil)
 		self.productInformation:setRecommendationBtnState(showModle, lotteryEntryConfig and lotteryEntryConfig.name)
 		self.productInformation:setLotterySpecialList(lotteryEntryConfig)
 		self.productInformation:setLotteryRecommendationMask(isLotteryRecommendation, lotteryEntryConfig and lotteryEntryConfig.bannerMask, self.ctrl and self.ctrl._cashShopExSceneBlackScreenCovering == true)
@@ -755,23 +858,91 @@ function RecommendationComponent:_showFirstTopupItemInfo(reward, button)
 	end
 end
 
-function RecommendationComponent:focusOnReward()
-	local navMgr = pg.global.navMgr
-	local focused = navMgr and navMgr.CurrentFocusedUContent
-
-	if not focused or IsNil(focused) then
+function RecommendationComponent:isRewardButtonInSubtree(button, root)
+	if IsNil(button) or not button.gameObject.activeInHierarchy or button.templateKey ~= RedDotConst.RedDotStyle.REWARD then
 		return false
 	end
 
-	local components = focused.gameObject:GetComponentsInChildren(typeof(CS.XGUI.UComponent), false)
+	local current = button.transform
 
-	for i = 0, components.Length - 1 do
-		if components[i].name == "UI_Com_RedTag_Reward" then
+	while NotNil(current) do
+		if current == root then
 			return true
+		end
+
+		current = current.parent
+	end
+
+	return false
+end
+
+function RecommendationComponent:hasVisibleRewardInTabList(list, root)
+	if IsNil(list) then
+		return false
+	end
+
+	local buttons = list:GetAllButtons()
+
+	if not buttons then
+		return false
+	end
+
+	for index = 0, buttons.Length - 1 do
+		local button = buttons[index]
+
+		if self:isRewardButtonInSubtree(button, root) then
+			local data = button.dataFromUList
+
+			if data and data.isShowRedDot then
+				return true
+			end
 		end
 	end
 
 	return false
+end
+
+function RecommendationComponent:focusOnReward()
+	if not self._detailPageActive then
+		return false
+	end
+
+	local navMgr = pg.global.navMgr
+	local focused = navMgr and navMgr.CurrentFocusedUContent
+
+	if IsNil(focused) or pg.global.scene:checkHideRedDot() then
+		return false
+	end
+
+	local root = focused.transform
+
+	for button, node in pairs(self._recommendationNodes or {}) do
+		if node.data and node.redDotRegistered and self:isRewardButtonInSubtree(button, root) then
+			local data = button.dataFromUList
+
+			if data and data.isShowRedDot then
+				return true
+			end
+		end
+	end
+
+	if self._firstTopupCardRenderer and self._firstTopupRewardTasks then
+		for index = 1, 3 do
+			local task = self._firstTopupRewardTasks[index]
+
+			if task and task.taskState == ActivityConst.TaskState.Finihed_CanRecv and self:isRewardButtonInSubtree(self._firstTopupCardRenderer:getCardButton(index), root) then
+				return true
+			end
+		end
+	end
+
+	local data = self._currentData
+
+	if data and data.showModle == CashShopConst.ShowModle.Lottery and data.drawId and self.productInformation and self:isRewardButtonInSubtree(self.productInformation.btnBuy, root) and CashShopRedDotUtils.getLotteryRecommendationRedDotStyle(data.drawId) == RedDotConst.RedDotStyle.REWARD then
+		return true
+	end
+
+	return self:hasVisibleRewardInTabList(self.ctrl.view.listTab, root) or self:hasVisibleRewardInTabList(self.listGroupTab, root)
 end
 
 function RecommendationComponent:registerFocusMove()
@@ -828,6 +999,10 @@ function RecommendationComponent:_refreshBPInfo()
 
 	if self.txtBtnGoBP then
 		ClientTextUtils.setText(self.txtBtnGoBP, pg.getGameString("BATTLEPASS_POPUP_BOTTLE"))
+	end
+
+	if self.txtNameUSDFText then
+		ClientTextUtils.setText(self.txtNameUSDFText, pg.getGameString("BATTLEPASS_PURCHASE_GOTOPASS"))
 	end
 
 	if bpData.passPetEggId then
@@ -896,9 +1071,6 @@ function RecommendationComponent:refreshPage()
 	end
 
 	local filtered = self.model:getRecommendationLists()
-
-	filtered = self:_sortRecommendationListByCommodityState(filtered)
-
 	local currentEntryKey = self:_getRecommendEntryKey(self._currentData) or self._selectedCommodityId and "commodity:" .. tostring(self._selectedCommodityId) or self._selectedRecommendationKey
 	local selectedBannerKey = self._selectedBannerKey
 	local hasBanner = #filtered > 0 and filtered[1].tIndex == 0
@@ -1006,6 +1178,7 @@ function RecommendationComponent:refreshPage()
 	self:_updateRecommendationList(self.listUList, filtered)
 
 	if #filtered == 0 then
+		self._alternateLotteryEntry = nil
 		self._currentData = nil
 
 		self:_refreshDeferredDetails(nil)
@@ -1267,7 +1440,7 @@ function RecommendationComponent:_onRecommendationItemPooled(button)
 	local node = self._recommendationNodes and self._recommendationNodes[button]
 
 	if node then
-		node.data, node.index, node.list = nil
+		node.data, node.index, node.list, node.redDotRegistered = nil
 	end
 
 	button.luaClick = nil
@@ -1284,10 +1457,10 @@ function RecommendationComponent:_releaseRecommendationBanner()
 	self:_unbindBannerScrollEnd()
 	self:_destroyBannerController()
 
-	if self._bannerPagePointFrameId then
-		self:killFrameTimer(self._bannerPagePointFrameId)
+	if self._bannerLayoutFrameId then
+		self:killFrameTimer(self._bannerLayoutFrameId)
 
-		self._bannerPagePointFrameId = nil
+		self._bannerLayoutFrameId = nil
 	end
 
 	if self._bannerUList then
@@ -1297,7 +1470,7 @@ function RecommendationComponent:_releaseRecommendationBanner()
 
 		for button, node in pairs(self._recommendationNodes or {}) do
 			if node.list == self._bannerUList then
-				node.data, node.index, node.list = nil
+				node.data, node.index, node.list, node.redDotRegistered = nil
 
 				if NotNil(button) then
 					button:ClearRedDot()
@@ -1311,6 +1484,7 @@ function RecommendationComponent:_releaseRecommendationBanner()
 	self._bannerPagePointUList = nil
 	self._bannerNameText = nil
 	self._bannerTagLayoutBox = nil
+	self._bannerGlassLabel = nil
 	self._bannerNewWidget = nil
 	self._bannerDiscountWidget = nil
 	self._bannerPullWidget = nil
@@ -1354,60 +1528,6 @@ function RecommendationComponent:_isCurrentRecommendEntry(entry)
 	return self._isBannerSelected ~= true and self._selectedRecommendationKey == entryKey
 end
 
-function RecommendationComponent:_isSpecialRecommendEntry(entry)
-	if not entry then
-		return false
-	end
-
-	return entry.showModle == CashShopConst.ShowModle.MonthCard or entry.showModle == CashShopConst.ShowModle.BattlePass
-end
-
-function RecommendationComponent:_isSortableRecommendCommodity(entry)
-	if not entry or entry.tIndex == 0 then
-		return false
-	end
-
-	if self:_isSpecialRecommendEntry(entry) then
-		return false
-	end
-
-	return true
-end
-
-function RecommendationComponent:_sortRecommendationListByCommodityState(list)
-	if not list or #list <= 1 then
-		return list
-	end
-
-	local sortableEntries = {}
-
-	for _, entry in ipairs(list) do
-		if self:_isSortableRecommendCommodity(entry) then
-			sortableEntries[#sortableEntries + 1] = entry
-		end
-	end
-
-	if #sortableEntries <= 1 then
-		return list
-	end
-
-	sortableEntries = self:_sortSoldOutToEnd(sortableEntries)
-
-	local result = {}
-	local sortableIndex = 1
-
-	for _, entry in ipairs(list) do
-		if self:_isSortableRecommendCommodity(entry) then
-			result[#result + 1] = sortableEntries[sortableIndex]
-			sortableIndex = sortableIndex + 1
-		else
-			result[#result + 1] = entry
-		end
-	end
-
-	return result
-end
-
 function RecommendationComponent:renderRecommendLoop(button, index, data)
 	local state = self._recommendationListStates and self._recommendationListStates[self.listUList]
 
@@ -1418,11 +1538,7 @@ function RecommendationComponent:renderRecommendLoop(button, index, data)
 
 	node.data, node.index, node.list = data, index, self.listUList
 
-	if node.rayBox == nil then
-		node.rayBox = button.transform:Find("RayBox") or false
-	end
-
-	local bannerRayBoxTransform = node.rayBox or nil
+	local bannerRayBoxTransform = objectReference:GetRefValue("rayBoxRectTransform")
 
 	if NotNil(bannerRayBoxTransform) then
 		bannerRayBoxTransform.gameObject:SetActiveEx(false)
@@ -1456,6 +1572,8 @@ function RecommendationComponent:renderRecommendLoop(button, index, data)
 	end
 
 	pg.global.setPreViewRedDot(bannerListRedDotPath, button, node.bannerRedDotStyle)
+
+	node.redDotRegistered = true
 
 	if self._bannerNode ~= button then
 		self:_bindBannerTagReferences(objectReference)
@@ -1493,12 +1611,6 @@ function RecommendationComponent:renderRecommendLoop(button, index, data)
 	else
 		self:_stopBannerAutoScroll()
 		self:_unbindBannerScrollEnd()
-
-		if self._bannerPagePointFrameId then
-			self:killFrameTimer(self._bannerPagePointFrameId)
-
-			self._bannerPagePointFrameId = nil
-		end
 	end
 
 	node.renderPoint = node.renderPoint or function(pointBtn, pointIdx, _)
@@ -1520,11 +1632,7 @@ function RecommendationComponent:renderRecommendLoop(button, index, data)
 	self:_updateRecommendationList(listUList, self:_buildIndexedBannerList(bannerList))
 	self:_onBannerSelected(self._bannerCurrentIndex, false)
 	self:_refreshBannerSelection()
-
-	if hasMultipleBanners then
-		self:_scheduleInitialBannerPagePointRefresh()
-	end
-
+	self:_scheduleBannerLayoutRefresh()
 	self:_startBannerAutoScroll()
 end
 
@@ -1533,6 +1641,11 @@ function RecommendationComponent:_refreshRecommendationBannerData(data)
 	self._bannerCurrentIndex = math.max(1, math.min(self._bannerCurrentIndex or 1, #self._bannerList))
 
 	local changed = self:_updateRecommendationList(self._bannerUList, self:_buildIndexedBannerList(self._bannerList))
+
+	if #self._bannerList == 1 then
+		self:_scheduleBannerLayoutRefresh()
+	end
+
 	local sameIndex = self._lastAppliedBannerIndex == self._bannerCurrentIndex
 
 	if changed or not sameIndex then
@@ -1552,6 +1665,7 @@ end
 
 function RecommendationComponent:_bindBannerTagReferences(objectReference)
 	self._bannerTagLayoutBox = objectReference:GetRefValue("tagLayoutBox")
+	self._bannerGlassLabel = objectReference:GetRefValue("labelGlass")
 
 	local newTransform = objectReference:GetRefValue("newTagTransform")
 	local discountTransform = objectReference:GetRefValue("discountTagTransform")
@@ -1562,21 +1676,19 @@ function RecommendationComponent:_bindBannerTagReferences(objectReference)
 	self._bannerDiscountWidget = NotNil(discountTransform) and discountTransform:GetComponent("UWidget") or nil
 	self._bannerPullWidget = NotNil(pullTransform) and pullTransform:GetComponent("UWidget") or nil
 	self._bannerDiscountCountdownWidget = NotNil(discountCountdownTransform) and discountCountdownTransform:GetComponent("ULayoutBox") or nil
-
-	local newText = NotNil(newTransform) and newTransform:Find("Text") or nil
-	local discountText = NotNil(discountTransform) and discountTransform:Find("Text") or nil
-	local discountCountdownText = NotNil(discountCountdownTransform) and discountCountdownTransform:Find("Text") or nil
-	local pullCountDown = NotNil(pullTransform) and pullTransform:Find("CountDown") or nil
-	local discountCountDown = NotNil(discountCountdownTransform) and discountCountdownTransform:Find("CountDown") or nil
-
-	self._bannerNewText = NotNil(newText) and newText:GetComponent("USDFText") or nil
-	self._bannerDiscountText = NotNil(discountText) and discountText:GetComponent("USDFText") or nil
-	self._bannerDiscountCountdownText = NotNil(discountCountdownText) and discountCountdownText:GetComponent("USDFText") or nil
-	self._bannerPullCountDown = NotNil(pullCountDown) and pullCountDown:GetComponent("UCountDown") or nil
-	self._bannerDiscountCountDown = NotNil(discountCountDown) and discountCountDown:GetComponent("UCountDown") or nil
+	self._bannerNewText = objectReference:GetRefValue("newTagUSDFText")
+	self._bannerDiscountText = objectReference:GetRefValue("discountTagUSDFText")
+	self._bannerDiscountCountdownText = objectReference:GetRefValue("discountCountdownUSDFText")
+	self._bannerPullCountDown = objectReference:GetRefValue("pullUCountDown")
+	self._bannerDiscountCountDown = objectReference:GetRefValue("discountUCountDown")
 end
 
 function RecommendationComponent:_renderBannerTags(data)
+	if self._bannerNode then
+		self:_renderRecommendationSubText(self:_getRecommendationNode(self._bannerNode), data)
+	end
+
+	local showGlass = ClientCashShopUtils.renderCommodityGlassLabel(self._bannerGlassLabel, data)
 	local specialStartTime = Utils.getConfigTimeOfArea(data, "specialStartTime")
 	local specialEndTime = Utils.getConfigTimeOfArea(data, "specialEndTime")
 	local endTime = ClientCashShopUtils.getCommodityDisplayEndTime(data)
@@ -1592,7 +1704,7 @@ function RecommendationComponent:_renderBannerTags(data)
 	end
 
 	if self._bannerTagLayoutBox then
-		self._bannerTagLayoutBox:SetActive(showNew or isInDiscount or showPull)
+		self._bannerTagLayoutBox:SetActive(showNew or isInDiscount or showPull or showGlass)
 	end
 
 	if data.tagText and self._bannerNewText then
@@ -1693,18 +1805,28 @@ function RecommendationComponent:_renderBannerPagePoint(pointBtn, pointIdx)
 	pointBtn:TryChangePage("button", showType)
 end
 
-function RecommendationComponent:_scheduleInitialBannerPagePointRefresh()
-	if self._bannerPagePointFrameId then
-		self:killFrameTimer(self._bannerPagePointFrameId)
-
-		self._bannerPagePointFrameId = nil
+function RecommendationComponent:_scheduleBannerLayoutRefresh()
+	if self._bannerLayoutFrameId then
+		self:killFrameTimer(self._bannerLayoutFrameId)
 	end
 
-	self._bannerPagePointFrameId = self:startFrameTimer(function()
-		self._bannerPagePointFrameId = nil
+	local list = self._bannerUList
 
-		self:_refreshPagePoints()
-	end, 2)
+	self._bannerLayoutFrameId = self:startFrameTimer(function()
+		self._bannerLayoutFrameId = nil
+
+		if self._bannerUList ~= list or IsNil(list) then
+			return
+		end
+
+		if #self._bannerList == 1 then
+			list:SetScrollDisabled(false)
+			list:GoToIndex(0, true)
+			list:SetScrollDisabled(true)
+		else
+			self:_refreshPagePoints()
+		end
+	end, #self._bannerList == 1 and 1 or 2)
 end
 
 function RecommendationComponent:_bindBannerScrollEnd(listUList)
@@ -1889,7 +2011,7 @@ function RecommendationComponent:_onBannerSelected(bannerIndex, shouldRefreshBan
 
 	self._bannerCurrentIndex = (bannerIndex - 1) % count + 1
 
-	if not keepPosition then
+	if count > 1 and not keepPosition then
 		self._bannerUList:GoToIndex(self._bannerCurrentIndex - 1, instant == true)
 	end
 
@@ -2005,6 +2127,7 @@ function RecommendationComponent:_stopBannerAutoScroll()
 end
 
 function RecommendationComponent:onBeforeExitPage()
+	self._alternateLotteryEntry = nil
 	self._detailPageActive = false
 	self._detailShowMode = nil
 
@@ -2058,10 +2181,10 @@ function RecommendationComponent:onDestroy()
 
 	self:_stopBannerAutoScroll()
 
-	if self._bannerPagePointFrameId then
-		self:killFrameTimer(self._bannerPagePointFrameId)
+	if self._bannerLayoutFrameId then
+		self:killFrameTimer(self._bannerLayoutFrameId)
 
-		self._bannerPagePointFrameId = nil
+		self._bannerLayoutFrameId = nil
 	end
 
 	self:_destroyBannerController()
@@ -2094,6 +2217,30 @@ function RecommendationComponent:ShowStoreIcon()
 	pg.setPSIconUIVisiable("RecommendationComponent", true)
 end
 
+function RecommendationComponent:_renderRecommendationSubText(objectReference, data)
+	local banner = objectReference:GetRefValue("bannerUWidget")
+
+	if not NotNil(banner) then
+		return
+	end
+
+	local text = objectReference:GetRefValue("subTextUSDFText")
+	local desc = data and data.dec
+	local visible = desc ~= nil and desc ~= "" and desc ~= 0 and desc ~= false
+
+	banner:SetActive(visible)
+
+	if NotNil(text) then
+		local content = ""
+
+		if visible then
+			content = type(desc) == "number" and pg.getLocalizationText(desc) or pg.getGameString(desc)
+		end
+
+		ClientTextUtils.setText(text, content)
+	end
+end
+
 function RecommendationComponent:_refreshAccessoryPackageItemState(button, data)
 	local commodityInfo = data and data.commodityId and ClientCashShopUtils.getCommodityData(data.commodityId) or nil
 	local isAccessoryPackage = tonumber(commodityInfo and commodityInfo.avatarType) == CashShopConst.CommodityAvatarType.ACCESSORY_PACKAGE
@@ -2118,6 +2265,10 @@ function RecommendationComponent:renderItem(button, index, data)
 	node.data, node.index = data, index
 	node.list = list
 
+	self:_renderRecommendationSubText(node, data)
+
+	node.redDotRegistered = nil
+
 	button:ClearRedDot()
 
 	if data._bannerIndex then
@@ -2141,10 +2292,14 @@ function RecommendationComponent:renderItem(button, index, data)
 		local treePath = string.format(RedDotConst.RedDotPath.CASH_SHOP_FIRST_TOPUP_ITEM, CashShopConst.CategoryType.RECOMMEND)
 
 		pg.global.setPreViewRedDot(treePath, button, node.redDotStyle)
+
+		node.redDotRegistered = true
 	elseif not data._bannerIndex and data.showModle == CashShopConst.ShowModle.Lottery and data.drawId then
 		local treePath = string.format(RedDotConst.RedDotPath.CASH_SHOP_LOTTERY_RECOMMEND_ITEM, CashShopConst.CategoryType.RECOMMEND, data.drawId)
 
 		pg.global.setPreViewRedDot(treePath, button, node.redDotStyle)
+
+		node.redDotRegistered = true
 	end
 
 	button.luaClick = node.onClick

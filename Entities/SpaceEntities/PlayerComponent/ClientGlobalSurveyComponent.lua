@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGlobalSurveyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGlobalSurveyComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -33,6 +33,10 @@ function ClientGlobalSurveyComponent:RPC_SC_StartSurvey(surveyMap)
 	facade:sendMsgToUI(MessageName.SURVEY_MAP_CHANGE, {
 		isEmpty = not isEmpty
 	})
+end
+
+function ClientGlobalSurveyComponent:finishSurvey(surveyId)
+	self:serverMsg("RPC_CS_FinishedSurvey", surveyId)
 end
 
 function ClientGlobalSurveyComponent:finishFirstDisplaySurvey(surveyId)

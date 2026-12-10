@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileCarryEntOperateUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileCarryEntOperateUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HoldEntPanelConfig = require("Data.hold_ent_panel_config_data")
@@ -27,16 +27,34 @@ function MobileCarryEntOperateUIComponent:findObjects()
 end
 
 function MobileCarryEntOperateUIComponent:initView()
-	self.uWidget:SetActive(false)
+	self._visible = self:checkActive(true)
+
+	if self.wantShow and pg.me and pg.me.carryEnt then
+		self:showOperateBtns()
+	else
+		self:hideOperateBtns()
+	end
 end
 
 function MobileCarryEntOperateUIComponent:showOperateBtns()
-	self.uWidget:SetActive(true)
+	self.wantShow = true
+
+	if not self.transform then
+		self:tryShowComponent()
+
+		return
+	end
+
+	self:show()
 	self:setUpInteractBtn()
 end
 
 function MobileCarryEntOperateUIComponent:hideOperateBtns()
-	self.uWidget:SetActive(false)
+	self.wantShow = false
+
+	if self.uWidget then
+		self:hide()
+	end
 end
 
 function MobileCarryEntOperateUIComponent:renderCarryInteraction(button, data)

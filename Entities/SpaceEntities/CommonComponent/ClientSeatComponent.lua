@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientSeatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientSeatComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -51,6 +51,57 @@ function ClientSeatComponent:EVENT_onModelLoaded()
 	end
 
 	self:refreshFullSeatEffect()
+	self:refreshVehicleRideSound()
+end
+
+function ClientSeatComponent:start()
+	self:refreshVehicleRideSound()
+end
+
+function ClientSeatComponent:refreshVehicleRideSound()
+	local controllerData = self:getVehicleConfig().controllerData
+	local sound = controllerData and controllerData.rideSound
+	local passengerCount = self.vehicleBodyAnimationPassengerCount or 0
+
+	if string.isNilOrEmpty(sound) or passengerCount == 0 then
+		self:stopVehicleRideSound()
+
+		return
+	end
+
+	local emitter = self.eModel and self.eModel.audioEmitter
+
+	if IsNil(emitter) then
+		self:stopVehicleRideSound()
+
+		return
+	end
+
+	if self.vehicleRideSound == sound and self.vehicleRideSoundEmitter == emitter then
+		return
+	end
+
+	self:stopVehicleRideSound()
+
+	self.vehicleRideSound = sound
+	self.vehicleRideSoundEmitter = emitter
+	self.vehicleRideSoundFadeOutTime = controllerData.rideSoundFadeOutTime or 0.5
+
+	pg.game.audio:playEventWithFadeIn(sound, emitter, controllerData.rideSoundFadeInTime or 0.5)
+end
+
+function ClientSeatComponent:stopVehicleRideSound()
+	local sound = self.vehicleRideSound
+	local emitter = self.vehicleRideSoundEmitter
+	local fadeOutTime = self.vehicleRideSoundFadeOutTime
+
+	self.vehicleRideSound = nil
+	self.vehicleRideSoundEmitter = nil
+	self.vehicleRideSoundFadeOutTime = nil
+
+	if sound and NotNil(emitter) then
+		pg.game.audio:stopEvent(sound, emitter, fadeOutTime, true)
+	end
 end
 
 function ClientSeatComponent:EVENT_OnModelVisibleChange(visible)
@@ -127,6 +178,18 @@ function ClientSeatComponent:canApplySpecialVehicleRide()
 		return false
 	end
 
+	local pawn = pg.pawn
+
+	if pawn then
+		if Utils.isPet(pawn) and pawn.isInControl then
+			return false
+		end
+
+		if pawn.isControllingPet and pawn:isControllingPet() then
+			return false
+		end
+	end
+
 	local seats = self:getVehicleConfig().seats
 	local driverSeatIndex = SysConfigData.VehicleRideDriverSeatIndex or 1
 	local playerMask = 2^Const.ACTOR_TYPE_PLAYER
@@ -135,8 +198,18 @@ function ClientSeatComponent:canApplySpecialVehicleRide()
 		local seatData = vehicle_seat_data[seatId]
 		local isPlayerSeat = bit.band(seatData.actorFilter, playerMask) ~= 0
 
-		if seatIndex ~= driverSeatIndex and isPlayerSeat and not self:getActorOnSeat(seatIndex) then
-			return true
+		if seatIndex ~= driverSeatIndex and isPlayerSeat then
+			local occupantId = self:getActorOnSeat(seatIndex)
+
+			if not occupantId or occupantId == 0 then
+				return true
+			end
+
+			local occupant = pg.getEntityByActorId(occupantId)
+
+			if occupant and Utils.isPet(occupant) then
+				return true
+			end
 		end
 	end
 
@@ -185,9 +258,7 @@ function ClientSeatComponent:tryMountCurrentPet(player)
 	local dist = Vector3.Distance(playerPos, vehiclePos)
 
 	if dist > 10 then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			self.logger:error("ClientVehicle:tryMountCurrentPet too far playerPos %s vehiclePos %s dist %s", inspect(playerPos), inspect(vehiclePos), dist)
-		end
+		pg.global.showBubbleMessage(NoticeDef.ERROR_INVALID_DISTANCE)
 
 		return
 	end
@@ -261,6 +332,13 @@ function ClientSeatComponent:tryMount(ent)
 
 	local vehicleConfig = self:getVehicleConfig()
 	local isSpecialVehicleRide = vehicleConfig.specialVehicleRide == true
+
+	if isSpecialVehicleRide and Utils.isPet(ent) and ent.isInControl then
+		pg.global.showBubbleMessage(NoticeDef.VEHICLE_EXCHANGE_SEAT_INVAILD_SEAT)
+
+		return
+	end
+
 	local isRidePassenger = isSpecialVehicleRide and not self:isVehicleRideOwner(pg.me.uid)
 
 	if isRidePassenger and not self:canApplySpecialVehicleRide() then
@@ -283,8 +361,8 @@ function ClientSeatComponent:tryMount(ent)
 	mountDistance = isSpecialVehicleRide and vehicleConfig.specialVehicleRideInteractDistance or mountDistance
 
 	if mountDistance < dist then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			self.logger:error("ClientVehicle:tryMount to far playerPos %s vehiclePos %s dist %s", inspect(playerPos), inspect(vehiclePos), dist)
+		if ent.isMainAuthority then
+			pg.global.showBubbleMessage(NoticeDef.ERROR_INVALID_DISTANCE)
 		end
 
 		return
@@ -451,6 +529,11 @@ function ClientSeatComponent:getClosestSeat(ent)
 			local useAsPlayer = Utils.isPlayer(ent) or switchTriggered and canPlayerSit
 			local isSwitchToPlayerSeat = switchTriggered and canPlayerSit
 			local attachData = useAsPlayer and vehicle_seat_attach_data[seatData.playerAttachId] or vehicle_seat_attach_data[seatData.petAttachId]
+
+			if useAsPlayer then
+				attachData = attachData and VehicleUtils.getGenderPresentation(attachData, masterPlayer or ent)
+			end
+
 			local canSit = true
 			local actorCheck = VehicleUtils.isSeatActorAllowed(ent, seatData) or seatData.petInControl and ent.actorType == Const.ACTOR_TYPE_PET
 
@@ -539,7 +622,7 @@ function ClientSeatComponent:getVehicleConfig()
 	return vehicle_data[self.vehicleId] or {}
 end
 
-function ClientSeatComponent:getSeatWorldPositionBySeatIndex(seatIndex, attachType)
+function ClientSeatComponent:getSeatWorldPositionBySeatIndex(seatIndex, attachType, passenger)
 	local skeletonView = self.eModel and self.eModel.skeletonView
 
 	if not skeletonView then
@@ -556,6 +639,10 @@ function ClientSeatComponent:getSeatWorldPositionBySeatIndex(seatIndex, attachTy
 
 			if attachId then
 				local attachData = vehicle_seat_attach_data[attachId]
+
+				if attachType == "player" then
+					attachData = attachData and VehicleUtils.getGenderPresentation(attachData, passenger or pg.me)
+				end
 
 				if attachData and attachData.seatHP then
 					local valid, matrix = skeletonView:TryGetBoneMatrix(attachData.seatHP)
@@ -575,7 +662,7 @@ function ClientSeatComponent:getSeatWorldPositionBySeatIndex(seatIndex, attachTy
 	return nil
 end
 
-function ClientSeatComponent:getSeatWorldPositionMap(attachType)
+function ClientSeatComponent:getSeatWorldPositionMap(attachType, passenger)
 	local skeletonView = self.eModel and self.eModel.skeletonView
 
 	if not skeletonView then
@@ -596,6 +683,10 @@ function ClientSeatComponent:getSeatWorldPositionMap(attachType)
 
 			if attachId then
 				local attachData = vehicle_seat_attach_data[attachId]
+
+				if attachType == "player" then
+					attachData = attachData and VehicleUtils.getGenderPresentation(attachData, passenger or pg.me)
+				end
 
 				if attachData and attachData.seatHP then
 					local valid, matrix = skeletonView:TryGetBoneMatrix(attachData.seatHP)
@@ -713,7 +804,7 @@ function ClientSeatComponent:refreshFullSeatEffect()
 	end
 end
 
-function ClientSeatComponent:getSeatBoneName(actorId)
+function ClientSeatComponent:getSeatMountAttachInfo(actorId)
 	local seatIndex = self.entityMap[actorId]
 
 	if not seatIndex then
@@ -727,41 +818,25 @@ function ClientSeatComponent:getSeatBoneName(actorId)
 	end
 
 	local seatData = vehicle_seat_data[seatId]
+	local ent = pg.getEntityByActorId(actorId)
 
-	if not seatData then
+	if not seatData or not ent then
 		return nil
 	end
 
-	local ent = pg.getEntityByActorId(actorId)
+	if Utils.isPlayer(ent) or Utils.isPet(ent) or Utils.isHomePet(ent) or Utils.isPuppet(ent) then
+		local attachData = ent:getSeatAttachData(seatId)
 
-	if Utils.isPlayer(ent) then
-		local attachData = vehicle_seat_attach_data[seatData.playerAttachId]
-
-		if not attachData then
-			return nil
+		if attachData then
+			return ent:buildVehicleMountAttachInfo(self, attachData)
 		end
-
-		return attachData.passengerHP
-	elseif Utils.isPet(ent) or Utils.isPuppet(ent) then
-		local attachData = vehicle_seat_attach_data[seatData.npcAttachId]
-
-		if not attachData then
-			return nil
-		end
-
-		return attachData.passengerHP
 	elseif Utils.isChest(ent) or Utils.isEnvObj(ent) then
-		local attachData = item_attach_data[seatData.itemAttachId]
-
-		if not attachData then
-			return nil
-		end
-
-		return attachData.selfHP
+		return item_attach_data[seatData.itemAttachId]
 	end
 end
 
 function ClientSeatComponent:destroy()
+	self:stopVehicleRideSound()
 	self:stopFullSeatEffect()
 end
 

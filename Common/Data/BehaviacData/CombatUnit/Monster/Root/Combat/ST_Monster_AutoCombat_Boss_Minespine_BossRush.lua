@@ -1,88 +1,88 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Minespine_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Minespine_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "PuppetAgent",
-		version = 150,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Minespine_BossRush",
+		version = 153,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				value = "0",
 				type = "float",
+				value = "0",
 				name = "goBackDist"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "float",
+				value = "0",
 				name = "selfhp"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "float",
+				value = "0",
 				name = "disToTgtForSkillMon"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "int",
+				value = "0",
 				name = "creations"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "float",
+				value = "0",
 				name = "RandomYaw"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "int",
+				value = "0",
 				name = "battlestage"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "float",
+				value = "0",
 				name = "disToBornPos"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "int",
+				value = "0",
 				name = "skillfail"
 			},
 			{
 				const = 0,
-				value = "0",
 				type = "int",
+				value = "0",
 				name = "happyaction"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "26",
 			class = "Sequence",
+			id = "26",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "444",
 						class = "Sequence",
+						id = "444",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "445",
 									class = "Action",
+									id = "445",
 									properties = {
 										{
 											Method = {
@@ -107,8 +107,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 							},
 							{
 								node = {
-									id = "443",
 									class = "Assignment",
+									id = "443",
 									properties = {
 										{
 											CastRight = "false"
@@ -130,8 +130,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 							},
 							{
 								node = {
-									id = "446",
 									class = "Assignment",
+									id = "446",
 									properties = {
 										{
 											CastRight = "false"
@@ -153,15 +153,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 							},
 							{
 								node = {
-									id = "383",
 									class = "IfElse",
+									id = "383",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "384",
 												class = "Condition",
+												id = "384",
 												properties = {
 													{
 														Operator = "Equal"
@@ -183,15 +183,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 										},
 										{
 											node = {
-												id = "375",
 												class = "Sequence",
+												id = "375",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "442",
 															class = "Action",
+															id = "442",
 															properties = {
 																{
 																	Method = {
@@ -225,8 +225,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 													},
 													{
 														node = {
-															id = "376",
 															class = "Action",
+															id = "376",
 															properties = {
 																{
 																	Method = {
@@ -269,8 +269,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 										},
 										{
 											node = {
-												id = "447",
 												class = "Action",
+												id = "447",
 												properties = {
 													{
 														Method = {
@@ -307,8 +307,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 							},
 							{
 								node = {
-									id = "589",
 									class = "Assignment",
+									id = "589",
 									properties = {
 										{
 											CastRight = "false"
@@ -330,8 +330,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 							},
 							{
 								node = {
-									id = "588",
 									class = "Assignment",
+									id = "588",
 									properties = {
 										{
 											CastRight = "false"
@@ -356,8 +356,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 				},
 				{
 					node = {
-						id = "10",
 						class = "DecoratorLoop",
+						id = "10",
 						properties = {
 							{
 								Count = {
@@ -375,71 +375,93 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 						children = {
 							{
 								node = {
-									id = "25",
 									class = "Sequence",
+									id = "1086",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "393",
-												class = "Sequence",
+												class = "Selector",
+												id = "1084",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "381",
-															class = "Assignment",
+															class = "Action",
+															id = "1085",
 															properties = {
 																{
-																	CastRight = "false"
-																},
-																{
-																	Opl = {
-																		field = "tgt"
-																	}
-																},
-																{
-																	Opr = {
-																		func = "getTarget"
-																	}
-																}
-															},
-															attachments = {},
-															children = {}
-														}
-													},
-													{
-														node = {
-															id = "394",
-															class = "Assignment",
-															properties = {
-																{
-																	CastRight = "false"
-																},
-																{
-																	Opl = {
-																		field = "disToBornPos"
-																	}
-																},
-																{
-																	Opr = {
-																		func = "getDistByPos",
+																	Method = {
+																		func = "castSkill",
 																		params = {
 																			{
-																				field = "bornPos"
+																				const = 0
+																			},
+																			{
+																				const = 12850713
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = 0
 																			},
 																			{
 																				const = true
 																			},
 																			{
-																				field = "selfId"
+																				const = BaseEnum.CastAbilitySourceType.Normal
 																			}
+																		}
+																	}
+																},
+																{
+																	ResultOption = "BT_INVALID"
+																},
+																{
+																	ResultResumeOption = "BT_NextNode"
+																}
+															},
+															attachments = {
+																{
+																	precondition = true,
+																	class = "Precondition",
+																	transition = false,
+																	effector = false,
+																	id = "651",
+																	properties = {
+																		{
+																			BinaryOperator = "And"
+																		},
+																		{
+																			Operator = "Equal"
+																		},
+																		{
+																			Opl = {
+																				func = "checkIsInSneak"
+																			}
+																		},
+																		{
+																			Opr2 = {
+																				const = true
+																			}
+																		},
+																		{
+																			Phase = "Enter"
 																		}
 																	}
 																}
 															},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "True",
+															id = "1083",
+															properties = {},
 															attachments = {},
 															children = {}
 														}
@@ -449,57 +471,63 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 										},
 										{
 											node = {
-												id = "580",
-												class = "IfElse",
+												class = "Sequence",
+												id = "1087",
 												properties = {},
-												attachments = {},
+												attachments = {
+													{
+														precondition = true,
+														class = "Precondition",
+														transition = false,
+														effector = false,
+														id = "705",
+														properties = {
+															{
+																BinaryOperator = "And"
+															},
+															{
+																Operator = "Equal"
+															},
+															{
+																Opl = {
+																	func = "checkIsInSneak"
+																}
+															},
+															{
+																Opr2 = {
+																	const = false
+																}
+															},
+															{
+																Phase = "Enter"
+															}
+														}
+													}
+												},
 												children = {
 													{
 														node = {
-															id = "575",
-															class = "Condition",
-															properties = {
-																{
-																	Operator = "LessEqual"
-																},
-																{
-																	Opl = {
-																		field = "distToTgt"
-																	}
-																},
-																{
-																	Opr = {
-																		const = 3
-																	}
-																}
-															},
-															attachments = {},
-															children = {}
-														}
-													},
-													{
-														node = {
-															id = "578",
-															class = "IfElse",
+															class = "Sequence",
+															id = "393",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "573",
-																		class = "Condition",
+																		class = "Assignment",
+																		id = "381",
 																		properties = {
 																			{
-																				Operator = "Equal"
+																				CastRight = "false"
 																			},
 																			{
 																				Opl = {
-																					func = "isGoBackCd"
+																					field = "tgt"
 																				}
 																			},
 																			{
 																				Opr = {
-																					const = false
+																					func = "getTarget"
 																				}
 																			}
 																		},
@@ -509,47 +537,216 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																},
 																{
 																	node = {
-																		id = "572",
-																		class = "Selector",
+																		class = "Assignment",
+																		id = "394",
+																		properties = {
+																			{
+																				CastRight = "false"
+																			},
+																			{
+																				Opl = {
+																					field = "disToBornPos"
+																				}
+																			},
+																			{
+																				Opr = {
+																					func = "getDistByPos",
+																					params = {
+																						{
+																							field = "bornPos"
+																						},
+																						{
+																							const = true
+																						},
+																						{
+																							field = "selfId"
+																						}
+																					}
+																				}
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																}
+															}
+														}
+													},
+													{
+														node = {
+															class = "IfElse",
+															id = "580",
+															properties = {},
+															attachments = {},
+															children = {
+																{
+																	node = {
+																		class = "Condition",
+																		id = "575",
+																		properties = {
+																			{
+																				Operator = "LessEqual"
+																			},
+																			{
+																				Opl = {
+																					field = "distToTgt"
+																				}
+																			},
+																			{
+																				Opr = {
+																					const = 3
+																				}
+																			}
+																		},
+																		attachments = {},
+																		children = {}
+																	}
+																},
+																{
+																	node = {
+																		class = "IfElse",
+																		id = "578",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "576",
-																					class = "Sequence",
+																					class = "Condition",
+																					id = "573",
+																					properties = {
+																						{
+																							Operator = "Equal"
+																						},
+																						{
+																							Opl = {
+																								func = "isGoBackCd"
+																							}
+																						},
+																						{
+																							Opr = {
+																								const = false
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Selector",
+																					id = "572",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "570",
-																								class = "Selector",
+																								class = "Sequence",
+																								id = "576",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "569",
-																											class = "Condition",
-																											properties = {
+																											class = "Selector",
+																											id = "570",
+																											properties = {},
+																											attachments = {},
+																											children = {
 																												{
-																													Operator = "Less"
+																													node = {
+																														class = "Condition",
+																														id = "569",
+																														properties = {
+																															{
+																																Operator = "Less"
+																															},
+																															{
+																																Opl = {
+																																	func = "getTimerValue",
+																																	params = {
+																																		{
+																																			const = "JumpBackCd"
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																Opr = {
+																																	const = 0
+																																}
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
 																												},
 																												{
-																													Opl = {
-																														func = "getTimerValue",
+																													node = {
+																														class = "Condition",
+																														id = "568",
+																														properties = {
+																															{
+																																Operator = "GreaterEqual"
+																															},
+																															{
+																																Opl = {
+																																	func = "getTimerValue",
+																																	params = {
+																																		{
+																																			const = "JumpBackCd"
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																Opr = {
+																																	const = 15
+																																}
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												}
+																											}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Action",
+																											id = "566",
+																											properties = {
+																												{
+																													Method = {
+																														func = "jumpBackByLinkAngle",
 																														params = {
 																															{
-																																const = "JumpBackCd"
+																																field = "tgt"
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = 5
+																															},
+																															{
+																																const = BaseEnum.RootMotionSyncPointEnum.AICustomPoint1
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
 																															}
 																														}
 																													}
 																												},
 																												{
-																													Opr = {
-																														const = 0
-																													}
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
 																												}
 																											},
 																											attachments = {},
@@ -558,15 +755,12 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "568",
-																											class = "Condition",
+																											class = "Action",
+																											id = "571",
 																											properties = {
 																												{
-																													Operator = "GreaterEqual"
-																												},
-																												{
-																													Opl = {
-																														func = "getTimerValue",
+																													Method = {
+																														func = "startTimer",
 																														params = {
 																															{
 																																const = "JumpBackCd"
@@ -575,9 +769,10 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																													}
 																												},
 																												{
-																													Opr = {
-																														const = 15
-																													}
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_None"
 																												}
 																											},
 																											attachments = {},
@@ -589,30 +784,24 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							node = {
-																								id = "566",
 																								class = "Action",
+																								id = "567",
 																								properties = {
 																									{
 																										Method = {
-																											func = "jumpBackByLinkAngle",
+																											func = "walkBack",
 																											params = {
 																												{
 																													field = "tgt"
 																												},
 																												{
-																													const = 0
-																												},
-																												{
 																													const = 5
 																												},
 																												{
-																													const = BaseEnum.RootMotionSyncPointEnum.AICustomPoint1
+																													const = 3
 																												},
 																												{
-																													const = false
-																												},
-																												{
-																													const = 0
+																													const = 0.5
 																												}
 																											}
 																										}
@@ -627,1187 +816,14 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																								attachments = {},
 																								children = {}
 																							}
-																						},
-																						{
-																							node = {
-																								id = "571",
-																								class = "Action",
-																								properties = {
-																									{
-																										Method = {
-																											func = "startTimer",
-																											params = {
-																												{
-																													const = "JumpBackCd"
-																												}
-																											}
-																										}
-																									},
-																									{
-																										ResultOption = "BT_INVALID"
-																									},
-																									{
-																										ResultResumeOption = "BT_None"
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
 																						}
 																					}
 																				}
 																			},
 																			{
 																				node = {
-																					id = "567",
-																					class = "Action",
-																					properties = {
-																						{
-																							Method = {
-																								func = "walkBack",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 5
-																									},
-																									{
-																										const = 3
-																									},
-																									{
-																										const = 0.5
-																									}
-																								}
-																							}
-																						},
-																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			}
-																		}
-																	}
-																},
-																{
-																	node = {
-																		id = "582",
-																		class = "True",
-																		properties = {},
-																		attachments = {},
-																		children = {}
-																	}
-																}
-															}
-														}
-													},
-													{
-														node = {
-															id = "581",
-															class = "True",
-															properties = {},
-															attachments = {},
-															children = {}
-														}
-													}
-												}
-											}
-										},
-										{
-											node = {
-												id = "705",
-												class = "IfElse",
-												properties = {},
-												attachments = {},
-												children = {
-													{
-														node = {
-															id = "709",
-															class = "And",
-															properties = {},
-															attachments = {},
-															children = {
-																{
-																	node = {
-																		id = "704",
-																		class = "Condition",
-																		properties = {
-																			{
-																				Operator = "Greater"
-																			},
-																			{
-																				Opl = {
-																					func = "getTargetBuffLayerCount",
-																					params = {
-																						{
-																							field = "selfId"
-																						},
-																						{
-																							const = 4000002
-																						}
-																					}
-																				}
-																			},
-																			{
-																				Opr = {
-																					const = 1
-																				}
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																},
-																{
-																	node = {
-																		id = "706",
-																		class = "Condition",
-																		properties = {
-																			{
-																				Operator = "Equal"
-																			},
-																			{
-																				Opl = {
-																					func = "getEntityCacheValue",
-																					params = {
-																						{
-																							const = "AI_BossStage"
-																						}
-																					}
-																				}
-																			},
-																			{
-																				Opr = {
-																					const = 0
-																				}
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																}
-															}
-														}
-													},
-													{
-														node = {
-															id = "707",
-															class = "Sequence",
-															properties = {},
-															attachments = {},
-															children = {
-																{
-																	node = {
-																		id = "708",
-																		class = "Action",
-																		properties = {
-																			{
-																				Method = {
-																					func = "setEntityCacheValue",
-																					params = {
-																						{
-																							const = "AI_BossStage"
-																						},
-																						{
-																							const = 1
-																						}
-																					}
-																				}
-																			},
-																			{
-																				ResultOption = "BT_INVALID"
-																			},
-																			{
-																				ResultResumeOption = "BT_None"
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																},
-																{
-																	node = {
-																		id = "221",
-																		class = "IfElse",
-																		properties = {},
-																		attachments = {},
-																		children = {
-																			{
-																				node = {
-																					id = "664",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "NotEqual"
-																						},
-																						{
-																							Opl = {
-																								func = "checkIsInBreakRecover",
-																								params = {
-																									{
-																										field = "selfId"
-																									}
-																								}
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = true
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "29",
-																					class = "IfElse",
-																					properties = {},
-																					attachments = {},
-																					children = {
-																						{
-																							node = {
-																								id = "211",
-																								class = "Condition",
-																								properties = {
-																									{
-																										Operator = "Equal"
-																									},
-																									{
-																										Opl = {
-																											func = "checkIsInSneak"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = true
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "421",
-																								class = "Sequence",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "425",
-																											class = "Assignment",
-																											properties = {
-																												{
-																													CastRight = "false"
-																												},
-																												{
-																													Opl = {
-																														field = "battlestage"
-																													}
-																												},
-																												{
-																													Opr = {
-																														const = 1
-																													}
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "438",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "turnToPos",
-																														params = {
-																															{
-																																field = "bornPos"
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = true
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeSelf"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "431",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																const = 0
-																															},
-																															{
-																																const = 12850801
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeSelf"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "450",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																const = 0
-																															},
-																															{
-																																const = 12850702
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = true
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_NextNode"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "612",
-																											class = "Selector",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "424",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "moveToPos",
-																																	params = {
-																																		{
-																																			field = "bornPos"
-																																		},
-																																		{
-																																			const = 5
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = 1
-																																		},
-																																		{
-																																			const = BaseEnum.SpeedRateType.Fast
-																																		},
-																																		{
-																																			const = 13
-																																		},
-																																		{
-																																			const = BaseEnum.PathFindType.Auto
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = false
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "972",
-																														class = "True",
-																														properties = {},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "539",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																const = 0
-																															},
-																															{
-																																const = 12851004
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_NextNode"
-																												}
-																											},
-																											attachments = {
-																												{
-																													class = "Precondition",
-																													transition = false,
-																													id = "595",
-																													effector = false,
-																													precondition = true,
-																													properties = {
-																														{
-																															BinaryOperator = "And"
-																														},
-																														{
-																															Operator = "Equal"
-																														},
-																														{
-																															Opl = {
-																																func = "checkIsInSneak"
-																															}
-																														},
-																														{
-																															Opr2 = {
-																																const = true
-																															}
-																														},
-																														{
-																															Phase = "Enter"
-																														}
-																													}
-																												}
-																											},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "971",
-																											class = "Selector",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "656",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "castSkill",
-																																	params = {
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = 12850713
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = BaseEnum.CastAbilitySourceType.Normal
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_NextNode"
-																															}
-																														},
-																														attachments = {
-																															{
-																																class = "Precondition",
-																																transition = false,
-																																id = "651",
-																																effector = false,
-																																precondition = true,
-																																properties = {
-																																	{
-																																		BinaryOperator = "And"
-																																	},
-																																	{
-																																		Operator = "Equal"
-																																	},
-																																	{
-																																		Opl = {
-																																			func = "checkIsInSneak"
-																																		}
-																																	},
-																																	{
-																																		Opr2 = {
-																																			const = true
-																																		}
-																																	},
-																																	{
-																																		Phase = "Enter"
-																																	}
-																																}
-																															}
-																														},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "681",
-																														class = "Sequence",
-																														properties = {},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "540",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "skillfail"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				const = 1
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "1044",
-																																	class = "Action",
-																																	properties = {
-																																		{
-																																			Method = {
-																																				func = "addBuff",
-																																				params = {
-																																					{
-																																						const = 1000601
-																																					},
-																																					{
-																																						const = 0
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			ResultOption = "BT_INVALID"
-																																		},
-																																		{
-																																			ResultResumeOption = "BT_NextNode"
-																																		}
-																																	},
-																																	attachments = {
-																																		{
-																																			class = "Precondition",
-																																			transition = false,
-																																			id = "1043",
-																																			effector = false,
-																																			precondition = true,
-																																			properties = {
-																																				{
-																																					BinaryOperator = "And"
-																																				},
-																																				{
-																																					Operator = "NotEqual"
-																																				},
-																																				{
-																																					Opl = {
-																																						func = "checkIsInBreakRecover",
-																																						params = {
-																																							{
-																																								field = "selfId"
-																																							}
-																																						}
-																																					}
-																																				},
-																																				{
-																																					Opr2 = {
-																																						const = true
-																																					}
-																																				},
-																																				{
-																																					Phase = "Enter"
-																																				}
-																																			}
-																																		}
-																																	},
-																																	children = {}
-																																}
-																															}
-																														}
-																													}
-																												}
-																											}
-																										}
-																									}
-																								}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "414",
-																								class = "Sequence",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "410",
-																											class = "Assignment",
-																											properties = {
-																												{
-																													CastRight = "false"
-																												},
-																												{
-																													Opl = {
-																														field = "battlestage"
-																													}
-																												},
-																												{
-																													Opr = {
-																														const = 1
-																													}
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "430",
-																											class = "Sequence",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "440",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "turnToPos",
-																																	params = {
-																																		{
-																																			field = "bornPos"
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = true
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "415",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "castSkill",
-																																	params = {
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = 12850703
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = BaseEnum.CastAbilitySourceType.Normal
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "616",
-																											class = "Selector",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "970",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "moveToPos",
-																																	params = {
-																																		{
-																																			field = "bornPos"
-																																		},
-																																		{
-																																			const = 5
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = 1
-																																		},
-																																		{
-																																			const = BaseEnum.SpeedRateType.Fast
-																																		},
-																																		{
-																																			const = 13
-																																		},
-																																		{
-																																			const = BaseEnum.PathFindType.Auto
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = false
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "621",
-																														class = "True",
-																														properties = {},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "966",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																const = 0
-																															},
-																															{
-																																const = 12851004
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_NextNode"
-																												}
-																											},
-																											attachments = {
-																												{
-																													class = "Precondition",
-																													transition = false,
-																													id = "595",
-																													effector = false,
-																													precondition = true,
-																													properties = {
-																														{
-																															BinaryOperator = "And"
-																														},
-																														{
-																															Operator = "Equal"
-																														},
-																														{
-																															Opl = {
-																																func = "checkIsInSneak"
-																															}
-																														},
-																														{
-																															Opr2 = {
-																																const = true
-																															}
-																														},
-																														{
-																															Phase = "Enter"
-																														}
-																													}
-																												}
-																											},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "963",
-																											class = "Selector",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "965",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "castSkill",
-																																	params = {
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = 12850713
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = BaseEnum.CastAbilitySourceType.Normal
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_NextNode"
-																															}
-																														},
-																														attachments = {
-																															{
-																																class = "Precondition",
-																																transition = false,
-																																id = "651",
-																																effector = false,
-																																precondition = true,
-																																properties = {
-																																	{
-																																		BinaryOperator = "And"
-																																	},
-																																	{
-																																		Operator = "Equal"
-																																	},
-																																	{
-																																		Opl = {
-																																			func = "checkIsInSneak"
-																																		}
-																																	},
-																																	{
-																																		Opr2 = {
-																																			const = true
-																																		}
-																																	},
-																																	{
-																																		Phase = "Enter"
-																																	}
-																																}
-																															}
-																														},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "968",
-																														class = "Sequence",
-																														properties = {},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "967",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "skillfail"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				const = 1
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "969",
-																																	class = "Action",
-																																	properties = {
-																																		{
-																																			Method = {
-																																				func = "addBuff",
-																																				params = {
-																																					{
-																																						const = 1000601
-																																					},
-																																					{
-																																						const = 0
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			ResultOption = "BT_INVALID"
-																																		},
-																																		{
-																																			ResultResumeOption = "BT_NextNode"
-																																		}
-																																	},
-																																	attachments = {
-																																		{
-																																			class = "Precondition",
-																																			transition = false,
-																																			id = "1043",
-																																			effector = false,
-																																			precondition = true,
-																																			properties = {
-																																				{
-																																					BinaryOperator = "And"
-																																				},
-																																				{
-																																					Operator = "NotEqual"
-																																				},
-																																				{
-																																					Opl = {
-																																						func = "checkIsInBreakRecover",
-																																						params = {
-																																							{
-																																								field = "selfId"
-																																							}
-																																						}
-																																					}
-																																				},
-																																				{
-																																					Opr2 = {
-																																						const = true
-																																					}
-																																				},
-																																				{
-																																					Phase = "Enter"
-																																				}
-																																			}
-																																		}
-																																	},
-																																	children = {}
-																																}
-																															}
-																														}
-																													}
-																												}
-																											}
-																										}
-																									}
-																								}
-																							}
-																						}
-																					}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "222",
 																					class = "True",
+																					id = "582",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -1815,28 +831,37 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																			}
 																		}
 																	}
+																},
+																{
+																	node = {
+																		class = "True",
+																		id = "581",
+																		properties = {},
+																		attachments = {},
+																		children = {}
+																	}
 																}
 															}
 														}
 													},
 													{
 														node = {
-															id = "720",
 															class = "IfElse",
+															id = "705",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "715",
 																		class = "And",
+																		id = "709",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "703",
 																					class = "Condition",
+																					id = "704",
 																					properties = {
 																						{
 																							Operator = "Greater"
@@ -1856,7 +881,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							Opr = {
-																								const = 3
+																								const = 1
 																							}
 																						}
 																					},
@@ -1866,8 +891,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																			},
 																			{
 																				node = {
-																					id = "716",
 																					class = "Condition",
+																					id = "706",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -1884,7 +909,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							Opr = {
-																								const = 1
+																								const = 0
 																							}
 																						}
 																					},
@@ -1897,15 +922,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																},
 																{
 																	node = {
-																		id = "719",
 																		class = "Sequence",
+																		id = "707",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "718",
 																					class = "Action",
+																					id = "708",
 																					properties = {
 																						{
 																							Method = {
@@ -1915,7 +940,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																										const = "AI_BossStage"
 																									},
 																									{
-																										const = 2
+																										const = 1
 																									}
 																								}
 																							}
@@ -1933,15 +958,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																			},
 																			{
 																				node = {
-																					id = "1051",
 																					class = "IfElse",
+																					id = "221",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1070",
 																								class = "Condition",
+																								id = "664",
 																								properties = {
 																									{
 																										Operator = "NotEqual"
@@ -1968,15 +993,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							node = {
-																								id = "1049",
 																								class = "IfElse",
+																								id = "29",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1050",
 																											class = "Condition",
+																											id = "211",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1998,15 +1023,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "1056",
 																											class = "Sequence",
+																											id = "421",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1058",
 																														class = "Assignment",
+																														id = "425",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2028,8 +1053,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1061",
 																														class = "Action",
+																														id = "438",
 																														properties = {
 																															{
 																																Method = {
@@ -2066,8 +1091,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1060",
 																														class = "Action",
+																														id = "431",
 																														properties = {
 																															{
 																																Method = {
@@ -2107,8 +1132,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1063",
 																														class = "Action",
+																														id = "450",
 																														properties = {
 																															{
 																																Method = {
@@ -2148,15 +1173,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1066",
 																														class = "Selector",
+																														id = "612",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1057",
 																																	class = "Action",
+																																	id = "424",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2202,14 +1227,23 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																	attachments = {},
 																																	children = {}
 																																}
+																															},
+																															{
+																																node = {
+																																	class = "True",
+																																	id = "972",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															}
 																														}
 																													}
 																												},
 																												{
 																													node = {
-																														id = "1064",
 																														class = "Action",
+																														id = "539",
 																														properties = {
 																															{
 																																Method = {
@@ -2245,11 +1279,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																														},
 																														attachments = {
 																															{
+																																precondition = true,
 																																class = "Precondition",
 																																transition = false,
-																																id = "595",
 																																effector = false,
-																																precondition = true,
+																																id = "595",
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -2278,15 +1312,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1079",
 																														class = "Selector",
+																														id = "971",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1069",
 																																	class = "Action",
+																																	id = "656",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2322,11 +1356,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																	},
 																																	attachments = {
 																																		{
+																																			precondition = true,
 																																			class = "Precondition",
 																																			transition = false,
-																																			id = "651",
 																																			effector = false,
-																																			precondition = true,
+																																			id = "651",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -2355,15 +1389,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																															},
 																															{
 																																node = {
-																																	id = "1071",
 																																	class = "Sequence",
+																																	id = "681",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1065",
 																																				class = "Assignment",
+																																				id = "540",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -2385,8 +1419,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1080",
 																																				class = "Action",
+																																				id = "1044",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2410,11 +1444,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																				},
 																																				attachments = {
 																																					{
+																																						precondition = true,
 																																						class = "Precondition",
 																																						transition = false,
-																																						id = "1043",
 																																						effector = false,
-																																						precondition = true,
+																																						id = "1043",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -2457,15 +1491,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "1054",
 																											class = "Sequence",
+																											id = "414",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1053",
 																														class = "Assignment",
+																														id = "410",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2487,15 +1521,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1059",
 																														class = "Sequence",
+																														id = "430",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1062",
 																																	class = "Action",
+																																	id = "440",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2532,8 +1566,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																															},
 																															{
 																																node = {
-																																	id = "1055",
 																																	class = "Action",
+																																	id = "415",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2576,15 +1610,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1067",
 																														class = "Selector",
+																														id = "616",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1078",
 																																	class = "Action",
+																																	id = "970",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2633,8 +1667,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																															},
 																															{
 																																node = {
-																																	id = "1068",
 																																	class = "True",
+																																	id = "621",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {}
@@ -2645,8 +1679,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1074",
 																														class = "Action",
+																														id = "966",
 																														properties = {
 																															{
 																																Method = {
@@ -2682,11 +1716,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																														},
 																														attachments = {
 																															{
+																																precondition = true,
 																																class = "Precondition",
 																																transition = false,
-																																id = "595",
 																																effector = false,
-																																precondition = true,
+																																id = "595",
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -2715,15 +1749,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "1072",
 																														class = "Selector",
+																														id = "963",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1073",
 																																	class = "Action",
+																																	id = "965",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2759,11 +1793,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																	},
 																																	attachments = {
 																																		{
+																																			precondition = true,
 																																			class = "Precondition",
 																																			transition = false,
-																																			id = "651",
 																																			effector = false,
-																																			precondition = true,
+																																			id = "651",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -2792,15 +1826,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																															},
 																															{
 																																node = {
-																																	id = "1076",
 																																	class = "Sequence",
+																																	id = "968",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1075",
 																																				class = "Assignment",
+																																				id = "967",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -2822,8 +1856,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1077",
 																																				class = "Action",
+																																				id = "969",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2847,11 +1881,11 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																				},
 																																				attachments = {
 																																					{
+																																						precondition = true,
 																																						class = "Precondition",
 																																						transition = false,
-																																						id = "1043",
 																																						effector = false,
-																																						precondition = true,
+																																						id = "1043",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -2897,8 +1931,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							node = {
-																								id = "1052",
 																								class = "True",
+																								id = "222",
 																								properties = {},
 																								attachments = {},
 																								children = {}
@@ -2912,34 +1946,42 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																},
 																{
 																	node = {
-																		id = "11",
-																		class = "Sequence",
+																		class = "IfElse",
+																		id = "720",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "544",
-																					class = "IfElse",
+																					class = "And",
+																					id = "715",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "644",
 																								class = "Condition",
+																								id = "703",
 																								properties = {
 																									{
 																										Operator = "Greater"
 																									},
 																									{
 																										Opl = {
-																											field = "skillfail"
+																											func = "getTargetBuffLayerCount",
+																											params = {
+																												{
+																													field = "selfId"
+																												},
+																												{
+																													const = 4000002
+																												}
+																											}
 																										}
 																									},
 																									{
 																										Opr = {
-																											const = 0
+																											const = 3
 																										}
 																									}
 																								},
@@ -2949,40 +1991,100 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																						},
 																						{
 																							node = {
-																								id = "650",
-																								class = "Sequence",
+																								class = "Condition",
+																								id = "716",
+																								properties = {
+																									{
+																										Operator = "Equal"
+																									},
+																									{
+																										Opl = {
+																											func = "getEntityCacheValue",
+																											params = {
+																												{
+																													const = "AI_BossStage"
+																												}
+																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 1
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Sequence",
+																					id = "719",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								class = "Action",
+																								id = "718",
+																								properties = {
+																									{
+																										Method = {
+																											func = "setEntityCacheValue",
+																											params = {
+																												{
+																													const = "AI_BossStage"
+																												},
+																												{
+																													const = 2
+																												}
+																											}
+																										}
+																									},
+																									{
+																										ResultOption = "BT_INVALID"
+																									},
+																									{
+																										ResultResumeOption = "BT_None"
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "IfElse",
+																								id = "1051",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "648",
-																											class = "Action",
+																											class = "Condition",
+																											id = "1070",
 																											properties = {
 																												{
-																													Method = {
-																														func = "turnToTarget",
+																													Operator = "NotEqual"
+																												},
+																												{
+																													Opl = {
+																														func = "checkIsInBreakRecover",
 																														params = {
 																															{
-																																field = "tgt"
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
+																																field = "selfId"
 																															}
 																														}
 																													}
 																												},
 																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeSelf"
+																													Opr = {
+																														const = true
+																													}
 																												}
 																											},
 																											attachments = {},
@@ -2991,55 +2093,969 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "647",
-																											class = "Action",
-																											properties = {
+																											class = "IfElse",
+																											id = "1049",
+																											properties = {},
+																											attachments = {},
+																											children = {
 																												{
-																													Method = {
-																														func = "playAction",
-																														params = {
+																													node = {
+																														class = "Condition",
+																														id = "1050",
+																														properties = {
 																															{
-																																const = "Behav_Angry"
+																																Operator = "Equal"
 																															},
 																															{
-																																const = 0
+																																Opl = {
+																																	func = "checkIsInSneak"
+																																}
 																															},
 																															{
-																																const = ""
+																																Opr = {
+																																	const = true
+																																}
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Sequence",
+																														id = "1056",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	class = "Assignment",
+																																	id = "1058",
+																																	properties = {
+																																		{
+																																			CastRight = "false"
+																																		},
+																																		{
+																																			Opl = {
+																																				field = "battlestage"
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 1
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															},
 																															{
-																																const = false
+																																node = {
+																																	class = "Action",
+																																	id = "1061",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "turnToPos",
+																																				params = {
+																																					{
+																																						field = "bornPos"
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = true
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															},
 																															{
-																																const = false
+																																node = {
+																																	class = "Action",
+																																	id = "1060",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = 12850801
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															},
 																															{
-																																const = 0
+																																node = {
+																																	class = "Action",
+																																	id = "1063",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = 12850702
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = true
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_NextNode"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															},
 																															{
-																																const = BaseEnum.AIAnimationRootMotionType.Default
+																																node = {
+																																	class = "Selector",
+																																	id = "1066",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1057",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "moveToPos",
+																																							params = {
+																																								{
+																																									field = "bornPos"
+																																								},
+																																								{
+																																									const = 5
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = 1
+																																								},
+																																								{
+																																									const = BaseEnum.SpeedRateType.Fast
+																																								},
+																																								{
+																																									const = 13
+																																								},
+																																								{
+																																									const = BaseEnum.PathFindType.Auto
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = false
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Action",
+																																	id = "1064",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = 12851004
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_NextNode"
+																																		}
+																																	},
+																																	attachments = {
+																																		{
+																																			precondition = true,
+																																			class = "Precondition",
+																																			transition = false,
+																																			effector = false,
+																																			id = "595",
+																																			properties = {
+																																				{
+																																					BinaryOperator = "And"
+																																				},
+																																				{
+																																					Operator = "Equal"
+																																				},
+																																				{
+																																					Opl = {
+																																						func = "checkIsInSneak"
+																																					}
+																																				},
+																																				{
+																																					Opr2 = {
+																																						const = true
+																																					}
+																																				},
+																																				{
+																																					Phase = "Enter"
+																																				}
+																																			}
+																																		}
+																																	},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "1079",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1069",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "castSkill",
+																																							params = {
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = 12850713
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_NextNode"
+																																					}
+																																				},
+																																				attachments = {
+																																					{
+																																						precondition = true,
+																																						class = "Precondition",
+																																						transition = false,
+																																						effector = false,
+																																						id = "651",
+																																						properties = {
+																																							{
+																																								BinaryOperator = "And"
+																																							},
+																																							{
+																																								Operator = "Equal"
+																																							},
+																																							{
+																																								Opl = {
+																																									func = "checkIsInSneak"
+																																								}
+																																							},
+																																							{
+																																								Opr2 = {
+																																									const = true
+																																								}
+																																							},
+																																							{
+																																								Phase = "Enter"
+																																							}
+																																						}
+																																					}
+																																				},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Sequence",
+																																				id = "1071",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Assignment",
+																																							id = "1065",
+																																							properties = {
+																																								{
+																																									CastRight = "false"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "skillfail"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										const = 1
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Action",
+																																							id = "1080",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "addBuff",
+																																										params = {
+																																											{
+																																												const = 1000601
+																																											},
+																																											{
+																																												const = 0
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_NextNode"
+																																								}
+																																							},
+																																							attachments = {
+																																								{
+																																									precondition = true,
+																																									class = "Precondition",
+																																									transition = false,
+																																									effector = false,
+																																									id = "1043",
+																																									properties = {
+																																										{
+																																											BinaryOperator = "And"
+																																										},
+																																										{
+																																											Operator = "NotEqual"
+																																										},
+																																										{
+																																											Opl = {
+																																												func = "checkIsInBreakRecover",
+																																												params = {
+																																													{
+																																														field = "selfId"
+																																													}
+																																												}
+																																											}
+																																										},
+																																										{
+																																											Opr2 = {
+																																												const = true
+																																											}
+																																										},
+																																										{
+																																											Phase = "Enter"
+																																										}
+																																									}
+																																								}
+																																							},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		}
+																																	}
+																																}
 																															}
 																														}
 																													}
 																												},
 																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeSelf"
+																													node = {
+																														class = "Sequence",
+																														id = "1054",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	class = "Assignment",
+																																	id = "1053",
+																																	properties = {
+																																		{
+																																			CastRight = "false"
+																																		},
+																																		{
+																																			Opl = {
+																																				field = "battlestage"
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 1
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Sequence",
+																																	id = "1059",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1062",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "turnToPos",
+																																							params = {
+																																								{
+																																									field = "bornPos"
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1055",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "castSkill",
+																																							params = {
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = 12850703
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "1067",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1078",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "moveToPos",
+																																							params = {
+																																								{
+																																									field = "bornPos"
+																																								},
+																																								{
+																																									const = 5
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = 1
+																																								},
+																																								{
+																																									const = BaseEnum.SpeedRateType.Fast
+																																								},
+																																								{
+																																									const = 13
+																																								},
+																																								{
+																																									const = BaseEnum.PathFindType.Auto
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = false
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "True",
+																																				id = "1068",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Action",
+																																	id = "1074",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = 12851004
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_NextNode"
+																																		}
+																																	},
+																																	attachments = {
+																																		{
+																																			precondition = true,
+																																			class = "Precondition",
+																																			transition = false,
+																																			effector = false,
+																																			id = "595",
+																																			properties = {
+																																				{
+																																					BinaryOperator = "And"
+																																				},
+																																				{
+																																					Operator = "Equal"
+																																				},
+																																				{
+																																					Opl = {
+																																						func = "checkIsInSneak"
+																																					}
+																																				},
+																																				{
+																																					Opr2 = {
+																																						const = true
+																																					}
+																																				},
+																																				{
+																																					Phase = "Enter"
+																																				}
+																																			}
+																																		}
+																																	},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "1072",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Action",
+																																				id = "1073",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "castSkill",
+																																							params = {
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = 12850713
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_NextNode"
+																																					}
+																																				},
+																																				attachments = {
+																																					{
+																																						precondition = true,
+																																						class = "Precondition",
+																																						transition = false,
+																																						effector = false,
+																																						id = "651",
+																																						properties = {
+																																							{
+																																								BinaryOperator = "And"
+																																							},
+																																							{
+																																								Operator = "Equal"
+																																							},
+																																							{
+																																								Opl = {
+																																									func = "checkIsInSneak"
+																																								}
+																																							},
+																																							{
+																																								Opr2 = {
+																																									const = true
+																																								}
+																																							},
+																																							{
+																																								Phase = "Enter"
+																																							}
+																																						}
+																																					}
+																																				},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Sequence",
+																																				id = "1076",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Assignment",
+																																							id = "1075",
+																																							properties = {
+																																								{
+																																									CastRight = "false"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "skillfail"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										const = 1
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Action",
+																																							id = "1077",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "addBuff",
+																																										params = {
+																																											{
+																																												const = 1000601
+																																											},
+																																											{
+																																												const = 0
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_NextNode"
+																																								}
+																																							},
+																																							attachments = {
+																																								{
+																																									precondition = true,
+																																									class = "Precondition",
+																																									transition = false,
+																																									effector = false,
+																																									id = "1043",
+																																									properties = {
+																																										{
+																																											BinaryOperator = "And"
+																																										},
+																																										{
+																																											Operator = "NotEqual"
+																																										},
+																																										{
+																																											Opl = {
+																																												func = "checkIsInBreakRecover",
+																																												params = {
+																																													{
+																																														field = "selfId"
+																																													}
+																																												}
+																																											}
+																																										},
+																																										{
+																																											Opr2 = {
+																																												const = true
+																																											}
+																																										},
+																																										{
+																																											Phase = "Enter"
+																																										}
+																																									}
+																																								}
+																																							},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		}
+																																	}
+																																}
+																															}
+																														}
+																													}
 																												}
-																											},
-																											attachments = {},
-																											children = {}
+																											}
 																										}
 																									},
 																									{
 																										node = {
-																											id = "649",
-																											class = "Assignment",
+																											class = "True",
+																											id = "1052",
+																											properties = {},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Sequence",
+																					id = "11",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								class = "IfElse",
+																								id = "544",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											class = "Condition",
+																											id = "644",
 																											properties = {
 																												{
-																													CastRight = "false"
+																													Operator = "Greater"
 																												},
 																												{
 																													Opl = {
@@ -3058,71 +3074,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "663",
-																											class = "Assignment",
-																											properties = {
-																												{
-																													CastRight = "false"
-																												},
-																												{
-																													Opl = {
-																														field = "happyaction"
-																													}
-																												},
-																												{
-																													Opr = {
-																														const = 0
-																													}
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									}
-																								}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "645",
-																								class = "IfElse",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "543",
-																											class = "Condition",
-																											properties = {
-																												{
-																													Operator = "GreaterEqual"
-																												},
-																												{
-																													Opl = {
-																														field = "happyaction"
-																													}
-																												},
-																												{
-																													Opr = {
-																														const = 50
-																													}
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "119",
 																											class = "Sequence",
+																											id = "650",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "118",
 																														class = "Action",
+																														id = "648",
 																														properties = {
 																															{
 																																Method = {
@@ -3156,15 +3116,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "112",
 																														class = "Action",
+																														id = "647",
 																														properties = {
 																															{
 																																Method = {
 																																	func = "playAction",
 																																	params = {
 																																		{
-																																			const = "Behav_Happy"
+																																			const = "Behav_Angry"
 																																		},
 																																		{
 																																			const = 0
@@ -3200,8 +3160,31 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																												},
 																												{
 																													node = {
-																														id = "546",
 																														class = "Assignment",
+																														id = "649",
+																														properties = {
+																															{
+																																CastRight = "false"
+																															},
+																															{
+																																Opl = {
+																																	field = "skillfail"
+																																}
+																															},
+																															{
+																																Opr = {
+																																	const = 0
+																																}
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Assignment",
+																														id = "663",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -3226,329 +3209,131 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																									},
 																									{
 																										node = {
-																											id = "646",
-																											class = "True",
+																											class = "IfElse",
+																											id = "645",
 																											properties = {},
 																											attachments = {},
-																											children = {}
-																										}
-																									}
-																								}
-																							}
-																						}
-																					}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "17",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "NotEqual"
-																						},
-																						{
-																							Opl = {
-																								field = "tgt"
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = 0
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "18",
-																					class = "Assignment",
-																					properties = {
-																						{
-																							CastRight = "false"
-																						},
-																						{
-																							Opl = {
-																								field = "distToTgt"
-																							}
-																						},
-																						{
-																							Opr = {
-																								func = "getDistByTgt",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = 0
-																									}
-																								}
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "19",
-																					class = "Assignment",
-																					properties = {
-																						{
-																							CastRight = "false"
-																						},
-																						{
-																							Opl = {
-																								field = "distToTgtForSkill"
-																							}
-																						},
-																						{
-																							Opr = {
-																								func = "getDistByTgt",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 0
-																									}
-																								}
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "150",
-																					class = "SelectorProbability",
-																					properties = {
-																						{
-																							UntilSuccessOrEnd = false
-																						}
-																					},
-																					attachments = {},
-																					children = {
-																						{
-																							node = {
-																								id = "152",
-																								class = "DecoratorWeight",
-																								properties = {
-																									{
-																										DecorateWhenChildEnds = "false"
-																									},
-																									{
-																										Weight = {
-																											field = "attackWeight"
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "156",
-																											class = "Sequence",
-																											properties = {},
-																											attachments = {
-																												{
-																													class = "Precondition",
-																													transition = false,
-																													id = "549",
-																													effector = false,
-																													precondition = true,
-																													properties = {
-																														{
-																															BinaryOperator = "And"
-																														},
-																														{
-																															Operator = "GreaterEqual"
-																														},
-																														{
-																															Opl = {
-																																func = "getTimerValue",
-																																params = {
-																																	{
-																																		const = "enterCombat"
-																																	}
-																																}
-																															}
-																														},
-																														{
-																															Opr2 = {
-																																const = 1
-																															}
-																														},
-																														{
-																															Phase = "Enter"
-																														}
-																													}
-																												},
-																												{
-																													class = "Precondition",
-																													transition = false,
-																													id = "550",
-																													effector = false,
-																													precondition = true,
-																													properties = {
-																														{
-																															BinaryOperator = "And"
-																														},
-																														{
-																															Operator = "Equal"
-																														},
-																														{
-																															Opl = {
-																																func = "checkCanCombat"
-																															}
-																														},
-																														{
-																															Opr2 = {
-																																const = true
-																															}
-																														},
-																														{
-																															Phase = "Enter"
-																														}
-																													}
-																												}
-																											},
 																											children = {
 																												{
 																													node = {
-																														id = "145",
-																														class = "Sequence",
-																														properties = {},
-																														attachments = {},
-																														children = {
+																														class = "Condition",
+																														id = "543",
+																														properties = {
 																															{
-																																node = {
-																																	id = "144",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "fightCd"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				func = "getPropertyCd",
-																																				params = {
-																																					{
-																																						const = "fightCd"
-																																					}
-																																				}
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
+																																Operator = "GreaterEqual"
+																															},
+																															{
+																																Opl = {
+																																	field = "happyaction"
 																																}
 																															},
 																															{
-																																node = {
-																																	id = "146",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "skillCd"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				func = "getPropertyCd",
-																																				params = {
-																																					{
-																																						const = "skillCd"
-																																					}
-																																				}
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "168",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "atkCd"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				func = "getPropertyCd",
-																																				params = {
-																																					{
-																																						const = "atkCd"
-																																					}
-																																				}
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
+																																Opr = {
+																																	const = 50
 																																}
 																															}
-																														}
+																														},
+																														attachments = {},
+																														children = {}
 																													}
 																												},
 																												{
 																													node = {
-																														id = "147",
-																														class = "Selector",
+																														class = "Sequence",
+																														id = "119",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "169",
-																																	class = "Condition",
+																																	class = "Action",
+																																	id = "118",
 																																	properties = {
 																																		{
-																																			Operator = "Less"
+																																			Method = {
+																																				func = "turnToTarget",
+																																				params = {
+																																					{
+																																						field = "tgt"
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Action",
+																																	id = "112",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "playAction",
+																																				params = {
+																																					{
+																																						const = "Behav_Happy"
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = ""
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = BaseEnum.AIAnimationRootMotionType.Default
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Assignment",
+																																	id = "546",
+																																	properties = {
+																																		{
+																																			CastRight = "false"
 																																		},
 																																		{
 																																			Opl = {
-																																				func = "getTimerValue",
-																																				params = {
-																																					{
-																																						const = "fightCd01"
-																																					}
-																																				}
+																																				field = "happyaction"
 																																			}
 																																		},
 																																		{
@@ -3560,137 +3345,244 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																	attachments = {},
 																																	children = {}
 																																}
-																															},
-																															{
-																																node = {
-																																	id = "170",
-																																	class = "Condition",
-																																	properties = {
-																																		{
-																																			Operator = "GreaterEqual"
-																																		},
-																																		{
-																																			Opl = {
-																																				func = "getTimerValue",
-																																				params = {
-																																					{
-																																						const = "fightCd01"
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				field = "fightCd"
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
 																															}
 																														}
 																													}
 																												},
 																												{
 																													node = {
-																														id = "171",
-																														class = "Selector",
+																														class = "True",
+																														id = "646",
 																														properties = {},
 																														attachments = {},
+																														children = {}
+																													}
+																												}
+																											}
+																										}
+																									}
+																								}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "17",
+																								properties = {
+																									{
+																										Operator = "NotEqual"
+																									},
+																									{
+																										Opl = {
+																											field = "tgt"
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 0
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Assignment",
+																								id = "18",
+																								properties = {
+																									{
+																										CastRight = "false"
+																									},
+																									{
+																										Opl = {
+																											field = "distToTgt"
+																										}
+																									},
+																									{
+																										Opr = {
+																											func = "getDistByTgt",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = 0
+																												}
+																											}
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Assignment",
+																								id = "19",
+																								properties = {
+																									{
+																										CastRight = "false"
+																									},
+																									{
+																										Opl = {
+																											field = "distToTgtForSkill"
+																										}
+																									},
+																									{
+																										Opr = {
+																											func = "getDistByTgt",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = false
+																												},
+																												{
+																													const = true
+																												},
+																												{
+																													const = 0
+																												}
+																											}
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "SelectorProbability",
+																								id = "150",
+																								properties = {
+																									{
+																										UntilSuccessOrEnd = false
+																									}
+																								},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											class = "DecoratorWeight",
+																											id = "152",
+																											properties = {
+																												{
+																													DecorateWhenChildEnds = "false"
+																												},
+																												{
+																													Weight = {
+																														field = "attackWeight"
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														class = "Sequence",
+																														id = "156",
+																														properties = {},
+																														attachments = {
+																															{
+																																precondition = true,
+																																class = "Precondition",
+																																transition = false,
+																																effector = false,
+																																id = "549",
+																																properties = {
+																																	{
+																																		BinaryOperator = "And"
+																																	},
+																																	{
+																																		Operator = "GreaterEqual"
+																																	},
+																																	{
+																																		Opl = {
+																																			func = "getTimerValue",
+																																			params = {
+																																				{
+																																					const = "enterCombat"
+																																				}
+																																			}
+																																		}
+																																	},
+																																	{
+																																		Opr2 = {
+																																			const = 1
+																																		}
+																																	},
+																																	{
+																																		Phase = "Enter"
+																																	}
+																																}
+																															},
+																															{
+																																precondition = true,
+																																class = "Precondition",
+																																transition = false,
+																																effector = false,
+																																id = "550",
+																																properties = {
+																																	{
+																																		BinaryOperator = "And"
+																																	},
+																																	{
+																																		Operator = "Equal"
+																																	},
+																																	{
+																																		Opl = {
+																																			func = "checkCanCombat"
+																																		}
+																																	},
+																																	{
+																																		Opr2 = {
+																																			const = true
+																																		}
+																																	},
+																																	{
+																																		Phase = "Enter"
+																																	}
+																																}
+																															}
+																														},
 																														children = {
 																															{
 																																node = {
-																																	id = "172",
 																																	class = "Sequence",
+																																	id = "145",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "148",
-																																				class = "Selector",
-																																				properties = {},
-																																				attachments = {},
-																																				children = {
-																																					{
-																																						node = {
-																																							id = "158",
-																																							class = "Condition",
-																																							properties = {
-																																								{
-																																									Operator = "Less"
-																																								},
-																																								{
-																																									Opl = {
-																																										func = "getTimerValue",
-																																										params = {
-																																											{
-																																												const = "skillCd01"
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									Opr = {
-																																										const = 0
-																																									}
-																																								}
-																																							},
-																																							attachments = {},
-																																							children = {}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "157",
-																																							class = "Condition",
-																																							properties = {
-																																								{
-																																									Operator = "GreaterEqual"
-																																								},
-																																								{
-																																									Opl = {
-																																										func = "getTimerValue",
-																																										params = {
-																																											{
-																																												const = "skillCd01"
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									Opr = {
-																																										field = "skillCd"
-																																									}
-																																								}
-																																							},
-																																							attachments = {},
-																																							children = {}
-																																						}
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "173",
 																																				class = "Assignment",
+																																				id = "144",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
 																																					},
 																																					{
 																																						Opl = {
-																																							field = "skillId"
+																																							field = "fightCd"
 																																						}
 																																					},
 																																					{
 																																						Opr = {
-																																							func = "selectSkillByWeight",
+																																							func = "getPropertyCd",
 																																							params = {
 																																								{
-																																									field = "tgt"
+																																									const = "fightCd"
 																																								}
 																																							}
 																																						}
@@ -3702,34 +3594,171 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "183",
+																																				class = "Assignment",
+																																				id = "146",
+																																				properties = {
+																																					{
+																																						CastRight = "false"
+																																					},
+																																					{
+																																						Opl = {
+																																							field = "skillCd"
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							func = "getPropertyCd",
+																																							params = {
+																																								{
+																																									const = "skillCd"
+																																								}
+																																							}
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Assignment",
+																																				id = "168",
+																																				properties = {
+																																					{
+																																						CastRight = "false"
+																																					},
+																																					{
+																																						Opl = {
+																																							field = "atkCd"
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							func = "getPropertyCd",
+																																							params = {
+																																								{
+																																									const = "atkCd"
+																																								}
+																																							}
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "147",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Condition",
+																																				id = "169",
+																																				properties = {
+																																					{
+																																						Operator = "Less"
+																																					},
+																																					{
+																																						Opl = {
+																																							func = "getTimerValue",
+																																							params = {
+																																								{
+																																									const = "fightCd01"
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							const = 0
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Condition",
+																																				id = "170",
+																																				properties = {
+																																					{
+																																						Operator = "GreaterEqual"
+																																					},
+																																					{
+																																						Opl = {
+																																							func = "getTimerValue",
+																																							params = {
+																																								{
+																																									const = "fightCd01"
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							field = "fightCd"
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "171",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
 																																				class = "Sequence",
+																																				id = "172",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "178",
-																																							class = "IfElse",
+																																							class = "Selector",
+																																							id = "148",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "149",
 																																										class = "Condition",
+																																										id = "158",
 																																										properties = {
 																																											{
-																																												Operator = "GreaterEqual"
+																																												Operator = "Less"
 																																											},
 																																											{
 																																												Opl = {
-																																													field = "distToTgt"
+																																													func = "getTimerValue",
+																																													params = {
+																																														{
+																																															const = "skillCd01"
+																																														}
+																																													}
 																																												}
 																																											},
 																																											{
 																																												Opr = {
-																																													const = 12
+																																													const = 0
 																																												}
 																																											}
 																																										},
@@ -3739,167 +3768,81 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "163",
-																																										class = "SelectorProbability",
+																																										class = "Condition",
+																																										id = "157",
 																																										properties = {
 																																											{
-																																												UntilSuccessOrEnd = false
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
+																																												Operator = "GreaterEqual"
+																																											},
 																																											{
-																																												node = {
-																																													id = "349",
-																																													class = "DecoratorWeight",
-																																													properties = {
+																																												Opl = {
+																																													func = "getTimerValue",
+																																													params = {
 																																														{
-																																															DecorateWhenChildEnds = "false"
-																																														},
-																																														{
-																																															Weight = {
-																																																const = 70
-																																															}
-																																														}
-																																													},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "551",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 12850102
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
+																																															const = "skillCd01"
 																																														}
 																																													}
 																																												}
 																																											},
 																																											{
-																																												node = {
-																																													id = "362",
-																																													class = "DecoratorWeight",
-																																													properties = {
-																																														{
-																																															DecorateWhenChildEnds = "false"
-																																														},
-																																														{
-																																															Weight = {
-																																																const = 20
-																																															}
-																																														}
-																																													},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "363",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "moveToTarget",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 10
-																																																				},
-																																																				{
-																																																					const = 3
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.MoveUpdateLevel.Once
-																																																				},
-																																																				{
-																																																					const = BaseEnum.PathFindType.Auto
-																																																				},
-																																																				{
-																																																					const = BaseEnum.SpeedRateType.Mid
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
+																																												Opr = {
+																																													field = "skillCd"
 																																												}
 																																											}
-																																										}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Assignment",
+																																							id = "173",
+																																							properties = {
+																																								{
+																																									CastRight = "false"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "skillId"
 																																									}
 																																								},
 																																								{
+																																									Opr = {
+																																										func = "selectSkillByWeight",
+																																										params = {
+																																											{
+																																												field = "tgt"
+																																											}
+																																										}
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Sequence",
+																																							id = "183",
+																																							properties = {},
+																																							attachments = {},
+																																							children = {
+																																								{
 																																									node = {
-																																										id = "185",
 																																										class = "IfElse",
+																																										id = "178",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "186",
 																																													class = "Condition",
+																																													id = "149",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -3911,7 +3854,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																														},
 																																														{
 																																															Opr = {
-																																																const = 5
+																																																const = 12
 																																															}
 																																														}
 																																													},
@@ -3921,8 +3864,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "189",
 																																													class = "SelectorProbability",
+																																													id = "163",
 																																													properties = {
 																																														{
 																																															UntilSuccessOrEnd = false
@@ -3932,15 +3875,15 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "318",
 																																																class = "DecoratorWeight",
+																																																id = "349",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
 																																																	},
 																																																	{
 																																																		Weight = {
-																																																			const = 20
+																																																			const = 70
 																																																		}
 																																																	}
 																																																},
@@ -3948,221 +3891,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "311",
-																																																			class = "SelectorProbability",
-																																																			properties = {
-																																																				{
-																																																					UntilSuccessOrEnd = false
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "317",
-																																																						class = "DecoratorWeight",
-																																																						properties = {
-																																																							{
-																																																								DecorateWhenChildEnds = "false"
-																																																							},
-																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {
-																																																							{
-																																																								node = {
-																																																									id = "314",
-																																																									class = "Action",
-																																																									properties = {
-																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850201
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
-																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
-																																																										}
-																																																									},
-																																																									attachments = {},
-																																																									children = {}
-																																																								}
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "312",
-																																																						class = "DecoratorWeight",
-																																																						properties = {
-																																																							{
-																																																								DecorateWhenChildEnds = "false"
-																																																							},
-																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {
-																																																							{
-																																																								node = {
-																																																									id = "315",
-																																																									class = "Action",
-																																																									properties = {
-																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850202
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
-																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
-																																																										}
-																																																									},
-																																																									attachments = {},
-																																																									children = {}
-																																																								}
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "313",
-																																																						class = "DecoratorWeight",
-																																																						properties = {
-																																																							{
-																																																								DecorateWhenChildEnds = "false"
-																																																							},
-																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {
-																																																							{
-																																																								node = {
-																																																									id = "316",
-																																																									class = "Action",
-																																																									properties = {
-																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850203
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
-																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
-																																																										}
-																																																									},
-																																																									attachments = {},
-																																																									children = {}
-																																																								}
-																																																							}
-																																																						}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "330",
-																																																class = "DecoratorWeight",
-																																																properties = {
-																																																	{
-																																																		DecorateWhenChildEnds = "false"
-																																																	},
-																																																	{
-																																																		Weight = {
-																																																			const = 30
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "334",
 																																																			class = "Action",
+																																																			id = "551",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -4205,8 +3935,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "205",
 																																																class = "DecoratorWeight",
+																																																id = "362",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -4221,8 +3951,8 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "206",
 																																																			class = "Action",
+																																																			id = "363",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -4232,7 +3962,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																																								field = "tgt"
 																																																							},
 																																																							{
-																																																								const = 5
+																																																								const = 10
 																																																							},
 																																																							{
 																																																								const = 3
@@ -4286,70 +4016,394 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "188",
-																																													class = "SelectorProbability",
-																																													properties = {
-																																														{
-																																															UntilSuccessOrEnd = false
-																																														}
-																																													},
+																																													class = "IfElse",
+																																													id = "185",
+																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "203",
-																																																class = "DecoratorWeight",
+																																																class = "Condition",
+																																																id = "186",
 																																																properties = {
 																																																	{
-																																																		DecorateWhenChildEnds = "false"
+																																																		Operator = "GreaterEqual"
 																																																	},
 																																																	{
-																																																		Weight = {
-																																																			const = 30
+																																																		Opl = {
+																																																			field = "distToTgt"
 																																																		}
+																																																	},
+																																																	{
+																																																		Opr = {
+																																																			const = 5
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {}
+																																															}
+																																														},
+																																														{
+																																															node = {
+																																																class = "SelectorProbability",
+																																																id = "189",
+																																																properties = {
+																																																	{
+																																																		UntilSuccessOrEnd = false
 																																																	}
 																																																},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "204",
-																																																			class = "Action",
+																																																			class = "DecoratorWeight",
+																																																			id = "318",
 																																																			properties = {
 																																																				{
-																																																					Method = {
-																																																						func = "castSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 12850600
-																																																							},
-																																																							{
-																																																								const = false
-																																																							},
-																																																							{
-																																																								const = 0
-																																																							},
-																																																							{
-																																																								const = false
-																																																							},
-																																																							{
-																																																								const = BaseEnum.CastAbilitySourceType.Normal
-																																																							}
-																																																						}
+																																																					DecorateWhenChildEnds = "false"
+																																																				},
+																																																				{
+																																																					Weight = {
+																																																						const = 20
 																																																					}
-																																																				},
-																																																				{
-																																																					ResultOption = "BT_INVALID"
-																																																				},
-																																																				{
-																																																					ResultResumeOption = "BT_ResumeSelf"
 																																																				}
 																																																			},
 																																																			attachments = {},
-																																																			children = {}
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "SelectorProbability",
+																																																						id = "311",
+																																																						properties = {
+																																																							{
+																																																								UntilSuccessOrEnd = false
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "DecoratorWeight",
+																																																									id = "317",
+																																																									properties = {
+																																																										{
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "314",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850201
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "DecoratorWeight",
+																																																									id = "312",
+																																																									properties = {
+																																																										{
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "315",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850202
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "DecoratorWeight",
+																																																									id = "313",
+																																																									properties = {
+																																																										{
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "316",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850203
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "DecoratorWeight",
+																																																			id = "330",
+																																																			properties = {
+																																																				{
+																																																					DecorateWhenChildEnds = "false"
+																																																				},
+																																																				{
+																																																					Weight = {
+																																																						const = 30
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Action",
+																																																						id = "334",
+																																																						properties = {
+																																																							{
+																																																								Method = {
+																																																									func = "castSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 12850102
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = BaseEnum.CastAbilitySourceType.Normal
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								ResultOption = "BT_INVALID"
+																																																							},
+																																																							{
+																																																								ResultResumeOption = "BT_ResumeSelf"
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "DecoratorWeight",
+																																																			id = "205",
+																																																			properties = {
+																																																				{
+																																																					DecorateWhenChildEnds = "false"
+																																																				},
+																																																				{
+																																																					Weight = {
+																																																						const = 20
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Action",
+																																																						id = "206",
+																																																						properties = {
+																																																							{
+																																																								Method = {
+																																																									func = "moveToTarget",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 5
+																																																										},
+																																																										{
+																																																											const = 3
+																																																										},
+																																																										{
+																																																											const = true
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = BaseEnum.MoveUpdateLevel.Once
+																																																										},
+																																																										{
+																																																											const = BaseEnum.PathFindType.Auto
+																																																										},
+																																																										{
+																																																											const = BaseEnum.SpeedRateType.Mid
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = false
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								ResultOption = "BT_INVALID"
+																																																							},
+																																																							{
+																																																								ResultResumeOption = "BT_ResumeSelf"
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
 																																																		}
 																																																	}
 																																																}
@@ -4357,206 +4411,280 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "201",
-																																																class = "DecoratorWeight",
+																																																class = "SelectorProbability",
+																																																id = "188",
 																																																properties = {
 																																																	{
-																																																		DecorateWhenChildEnds = "false"
-																																																	},
-																																																	{
-																																																		Weight = {
-																																																			const = 40
-																																																		}
+																																																		UntilSuccessOrEnd = false
 																																																	}
 																																																},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "304",
-																																																			class = "SelectorProbability",
+																																																			class = "DecoratorWeight",
+																																																			id = "203",
 																																																			properties = {
 																																																				{
-																																																					UntilSuccessOrEnd = false
+																																																					DecorateWhenChildEnds = "false"
+																																																				},
+																																																				{
+																																																					Weight = {
+																																																						const = 30
+																																																					}
 																																																				}
 																																																			},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "308",
-																																																						class = "DecoratorWeight",
+																																																						class = "Action",
+																																																						id = "204",
 																																																						properties = {
 																																																							{
-																																																								DecorateWhenChildEnds = "false"
+																																																								Method = {
+																																																									func = "castSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 12850600
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = BaseEnum.CastAbilitySourceType.Normal
+																																																										}
+																																																									}
+																																																								}
 																																																							},
 																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
+																																																								ResultOption = "BT_INVALID"
+																																																							},
+																																																							{
+																																																								ResultResumeOption = "BT_ResumeSelf"
 																																																							}
 																																																						},
 																																																						attachments = {},
-																																																						children = {
-																																																							{
-																																																								node = {
-																																																									id = "307",
-																																																									class = "Action",
-																																																									properties = {
-																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850201
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
-																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
-																																																										}
-																																																									},
-																																																									attachments = {},
-																																																									children = {}
-																																																								}
-																																																							}
-																																																						}
+																																																						children = {}
 																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "DecoratorWeight",
+																																																			id = "201",
+																																																			properties = {
+																																																				{
+																																																					DecorateWhenChildEnds = "false"
 																																																				},
 																																																				{
-																																																					node = {
-																																																						id = "305",
-																																																						class = "DecoratorWeight",
-																																																						properties = {
-																																																							{
-																																																								DecorateWhenChildEnds = "false"
-																																																							},
-																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {
-																																																							{
-																																																								node = {
-																																																									id = "306",
-																																																									class = "Action",
-																																																									properties = {
-																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850202
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
-																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
-																																																										}
-																																																									},
-																																																									attachments = {},
-																																																									children = {}
-																																																								}
-																																																							}
-																																																						}
+																																																					Weight = {
+																																																						const = 40
 																																																					}
-																																																				},
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "309",
-																																																						class = "DecoratorWeight",
+																																																						class = "SelectorProbability",
+																																																						id = "304",
 																																																						properties = {
 																																																							{
-																																																								DecorateWhenChildEnds = "false"
-																																																							},
-																																																							{
-																																																								Weight = {
-																																																									const = 50
-																																																								}
+																																																								UntilSuccessOrEnd = false
 																																																							}
 																																																						},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									id = "310",
-																																																									class = "Action",
+																																																									class = "DecoratorWeight",
+																																																									id = "308",
 																																																									properties = {
 																																																										{
-																																																											Method = {
-																																																												func = "castSkill",
-																																																												params = {
-																																																													{
-																																																														field = "tgt"
-																																																													},
-																																																													{
-																																																														const = 12850203
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = 0
-																																																													},
-																																																													{
-																																																														const = false
-																																																													},
-																																																													{
-																																																														const = BaseEnum.CastAbilitySourceType.Normal
-																																																													}
-																																																												}
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
 																																																											}
-																																																										},
-																																																										{
-																																																											ResultOption = "BT_INVALID"
-																																																										},
-																																																										{
-																																																											ResultResumeOption = "BT_ResumeSelf"
 																																																										}
 																																																									},
 																																																									attachments = {},
-																																																									children = {}
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "307",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850201
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "DecoratorWeight",
+																																																									id = "305",
+																																																									properties = {
+																																																										{
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "306",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850202
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "DecoratorWeight",
+																																																									id = "309",
+																																																									properties = {
+																																																										{
+																																																											DecorateWhenChildEnds = "false"
+																																																										},
+																																																										{
+																																																											Weight = {
+																																																												const = 50
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {
+																																																										{
+																																																											node = {
+																																																												class = "Action",
+																																																												id = "310",
+																																																												properties = {
+																																																													{
+																																																														Method = {
+																																																															func = "castSkill",
+																																																															params = {
+																																																																{
+																																																																	field = "tgt"
+																																																																},
+																																																																{
+																																																																	const = 12850203
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = 0
+																																																																},
+																																																																{
+																																																																	const = false
+																																																																},
+																																																																{
+																																																																	const = BaseEnum.CastAbilitySourceType.Normal
+																																																																}
+																																																															}
+																																																														}
+																																																													},
+																																																													{
+																																																														ResultOption = "BT_INVALID"
+																																																													},
+																																																													{
+																																																														ResultResumeOption = "BT_ResumeSelf"
+																																																													}
+																																																												},
+																																																												attachments = {},
+																																																												children = {}
+																																																											}
+																																																										}
+																																																									}
 																																																								}
 																																																							}
 																																																						}
@@ -4573,14 +4701,185 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																											}
 																																										}
 																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "Action",
+																																										id = "367",
+																																										properties = {
+																																											{
+																																												Method = {
+																																													func = "castSkill",
+																																													params = {
+																																														{
+																																															field = "tgt"
+																																														},
+																																														{
+																																															const = 12851001
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = 0
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = BaseEnum.CastAbilitySourceType.Normal
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												ResultOption = "BT_INVALID"
+																																											},
+																																											{
+																																												ResultResumeOption = "BT_ResumeSelf"
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "Compute",
+																																										id = "542",
+																																										properties = {
+																																											{
+																																												Operator = "Add"
+																																											},
+																																											{
+																																												Opl = {
+																																													field = "happyaction"
+																																												}
+																																											},
+																																											{
+																																												Opr1 = {
+																																													field = "happyaction"
+																																												}
+																																											},
+																																											{
+																																												Opr2 = {
+																																													const = 10
+																																												}
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
 																																								}
 																																							}
 																																						}
 																																					},
 																																					{
 																																						node = {
-																																							id = "367",
 																																							class = "Action",
+																																							id = "175",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "startTimer",
+																																										params = {
+																																											{
+																																												const = "skillCd01"
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_None"
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Sequence",
+																																				id = "176",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Selector",
+																																							id = "177",
+																																							properties = {},
+																																							attachments = {},
+																																							children = {
+																																								{
+																																									node = {
+																																										class = "Condition",
+																																										id = "180",
+																																										properties = {
+																																											{
+																																												Operator = "Less"
+																																											},
+																																											{
+																																												Opl = {
+																																													func = "getTimerValue",
+																																													params = {
+																																														{
+																																															const = "atkCd01"
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												Opr = {
+																																													const = 0
+																																												}
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "Condition",
+																																										id = "181",
+																																										properties = {
+																																											{
+																																												Operator = "GreaterEqual"
+																																											},
+																																											{
+																																												Opl = {
+																																													func = "getTimerValue",
+																																													params = {
+																																														{
+																																															const = "atkCd01"
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												Opr = {
+																																													field = "atkCd"
+																																												}
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Action",
+																																							id = "1081",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4590,7 +4889,7 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																												field = "tgt"
 																																											},
 																																											{
-																																												const = 12851001
+																																												const = 12850500
 																																											},
 																																											{
 																																												const = false
@@ -4620,8 +4919,34 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "542",
+																																							class = "Action",
+																																							id = "93",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "startTimer",
+																																										params = {
+																																											{
+																																												const = "atkCd01"
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_None"
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
 																																							class = "Compute",
+																																							id = "541",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -4648,71 +4973,68 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																					}
 																																				}
 																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "175",
-																																				class = "Action",
-																																				properties = {
-																																					{
-																																						Method = {
-																																							func = "startTimer",
-																																							params = {
-																																								{
-																																									const = "skillCd01"
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						ResultOption = "BT_INVALID"
-																																					},
-																																					{
-																																						ResultResumeOption = "BT_None"
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
 																																		}
 																																	}
 																																}
 																															},
 																															{
 																																node = {
-																																	id = "176",
-																																	class = "Sequence",
+																																	class = "IfElse",
+																																	id = "94",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "177",
-																																				class = "Selector",
+																																				class = "Condition",
+																																				id = "95",
+																																				properties = {
+																																					{
+																																						Operator = "Equal"
+																																					},
+																																					{
+																																						Opl = {
+																																							func = "checkIsBossAI"
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							const = true
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Sequence",
+																																				id = "96",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "180",
-																																							class = "Condition",
+																																							class = "Compute",
+																																							id = "98",
 																																							properties = {
 																																								{
-																																									Operator = "Less"
+																																									Operator = "Add"
 																																								},
 																																								{
 																																									Opl = {
-																																										func = "getTimerValue",
-																																										params = {
-																																											{
-																																												const = "atkCd01"
-																																											}
-																																										}
+																																										field = "sideWalkWeight"
 																																									}
 																																								},
 																																								{
-																																									Opr = {
-																																										const = 0
+																																									Opr1 = {
+																																										field = "sideWalkWeight"
+																																									}
+																																								},
+																																								{
+																																									Opr2 = {
+																																										const = 25
 																																									}
 																																								}
 																																							},
@@ -4722,25 +5044,20 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "181",
-																																							class = "Condition",
+																																							class = "Assignment",
+																																							id = "99",
 																																							properties = {
 																																								{
-																																									Operator = "GreaterEqual"
+																																									CastRight = "false"
 																																								},
 																																								{
 																																									Opl = {
-																																										func = "getTimerValue",
-																																										params = {
-																																											{
-																																												const = "atkCd01"
-																																											}
-																																										}
+																																										field = "attackWeight"
 																																									}
 																																								},
 																																								{
 																																									Opr = {
-																																										field = "atkCd"
+																																										const = 125
 																																									}
 																																								}
 																																							},
@@ -4753,407 +5070,371 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1081",
-																																				class = "Action",
-																																				properties = {
+																																				class = "Sequence",
+																																				id = "97",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
 																																					{
-																																						Method = {
-																																							func = "castSkill",
-																																							params = {
+																																						node = {
+																																							class = "Compute",
+																																							id = "100",
+																																							properties = {
 																																								{
-																																									field = "tgt"
+																																									Operator = "Add"
 																																								},
 																																								{
-																																									const = 12850500
+																																									Opl = {
+																																										field = "sideWalkWeight"
+																																									}
 																																								},
 																																								{
-																																									const = false
+																																									Opr1 = {
+																																										field = "sideWalkWeight"
+																																									}
 																																								},
 																																								{
-																																									const = 0
-																																								},
-																																								{
-																																									const = false
-																																								},
-																																								{
-																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																									Opr2 = {
+																																										const = 25
+																																									}
 																																								}
-																																							}
+																																							},
+																																							attachments = {},
+																																							children = {}
 																																						}
 																																					},
 																																					{
-																																						ResultOption = "BT_INVALID"
-																																					},
-																																					{
-																																						ResultResumeOption = "BT_ResumeSelf"
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "93",
-																																				class = "Action",
-																																				properties = {
-																																					{
-																																						Method = {
-																																							func = "startTimer",
-																																							params = {
+																																						node = {
+																																							class = "Assignment",
+																																							id = "101",
+																																							properties = {
 																																								{
-																																									const = "atkCd01"
+																																									CastRight = "false"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "attackWeight"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										const = 125
+																																									}
 																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						ResultOption = "BT_INVALID"
-																																					},
-																																					{
-																																						ResultResumeOption = "BT_None"
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "541",
-																																				class = "Compute",
-																																				properties = {
-																																					{
-																																						Operator = "Add"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "happyaction"
-																																						}
-																																					},
-																																					{
-																																						Opr1 = {
-																																							field = "happyaction"
-																																						}
-																																					},
-																																					{
-																																						Opr2 = {
-																																							const = 10
+																																							},
+																																							attachments = {},
+																																							children = {}
 																																						}
 																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
+																																				}
 																																			}
 																																		}
 																																	}
 																																}
-																															}
-																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "94",
-																														class = "IfElse",
-																														properties = {},
-																														attachments = {},
-																														children = {
+																															},
 																															{
 																																node = {
-																																	id = "95",
-																																	class = "Condition",
+																																	class = "Action",
+																																	id = "102",
 																																	properties = {
 																																		{
-																																			Operator = "Equal"
-																																		},
-																																		{
-																																			Opl = {
-																																				func = "checkIsBossAI"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				const = true
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "96",
-																																	class = "Sequence",
-																																	properties = {},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "98",
-																																				class = "Compute",
-																																				properties = {
-																																					{
-																																						Operator = "Add"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "sideWalkWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr1 = {
-																																							field = "sideWalkWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr2 = {
-																																							const = 25
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "99",
-																																				class = "Assignment",
-																																				properties = {
-																																					{
-																																						CastRight = "false"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "attackWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr = {
-																																							const = 125
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "97",
-																																	class = "Sequence",
-																																	properties = {},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "100",
-																																				class = "Compute",
-																																				properties = {
-																																					{
-																																						Operator = "Add"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "sideWalkWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr1 = {
-																																							field = "sideWalkWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr2 = {
-																																							const = 25
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "101",
-																																				class = "Assignment",
-																																				properties = {
-																																					{
-																																						CastRight = "false"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "attackWeight"
-																																						}
-																																					},
-																																					{
-																																						Opr = {
-																																							const = 125
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		}
-																																	}
-																																}
-																															}
-																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "102",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "startTimer",
-																																	params = {
-																																		{
-																																			const = "fightCd01"
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_None"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									}
-																								}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "154",
-																								class = "DecoratorWeight",
-																								properties = {
-																									{
-																										DecorateWhenChildEnds = "false"
-																									},
-																									{
-																										Weight = {
-																											field = "sideWalkWeight"
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "554",
-																											class = "Sequence",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "561",
-																														class = "Condition",
-																														properties = {
-																															{
-																																Operator = "GreaterEqual"
-																															},
-																															{
-																																Opl = {
-																																	field = "distToTgt"
-																																}
-																															},
-																															{
-																																Opr = {
-																																	const = 5
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "555",
-																														class = "Condition",
-																														properties = {
-																															{
-																																Operator = "Less"
-																															},
-																															{
-																																Opl = {
-																																	field = "distToTgt"
-																																}
-																															},
-																															{
-																																Opr = {
-																																	const = 12
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "558",
-																														class = "Selector",
-																														properties = {},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "559",
-																																	class = "Condition",
-																																	properties = {
-																																		{
-																																			Operator = "Less"
-																																		},
-																																		{
-																																			Opl = {
-																																				func = "getTimerValue",
+																																			Method = {
+																																				func = "startTimer",
 																																				params = {
 																																					{
-																																						const = "Side_Walk"
+																																						const = "fightCd01"
 																																					}
 																																				}
 																																			}
 																																		},
 																																		{
-																																			Opr = {
-																																				const = 0
-																																			}
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_None"
 																																		}
 																																	},
 																																	attachments = {},
 																																	children = {}
 																																}
-																															},
+																															}
+																														}
+																													}
+																												}
+																											}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "DecoratorWeight",
+																											id = "154",
+																											properties = {
+																												{
+																													DecorateWhenChildEnds = "false"
+																												},
+																												{
+																													Weight = {
+																														field = "sideWalkWeight"
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														class = "Sequence",
+																														id = "554",
+																														properties = {},
+																														attachments = {},
+																														children = {
 																															{
 																																node = {
-																																	id = "560",
 																																	class = "Condition",
+																																	id = "561",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
 																																		},
 																																		{
 																																			Opl = {
-																																				func = "getTimerValue",
+																																				field = "distToTgt"
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 5
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Condition",
+																																	id = "555",
+																																	properties = {
+																																		{
+																																			Operator = "Less"
+																																		},
+																																		{
+																																			Opl = {
+																																				field = "distToTgt"
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 12
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Selector",
+																																	id = "558",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "Condition",
+																																				id = "559",
+																																				properties = {
+																																					{
+																																						Operator = "Less"
+																																					},
+																																					{
+																																						Opl = {
+																																							func = "getTimerValue",
+																																							params = {
+																																								{
+																																									const = "Side_Walk"
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							const = 0
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Condition",
+																																				id = "560",
+																																				properties = {
+																																					{
+																																						Operator = "GreaterEqual"
+																																					},
+																																					{
+																																						Opl = {
+																																							func = "getTimerValue",
+																																							params = {
+																																								{
+																																									const = "Side_Walk"
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							const = 18
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "SelectorProbability",
+																																	id = "562",
+																																	properties = {
+																																		{
+																																			UntilSuccessOrEnd = false
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "DecoratorWeight",
+																																				id = "564",
+																																				properties = {
+																																					{
+																																						DecorateWhenChildEnds = "false"
+																																					},
+																																					{
+																																						Weight = {
+																																							const = 50
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Action",
+																																							id = "556",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "sideWalk",
+																																										params = {
+																																											{
+																																												field = "tgt"
+																																											},
+																																											{
+																																												const = 4
+																																											},
+																																											{
+																																												const = -35
+																																											},
+																																											{
+																																												const = -1
+																																											},
+																																											{
+																																												const = false
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_ResumeSelf"
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "DecoratorWeight",
+																																				id = "563",
+																																				properties = {
+																																					{
+																																						DecorateWhenChildEnds = "false"
+																																					},
+																																					{
+																																						Weight = {
+																																							const = 50
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Action",
+																																							id = "565",
+																																							properties = {
+																																								{
+																																									Method = {
+																																										func = "sideWalk",
+																																										params = {
+																																											{
+																																												field = "tgt"
+																																											},
+																																											{
+																																												const = 4
+																																											},
+																																											{
+																																												const = 35
+																																											},
+																																											{
+																																												const = -1
+																																											},
+																																											{
+																																												const = false
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									ResultOption = "BT_INVALID"
+																																								},
+																																								{
+																																									ResultResumeOption = "BT_ResumeSelf"
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Action",
+																																	id = "557",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "startTimer",
 																																				params = {
 																																					{
 																																						const = "Side_Walk"
@@ -5162,9 +5443,10 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																			}
 																																		},
 																																		{
-																																			Opr = {
-																																				const = 18
-																																			}
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_None"
 																																		}
 																																	},
 																																	attachments = {},
@@ -5172,160 +5454,6 @@ local ST_Monster_AutoCombat_Boss_Minespine_BossRush = {
 																																}
 																															}
 																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "562",
-																														class = "SelectorProbability",
-																														properties = {
-																															{
-																																UntilSuccessOrEnd = false
-																															}
-																														},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "564",
-																																	class = "DecoratorWeight",
-																																	properties = {
-																																		{
-																																			DecorateWhenChildEnds = "false"
-																																		},
-																																		{
-																																			Weight = {
-																																				const = 50
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "556",
-																																				class = "Action",
-																																				properties = {
-																																					{
-																																						Method = {
-																																							func = "sideWalk",
-																																							params = {
-																																								{
-																																									field = "tgt"
-																																								},
-																																								{
-																																									const = 4
-																																								},
-																																								{
-																																									const = -35
-																																								},
-																																								{
-																																									const = -1
-																																								},
-																																								{
-																																									const = false
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						ResultOption = "BT_INVALID"
-																																					},
-																																					{
-																																						ResultResumeOption = "BT_ResumeSelf"
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "563",
-																																	class = "DecoratorWeight",
-																																	properties = {
-																																		{
-																																			DecorateWhenChildEnds = "false"
-																																		},
-																																		{
-																																			Weight = {
-																																				const = 50
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "565",
-																																				class = "Action",
-																																				properties = {
-																																					{
-																																						Method = {
-																																							func = "sideWalk",
-																																							params = {
-																																								{
-																																									field = "tgt"
-																																								},
-																																								{
-																																									const = 4
-																																								},
-																																								{
-																																									const = 35
-																																								},
-																																								{
-																																									const = -1
-																																								},
-																																								{
-																																									const = false
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						ResultOption = "BT_INVALID"
-																																					},
-																																					{
-																																						ResultResumeOption = "BT_ResumeSelf"
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		}
-																																	}
-																																}
-																															}
-																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "557",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "startTimer",
-																																	params = {
-																																		{
-																																			const = "Side_Walk"
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_None"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
 																													}
 																												}
 																											}

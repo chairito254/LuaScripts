@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\ClientLODTickManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\ClientLODTickManager.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
@@ -65,8 +65,8 @@ local _DIST_CYCLE_SECOND = 0.5
 local _LOW_FPS_NO_SPLIT_DT = 0.1
 local _LOW_FPS_NO_EXCLUSIVE_DT = 0.05
 local _TOMBSTONE = {
-	lastTick = 0,
 	disabled = true,
+	lastTick = 0,
 	minInterval = math.huge,
 	lodInterval = math.huge,
 	interval = math.huge
@@ -109,9 +109,9 @@ local function _newOp(kind, entity, arg)
 		_opPool[n] = nil
 	else
 		op = {
-			arg = false,
 			kind = 0,
-			entity = false
+			entity = false,
+			arg = false
 		}
 	end
 

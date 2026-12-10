@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Album\\AlbumCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Album\\AlbumCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -20,11 +20,11 @@ local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local LOCAL_PHOTO_DELETE_TIMEOUT = 5
 local AlbumMode = {
-	Investigation = 4,
-	Delete = 3,
 	ChatPicture = 2,
 	Send = 1,
-	Normal = 0
+	Normal = 0,
+	Investigation = 4,
+	Delete = 3
 }
 
 AlbumCtrl.Mode = AlbumMode
@@ -1334,8 +1334,8 @@ function AlbumCtrl:getAlbumSprite()
 		if mult > 0 then
 			for i = mult + 1, displayCount do
 				ret[#ret + 1] = {
-					tIndex = 1,
-					empty = true
+					empty = true,
+					tIndex = 1
 				}
 			end
 		end
@@ -1426,13 +1426,13 @@ function AlbumCtrl:getWeeklyByTs(ts)
 	local weekStartDay = dayOfYear - date.wday + 1
 	local weekEndDay = weekStartDay + 6
 	local weekStart = os.time({
-		day = 1,
 		month = 1,
+		day = 1,
 		year = date.year
 	}) + (weekStartDay - 1) * 24 * 60 * 60
 	local weekEnd = os.time({
-		day = 1,
 		month = 1,
+		day = 1,
 		year = date.year
 	}) + (weekEndDay - 1) * 24 * 60 * 60
 

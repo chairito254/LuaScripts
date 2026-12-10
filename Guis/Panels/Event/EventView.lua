@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("EventView")
 local Class = require("Core.Framework.Class")
@@ -33,9 +33,9 @@ function EventView:findObjects()
 	self.unlockTxtName = self.objectReference:GetRefValue("unlockTxtName")
 	self.blurUWidget = self.objectReference:GetRefValue("blurUWidget")
 
-	local bgBlurTransform = self.blurUWidget and self.blurUWidget.transform:Find("BgBlur")
+	local blurReference = self.blurUWidget:GetComponent("ObjectReference")
 
-	self.bgBlurUIBlurEffect = bgBlurTransform and bgBlurTransform:GetComponent("UIBlurEffect")
+	self.bgBlurUIBlurEffect = blurReference:GetRefValue("uiBlurEffect")
 	self.currencyUComponent = self.objectReference:GetRefValue("currencyUComponent")
 	self.listCurrencyUList = self.objectReference:GetRefValue("listCurrencyUList")
 	self.reunionTrainingUContainer = self.objectReference:GetRefValue("reunionTrainingUContainer")
@@ -51,6 +51,7 @@ function EventView:findObjects()
 	self.firstTopupUContainer = self.objectReference:GetRefValue("firstTopupUContainer")
 	self.crossPlatformUContainer = self.objectReference:GetRefValue("crossPlatformUContainer")
 	self.bossCatchUContainer = self.objectReference:GetRefValue("bossCatchUContainer")
+	self.fishingCaptureReturnUContainer = self.objectReference:GetRefValue("fishingCaptureReturnUContainer")
 	self.openWorldRacingUContainer = self.objectReference:GetRefValue("openWorldRacingUContainer")
 	self.halloweenUContainer = self.objectReference:GetRefValue("halloweenUContainer")
 	self.petPhotoUContainer = self.objectReference:GetRefValue("petPhotoUContainer")
@@ -59,8 +60,13 @@ function EventView:findObjects()
 	self.titleUWidget = self.objectReference:GetRefValue("titleUWidget")
 	self.collaborateUContainer = self.objectReference:GetRefValue("collaborateUContainer")
 	self.returnUContainer = self.objectReference:GetRefValue("returnUContainer")
+	self.weekCatchUContainer = self.objectReference:GetRefValue("weekCatchUContainer")
+	self.dressUpUContainer = self.objectReference:GetRefValue("dressUpUContainer")
 	self.rechargeUContainer = self.objectReference:GetRefValue("rechargeUContainer")
 	self.blackFridayUContainer = self.objectReference:GetRefValue("blackFridayUContainer")
+	self.guessingGamePageUContainer = self.objectReference:GetRefValue("guessingGamePageUContainer")
+	self.tabBtnBoxUWidget = self.objectReference:GetRefValue("tabBtnBoxUWidget")
+	self.starCelebrationUContainer = self.objectReference:GetRefValue("starCelebrationUContainer")
 end
 
 function EventView:registerObjects()
@@ -69,6 +75,45 @@ end
 
 function EventView:initView()
 	return
+end
+
+function EventView:setTabListVisible(visible, showTitleBar)
+	self.leftTabUWidget.gameObject:SetActiveEx(visible)
+	self.tabBtnBoxUWidget.gameObject:SetActiveEx(visible)
+	self.titleUBaseText.gameObject:SetActiveEx(showTitleBar)
+	self.titleUWidget.gameObject:SetActiveEx(showTitleBar)
+end
+
+function EventView:refreshEventFrame(tabPageIndex, showBlur)
+	self.widget:TryChangePage("EventTab", tabPageIndex)
+	self.blurUWidget.gameObject:SetActiveEx(showBlur)
+end
+
+function EventView:refreshHeader(title, hasDailyTab)
+	ClientTextUtils.setText(self.titleUBaseText, title)
+
+	self.tab2UButton.enabledVisualSelect = false
+	self.tab2UButton.visualInteractable = hasDailyTab
+end
+
+function EventView:refreshTabList(tabList, eventId)
+	self.tabUList:SetList(tabList)
+
+	local selectedIndex = -1
+
+	for index, data in ipairs(tabList) do
+		if data.id == eventId then
+			selectedIndex = index - 1
+
+			break
+		end
+	end
+
+	self.tabUList:SelectItem(selectedIndex, false)
+
+	if selectedIndex >= 0 then
+		self.tabUList:RedirectToCenter(selectedIndex, false, true)
+	end
 end
 
 local RewardComs = {}

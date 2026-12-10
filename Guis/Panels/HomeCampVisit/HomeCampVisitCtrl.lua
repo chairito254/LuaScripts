@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampVisit\\HomeCampVisitCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampVisit\\HomeCampVisitCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampVisitCtrl")
 local lume = require("Core.Common.lume")

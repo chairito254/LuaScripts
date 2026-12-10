@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureTicketExchange\\FishingCaptureTicketExchangeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureTicketExchange\\FishingCaptureTicketExchangeCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -27,11 +28,33 @@ FishingCaptureTicketExchangeCtrl.messages = {
 		"onActivityDataChanged",
 		true
 	},
+	[MessageName.UI_ON_OPEN] = {
+		"onSeasonHelpPopupChanged",
+		true
+	},
+	[MessageName.UI_ON_SHOW] = {
+		"onSeasonHelpPopupChanged",
+		true
+	},
+	[MessageName.UI_ON_HIDE] = {
+		"onSeasonHelpPopupChanged",
+		true
+	},
 	[MessageName.UI_ON_CLOSE] = {
 		"onUIClose",
 		true
+	},
+	[MessageName.INPUT_DEVICE_CHANGED] = {
+		"refreshSeasonHelpHotkey",
+		true
 	}
 }
+
+function FishingCaptureTicketExchangeCtrl:getViewResId(info)
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase(info)
+
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Pb_Even_BossCatch_Create", phase)
+end
 
 function FishingCaptureTicketExchangeCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
@@ -56,6 +79,8 @@ function FishingCaptureTicketExchangeCtrl:onOpen(info)
 end
 
 function FishingCaptureTicketExchangeCtrl:onUIClose(uid)
+	self:onSeasonHelpPopupChanged(uid)
+
 	if not self._waitItemObtainClose or uid ~= UIConst.UI_ID_COMMON_OBTAIN then
 		return
 	end
@@ -177,6 +202,8 @@ function FishingCaptureTicketExchangeCtrl:onDestroy()
 	self.listPointUList = nil
 	self.scrollInfoListenersInitialized = nil
 	self.helpTipScrollEndCallback = nil
+	self.seasonHelpLongPress = nil
+	self.gamepadProgressRequests = nil
 
 	UICtrl.onDestroy(self)
 end
@@ -274,6 +301,10 @@ function FishingCaptureTicketExchangeCtrl:refreshView()
 	local pageData = self:getCurrentPageData()
 
 	if not pageData then
+		if self.model:getInfo().returnPhase then
+			self:dismiss()
+		end
+
 		return
 	end
 
@@ -398,10 +429,23 @@ function FishingCaptureTicketExchangeCtrl:_refreshScrollInfo(pageData)
 				self:_switchSeasonHelpPage(1)
 			end, helpTipULoopList.gameObject)
 
-			if self.view.titleKeyHotKeyContent then
-				self:bindHotKeyPerform(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect, function()
-					self:onSeasonHelpClick()
-				end, self.view.titleKeyHotKeyContent.gameObject)
+			local helpKey = self.view.titleKeyHotKeyContent
+
+			if helpKey then
+				self.seasonHelpLongPress = self:bindGamepadLongPress({
+					loadOnDemand = true,
+					path = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect,
+					obj = helpKey.gameObject,
+					hotKeyContent = helpKey,
+					extraInfo = {
+						priority = 999
+					},
+					func = function()
+						self:onSeasonHelpClick()
+					end
+				})
+
+				self:refreshSeasonHelpHotkey()
 			end
 		end
 
@@ -495,6 +539,7 @@ function FishingCaptureTicketExchangeCtrl:_refreshCubeInfo(pageData)
 		end
 
 		ClientTextUtils.setText(self.view.btnCreateNumTxt, numText)
+		self.view.btnCreateNumTxt:SetActive(pageData.progressReady ~= false)
 	end
 
 	if self.view.btnCreateNameTxt then
@@ -519,6 +564,41 @@ function FishingCaptureTicketExchangeCtrl:_renderSeasonHelpItem(button, index, d
 	local imageUImage = objectReference:GetRefValue("imageUImage")
 
 	imageUImage.url = data.imageUrl
+end
+
+function FishingCaptureTicketExchangeCtrl:onSeasonHelpPopupChanged(uid)
+	if uid == UIConst.UI_ID_COMMON_ITEM_TIP then
+		self:refreshSeasonHelpHotkey()
+	end
+end
+
+function FishingCaptureTicketExchangeCtrl:refreshSeasonHelpHotkey()
+	local handle = self.seasonHelpLongPress
+
+	if not handle then
+		return
+	end
+
+	local active = pg.game.input:isUsingGamepad() and not pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP)
+
+	handle.hotKeyBind.enabled = active
+
+	self.view.titleKeyHotKeyContent:SetHotKeyActive(active)
+
+	local pressTimerKey = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect .. "press"
+
+	if not active and self[pressTimerKey] then
+		self:killTimer(self[pressTimerKey])
+
+		self[pressTimerKey] = nil
+		handle.progressValue = 0
+
+		for _, progress in ipairs(handle.progresses) do
+			progress:ProgressToValue(0, nil, 0)
+		end
+	end
+
+	self:refreshGamepadLongPress(handle)
 end
 
 function FishingCaptureTicketExchangeCtrl:onSeasonHelpClick()
@@ -648,9 +728,9 @@ function FishingCaptureTicketExchangeCtrl:_refreshBuildButton(pageData)
 	if self.view.btnCreateUButton then
 		self.view.btnCreateUButton:SetActive(not isSeasonExhausted)
 
-		self.view.btnCreateUButton.interactable = isSeekMode or canBuild or isExhausted
+		self.view.btnCreateUButton.interactable = pageData.progressReady ~= false and (isSeekMode or canBuild or isExhausted)
 
-		local showRedDot = pageData.cubeType == FishingCaptureConst.CubeType.LEGEND and canBuild
+		local showRedDot = pageData.progressReady ~= false and pageData.cubeType == FishingCaptureConst.CubeType.LEGEND and canBuild
 
 		pg.global.setRedDot(RedDotConst.RedDotPath.EVENT_FISHING_CAPTURE_EXCHANGE, self.view.btnCreateUButton, showRedDot, RedDotConst.RedDotStyle.POINT)
 	end
@@ -681,6 +761,10 @@ function FishingCaptureTicketExchangeCtrl:onBuildClick()
 		return
 	end
 
+	if pageData.progressReady == false then
+		return
+	end
+
 	if FishingCaptureTicketExchangeCtrl._isSeekMode(pageData) then
 		self:onSeekIrisClick(pageData)
 
@@ -701,9 +785,25 @@ function FishingCaptureTicketExchangeCtrl:onBuildClick()
 
 	self.buildPending = true
 
-	pg.me:requestExchangeCube(pageData.cubeType, function(success)
-		self:onBuildResult(success)
-	end)
+	local info = self.model:getInfo()
+
+	if info.returnPhase then
+		local sent = pg.me:requestFishingCaptureReturnAction(info.eventId, info.returnPhase, "build", function(success)
+			if self.model and self.model:getInfo() == info then
+				self:onBuildResult(success)
+			end
+		end)
+
+		if not sent then
+			self.buildPending = false
+
+			pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_NOT_OPEN"))
+		end
+	else
+		pg.me:requestExchangeCube(pageData.cubeType, function(success)
+			self:onBuildResult(success)
+		end)
+	end
 end
 
 function FishingCaptureTicketExchangeCtrl:onSeekIrisClick(pageData)
@@ -714,9 +814,24 @@ function FishingCaptureTicketExchangeCtrl:onSeekIrisClick(pageData)
 	end
 
 	local activityConfig = self.model:getActivityConfig()
+	local returnPhase = self.model:getInfo().returnPhase
+
+	if not returnPhase and ClientActivityUtils.shouldOpenFishingCaptureFinalEntrance(activityConfig) then
+		self:dismiss()
+		pg.global.ui:open(UIConst.UI_ID_FISHING_CAPTURE_MAIN, {
+			entranceType = FishingCaptureConst.EntranceType.Final
+		})
+
+		return
+	end
+
 	local eventId = activityConfig and activityConfig.event1
 
 	if not eventId then
+		if returnPhase then
+			pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_NOT_OPEN"))
+		end
+
 		logger:warn("FishingCapture seek entrance event invalid, eventId=%s", tostring(self.model:getData() and self.model:getData().eventId))
 
 		return
@@ -741,11 +856,12 @@ function FishingCaptureTicketExchangeCtrl:onBuildResult(success)
 end
 
 function FishingCaptureTicketExchangeCtrl:onPetalSourceClick()
-	local data = self.model:getData()
+	local info = self.model:getInfo()
 
-	if data.eventId then
+	if info.eventId then
 		pg.global.ui:open(UIConst.UI_ID_FISHING_CAPTURE_PETAL_SOURCE, {
-			eventId = data.eventId
+			eventId = info.eventId,
+			returnPhase = info.returnPhase
 		})
 	end
 end
@@ -769,7 +885,9 @@ function FishingCaptureTicketExchangeCtrl:onMoneyCountChange()
 end
 
 function FishingCaptureTicketExchangeCtrl:onActivityDataChanged()
-	self.buildPending = false
+	if not self.model:getInfo().returnPhase then
+		self.buildPending = false
+	end
 
 	self.model:refreshData()
 	self:refreshView()

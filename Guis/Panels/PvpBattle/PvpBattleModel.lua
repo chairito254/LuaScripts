@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpBattle\\PvpBattleModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpBattle\\PvpBattleModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -118,16 +118,16 @@ end
 
 PvpBattleModel.BREAK_STATE = {
 	{
-		max = 0.3,
-		min = 0
+		min = 0,
+		max = 0.3
 	},
 	{
-		max = 0.7,
-		min = 0.3
+		min = 0.3,
+		max = 0.7
 	},
 	{
-		max = 1,
-		min = 0.7
+		min = 0.7,
+		max = 1
 	}
 }
 

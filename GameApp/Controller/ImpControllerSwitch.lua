@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ImpControllerSwitch.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ImpControllerSwitch.lua
 
 local ControllerSystem = require("GameApp.Controller.ControllerSystem")
 local ClientConst = require("Const.ClientConst")
@@ -14,10 +14,10 @@ local NoticeDef = require("Common.NoticeDef")
 local InputCommand = require("GameApp.Input.InputCommand")
 local Utils = require("Common.Utils.Utils")
 
-function ControllerSystem:getFlyLevel(globalId)
+function ControllerSystem:getFlyLevel(globalId, blockSupportPetFlight)
 	local pet = pg.getEntity(globalId)
 
-	if not pet or not pet.templateId then
+	if not pet or not pet.templateId or blockSupportPetFlight and Utils.isSupportPet(pet, true) then
 		return 0
 	end
 
@@ -31,14 +31,22 @@ function ControllerSystem:getFlyLevel(globalId)
 end
 
 function ControllerSystem:autoSwitchEntity(globalId, abilityIndex, state)
+	local isControllingSupportPet = Utils.isSupportPet(self.pawn, true)
+
 	if pg.game.cutscene:isInCutsceneState() then
-		return false
+		return isControllingSupportPet
 	end
 
 	self:tryCancelDelayCancel()
 
-	if globalId == self.pawn.id then
+	local samePawn = globalId == self.pawn.id
+
+	if samePawn and not isControllingSupportPet then
 		return false
+	end
+
+	if isControllingSupportPet and globalId ~= self.me.id and globalId ~= self.me:getSpecificAbilityPetId(abilityIndex) then
+		return true
 	end
 
 	self:forceSaveControllerState(false, state)
@@ -54,6 +62,12 @@ function ControllerSystem:autoSwitchEntity(globalId, abilityIndex, state)
 	end
 
 	if valid then
+		if samePawn then
+			self:resetControllerState()
+
+			return false
+		end
+
 		self.pawn:playEffect("Eff_Common_Parmon_Switch")
 		self.pawn:playSoundEvent("ui_sfx_change_parmon")
 	else
@@ -198,6 +212,12 @@ end
 
 function ControllerSystem:resetControllerState()
 	self.switchInfo.enabled = false
+
+	local pawn = self.pawn
+
+	if pawn and pawn.eModel then
+		pawn.eModel:ResetControllerState(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
+	end
 end
 
 function ControllerSystem:onSwitchAbilityHint(show, abilityIndex, switchGlobalId)
@@ -281,9 +301,11 @@ function ControllerSystem:updateSwitchGlobalId(abilityIndex, fallbackPlayer)
 		end
 	end
 
+	local canUsePawnAbility = configData[abilityName] and not Utils.isSupportPet(self.pawn, true)
+
 	if forbidSwitch then
 		if self:isInControlEnt() then
-			if configData[abilityName] then
+			if canUsePawnAbility then
 				toSwitchGlobalId = self.pawn:getGlobalId()
 			end
 		elseif fallbackPlayer then
@@ -292,7 +314,7 @@ function ControllerSystem:updateSwitchGlobalId(abilityIndex, fallbackPlayer)
 	else
 		local keepSameEnt = false
 
-		if self:isInControlEnt() and configData[abilityName] then
+		if self:isInControlEnt() and canUsePawnAbility then
 			toSwitchGlobalId = self.pawn:getGlobalId()
 			keepSameEnt = true
 		end

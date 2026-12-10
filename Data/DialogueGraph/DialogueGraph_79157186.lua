@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79157186.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79157186.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 79157186,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,12 +29,13 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					applyStateConflict = true,
+					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -42,8 +43,8 @@ return {
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
-					modeType = 2,
 					toplogoComList = {
+						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
@@ -57,8 +58,7 @@ return {
 						teamSpeech = true,
 						quest = true,
 						photo = true,
-						petFertility = true,
-						petExchange = true
+						petFertility = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -90,8 +90,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -107,17 +107,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 81844089,
-				npcId = 202073,
-				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Attack04",
-				skipTime = 0,
+				npcStaticId = 81844089,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Attack04",
+				activePanelAnim = false,
+				npcId = 202073,
+				matchAudioDuration = true,
 				animCfg = {
 					[1] = "Attack04",
 					[2] = {
@@ -132,8 +136,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -149,8 +153,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -163,8 +167,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -177,8 +181,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

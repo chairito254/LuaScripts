@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\MapMarkPrefabPoolManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\MapMarkPrefabPoolManager.lua
 
 local AddressDataConst = require("Const.AddressDataConst")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -12,10 +12,10 @@ local MapMarkPrefabPoolManager = {
 	sceneEpoch = 0,
 	detailLogEnabled = true,
 	OwnerTag = {
-		BIG_MAP_COMMON_ICON = "BigMap.CommonIcon",
 		MINI_MAP_NO_RAYBOX = "MiniMap.NoRaybox",
-		BIG_MAP_BUBBLE_COMMON_ICON = "BigMap.Bubble.CommonIcon",
-		MINI_MAP_COMMON_ICON = "MiniMap.CommonIcon"
+		BIG_MAP_COMMON_ICON = "BigMap.CommonIcon",
+		MINI_MAP_COMMON_ICON = "MiniMap.CommonIcon",
+		BIG_MAP_BUBBLE_COMMON_ICON = "BigMap.Bubble.CommonIcon"
 	},
 	buckets = {},
 	pendingRequests = {},
@@ -125,10 +125,10 @@ function MapMarkPrefabPoolManager:_getBucket(prefabPath)
 	end
 
 	bucket = {
-		totalCount = 0,
-		inUseCount = 0,
 		reclaiming = false,
 		loadingCount = 0,
+		totalCount = 0,
+		inUseCount = 0,
 		prefabPath = prefabPath,
 		config = config,
 		idle = {},
@@ -319,8 +319,8 @@ function MapMarkPrefabPoolManager:Acquire(prefabPath, owner, generation, parent,
 
 		local request = {
 			completed = true,
-			cancelled = false,
 			requestId = 0,
+			cancelled = false,
 			owner = owner,
 			generation = generation,
 			sceneEpoch = self.sceneEpoch,
@@ -356,8 +356,8 @@ function MapMarkPrefabPoolManager:Acquire(prefabPath, owner, generation, parent,
 
 			local request = {
 				completed = true,
-				cancelled = false,
 				requestId = 0,
+				cancelled = false,
 				owner = owner,
 				generation = generation,
 				sceneEpoch = self.sceneEpoch,
@@ -381,8 +381,8 @@ function MapMarkPrefabPoolManager:Acquire(prefabPath, owner, generation, parent,
 	self.nextRequestId = self.nextRequestId + 1
 
 	local request = {
-		cancelled = false,
 		completed = false,
+		cancelled = false,
 		requestId = self.nextRequestId,
 		prefabPath = prefabPath,
 		owner = owner,
@@ -399,7 +399,7 @@ function MapMarkPrefabPoolManager:Acquire(prefabPath, owner, generation, parent,
 
 	local taskId = 0
 
-	taskId = pg.global.uiMgr:InstantiateItem(prefabPath, getTransform(parent), function(loadedObject)
+	taskId = pg.global.uiMgr:InstantiateItem(prefabPath, nil, function(loadedObject)
 		if request.completed then
 			if isValidObject(loadedObject) then
 				bucket.stats.instantiateComplete = bucket.stats.instantiateComplete + 1
@@ -471,7 +471,7 @@ function MapMarkPrefabPoolManager:Acquire(prefabPath, owner, generation, parent,
 		if requestCallback then
 			requestCallback(loadedObject, lease)
 		end
-	end, false, true, 0)
+	end, false, false, 2)
 
 	if request.completed then
 		request.taskId = nil

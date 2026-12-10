@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomBossRushComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomBossRushComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -95,8 +95,9 @@ function TeamRoomBossRushComponent:initView()
 	end
 
 	function self.seasonBuffUList.luaRenderItem(button, index, data)
-		local levelText = button.transform:Find("TxtName"):GetComponent("USDFText")
-		local icon = button.transform:Find("Normal/Icon"):GetComponent("UImage")
+		local objectReference = button:GetComponent("ObjectReference")
+		local levelText = objectReference:GetRefValue("txtNameUSDFText")
+		local icon = objectReference:GetRefValue("iconUImage")
 
 		if data.isUnlock ~= nil then
 			button:TryChangePage("State", data.isUnlock and 0 or 1)
@@ -216,11 +217,11 @@ end
 
 function TeamRoomBossRushComponent:openBuffSelect()
 	pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-		interactiveBuffIndex = 0,
 		allowRecommend = true,
 		allowSelect = true,
 		isShow = false,
-		tab = 0
+		tab = 0,
+		interactiveBuffIndex = 0
 	})
 
 	self.buffIsNew = false

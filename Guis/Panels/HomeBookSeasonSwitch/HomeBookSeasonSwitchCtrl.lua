@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeasonSwitch\\HomeBookSeasonSwitchCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeasonSwitch\\HomeBookSeasonSwitchCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -86,7 +86,7 @@ function HomeBookSeasonSwitchCtrl:renderSeasonCard(button, data)
 	end
 
 	local isSelected = data.isSelected == true
-	local iconSel = button.transform:Find("Btn/IconSel")
+	local iconSel = objectReference and objectReference:GetRefValue("iconSelRectTransform")
 
 	if iconSel then
 		iconSel.gameObject:SetActiveEx(isSelected)

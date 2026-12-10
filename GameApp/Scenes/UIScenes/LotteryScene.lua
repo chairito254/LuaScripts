@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\LotteryScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\LotteryScene.lua
 
 local Class = require("Core.Framework.Class")
 local AvatarScene = require("GameApp.Scenes.UIScenes.AvatarScene")
@@ -191,6 +191,14 @@ function LotteryScene:isEntranceTimelinePlaying()
 	return self._activeTimelineSerial ~= nil
 end
 
+function LotteryScene:hasEntranceTimeline()
+	return self._entranceTimelineRes ~= nil
+end
+
+function LotteryScene:isEntranceTimelinePending()
+	return self._playEntranceOnAvatarReady or self._playEntranceOnActive or self._activeTimelineSerial ~= nil and not self._entrancePlaybackStarted
+end
+
 function LotteryScene:rotatePreviewEntity(deltaAngle)
 	if self._activeTimelineSerial then
 		return
@@ -311,8 +319,8 @@ function LotteryScene:setEntranceTimelineEndCallback(callback)
 	self._entranceTimelineEndCallback = callback
 end
 
-function LotteryScene:setEntranceTimelinePlayedCallback(callback)
-	self._entranceTimelinePlayedCallback = callback
+function LotteryScene:setEntranceTimelineReadyCallback(callback)
+	self._entranceTimelineReadyCallback = callback
 end
 
 function LotteryScene:beginTimelineCamera()
@@ -613,6 +621,16 @@ function LotteryScene:setRewardShowFootprintPreview(active)
 	end
 end
 
+function LotteryScene:getValidEntranceTimelineEntities()
+	local context = self._entranceTimelineContext
+	local source = context and context.sourceEntity
+	local actor = context and context.timelineEntity
+
+	if source and source == self:getCurEntity() and NotNil(source.eModel) and actor and NotNil(actor.eModel) then
+		return source, actor
+	end
+end
+
 function LotteryScene:onEntranceTimelineCreated(cutscene, timelineSerial)
 	if timelineSerial ~= self._activeTimelineSerial or self._destroyed then
 		return
@@ -636,11 +654,7 @@ function LotteryScene:onEntranceTimelineCreated(cutscene, timelineSerial)
 		return
 	end
 
-	local timelineContext = self._entranceTimelineContext
-	local sourceEntity = timelineContext and timelineContext.sourceEntity
-	local timelineEntity = timelineContext and timelineContext.timelineEntity
-
-	if not sourceEntity or sourceEntity ~= self:getCurEntity() or IsNil(sourceEntity.eModel) or not timelineEntity or IsNil(timelineEntity.eModel) then
+	if not self:getValidEntranceTimelineEntities() then
 		self:stopEntranceTimeline()
 
 		return
@@ -652,19 +666,17 @@ function LotteryScene:onEntranceTimelineCreated(cutscene, timelineSerial)
 
 	cutscene.cutscene:SetGroupActiveWithName("BOY", not isFemale)
 	cutscene.cutscene:SetGroupActiveWithName("GIRL", isFemale)
-	sourceEntity.eModel:SetModelVisible(false)
-	timelineEntity.eModel:SetModelVisible(true)
+	self:bindEntranceEffectCamera(cutscene, timelineSerial)
+end
 
-	if not self:beginTimelineCamera() then
-		logger:error("抽奖入场 Timeline 无法接管场景相机, timeline=%s", tostring(self._entranceTimelineRes))
-		self:stopEntranceTimeline()
-
+function LotteryScene:bindEntranceEffectCamera(cutscene, timelineSerial)
+	if self._destroyed or self._useEntranceVideoTracks or self._activeTimelineSerial ~= timelineSerial or self._entranceCutscene ~= cutscene then
 		return
 	end
 
-	local rootObject = cutscene and cutscene.cutscene and cutscene.cutscene.rootObject
+	local rootObject = cutscene.cutscene and cutscene.cutscene.rootObject
 
-	if rootObject and NotNil(self.camera) then
+	if NotNil(rootObject) and NotNil(self.camera) then
 		pgUtils.SetAllEffLodCamera(rootObject.transform, self.camera)
 	end
 end
@@ -695,8 +707,8 @@ function LotteryScene:createEntranceTimelineEntity(sourceEntity)
 		avatarManager:InitWorkSpace(pg.game.avatar:getPresetKey(sourceEntity), sourceEntity.templateId, "")
 
 		local timelineEntity = ClientVirtualEntityUtils.copySimpleVirtualPlayerFrom({
-			isIgnoreEffectLod = true,
 			syncLoad = true,
+			isIgnoreEffectLod = true,
 			copyEntity = sourceEntity,
 			avatarManager = avatarManager
 		})
@@ -762,8 +774,8 @@ function LotteryScene:destroyEntranceTimelineEntity(timelineContext)
 	end
 end
 
-function LotteryScene:onEntranceTimelinePlayed(cutscene, timelineSerial)
-	if timelineSerial ~= self._activeTimelineSerial or self._entranceCutscene ~= cutscene or not self._useEntranceVideoTracks and not self.timelineRootGroup then
+function LotteryScene:waitForEntranceTimelineStart(cutscene, timelineSerial, start)
+	if timelineSerial ~= self._activeTimelineSerial or self._entranceCutscene ~= cutscene then
 		if cutscene then
 			pg.game.cutscene:stopCutscene(cutscene.id)
 		end
@@ -771,8 +783,40 @@ function LotteryScene:onEntranceTimelinePlayed(cutscene, timelineSerial)
 		return
 	end
 
-	if self._entranceTimelinePlayedCallback then
-		self._entranceTimelinePlayedCallback()
+	local function startCurrent()
+		if not self.enable or self._destroyed or self._activeTimelineSerial ~= timelineSerial or self._entranceCutscene ~= cutscene or self._entrancePlaybackStarted then
+			return
+		end
+
+		if not self._useEntranceVideoTracks then
+			local source, actor = self:getValidEntranceTimelineEntities()
+
+			if not source then
+				self:stopEntranceTimeline()
+
+				return
+			end
+
+			if not self:beginTimelineCamera() then
+				logger:error("抽奖入场 Timeline 无法接管场景相机, timeline=%s", tostring(self._entranceTimelineRes))
+				self:stopEntranceTimeline()
+
+				return
+			end
+
+			actor.eModel:SetModelVisible(true)
+			source.eModel:SetModelVisible(false)
+		end
+
+		self._entrancePlaybackStarted = true
+
+		start()
+	end
+
+	if self._entranceTimelineReadyCallback then
+		self._entranceTimelineReadyCallback(startCurrent)
+	else
+		startCurrent()
 	end
 end
 
@@ -899,6 +943,7 @@ function LotteryScene:playEntranceTimeline()
 	local timelineSerial = self._timelineSerial
 
 	self._activeTimelineSerial = timelineSerial
+	self._entrancePlaybackStarted = false
 	self._entranceTimelineContext = timelineContext
 
 	local cutscene = pg.game.cutscene:playCutscene(self.name .. "EntranceTimeline" .. tostring(timelineSerial), timelineRes, position, rotation, nil, true, {
@@ -909,11 +954,14 @@ function LotteryScene:playEntranceTimeline()
 		createCallback = function(createdCutscene)
 			self:onEntranceTimelineCreated(createdCutscene, timelineSerial)
 		end,
+		waitForStart = function(createdCutscene, start)
+			self:waitForEntranceTimelineStart(createdCutscene, timelineSerial, start)
+		end,
 		endCallback = function()
 			self:onEntranceTimelineEnd(timelineSerial, timelineContext)
 		end
-	}, nil, function(playingCutscene)
-		self:onEntranceTimelinePlayed(playingCutscene, timelineSerial)
+	}, nil, function(startedCutscene)
+		self:bindEntranceEffectCamera(startedCutscene, timelineSerial)
 	end)
 
 	if not cutscene then
@@ -1028,7 +1076,7 @@ function LotteryScene:onDestroy()
 	end
 
 	self._entranceTimelineRes = nil
-	self._entranceTimelinePlayedCallback = nil
+	self._entranceTimelineReadyCallback = nil
 	self._entranceTimelineEndCallback = nil
 	self._previewAnimationKey = nil
 	self.camera = nil

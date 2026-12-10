@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72536086.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72536086.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 72536086,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,16 +36,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1,
+				npcId = -1,
+				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -53,8 +57,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -80,14 +84,14 @@ return {
 				}
 			},
 			fields = {
-				recombineQuality = 0,
-				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 72536096,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false
 			},
 			flowIn = {
 				In = 0
@@ -95,8 +99,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -112,22 +116,25 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

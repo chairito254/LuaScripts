@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59482775.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59482775.lua
 
 return {
-	dialogueId = 59482775,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 59482775,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
@@ -43,11 +39,11 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					toplogoComList = {
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -57,8 +53,12 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true,
-						combat = true
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						multiPlayer = true
 					}
 				}
 			},
@@ -140,12 +140,12 @@ return {
 				}
 			},
 			fields = {
-				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0
+				cameraPreset = 0,
+				resetOrientation = true
 			},
 			flowIn = {
 				In = 0
@@ -175,8 +175,12 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				anim = "Idle",
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				skipTime = 0,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Idle",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -210,8 +214,12 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				anim = "Idle",
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				skipTime = 0,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Idle",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -245,8 +253,12 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				anim = "Idle",
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				skipTime = 0,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Idle",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -266,6 +278,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},

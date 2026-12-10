@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_SwitchToHideMimicryOut.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_SwitchToHideMimicryOut.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_SwitchToHideMimicryOut = {
 	behavior = {
-		useForRoute = false,
 		version = 14,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_SwitchToHideMimicryOut",
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "true",
 				name = "tNeedPlayAnim",
 				const = true,
-				type = "bool"
+				type = "bool",
+				value = "true"
 			},
 			{
-				value = "0",
 				name = "tJumpDistance",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "3",
 			class = "Action",
+			id = "3",
 			properties = {
 				{
 					Method = {

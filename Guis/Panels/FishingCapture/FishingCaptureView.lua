@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -27,6 +27,7 @@ function FishingCaptureView:findObjects()
 	self.bringItemUList = objectReference:GetRefValue("bringItemUList")
 	self.txtLevelNameUBaseText = objectReference:GetRefValue("txtLevelNameUBaseText")
 	self.timeTitleTxt = objectReference:GetRefValue("timeTitleTxt")
+	self.countDownULayoutBox = objectReference:GetRefValue("countDownULayoutBox")
 	self.countDownUCountDown = objectReference:GetRefValue("countDownUCountDown")
 	self.btnInfoUButton = objectReference:GetRefValue("btnInfoUButton")
 	self.infoTxt = objectReference:GetRefValue("infoTxt")
@@ -43,7 +44,7 @@ function FishingCaptureView:registerObjects()
 end
 
 function FishingCaptureView:initView()
-	return
+	self.widget:TryChangePage("Lock", 1)
 end
 
 return FishingCaptureView

@@ -1,86 +1,86 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20102320100.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20102320100.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_20102320100 = {
 	behavior = {
 		useForRoute = false,
-		version = 120,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20102320100",
+		version = 120,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				const = 0,
+				name = "CurrentDistToTarget",
 				type = "float",
-				name = "CurrentDistToTarget"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "CurrentBoxDistToTarget",
 				type = "float",
-				name = "CurrentBoxDistToTarget"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "goBackDist",
 				type = "float",
-				name = "goBackDist"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "skillStopDist",
 				type = "float",
-				name = "skillStopDist"
+				value = "0",
+				const = 0
 			},
 			{
+				name = "tWeight_Group_SideWalk",
+				type = "int",
 				value = "100",
-				const = 100,
-				type = "int",
-				name = "tWeight_Group_SideWalk"
+				const = 100
 			},
 			{
+				name = "tWeight_Group_Wait",
+				type = "int",
 				value = "100",
-				const = 100,
-				type = "int",
-				name = "tWeight_Group_Wait"
+				const = 100
 			},
 			{
+				name = "tWeight_Group_Angry",
+				type = "int",
 				value = "100",
-				const = 100,
-				type = "int",
-				name = "tWeight_Group_Angry"
+				const = 100
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "tSkillRecoverCount",
 				type = "int",
-				name = "tSkillRecoverCount"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "CurrentHpPercent",
 				type = "float",
-				name = "CurrentHpPercent"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "tSkillBuffCount",
 				type = "int",
-				name = "tSkillBuffCount"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "tSkillControlCount",
 				type = "int",
-				name = "tSkillControlCount"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				name = "jumpback",
 				type = "float",
-				name = "jumpback"
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

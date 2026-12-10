@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_Attack.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_Attack.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,142 +11,142 @@ local PBT_AutoCombat_Attack = {
 		properties = {},
 		pars = {
 			{
-				value = "false",
 				const = false,
+				name = "tShow50PCBubble",
 				type = "bool",
-				name = "tShow50PCBubble"
+				value = "false"
 			},
 			{
-				value = "false",
 				const = false,
+				name = "tShow20PCBubble",
 				type = "bool",
-				name = "tShow20PCBubble"
+				value = "false"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentDistToTarget",
 				type = "float",
-				name = "CurrentDistToTarget"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentEP",
 				type = "float",
-				name = "CurrentEP"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentHpPercent",
 				type = "float",
-				name = "CurrentHpPercent"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "Weight_JumpBack",
 				type = "int",
-				name = "Weight_JumpBack"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "Weight_RunBack",
 				type = "int",
-				name = "Weight_RunBack"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "Weight_Skill",
 				type = "int",
-				name = "Weight_Skill"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "Weight_CommonAttack",
 				type = "int",
-				name = "Weight_CommonAttack"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "Weight_NothingToDo",
 				type = "int",
-				name = "Weight_NothingToDo"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "maxSkillDist",
 				type = "float",
-				name = "maxSkillDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "skillStopDist",
 				type = "float",
-				name = "skillStopDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "goBackDist",
 				type = "float",
-				name = "goBackDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tNewTargetForCatchMode",
 				type = "int",
-				name = "tNewTargetForCatchMode"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentBoxDistToTarget",
 				type = "float",
-				name = "CurrentBoxDistToTarget"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tAngryPrepare",
 				type = "int",
-				name = "tAngryPrepare"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tDrowningDepth",
 				type = "float",
-				name = "tDrowningDepth"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tFlyHeight",
 				type = "float",
-				name = "tFlyHeight"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tVerticalDistToTgt",
 				type = "float",
-				name = "tVerticalDistToTgt"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = "0",
+				name = "tSkillPlan",
 				type = "string",
-				name = "tSkillPlan"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tSkillUsed",
 				type = "int",
-				name = "tSkillUsed"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tSkillComboCount",
 				type = "int",
-				name = "tSkillComboCount"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tEnvSkillTimer",
 				type = "float",
-				name = "tEnvSkillTimer"
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -1204,15 +1204,15 @@ local PBT_AutoCombat_Attack = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "CurrentDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentDistToTarget"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentBoxDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentBoxDistToTarget"
 																									}
@@ -1421,141 +1421,141 @@ local PBT_AutoCombat_Attack = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tShow50PCBubble",
+																												Type = "Self",
 																												Value = {
 																													field = "tShow50PCBubble"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tShow20PCBubble",
+																												Type = "Self",
 																												Value = {
 																													field = "tShow20PCBubble"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentEP",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentEP"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "Weight_JumpBack",
+																												Type = "Self",
 																												Value = {
 																													field = "Weight_JumpBack"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "Weight_RunBack",
+																												Type = "Self",
 																												Value = {
 																													field = "Weight_RunBack"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "Weight_Skill",
+																												Type = "Self",
 																												Value = {
 																													field = "Weight_Skill"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "Weight_CommonAttack",
+																												Type = "Self",
 																												Value = {
 																													field = "Weight_CommonAttack"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "Weight_NothingToDo",
+																												Type = "Self",
 																												Value = {
 																													field = "Weight_NothingToDo"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "maxSkillDist",
+																												Type = "Self",
 																												Value = {
 																													field = "maxSkillDist"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "skillStopDist",
+																												Type = "Self",
 																												Value = {
 																													field = "skillStopDist"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "goBackDist",
+																												Type = "Self",
 																												Value = {
 																													field = "goBackDist"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tNewTargetForCatchMode",
+																												Type = "Self",
 																												Value = {
 																													field = "tNewTargetForCatchMode"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentBoxDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tAngryPrepare",
+																												Type = "Self",
 																												Value = {
 																													field = "tAngryPrepare"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tDrowningDepth",
+																												Type = "Self",
 																												Value = {
 																													field = "tDrowningDepth"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tFlyHeight",
+																												Type = "Self",
 																												Value = {
 																													field = "tFlyHeight"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tVerticalDistToTgt",
+																												Type = "Self",
 																												Value = {
 																													field = "tVerticalDistToTgt"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSkillUsed",
+																												Type = "Self",
 																												Value = {
 																													field = "tSkillUsed"
 																												}
@@ -1899,15 +1899,15 @@ local PBT_AutoCombat_Attack = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "CurrentDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentBoxDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
@@ -2383,141 +2383,141 @@ local PBT_AutoCombat_Attack = {
 																																		{
 																																			subTreeProperties = {
 																																				{
-																																					Type = "Self",
 																																					Name = "tShow50PCBubble",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tShow50PCBubble"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tShow20PCBubble",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tShow20PCBubble"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentDistToTarget",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentDistToTarget"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentEP",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentEP"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentHpPercent",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentHpPercent"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "Weight_JumpBack",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "Weight_JumpBack"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "Weight_RunBack",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "Weight_RunBack"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "Weight_Skill",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "Weight_Skill"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "Weight_CommonAttack",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "Weight_CommonAttack"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "Weight_NothingToDo",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "Weight_NothingToDo"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "maxSkillDist",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "maxSkillDist"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "skillStopDist",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "skillStopDist"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "goBackDist",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "goBackDist"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tNewTargetForCatchMode",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tNewTargetForCatchMode"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentBoxDistToTarget",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentBoxDistToTarget"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tAngryPrepare",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tAngryPrepare"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tDrowningDepth",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tDrowningDepth"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tFlyHeight",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tFlyHeight"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tVerticalDistToTgt",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tVerticalDistToTgt"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "tSkillUsed",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "tSkillUsed"
 																																					}
@@ -2871,15 +2871,15 @@ local PBT_AutoCombat_Attack = {
 																																		{
 																																			subTreeProperties = {
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentDistToTarget",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentDistToTarget"
 																																					}
 																																				},
 																																				{
-																																					Type = "Self",
 																																					Name = "CurrentBoxDistToTarget",
+																																					Type = "Self",
 																																					Value = {
 																																						field = "CurrentBoxDistToTarget"
 																																					}
@@ -2910,141 +2910,141 @@ local PBT_AutoCombat_Attack = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tShow50PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow50PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tShow20PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow20PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentEP",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentEP"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_JumpBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_JumpBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_RunBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_RunBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_Skill",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_Skill"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_CommonAttack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_CommonAttack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_NothingToDo",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_NothingToDo"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "maxSkillDist",
+																															Type = "Self",
 																															Value = {
 																																field = "maxSkillDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "skillStopDist",
+																															Type = "Self",
 																															Value = {
 																																field = "skillStopDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "goBackDist",
+																															Type = "Self",
 																															Value = {
 																																field = "goBackDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tNewTargetForCatchMode",
+																															Type = "Self",
 																															Value = {
 																																field = "tNewTargetForCatchMode"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentBoxDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tAngryPrepare",
+																															Type = "Self",
 																															Value = {
 																																field = "tAngryPrepare"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tDrowningDepth",
+																															Type = "Self",
 																															Value = {
 																																field = "tDrowningDepth"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tFlyHeight",
+																															Type = "Self",
 																															Value = {
 																																field = "tFlyHeight"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tVerticalDistToTgt",
+																															Type = "Self",
 																															Value = {
 																																field = "tVerticalDistToTgt"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSkillUsed",
+																															Type = "Self",
 																															Value = {
 																																field = "tSkillUsed"
 																															}
@@ -3563,141 +3563,141 @@ local PBT_AutoCombat_Attack = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tShow50PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow50PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tShow20PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow20PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentEP",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentEP"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_JumpBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_JumpBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_RunBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_RunBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_Skill",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_Skill"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_CommonAttack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_CommonAttack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_NothingToDo",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_NothingToDo"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "maxSkillDist",
+																															Type = "Self",
 																															Value = {
 																																field = "maxSkillDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "skillStopDist",
+																															Type = "Self",
 																															Value = {
 																																field = "skillStopDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "goBackDist",
+																															Type = "Self",
 																															Value = {
 																																field = "goBackDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tNewTargetForCatchMode",
+																															Type = "Self",
 																															Value = {
 																																field = "tNewTargetForCatchMode"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentBoxDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tAngryPrepare",
+																															Type = "Self",
 																															Value = {
 																																field = "tAngryPrepare"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tDrowningDepth",
+																															Type = "Self",
 																															Value = {
 																																field = "tDrowningDepth"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tFlyHeight",
+																															Type = "Self",
 																															Value = {
 																																field = "tFlyHeight"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tVerticalDistToTgt",
+																															Type = "Self",
 																															Value = {
 																																field = "tVerticalDistToTgt"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSkillUsed",
+																															Type = "Self",
 																															Value = {
 																																field = "tSkillUsed"
 																															}
@@ -4051,15 +4051,15 @@ local PBT_AutoCombat_Attack = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "CurrentDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentBoxDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
@@ -4090,141 +4090,141 @@ local PBT_AutoCombat_Attack = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tShow50PCBubble",
+																									Type = "Self",
 																									Value = {
 																										field = "tShow50PCBubble"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tShow20PCBubble",
+																									Type = "Self",
 																									Value = {
 																										field = "tShow20PCBubble"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentDistToTarget"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentEP",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentEP"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_JumpBack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_JumpBack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_RunBack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_RunBack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_Skill",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_Skill"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_CommonAttack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_CommonAttack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_NothingToDo",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_NothingToDo"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "maxSkillDist",
+																									Type = "Self",
 																									Value = {
 																										field = "maxSkillDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "skillStopDist",
+																									Type = "Self",
 																									Value = {
 																										field = "skillStopDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "goBackDist",
+																									Type = "Self",
 																									Value = {
 																										field = "goBackDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tNewTargetForCatchMode",
+																									Type = "Self",
 																									Value = {
 																										field = "tNewTargetForCatchMode"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentBoxDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentBoxDistToTarget"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tAngryPrepare",
+																									Type = "Self",
 																									Value = {
 																										field = "tAngryPrepare"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tDrowningDepth",
+																									Type = "Self",
 																									Value = {
 																										field = "tDrowningDepth"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tFlyHeight",
+																									Type = "Self",
 																									Value = {
 																										field = "tFlyHeight"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tVerticalDistToTgt",
+																									Type = "Self",
 																									Value = {
 																										field = "tVerticalDistToTgt"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSkillUsed",
+																									Type = "Self",
 																									Value = {
 																										field = "tSkillUsed"
 																									}
@@ -4737,148 +4737,148 @@ local PBT_AutoCombat_Attack = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tShow50PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow50PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tShow20PCBubble",
+																															Type = "Self",
 																															Value = {
 																																field = "tShow20PCBubble"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentEP",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentEP"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_JumpBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_JumpBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_RunBack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_RunBack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_Skill",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_Skill"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_CommonAttack",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_CommonAttack"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "Weight_NothingToDo",
+																															Type = "Self",
 																															Value = {
 																																field = "Weight_NothingToDo"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "maxSkillDist",
+																															Type = "Self",
 																															Value = {
 																																field = "maxSkillDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "skillStopDist",
+																															Type = "Self",
 																															Value = {
 																																field = "skillStopDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "goBackDist",
+																															Type = "Self",
 																															Value = {
 																																field = "goBackDist"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tNewTargetForCatchMode",
+																															Type = "Self",
 																															Value = {
 																																field = "tNewTargetForCatchMode"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentBoxDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tAngryPrepare",
+																															Type = "Self",
 																															Value = {
 																																field = "tAngryPrepare"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tDrowningDepth",
+																															Type = "Self",
 																															Value = {
 																																field = "tDrowningDepth"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tFlyHeight",
+																															Type = "Self",
 																															Value = {
 																																field = "tFlyHeight"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tVerticalDistToTgt",
+																															Type = "Self",
 																															Value = {
 																																field = "tVerticalDistToTgt"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSkillUsed",
+																															Type = "Self",
 																															Value = {
 																																field = "tSkillUsed"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSkillComboCount",
+																															Type = "Self",
 																															Value = {
 																																field = "tSkillComboCount"
 																															}
@@ -5232,15 +5232,15 @@ local PBT_AutoCombat_Attack = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "CurrentDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "CurrentBoxDistToTarget",
+																															Type = "Self",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
@@ -5271,141 +5271,141 @@ local PBT_AutoCombat_Attack = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tShow50PCBubble",
+																									Type = "Self",
 																									Value = {
 																										field = "tShow50PCBubble"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tShow20PCBubble",
+																									Type = "Self",
 																									Value = {
 																										field = "tShow20PCBubble"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentDistToTarget"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentEP",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentEP"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_JumpBack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_JumpBack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_RunBack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_RunBack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_Skill",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_Skill"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_CommonAttack",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_CommonAttack"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "Weight_NothingToDo",
+																									Type = "Self",
 																									Value = {
 																										field = "Weight_NothingToDo"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "maxSkillDist",
+																									Type = "Self",
 																									Value = {
 																										field = "maxSkillDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "skillStopDist",
+																									Type = "Self",
 																									Value = {
 																										field = "skillStopDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "goBackDist",
+																									Type = "Self",
 																									Value = {
 																										field = "goBackDist"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tNewTargetForCatchMode",
+																									Type = "Self",
 																									Value = {
 																										field = "tNewTargetForCatchMode"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "CurrentBoxDistToTarget",
+																									Type = "Self",
 																									Value = {
 																										field = "CurrentBoxDistToTarget"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tAngryPrepare",
+																									Type = "Self",
 																									Value = {
 																										field = "tAngryPrepare"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tDrowningDepth",
+																									Type = "Self",
 																									Value = {
 																										field = "tDrowningDepth"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tFlyHeight",
+																									Type = "Self",
 																									Value = {
 																										field = "tFlyHeight"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tVerticalDistToTgt",
+																									Type = "Self",
 																									Value = {
 																										field = "tVerticalDistToTgt"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSkillUsed",
+																									Type = "Self",
 																									Value = {
 																										field = "tSkillUsed"
 																									}
@@ -5574,141 +5574,141 @@ local PBT_AutoCombat_Attack = {
 													{
 														subTreeProperties = {
 															{
-																Type = "Self",
 																Name = "tShow50PCBubble",
+																Type = "Self",
 																Value = {
 																	field = "tShow50PCBubble"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tShow20PCBubble",
+																Type = "Self",
 																Value = {
 																	field = "tShow20PCBubble"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentDistToTarget",
+																Type = "Self",
 																Value = {
 																	field = "CurrentDistToTarget"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentEP",
+																Type = "Self",
 																Value = {
 																	field = "CurrentEP"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentHpPercent",
+																Type = "Self",
 																Value = {
 																	field = "CurrentHpPercent"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_JumpBack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_JumpBack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_RunBack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_RunBack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_Skill",
+																Type = "Self",
 																Value = {
 																	field = "Weight_Skill"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_CommonAttack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_CommonAttack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_NothingToDo",
+																Type = "Self",
 																Value = {
 																	field = "Weight_NothingToDo"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "maxSkillDist",
+																Type = "Self",
 																Value = {
 																	field = "maxSkillDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "skillStopDist",
+																Type = "Self",
 																Value = {
 																	field = "skillStopDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "goBackDist",
+																Type = "Self",
 																Value = {
 																	field = "goBackDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tNewTargetForCatchMode",
+																Type = "Self",
 																Value = {
 																	field = "tNewTargetForCatchMode"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentBoxDistToTarget",
+																Type = "Self",
 																Value = {
 																	field = "CurrentBoxDistToTarget"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tAngryPrepare",
+																Type = "Self",
 																Value = {
 																	field = "tAngryPrepare"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tDrowningDepth",
+																Type = "Self",
 																Value = {
 																	field = "tDrowningDepth"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tFlyHeight",
+																Type = "Self",
 																Value = {
 																	field = "tFlyHeight"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tVerticalDistToTgt",
+																Type = "Self",
 																Value = {
 																	field = "tVerticalDistToTgt"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tSkillUsed",
+																Type = "Self",
 																Value = {
 																	field = "tSkillUsed"
 																}
@@ -5855,141 +5855,141 @@ local PBT_AutoCombat_Attack = {
 													{
 														subTreeProperties = {
 															{
-																Type = "Self",
 																Name = "tShow50PCBubble",
+																Type = "Self",
 																Value = {
 																	field = "tShow50PCBubble"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tShow20PCBubble",
+																Type = "Self",
 																Value = {
 																	field = "tShow20PCBubble"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentDistToTarget",
+																Type = "Self",
 																Value = {
 																	field = "CurrentDistToTarget"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentEP",
+																Type = "Self",
 																Value = {
 																	field = "CurrentEP"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentHpPercent",
+																Type = "Self",
 																Value = {
 																	field = "CurrentHpPercent"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_JumpBack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_JumpBack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_RunBack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_RunBack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_Skill",
+																Type = "Self",
 																Value = {
 																	field = "Weight_Skill"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_CommonAttack",
+																Type = "Self",
 																Value = {
 																	field = "Weight_CommonAttack"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "Weight_NothingToDo",
+																Type = "Self",
 																Value = {
 																	field = "Weight_NothingToDo"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "maxSkillDist",
+																Type = "Self",
 																Value = {
 																	field = "maxSkillDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "skillStopDist",
+																Type = "Self",
 																Value = {
 																	field = "skillStopDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "goBackDist",
+																Type = "Self",
 																Value = {
 																	field = "goBackDist"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tNewTargetForCatchMode",
+																Type = "Self",
 																Value = {
 																	field = "tNewTargetForCatchMode"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "CurrentBoxDistToTarget",
+																Type = "Self",
 																Value = {
 																	field = "CurrentBoxDistToTarget"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tAngryPrepare",
+																Type = "Self",
 																Value = {
 																	field = "tAngryPrepare"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tDrowningDepth",
+																Type = "Self",
 																Value = {
 																	field = "tDrowningDepth"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tFlyHeight",
+																Type = "Self",
 																Value = {
 																	field = "tFlyHeight"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tVerticalDistToTgt",
+																Type = "Self",
 																Value = {
 																	field = "tVerticalDistToTgt"
 																}
 															},
 															{
-																Type = "Self",
 																Name = "tSkillUsed",
+																Type = "Self",
 																Value = {
 																	field = "tSkillUsed"
 																}
@@ -6041,141 +6041,141 @@ local PBT_AutoCombat_Attack = {
 																			{
 																				subTreeProperties = {
 																					{
-																						Type = "Self",
 																						Name = "tShow50PCBubble",
+																						Type = "Self",
 																						Value = {
 																							field = "tShow50PCBubble"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tShow20PCBubble",
+																						Type = "Self",
 																						Value = {
 																							field = "tShow20PCBubble"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "CurrentDistToTarget",
+																						Type = "Self",
 																						Value = {
 																							field = "CurrentDistToTarget"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "CurrentEP",
+																						Type = "Self",
 																						Value = {
 																							field = "CurrentEP"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "CurrentHpPercent",
+																						Type = "Self",
 																						Value = {
 																							field = "CurrentHpPercent"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "Weight_JumpBack",
+																						Type = "Self",
 																						Value = {
 																							field = "Weight_JumpBack"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "Weight_RunBack",
+																						Type = "Self",
 																						Value = {
 																							field = "Weight_RunBack"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "Weight_Skill",
+																						Type = "Self",
 																						Value = {
 																							field = "Weight_Skill"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "Weight_CommonAttack",
+																						Type = "Self",
 																						Value = {
 																							field = "Weight_CommonAttack"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "Weight_NothingToDo",
+																						Type = "Self",
 																						Value = {
 																							field = "Weight_NothingToDo"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "maxSkillDist",
+																						Type = "Self",
 																						Value = {
 																							field = "maxSkillDist"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "skillStopDist",
+																						Type = "Self",
 																						Value = {
 																							field = "skillStopDist"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "goBackDist",
+																						Type = "Self",
 																						Value = {
 																							field = "goBackDist"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tNewTargetForCatchMode",
+																						Type = "Self",
 																						Value = {
 																							field = "tNewTargetForCatchMode"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "CurrentBoxDistToTarget",
+																						Type = "Self",
 																						Value = {
 																							field = "CurrentBoxDistToTarget"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tAngryPrepare",
+																						Type = "Self",
 																						Value = {
 																							field = "tAngryPrepare"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tDrowningDepth",
+																						Type = "Self",
 																						Value = {
 																							field = "tDrowningDepth"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tFlyHeight",
+																						Type = "Self",
 																						Value = {
 																							field = "tFlyHeight"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tVerticalDistToTgt",
+																						Type = "Self",
 																						Value = {
 																							field = "tVerticalDistToTgt"
 																						}
 																					},
 																					{
-																						Type = "Self",
 																						Name = "tSkillUsed",
+																						Type = "Self",
 																						Value = {
 																							field = "tSkillUsed"
 																						}

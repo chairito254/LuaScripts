@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -10,6 +10,7 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local GameEventData = require("Data.game_event_data")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
+local FishingCaptureConfigData = require("Data.fishing_capture_config_data")
 local FishingCapturePetalSourceData = require("Data.fishing_capture_petal_source_data")
 local ItemData = require("Data.item_data")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
@@ -118,55 +119,71 @@ function FishingCapturePetalSourceModel._sortChannel(left, right)
 end
 
 function FishingCapturePetalSourceModel:buildGroups()
+	local activityConfig = self.getActivityConfig(self.info.eventId, self.info.returnPhase)
 	local groups = {
 		{
+			lockedTipKey = "FC_PHASE_CLOSE_TEXT",
 			groupType = FishingCapturePetalSourceModel.GroupType.Weekly,
 			channels = {},
 			locked = self.displayStage == FishingCapturePetalSourceModel.Stage.FlowerGathering,
 			unlockTime = self.stageTwoStartTime
 		},
 		{
-			locked = false,
+			lockedTipKey = "FUNC_NOT_AVAILABLE",
 			groupType = FishingCapturePetalSourceModel.GroupType.Exploration,
-			channels = {}
+			channels = {},
+			locked = not self.checkShowCondition(activityConfig and activityConfig.explorationTabCondition)
 		}
 	}
 	local groupByType = {
 		[FishingCapturePetalSourceModel.GroupType.Weekly] = groups[1],
 		[FishingCapturePetalSourceModel.GroupType.Exploration] = groups[2]
 	}
-	local channelConfigs = FishingCapturePetalSourceData[self.info.eventId] or {}
+	local sourceEventId = self.info.eventId
+
+	if self.info.returnPhase then
+		if not self.fishingData or not activityConfig then
+			return groups
+		end
+
+		sourceEventId = ActivityUtils.getActivityIdByTypeAndPhase(ActivityConst.EventType.FishingCapture, self.info.returnPhase)
+	end
+
+	local channelConfigs = sourceEventId and FishingCapturePetalSourceData[sourceEventId] or {}
 	local rewardStatistics = self.fishingData.rewardStatistics or {}
 	local now = Time.secondCache
 
-	for channelSourceId, channelConfigList in pairs(channelConfigs) do
+	for _, channelConfigList in pairs(channelConfigs) do
 		for configIndex, channelConfig in ipairs(channelConfigList) do
-			local groupType = channelConfig.tab
-			local current = FishingCapturePetalSourceModel.clampChannelCurrent(rewardStatistics[channelConfig.logtype], channelConfig.logassign)
-			local startTime = Utils.getConfigTimeOfArea(channelConfig, "tabStartDayTime")
-			local endTime = Utils.getConfigTimeOfArea(channelConfig, "tabEndDayTime")
-			local conditionMet = FishingCapturePetalSourceModel.checkShowCondition(channelConfig.showCondition)
-			local state = FishingCapturePetalSourceModel.resolveChannelState(conditionMet, now, startTime, endTime, current, channelConfig.logassign)
-			local countdownType, countdownTarget = FishingCapturePetalSourceModel.resolveChannelCountdown(now, startTime, endTime)
-			local group = groupByType[groupType]
+			if not self.info.returnPhase or channelConfig.isban ~= 1 then
+				local groupType = channelConfig.tab
+				local current = FishingCapturePetalSourceModel.clampChannelCurrent(rewardStatistics[channelConfig.logtype], channelConfig.logassign)
+				local startTime = Utils.getConfigTimeOfArea(channelConfig, "tabStartDayTime")
+				local endTime = Utils.getConfigTimeOfArea(channelConfig, "tabEndDayTime")
+				local conditionMet = FishingCapturePetalSourceModel.checkShowCondition(channelConfig.showCondition)
+				local state = FishingCapturePetalSourceModel.resolveChannelState(conditionMet, now, startTime, endTime, current, channelConfig.logassign)
+				local countdownType, countdownTarget = FishingCapturePetalSourceModel.resolveChannelCountdown(now, startTime, endTime)
+				local group = groupByType[groupType]
 
-			group.channels[#group.channels + 1] = {
-				id = channelConfig.logtype,
-				groupType = groupType,
-				nameId = channelConfig.name,
-				icon = channelConfig.icon,
-				current = current,
-				target = channelConfig.logassign,
-				state = state,
-				sort = channelConfig.sort or channelConfig.logtype or configIndex,
-				sourceId = channelConfig.configsource,
-				conditionMet = conditionMet,
-				conditionText = channelConfig.conditionText,
-				logText = channelConfig.logtext,
-				countdownType = countdownType,
-				countdownTarget = countdownTarget,
-				newRedDot = groupType == self.GroupType.Weekly and tonumber(channelConfig.logtype) == 10 and state == self.ChannelState.Normal and ClientActivityUtils._getFishingCaptureNewState(self.info.eventId, ClientActivityUtils.FishingCaptureRedDotName.WeeklyItem, channelConfig.logtype) or false
-			}
+				group.channels[#group.channels + 1] = {
+					id = channelConfig.logtype,
+					groupType = groupType,
+					nameId = channelConfig.name,
+					icon = channelConfig.icon,
+					generalItemId = channelConfig.showgeneral == 1 and FishingCaptureConfigData.FC_NEW_COIN or nil,
+					current = current,
+					target = channelConfig.logassign,
+					state = state,
+					sort = channelConfig.sort or channelConfig.logtype or configIndex,
+					sourceId = channelConfig.configsource,
+					conditionMet = conditionMet,
+					conditionText = channelConfig.conditionText,
+					logText = channelConfig.logtext,
+					countdownType = countdownType,
+					countdownTarget = countdownTarget,
+					newRedDot = not self.info.returnPhase and groupType == self.GroupType.Weekly and tonumber(channelConfig.logtype) == 10 and state == self.ChannelState.Normal and ClientActivityUtils._getFishingCaptureNewState(self.info.eventId, ClientActivityUtils.FishingCaptureRedDotName.WeeklyItem, channelConfig.logtype) or false
+				}
+			end
 		end
 	end
 
@@ -177,12 +194,27 @@ function FishingCapturePetalSourceModel:buildGroups()
 	return groups
 end
 
-function FishingCapturePetalSourceModel.buildItemInfo(eventId)
-	local eventData = GameEventData and GameEventData[eventId]
-	local activityData = eventData and FishingCaptureActivityData and FishingCaptureActivityData[eventData.phase]
+function FishingCapturePetalSourceModel.getActivityConfig(eventId, returnPhase)
+	if returnPhase then
+		return ClientActivityUtils.getFishingCaptureReturnConfig(returnPhase)
+	end
+
+	local event = eventId and GameEventData[eventId]
+
+	return event and FishingCaptureActivityData[event.phase]
+end
+
+function FishingCapturePetalSourceModel.buildItemInfo(eventId, returnPhase, progress)
+	local activityData = FishingCapturePetalSourceModel.getActivityConfig(eventId, returnPhase)
 	local petalItemId = activityData and activityData.petalItemId
 	local itemData = petalItemId and ItemData and ItemData[petalItemId] or {}
-	local count = ClientActivityUtils.getFishingCapturePetalTotalCnt()
+	local count
+
+	if returnPhase then
+		count = progress and progress.totalIrisNum or "--"
+	else
+		count = ClientActivityUtils.getFishingCapturePetalTotalCnt()
+	end
 
 	return {
 		id = petalItemId,
@@ -195,18 +227,26 @@ end
 
 function FishingCapturePetalSourceModel:refreshData()
 	local eventId = self.info.eventId
+	local returnPhase = self.info.returnPhase
 
-	self.fishingData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture) or {}
-	self.displayStage, self.stageTwoStartTime = ClientActivityUtils.getFishingCaptureDisplayStage(eventId)
+	if returnPhase then
+		self.fishingData = pg.me:getFishingCaptureReturnProgress(eventId, returnPhase)
+		self.displayStage, self.stageTwoStartTime = self.Stage.IrisCompanion
+	else
+		self.fishingData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture) or {}
+		self.displayStage, self.stageTwoStartTime = ClientActivityUtils.getFishingCaptureDisplayStage(eventId)
+	end
+
 	self.groups = self:buildGroups()
-	self.itemInfo = FishingCapturePetalSourceModel.buildItemInfo(eventId)
+	self.itemInfo = FishingCapturePetalSourceModel.buildItemInfo(eventId, returnPhase, self.fishingData)
 end
 
 function FishingCapturePetalSourceModel:setInfo(info)
 	self.info = {}
 
-	if type(info) == "table" and info.eventId ~= nil then
+	if info and info.eventId then
 		self.info.eventId = info.eventId
+		self.info.returnPhase = info.returnPhase
 	end
 
 	self:refreshData()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ActorUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ActorUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -66,7 +66,7 @@ end
 function ActorUtils.onEnterAOI(actorId, tgtId)
 	local ent = pg.getEntityByActorId(actorId)
 
-	if ent then
+	if ent and ent.space then
 		if enableAoiLevel() and ent.actorType == Const.ACTOR_TYPE_PLAYER then
 			ent:onEnterAOIWithLevel(tgtId, 0)
 
@@ -81,7 +81,7 @@ function ActorUtils.onMultiEnterAOI(actorIdList, tgtId)
 	for _, actorId in pairs(actorIdList) do
 		local ent = pg.getEntityByActorId(actorId)
 
-		if ent then
+		if ent and ent.space then
 			ent:onEnterAOI(tgtId)
 		end
 	end
@@ -147,11 +147,11 @@ function ActorUtils.onLeaveTrap(actorId, tgtId, eventId)
 	end
 end
 
-function ActorUtils.onCheckValidPos(actorId, platformId, posX, posY, posZ, oldPosX, oldPosY, oldPosZ, posTimestamp)
+function ActorUtils.onCheckValidPos(actorId, platformId, posX, posY, posZ, oldPosX, oldPosY, oldPosZ, posTimestamp, characterState)
 	local ent = pg.getEntityByActorId(actorId)
 
 	if ent and ent.onCheckValidPos then
-		return ent:onCheckValidPos(platformId, posX, posY, posZ, oldPosX, oldPosY, oldPosZ, posTimestamp)
+		return ent:onCheckValidPos(platformId, posX, posY, posZ, oldPosX, oldPosY, oldPosZ, posTimestamp, characterState)
 	end
 
 	return true
@@ -193,11 +193,15 @@ function ActorUtils.onSyncRegionMirrorSmoothMove(actorId, smoothMoveData)
 	return true
 end
 
-function ActorUtils.onSyncPos(actorId, posX, posY, posZ)
+function ActorUtils.onSyncPos(actorId, posX, posY, posZ, characterState)
 	local ent = pg.getEntityByActorId(actorId)
 
 	if ent then
-		ent:onSyncPos(posX, posY, posZ)
+		if Utils.checkClient() then
+			ent:onSyncPos(posX, posY, posZ)
+		else
+			ent:onSyncPos(posX, posY, posZ, characterState)
+		end
 	end
 end
 

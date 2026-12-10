@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GamePlayTargetConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GamePlayTargetConst.lua
 
 local GamePlayTargetConst = {
 	NULL = 0
@@ -11,9 +11,9 @@ GamePlayTargetConst.POISTATE = {
 	CLOSE = 3
 }
 GamePlayTargetConst.SPACETYPE = {
-	SCENE = 1,
 	SCENETYPE = 4,
-	SANDBOX = 2
+	SANDBOX = 2,
+	SCENE = 1
 }
 GamePlayTargetConst.TIMERSTATE = {
 	STOP = 1,

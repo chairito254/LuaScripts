@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Home_MoveToPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Home_MoveToPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Home_MoveToPos = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Home_MoveToPos",
 		version = 7,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				type = "vector<float>",
-				name = "tPosition",
 				value = "0:",
+				name = "tPosition",
 				const = {}
 			},
 			{
-				type = "float",
-				name = "tYaw",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "tYaw"
 			},
 			{
-				type = "float",
-				name = "tMaxTime",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "tMaxTime"
 			},
 			{
-				type = "float",
-				name = "tSpeed",
 				const = 4,
-				value = "4"
+				type = "float",
+				value = "4",
+				name = "tSpeed"
 			}
 		},
 		attachments = {},

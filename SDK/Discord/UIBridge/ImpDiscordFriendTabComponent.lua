@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Discord\\UIBridge\\ImpDiscordFriendTabComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Discord\\UIBridge\\ImpDiscordFriendTabComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local M = {}
@@ -184,13 +184,13 @@ function M.buildDiscordPlayerInfo(friend)
 	local currentTime = Time.secondCache
 
 	return {
-		avatarPresetKey = 110001,
-		headFrame = 0,
-		level = "-",
-		online = false,
 		hasMappedGameUid = false,
 		isDiscordFriend = true,
+		avatarPresetKey = 110001,
+		headFrame = 0,
 		headIcon = 1,
+		level = "-",
+		online = false,
 		uid = playerId,
 		playerId = playerId,
 		playerName = M.getDiscordFriendDisplayName(friend),
@@ -297,8 +297,8 @@ function M:injectFriendGroupList(friendGroupList)
 	end
 
 	table.insert(friendGroupList, 1, {
-		isDiscordGroup = true,
 		expand = true,
+		isDiscordGroup = true,
 		id = M.DISCORD_FRIENDS_GROUP_ID,
 		groupLabel = M.DISCORD_FRIENDS_KEY,
 		groupFriendData = discordFriends,

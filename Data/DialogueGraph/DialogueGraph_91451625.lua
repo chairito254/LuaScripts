@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91451625.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91451625.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -70,14 +70,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				},
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -86,8 +86,8 @@ return {
 			kind = 13,
 			valueIn = {
 				npcIdVInput = {
-					nodeId = 15,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 15
 				}
 			},
 			fields = {
@@ -104,8 +104,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -121,26 +121,26 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 12,
-						portId = "In"
+						portId = "In",
+						nodeId = 12
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 14,
-						portId = "In"
+						portId = "In",
+						nodeId = 14
 					}
 				}
 			}
@@ -156,12 +156,16 @@ return {
 			},
 			valueIn = {
 				dialogueIdVInput = {
-					nodeId = 19,
-					portId = "Value"
+					portId = "Value",
+					nodeId = 19
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400102,
@@ -178,8 +182,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 6,
-						portId = "0"
+						portId = "0",
+						nodeId = 6
 					}
 				}
 			}
@@ -187,8 +191,8 @@ return {
 		{
 			kind = 30,
 			fields = {
-				portCount = 2,
-				executeOnce = false
+				executeOnce = false,
+				portCount = 2
 			},
 			flowIn = {
 				["0"] = 0,
@@ -197,8 +201,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -211,8 +215,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -228,14 +232,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 11,
-						portId = "In"
+						portId = "In",
+						nodeId = 11
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				}
 			}
@@ -251,8 +255,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				}
 			}
@@ -268,8 +272,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -277,8 +281,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				showAllUIVInput = false,
-				endSkipVInput = true
+				endSkipVInput = true,
+				showAllUIVInput = false
 			},
 			flowIn = {
 				In = 0
@@ -286,8 +290,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				}
 			}
@@ -295,13 +299,13 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Story_ShakeHeadOpposition",
-				fadeDurationVInput = 0
+				fadeDurationVInput = 0,
+				playableStateVInput = "Story_ShakeHeadOpposition"
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 16,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 16
 				}
 			},
 			fields = {
@@ -318,17 +322,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				fadeDurationVInput = 0,
 				staticIdVInput = 2,
 				playableStateVInput = "Emotion_Confused_Start",
-				playStartLoopEndVInput = true,
-				fadeDurationVInput = 0
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				entityType = 0,
 				templateId = 301,
 				processingTime = 6,
 				playAniType = 1,
 				isLooping = false,
+				entityType = 0,
 				aniStateList = {
 					"Emotion_Confused_Start",
 					"Emotion_Confused_Loop",
@@ -350,8 +354,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "1"
+						portId = "1",
+						nodeId = 6
 					}
 				}
 			}

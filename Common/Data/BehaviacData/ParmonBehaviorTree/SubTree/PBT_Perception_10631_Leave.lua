@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_10631_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_10631_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_10631_Leave = {
 	behavior = {
-		useForRoute = false,
-		version = 61,
 		agenttype = "CombatAgent",
+		version = 61,
 		name = "ParmonBehaviorTree/SubTree/PBT_Perception_10631_Leave",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
 				name = "tTargetId",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "103",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "104",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -49,8 +49,8 @@ local PBT_Perception_10631_Leave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "109",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -70,8 +70,8 @@ local PBT_Perception_10631_Leave = {
 				},
 				{
 					node = {
-						class = "DecoratorTime",
 						id = "105",
+						class = "DecoratorTime",
 						properties = {
 							{
 								Time = {
@@ -86,8 +86,8 @@ local PBT_Perception_10631_Leave = {
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "108",
+									class = "Action",
 									properties = {
 										{
 											Method = {

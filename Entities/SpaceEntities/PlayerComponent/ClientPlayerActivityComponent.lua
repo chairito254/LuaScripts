@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerActivityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerActivityComponent.lua
 
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
+local ActivityConst = require("Common.Const.ActivityConst")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -104,7 +105,14 @@ end
 
 function ClientPlayerActivityComponent:on_activityLittleFirePerson_changed(oldV, newV)
 	facade:sendMsgToUI(MessageName.LITTLE_FIRE_PERSON_CHANGE)
-	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
+
+	local overviewId = ClientActivityUtils.getEventIdByEventType(ActivityConst.EventType.Christmas)
+
+	if overviewId then
+		ClientActivityUtils.refreshChristmasRedDots(overviewId)
+	else
+		facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
+	end
 end
 
 function ClientPlayerActivityComponent:on_fishingCaptureCurPhase_changed(oldV, newV)
@@ -234,7 +242,16 @@ function ClientPlayerActivityComponent:showLittleFireSparkToast(playerUid)
 		return false
 	end
 
-	pg.global.ui.tips:showTextTip(pg.getFormatText(pg.getGameString("CHAT_SPARK_LIT_TOAST"), playerName))
+	local streakDays = LuaUIUtils.getPlayerSparkInfo(playerUid)
+	local currentLevelData = LuaUIUtils.getPlayerSparkCurrentLevelData(streakDays)
+
+	if currentLevelData == nil then
+		return false
+	end
+
+	local currentIconText = string.format("<sprite name=\"%s\">", currentLevelData.icon)
+
+	pg.global.ui.tips:showTextTip(pg.getFormatText(pg.getGameString("CHAT_SPARK_LIT_TOAST"), playerName, currentIconText))
 
 	return true
 end

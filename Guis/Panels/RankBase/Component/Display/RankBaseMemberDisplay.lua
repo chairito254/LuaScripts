@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\Display\\RankBaseMemberDisplay.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\Display\\RankBaseMemberDisplay.lua
 
 local RankBasePetDisplay = require("Guis.Panels.RankBase.Component.Display.RankBasePetDisplay")
 local RankBasePlayerDisplay = require("Guis.Panels.RankBase.Component.Display.RankBasePlayerDisplay")

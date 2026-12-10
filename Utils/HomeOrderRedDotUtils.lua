@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeOrderRedDotUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeOrderRedDotUtils.lua
 
 local HomeOrderConst = require("Common.Const.HomeOrderConst")
 local Const = require("Common.Const.Const")

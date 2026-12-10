@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeFurnitureStoreEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeFurnitureStoreEntity.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -49,6 +49,7 @@ function ClientHomeFurnitureStoreEntity:refreshAppearance()
 	self.eModel.itemModelView.keepPrefabLayer = false
 
 	self.eModel:SetModelResId(CommonConst.COMPONENT_IDX_ITEM, configData.modelResId, ClientConst.InstantiatePriority.Urgent, ClientConst.InstantiatePriority.High)
+	pgUtils.DisableEffectLodUnload(self.eModel.transform)
 	self:setModelLayer()
 	self.eModel.itemModelView:SetRendererLod(0)
 end

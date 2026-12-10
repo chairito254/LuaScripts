@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91286050.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91286050.lua
 
 return {
+	startNodeId = 1,
 	dialogueId = 91286050,
 	schema = 1,
-	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -30,28 +30,21 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
 					toplogoComList = {
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
 						alert = true,
 						battleRoom = true,
 						actionState = true,
@@ -60,7 +53,14 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true
+						petExchange = true,
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true
 					}
 				}
 			},
@@ -70,14 +70,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -93,26 +93,26 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -128,8 +128,12 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = 91284095,
 				npcId = 201856,
 				matchAudioDuration = true,
@@ -145,8 +149,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -159,8 +163,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -176,8 +180,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -185,12 +189,12 @@ return {
 		{
 			kind = 29,
 			inputs = {
-				staticIdVInput = 91284095,
-				entityIdVInput = 91137056
+				entityIdVInput = "91137056",
+				staticIdVInput = 91284095
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -217,14 +221,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
+				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91366691,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -233,12 +237,12 @@ return {
 		{
 			kind = 29,
 			inputs = {
-				staticIdVInput = 91284900,
-				entityIdVInput = 91137056
+				entityIdVInput = "91137056",
+				staticIdVInput = 91284900
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0

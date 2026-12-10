@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetCardCarryInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetCardCarryInfoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local PetCardCarryInfoComponent = Class.LiteClass("PetCardCarryInfoComponent")
@@ -21,7 +21,8 @@ function PetCardCarryInfoComponent:init(carryItemUComponent)
 	self.txtStrengthenUSDFText = objectReference:GetRefValue("txtStrengthenUSDFText")
 	self.listGemsUList = objectReference:GetRefValue("listGemsUList")
 	self.rootUButton = objectReference:GetRefValue("rootUButton")
-	self.contactTransform = self.carryItemUComponent.transform:Find("Normal/LayoutName/Contact")
+	self.contactTransform = objectReference:GetRefValue("contactRectTransform")
+	self.iconPetContactUImage = objectReference:GetRefValue("iconPetContactUImage")
 end
 
 function PetCardCarryInfoComponent:updateAndRefresh(petId, options)
@@ -35,7 +36,7 @@ function PetCardCarryInfoComponent:updateAndRefresh(petId, options)
 
 	local carryData = petId and pg.global.ui.petTrainingNew.model:getPetEquipCarry(petId)
 
-	LuaUIUtils.generalRefreshCarryCertifyComp(self.contactTransform, carryData and carryData.certifiedBaseFormPet)
+	LuaUIUtils.generalRefreshCarryCertifyComp(self.contactTransform, carryData and carryData.certifiedBaseFormPet, self.iconPetContactUImage)
 
 	if not carryData then
 		self.carryItemUComponent:TryChangePage("Empty", 1)
@@ -144,6 +145,7 @@ function PetCardCarryInfoComponent:onDestroy()
 	self.listGemsUList = nil
 	self.rootUButton = nil
 	self.contactTransform = nil
+	self.iconPetContactUImage = nil
 end
 
 return PetCardCarryInfoComponent

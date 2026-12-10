@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemViewer\\ItemViewerModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemViewer\\ItemViewerModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -7,11 +7,11 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemViewerModel = Class.LightClass("ItemViewerModel", UIModel)
 
 ItemViewerModel.VIEWER_MODE = {
-	MODE2 = 1,
-	MODE1 = 0,
 	MODE5 = 4,
 	MODE4 = 3,
-	MODE3 = 2
+	MODE3 = 2,
+	MODE2 = 1,
+	MODE1 = 0
 }
 
 function ItemViewerModel:parseItemDataList(idList)

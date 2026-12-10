@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65812032.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65812032.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 65812032,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -100,6 +100,8 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -108,8 +110,10 @@ return {
 				chatType = 1,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -144,11 +148,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 1002400,
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 1002400,
-				processingTime = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -200,11 +204,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 1002400,
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 1002400,
-				processingTime = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -264,6 +268,8 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -272,8 +278,10 @@ return {
 				chatType = 1,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -308,11 +316,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 1002400,
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 1002400,
-				processingTime = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -364,11 +372,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 1002400,
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 1002400,
-				processingTime = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -414,6 +422,8 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -422,8 +432,10 @@ return {
 				chatType = 1,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -458,11 +470,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 1002400,
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 1002400,
-				processingTime = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0

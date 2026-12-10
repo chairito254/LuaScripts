@@ -1,16 +1,23 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncCameraModeUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncCameraModeUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncCameraModeUIComponent")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local PhotoFuncCameraModeUIComponent = Class.LightClass("PhotoFuncCameraModeUIComponent", UIComponent)
-local ClientConst = require("Const.ClientConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local MessageName = require("Const.MessageName")
+local Utils = require("Common.Utils.Utils")
 
+PhotoFuncCameraModeUIComponent.messages = {
+	[MessageName.SCREEN_RESOLUTION_UPDATE] = {
+		"refreshPortraitArea",
+		true
+	}
+}
 PhotoFuncCameraModeUIComponent.CameraModeIds = {
+	WideAngle = 1,
 	FreeCamera = 0,
-	FishEye = 2,
-	WideAngle = 1
+	FishEye = 2
 }
 PhotoFuncCameraModeUIComponent.CameraModes = {
 	{
@@ -27,25 +34,16 @@ PhotoFuncCameraModeUIComponent.CameraModes = {
 		label = "PHOTO_FISH_EYE_CAMERA",
 		checkShow = "isShowCameraMode",
 		cameraModeId = PhotoFuncCameraModeUIComponent.CameraModeIds.FishEye
-	}
-}
-PhotoFuncCameraModeUIComponent.CameraModeParamIds = {
-	ReferenceLine = 0,
-	hiddenSelfPet = 2,
-	hiddenSelfPlayer = 1
-}
-PhotoFuncCameraModeUIComponent.CameraModeParams = {
+	},
 	{
+		selected = false,
+		label = "PHOTO_PORTRAIT_MODE",
+		isPortraitMode = true
+	},
+	{
+		selected = false,
 		label = "PHOTO_GRID",
-		paramId = PhotoFuncCameraModeUIComponent.CameraModeParamIds.ReferenceLine
-	},
-	{
-		label = "PHOTO_MC",
-		paramId = PhotoFuncCameraModeUIComponent.CameraModeParamIds.hiddenSelfPlayer
-	},
-	{
-		label = "PHOTO_ANIIMO",
-		paramId = PhotoFuncCameraModeUIComponent.CameraModeParamIds.hiddenSelfPet
+		isReferenceLine = true
 	}
 }
 
@@ -63,11 +61,12 @@ function PhotoFuncCameraModeUIComponent:findObjects()
 	self.photoCameraZoomUpdateCurveFishEye = pg.global.cameraMgr.vcManager:GetPhotoCameraZoomUpdateCurveFishEye()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.scrollRectUScrollRect = self.objectReference:GetRefValue("scrollRectUScrollRect")
+	self.btnArrowLeftUButton = self.objectReference:GetRefValue("btnArrowLeftUButton")
+	self.btnArrowRightUButton = self.objectReference:GetRefValue("btnArrowRightUButton")
 
 	local objectReference = self.scrollRectUScrollRect.content.transform:GetComponent("ObjectReference")
 
 	self.cameraModeUList = objectReference:GetRefValue("cameraModeUList")
-	self.cameraModeParamUList = objectReference:GetRefValue("cameraModeParamUList")
 end
 
 function PhotoFuncCameraModeUIComponent:initView()
@@ -81,61 +80,66 @@ function PhotoFuncCameraModeUIComponent:onRefreshPhotoType()
 end
 
 function PhotoFuncCameraModeUIComponent:onDestroy()
-	for _, data in ipairs(self.CameraModeParams) do
-		data.selected = false
-	end
-
-	self:showSelfPet()
-	self:showSelfPlayer()
+	self.scrollRectUScrollRect:UnRegisterToScrollEvent(self.funcListScroll)
 	UIComponent.onDestroy(self)
 end
 
 function PhotoFuncCameraModeUIComponent:initPhotoCameraMode()
-	self.funcOpenByParamId = {}
+	self.btnArrowLeftUButton:SetActive(false)
+	self.btnArrowRightUButton:SetActive(false)
+
+	function self.funcListScroll(Vec2)
+		self:onListScroll(Vec2)
+	end
+
+	self.scrollRectUScrollRect:RegisterToScrollEvent(self.funcListScroll)
+
+	self.showReferenceLine = false
 
 	self.model:setCameraMode(self.CameraModeIds.FreeCamera)
-	self.view.referenceLineUWidget:SetActive(false)
+	self:refreshReferenceLine()
 
 	function self.cameraModeUList.luaRenderItem(button, index, data)
-		button:TryChangePage("CameraMode", data.cameraModeId)
+		if data.isPortraitMode then
+			button.buttonType = CS.XGUI.EButtonType.Default
+
+			button:SetSelected(self.model.isPortraitMode)
+		elseif data.isReferenceLine then
+			button.buttonType = CS.XGUI.EButtonType.Default
+
+			button:SetSelected(self.showReferenceLine)
+		else
+			button:TryChangePage("CameraMode", data.cameraModeId)
+		end
 
 		local objectReference = button:GetComponent("ObjectReference")
 		local txtNameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
 
 		ClientTextUtils.setText(txtNameUBaseText, pg.getGameString(data.label))
-		button:SetActive(self.ctrl:isShowCameraMode())
+		button:SetActive(data.isPortraitMode or data.isReferenceLine or self.ctrl:isShowCameraMode())
 	end
 
 	function self.cameraModeUList.luaClick(button, data)
+		if data.isPortraitMode then
+			self:setPortraitMode(not self.model.isPortraitMode)
+			button:SetSelected(self.model.isPortraitMode)
+
+			return
+		end
+
+		if data.isReferenceLine then
+			self.showReferenceLine = not self.showReferenceLine
+
+			self:refreshReferenceLine()
+			button:SetSelected(self.showReferenceLine)
+			self.ctrl:showParamTip(1, pg.getGameString(data.label), pg.getGameString(self.showReferenceLine and "PHOTO_SHOW" or "PHOTO_HIDE"))
+
+			return
+		end
+
 		self.model:setCameraMode(data.cameraModeId)
 		self:setFov(self.view.zoom.value)
 		self.ctrl:showParamTip(1, pg.getGameString("PHOTO_LENS"), pg.getGameString(data.label))
-	end
-
-	function self.cameraModeParamUList.luaRenderItem(button, index, data)
-		button:TryChangePage("CameraModeParam", data.paramId)
-	end
-
-	function self.cameraModeParamUList.luaClick(button, data)
-		self:handleCameraModeParamClick(data)
-
-		local paramStr
-
-		if data.paramId == self.CameraModeParamIds.ReferenceLine then
-			paramStr = self.funcOpenByParamId[data.paramId] and pg.getGameString("PHOTO_SHOW") or pg.getGameString("PHOTO_HIDE")
-		elseif data.paramId == self.CameraModeParamIds.hiddenSelfPlayer then
-			paramStr = self.funcOpenByParamId[data.paramId] and pg.getGameString("PHOTO_HIDE") or pg.getGameString("PHOTO_SHOW")
-		elseif data.paramId == self.CameraModeParamIds.hiddenSelfPet then
-			paramStr = self.funcOpenByParamId[data.paramId] and pg.getGameString("PHOTO_HIDE") or pg.getGameString("PHOTO_SHOW")
-		end
-
-		self.ctrl:showParamTip(1, pg.getGameString(data.label), paramStr)
-	end
-
-	for _, data in ipairs(self.CameraModeParams) do
-		if data.selected then
-			self:handleCameraModeParamClick(data)
-		end
 	end
 
 	self:applyPreset(self.preset)
@@ -143,7 +147,7 @@ end
 
 function PhotoFuncCameraModeUIComponent:refreshUI()
 	self.cameraModeUList:SetList(self.CameraModes)
-	self.cameraModeParamUList:SetList(self.CameraModeParams)
+	self:onListScroll(self.scrollRectUScrollRect.normalizedScrollPosition)
 
 	if not self.haveRefreshed then
 		self.haveRefreshed = true
@@ -164,7 +168,40 @@ end
 
 function PhotoFuncCameraModeUIComponent:applyPreset(preset)
 	self:applyCameraModePreset(preset)
-	self:applyVisibilityPreset(preset)
+end
+
+function PhotoFuncCameraModeUIComponent:refreshReferenceLine()
+	local isPortraitMode = self.model.isPortraitMode == true
+
+	self.view.referenceLineUWidget:SetActive(self.showReferenceLine and not isPortraitMode)
+	self.view.portraitReferenceLineRectTransform.gameObject:SetActiveEx(self.showReferenceLine and isPortraitMode)
+end
+
+function PhotoFuncCameraModeUIComponent:setPortraitMode(isPortraitMode)
+	self.model.isPortraitMode = isPortraitMode == true
+
+	self.view.rootComponent:TryChangePage("SceneState", self.model.isPortraitMode and 1 or 0)
+	self:refreshReferenceLine()
+	self:refreshPortraitArea()
+
+	local lens = self.ctrl.funcComps and self.ctrl.funcComps[self.ctrl.Funcs.Lens]
+
+	if lens then
+		lens:refreshDofRangeUIViewSize()
+	end
+end
+
+function PhotoFuncCameraModeUIComponent:refreshPortraitArea()
+	if not self.model.isPortraitMode then
+		return
+	end
+
+	Utils.updatePhotoPortraitArea(self.view.portraitAreaRectTransform)
+	self:startFrameTimer(function()
+		if self.model.isPortraitMode then
+			Utils.updatePhotoPortraitArea(self.view.portraitAreaRectTransform)
+		end
+	end, 2)
 end
 
 function PhotoFuncCameraModeUIComponent:applyCameraModePreset(preset)
@@ -177,107 +214,21 @@ function PhotoFuncCameraModeUIComponent:applyCameraModePreset(preset)
 	end
 
 	self:setFov(self.view.zoom.value)
-end
+	self:setPortraitMode(type(preset) == "table" and preset.isPortraitMode == true)
 
-function PhotoFuncCameraModeUIComponent:applyVisibilityPreset(preset)
-	if type(preset) ~= "table" then
-		return
-	end
-
-	if preset.playerVisible ~= nil then
-		self:setSelfPlayerVisible(preset.playerVisible == true)
-	end
-
-	if preset.petVisible ~= nil then
-		self:setSelfPetVisible(preset.petVisible == true)
+	if self.haveRefreshed then
+		self:refreshUI()
 	end
 end
 
 function PhotoFuncCameraModeUIComponent:saveToPreset(preset)
 	preset.photoCameraMode = self.model:getCameraMode()
-	preset.playerVisible = not self.funcOpenByParamId[self.CameraModeParamIds.hiddenSelfPlayer]
-	preset.petVisible = not self.funcOpenByParamId[self.CameraModeParamIds.hiddenSelfPet]
+	preset.isPortraitMode = self.model.isPortraitMode
 end
 
 function PhotoFuncCameraModeUIComponent:refreshPhotoCameraMode()
 	self.cameraModeUList:SetList(self.CameraModes)
-	self.cameraModeParamUList:SetList(self.CameraModeParams)
-end
-
-function PhotoFuncCameraModeUIComponent:handleCameraModeParamClick(data)
-	self.funcOpenByParamId[data.paramId] = not self.funcOpenByParamId[data.paramId]
-
-	if data.paramId == self.CameraModeParamIds.ReferenceLine then
-		self.showReferenceLine = not self.showReferenceLine
-
-		self.view.referenceLineUWidget:SetActive(self.funcOpenByParamId[data.paramId])
-	elseif data.paramId == self.CameraModeParamIds.hiddenSelfPlayer then
-		if self.funcOpenByParamId[data.paramId] then
-			self:hiddenSelfPlayer()
-		else
-			self:showSelfPlayer()
-		end
-	elseif data.paramId == self.CameraModeParamIds.hiddenSelfPet then
-		if self.funcOpenByParamId[data.paramId] then
-			self:hiddenSelfPet()
-		else
-			self:showSelfPet()
-		end
-	end
-end
-
-function PhotoFuncCameraModeUIComponent:hiddenSelfPlayer()
-	if pg.me then
-		pg.me:setVisible(ClientConst.MODEL_VISIBLE_KEY.PHOTO, false)
-	end
-end
-
-function PhotoFuncCameraModeUIComponent:showSelfPlayer()
-	if pg.me then
-		pg.me:setVisible(ClientConst.MODEL_VISIBLE_KEY.PHOTO, true)
-	end
-end
-
-function PhotoFuncCameraModeUIComponent:hiddenSelfPet()
-	self.ctrl:setPetVisible(false)
-end
-
-function PhotoFuncCameraModeUIComponent:showSelfPet()
-	self.ctrl:setPetVisible(true)
-end
-
-function PhotoFuncCameraModeUIComponent:setSelfPlayerVisible(visible)
-	local paramId = self.CameraModeParamIds.hiddenSelfPlayer
-
-	self.funcOpenByParamId[paramId] = not visible
-	self.CameraModeParams[paramId + 1].selected = not visible
-
-	if visible then
-		self:showSelfPlayer()
-	else
-		self:hiddenSelfPlayer()
-	end
-
-	if self.haveRefreshed then
-		self.cameraModeParamUList:RefreshList()
-	end
-end
-
-function PhotoFuncCameraModeUIComponent:setSelfPetVisible(visible)
-	local paramId = self.CameraModeParamIds.hiddenSelfPet
-
-	self.funcOpenByParamId[paramId] = not visible
-	self.CameraModeParams[paramId + 1].selected = not visible
-
-	if visible then
-		self:showSelfPet()
-	else
-		self:hiddenSelfPet()
-	end
-
-	if self.haveRefreshed then
-		self.cameraModeParamUList:RefreshList()
-	end
+	self:onListScroll(self.scrollRectUScrollRect.normalizedScrollPosition)
 end
 
 function PhotoFuncCameraModeUIComponent:setFov(value)
@@ -304,6 +255,13 @@ function PhotoFuncCameraModeUIComponent:refreshFishEyeEffect(photoType)
 
 		pg.game.camera.photoCameraMode.cameraMode:EnableFishEye(cameraMode == self.CameraModeIds.FishEye)
 	end
+end
+
+function PhotoFuncCameraModeUIComponent:onListScroll(Vec2)
+	local needScrollable = self.scrollRectUScrollRect.needScrollable
+
+	self.btnArrowLeftUButton:SetActive(needScrollable and Vec2.x > 0)
+	self.btnArrowRightUButton:SetActive(needScrollable and Vec2.x < 1)
 end
 
 return PhotoFuncCameraModeUIComponent

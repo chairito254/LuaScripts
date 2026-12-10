@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Node_OnlyShowBubble.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Node_OnlyShowBubble.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,16 +11,16 @@ local PBT_Com_Node_OnlyShowBubble = {
 		properties = {},
 		pars = {
 			{
-				type = "string",
-				const = "",
 				value = "",
-				name = "tEmojiBubbleKey"
+				name = "tEmojiBubbleKey",
+				const = "",
+				type = "string"
 			},
 			{
-				type = "float",
-				const = 5,
 				value = "5",
-				name = "tTimeout"
+				name = "tTimeout",
+				const = 5,
+				type = "float"
 			}
 		},
 		attachments = {},

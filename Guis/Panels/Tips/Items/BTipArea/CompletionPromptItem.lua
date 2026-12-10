@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BTipArea\\CompletionPromptItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BTipArea\\CompletionPromptItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -26,20 +26,29 @@ function CompletionPromptItem:onUpdate()
 	self:refreshRemainTime()
 end
 
-function CompletionPromptItem:isActivityOpen()
+function CompletionPromptItem:isActivityOpen(data)
+	if data and data.type == 2 then
+		return true
+	end
+
 	return ActivityUtils.isOprActivityTabOpenByType(ActivityConst.EventType.PuppetCatch, pg.me)
 end
 
 function CompletionPromptItem:tryPopupItem()
-	if self:isQueueEmpty() or self:isReachTheLimit() or not self:isActivityOpen() then
+	if self:isQueueEmpty() or self:isReachTheLimit() or not self:isActivityOpen(self:peek()) then
 		return
 	end
 
 	self:setVisible(true)
 
 	local data = self:dequeue()
+	local duration = data.duration
 
-	data.endTime = Time.realSecondCache + (SysConfigData.LUCKYPET_TIP or 5)
+	if type(duration) ~= "number" or duration <= 0 then
+		duration = SysConfigData.LUCKYPET_TIP or 5
+	end
+
+	data.endTime = Time.realSecondCache + duration
 
 	self:addRunItem(data)
 	self:initUContainer(data)
@@ -60,6 +69,12 @@ function CompletionPromptItem:refreshRemainTime()
 end
 
 function CompletionPromptItem:recycleToast(data, force)
+	if NotNil(data.jumpHotKey) then
+		data.jumpHotKey.enabled = false
+		data.jumpHotKey.luaTrigger = nil
+		data.jumpHotKey = nil
+	end
+
 	self:requestRecycle(data, force, CS.XGUI.EInvokeTime.Custom1)
 end
 
@@ -95,8 +110,10 @@ function CompletionPromptItem:renderItem(item, data)
 	local rootButton = objectReference:GetRefValue("rootButton")
 	local taskNameUBaseText = objectReference:GetRefValue("taskNameUBaseText")
 	local petNameUBaseText = objectReference:GetRefValue("petNameUBaseText")
-
-	rootButton.luaClick = self:guardRunCallback(data, function()
+	local bossTaskUImage = objectReference:GetRefValue("bossTaskUImage")
+	local isWeeklyTask = data.type == 2
+	local jumping = false
+	local onClick = self:guardRunCallback(data, function()
 		if data.overrideClick then
 			data.overrideClick()
 
@@ -106,9 +123,11 @@ function CompletionPromptItem:renderItem(item, data)
 		local eventData = GameEventData[data.eventId]
 		local tabType = eventData and GameEventTypeData[eventData.eventType] and GameEventTypeData[eventData.eventType].tabType
 
-		if not tabType then
+		if not tabType or jumping then
 			return
 		end
+
+		jumping = isWeeklyTask
 
 		if item:CheckHasEvent(CS.XGUI.EInvokeTime.Custom2) then
 			item:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Custom2, self:guardRunCallback(data, function()
@@ -119,7 +138,23 @@ function CompletionPromptItem:renderItem(item, data)
 		end
 	end, item)
 
-	ClientTextUtils.setText(textPointsUBaseText, string.format("+%s", data.pointNum))
+	rootButton.luaClick = onClick
+
+	local keyUWidget = objectReference:GetRefValue("keyUWidget")
+
+	keyUWidget.visibility = isWeeklyTask and CS.XGUI.EVisibility.HitTestInvisible or CS.XGUI.EVisibility.Hidden
+
+	if isWeeklyTask then
+		local keyContent = keyUWidget:GetComponent("HotKeyContent")
+
+		data.jumpHotKey = LuaUIUtils.bindHotKey(keyUWidget.gameObject, "Hud/HelpTipEnter", onClick, keyContent)
+
+		if data.jumpHotKey then
+			data.jumpHotKey.enabled = true
+		end
+	end
+
+	ClientTextUtils.setText(textPointsUBaseText, data.hidePoints and "" or string.format("+%s", data.pointNum))
 
 	local eventName = GameEventTypeData[ActivityConst.EventType.PuppetCatch].name
 
@@ -127,19 +162,21 @@ function CompletionPromptItem:renderItem(item, data)
 
 	local petName = data.templateId and PetData[data.templateId] and PetData[data.templateId].name
 
-	ClientTextUtils.setText(petNameUBaseText, ClientTextUtils.concatByLanguage(pg.getLocalizationText(petName), pg.getGameString("LUCKYPET_FINISH")))
+	if data.overrideName then
+		ClientTextUtils.setText(petNameUBaseText, data.overrideName)
+	else
+		ClientTextUtils.setText(petNameUBaseText, ClientTextUtils.concatByLanguage(pg.getLocalizationText(petName), pg.getGameString("LUCKYPET_FINISH")))
+	end
 
 	if data.overrideTitle then
 		ClientTextUtils.setText(taskNameUBaseText, data.overrideTitle)
 	end
 
-	if data.overrideName then
-		ClientTextUtils.setText(petNameUBaseText, data.overrideName)
-	end
+	rootButton:TryChangePage("type", data.type or 0)
 
-	if data.type then
-		rootButton:TryChangePage("type", data.type)
-	end
+	bossTaskUImage.url = data.taskIcon or ""
+
+	textPointsUBaseText:SetActive(not data.hidePoints)
 end
 
 function CompletionPromptItem:onRecycleFinished(data, reason)

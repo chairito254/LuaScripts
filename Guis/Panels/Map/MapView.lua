@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapView.lua
 
 local UIView = require("Guis.UIView")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local SceneData = require("Data.scene_data")
 local MapAirWallHelper = require("GameApp.Map.MapAirWallHelper")
 local Utils = require("Common.Utils.Utils")
@@ -58,17 +59,18 @@ function MapView:findObjects()
 	self.consoleBarTransform = self.objectReference:GetRefValue("consoleBarTransform")
 	self.layoutTransUWidget = self.objectReference:GetRefValue("layoutTransUWidget")
 	self.virtualMouseField = self.objectReference:GetRefValue("virtualMouseFieldUVirtualMouseField")
+	self.virtualMouseHandleRectTransform = self.objectReference:GetRefValue("virtualMouseHandleRectTransform")
 	self.petDistributionUContainer = self.objectReference:GetRefValue("petDistributionUContainer")
 
 	local gatherInfoObjRef = self.gatherInfoUComponent:GetComponent("ObjectReference")
 
 	self.teaPartyGlobalTips = gatherInfoObjRef:GetRefValue("globalTipsRectTransform")
 	self.teaPartyArkTips = gatherInfoObjRef:GetRefValue("arkTipsRectTransform")
-	self.petDistributionUContainer.forceSyncLoad = true
+	self.mapContainerLoads = {}
 
-	self.petDistributionUContainer.gameObject:SetActiveEx(true)
+	self.petDistributionUContainer.gameObject:SetActiveEx(false)
 
-	self.mapScrollView = self.mapScroll.transform:Find("View"):GetComponent("RectTransform")
+	self.mapScrollView = self.mapScroll.scrollTool.viewRect
 
 	if pg.me ~= nil and pg.me.space ~= nil then
 		self:insertSceneId(pg.game.map:convertSceneId(pg.me.space.sceneId))
@@ -101,13 +103,7 @@ function MapView:isLocationInfoActive()
 end
 
 function MapView:setLocationInfoActive(enable)
-	local container = self.locationInfoUContainer
-
-	if IsNil(container) or IsNil(container.gameObject) then
-		return
-	end
-
-	container.gameObject:SetActiveEx(enable)
+	self:setMapContainerActive(self.locationInfoUContainer, enable)
 end
 
 function MapView:isPetAreaFloatActive()
@@ -121,41 +117,123 @@ function MapView:setPetAreaFloatActive(enable)
 		return
 	end
 
+	if not enable then
+		self:cancelMapContainerRender(container)
+	end
+
 	container:SetActive(enable)
 end
 
-function MapView:loadContainerContent(container)
+function MapView:setMapContainerActive(container, enable)
 	if IsNil(container) then
-		return nil
+		return
+	end
+
+	if not enable then
+		self:cancelMapContainerRender(container)
+	end
+
+	container.gameObject:SetActiveEx(enable)
+end
+
+function MapView:cancelMapContainerRender(container, releaseContent)
+	if IsNil(container) then
+		return
+	end
+
+	if releaseContent then
+		self.mapContainerLoads[container] = nil
+
+		container:DestroyContent()
+
+		return
+	end
+
+	local pending = self.mapContainerLoads[container]
+
+	if pending then
+		pending.render = nil
+		pending.afterRender = nil
+	end
+end
+
+function MapView:cancelMapContainerRenders()
+	for container in pairs(self.mapContainerLoads or {}) do
+		self:cancelMapContainerRender(container)
+	end
+end
+
+function MapView:loadMapContainer(container, render)
+	if self._destroyed or IsNil(self.widget) or self.widget.isClosing then
+		return
+	end
+
+	if IsNil(container) then
+		render(nil)
+
+		return
+	end
+
+	if not self:isWidgetActive(container) then
+		return
+	end
+
+	local pending = self.mapContainerLoads[container]
+
+	if pending then
+		pending.render = render
+		pending.afterRender = nil
+
+		return
 	end
 
 	if container:CheckURLLoaded() then
-		return container.content
+		render(container.content)
+
+		return
 	end
 
-	container.forceSyncLoad = true
+	pending = {
+		render = render
+	}
+	self.mapContainerLoads[container] = pending
 
-	local loaded
+	local function complete(content)
+		self.mapContainerLoads[container] = nil
 
-	container:LoadDefaultUrlManually(function(content)
-		loaded = content
+		if not pending.render or self._destroyed or IsNil(self.widget) or self.widget.isClosing or not self:isWidgetActive(container) then
+			return
+		end
+
+		pending.render(content)
+
+		if NotNil(content) and pending.afterRender and self:isWidgetActive(container) then
+			pending.afterRender()
+		end
+	end
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return self.mapContainerLoads[container] == pending
+	end, complete, function()
+		complete(nil)
 	end)
-
-	if NotNil(loaded) then
-		return loaded
-	end
-
-	return container.content
 end
 
-function MapView:getLocationInfoContent()
-	return self:loadContainerContent(self.locationInfoUContainer)
+function MapView:afterMapSidebarRender(callback)
+	local container = self:isLocationInfoActive() and self.locationInfoUContainer or self:isTaskPerformanceActive() and self.taskPerformanceUContainer or self:isPetAreaFloatActive() and self.petAreaFloatUContainer
+	local pending = container and self.mapContainerLoads[container]
+
+	if pending and pending.render then
+		pending.afterRender = callback
+	else
+		callback()
+	end
 end
 
 function MapView:getLocationInfoContentIfLoaded()
 	local container = self.locationInfoUContainer
 
-	if IsNil(container) or not container:CheckURLLoaded() then
+	if not self:isLocationInfoActive() or not container:CheckURLLoaded() then
 		return nil
 	end
 
@@ -163,7 +241,7 @@ function MapView:getLocationInfoContentIfLoaded()
 end
 
 function MapView:getLocationInfoObjectReference()
-	local content = self:getLocationInfoContent()
+	local content = self:getLocationInfoContentIfLoaded()
 
 	if IsNil(content) then
 		return nil
@@ -173,7 +251,7 @@ function MapView:getLocationInfoObjectReference()
 end
 
 function MapView:changeLocationInfoPage(name, page)
-	local content = self:getLocationInfoContent()
+	local content = self:getLocationInfoContentIfLoaded()
 
 	if IsNil(content) then
 		return
@@ -187,17 +265,15 @@ function MapView:isTaskPerformanceActive()
 end
 
 function MapView:setTaskPerformanceActive(enable)
-	local container = self.taskPerformanceUContainer
-
-	if IsNil(container) or IsNil(container.gameObject) then
-		return
-	end
-
-	container.gameObject:SetActiveEx(enable)
+	self:setMapContainerActive(self.taskPerformanceUContainer, enable)
 end
 
 function MapView:getTaskPerformanceContent()
-	return self:loadContainerContent(self.taskPerformanceUContainer)
+	local container = self.taskPerformanceUContainer
+
+	if NotNil(container) and container:CheckURLLoaded() then
+		return container.content
+	end
 end
 
 function MapView:getTaskPerformanceObjectReference()
@@ -218,16 +294,6 @@ function MapView:changeTaskPerformancePage(name, page)
 	end
 
 	content:TryChangePage(name, page)
-end
-
-function MapView:getPetAreaFloatObjectReference()
-	local content = self:loadContainerContent(self.petAreaFloatUContainer)
-
-	if IsNil(content) then
-		return nil
-	end
-
-	return content:GetComponent("ObjectReference")
 end
 
 function MapView:insertSceneId(sceneId)
@@ -326,6 +392,8 @@ function MapView:insertSceneId(sceneId)
 
 	local fogMapFogGeneratorTrans = objectReference:GetRefValue("fogMapFogGenerator")
 
+	self.fogTransform = fogMapFogGeneratorTrans and fogMapFogGeneratorTrans.transform or nil
+
 	if fogMapFogGeneratorTrans then
 		self.fogMapFogGenerator = fogMapFogGeneratorTrans:GetComponent("MapFogGenerator")
 	else
@@ -396,10 +464,10 @@ function MapView:destroy()
 	UIView.destroy(self)
 end
 
-function MapView:displayUINode(nodeName, display)
-	local node = self.mapScrollContent.transform:Find(nodeName)
+function MapView:displayUINode(refKey, display)
+	local node = self.mapScrollContent:GetComponent("ObjectReference"):GetRefValue(refKey)
 
-	if not node then
+	if IsNil(node) then
 		return
 	end
 
@@ -411,8 +479,8 @@ function MapView:displayUINode(nodeName, display)
 end
 
 function MapView:refreshNode()
-	for nodeName, display in pairs(pg.game.map.mapNodeDisplayStatus) do
-		self:displayUINode(nodeName, display)
+	for refKey, display in pairs(pg.game.map.mapNodeDisplayStatus) do
+		self:displayUINode(refKey, display)
 	end
 end
 

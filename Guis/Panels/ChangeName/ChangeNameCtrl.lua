@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChangeName\\ChangeNameCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChangeName\\ChangeNameCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -9,7 +9,6 @@ local ChangeNameCtrl = Class.LightClass("ChangeNameCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Const = require("Common.Const.Const")
 local SysNoticeData = require("Data.sys_notice_data")
-local CallbackHandler = require("Core.Common.CallbackHandler")
 local SysConfigData = require("Data.sys_config_data")
 local ItemData = require("Data.item_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
@@ -20,10 +19,6 @@ local EditType = {
 	GroupName = 2,
 	Remark = 1
 }
-
-local function getPlainInputText(text)
-	return tostring(text or ""):gsub("<[^>]->", "")
-end
 
 function ChangeNameCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -38,7 +33,11 @@ function ChangeNameCtrl:onCreate(info)
 	self.editType = self.info.editType or EditType.Name
 	self.playerId = self.info.playerId
 	self.groupId = self.info.groupId
-	self.originText = self.editType == EditType.Remark and getPlainInputText(info.initialInputText) or info.initialInputText
+	self.originText = self.info.initialInputText
+
+	if self.editType == EditType.Remark then
+		self.originText = ClientTextUtils.removeRichText(tostring(self.originText or ""))
+	end
 
 	ClientTextUtils.setText(self.view.txtTitleUSDFText, pg.getGameString("EDIT_NAME"))
 	ClientTextUtils.setText(self.view.tipsUSDFText, pg.getFormatText(pg.getGameString("EDIT_NAME_LENGTH_LIMIT"), SysConfigData.playerNameMaxLen))
@@ -165,6 +164,22 @@ function ChangeNameCtrl:onConfirmButtonClick()
 		return
 	end
 
+	if self.editType == EditType.Name then
+		if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.CHANGE_PLAYER_NAME) then
+			return
+		end
+
+		if ClientTextUtils.containsBlank(self.newArgs) then
+			pg.global.showBubbleMessageRaw(pg.getGameString("PLAYER_NAME_CONTAINS_BLANK"), 2)
+
+			return
+		end
+	end
+
+	if not ClientTextUtils.checkPlainTextInput(self.newArgs) then
+		return
+	end
+
 	if self.editType == EditType.Remark then
 		self:changeFriendRemark()
 	elseif self.editType == EditType.Name then
@@ -199,28 +214,6 @@ function ChangeNameCtrl:changeChatGroupName()
 end
 
 function ChangeNameCtrl:changePlayerName()
-	if self.playerNameChangeCooldownTimer ~= nil then
-		return
-	end
-
-	self.newArgs = self.newArgs or self.view.inputFieldUTMPInputField.text
-
-	if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.CHANGE_PLAYER_NAME) then
-		return
-	end
-
-	if ClientTextUtils.containsBlank(self.newArgs) then
-		pg.global.showBubbleMessageRaw(pg.getGameString("PLAYER_NAME_CONTAINS_BLANK"), 2)
-
-		return
-	end
-
-	if ClientTextUtils.containsRichText(self.newArgs) then
-		pg.global.showBubbleMessageRaw(pg.getGameString("CONTENT_CONTAINS_RICH_TEXT"), 2)
-
-		return
-	end
-
 	for id, val in pairs(SysConfigData.playerNameCost) do
 		local curItemCount = ItemUtils.getItemCountById(pg.me, id) or 0
 
@@ -240,7 +233,7 @@ function ChangeNameCtrl:changePlayerName()
 	end
 
 	self:startPlayerNameChangeCooldown()
-	pg.me:serverMsg("RPC_CS_ChangePlayerName", self.newArgs, CallbackHandler(self, "changePlayerName"))
+	pg.me:serverMsg("RPC_CS_ChangePlayerName", self.newArgs)
 end
 
 function ChangeNameCtrl:updatePlayerNameChangeCooldownView(remainSeconds)

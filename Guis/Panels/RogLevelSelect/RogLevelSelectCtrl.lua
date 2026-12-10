@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogLevelSelect\\RogLevelSelectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogLevelSelect\\RogLevelSelectCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -46,7 +46,7 @@ RogLevelSelectCtrl.messages = {
 		true
 	},
 	[MessageName.ROGUE_SEASON_WEEKLY_REWARD_UPDATE] = {
-		"refreshSeasonWeeklyRewardRedDot",
+		"refreshSeasonWeeklyReward",
 		true
 	},
 	[MessageName.ROGUE_SEASON_CHANGE] = {
@@ -64,6 +64,12 @@ RogLevelSelectCtrl.TalentState = {
 
 function RogLevelSelectCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+
+	if not pg.space then
+		self:close()
+
+		return
+	end
 
 	if pg.space:isRogueEnv() then
 		pg.global.ui.tips:showTextTip(pg.getGameString("ROGUE_TIP_IN_ROGUE"))
@@ -145,8 +151,9 @@ function RogLevelSelectCtrl:initSeasonWeeklyReward()
 	end)
 end
 
-function RogLevelSelectCtrl:refreshSeasonWeeklyRewardRedDot()
+function RogLevelSelectCtrl:refreshSeasonWeeklyReward()
 	RogueUtils.refreshSeasonWeeklyRewardRedDot()
+	self:refreshList()
 end
 
 function RogLevelSelectCtrl:onRogueSeasonChanged()
@@ -168,11 +175,11 @@ function RogLevelSelectCtrl:onRogueSeasonChanged()
 end
 
 RogLevelSelectCtrl.TitleTab = {
-	Rank = 4,
-	Book = 3,
 	BuffShop = 2,
 	Talent = 1,
-	Level = 0
+	Level = 0,
+	Rank = 4,
+	Book = 3
 }
 
 function RogLevelSelectCtrl:initTitleTab()
@@ -457,7 +464,7 @@ function RogLevelSelectCtrl:initTalentPanel()
 	self.needGoToIndex = 0
 
 	function self.view.talentUList.luaRenderItem(button, index, data)
-		local list = button:GetChild("List"):GetComponent("UList")
+		local list = button:GetComponent("ObjectReference"):GetRefValue("listUList")
 
 		function list.luaRenderItem(button2, index2, data2)
 			button2:SetActiveFastest(not data2.empty)
@@ -1183,6 +1190,9 @@ end
 
 function RogLevelSelectCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+	self:killTimer(self.autoUnlockTimer)
+
+	self.autoUnlockTimer = nil
 
 	local isNewSeason = self:checkFirstOpenInCurrentSeason()
 	local eventName = isNewSeason and CS.XGUI.EInvokeTime.Custom2 or CS.XGUI.EInvokeTime.Custom1
@@ -1190,10 +1200,16 @@ function RogLevelSelectCtrl:onOpen(info)
 
 	self.view.rootComponent:InvokeCallback(eventName)
 
-	if pg.me and pg.me.rogueSeasonPendingRewardIds and #pg.me.rogueSeasonPendingRewardIds > 0 then
-		self:startTimer(function()
-			pg.global.ui:open(UIConst.UI_ID_ROGUE_AUTO_UNLOCK_POPUP)
-			pg.me:serverMsg("RPC_CS_ReceiveRogueSeasonReward")
+	if pg.me.rogueSeasonLastMaxDifficulty and pg.me.rogueSeasonLastMaxDifficulty >= 1 and isNewSeason then
+		self.autoUnlockTimer = self:startTimer(function()
+			self:killTimer(self.autoUnlockTimer)
+
+			self.autoUnlockTimer = nil
+
+			pg.global.ui:open(UIConst.UI_ID_ROGUE_AUTO_UNLOCK_POPUP, {
+				lastMaxUnlockLabel = pg.me.rogueSeasonLastMaxDifficulty,
+				seasonId = pg.me.rogueSeasonId
+			})
 		end, delayTime)
 	end
 end
@@ -1208,6 +1224,10 @@ function RogLevelSelectCtrl:onHide()
 end
 
 function RogLevelSelectCtrl:onDestroy()
+	self:killTimer(self.autoUnlockTimer)
+
+	self.autoUnlockTimer = nil
+
 	pg.global.ui.tips:hideDropHint()
 	pg.game.audio:playBgm(nil, AudioConst.BgmPriority.RogueUI)
 

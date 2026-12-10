@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_NPC_Novice_ReadyToFight.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_NPC_Novice_ReadyToFight.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_NPC_Novice_ReadyToFight = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_NPC_Novice_ReadyToFight",
 		useForRoute = false,
-		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_NPC_Novice_ReadyToFight",
 		version = 11,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				name = "tTarget",
-				type = "int",
 				value = "0",
-				const = 0
+				type = "int"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "27",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "30",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -61,8 +61,8 @@ local PBT_NPC_Novice_ReadyToFight = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "29",
+						class = "Action",
 						properties = {
 							{
 								Method = {

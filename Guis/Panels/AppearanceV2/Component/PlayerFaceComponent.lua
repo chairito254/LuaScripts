@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerFaceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerFaceComponent.lua
 
 local Class = require("Core.Framework.Class")
 local logger = require("Core.Log.LoggerManager").getLogger("Appearance")
@@ -33,28 +33,28 @@ PlayerFaceComponent.TEMP_TEST_PRESETS = {
 		{
 			claimed = true,
 			quality = 3,
-			name = "测试捏脸·清爽",
-			icon = "$UI_Img_Avatar_PinchFace_Preset_110007.png"
+			icon = "$UI_Img_Avatar_PinchFace_Preset_110007.png",
+			name = "测试捏脸·清爽"
 		},
 		{
 			claimed = false,
 			quality = 5,
-			name = "测试捏脸·温柔",
-			icon = "$UI_Img_Avatar_PinchFace_Preset_110008.png"
+			icon = "$UI_Img_Avatar_PinchFace_Preset_110008.png",
+			name = "测试捏脸·温柔"
 		}
 	},
 	makeupCustom = {
 		{
 			claimed = true,
 			quality = 4,
-			name = "测试自定义·日常",
-			icon = "$UI_Makeup_Preset_840002.png"
+			icon = "$UI_Makeup_Preset_840002.png",
+			name = "测试自定义·日常"
 		},
 		{
 			claimed = false,
 			quality = 5,
-			name = "测试自定义·舞台",
-			icon = "$ui_item_840003.png"
+			icon = "$ui_item_840003.png",
+			name = "测试自定义·舞台"
 		}
 	}
 }
@@ -726,7 +726,7 @@ function PlayerFaceComponent:renameFacePreset(data)
 			return
 		end
 
-		if type(newName) ~= "string" or newName == "" or newName:match("^%s*$") or ClientTextUtils.containsRichText(newName) then
+		if type(newName) ~= "string" or newName == "" or newName:match("^%s*$") then
 			pg.global.showBubbleMessageRaw(pg.getGameString("NAME_NOT_VALID"))
 
 			return true
@@ -742,12 +742,17 @@ function PlayerFaceComponent:renameFacePreset(data)
 			self.facePresetDialog = nil
 		end
 	end, {
+		plainTextOnly = true,
 		characterLimit = 14,
 		text = current.name or ""
 	})
 end
 
 function PlayerFaceComponent:restoreMakeupSuitPreview()
+	if self.facePresetDialog and self.facePresetDialog.kind == "makeupSuit" then
+		self.facePresetDialog = nil
+	end
+
 	local hadPreview = self.ctrl and self.ctrl._makeupSuitPreview ~= nil
 	local restored, err = AppearanceFacePresetService.restoreMakeupSuitPreview(self.ctrl)
 
@@ -763,6 +768,71 @@ function PlayerFaceComponent:restoreMakeupSuitPreview()
 	end
 
 	return true
+end
+
+function PlayerFaceComponent:onMakeupSuitClicked(data)
+	if self.facePresetDialog or self.isOpeningFaceEditor then
+		return
+	end
+
+	local owner, player = self.ctrl, pg.me
+	local scene, presetKey = owner.avatarScene, owner.curPresetKey
+	local entity = scene and scene:getCurEntity()
+	local MakeupComponent = require("Guis.Panels.Avatar.Component.MakeupComponent")
+	local ok, needsConfirm, err = pcall(MakeupComponent.shouldConfirmMakeupSuit, scene, presetKey, self.avatarModel)
+
+	if not ok or needsConfirm == nil then
+		logger:warn("Appearance makeup suit confirmation failed: %s", tostring(ok and err or needsConfirm))
+		pg.global.showBubbleMessageRaw(pg.getGameString("FAILED"), 3)
+
+		return
+	end
+
+	if not needsConfirm then
+		self:applyMakeupSuit(data)
+
+		return
+	end
+
+	local dialog = {
+		kind = "makeupSuit"
+	}
+
+	self.facePresetDialog = dialog
+
+	local function isCurrent()
+		local selected = self.faceOptionList.selectedItem
+
+		return self.ctrl == owner and self.isActive and pg.me == player and owner.curComponent == self and owner.avatarScene == scene and not scene.expire and scene:getCurEntity() == entity and owner.curPresetKey == presetKey and self:getOptionCategory() == "makeupSuit" and selected and selected.category == data.category and selected.id == data.id
+	end
+
+	local function cancel()
+		if self.facePresetDialog ~= dialog then
+			return
+		end
+
+		self.facePresetDialog = nil
+
+		if isCurrent() then
+			self:refreshOptionList()
+		end
+	end
+
+	pg.global.showConfirmMsgRaw(pg.getGameString("MAKEUP_SUIT_CONFIRM_TITLE"), pg.getGameString("MAKEUP_SUIT_CONFIRM_DESC"), function()
+		if self.facePresetDialog ~= dialog then
+			return
+		end
+
+		self.facePresetDialog = nil
+
+		if not isCurrent() then
+			return
+		end
+
+		self:applyMakeupSuit(data)
+	end, false, cancel, nil, nil, {
+		onSupersededCb = cancel
+	})
 end
 
 function PlayerFaceComponent:applyMakeupSuit(data)
@@ -856,7 +926,7 @@ function PlayerFaceComponent:onFaceOptionClicked(data)
 	end
 
 	if data.category == "makeupSuit" then
-		self:applyMakeupSuit(data)
+		self:onMakeupSuitClicked(data)
 
 		return
 	end

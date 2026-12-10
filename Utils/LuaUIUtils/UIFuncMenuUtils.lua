@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIFuncMenuUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIFuncMenuUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,8 +16,23 @@ local NoticeDef = require("Common.NoticeDef")
 local SysConfigData = require("Data.sys_config_data")
 local HudFuncData = require("Data.hud_func_button_data")
 local UIConst = require("Const.UIConst")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 
 return function(LuaUIUtils)
+	function LuaUIUtils.getFuncHudIcon(functionName, defaultIcon)
+		if functionName == "HOMELANDSEASON" then
+			local seasonId = pg.me and pg.me.homeSeasonId
+			local resourceConfig = HomeSeasonSkinResourceData[seasonId]
+			local icon = resourceConfig and resourceConfig.seasonHudImage
+
+			if icon and icon ~= "" then
+				return icon
+			end
+		end
+
+		return defaultIcon
+	end
+
 	function LuaUIUtils.getFuncMenuConfigId()
 		local configId = 1
 

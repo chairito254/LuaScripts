@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonShop\\SeasonShopCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonShop\\SeasonShopCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local RedDotConst = require("Const.RedDotConst")
@@ -10,10 +10,10 @@ local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local SeasonShopCtrl = Class.LightClass("SeasonShopCtrl", ShopBaseCtrl)
 local SEASON_ITEM_STATE = {
-	TEXT_LOCKED = 1,
-	CURRENCY_LOCKED = 0,
 	NORMAL = 3,
-	COUNT_DOWN_LOCKED = 2
+	COUNT_DOWN_LOCKED = 2,
+	TEXT_LOCKED = 1,
+	CURRENCY_LOCKED = 0
 }
 local SEASON_ITEM_SELECTED_STATE = {
 	UNSELECTED = 0,
@@ -57,24 +57,13 @@ end
 function SeasonShopCtrl:onOpen(info)
 	info = self:_resolveOpenInfo(info)
 
-	self:_applySeasonLobbyBgm(info)
 	SeasonShopCtrl.super.onOpen(self, info)
 	self:refreshSeasonCountDown()
 	self:refreshTitleInfo()
 end
 
-function SeasonShopCtrl:_applySeasonLobbyBgm(info)
-	local bgm = info and info.seasonLobbyBgm or nil
-
-	if self.uiConfig.bgm == bgm then
-		return
-	end
-
-	self.uiConfig.bgm = bgm
-
-	if self:checkUIVisible() then
-		self.adapter:refreshUIBgm()
-	end
+function SeasonShopCtrl:getShopBgm(info)
+	return SeasonShopCtrl.super.getShopBgm(self, info) or info and info.seasonLobbyBgm
 end
 
 function SeasonShopCtrl:checkCanOpen(showNotice, info)
@@ -150,7 +139,8 @@ function SeasonShopCtrl:onVisibleChange(visible)
 end
 
 function SeasonShopCtrl:_getWeeklyShopTagType()
-	local firstShopTag = self.shopBuyComponent and self.shopBuyComponent.shopTags and self.shopBuyComponent.shopTags[1]
+	local tags = self.shopBuyComponent and self.shopBuyComponent.candidateShopTags
+	local firstShopTag = tags and tags[1]
 
 	return firstShopTag and firstShopTag.id
 end
@@ -162,7 +152,8 @@ function SeasonShopCtrl:_isWeeklyShopTag(shopTagType)
 end
 
 function SeasonShopCtrl:_getSeasonShopTagType()
-	local seasonShopTag = self.shopBuyComponent and self.shopBuyComponent.shopTags and self.shopBuyComponent.shopTags[2]
+	local tags = self.shopBuyComponent and self.shopBuyComponent.candidateShopTags
+	local seasonShopTag = tags and tags[2]
 
 	return seasonShopTag and seasonShopTag.id
 end

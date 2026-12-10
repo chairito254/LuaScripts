@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphCameraBlendNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphCameraBlendNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local DialogueGraphCameraBlendNode = DialogueGraphFlowNode.extend("DialogueGraphCameraBlendNode")
@@ -51,6 +51,13 @@ end
 function DialogueGraphCameraBlendNode.run(ctx)
 	if ctx:inputPort() == "StopDof" then
 		stopDof(ctx)
+
+		return
+	end
+
+	if ctx:callCmd(NodeFunc.CAMERA_ARE_BLEND_NODES_DISABLED) == true then
+		ctx:triggerFlow("Finish")
+		ctx:triggerFlow("Out")
 
 		return
 	end

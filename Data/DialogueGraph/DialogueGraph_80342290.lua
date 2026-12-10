@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80342290.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80342290.lua
 
 return {
 	schema = 1,
@@ -87,12 +87,12 @@ return {
 				}
 			},
 			fields = {
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
-				nodeMode = 0,
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -261,6 +261,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -274,8 +275,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -288,9 +290,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -323,17 +323,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 202062,
-				matchAudioDuration = true,
-				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202062,
+				matchAudioDuration = true,
+				duration = 7,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -359,6 +363,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -372,8 +377,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -386,9 +392,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -421,17 +425,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 2,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -463,17 +471,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -505,17 +517,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 2,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -547,17 +563,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -589,17 +609,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -625,6 +649,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -638,8 +663,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -652,9 +678,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -687,17 +711,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 6,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -729,17 +757,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -771,17 +803,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -813,17 +849,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 7,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -855,17 +895,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -897,17 +941,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 7,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -939,17 +987,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 3,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 3,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -981,17 +1033,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -1017,6 +1073,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -1030,8 +1087,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -1044,9 +1102,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -1079,17 +1135,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1121,17 +1181,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1163,17 +1227,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 6,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1205,17 +1273,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 3,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 3,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1247,17 +1319,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1289,17 +1365,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 6,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -1325,6 +1405,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -1338,8 +1419,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -1352,9 +1434,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -1387,17 +1467,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 2,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1429,17 +1513,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1471,17 +1559,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 6,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1513,17 +1605,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1555,17 +1651,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 4,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1597,17 +1697,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1639,17 +1743,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = 83534872,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = 83534872,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -1675,6 +1783,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -1688,8 +1797,9 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -1702,9 +1812,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						callFriends = true
 					}
 				}
 			},
@@ -1743,17 +1851,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 5,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1791,17 +1903,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Idle",
-				skipTime = 0.5,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 2,
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -1839,17 +1955,21 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 202052,
-				matchAudioDuration = true,
-				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = 202052,
+				matchAudioDuration = true,
+				duration = 7,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {

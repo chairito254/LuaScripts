@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIBaseMethodUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIBaseMethodUtils.lua
 
 local AIBaseMethodUtils = {}
 local Utils = require("Common.Utils.Utils")
@@ -9,7 +9,7 @@ local AnimationUtils = require("Common.Utils.AnimationUtils")
 local Const = require("Common.Const.Const")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local AutoPathFindUtils = require("Common.Utils.AutoPathFindUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local EBTStatus = enums.EBTStatus
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local EBTRootState = BaseEnum.EBTRootState

@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpGet\\BpGetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpGet\\BpGetCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BpGetCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local BattlePassSeasonUI = require("Guis.Panels.BattlePass.BattlePassSeasonUI")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
@@ -25,6 +26,10 @@ local GEAR_TO_NEXT_TYPE = {
 	[ActivityConst.BattlePassGear.Pay1] = 1,
 	[ActivityConst.BattlePassGear.Pay2] = 2
 }
+
+function BpGetCtrl:prepareViewContent(mediator, complete)
+	BattlePassSeasonUI.prepareViewContent(self, mediator, complete)
+end
 
 function BpGetCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)

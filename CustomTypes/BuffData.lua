@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\BuffData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\BuffData.lua
 
 local Class = require("Core.Framework.Class")
 local CustomDict = require("Core.PropertySync.CustomDict")
@@ -28,7 +28,13 @@ function BuffData:tostring(mode)
 	end
 
 	if paramsMap.expiredTime and self.owner then
-		local remainTtime = paramsMap.expiredTime - self.owner.space:getGameTime()
+		local now = self.owner.space:getGameTime()
+
+		if not AbilityConst.BUFF_BREAK_ID_SET[paramsMap.templateId] then
+			now = self.owner:getBuffTime(now)
+		end
+
+		local remainTtime = paramsMap.expiredTime - now
 
 		buffInfo = buffInfo .. "\t\t" .. "remainTtime" .. ": " .. remainTtime .. "s\n"
 	end

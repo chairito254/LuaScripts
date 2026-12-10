@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerAccessoryGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerAccessoryGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -23,10 +23,10 @@ end
 
 function PlayerAccessoryGamePadComponent:initAreas()
 	self.navigation.AREAS = {
-		ACCESSORY_AREA = 2,
 		SLOT_AREA = 1,
 		AREA_VALUE_ADJUST = 4,
-		AREA_SOURCE = 3
+		AREA_SOURCE = 3,
+		ACCESSORY_AREA = 2
 	}
 	self.navigation.SLOT_AREA = {
 		[self.navigation.MOVE_DIRECTION.UP] = self.navigation.AREAS.SLOT_AREA,

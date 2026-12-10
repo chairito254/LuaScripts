@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10051_ChaseSheep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10051_ChaseSheep.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_10051_ChaseSheep = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_10051_ChaseSheep",
 		useForRoute = false,
 		version = 8,
-		name = "ParmonBehaviorTree/SubTree/PBT_10051_ChaseSheep",
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
+				value = "0",
 				name = "tTargetActorId",
-				value = "0"
+				type = "int",
+				const = 0
 			},
 			{
-				type = "float",
-				const = 0,
+				value = "0",
 				name = "Speed",
-				value = "0"
+				type = "float",
+				const = 0
 			},
 			{
-				type = "float",
-				const = 0,
+				value = "0",
 				name = "StopDist",
-				value = "0"
+				type = "float",
+				const = 0
 			}
 		},
 		attachments = {},

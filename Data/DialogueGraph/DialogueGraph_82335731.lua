@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82335731.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82335731.lua
 
 return {
 	startNodeId = 1,
@@ -90,9 +90,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -132,9 +131,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				playStartLoopEndVInput = true,
 				loopDurationVInput = 50,
-				playableStateVInput = "HideMimicry_Start",
-				playStartLoopEndVInput = true
+				playableStateVInput = "HideMimicry_Start"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -143,11 +142,11 @@ return {
 				}
 			},
 			fields = {
-				isLooping = false,
-				entityType = 1,
 				templateId = 1045100,
 				processingTime = 1.417,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 1,
 				aniStateList = {
 					"HideMimicry_Start",
 					"HideMimicry_Idle",
@@ -208,6 +207,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},

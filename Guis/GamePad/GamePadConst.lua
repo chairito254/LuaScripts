@@ -1,10 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\GamePad\\GamePadConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\GamePad\\GamePadConst.lua
 
 local GamePadConst = {}
 
 GamePadConst.LEFT_STICK_MOVE_THRESHOLD = 0.6
 GamePadConst.LONG_PRESS_THRESHOLD = 0.55
 GamePadConst.FUNCTION_INDEX = {
+	Y = 2,
+	X = 1,
 	RIGHT_STICK = 18,
 	LEFT_STICK = 17,
 	START = 16,
@@ -20,13 +22,11 @@ GamePadConst.FUNCTION_INDEX = {
 	RS = 6,
 	LS = 5,
 	A = 4,
-	B = 3,
-	Y = 2,
-	X = 1
+	B = 3
 }
 GamePadConst.INPUT_STATE = {
-	CANCELED = "Canceled",
-	PERFORMED = "Performed"
+	PERFORMED = "Performed",
+	CANCELED = "Canceled"
 }
 GamePadConst.INDEX_TO_PATH = {
 	[GamePadConst.FUNCTION_INDEX.X] = "Raw/GamepadButtonWest",
@@ -49,11 +49,11 @@ GamePadConst.INDEX_TO_PATH = {
 	[GamePadConst.FUNCTION_INDEX.RIGHT_STICK] = "Raw/GamepadRightStickMove"
 }
 GamePadConst.MOVE_DIRECTION = {
-	DOWN = -2,
-	UP = -1,
 	NONE = 0,
 	RIGHT = -4,
-	LEFT = -3
+	LEFT = -3,
+	DOWN = -2,
+	UP = -1
 }
 GamePadConst.DIRECTION_MOVE_VALUE = {
 	[GamePadConst.MOVE_DIRECTION.UP] = -1,

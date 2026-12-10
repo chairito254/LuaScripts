@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatActionTool.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatActionTool.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -28,7 +28,7 @@ local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local BuffCalcValueData = require("Data.buff_calc_value_data")
 local AbilityCalcValData = require("Data.ability_calc_value_data")
 local TimelineCalcValData = require("Data.timeline_calc_value_data")
-local ECSConst = require("Const.ECSConst")
+local ECSConst = require("Common.Const.ECSConst")
 local ActorCombatAttribute = require("Common.Ability.Attribute.ActorCombatAttribute")
 local Vector3 = Vector3
 local Quaternion = Quaternion
@@ -261,7 +261,11 @@ function CombatActionTool.getTargetCurrentControllingTarget(actorId, targetName)
 
 		if entity then
 			if Utils.isPlayer(entity) and entity.controlState == Const.CONTROL_STATE_CONTROL and targetName ~= "getCacheVal" then
-				actorId = entity:getCurPetEntity().actorId
+				local curPet = entity:getCurPetEntity()
+
+				if curPet then
+					actorId = curPet.actorId or actorId
+				end
 			elseif Utils.isPet(entity) then
 				local masterEntity = entity:getMasterEntity()
 				local curTgtPetEntity = masterEntity and masterEntity:getCurPetEntity()
@@ -296,9 +300,68 @@ function CombatActionTool.isTreatedAsMasterForAbilityEvent(casterEnt)
 	return Utils.isSpellField(casterEnt) or (Utils.isCreation(casterEnt) or Utils.isPuppet(casterEnt)) and casterEnt.notifyMasterAbilityEvent
 end
 
+function CombatActionTool.shouldSyncAttackEvent(space)
+	return space and (space:isMultiPlayerEnv() or space:isPvpEnv() or space.isPlayerDuel and space:isPlayerDuel())
+end
+
+function CombatActionTool.notifyCombatEvent(target, eventName, context, sync, selfOnly)
+	if sync and pg.component == "client" then
+		return
+	end
+
+	local subject = target.subject
+
+	if sync and pg.component == "game" and subject.blockEventName ~= eventName and not subject.notifyRecord[eventName] then
+		local info = context:getRPCDynamicInfo()
+
+		if context.damageData then
+			info.damageData = {
+				elementType = context.damageData.elementType
+			}
+		end
+
+		target:allClientsMsgNoGC("RPC_SC_NotifyCombatEvent", eventName, context.actorId, info, selfOnly or false)
+	end
+
+	if selfOnly then
+		return subject:notifySelf(eventName, context)
+	end
+
+	return subject:notify(eventName, context)
+end
+
+function CombatActionTool.notifyAttackEvent(caster, context, sync)
+	if not caster or not caster.subject then
+		return
+	end
+
+	local master
+
+	if caster.getMasterEntity and CombatActionTool.isTreatedAsMasterForAbilityEvent(caster) then
+		master = caster:getMasterEntity()
+	end
+
+	local eventName = AbilityConst.COMBAT_EVENT_ATTACK
+
+	CombatActionTool.notifyCombatEvent(caster, eventName, context, sync, master ~= nil)
+
+	if master and master.subject then
+		CombatActionTool.notifyCombatEvent(master, eventName, context, sync)
+	end
+end
+
 function CombatActionTool.notifyCasterEvent(casterEnt, eventName, ...)
 	if not casterEnt or not casterEnt.subject then
 		return
+	end
+
+	if eventName == AbilityConst.COMBAT_EVENT_ON_ADD_ECS_ELEMENT_ON_TARGET then
+		local element, targetActorId, amount = ...
+		local target = pg.getEntityByActorId(targetActorId)
+
+		if amount and amount > 0 and target and target.recordElementSkillHit then
+			target:recordElementSkillHit(element, casterEnt)
+		end
 	end
 
 	local masterEnt = casterEnt.getMasterEntity and casterEnt:getMasterEntity()
@@ -1387,7 +1450,213 @@ function CombatActionTool.returnShape(shape)
 	end
 end
 
-function CombatActionTool.getCriticalDamageRatio(casterCombatAttribute, targetCombatAttribute, calcInfo, ability, isInBreak, overrideAbilityType)
+function CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+	local attributeName = calcInfo and AttributeConst.ID2NAME[attributeId]
+	local modifierValue = attributeName and calcInfo[attributeName]
+
+	if modifierValue == nil then
+		return value
+	end
+
+	return ActorCombatAttribute.clampAttributeValue(attributeId, value + modifierValue)
+end
+
+function CombatActionTool.getSkillDamageRealAttribValue(combatContext, combatAttribute, attributeId)
+	local value = combatAttribute and combatAttribute:getRealAttribValue(attributeId) or 0
+	local calcInfo = combatContext and combatContext.activeSkillDamageCalcInfo
+
+	if not calcInfo then
+		return value
+	end
+
+	return CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+end
+
+function CombatActionTool.getSkillDamageAttribValue(combatContext, combatAttribute, attributeId)
+	local value = combatAttribute and combatAttribute:getAttribValue(attributeId) or 0
+	local calcInfo = combatContext and combatContext.activeSkillDamageCalcInfo
+
+	if not calcInfo then
+		return value
+	end
+
+	return CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+end
+
+function CombatActionTool.getSkillDamageTargetRealAttribValue(combatContext, combatAttribute, attributeId)
+	local value = combatAttribute and combatAttribute:getRealAttribValue(attributeId) or 0
+	local calcInfo = combatContext and combatContext.activeSkillDamageTargetCalcInfo
+
+	if not calcInfo then
+		return value
+	end
+
+	return CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+end
+
+function CombatActionTool.getSkillDamageTargetRawAttribValue(combatContext, combatAttribute, attributeId)
+	local value = combatAttribute and combatAttribute:getRawAttribValue(attributeId) or 0
+	local calcInfo = combatContext and combatContext.activeSkillDamageTargetCalcInfo
+
+	if not calcInfo then
+		return value
+	end
+
+	return CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+end
+
+function CombatActionTool.getSkillDamageTargetAttribValue(combatContext, combatAttribute, attributeId)
+	local value = combatAttribute and combatAttribute:getAttribValue(attributeId) or 0
+	local calcInfo = combatContext and combatContext.activeSkillDamageTargetCalcInfo
+
+	if not calcInfo then
+		return value
+	end
+
+	return CombatActionTool.applySkillDamageCalcInfo(value, calcInfo, attributeId)
+end
+
+function CombatActionTool.isSkillDamageCalcModifierEntryActive(entry, combatContext, targetActorId)
+	local scope = entry.scope
+
+	if scope == AbilityConst.SKILL_DAMAGE_CALC_MODIFIER_SCOPE.ALL_DAMAGE then
+		return true, false
+	end
+
+	if scope == AbilityConst.SKILL_DAMAGE_CALC_MODIFIER_SCOPE.FIRST_DAMAGE then
+		return true, true
+	end
+
+	if entry.firstAttackCombatContextId and entry.firstAttackCombatContextId ~= combatContext.id then
+		return false, false
+	end
+
+	if combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_PROJECTILE then
+		local hitIdx = combatContext.runtimeTargetInfo and combatContext.runtimeTargetInfo.hitIdx
+
+		if not entry.firstAttackCombatContextId then
+			entry.firstAttackCombatContextId = combatContext.id
+			entry.firstAttackTargetActorId = targetActorId
+			entry.firstAttackHitIdx = hitIdx
+		end
+
+		local isActive = entry.firstAttackCombatContextId == combatContext.id and entry.firstAttackTargetActorId == targetActorId and (entry.firstAttackHitIdx == nil or entry.firstAttackHitIdx == hitIdx)
+
+		return isActive, not isActive
+	end
+
+	if combatContext.inActOnTargets then
+		local batchId = combatContext.actOnTargetsBatchId
+
+		if not entry.firstAttackCombatContextId then
+			entry.firstAttackCombatContextId = combatContext.id
+			entry.firstAttackActOnTargetsBatchId = batchId
+		end
+
+		local isActive = entry.firstAttackCombatContextId == combatContext.id and entry.firstAttackActOnTargetsBatchId == batchId
+
+		return isActive, not isActive
+	end
+
+	if entry.firstAttackCombatContextId then
+		return false, true
+	end
+
+	entry.firstAttackCombatContextId = combatContext.id
+
+	return true, true
+end
+
+function CombatActionTool.mergeActiveSkillDamageCalcInfo(activeCalcInfo, activeCalcInfoOwned, calcInfo)
+	if not activeCalcInfo then
+		return calcInfo, false
+	end
+
+	if not activeCalcInfoOwned then
+		local mergedCalcInfo = pg.global.abilityMgr.calcInfoTablePool:get(true)
+
+		for attributeName, value in pairs(activeCalcInfo) do
+			mergedCalcInfo[attributeName] = value
+		end
+
+		activeCalcInfo = mergedCalcInfo
+		activeCalcInfoOwned = true
+	end
+
+	for attributeName, value in pairs(calcInfo) do
+		activeCalcInfo[attributeName] = (activeCalcInfo[attributeName] or 0) + value
+	end
+
+	return activeCalcInfo, activeCalcInfoOwned
+end
+
+function CombatActionTool.activateSkillDamageCalcModifier(combatContext, targetActorId, activatedEntryId, activeCalcInfoOwned, activatedModifier)
+	local modifier = combatContext.skillDamageCalcModifier
+	local isModifierReplaced = activatedEntryId ~= nil and modifier ~= activatedModifier
+	local activeCalcInfo
+
+	if isModifierReplaced then
+		if activeCalcInfoOwned then
+			pg.global.abilityMgr.calcInfoTablePool:returnObject(combatContext.activeSkillDamageCalcInfo)
+		end
+
+		activeCalcInfoOwned = nil
+		activatedEntryId = 0
+	else
+		activeCalcInfo = activatedEntryId and combatContext.activeSkillDamageCalcInfo or nil
+	end
+
+	combatContext.activeSkillDamageCalcInfo = activeCalcInfo
+	combatContext.activeSkillDamageTargetCalcInfo = nil
+
+	if not modifier then
+		return activeCalcInfoOwned, 0, isModifierReplaced, modifier
+	end
+
+	local latestEntryId = activatedEntryId or 0
+	local hasCalcInfoChanged = isModifierReplaced
+	local entries = modifier.entries
+	local activeEntryCount = modifier.activeEntryCount or entries and #entries or 0
+
+	if entries then
+		local entryIndex = 1
+
+		while entryIndex <= activeEntryCount do
+			local entry = entries[entryIndex]
+
+			if latestEntryId < entry.id then
+				hasCalcInfoChanged = true
+
+				local isActive, isFinished = CombatActionTool.isSkillDamageCalcModifierEntryActive(entry, combatContext, targetActorId)
+
+				if isActive then
+					activeCalcInfo, activeCalcInfoOwned = CombatActionTool.mergeActiveSkillDamageCalcInfo(activeCalcInfo, activeCalcInfoOwned, entry.calcInfo)
+				end
+
+				latestEntryId = entry.id
+
+				if isFinished then
+					pg.global.abilityMgr:deactivateSkillDamageCalcModifierEntry(modifier, entryIndex)
+
+					activeEntryCount = activeEntryCount - 1
+				else
+					entryIndex = entryIndex + 1
+				end
+			else
+				entryIndex = entryIndex + 1
+			end
+		end
+	end
+
+	local targetCalcInfoMap = modifier.targetCalcInfoMap
+
+	combatContext.activeSkillDamageCalcInfo = activeCalcInfo
+	combatContext.activeSkillDamageTargetCalcInfo = targetCalcInfoMap and targetCalcInfoMap[targetActorId]
+
+	return activeCalcInfoOwned, latestEntryId, hasCalcInfoChanged, modifier
+end
+
+function CombatActionTool.getCriticalDamageRatio(casterCombatAttribute, targetCombatAttribute, calcInfo, ability, isInBreak, overrideAbilityType, combatContext)
 	local ret = 1
 
 	if not casterCombatAttribute or not targetCombatAttribute then
@@ -1396,18 +1665,26 @@ function CombatActionTool.getCriticalDamageRatio(casterCombatAttribute, targetCo
 
 	local abilityTemplate = pg.global.abilityMgr:getAbilityTemplate(ability and ability.abilityId or 0)
 	local abilityType = overrideAbilityType or abilityTemplate and abilityTemplate.abilityType or 0
-	local criticalRatio = casterCombatAttribute:getRealAttribValue(AttributeConst.crit_rate_v) + (calcInfo.instant_crit_rate_v or 0) - targetCombatAttribute:getRealAttribValue(AttributeConst.crit_rate_dec_v)
+	local getCasterValue = CombatActionTool.getSkillDamageRealAttribValue
+	local getTargetValue = CombatActionTool.getSkillDamageTargetRealAttribValue
+	local criticalRatio = getCasterValue(combatContext, casterCombatAttribute, AttributeConst.crit_rate_v) + (calcInfo.instant_crit_rate_v or 0) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.crit_rate_dec_v)
 
 	if abilityType == AbilityConst.EnumAbilityType.Attack then
-		criticalRatio = criticalRatio + casterCombatAttribute:getRealAttribValue(AttributeConst.normal_attack_crit_inc_rate_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.normal_attack_crit_dec_rate_v)
+		criticalRatio = criticalRatio + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.normal_attack_crit_inc_rate_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.normal_attack_crit_dec_rate_v)
 	elseif abilityType == AbilityConst.EnumAbilityType.Skill then
-		criticalRatio = criticalRatio + casterCombatAttribute:getRealAttribValue(AttributeConst.skill_crit_inc_rate_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.skill_crit_dec_rate_v)
+		criticalRatio = criticalRatio + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.skill_crit_inc_rate_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.skill_crit_dec_rate_v)
 	elseif abilityType == AbilityConst.EnumAbilityType.Ultimate then
-		criticalRatio = criticalRatio + casterCombatAttribute:getRealAttribValue(AttributeConst.ultimate_crit_inc_rate_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.ultimate_crit_dec_rate_v)
+		criticalRatio = criticalRatio + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.ultimate_crit_inc_rate_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.ultimate_crit_dec_rate_v)
 	end
 
 	if isInBreak then
-		criticalRatio = criticalRatio + casterCombatAttribute:getRealAttribValue(AttributeConst.break_crit_inc_rate_v)
+		criticalRatio = criticalRatio + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.break_crit_inc_rate_v)
+	end
+
+	local forceSet = getCasterValue(combatContext, casterCombatAttribute, AttributeConst.crit_rate_v_force_set)
+
+	if forceSet > 0 then
+		criticalRatio = forceSet
 	end
 
 	criticalRatio = math.max(math.smallNumber, criticalRatio)
@@ -1415,18 +1692,18 @@ function CombatActionTool.getCriticalDamageRatio(casterCombatAttribute, targetCo
 	if criticalRatio <= math.smallNumber then
 		return ret
 	elseif criticalRatio >= 1 or criticalRatio > math.random() then
-		local criticalAddV = casterCombatAttribute:getRealAttribValue(AttributeConst.crit_dmg_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.crit_dmg_rate_dec_v)
+		local criticalAddV = getCasterValue(combatContext, casterCombatAttribute, AttributeConst.crit_dmg_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.crit_dmg_rate_dec_v)
 
 		if abilityType == AbilityConst.EnumAbilityType.Attack then
-			criticalAddV = criticalAddV + casterCombatAttribute:getRealAttribValue(AttributeConst.normal_attack_crit_dmg_inc_rate_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.normal_attack_crit_dmg_dec_rate_v)
+			criticalAddV = criticalAddV + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.normal_attack_crit_dmg_inc_rate_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.normal_attack_crit_dmg_dec_rate_v)
 		elseif abilityType == AbilityConst.EnumAbilityType.Skill then
-			criticalAddV = criticalAddV + casterCombatAttribute:getRealAttribValue(AttributeConst.skill_crit_dmg_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.skill_crit_dmg_dec_rate_v)
+			criticalAddV = criticalAddV + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.skill_crit_dmg_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.skill_crit_dmg_dec_rate_v)
 		elseif abilityType == AbilityConst.EnumAbilityType.Ultimate then
-			criticalAddV = criticalAddV + casterCombatAttribute:getRealAttribValue(AttributeConst.ultimate_crit_dmg_v) - targetCombatAttribute:getRealAttribValue(AttributeConst.ultimate_crit_dec_dmg_v)
+			criticalAddV = criticalAddV + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.ultimate_crit_dmg_v) - getTargetValue(combatContext, targetCombatAttribute, AttributeConst.ultimate_crit_dec_dmg_v)
 		end
 
 		if isInBreak then
-			criticalAddV = criticalAddV + casterCombatAttribute:getRealAttribValue(AttributeConst.break_crit_dmg_v)
+			criticalAddV = criticalAddV + getCasterValue(combatContext, casterCombatAttribute, AttributeConst.break_crit_dmg_v)
 		end
 
 		ret = ret + criticalAddV + (calcInfo.instant_crit_dmg_v or 0)
@@ -1439,7 +1716,7 @@ function CombatActionTool.getCriticalDamageRatio(casterCombatAttribute, targetCo
 	return math.max(1, ret)
 end
 
-function CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, targetCombatAttribute, elementType)
+function CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, targetCombatAttribute, elementType, combatContext)
 	local ret = 1
 
 	if not casterCombatAttribute then
@@ -1456,7 +1733,7 @@ function CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, target
 			CombatLogger.debug("getElementDamageAddRatio, attributeId not found", attributeName, AttributeConst[attributeName], elementType)
 		end
 	else
-		casterAddRatio = casterCombatAttribute:getAttribValue(AttributeConst[attributeName])
+		casterAddRatio = CombatActionTool.getSkillDamageAttribValue(combatContext, casterCombatAttribute, AttributeConst[attributeName])
 	end
 
 	local attributeDecName = elementData.dmg_dec_ratio_name
@@ -1466,13 +1743,13 @@ function CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, target
 			CombatLogger.debug("getElementDamageDecRatio, attributeId not found", attributeDecName, AttributeConst[attributeDecName], elementType)
 		end
 	else
-		targetDecRatio = targetCombatAttribute:getAttribValue(AttributeConst[attributeDecName])
+		targetDecRatio = CombatActionTool.getSkillDamageTargetAttribValue(combatContext, targetCombatAttribute, AttributeConst[attributeDecName])
 	end
 
 	return ret + casterAddRatio - targetDecRatio
 end
 
-function CombatActionTool.getElementTpReduceAddRatio(targetEntity, elementType)
+function CombatActionTool.getElementTpReduceAddRatio(targetEntity, elementType, combatContext)
 	local ret = 1
 	local elementData = ElementPropData[elementType] or {}
 	local attributeName = elementData.tp_reduce_rate_name
@@ -1483,7 +1760,7 @@ function CombatActionTool.getElementTpReduceAddRatio(targetEntity, elementType)
 			CombatLogger.info("getElementTpReduceAddRatio, attributeId not found", attributeName, AttributeConst[attributeName], elementType)
 		end
 	else
-		addRatio = targetEntity.actorCombatAttribute:getRealAttribValue(AttributeConst[attributeName])
+		addRatio = CombatActionTool.getSkillDamageTargetRealAttribValue(combatContext, targetEntity.actorCombatAttribute, AttributeConst[attributeName])
 	end
 
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
@@ -1615,8 +1892,11 @@ function CombatActionTool.getRealCombatAttribute(combatContext, entity)
 	return entity.actorCombatAttribute
 end
 
-function CombatActionTool.getElementAgainstValue(attackElement, defenceElements, atkEntity, defEntity)
+function CombatActionTool.getElementAgainstValue(attackElement, defenceElements, atkEntity, defEntity, combatContext)
 	local factor = 1
+	local getRealCombatAttribute = CombatActionTool.getRealCombatAttribute
+	local getCasterRealValue = CombatActionTool.getSkillDamageRealAttribValue
+	local getTargetRealValue = CombatActionTool.getSkillDamageTargetRealAttribValue
 
 	if attackElement == nil or defenceElements == nil then
 		return factor
@@ -1641,28 +1921,28 @@ function CombatActionTool.getElementAgainstValue(attackElement, defenceElements,
 	if math.Approximately(againstFactor, 1) then
 		return factor
 	elseif againstFactor > 1 then
-		local realAtkEntityCombatAttribute = CombatActionTool.getRealCombatAttribute(nil, atkEntity)
-		local restraintAddRatio = realAtkEntityCombatAttribute and realAtkEntityCombatAttribute:getRealAttribValue(AttributeConst.element_restraint_add_ratio) or 0
+		local realAtkEntityCombatAttribute = getRealCombatAttribute(nil, atkEntity)
+		local restraintAddRatio = getCasterRealValue(combatContext, realAtkEntityCombatAttribute, AttributeConst.element_restraint_add_ratio)
 
 		if usePuppetElementResistProp and Utils.isPuppet(defEntity) then
-			restraintAddRatio = restraintAddRatio + (realAtkEntityCombatAttribute and realAtkEntityCombatAttribute:getRealAttribValue(AttributeConst.puppet_element_restraint_add_ratio) or 0)
+			restraintAddRatio = restraintAddRatio + getCasterRealValue(combatContext, realAtkEntityCombatAttribute, AttributeConst.puppet_element_restraint_add_ratio)
 		end
 
 		if usePetElementResistProp and Utils.isPet(defEntity) then
-			restraintAddRatio = restraintAddRatio + (realAtkEntityCombatAttribute and realAtkEntityCombatAttribute:getRealAttribValue(AttributeConst.pet_element_restraint_add_ratio) or 0)
+			restraintAddRatio = restraintAddRatio + getCasterRealValue(combatContext, realAtkEntityCombatAttribute, AttributeConst.pet_element_restraint_add_ratio)
 		end
 
 		return factor * (1 + restraintAddRatio)
 	else
-		local realDefEntityCombatAttribute = CombatActionTool.getRealCombatAttribute(nil, defEntity)
-		local resistAddRatio = realDefEntityCombatAttribute and realDefEntityCombatAttribute:getRealAttribValue(AttributeConst.element_resist_add_ratio) or 0
+		local realDefEntityCombatAttribute = getRealCombatAttribute(nil, defEntity)
+		local resistAddRatio = getTargetRealValue(combatContext, realDefEntityCombatAttribute, AttributeConst.element_resist_add_ratio)
 
 		if usePuppetElementResistProp and Utils.isPuppet(atkEntity) then
-			resistAddRatio = resistAddRatio + (realDefEntityCombatAttribute and realDefEntityCombatAttribute:getRealAttribValue(AttributeConst.puppet_element_resist_add_ratio) or 0)
+			resistAddRatio = resistAddRatio + getTargetRealValue(combatContext, realDefEntityCombatAttribute, AttributeConst.puppet_element_resist_add_ratio)
 		end
 
 		if usePetElementResistProp and Utils.isPet(atkEntity) then
-			resistAddRatio = resistAddRatio + (realDefEntityCombatAttribute and realDefEntityCombatAttribute:getRealAttribValue(AttributeConst.pet_element_resist_add_ratio) or 0)
+			resistAddRatio = resistAddRatio + getTargetRealValue(combatContext, realDefEntityCombatAttribute, AttributeConst.pet_element_resist_add_ratio)
 		end
 
 		return factor / (1 + resistAddRatio)
@@ -1735,6 +2015,31 @@ function CombatActionTool.isCasterAuthorityMaster(combatContext)
 	local casterEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_CASTER))
 
 	return casterEntity and casterEntity.authority == Const.AUTHORITY_MASTER
+end
+
+function CombatActionTool.filterSweepHitResults(hitResults, actionData)
+	if actionData.includeCannotBeHit == true then
+		return
+	end
+
+	local kept = 0
+
+	for i = 1, #hitResults do
+		local hit = hitResults[i]
+		local entity = pg.getEntityByActorId(hit.hitActorId)
+
+		if entity and entity.canBeHit ~= false then
+			kept = kept + 1
+
+			if kept ~= i then
+				hitResults[kept] = hit
+			end
+		end
+	end
+
+	for i = #hitResults, kept + 1, -1 do
+		hitResults[i] = nil
+	end
 end
 
 function CombatActionTool.doSweepActions(combatContext, actionData, hitResults, combatAction)
@@ -2107,10 +2412,11 @@ function CombatActionTool.getCalcInfo(calcInfo, calcInfoByLuaConfig, combatConte
 		end
 	end
 
-	local instantDmgRateVData
 	local paramName = calcInfoByLuaConfig.instant_dmg_rate_v
 
-	if paramName then
+	if paramName and calcInfoRuntime.reduce_cur_tp_rate == nil and CombatActionTool.canProcessCalcInfo(AttributeConst.reduce_cur_tp_rate, onlyClientModifyAttributes, preModifyAttributes, isClientEnv) then
+		local instantDmgRateVData
+
 		if calcType ~= AbilityConst.CALC_PARAM_TYPES.TIMELINE then
 			instantDmgRateVData = ((configData[id] or EMPTY_TABLE)[paramName] or EMPTY_TABLE)[level]
 		else
@@ -2294,7 +2600,8 @@ function CombatActionTool.getChemElementId(actionData, combatContext)
 end
 
 function CombatActionTool.getElementValue(actionData, combatContext)
-	local calcData = combatContext.nodeMap[actionData.calcResultNodeId]
+	local nodeMap = combatContext and combatContext.nodeMap
+	local calcData = nodeMap and nodeMap[actionData.calcResultNodeId]
 
 	if not calcData then
 		return 0, 0, 0
@@ -2441,6 +2748,28 @@ function CombatActionTool.getFinalCalcResultTarget(actionData, combatContext)
 	end
 
 	return targetActorId
+end
+
+function CombatActionTool.getEventCombatContext(combatContext, eventName)
+	if eventName == nil then
+		return nil
+	end
+
+	if eventName == "" then
+		return combatContext
+	end
+
+	local eventData = combatContext.eventData and combatContext.eventData[eventName]
+
+	if type(eventData) == "table" then
+		local eventCombatContext = eventData.eventCombatContext or eventData
+
+		if type(eventCombatContext) == "table" and eventCombatContext.className == "CombatContext" then
+			return eventCombatContext
+		end
+	end
+
+	return nil
 end
 
 function CombatActionTool.getCombatContextById(combatContextId)

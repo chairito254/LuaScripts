@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerDuelSettlement\\PlayerDuelSettlementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerDuelSettlement\\PlayerDuelSettlementCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -81,9 +81,9 @@ function PlayerDuelSettlementCtrl:onOpen(info)
 end
 
 PlayerDuelSettlementCtrl.END_CHOICE = {
+	NONE = 0,
 	EXIT = 2,
-	REMATCH = 1,
-	NONE = 0
+	REMATCH = 1
 }
 
 function PlayerDuelSettlementCtrl:refeshChoiceButton()

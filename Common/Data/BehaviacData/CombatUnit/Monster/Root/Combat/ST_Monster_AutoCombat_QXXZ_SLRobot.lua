@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_QXXZ_SLRobot.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_QXXZ_SLRobot.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 	behavior = {
 		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_QXXZ_SLRobot",
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_QXXZ_SLRobot",
 		version = 22,
 		properties = {},
 		pars = {
 			{
-				type = "float",
-				value = "7",
 				name = "disToTgtForSkillMon",
-				const = 7
+				const = 7,
+				type = "float",
+				value = "7"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -71,22 +71,22 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "116",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "4",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "5",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -108,15 +108,15 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "194",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "196",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -143,8 +143,8 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 																},
 																{
 																	node = {
-																		class = "True",
 																		id = "198",
+																		class = "True",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -152,8 +152,8 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "197",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -176,15 +176,15 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "178",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "177",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -224,8 +224,8 @@ local ST_Monster_AutoCombat_QXXZ_SLRobot = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "179",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {

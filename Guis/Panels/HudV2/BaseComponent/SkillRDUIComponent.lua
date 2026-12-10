@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\SkillRDUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\SkillRDUIComponent.lua
 
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
@@ -21,6 +21,7 @@ local UIStringPool = require("Guis.Utils.UIStringPool")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local RobEggSkillButtonUIComponent = require("Guis.Panels.HudV2.BaseComponent.RobEggSkillButtonUIComponent")
 local WorldRaceItemButtonUIComponent = require("Guis.Panels.HudV2.WorldRace.WorldRaceItemButtonUIComponent")
@@ -31,7 +32,7 @@ local LevelData = require("Data.level_data")
 local UIConst = require("Const.UIConst")
 local SandboxConst = require("Common.Const.SandboxConst")
 local SysNoticeData = require("Data.sys_notice_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local ToBool = ToBool
 local MAX_SKILL_COUNT = 4
@@ -183,6 +184,10 @@ SkillRDUIComponent.messages = {
 		"refreshWaterStorage",
 		true
 	},
+	[MessageName.PAWN_PET_SUMMON_ROLE_CHANGED] = {
+		"onPawnPetSummonRoleChanged",
+		true
+	},
 	[MessageName.PET_EXPLORE_STATE_CHANGED] = {
 		"onPetExploreStateChange",
 		true
@@ -247,6 +252,16 @@ function SkillRDUIComponent:bindComponent()
 end
 
 function SkillRDUIComponent:initView()
+	local ok, err = xpcall(self.initSkillView, debug.traceback, self)
+
+	self:finishSkillListInitialization()
+
+	if not ok then
+		error(err, 0)
+	end
+end
+
+function SkillRDUIComponent:initSkillView()
 	self:initSkillListNecessaryTable()
 	self:initUIListener()
 	self:initSkillListView()
@@ -257,6 +272,10 @@ function SkillRDUIComponent:initView()
 	self:refreshSkillList()
 	self:refreshFinalSkill()
 	self:initSkillAddonBtn()
+
+	if self.ctrl.exploreBtn then
+		self.ctrl.exploreBtn:refreshRelatedControls()
+	end
 end
 
 function SkillRDUIComponent:initSkillListView()
@@ -276,6 +295,14 @@ function SkillRDUIComponent:initSkillListView()
 end
 
 function SkillRDUIComponent:initSkillListNecessaryTable()
+	self.lastEntId = pg.pawn.id
+
+	local pageOwner = self.ctrl
+
+	while pageOwner and pageOwner.ctrl do
+		pageOwner = pageOwner.ctrl
+	end
+
 	if jit then
 		local table_new = require("table.new")
 
@@ -288,11 +315,15 @@ function SkillRDUIComponent:initSkillListNecessaryTable()
 
 	for i = 1, MAX_SKILL_COUNT do
 		self.skillListInfo[i] = {
+			initialReadySync = true,
 			enableLuaStateCache = true,
 			abilityId = AbilityConst.ABILITY_ID_EMPTY
 		}
 		self.skillBtnRefList[i] = {
-			dataValid = false
+			dataValid = false,
+			loadCntOwner = self,
+			loadCntPageOwner = pageOwner,
+			loadCntIndex = i
 		}
 	end
 
@@ -321,12 +352,25 @@ function SkillRDUIComponent:initSkillListNecessaryTable()
 	qSkillInfo.visible = self:_getCombatSkillVisible("Q")
 	eSkillInfo.visible = self:_getCombatSkillVisible("E")
 	self.finalSkillInfo = {
+		initialReadySync = true,
 		isFinalSkill = true,
 		enableLuaStateCache = true
 	}
 	self.skillIntensityDatas = {}
 	self.skillIntensityTimer = {}
 	self.normalAttackShowMap = {}
+end
+
+function SkillRDUIComponent:finishSkillListInitialization()
+	if self.skillListInfo then
+		for _, skillInfo in ipairs(self.skillListInfo) do
+			skillInfo.initialReadySync = nil
+		end
+	end
+
+	if self.finalSkillInfo then
+		self.finalSkillInfo.initialReadySync = nil
+	end
 end
 
 function SkillRDUIComponent:initFinalBtnRefInfo()
@@ -475,6 +519,20 @@ function SkillRDUIComponent:initNormalAttackEvent()
 end
 
 function SkillRDUIComponent:onDestroy()
+	if self.skillBtnRefList then
+		for i, ref in ipairs(self.skillBtnRefList) do
+			local info = self.skillListInfo[i]
+
+			AbilityUIUtils.clearLoadCntList(ref, info)
+
+			info.itemNumberCount = nil
+
+			AbilityUIUtils.refreshSkillItemNumber(ref, info)
+		end
+	end
+
+	self:invalidateSkillFailFeedback()
+
 	if self.inTeammateView then
 		self:switchTeammateView()
 	end
@@ -541,7 +599,7 @@ function SkillRDUIComponent:_cacheSkillBtnComponent(button, idx)
 	btnRefInfo.costRoot = objectReference:GetRefValue("costTransform")
 
 	if NotNil(btnRefInfo.costRoot) then
-		btnRefInfo.costNum = btnRefInfo.costRoot:Find("Num"):GetComponent("UBaseText")
+		btnRefInfo.costNum = objectReference:GetRefValue("costNumUSDFText")
 	end
 
 	btnRefInfo.itemNumber = objectReference:GetRefValue("itemNumber")
@@ -593,6 +651,10 @@ function SkillRDUIComponent:refreshSkillList()
 
 	if not skillListInfo then
 		return
+	end
+
+	for _, skillInfo in ipairs(skillListInfo) do
+		self:invalidateSkillFailFeedback(skillInfo)
 	end
 
 	if SampleUtils.sampleOn() then
@@ -655,6 +717,16 @@ function SkillRDUIComponent:_refreshSkillBtnValid(button, index, skillInfo)
 		end
 	end
 
+	if not skillBtnValid or skillInfo.visible == false then
+		AbilityUIUtils.clearLoadCntList(btnRefInfo, skillInfo)
+
+		if not skillBtnValid then
+			skillInfo.itemNumberCount = nil
+		end
+
+		AbilityUIUtils.refreshSkillItemNumber(btnRefInfo, skillInfo)
+	end
+
 	if not skillBtnValid and skillInfo.isExploreSkill then
 		AbilityUIUtils.refreshWaterStorage(btnRefInfo, skillInfo)
 	end
@@ -667,6 +739,22 @@ function SkillRDUIComponent:setSkillListVisible(visible)
 		self.skillListVisible = visible
 
 		self.baseSkillList:SetActiveFastestAndMarkIgnoreLayout(visible)
+
+		if self.skillBtnRefList then
+			for i = NORMAL_ATTACK_BTN_INDEX, SKILLE_BTN_INDEX do
+				local ref, info = self.skillBtnRefList[i], self.skillListInfo[i]
+
+				ref.loadCntHidden = not visible
+
+				if visible and ref.dataValid then
+					AbilityUIUtils.refreshLoadCntList(ref, info)
+				elseif not visible then
+					AbilityUIUtils.clearLoadCntList(ref, info)
+				end
+			end
+		end
+
+		self:refreshSkillItemNumbers()
 	end
 end
 
@@ -694,6 +782,8 @@ function SkillRDUIComponent:setExploreSkillOnly(exploreSkillOnly)
 	if self.panelSkill then
 		self:refreshSkillUIVisible()
 		self:refreshPetActionModeVisible()
+
+		return true
 	end
 end
 
@@ -719,6 +809,17 @@ function SkillRDUIComponent:refreshSkillUIVisible()
 		self.combatSkillUIVisible = combatVisible
 
 		LuaUIUtils.setUIVisible(self.panelSkill, combatVisible)
+		self:refreshSkillItemNumbers()
+	end
+end
+
+function SkillRDUIComponent:refreshSkillItemNumbers()
+	if not self.skillBtnRefList then
+		return
+	end
+
+	for i, ref in ipairs(self.skillBtnRefList) do
+		AbilityUIUtils.refreshSkillItemNumber(ref, self.skillListInfo[i])
 	end
 end
 
@@ -752,6 +853,11 @@ function SkillRDUIComponent:getSkillUIVisible()
 	return true
 end
 
+function SkillRDUIComponent:onPawnPetSummonRoleChanged()
+	self:refreshNormalAttackBtn()
+	self:refreshCostStateWithoutCD()
+end
+
 function SkillRDUIComponent:onPetExploreStateChange()
 	local characterState = pg.pawn.characterState
 
@@ -782,90 +888,97 @@ function SkillRDUIComponent:refreshExploreBtnList()
 	local playerSpace = pg.me and pg.me.space
 	local curSceneCfg = playerSpace and SceneData[playerSpace.sceneId] or Const.CACHED_EMPTY_TABLE
 	local characterState = pg.pawn.characterState
+	local isFlying = CharacterStateConst.isChildOfState(characterState, CharacterStateConst.FLYING)
+	local isGliding = CharacterStateConst.isChildOfState(characterState, CharacterStateConst.GLIDING)
+	local listMode = isFlying and "fly" or isGliding and "glide" or "none"
+	local inCombat = pg.me:isInCombat()
+	local language = pg.game.setting:getLanguage()
+	local listChanged = self.exploreListMode ~= listMode or self.exploreListPawn ~= pg.pawn or self.exploreListInCombat ~= inCombat or self.exploreListLanguage ~= language or self.exploreListCanFly ~= curSceneCfg.canFlyVerticalAndSprint or self.exploreListCanGlide ~= curSceneCfg.canGlideRise or self.exploreListWidget ~= self.exploreSkillListUList
 
-	if CharacterStateConst.isChildOfState(characterState, CharacterStateConst.FLYING) then
-		local exploreList = {}
-		local exitBtn = {}
+	if isFlying then
+		if listChanged then
+			local exploreList = {}
+			local exitBtn = {}
 
-		LuaUIUtils.fillExploreBtnViewData(exitBtn, "HUD_FLOAT_BUTTON_EXIT", AddressDataConst.EXPORE_SKILL_FLY_EXIT, "Fly/StopFly")
+			LuaUIUtils.fillExploreBtnViewData(exitBtn, "HUD_FLOAT_BUTTON_EXIT", AddressDataConst.EXPORE_SKILL_FLY_EXIT, "Fly/StopFly")
 
-		function exitBtn.luaPress()
-			pg.pawn:stopFly()
-		end
-
-		table.insert(exploreList, exitBtn)
-
-		local inCombat = pg.me:isInCombat()
-
-		if not inCombat then
-			local downBtn = {}
-
-			LuaUIUtils.fillExploreBtnViewData(downBtn, "HUD_FLOAT_BUTTON_DOWN", AddressDataConst.EXPORE_SKILL_FLY_DROP, "Fly/Drop")
-
-			function downBtn.luaPress()
-				pg.pawn:beginStraightDown()
+			function exitBtn.luaPress()
+				pg.pawn:stopFly()
 			end
 
-			function downBtn.luaRelease()
-				pg.pawn:endStraightDown()
+			table.insert(exploreList, exitBtn)
+
+			if not inCombat then
+				local downBtn = {}
+
+				LuaUIUtils.fillExploreBtnViewData(downBtn, "HUD_FLOAT_BUTTON_DOWN", AddressDataConst.EXPORE_SKILL_FLY_DROP, "Fly/Drop")
+
+				function downBtn.luaPress()
+					pg.pawn:beginStraightDown()
+				end
+
+				function downBtn.luaRelease()
+					pg.pawn:endStraightDown()
+				end
+
+				downBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
+
+				table.insert(exploreList, downBtn)
+
+				local upBtn = {}
+
+				LuaUIUtils.fillExploreBtnViewData(upBtn, "HUD_FLOAT_BUTTON_UP", AddressDataConst.EXPORE_SKILL_FLY_RISE, "Fly/Rise")
+
+				function upBtn.luaPress()
+					pg.pawn:beginStraightUp()
+				end
+
+				function upBtn.luaRelease()
+					pg.pawn:endStraightUp()
+				end
+
+				upBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
+
+				table.insert(exploreList, upBtn)
 			end
 
-			downBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
-
-			table.insert(exploreList, downBtn)
-
-			local upBtn = {}
-
-			LuaUIUtils.fillExploreBtnViewData(upBtn, "HUD_FLOAT_BUTTON_UP", AddressDataConst.EXPORE_SKILL_FLY_RISE, "Fly/Rise")
-
-			function upBtn.luaPress()
-				pg.pawn:beginStraightUp()
+			if self.exploreSkillListUList then
+				self.exploreSkillListUList:SetList(exploreList)
 			end
-
-			function upBtn.luaRelease()
-				pg.pawn:endStraightUp()
-			end
-
-			upBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
-
-			table.insert(exploreList, upBtn)
-		end
-
-		if self.exploreSkillListUList then
-			self.exploreSkillListUList:SetList(exploreList)
 		end
 
 		self:setExploreBtnListVisible(true)
 		self:refreshFlyStateSkillVisible()
-	elseif CharacterStateConst.isChildOfState(characterState, CharacterStateConst.GLIDING) then
-		local inCombat = pg.me:isInCombat()
-		local exploreList = {}
-		local flapBtn = {}
+	elseif isGliding then
+		if listChanged then
+			local exploreList = {}
+			local flapBtn = {}
 
-		LuaUIUtils.fillExploreBtnViewData(flapBtn, "HUD_GLIDE_BUTTON_RISE", AddressDataConst.EXPORE_SKILL_GLIDE_RISE, "Fly/GlideRise")
+			LuaUIUtils.fillExploreBtnViewData(flapBtn, "HUD_GLIDE_BUTTON_RISE", AddressDataConst.EXPORE_SKILL_GLIDE_RISE, "Fly/GlideRise")
 
-		flapBtn.isDisabled = inCombat or curSceneCfg.canGlideRise ~= 1
+			flapBtn.isDisabled = inCombat or curSceneCfg.canGlideRise ~= 1
 
-		function flapBtn.luaPress()
-			if not inCombat then
-				pg.pawn:glideRise()
+			function flapBtn.luaPress()
+				if not inCombat then
+					pg.pawn:glideRise()
+				end
 			end
-		end
 
-		table.insert(exploreList, flapBtn)
+			table.insert(exploreList, flapBtn)
 
-		local exitBtn = {}
+			local exitBtn = {}
 
-		LuaUIUtils.fillExploreBtnViewData(exitBtn, "HUD_FLOAT_BUTTON_EXIT", AddressDataConst.EXPORE_SKILL_GLIDE_EXIT, "Fly/StopFly")
+			LuaUIUtils.fillExploreBtnViewData(exitBtn, "HUD_FLOAT_BUTTON_EXIT", AddressDataConst.EXPORE_SKILL_GLIDE_EXIT, "Fly/StopFly")
 
-		function exitBtn.luaPress()
-			pg.pawn:stopGlide()
-		end
+			function exitBtn.luaPress()
+				pg.pawn:stopGlide()
+			end
 
-		table.insert(exploreList, exitBtn)
+			table.insert(exploreList, exitBtn)
 
-		if self.exploreSkillListUList then
-			self.exploreSkillListUList:SetList(exploreList)
+			if self.exploreSkillListUList then
+				self.exploreSkillListUList:SetList(exploreList)
+			end
 		end
 
 		self:setExploreBtnListVisible(true)
@@ -878,6 +991,14 @@ function SkillRDUIComponent:refreshExploreBtnList()
 	end
 
 	self:refreshFinalBtnEmptyState()
+
+	self.exploreListMode = listMode
+	self.exploreListPawn = pg.pawn
+	self.exploreListInCombat = inCombat
+	self.exploreListLanguage = language
+	self.exploreListCanFly = curSceneCfg.canFlyVerticalAndSprint
+	self.exploreListCanGlide = curSceneCfg.canGlideRise
+	self.exploreListWidget = self.exploreSkillListUList
 end
 
 function SkillRDUIComponent:refreshFinalBtnEmptyState()
@@ -891,9 +1012,9 @@ function SkillRDUIComponent:refreshFinalBtnEmptyState()
 		end
 
 		if isDisable then
-			self.finalSkillBtn:TryChangePage("Ready", 2)
+			self.finalSkillBtn:TryChangePage("Ready", 2, self.finalSkillInfo.initialReadySync == true)
 		else
-			self.finalSkillBtn:TryChangePage("Ready", 1)
+			self.finalSkillBtn:TryChangePage("Ready", 1, self.finalSkillInfo.initialReadySync == true)
 		end
 	end
 end
@@ -972,6 +1093,7 @@ function SkillRDUIComponent:onBuffForbidAbilityChanged()
 
 	if self.finalSkillInfo and self.finalBtnRefInfo then
 		if isBuffForbidAbility then
+			self:refreshFinalBtnEmptyState()
 			AbilityUIUtils.tryChangeButtonPage(self.finalBtnRefInfo, self.finalSkillInfo, "BigSkill", 0)
 			AbilityUIUtils.tryChangeButtonPage(self.finalBtnRefInfo, self.finalSkillInfo, "thickness", 1)
 		else
@@ -1029,7 +1151,7 @@ function SkillRDUIComponent:onSkillCdUpdate(info)
 				local btnRefInfo = self.skillBtnRefList[idx]
 
 				if btnRefInfo.dataValid then
-					AbilityUIUtils.refreshSkillState(btnRefInfo, skillInfo)
+					AbilityUIUtils.refreshSkillState(btnRefInfo, skillInfo, true)
 				end
 			end
 
@@ -1040,7 +1162,7 @@ function SkillRDUIComponent:onSkillCdUpdate(info)
 	local finalSkillMatched = self:matchSkillAbility(self.finalSkillInfo, abilityId, owner)
 
 	if finalSkillMatched then
-		AbilityUIUtils.refreshFinalSkillState(self.finalBtnRefInfo, self.finalSkillInfo)
+		AbilityUIUtils.refreshFinalSkillState(self.finalBtnRefInfo, self.finalSkillInfo, false, true)
 
 		return
 	end
@@ -1126,6 +1248,8 @@ function SkillRDUIComponent:refreshIntensityStyle(abilityId, intensityData)
 		return
 	end
 
+	local normalAttackRefreshed = false
+
 	for idx, skillInfo in ipairs(self.skillListInfo) do
 		local abilityIdCur = self:tryGetCurAbilityId(skillInfo)
 
@@ -1133,7 +1257,7 @@ function SkillRDUIComponent:refreshIntensityStyle(abilityId, intensityData)
 			skillInfo.intensityData = intensityData
 
 			if idx == NORMAL_ATTACK_BTN_INDEX then
-				self:refreshNormalAttackBtn()
+				normalAttackRefreshed = self:refreshNormalAttackBtn()
 
 				break
 			end
@@ -1160,7 +1284,7 @@ function SkillRDUIComponent:refreshIntensityStyle(abilityId, intensityData)
 		end
 	end
 
-	if pg.global.ui:runPlatformByMobile() and self.ctrl.mobile3C then
+	if not normalAttackRefreshed and pg.global.ui:runPlatformByMobile() and self.ctrl.mobile3C then
 		self.ctrl.mobile3C:refreshNormalAttackIntensity()
 	end
 end
@@ -1183,7 +1307,7 @@ function SkillRDUIComponent:refreshNormalAttackBtn()
 		return
 	end
 
-	local wantShow = self.normalAttackShowMap and pg.pawn and self.normalAttackShowMap[pg.pawn.actorId] == true and not Utils.isSupportPet(pg.pawn)
+	local wantShow = self.normalAttackShowMap and pg.pawn and self.normalAttackShowMap[pg.pawn.actorId] == true and not Utils.isSupportPet(pg.pawn, true)
 	local shouldShow = wantShow and btnRefInfo.dataValid or false
 
 	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
@@ -1241,7 +1365,7 @@ function SkillRDUIComponent:getExploreBtnVisible(exploreSkillInfo)
 
 	local characterState = pg.pawn.characterState
 
-	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SWIMMING) and (player.clientExploreEntId == pg.pawn.id or not pg.pawn:getConfigData().canSurf) then
+	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and not pg.pawn:getConfigData().canSurf and CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SWIMMING) then
 		return false
 	end
 
@@ -1335,6 +1459,8 @@ function SkillRDUIComponent:refreshFinalSkill(skipCD)
 	if pg.game.seamless:seam_sys_isSwitchSeamless() then
 		return
 	end
+
+	self:invalidateSkillFailFeedback(self.finalSkillInfo)
 
 	local skillInfo = self:getFinalSkillInfo()
 	local skillValid, costValid, cdValid
@@ -1431,7 +1557,36 @@ function SkillRDUIComponent:onSpChange(changeData)
 		end
 	end
 
-	local _, costValid = self:refreshFinalSkill(true)
+	if pg.game.seamless:seam_sys_isSwitchSeamless() then
+		return
+	end
+
+	local pet = pg.me:getCurMainCombatPetEntity()
+	local abilityId = pet and pet:getSkillIdByType(AbilityConst.ULTIMATE_ABILITY) or 0
+
+	if abilityId == 0 then
+		abilityId = AbilityConst.ABILITY_ID_EMPTY
+	end
+
+	local skillInfo = self.finalSkillInfo
+
+	if skillInfo.pawn ~= pet or skillInfo.abilityId ~= abilityId or skillInfo.isUsePetSkillMode ~= not Utils.isPet(pg.pawn) then
+		local _, costValid = self:refreshFinalSkill(true)
+
+		return costValid
+	end
+
+	self:invalidateSkillFailFeedback(skillInfo)
+
+	local costValid = false
+
+	if skillInfo.abilityId and skillInfo.abilityId ~= 0 then
+		local skillValid
+
+		skillValid, costValid = AbilityUIUtils.refreshFinalSkillState(self.finalBtnRefInfo, skillInfo, true, true)
+	end
+
+	self:refreshFinalSkillVisible()
 
 	return costValid
 end
@@ -1510,24 +1665,7 @@ function SkillRDUIComponent:onBackListChanged(data)
 
 	AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 	AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo)
-
-	if skillInfo.backListNum ~= nil and skillInfo.backListNum > 1 then
-		local pointListUContainer = btnRefInfo.pointListUContainer
-		local oldNum = skillInfo.loadCntAbilityId == id and skillInfo.loadCntValue or nil
-		local res, btn
-
-		for i = 1, skillInfo.backListNum do
-			res, btn = pointListUContainer.content:TryGetChildAt(i - 1)
-
-			if res and (oldNum == nil or i <= oldNum ~= (i <= num)) then
-				btn:SetSelected(i <= num)
-			end
-		end
-
-		skillInfo.loadCntAbilityId = id
-		skillInfo.loadCntMax = skillInfo.backListNum
-		skillInfo.loadCntValue = num
-	end
+	AbilityUIUtils.refreshLoadCntList(btnRefInfo, skillInfo, num)
 end
 
 function SkillRDUIComponent:refreshSkillListAndFinalSkill(info)
@@ -1535,7 +1673,7 @@ function SkillRDUIComponent:refreshSkillListAndFinalSkill(info)
 		return
 	end
 
-	if info.inputEvent == Const.EVENT_CLIENT_PRE_EXPLORE and info.targetEnt and info.targetEnt.isExplorePet and info.targetEnt.id == pg.me.clientExploreEntId then
+	if info.inputEvent == Const.EVENT_CLIENT_PRE_EXPLORE and info.targetEnt and info.targetEnt.isExplorePet and info.targetEnt.id == pg.me.clientExploreEntId and not info.targetEnt:getConfigData().canSurf then
 		self:refreshExploreBtnList()
 
 		return
@@ -1576,6 +1714,7 @@ function SkillRDUIComponent:onSkillVisibleMapChange()
 		qSkillInfo.visible = qSkillVisible
 
 		LuaUIUtils.setUIVisible(self:getValidSkillBtn(SKILLQ_BTN_INDEX), qSkillVisible)
+		AbilityUIUtils.refreshSkillItemNumber(self.skillBtnRefList[SKILLQ_BTN_INDEX], qSkillInfo)
 	end
 
 	local eSkillInfo = self.skillListInfo[SKILLE_BTN_INDEX]
@@ -1585,6 +1724,7 @@ function SkillRDUIComponent:onSkillVisibleMapChange()
 		eSkillInfo.visible = eSkillVisible
 
 		LuaUIUtils.setUIVisible(self:getValidSkillBtn(SKILLE_BTN_INDEX), eSkillVisible)
+		AbilityUIUtils.refreshSkillItemNumber(self.skillBtnRefList[SKILLE_BTN_INDEX], eSkillInfo)
 	end
 
 	self:refreshFinalSkill()
@@ -1640,6 +1780,8 @@ function SkillRDUIComponent:onPetSkillMapChanged(info)
 end
 
 function SkillRDUIComponent:onCombatPetChange()
+	self:invalidateSkillFailFeedback()
+
 	local isControllingPlayer = pg.me:isControllingMaster()
 
 	if isControllingPlayer then
@@ -1650,6 +1792,8 @@ function SkillRDUIComponent:onCombatPetChange()
 end
 
 function SkillRDUIComponent:onCurCombatPetTemplateChange()
+	self:invalidateSkillFailFeedback()
+
 	local isControllingPet = pg.me:isControllingPet()
 
 	if isControllingPet then
@@ -1824,85 +1968,35 @@ function SkillRDUIComponent:bindPetModeLongPress()
 	end
 
 	hotKeyContent:SetHotKeyPaths("Hud/SwitchPetMode")
-	LuaUIUtils.waitHotKeyContentObjectReference(self, hotKeyContent, function(objectReference)
-		local progressPressContainers = {}
-		local progressPressContainer1 = objectReference:GetRefValue("progressPressContainerSet1UContainer")
 
-		if progressPressContainer1 then
-			progressPressContainers[#progressPressContainers + 1] = progressPressContainer1
-		end
+	self.petModeLongPressHandle = self.ctrl.ctrl:bindGamepadLongPress({
+		loadOnDemand = true,
+		path = "Hud/SwitchPetMode",
+		obj = self.btnPetModeUButton.gameObject,
+		owner = self,
+		hotKeyContent = hotKeyContent,
+		progressRefNames = {
+			"progressPressContainerSet1UContainer",
+			"progressPressContainerSet2UContainer"
+		},
+		func = CallbackHandler(self, "onPetModeLongPress"),
+		extraInfo = {
+			gamepadOnly = true
+		}
+	})
+end
 
-		local progressPressContainer2 = objectReference:GetRefValue("progressPressContainerSet2UContainer")
+function SkillRDUIComponent:onPetModeLongPress()
+	if self.petModeVisible == false then
+		return
+	end
 
-		if progressPressContainer2 then
-			progressPressContainers[#progressPressContainers + 1] = progressPressContainer2
-		end
-
-		if #progressPressContainers == 0 then
-			return
-		end
-
-		progressPressContainer1:SetActive(pg.game.input:isUsingGamepad())
-		progressPressContainer2:SetActive(pg.game.input:isUsingGamepad())
-
-		self.petModeProgressPressContainers = progressPressContainers
-
-		local loadedProgresses = {}
-		local pendingContainerCount = #progressPressContainers
-
-		local function bindPetModeHotKey()
-			if #loadedProgresses == 0 then
-				return
-			end
-
-			local progress = {}
-
-			function progress:ProgressToValue(value, options, duration)
-				for _, loadedProgress in ipairs(loadedProgresses) do
-					loadedProgress:ProgressToValue(value, options, duration)
-				end
-			end
-
-			progress:ProgressToValue(0, nil, 0)
-			self.ctrl.ctrl:bindHotKeyWithProgress("Hud/SwitchPetMode", function()
-				progress:ProgressToValue(0, nil, 0)
-
-				if self.petModeVisible == false then
-					return
-				end
-
-				self.btnPetModeUButton.luaClick()
-			end, self.btnPetModeUButton.gameObject, progress, function()
-				progress:ProgressToValue(0, nil, 0)
-			end, {
-				gamepadOnly = true
-			})
-		end
-
-		local function loadProgressContainer(container)
-			container:SetActive(pg.game.input:isUsingGamepad())
-			container:LoadDefaultUrlManually(function()
-				local progress = container.content
-
-				if progress then
-					loadedProgresses[#loadedProgresses + 1] = progress
-				end
-
-				pendingContainerCount = pendingContainerCount - 1
-
-				if pendingContainerCount == 0 then
-					bindPetModeHotKey()
-				end
-			end)
-		end
-
-		for _, container in ipairs(progressPressContainers) do
-			loadProgressContainer(container)
-		end
-	end)
+	self.btnPetModeUButton.luaClick()
 end
 
 function SkillRDUIComponent:onInputDeviceChanged()
+	LuaUIUtils.refreshGamepadProgress(self)
+
 	if self.petModeProgressPressContainers then
 		local isGamepad = pg.game.input:isUsingGamepad()
 
@@ -2144,6 +2238,12 @@ function SkillRDUIComponent:onAbilityIndicatorInterrupted(actorId)
 	return
 end
 
+function SkillRDUIComponent:refreshComponentVisible()
+	if self.uWidget and NotNil(self.uWidget) then
+		self.uWidget:SetActiveFastest(self._visible, true)
+	end
+end
+
 function SkillRDUIComponent:playShowAnim()
 	if self.uWidget then
 		self.uWidget:InvokeCallback(CS.XGUI.EInvokeTime.Show)
@@ -2153,6 +2253,24 @@ end
 function SkillRDUIComponent:playHideAnim()
 	if self.uWidget then
 		self.uWidget:InvokeCallback(CS.XGUI.EInvokeTime.Hide)
+	end
+end
+
+function SkillRDUIComponent:invalidateSkillFailFeedback(skillInfo)
+	if skillInfo then
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
+		return
+	end
+
+	if self.skillListInfo then
+		for _, skillInfo in ipairs(self.skillListInfo) do
+			AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+		end
+	end
+
+	if self.finalSkillInfo then
+		AbilityUIUtils.clearSkillFailFeedback(self.finalSkillInfo)
 	end
 end
 

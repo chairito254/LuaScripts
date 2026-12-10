@@ -1,31 +1,31 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Vision_Alert_Quicker.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Vision_Alert_Quicker.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Vision_Alert_Quicker = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Vision_Alert_Quicker",
 		agenttype = "CombatAgent",
 		version = 17,
+		name = "ParmonBehaviorTree/SubTree/PBT_Vision_Alert_Quicker",
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				name = "tSensorTgtId",
-				value = "0",
 				type = "int",
+				value = "0",
 				const = 0
 			},
 			{
 				name = "tRandomWaitTime",
-				value = "0",
 				type = "float",
+				value = "0",
 				const = 0
 			},
 			{
 				name = "tRandomWaitTime2",
-				value = "0",
 				type = "float",
+				value = "0",
 				const = 0
 			}
 		},
@@ -163,11 +163,11 @@ local PBT_Vision_Alert_Quicker = {
 									},
 									attachments = {
 										{
+											precondition = true,
 											id = "24",
 											class = "Precondition",
 											transition = false,
 											effector = false,
-											precondition = true,
 											properties = {
 												{
 													BinaryOperator = "And"

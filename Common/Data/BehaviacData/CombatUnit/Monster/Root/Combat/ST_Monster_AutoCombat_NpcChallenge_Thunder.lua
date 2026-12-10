@@ -1,152 +1,152 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_Thunder.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_Thunder.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_Thunder = {
 	behavior = {
-		useForRoute = false,
-		version = 335,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_Thunder",
+		version = 335,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "false",
-				const = false,
 				type = "bool",
-				name = "tShow50PCBubble"
-			},
-			{
+				name = "tShow50PCBubble",
 				value = "false",
-				const = false,
+				const = false
+			},
+			{
 				type = "bool",
-				name = "tShow20PCBubble"
+				name = "tShow20PCBubble",
+				value = "false",
+				const = false
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "CurrentDistToTarget"
+				name = "CurrentDistToTarget",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "CurrentEP"
+				name = "CurrentEP",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "CurrentHpPercent"
+				name = "CurrentHpPercent",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "Weight_JumpBack"
+				name = "Weight_JumpBack",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "Weight_RunBack"
+				name = "Weight_RunBack",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "Weight_Skill"
+				name = "Weight_Skill",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "Weight_CommonAttack"
+				name = "Weight_CommonAttack",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "Weight_NothingToDo"
+				name = "Weight_NothingToDo",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "maxSkillDist"
+				name = "maxSkillDist",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "skillStopDist"
+				name = "skillStopDist",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "goBackDist"
+				name = "goBackDist",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "tNewTargetForCatchMode"
+				name = "tNewTargetForCatchMode",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "CurrentBoxDistToTarget"
+				name = "CurrentBoxDistToTarget",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "tAngryPrepare"
+				name = "tAngryPrepare",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "tDrowningDepth"
+				name = "tDrowningDepth",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "tFlyHeight"
+				name = "tFlyHeight",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "tVerticalDistToTgt"
+				name = "tVerticalDistToTgt",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = "0",
 				type = "string",
-				name = "tSkillPlan"
+				name = "tSkillPlan",
+				value = "0",
+				const = "0"
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "tSkillUsed"
+				name = "tSkillUsed",
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = "0",
 				type = "string",
-				name = "tCurrentTactics"
+				name = "tCurrentTactics",
+				value = "0",
+				const = "0"
 			},
 			{
-				value = "0",
-				const = 0,
 				type = "float",
-				name = "Skillcd"
+				name = "Skillcd",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

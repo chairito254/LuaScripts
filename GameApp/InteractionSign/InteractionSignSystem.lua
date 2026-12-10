@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\InteractionSign\\InteractionSignSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\InteractionSign\\InteractionSignSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local HintAnimeBook = require("Data.hint_anime_book_data")
 local HintAnime = require("Data.hint_anime_data")
@@ -21,22 +21,22 @@ InteractionSignSystem.DISTANCE_EXIT_PADDING = 1
 InteractionSignSystem.STATIC_CANDIDATE_POSITION_CHECK_INTERVAL_TICKS = 5
 InteractionSignSystem.STATIC_CANDIDATE_MOVE_THRESHOLD_SQR = 0.25
 InteractionSignSystem.POSITION_MODE = {
+	DYNAMIC = 1,
 	STATIC_CONFIRMED = 3,
-	STATIC_CANDIDATE = 2,
-	DYNAMIC = 1
+	STATIC_CANDIDATE = 2
 }
 InteractionSignSystem.DISTANCE_MODE = {
+	HORIZONTAL = 1,
 	THREE_DIMENSIONAL = 3,
-	VERTICAL = 2,
-	HORIZONTAL = 1
+	VERTICAL = 2
 }
 InteractionSignSystem.MAIN_BODY_TYPE = {
-	NPC = "npc",
-	INTERACTOR = "interactor",
-	ENVOBJ = "envobj",
 	CHEST = "chest",
+	NPC = "npc",
 	STATIC = "static",
-	ACTOR = "actor"
+	ENVOBJ = "envobj",
+	ACTOR = "actor",
+	INTERACTOR = "interactor"
 }
 
 local LEGACY_INTERACT_TYPE = "interact"

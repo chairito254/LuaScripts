@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\PlatformDisplayNameInjector.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\PlatformDisplayNameInjector.lua
 
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformOnlineIDVisibilityService = require("SDK.Platform.PlatformOnlineIDVisibilityService")
@@ -8,25 +8,25 @@ local PlatformDisplayNameInjector = {}
 
 PlatformDisplayNameInjector.COMMON_BLANK = " "
 PlatformDisplayNameInjector.MOBILE_SPRITE = {
-	color = "UI_CharID_Mobile_C",
-	bw = "UI_CharID_Mobile"
+	bw = "UI_CharID_Mobile",
+	color = "UI_CharID_Mobile_C"
 }
 PlatformDisplayNameInjector.CONSOLE_SPRITE = {
-	color = "UI_CharID_Console_C",
-	bw = "UI_CharID_Console"
+	bw = "UI_CharID_Console",
+	color = "UI_CharID_Console_C"
 }
 PlatformDisplayNameInjector.SPRITE_MAP = {
 	[PlatformIdentityUtils.Family.Xbox] = {
-		color = "UI_CharID_XBOX_C",
-		bw = "UI_CharID_XBOX"
+		bw = "UI_CharID_XBOX",
+		color = "UI_CharID_XBOX_C"
 	},
 	[PlatformIdentityUtils.Family.PlayStation] = {
-		color = "UI_CharID_PS_C",
-		bw = "UI_CharID_PS"
+		bw = "UI_CharID_PS",
+		color = "UI_CharID_PS_C"
 	},
 	[PlatformIdentityUtils.Family.Pc] = {
-		color = "UI_CharID_PC_C",
-		bw = "UI_CharID_PC"
+		bw = "UI_CharID_PC",
+		color = "UI_CharID_PC_C"
 	},
 	[PlatformIdentityUtils.Family.Android] = PlatformDisplayNameInjector.MOBILE_SPRITE,
 	[PlatformIdentityUtils.Family.Ios] = PlatformDisplayNameInjector.MOBILE_SPRITE

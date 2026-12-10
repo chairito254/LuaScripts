@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoSaveTemplate\\PhotoSaveTemplateCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoSaveTemplate\\PhotoSaveTemplateCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -52,6 +52,10 @@ function PhotoSaveTemplateCtrl:addListener()
 
 		self.title = ClientTextUtils.normalizeInputFieldText(self.view.titleInputUTMPInputField, TitleLimit / 2)
 		self.content = ClientTextUtils.normalizeInputFieldText(self.view.contentInputUTMPInputField, ContentLimit / 2)
+
+		if not ClientTextUtils.checkPlainTextInput(self.title) or not ClientTextUtils.checkPlainTextInput(self.content) then
+			return
+		end
 
 		if string.isNilOrEmpty(self.title) then
 			pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_PRESET_TITLE"))

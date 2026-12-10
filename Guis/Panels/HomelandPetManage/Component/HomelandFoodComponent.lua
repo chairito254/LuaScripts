@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\HomelandFoodComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\HomelandFoodComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandFoodComponent")
 local Class = require("Core.Framework.Class")
@@ -69,10 +69,7 @@ function HomelandFoodComponent:onContentLoaded()
 	self.btnAddUButton = objectReference:GetRefValue("btnAddUButton")
 	self.txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
 	self.timeUComponent = objectReference:GetRefValue("timeUComponent")
-
-	local titleTrans = self.timeUComponent.transform:Find("LayoutTitle/TxtTitle")
-
-	self.txtEstimateTitleUSDFText = titleTrans and titleTrans:GetComponent("USDFText") or nil
+	self.txtEstimateTitleUSDFText = objectReference:GetRefValue("txtEstimateTitleUSDFText")
 
 	function self.foodListUList.luaRenderItem(button, idx, data)
 		self:renderFoodList(button, idx, data)
@@ -188,8 +185,8 @@ function HomelandFoodComponent:renderFoodList(button, idx, data)
 			local maxNum = self:getCanAddNum(data.id, data.count)
 
 			pg.global.ui.commonItemTip:open({
-				fromParamCount = true,
 				inHome = true,
+				fromParamCount = true,
 				id = data.id,
 				num = data.count,
 				maxNum = maxNum,

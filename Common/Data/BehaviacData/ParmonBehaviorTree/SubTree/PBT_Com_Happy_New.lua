@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Happy_New.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Happy_New.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,41 +11,41 @@ local PBT_Com_Happy_New = {
 		properties = {},
 		pars = {
 			{
-				name = "tAnimationTimeout",
-				value = "5",
 				type = "float",
+				value = "5",
+				name = "tAnimationTimeout",
 				const = 5
 			},
 			{
-				name = "tTimelineTag",
-				value = "",
 				type = "string",
+				value = "",
+				name = "tTimelineTag",
 				const = ""
 			},
 			{
-				name = "tNeedLoop",
-				value = "false",
 				type = "bool",
+				value = "false",
+				name = "tNeedLoop",
 				const = false
 			},
 			{
-				name = "tPlayOnce",
-				value = "false",
 				type = "bool",
+				value = "false",
+				name = "tPlayOnce",
 				const = false
 			}
 		},
 		attachments = {},
 		node = {
-			id = "11",
 			class = "Sequence",
+			id = "11",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "10",
 						class = "Action",
+						id = "10",
 						properties = {
 							{
 								Method = {
@@ -79,22 +79,22 @@ local PBT_Com_Happy_New = {
 				},
 				{
 					node = {
-						id = "8",
 						class = "Selector",
+						id = "8",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "7",
 									class = "Sequence",
+									id = "7",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "9",
 												class = "Condition",
+												id = "9",
 												properties = {
 													{
 														Operator = "Equal"
@@ -121,8 +121,8 @@ local PBT_Com_Happy_New = {
 										},
 										{
 											node = {
-												id = "5",
 												class = "Action",
+												id = "5",
 												properties = {
 													{
 														Method = {
@@ -168,8 +168,8 @@ local PBT_Com_Happy_New = {
 							},
 							{
 								node = {
-									id = "6",
 									class = "Action",
+									id = "6",
 									properties = {
 										{
 											Method = {

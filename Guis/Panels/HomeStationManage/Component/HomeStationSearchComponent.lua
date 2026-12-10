@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\Component\\HomeStationSearchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\Component\\HomeStationSearchComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeStationSearchComponent")
 local Class = require("Core.Framework.Class")
@@ -20,8 +20,8 @@ local TimerManager = require("Core.Timer.TimerManager")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeStationSearchComponent = Class.LightClass("HomeStationSearchComponent", UIComponent)
 local TabType = {
-	Friend = 0,
-	All = 1
+	All = 1,
+	Friend = 0
 }
 local DefaultCampNum = 20
 
@@ -284,14 +284,14 @@ function HomeStationSearchComponent:getTabList()
 	local tabList = {}
 
 	table.insert(tabList, {
-		clickFunc = "clickFriendStation",
+		icon = "$UI_Img_Home_PostStation_TabIcon_FriendStations.png",
 		name = "HOMECAR_FRIEND_STATION",
-		icon = "$UI_Img_Home_PostStation_TabIcon_FriendStations.png"
+		clickFunc = "clickFriendStation"
 	})
 	table.insert(tabList, {
-		clickFunc = "clickAllStation",
+		icon = "$UI_Img_Home_PostStation_TabIcon_AllStations.png",
 		name = "HOMECAR_ALL_STATION",
-		icon = "$UI_Img_Home_PostStation_TabIcon_AllStations.png"
+		clickFunc = "clickAllStation"
 	})
 
 	return tabList

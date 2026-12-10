@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\Component\\PetHatchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\Component\\PetHatchComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local Class = require("Core.Framework.Class")
@@ -122,6 +122,10 @@ end
 function PetHatchComponent:setHatchSlotCountDownTime(index, countDown, endTs)
 	self:clearHatchSlotCountDownFormatTimer(index)
 
+	if IsNil(countDown) then
+		return
+	end
+
 	local remainTime = endTs - Time.getSecond()
 
 	if remainTime <= 0 then
@@ -235,6 +239,18 @@ function PetHatchComponent:findObjects()
 		self.hiveCell06AUButton,
 		self.hiveCell07AUButton
 	}
+
+	local infoButton = self.objectReference:GetRefValue("btnInfoUButton")
+	local rule = LuaUIUtils.getPetHatchProbabilityRule()
+
+	infoButton:SetActive(rule ~= nil)
+
+	if rule then
+		infoButton.luaClick = LuaUIUtils.openPetHatchProbabilityRule
+
+		infoButton:SetHotkeyConsoleBar("CONSOLE_BAR_PET_HATCH_PROBABILITY", 0)
+	end
+
 	self.activityUButton = self.objectReference:GetRefValue("activityUButton")
 	self.txtActivityUp = self.objectReference:GetRefValue("txtActivityUp")
 	self.speedUpUWidget = self.objectReference:GetRefValue("speedUpUWidget")
@@ -348,6 +364,14 @@ function PetHatchComponent:initView()
 end
 
 function PetHatchComponent:destroy()
+	if self.hatchSlotCountDownFormatTimers then
+		for _, timer in pairs(self.hatchSlotCountDownFormatTimers) do
+			TimerManager.removeTimer(timer)
+		end
+
+		self.hatchSlotCountDownFormatTimers = nil
+	end
+
 	if pg.global.navMgr then
 		pg.global.navMgr:RemoveLuaHotkeyActivationChangedListener(LS_PRESS_BIND_NAME)
 		pg.global.navMgr:RemoveLuaFocusCursorMovedListener(FOCUS_CURSOR_BIND_NAME)
@@ -1020,7 +1044,7 @@ function PetHatchComponent:openChooseBallPanel(slotIndex)
 		eggItemId = eggInfo.eggItemId,
 		slotIndex = slotIndex,
 		onConfirm = function(cubeItemId)
-			self:takeHatchEgg(slotIndex, cubeItemId, eggInfo.eggItemId)
+			return self:takeHatchEgg(slotIndex, cubeItemId, eggInfo.eggItemId)
 		end,
 		onCancel = function(isSourceJump)
 			if isSourceJump then
@@ -1044,34 +1068,37 @@ function PetHatchComponent:takeHatchEgg(slotIndex, cubeItemId, eggItemId)
 
 	local epoch = pg.game.soulEggEvolution and pg.game.soulEggEvolution:getChooseEpoch() or 0
 
-	local function onHatchReply(noticeId, noticeArg)
+	local function onHatchReply(noticeId, petId)
+		local evolution = pg.game and pg.game.soulEggEvolution
+
+		if not evolution or not evolution._waitingHatchRPC or evolution:getChooseEpoch() ~= epoch then
+			return
+		end
+
 		if noticeId ~= NoticeDef.SUCCESS then
-			if pg.game and pg.game.soulEggEvolution then
-				pg.game.soulEggEvolution:discardPendingHatchRequest(epoch)
-			end
+			evolution._cubeChooseInfo.callbackId = nil
 
 			pg.global.showBubbleMessage(noticeId)
+			evolution:cancelChooseCube()
 
-			if pg.game and pg.game.soulEggEvolution and pg.game.soulEggEvolution:getChooseEpoch() == epoch then
-				pg.game.soulEggEvolution:cancelChooseCube()
-
-				if pg.game.uiScene then
-					pg.game.uiScene:setMainSceneActive(true)
-				end
+			if pg.game.uiScene then
+				pg.game.uiScene:setMainSceneActive(true)
 			end
 
 			return
 		end
+
+		evolution:onHatchClaimSucceeded(petId)
 	end
 
 	local soulEggEvolution = pg.game and pg.game.soulEggEvolution
 	local runToken = soulEggEvolution and soulEggEvolution._runToken
 
 	if PetHatchReproTest.intercept(pg.me, soulEggEvolution, runToken, epoch, eggItemId, onHatchReply) then
-		return
+		return true
 	end
 
-	pg.me:serverMsg("RPC_CS_GetHatchPetEgg", slotIndex, cubeItemId, onHatchReply)
+	return pg.me:serverMsg("RPC_CS_GetHatchPetEgg", slotIndex, cubeItemId, onHatchReply)
 end
 
 function PetHatchComponent:openHatchPanel()
@@ -1100,13 +1127,11 @@ function PetHatchComponent:openHatchPanel()
 
 	pg.game.audio:playBgm("BGM_UI_Incubate_Loop", AudioConst.BgmPriority.PET_BALL_UI)
 
-	local vxT = self.transform:Find("Hive/Detail/VxHiveCellEffect")
-	local ani = vxT and vxT:GetComponent("Animation")
+	local ani = self.objectReference:GetRefValue("hiveCellEffectAnimation")
 
 	if ani then
 		UIUtils.PlayAnimation(ani, "VX_Node_PanelHatch_Hive_Detail_HexCenter", function()
-			local hexT = self.transform:Find("Hive/Detail/VxHiveCellEffect/HiveCellHex")
-			local hexUWidget = hexT and hexT:GetComponent("UWidget")
+			local hexUWidget = self.objectReference:GetRefValue("hiveCellHexUWidget")
 
 			if hexUWidget then
 				hexUWidget:RefreshNavGroupHotkeyVisible()
@@ -2392,15 +2417,6 @@ function PetHatchComponent:onDestroy()
 	self._isParentVisible = false
 
 	self:_invalidateTempShowPreviews(true)
-
-	if self.hatchSlotCountDownFormatTimers then
-		for _, timer in pairs(self.hatchSlotCountDownFormatTimers) do
-			TimerManager.removeTimer(timer)
-		end
-
-		self.hatchSlotCountDownFormatTimers = nil
-	end
-
 	self:destroy()
 	UIComponent.onDestroy(self)
 end

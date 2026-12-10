@@ -1,13 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonMainPage\\HomelandSeasonMainPageCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonMainPage\\HomelandSeasonMainPageCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandSeasonMainPageCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomelandSeasonData = require("Data.home_season_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
+local HomeCampVoteData = require("Data.homecamp_vote_data")
 local HomeSeasonCollectionRewardData = require("Data.home_season_collection_reward_data")
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
@@ -19,7 +21,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local UIConst = require("Const.UIConst")
 local HotkeyConst = require("Const.HotkeyConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local RedDotConst = require("Const.RedDotConst")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
 local HomelandConfigData = require("Data.homeland_config_data")
@@ -45,6 +47,14 @@ HomelandSeasonMainPageCtrl.messages = {
 		"onHomeSeasonTaskChanged",
 		true
 	},
+	[MessageName.HOME_SEASON_BUILDING_REWARD_CHANGED] = {
+		"refreshChristmasRewardRedDot",
+		true
+	},
+	[MessageName.HOME_SEASON_VOTE_CHANGED] = {
+		"onHomeSeasonVoteRedDotChanged",
+		true
+	},
 	[MessageName.HOME_SEASON_STATION_BUILD_CHANGED] = {
 		"onHomeSeasonStationRedDotChanged",
 		true
@@ -66,6 +76,14 @@ HomelandSeasonMainPageCtrl.messages = {
 		true
 	}
 }
+
+function HomelandSeasonMainPageCtrl:getViewResId(info)
+	self:updateSeasonState(info)
+
+	local resourceConfig = HomeSeasonSkinResourceData[self.seasonId]
+
+	return resourceConfig and resourceConfig.mainPrefab
+end
 
 function HomelandSeasonMainPageCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -137,7 +155,9 @@ function HomelandSeasonMainPageCtrl:onOpen(info)
 		self.view.btn1UButton,
 		self.view.btn2UButton,
 		self.view.btn3UButton,
-		self.view.btn4UButton
+		self.view.btn4UButton,
+		self.view.btn5UButton,
+		self.view.btn6UButton
 	}
 
 	self:initSeasonProgressListener()
@@ -487,6 +507,26 @@ function HomelandSeasonMainPageCtrl:onHomeSeasonTaskChanged()
 	pg.global.refreshRedDotState(redDotPath)
 end
 
+function HomelandSeasonMainPageCtrl:refreshChristmasRewardRedDot()
+	local path = self:getSeasonModuleRedDotPath(Const.HOMELAND_SEASON_MODULE_TYPE.DECORATION)
+
+	pg.global.refreshRedDotState(path)
+end
+
+function HomelandSeasonMainPageCtrl:onHomeSeasonVoteRedDotChanged()
+	if not self.view then
+		return
+	end
+
+	local seasonInfo = HomelandSeasonData[self.seasonId]
+
+	for _, moduleId in ipairs(seasonInfo.funcRefIds or EMPTY_TABLE) do
+		if HomeCampVoteData[moduleId] then
+			pg.global.refreshRedDotState(string.format(RedDotConst.RedDotPath.HOME_SEASON_VOTE_ENTRY, self.seasonId, moduleId))
+		end
+	end
+end
+
 function HomelandSeasonMainPageCtrl:onHomeSeasonStationRedDotChanged()
 	if not self.view then
 		return
@@ -794,8 +834,12 @@ function HomelandSeasonMainPageCtrl:onFuncBtnClick(moduleId)
 		return
 	end
 
-	if not HomeSeasonUtils.isModuleOpen(self.seasonId, moduleId) then
-		pg.global.showBubbleMessage(NoticeDef.HOME_SEASON_EVENT_NOT_OPEN)
+	local now = Time.secondCache or Time.getSecond()
+
+	if not HomeSeasonUtils.isModuleOpen(self.seasonId, moduleId, now) then
+		local endTime = Utils.getConfigTimeOfAreaByData(moduleInfo.endDayTime, moduleInfo.endDayTimeRefId)
+
+		pg.global.showBubbleMessage(endTime and endTime < now and NoticeDef.HOME_SEASON_EVENT_ENDED or NoticeDef.HOME_SEASON_EVENT_NOT_OPEN)
 
 		return
 	end
@@ -815,7 +859,11 @@ function HomelandSeasonMainPageCtrl:onFuncBtnClick(moduleId)
 	local moduleType = moduleInfo.type
 
 	if not HomeSeasonUtils.tryTriggerModuleSource(moduleId) then
-		if moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.ITEM_COLLECT then
+		if HomeCampVoteData[moduleId] then
+			pg.global.ui:open(UIConst.UI_ID_HOME_CAMP_VOTE, {
+				moduleId = moduleId
+			})
+		elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.ITEM_COLLECT then
 			local exchangeShopId = self:getHomeSeasonPlantShopId()
 
 			pg.global.ui:open(UIConst.UI_ID_HOME_SEASON_COLLECTIONCROP, {

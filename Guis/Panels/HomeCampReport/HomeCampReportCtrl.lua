@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampReport\\HomeCampReportCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampReport\\HomeCampReportCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampReportCtrl")
@@ -14,9 +14,9 @@ local HomeCampReportCtrl = Class.LightClass("HomeCampReportCtrl", UICtrl)
 
 HomeCampReportCtrl.REPORT_REASON_CONTENT_SEPARATOR = ":"
 HomeCampReportCtrl.SECTION_TYPE = {
-	PLAYER = 0,
 	TIP = 2,
-	REASON = 1
+	REASON = 1,
+	PLAYER = 0
 }
 HomeCampReportCtrl.SECTION_LIST = {
 	{

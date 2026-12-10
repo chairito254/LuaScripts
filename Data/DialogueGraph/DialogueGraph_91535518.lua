@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535518.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535518.lua
 
 return {
 	schema = 1,
@@ -65,16 +65,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150043,
 				matchAudioDuration = true,
 				duration = 3.75,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 5150043
 			},
 			flowIn = {
 				In = 0
@@ -95,11 +99,11 @@ return {
 				staticIdVInput = 91197886
 			},
 			fields = {
+				isLooping = false,
+				entityType = 2,
 				templateId = 5150043,
 				processingTime = 7.767,
-				playAniType = 1,
-				isLooping = false,
-				entityType = 2
+				playAniType = 1
 			},
 			flowIn = {
 				In = 0
@@ -121,29 +125,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							outTangent = 1,
 							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
 							inWeight = 0,
-							time = 0
+							outTangent = 1,
+							inTangent = 0,
+							value = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							outTangent = 0,
 							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
 							inWeight = 0,
-							time = 1
+							outTangent = 0,
+							inTangent = 1,
+							value = 1
 						}
 					}
 				}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\WorldRaceShowcaseUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\WorldRaceShowcaseUtils.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("WorldRaceShowcaseUtils")
 local UIConst = require("Const.UIConst")

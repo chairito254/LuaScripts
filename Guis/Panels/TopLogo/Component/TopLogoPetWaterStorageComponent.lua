@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPetWaterStorageComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPetWaterStorageComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -131,7 +131,7 @@ function TopLogoPetWaterStorageComponent:findObjects()
 
 	self.barAnimation.playAutomatically = false
 	self.barAnimation.enabled = true
-	self.waterContentWidget = self.barAnimation.transform:Find("Content"):GetComponent("UWidget")
+	self.waterContentWidget = objectReference:GetRefValue("waterContentUWidget")
 	self.waterContentWidget.renderOpacity = 0
 end
 

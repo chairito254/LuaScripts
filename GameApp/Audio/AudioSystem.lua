@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Audio\\AudioSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Audio\\AudioSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,6 +6,7 @@ local MessageName = require("Const.MessageName")
 local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
 local AudioConst = require("Const.AudioConst")
+local BGMConst = require("Const.BGMConst")
 local SceneData = require("Data.scene_data")
 local Time = require("Core.Common.Time")
 local PuppetData = require("Data.puppet_data")
@@ -21,8 +22,6 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local Lume = require("Core.Common.lume")
 local WeatherData = require("Data.weather_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
-local decibel_grade_data = require("Data.decibel_grade_data")
-local sys_config_data = require("Data.sys_config_data")
 local AudioSystem = Class.LightClass("AudioSystem", SystemBase)
 
 AudioSystem.SWITCH_ID_PRELOAD_CONFIG = {
@@ -89,6 +88,7 @@ function AudioSystem:onCtor()
 	self.combatBgmAreaId = nil
 	self.muteLoseFocusAudio = false
 	self.projectileHitCache = {}
+	self.hitSoundCache = {}
 	self.registerEventEntity = {}
 	self.registerEventInfo = {}
 	self.levelBgmInfo = {}
@@ -102,11 +102,11 @@ function AudioSystem:onCtor()
 	self.combatBgmResetTime = CombatBgmSilenceTime
 	self.currentSceneId = nil
 	self.sceneBerserkBgmEnabled = false
-	self.decibelListeners = {}
 	self.switchIdCache = {}
 end
 
 function AudioSystem:onInit()
+	self:refreshEntityOneShotCullingEvents()
 	self:setConfiguredDefaultSwitches()
 	self:preloadConfiguredSwitchIds()
 	self:setRTPCValue(AudioConst.RTPC_PAMON_MOVEMENT, 1)
@@ -116,6 +116,10 @@ function AudioSystem:onInit()
 	self:setState(AudioConst.STATE_GROUP_GAME_MUSIC_STATE, "None")
 	self:playEvent(AudioConst.GAME_WEATHER_EVENT, nil)
 	self:setRTPCValue(AudioConst.RTPC_WEATHER_TYPE, 0)
+end
+
+function AudioSystem:refreshEntityOneShotCullingEvents()
+	self.mgrInst:SetEntityOneShotCullingEvents(AudioConst.ENTITY_ONE_SHOT_CULLING_EVENTS)
 end
 
 function AudioSystem:onPlayerInit(player)
@@ -342,12 +346,68 @@ function AudioSystem:playCombatAtPos(eventName, pos, combatRTPCType)
 	self.mgrInst:PlayCombatEventAtPos(eventName, pos, combatRTPCType)
 end
 
-function AudioSystem:playHit(atkType, hitType, materialType, position, combatRTPCType)
-	if atkType and hitType and materialType then
-		local eventName = string.format("battle_mathit_%s_%s_%s", materialType, atkType, hitType)
-
-		self:playCombatAtPos(eventName, position, combatRTPCType)
+function AudioSystem:getHitSoundEventName(atkType, hitType, materialType)
+	if not atkType or not hitType or not materialType then
+		return
 	end
+
+	local byAtkType = self.hitSoundCache[materialType]
+	local byHitType = byAtkType and byAtkType[atkType]
+	local eventName = byHitType and byHitType[hitType]
+
+	if eventName then
+		return eventName
+	end
+
+	eventName = string.format("battle_mathit_%s_%s_%s", materialType, atkType, hitType)
+
+	if not byAtkType then
+		byAtkType = {}
+		self.hitSoundCache[materialType] = byAtkType
+	end
+
+	if not byHitType then
+		byHitType = {}
+		byAtkType[atkType] = byHitType
+	end
+
+	byHitType[hitType] = eventName
+
+	return eventName
+end
+
+function AudioSystem:getProjectileHitSoundEventName(elementType, hitSoundType)
+	if not elementType or not hitSoundType then
+		return
+	end
+
+	local byHitSoundType = self.projectileHitCache[elementType]
+	local eventName = byHitSoundType and byHitSoundType[hitSoundType]
+
+	if eventName then
+		return eventName
+	end
+
+	local elementProp = ElementPropData[elementType]
+
+	if not elementProp then
+		return
+	end
+
+	eventName = string.format("battle_projectilehit_%s_%s", elementProp.projectileHitSound, hitSoundType)
+
+	if not byHitSoundType then
+		byHitSoundType = {}
+		self.projectileHitCache[elementType] = byHitSoundType
+	end
+
+	byHitSoundType[hitSoundType] = eventName
+
+	return eventName
+end
+
+function AudioSystem:playHit(atkType, hitType, materialType, position, combatRTPCType)
+	self:playCombatAtPos(self:getHitSoundEventName(atkType, hitType, materialType), position, combatRTPCType)
 end
 
 function AudioSystem:playSoundAtPos(eventName, pos, combatRTPCType)
@@ -357,23 +417,7 @@ function AudioSystem:playSoundAtPos(eventName, pos, combatRTPCType)
 end
 
 function AudioSystem:playProjectileHit(elementType, hitSoundType, position, combatRTPCType)
-	if elementType and hitSoundType then
-		local eventName
-
-		if self.projectileHitCache[elementType] and self.projectileHitCache[elementType][hitSoundType] then
-			eventName = self.projectileHitCache[elementType][hitSoundType]
-		else
-			eventName = string.format("battle_projectilehit_%s_%s", ElementPropData[elementType].projectileHitSound, hitSoundType)
-
-			if not self.projectileHitCache[elementType] then
-				self.projectileHitCache[elementType] = {}
-			end
-
-			self.projectileHitCache[elementType][hitSoundType] = eventName
-		end
-
-		self:playCombatAtPos(eventName, position, combatRTPCType)
-	end
+	self:playCombatAtPos(self:getProjectileHitSoundEventName(elementType, hitSoundType), position, combatRTPCType)
 end
 
 function AudioSystem:playHitById(hitSoundId, position, combatRTPCType)
@@ -724,26 +768,40 @@ function AudioSystem:getCurBgmAndMaxPriority()
 	return curBgm, curPriority
 end
 
+function AudioSystem:stopCurrentBgm(fadeTime)
+	if not self:checkEventValid(self.currBgm) then
+		return
+	end
+
+	if BGMConst.getPlayType(self.currBgm) == BGMConst.PlayType.State then
+		self:stopEvent(self.currBgm, nil, 0, true)
+	else
+		self:stopEvent(self.currBgm, nil, fadeTime)
+	end
+end
+
 function AudioSystem:refreshBgm()
 	local curBgm, curPriority = self:getCurBgmAndMaxPriority()
 
 	if curBgm then
 		if curBgm ~= self.currBgm then
-			if self:checkEventValid(self.currBgm) then
-				self:stopEvent(self.currBgm, nil, 2)
-			end
+			self:stopCurrentBgm(2)
 
 			self.currBgm = curBgm
 
 			if not self:isNullEvent(curBgm) and not self:isEmptyEvent(curBgm) then
+				if BGMConst.getPlayType(curBgm) == BGMConst.PlayType.Event then
+					self:setState(AudioConst.STATE_GROUP_GAME_MUSIC_STATE, "None")
+				end
+
 				self:playEvent(curBgm, nil, AudioConst.AkCallbackType.AK_MusicSyncAll, CallbackHandler(self, "_onAudioBgmEventCallback", curBgm))
 			elseif not self:isEmptyEvent(curBgm) then
 				self:setState(AudioConst.STATE_GROUP_GAME_MUSIC_STATE, "None")
 			end
 		end
 	else
-		if self:checkEventValid(self.currBgm) then
-			self:stopEvent(self.currBgm, nil, 2)
+		if self.currBgm ~= nil then
+			self:stopCurrentBgm(2)
 			self:setState(AudioConst.STATE_GROUP_GAME_MUSIC_STATE, "None")
 		end
 
@@ -875,8 +933,12 @@ end
 
 function AudioSystem:refreshWeatherInfo(curBlockAreaId)
 	local curWeatherId
+	local weatherSystem = pg.game and pg.game.weather
+	local clientAudioWeatherId = weatherSystem and weatherSystem.getClientAudioWeatherId and weatherSystem:getClientAudioWeatherId()
 
-	if pg.me and pg.space and pg.space:isHomeland() then
+	if clientAudioWeatherId ~= nil then
+		curWeatherId = clientAudioWeatherId
+	elseif pg.me and pg.space and pg.space:isHomeland() then
 		curWeatherId = pg.me:getWeather()
 	elseif not pg.me or not pg.me.weatherInfoForecast then
 		curWeatherId = nil
@@ -1309,11 +1371,8 @@ function AudioSystem:playBgm(bgmStr, priority, forceReset, actorId)
 
 		protectHigherPriorityBgm = self:checkEventValid(self.currBgm) and topBgm == self.currBgm and priority < topPriority
 
-		if not protectHigherPriorityBgm and self:checkEventValid(self.currBgm) then
-			self:stopEvent(self.currBgm)
-		end
-
 		if not protectHigherPriorityBgm then
+			self:stopCurrentBgm()
 			self:playEvent("Game_Music_State_Clear")
 
 			self.currBgm = nil
@@ -1447,7 +1506,7 @@ function AudioSystem:refreshLevelBgm(restart)
 
 		if curPriority > AudioConst.BgmPriority.Level then
 			restart = false
-		else
+		elseif BGMConst.getPlayType(resultEvent) ~= BGMConst.PlayType.Event then
 			self:forceReplayGameMusic()
 		end
 	end
@@ -1625,52 +1684,6 @@ function AudioSystem:onSoundEmitterEvent(eventName, eventType, extraInfo)
 	for _, func in pairs(self.registerEventInfo) do
 		func(eventType, extraInfo, eventName)
 	end
-end
-
-function AudioSystem:emitDecibel(pos, id)
-	local decibelData = decibel_grade_data[id]
-
-	if not decibelData then
-		return
-	end
-
-	for listenerId, listener in pairs(self.decibelListeners) do
-		local listenRange = listener.listenRange or 0
-
-		if listenRange > 0 then
-			local listenerPos = listener:getPosition()
-			local sqrDist = Vector3.SqrDistance(pos, listenerPos)
-			local soundRange = decibelData.soundRange
-
-			for i = #soundRange, 1, -1 do
-				if sqrDist <= (soundRange[i] + listenRange)^2 then
-					listener:receiveDecibel(id, decibelData.level - (#soundRange - i))
-
-					break
-				end
-			end
-		end
-	end
-end
-
-function AudioSystem:emitPhysicsCollide(pos, impulse)
-	local soundImpulseConversion = sys_config_data.soundImpulseConversion
-
-	for i = #soundImpulseConversion, 1, -1 do
-		if impulse > soundImpulseConversion[i][1] then
-			self:emitDecibel(pos, soundImpulseConversion[i][2])
-
-			break
-		end
-	end
-end
-
-function AudioSystem:registerDecibelListener(listener)
-	self.decibelListeners[listener.id] = listener
-end
-
-function AudioSystem:unregisterDecibelListener(listener)
-	self.decibelListeners[listener.id] = nil
 end
 
 function AudioSystem:testCallback()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementReleaseReview\\PetManagementReleaseReviewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementReleaseReview\\PetManagementReleaseReviewCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -135,7 +135,8 @@ function PetManagementReleaseReviewCtrl:renderPetList(button, index, data)
 	button.draggable = false
 
 	LuaUIUtils.renderPetHead(button, data, {
-		forceHideEvo = true
+		forceHideEvo = true,
+		addonOwner = self
 	})
 
 	local objectReference = button:GetComponent("ObjectReference")
@@ -156,28 +157,57 @@ function PetManagementReleaseReviewCtrl:renderPetList(button, index, data)
 	petRareUContainer:DestroyContent()
 	petRareNmlUContainer:DestroyContent()
 	btnDelUContainer.gameObject:SetActiveEx(true)
-	btnDelUContainer:LoadDefaultUrlManually()
 
-	function btnDelUContainer.content.luaClick()
-		local needReselect = self.selectedPetId == data.id
+	local view = self.view
 
-		self.releasePetIds[data.id] = nil
-		self.petInfos = self.model:getPetInfos(self.releasePetIds)
-
-		if needReselect then
-			self:setSelectedPetInfo(self.petInfos[1])
-		end
-
-		self:_refreshPetListByFrame()
-		self:refreshRecycleRewards()
-		PetManagementUtils.renderReleaseTips(self.petInfos, self.view.widgetTipsUWidget, self.view.txtTipsUSDFText, "#FDDA0D")
+	local function isCurrent()
+		return self._isOpen and self.view == view and not view._destroyed and NotNil(button) and button.dataFromUList == data and self.releasePetIds[data.id] ~= nil
 	end
 
-	btnDelUContainer.content:SetGamepadAction("Raw/GamepadButtonWest", nil, function()
-		btnDelUContainer.content:OnClickSimulate()
-	end)
-	btnDelUContainer.content:SetHotkeyActiveOnlyInCurrentItem(true)
-	btnDelUContainer.content:SetHotkeyConsoleBar("CONSOLE_BAR_REMOVE", -1)
+	if isCurrent() then
+		if btnDelUContainer.forceSyncLoad then
+			if NotNil(btnDelUContainer.content) then
+				btnDelUContainer:DestroyContent()
+			end
+
+			btnDelUContainer.forceSyncLoad = false
+		end
+
+		btnDelUContainer:LoadDefaultUrlManually(function(content)
+			if not isCurrent() or IsNil(content) or IsNil(btnDelUContainer) or btnDelUContainer.content ~= content then
+				return
+			end
+
+			function content.luaClick()
+				if not isCurrent() or IsNil(btnDelUContainer) or btnDelUContainer.content ~= content then
+					return
+				end
+
+				local needReselect = self.selectedPetId == data.id
+
+				self.releasePetIds[data.id] = nil
+				self.petInfos = self.model:getPetInfos(self.releasePetIds)
+
+				if needReselect then
+					self:setSelectedPetInfo(self.petInfos[1])
+				end
+
+				self:_refreshPetListByFrame()
+				self:refreshRecycleRewards()
+				PetManagementUtils.renderReleaseTips(self.petInfos, self.view.widgetTipsUWidget, self.view.txtTipsUSDFText, "#FDDA0D")
+			end
+
+			content:SetGamepadAction("Raw/GamepadButtonWest", nil, function()
+				if not isCurrent() or IsNil(btnDelUContainer) or btnDelUContainer.content ~= content then
+					return
+				end
+
+				content:OnClickSimulate()
+			end)
+			content:SetHotkeyActiveOnlyInCurrentItem(true)
+			content:SetHotkeyConsoleBar("CONSOLE_BAR_REMOVE", -1)
+		end)
+	end
 
 	function button.luaPress()
 		self:deSelectAllBtn()

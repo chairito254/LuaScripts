@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_MimicryOutAndStun.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_MimicryOutAndStun.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_MimicryOutAndStun = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_MimicryOutAndStun",
-		version = 31,
-		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_MimicryOutAndStun",
+		useForRoute = false,
+		version = 31,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "11",
 						class = "Action",
+						id = "11",
 						properties = {
 							{
 								Method = {
@@ -51,8 +51,8 @@ local PBT_Behav_Com_MimicryOutAndStun = {
 				},
 				{
 					node = {
-						id = "26",
 						class = "Action",
+						id = "26",
 						properties = {
 							{
 								Method = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonPrepare\\HomelandSeasonPrepareModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonPrepare\\HomelandSeasonPrepareModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -16,10 +16,10 @@ local logger = require("Core.Log.LoggerManager").getLogger("HomelandSeasonPrepar
 local HomelandSeasonPrepareModel = Class.LightClass("HomelandSeasonPrepareModel", UIModel)
 
 HomelandSeasonPrepareModel.GOAL_STATE = {
-	IN_PROGRESS = "NORMAL",
 	TIME_LOCKED = "TIME_LOCKED",
 	WAIT_SYNC = "WAIT_SYNC",
-	FINISHED = "FINISH"
+	FINISHED = "FINISH",
+	IN_PROGRESS = "NORMAL"
 }
 
 function HomelandSeasonPrepareModel:ctor()

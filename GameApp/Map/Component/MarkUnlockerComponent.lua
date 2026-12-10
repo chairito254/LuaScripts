@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\Component\\MarkUnlockerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\Component\\MarkUnlockerComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Const = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Time = require("Core.Common.Time")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local Utils = require("Common.Utils.Utils")
@@ -353,7 +353,7 @@ function MarkUnlockerComponent:showPoiEx(spawnerId, markSpawner, markDistance)
 	end
 
 	local markType = markSpawner.markType
-	local markStatus = self.markMap:getStatus(self.sceneId, markType, spawnerId)
+	local markStatus = pg.game.map:getOperationTaskMarkStatus(spawnerId, markSpawner.markConfigId) or self.markMap:getStatus(self.sceneId, markType, spawnerId)
 
 	if Const.MAP_MARK_STATUS_HIDE == markStatus or not LuaUIUtils.arrayContains(markSpawner.POIState, markStatus) then
 		return
@@ -450,7 +450,7 @@ end
 
 function MarkUnlockerComponent:showPoi(spawnerId, markSpawner)
 	local markType = markSpawner.markType
-	local markStatus = self.markMap:getStatus(self.sceneId, markType, spawnerId)
+	local markStatus = pg.game.map:getOperationTaskMarkStatus(spawnerId, markSpawner.markConfigId) or self.markMap:getStatus(self.sceneId, markType, spawnerId)
 
 	if Const.MAP_MARK_STATUS_HIDE == markStatus or not markSpawner.POIState then
 		return

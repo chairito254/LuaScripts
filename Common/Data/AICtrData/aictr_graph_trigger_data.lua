@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\aictr_graph_trigger_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\aictr_graph_trigger_data.lua
 
 local data = {
 	BC_Boss_Wishytar_Rest = {
@@ -77,6 +77,9 @@ local data = {
 	BC_CE_Burrow_ExitNoPlayer = {
 		[3] = 3
 	},
+	BC_Chaolan_Shankefish_NearMimicry = {
+		[3] = 1
+	},
 	BC_EcoDemo_DigShells_CE = {
 		[3] = 1
 	},
@@ -97,6 +100,11 @@ local data = {
 	},
 	BC_EcoDemo_Test_3 = {
 		[3] = 1
+	},
+	BC_EcoDemo_Test_4 = {
+		{
+			"SensedMsgTrigger"
+		}
 	},
 	BC_EcoDemo_VisionTest_GroupAlertStare = {
 		[2] = {
@@ -1132,6 +1140,11 @@ local data = {
 	BC_Wild_10141_Morphling_Doubt = {
 		[3] = 10
 	},
+	BC_Wild_10141_PER_LeaveAndStare_ToPlayer = {
+		{
+			"Event_PER_LeaveAndStare"
+		}
+	},
 	BC_Wild_10142_KongMingLantern = {
 		[3] = 3
 	},
@@ -1487,6 +1500,11 @@ local data = {
 			"VisionValue_Full"
 		}
 	},
+	BC_Wild_10231_LeaderMsg_FlyawayFromNpc = {
+		{
+			"LevelMsgTriggerFlyaway"
+		}
+	},
 	BC_Wild_10231_MimicryOutMsg = {
 		{
 			"OnCharacterStateChange"
@@ -1686,6 +1704,9 @@ local data = {
 	BC_Wild_10381_shankefishmimicryfight = {
 		[3] = 10
 	},
+	BC_Wild_10381_shankefishmimicryfightHightick = {
+		[3] = 1
+	},
 	BC_Wild_10381_shankefishvslisten = {
 		[2] = {
 			"Msg_Shankefish_Fight_OK"
@@ -1699,6 +1720,16 @@ local data = {
 	BC_Wild_10401_PER_Love_ToPlayer = {
 		{
 			"Event_PER_Love"
+		}
+	},
+	BC_Wild_10421_PER_Love_ToPlayer = {
+		{
+			"Event_PER_Love"
+		}
+	},
+	BC_Wild_1042301_DestroySelf = {
+		{
+			"IdleMsgTrigger"
 		}
 	},
 	BC_Wild_10431_Attack = {
@@ -1758,6 +1789,15 @@ local data = {
 		{
 			"Event_PER_StareFriendly"
 		}
+	},
+	BC_Wild_10461_AttackIce = {
+		[3] = 10
+	},
+	BC_Wild_10461_EatSleepFruitThenSleep = {
+		[3] = 10
+	},
+	BC_Wild_10463_AttackIce = {
+		[3] = 10
 	},
 	BC_Wild_10463_PER_Fight_ToPlayer = {
 		{
@@ -1863,6 +1903,12 @@ local data = {
 			"IdleMsgTrigger"
 		}
 	},
+	BC_Wild_10511_Follow1 = {
+		[3] = 3
+	},
+	BC_Wild_10511_Follow2 = {
+		[3] = 3
+	},
 	BC_Wild_10511_PER_Love = {
 		{
 			"Event_PER_Love"
@@ -1964,6 +2010,12 @@ local data = {
 			"IdleMsgTrigger"
 		}
 	},
+	BC_Wild_10621_Popapus_Extinguish_New = {
+		{
+			"IdleMsgTrigger"
+		},
+		[3] = 1
+	},
 	BC_Wild_10621_chouka = {
 		[3] = 25
 	},
@@ -1992,11 +2044,19 @@ local data = {
 	BC_Wild_10631_minisn = {
 		[3] = 3
 	},
+	BC_Wild_10631_minisnhaixiang = {
+		[3] = 3
+	},
 	BC_Wild_10631_roundhappy = {
 		[3] = 3
 	},
 	BC_Wild_10631_sneakNo3state = {
 		[3] = 10
+	},
+	BC_Wild_10651_CastSkillToBuilding = {
+		{
+			"IdleMsgTrigger"
+		}
 	},
 	BC_Wild_10651_Ecohabit = {
 		[3] = 3
@@ -2017,6 +2077,107 @@ local data = {
 	},
 	BC_Wild_10651_dashuizhang = {
 		[3] = 3
+	},
+	BC_Wild_10661_PER_Doubt = {
+		{
+			"Event_PER_StareFriendly"
+		}
+	},
+	BC_Wild_10671_CarryEmo = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_CarryEmoThenDoRoute = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_CarryEmoThenFollowLeader = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_CarryEnv = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_CarryEnvThenDoRoute = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_CarryEnvThenFollowLeader = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_FollowLeader = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_LevelMsg_ReleaseStream = {
+		{
+			"LevelMsgTriggerReleaseStream"
+		}
+	},
+	BC_Wild_10671_LevelMsg_RunIntoCave = {
+		{
+			"LevelMsgTriggerRunIntoCave"
+		}
+	},
+	BC_Wild_10671_WarmCrystal = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_WarmEmo = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10671_WarmSelf = {
+		{
+			"OnAddBuffTrigger"
+		}
+	},
+	BC_Wild_10673_StartTrain = {
+		{
+			"OnTrainFollowMemberChangeTrigger"
+		}
+	},
+	BC_Wild_10681_PatrolCrab = {
+		[3] = 3
+	},
+	BC_Wild_10681_PatrolCrab_Interaction = {
+		{
+			"CommonClientMsgTriggerInteract"
+		}
+	},
+	BC_Wild_10681_PatrolCrab_Lifecycle = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_10681_PirateCrab_FitghtEachOther_End = {
+		[2] = {
+			"Msg_10681_FightEachOther_End"
+		}
+	},
+	BC_Wild_10681_PirateCrab_FitghtEachOther_Fight = {
+		[2] = {
+			"Msg_10681_FightEachOther_Response"
+		}
+	},
+	BC_Wild_10681_PirateCrab_FitghtEachOther_Response = {
+		[2] = {
+			"Msg_10681_FightEachOther_Seek"
+		}
+	},
+	BC_Wild_10681_PirateCrab_FitghtEachOther_Seek = {
+		[3] = 25
 	},
 	BC_Wild_10681_PirateCrab_Loot = {
 		[3] = 3
@@ -2071,6 +2232,40 @@ local data = {
 		[2] = {
 			"Msg_10691_Jeglid_Wait"
 		}
+	},
+	BC_Wild_10751_Haidan_Battle = {
+		{
+			"LevelMsgTriggerXING",
+			"LevelMsgTriggerDAN"
+		}
+	},
+	BC_Wild_10751_Haidan_BreakRock = {
+		{
+			"LevelMsgTriggerFind",
+			"LevelMsgTriggerGo1",
+			"LevelMsgTriggerGo2",
+			"LevelMsgTriggerGo3"
+		}
+	},
+	BC_Wild_10751_Haidan_ChargeAttack = {
+		[3] = 3
+	},
+	BC_Wild_10751_Haidan_GoHome = {
+		{
+			"Event_PER_Follow",
+			"LevelMsgTriggerOut",
+			"LevelMsgTriggerIn"
+		}
+	},
+	BC_Wild_10751_Haidan_GoHomeEasy = {
+		{
+			"Event_PER_Follow",
+			"LevelMsgTriggerOut",
+			"LevelMsgTriggerIn"
+		}
+	},
+	BC_Wild_10751_Haidan_Mine = {
+		[3] = 1
 	},
 	BC_Wild_11021103_BornToJump = {
 		[3] = 1
@@ -2164,6 +2359,24 @@ local data = {
 		[2] = {
 			"Combat_Prepare"
 		}
+	},
+	BC_Wild_Common_DayNightSleep = {
+		{
+			"IdleMsgTrigger"
+		}
+	},
+	BC_Wild_Common_FeelCold = {
+		{
+			"OnAddBuffTrigger"
+		}
+	},
+	BC_Wild_Common_FeelWarm = {
+		{
+			"OnRemoveBuffTrigger"
+		}
+	},
+	BC_Wild_DogRecover = {
+		[3] = 1
 	},
 	BC_Wild_DropDownStun = {
 		{
@@ -2855,6 +3068,21 @@ local data = {
 			"Flyaway"
 		}
 	},
+	BC_Wild_HaidanExplode = {
+		[3] = 3
+	},
+	BC_Wild_HaidanTihu = {
+		{
+			"LevelMsgTriggerGoMiddle",
+			"LevelMsgTriggerFlyIn",
+			"LevelMsgTriggerEat"
+		}
+	},
+	BC_Wild_Haidan_BangBang = {
+		{
+			"LevelMsgTriggerHappy"
+		}
+	},
 	BC_Wild_Home_DoRoute = {
 		{
 			"Msg_Home_Return_Area"
@@ -2930,6 +3158,11 @@ local data = {
 	BC_Wild_LevelMsg_EnterCombat = {
 		{
 			"LevelMsg_EnterCombat"
+		}
+	},
+	BC_Wild_LevelMsg_FollowRoute = {
+		{
+			"LevelMsgTriggerGenericTemplate"
 		}
 	},
 	BC_Wild_LevelMsg_FollowRouteThenChangeSense = {
@@ -3109,6 +3342,11 @@ local data = {
 			"Event_PER_Scare"
 		}
 	},
+	BC_Wild_PER_SolidIslandNoop = {
+		{
+			"Event_PER_StareFriendly"
+		}
+	},
 	BC_Wild_PER_StareFriendly = {
 		{
 			"Event_PER_StareFriendly"
@@ -3124,6 +3362,9 @@ local data = {
 			"IdleMsgTrigger"
 		}
 	},
+	BC_Wild_Patrol2 = {
+		[3] = 3
+	},
 	BC_Wild_PatrolPhoto = {
 		[3] = 1
 	},
@@ -3137,6 +3378,9 @@ local data = {
 	},
 	BC_Wild_PercpetFull_SendMsg = {
 		[3] = 1
+	},
+	BC_Wild_SearchOther_Test_1 = {
+		[3] = 25
 	},
 	BC_Wild_Sensed_RunByPatrolRoute = {
 		{
@@ -3164,6 +3408,11 @@ local data = {
 	BC_Wild_Test_FlyFollow = {
 		[3] = 1
 	},
+	BC_Wild_Test_Interact = {
+		{
+			"CommonClientMsgTriggerInteract"
+		}
+	},
 	BC_Wild_Test_LevelMsg = {
 		{
 			"LevelMsgTrigger01"
@@ -3182,6 +3431,11 @@ local data = {
 	},
 	BC_Wild_Test_RVO = {
 		[3] = 1
+	},
+	BC_Wild_Test_TakeEnvObj = {
+		{
+			"IdleMsgTrigger"
+		}
 	},
 	BC_Wild_VisionValue_10022_Alert_TurnToTarget = {
 		[2] = {

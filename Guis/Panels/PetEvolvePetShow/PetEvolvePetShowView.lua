@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolvePetShow\\PetEvolvePetShowView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolvePetShow\\PetEvolvePetShowView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -27,7 +27,7 @@ function PetEvolvePetShowView:findObjects()
 	self.keyBUButton = self.objectReference:GetRefValue("keyBUButton")
 	self.btnTipsUSDFText = self.objectReference:GetRefValue("btnTipsUSDFText")
 	self.uIPbManualEvolvePetShowNewAnimation = self.objectReference:GetRefValue("uIPbManualEvolvePetShowNewAnimation")
-	self.keyListConsoleBar = self.objectReference:GetRefValue("keyListConsoleBar")
+	self.tipsTouchAnyConsoleBar = self.objectReference:GetRefValue("tipsTouchAnyConsoleBar")
 	self.labelShinyUWidget = self.objectReference:GetRefValue("labelShinyUWidget")
 	self.iconShinyUImage = self.objectReference:GetRefValue("iconShinyUImage")
 	self.txtLevelShinyUSDFText = self.objectReference:GetRefValue("txtLevelShinyUSDFText")

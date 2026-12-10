@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerAssess\\PlayerAssessModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerAssess\\PlayerAssessModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlayerAssessModel")
 local Class = require("Core.Framework.Class")

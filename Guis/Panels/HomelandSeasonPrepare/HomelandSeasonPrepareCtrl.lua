@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonPrepare\\HomelandSeasonPrepareCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonPrepare\\HomelandSeasonPrepareCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -19,9 +19,9 @@ HomelandSeasonPrepareCtrl.ITEM_STATE_CONTROLLER = "State"
 HomelandSeasonPrepareCtrl.OPEN_TIME_REFRESH_DELAY = 0.1
 HomelandSeasonPrepareCtrl.FINISH_VX_RECORD_KEY_FORMAT = "finish_vx.season_%d.goal_%d"
 HomelandSeasonPrepareCtrl.ITEM_STATE = {
+	LOCKED = 2,
 	FINISHED = 1,
-	NORMAL = 0,
-	LOCKED = 2
+	NORMAL = 0
 }
 HomelandSeasonPrepareCtrl.messages = {
 	[MessageName.HOME_SEASON_CHANGE] = {

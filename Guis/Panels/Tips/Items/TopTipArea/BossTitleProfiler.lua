@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossTitleProfiler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossTitleProfiler.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("BossTitleProfiler")
@@ -8,10 +8,10 @@ local CSSampleUtils = CS.FunPlus.WorldX.Utils.SampleUtils
 local LuaSampleUtils = require("Utils.SampleUtils")
 local LOG_DIR = "E:\\log"
 local BossTitleProfiler = {
-	_startGcKb = 0,
-	enabled = false,
 	_recording = false,
-	_startTime = 0
+	_startTime = 0,
+	_startGcKb = 0,
+	enabled = false
 }
 local C = {}
 

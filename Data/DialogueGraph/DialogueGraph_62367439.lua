@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62367439.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62367439.lua
 
 return {
 	schema = 1,
@@ -30,6 +30,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
@@ -42,25 +44,23 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						teamSpeech = true,
-						vlog = true,
-						actionState = true,
-						battleRoom = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						quest = true,
-						photo = true
+						callFriends = true
 					}
 				}
 			},
@@ -93,17 +93,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "Talk",
-				skipTime = 0,
-				portCount = 1,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Talk",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 6.5,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "Talk",
 					[2] = {

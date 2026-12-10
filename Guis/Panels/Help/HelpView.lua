@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -85,7 +85,7 @@ function HelpView:setHelpInfo(info)
 
 		self.videoPlayer.url = ""
 
-		UIUtils.SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, function(sprite)
+		local function onImageLoaded(sprite)
 			if self.contextImgCdnUrl ~= picCdn or IsNil(self.contextImg) or not sprite or IsNil(sprite) or IsNil(sprite.texture) then
 				if sprite and not IsNil(sprite) and not IsNil(sprite.texture) then
 					pg.global.uiMgr:ReleaseTexture2D(sprite.texture)
@@ -103,7 +103,13 @@ function HelpView:setHelpInfo(info)
 			self.contextImgSprite = sprite
 
 			LuaUIUtils.setUIViewVisible(self.contextImg, true)
-		end, CdnCacheConst.UI_ROOT)
+		end
+
+		if UIUtils.SetTextureByUrlWithDiskCache ~= nil then
+			UIUtils.SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, onImageLoaded, CdnCacheConst.UI_ROOT)
+		else
+			UIUtils.SetTextureByUrl(picCdn, onImageLoaded)
+		end
 	elseif not string.isNilOrEmpty(videoCdn) then
 		self.contextImgCdnUrl = nil
 
@@ -119,7 +125,11 @@ function HelpView:setHelpInfo(info)
 
 		self.videoPlayer.videoLoop = true
 
-		self.videoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
+		if self.videoPlayer.SetVideoUrlWithDiskCache ~= nil then
+			self.videoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
+		else
+			self.videoPlayer:SetVideoUrlWithCallback(videoCdn, nil, nil)
+		end
 	else
 		self.contextImgCdnUrl = nil
 

@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Melee_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Melee_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Melee_Rogue = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Melee_Rogue",
-		version = 17,
 		useForRoute = false,
+		version = 17,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				type = "float",
 				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
 				name = "goBackDist",
-				type = "float",
 				value = "0",
+				type = "float",
 				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "183",
 			class = "IfElse",
+			id = "183",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "184",
 						class = "Condition",
+						id = "184",
 						properties = {
 							{
 								Operator = "LessEqual"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 				},
 				{
 					node = {
-						id = "185",
 						class = "Sequence",
+						id = "185",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "181",
 									class = "Action",
+									id = "181",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 							},
 							{
 								node = {
-									id = "186",
 									class = "Action",
+									id = "186",
 									properties = {
 										{
 											Method = {
@@ -137,8 +137,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 							},
 							{
 								node = {
-									id = "182",
 									class = "Action",
+									id = "182",
 									properties = {
 										{
 											Method = {
@@ -166,15 +166,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 				},
 				{
 					node = {
-						id = "1",
 						class = "Sequence",
+						id = "1",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "2",
 									class = "Action",
+									id = "2",
 									properties = {
 										{
 											Method = {
@@ -199,8 +199,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 							},
 							{
 								node = {
-									id = "3",
 									class = "DecoratorLoop",
+									id = "3",
 									properties = {
 										{
 											Count = {
@@ -218,29 +218,29 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 									children = {
 										{
 											node = {
-												id = "116",
 												class = "Sequence",
+												id = "116",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "117",
 															class = "Selector",
+															id = "117",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "118",
 																		class = "Sequence",
+																		id = "118",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "120",
 																					class = "Condition",
+																					id = "120",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -262,8 +262,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																			},
 																			{
 																				node = {
-																					id = "121",
 																					class = "Action",
+																					id = "121",
 																					properties = {
 																						{
 																							Method = {
@@ -291,8 +291,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																},
 																{
 																	node = {
-																		id = "119",
 																		class = "True",
+																		id = "119",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -303,15 +303,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 													},
 													{
 														node = {
-															id = "4",
 															class = "Sequence",
+															id = "4",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "5",
 																		class = "Assignment",
+																		id = "5",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -333,8 +333,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																},
 																{
 																	node = {
-																		id = "6",
 																		class = "Condition",
+																		id = "6",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -356,8 +356,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																},
 																{
 																	node = {
-																		id = "7",
 																		class = "Assignment",
+																		id = "7",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -393,8 +393,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																},
 																{
 																	node = {
-																		id = "8",
 																		class = "Assignment",
+																		id = "8",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -430,15 +430,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																},
 																{
 																	node = {
-																		id = "9",
 																		class = "IfElse",
+																		id = "9",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "10",
 																					class = "Condition",
+																					id = "10",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -460,8 +460,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																			},
 																			{
 																				node = {
-																					id = "11",
 																					class = "Action",
+																					id = "11",
 																					properties = {
 																						{
 																							Method = {
@@ -519,15 +519,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																			},
 																			{
 																				node = {
-																					id = "12",
 																					class = "Selector",
+																					id = "12",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "13",
 																								class = "SelectorProbability",
+																								id = "13",
 																								properties = {
 																									{
 																										UntilSuccessOrEnd = false
@@ -537,8 +537,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																								children = {
 																									{
 																										node = {
-																											id = "15",
 																											class = "DecoratorWeight",
+																											id = "15",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -553,15 +553,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																											children = {
 																												{
 																													node = {
-																														id = "14",
 																														class = "Sequence",
+																														id = "14",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "19",
 																																	class = "Condition",
+																																	id = "19",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -588,15 +588,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "20",
 																																	class = "Sequence",
+																																	id = "20",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "21",
 																																				class = "Condition",
+																																				id = "21",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -618,15 +618,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "22",
 																																				class = "Sequence",
+																																				id = "22",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "23",
 																																							class = "Assignment",
+																																							id = "23",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -653,8 +653,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "24",
 																																							class = "Assignment",
+																																							id = "24",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -681,8 +681,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "25",
 																																							class = "Assignment",
+																																							id = "25",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -712,15 +712,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "26",
 																																				class = "Selector",
+																																				id = "26",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "28",
 																																							class = "Condition",
+																																							id = "28",
 																																							properties = {
 																																								{
 																																									Operator = "Less"
@@ -747,8 +747,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "29",
 																																							class = "Condition",
+																																							id = "29",
 																																							properties = {
 																																								{
 																																									Operator = "GreaterEqual"
@@ -778,29 +778,29 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "31",
 																																				class = "Selector",
+																																				id = "31",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "32",
 																																							class = "Sequence",
+																																							id = "32",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "33",
 																																										class = "Selector",
+																																										id = "33",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "37",
 																																													class = "Condition",
+																																													id = "37",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -827,8 +827,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "38",
 																																													class = "Condition",
+																																													id = "38",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -858,8 +858,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "34",
 																																										class = "Assignment",
+																																										id = "34",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -886,8 +886,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "35",
 																																										class = "Condition",
+																																										id = "35",
 																																										properties = {
 																																											{
 																																												Operator = "NotEqual"
@@ -909,22 +909,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "138",
 																																										class = "Selector",
+																																										id = "138",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "139",
 																																													class = "Sequence",
+																																													id = "139",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "137",
 																																																class = "Condition",
+																																																id = "137",
 																																																properties = {
 																																																	{
 																																																		Operator = "LessEqual"
@@ -951,22 +951,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "141",
 																																																class = "Selector",
+																																																id = "141",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "142",
 																																																			class = "Sequence",
+																																																			id = "142",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "144",
 																																																						class = "Condition",
+																																																						id = "144",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Equal"
@@ -993,8 +993,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						id = "145",
 																																																						class = "Action",
+																																																						id = "145",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -1040,8 +1040,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			id = "143",
 																																																			class = "Action",
+																																																			id = "143",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -1087,15 +1087,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "140",
 																																													class = "Sequence",
+																																													id = "140",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "146",
 																																																class = "Assignment",
+																																																id = "146",
 																																																properties = {
 																																																	{
 																																																		CastRight = "false"
@@ -1122,8 +1122,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "148",
 																																																class = "Action",
+																																																id = "148",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1181,8 +1181,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "149",
 																																																class = "Action",
+																																																id = "149",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1228,8 +1228,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "42",
 																																										class = "Action",
+																																										id = "42",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1257,22 +1257,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "43",
 																																							class = "Sequence",
+																																							id = "43",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "44",
 																																										class = "Selector",
+																																										id = "44",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "45",
 																																													class = "Condition",
+																																													id = "45",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -1299,8 +1299,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "46",
 																																													class = "Condition",
+																																													id = "46",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -1330,8 +1330,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "172",
 																																										class = "Action",
+																																										id = "172",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1389,8 +1389,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "47",
 																																										class = "Action",
+																																										id = "47",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1430,8 +1430,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "48",
 																																										class = "Action",
+																																										id = "48",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1462,15 +1462,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "49",
 																																				class = "IfElse",
+																																				id = "49",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "50",
 																																							class = "Condition",
+																																							id = "50",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -1492,15 +1492,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "51",
 																																							class = "Sequence",
+																																							id = "51",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "54",
 																																										class = "Compute",
+																																										id = "54",
 																																										properties = {
 																																											{
 																																												Operator = "Add"
@@ -1527,8 +1527,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "55",
 																																										class = "Assignment",
+																																										id = "55",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -1553,15 +1553,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "52",
 																																							class = "Sequence",
+																																							id = "52",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "56",
 																																										class = "Compute",
+																																										id = "56",
 																																										properties = {
 																																											{
 																																												Operator = "Add"
@@ -1588,8 +1588,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "57",
 																																										class = "Assignment",
+																																										id = "57",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -1617,8 +1617,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "58",
 																																				class = "Action",
+																																				id = "58",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1652,8 +1652,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																									},
 																									{
 																										node = {
-																											id = "17",
 																											class = "DecoratorWeight",
+																											id = "17",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -1668,8 +1668,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																											children = {
 																												{
 																													node = {
-																														id = "16",
 																														class = "False",
+																														id = "16",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -1683,22 +1683,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																						},
 																						{
 																							node = {
-																								id = "59",
 																								class = "Sequence",
+																								id = "59",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "62",
 																											class = "IfElse",
+																											id = "62",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "63",
 																														class = "Condition",
+																														id = "63",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1720,15 +1720,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																												},
 																												{
 																													node = {
-																														id = "64",
 																														class = "Sequence",
+																														id = "64",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "65",
 																																	class = "Compute",
+																																	id = "65",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -1755,8 +1755,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "66",
 																																	class = "Assignment",
+																																	id = "66",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1781,15 +1781,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																												},
 																												{
 																													node = {
-																														id = "67",
 																														class = "Sequence",
+																														id = "67",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "68",
 																																	class = "Compute",
+																																	id = "68",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -1816,8 +1816,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "69",
 																																	class = "Assignment",
+																																	id = "69",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1845,22 +1845,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																									},
 																									{
 																										node = {
-																											id = "70",
 																											class = "Selector",
+																											id = "70",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "71",
 																														class = "Sequence",
+																														id = "71",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "72",
 																																	class = "Assignment",
+																																	id = "72",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1896,8 +1896,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "73",
 																																	class = "Condition",
+																																	id = "73",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -1919,8 +1919,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "74",
 																																	class = "Condition",
+																																	id = "74",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1942,8 +1942,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "177",
 																																	class = "Compute",
+																																	id = "177",
 																																	properties = {
 																																		{
 																																			Operator = "Sub"
@@ -1970,22 +1970,22 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "75",
 																																	class = "Selector",
+																																	id = "75",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "76",
 																																				class = "Sequence",
+																																				id = "76",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "77",
 																																							class = "Action",
+																																							id = "77",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2028,15 +2028,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "78",
 																																				class = "Sequence",
+																																				id = "78",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "79",
 																																							class = "Action",
+																																							id = "79",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2079,15 +2079,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																												},
 																												{
 																													node = {
-																														id = "81",
 																														class = "Selector",
+																														id = "81",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "82",
 																																	class = "SelectorProbability",
+																																	id = "82",
 																																	properties = {
 																																		{
 																																			UntilSuccessOrEnd = false
@@ -2097,8 +2097,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "84",
 																																				class = "DecoratorWeight",
+																																				id = "84",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -2113,16 +2113,16 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "83",
 																																							class = "Sequence",
+																																							id = "83",
 																																							properties = {},
 																																							attachments = {
 																																								{
-																																									precondition = true,
-																																									id = "135",
 																																									class = "Precondition",
 																																									transition = false,
 																																									effector = false,
+																																									precondition = true,
+																																									id = "135",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2154,8 +2154,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "85",
 																																										class = "Assignment",
+																																										id = "85",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -2191,8 +2191,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "86",
 																																										class = "Condition",
+																																										id = "86",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -2214,8 +2214,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "178",
 																																										class = "Compute",
+																																										id = "178",
 																																										properties = {
 																																											{
 																																												Operator = "Sub"
@@ -2242,8 +2242,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "87",
 																																										class = "Action",
+																																										id = "87",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2283,8 +2283,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "89",
 																																				class = "DecoratorWeight",
+																																				id = "89",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -2299,8 +2299,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "88",
 																																							class = "False",
+																																							id = "88",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -2311,8 +2311,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "91",
 																																				class = "DecoratorWeight",
+																																				id = "91",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -2327,15 +2327,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "90",
 																																							class = "Sequence",
+																																							id = "90",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "92",
 																																										class = "Condition",
+																																										id = "92",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -2362,15 +2362,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "93",
 																																										class = "Selector",
+																																										id = "93",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "94",
 																																													class = "Condition",
+																																													id = "94",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -2397,8 +2397,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "95",
 																																													class = "Condition",
+																																													id = "95",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -2428,8 +2428,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "96",
 																																										class = "Action",
+																																										id = "96",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2463,8 +2463,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "97",
 																																										class = "Action",
+																																										id = "97",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2507,8 +2507,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "98",
 																																										class = "Action",
+																																										id = "98",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2542,16 +2542,16 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																															},
 																															{
 																																node = {
-																																	id = "136",
 																																	class = "Sequence",
+																																	id = "136",
 																																	properties = {},
 																																	attachments = {
 																																		{
-																																			precondition = true,
-																																			id = "135",
 																																			class = "Precondition",
 																																			transition = false,
 																																			effector = false,
+																																			precondition = true,
+																																			id = "135",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -2583,15 +2583,15 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "99",
 																																				class = "IfElse",
+																																				id = "99",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "100",
 																																							class = "Condition",
+																																							id = "100",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -2613,8 +2613,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "101",
 																																							class = "SelectorProbability",
+																																							id = "101",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -2624,8 +2624,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "103",
 																																										class = "DecoratorWeight",
+																																										id = "103",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -2640,16 +2640,16 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "102",
 																																													class = "Sequence",
+																																													id = "102",
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															precondition = true,
-																																															id = "104",
 																																															class = "Precondition",
 																																															transition = false,
 																																															effector = false,
+																																															precondition = true,
+																																															id = "104",
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"
@@ -2690,8 +2690,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "105",
 																																																class = "Action",
+																																																id = "105",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -2734,8 +2734,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "108",
 																																										class = "DecoratorWeight",
+																																										id = "108",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -2750,16 +2750,16 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "107",
 																																													class = "Sequence",
+																																													id = "107",
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															precondition = true,
-																																															id = "109",
 																																															class = "Precondition",
 																																															transition = false,
 																																															effector = false,
+																																															precondition = true,
+																																															id = "109",
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"
@@ -2800,8 +2800,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "110",
 																																																class = "Action",
+																																																id = "110",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -2847,8 +2847,8 @@ local ST_Monster_AutoCombat_Melee_Rogue = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "112",
 																																							class = "Wait",
+																																							id = "112",
 																																							properties = {
 																																								{
 																																									Time = {

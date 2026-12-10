@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_61139615.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_61139615.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 61139615,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
 					hideAllUI = true,
@@ -40,11 +44,13 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
 					toplogoComList = {
+						callFriends = true,
+						bubble = false,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
+						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -54,13 +60,7 @@ return {
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = false,
-						callFriends = true,
-						bubble = false,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true
+						chat = false
 					}
 				}
 			},
@@ -104,14 +104,14 @@ return {
 				}
 			},
 			fields = {
-				fStop = 4,
-				cameraId = 91175319,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 91175319
 			},
 			flowIn = {
 				In = 0
@@ -144,6 +144,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -178,6 +182,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1
 			},
@@ -197,6 +205,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

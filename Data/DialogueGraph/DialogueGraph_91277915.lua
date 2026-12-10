@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91277915.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91277915.lua
 
 return {
-	dialogueId = 91277915,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91277915,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,8 +30,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					showHud = true,
-					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
@@ -44,8 +42,9 @@ return {
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
 					toplogoComList = {
-						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -60,7 +59,8 @@ return {
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
-						quest = true
+						quest = true,
+						photo = true
 					}
 				}
 			},
@@ -91,12 +91,12 @@ return {
 				}
 			},
 			fields = {
-				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
-				reactPreset = 0
+				reactPreset = 0,
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -121,16 +121,20 @@ return {
 				}
 			},
 			fields = {
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 6.88,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				disableCamera = false
 			},
 			flowIn = {
 				In = 0
@@ -155,16 +159,20 @@ return {
 				}
 			},
 			fields = {
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 91277690,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 9.12,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				disableCamera = false
 			},
 			flowIn = {
 				In = 0

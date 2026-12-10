@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91097959.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91097959.lua
 
 return {
 	dialogueId = 91097959,
@@ -103,6 +103,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					blockCameraZoom = false,
 					hideTopLogo = false,
 					hideMarkShare = true,
@@ -110,13 +116,7 @@ return {
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2
+					applyStateConflict = true
 				}
 			},
 			flowIn = {
@@ -150,27 +150,26 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
 							time = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							value = 0
 						},
 						{
 							time = 1,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							value = 1
 						}
 					}
@@ -230,6 +229,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1.6
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -262,10 +264,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				fovVInput = 46,
 				blendFuncVInput = "EaseIn",
 				blendExponentVInput = 0,
 				blendTimeVInput = 4,
-				fovVInput = 46,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -283,14 +285,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
+				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91246907,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -299,33 +301,33 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				playerCamTransitionSpeedVInput = 10,
+				maxLockTimeVInput = 4,
 				fovBlendTimeVInput = 4,
 				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 30,
 				transitionSpeedVInput = 7.5,
 				targetZoomVInput = 0.5,
-				playerCamTransitionSpeedVInput = 10,
-				maxLockTimeVInput = 4,
 				rotSpeedCurveVInput = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
 							time = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 0,
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							value = 0
 						},
 						{
 							time = 1,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 0,
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							value = 1
 						}
 					}

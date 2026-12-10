@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureStore\\HomelandFurnitureStoreCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureStore\\HomelandFurnitureStoreCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -13,7 +13,6 @@ local Const = require("Common.Const.Const")
 local ItemData = require("Data.item_data")
 local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
-local RevertHomePlaceData = require("Data.revert_home_place_data")
 local ItemSourceData = require("Data.item_source_data")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local HomelandConfigData = require("Data.homeland_config_data")
@@ -42,6 +41,14 @@ HomelandFurnitureStoreCtrl.messages = {
 		"onItemChanged",
 		true
 	},
+	[MessageName.HOMELAND_STAT_HOMELAND_ORNAMENT_CHANGED] = {
+		"onItemChanged",
+		true
+	},
+	[MessageName.HOMELAND_STATHOMECAR_ORNAMENT_CHANGED] = {
+		"onItemChanged",
+		true
+	},
 	[MessageName.HOMELAND_DRAWING_UNLOCK_CHANGED] = {
 		"onItemChanged",
 		true
@@ -61,7 +68,7 @@ function HomelandFurnitureStoreCtrl:onCreate(info)
 
 	local isReleaseTimeOffShelf = self.curItemId and ClientHomelandUtils.getFurnitureReleaseState(self.curItemId).isReleaseTimeOffShelf
 
-	if self.curItemId and (not ClientHomelandUtils.isFurnitureAvailableInArea(self.curItemId) or ClientHomelandUtils.isFurnitureHiddenInStore(self.curItemId) or isReleaseTimeOffShelf) then
+	if self.curItemId and (ClientHomelandUtils.isFurnitureBlacklisted(self.curItemId) or not ClientHomelandUtils.isFurnitureAvailableInArea(self.curItemId) or ClientHomelandUtils.isFurnitureHiddenInStore(self.curItemId) or isReleaseTimeOffShelf) then
 		self.curItemId = nil
 	end
 
@@ -339,77 +346,13 @@ function HomelandFurnitureStoreCtrl:refreshItemInfo(preserveSelectedCount)
 		return
 	end
 
-	self:refreshItemNum()
-	self:refreshLeftInfo()
-	self:refreshRightInfo(preserveSelectedCount)
+	local remaining, used, limit = ClientHomelandUtils.getFurnitureBuyQuota(self.curItemId)
+
+	self:refreshLeftInfo(used, limit)
+	self:refreshRightInfo(preserveSelectedCount, remaining)
 end
 
-function HomelandFurnitureStoreCtrl:refreshItemNum()
-	self.ownNum = ClientUtils.getItemCountById(self.curItemId)
-
-	if pg.me:isInSelfHomeland() then
-		self.ownNum = self.ownNum + ClientUtils.getHomelandItemCountById(self.curItemId)
-	end
-
-	local homePlaceTable = pg.me.statHomelandOrnament
-
-	self.homePlaceNum = homePlaceTable[self.curItemId] or 0
-
-	local carPlaceTable = pg.me.statHomeCarOrnament
-
-	self.carGroupPlaceNum = carPlaceTable[self.curItemId] or 0
-	self.homePlaceAllNum = pg.me:getOrnamentHomelandCurPlaceNum(self.curItemId)
-	self.carGroupPlaceAllNum = pg.me:getOrnamentCarCurPlaceNum(self.curItemId)
-	self.maxPlaceNum = self:getOrnamentMaxPlaceNum(self.curItemId)
-end
-
-function HomelandFurnitureStoreCtrl:getOrnamentMaxPlaceNum(templateId)
-	if self.isCarGroupMode then
-		return pg.me:getOrnamentMaxPlaceNum(templateId)
-	end
-
-	return pg.me:getOrnamentTotalMaxPlaceNum(templateId)
-end
-
-function HomelandFurnitureStoreCtrl:getOrnamentCurPlaceNum(templateId)
-	if self.isCarGroupMode then
-		return pg.me:getOrnamentCarCurPlaceNum(templateId)
-	end
-
-	return pg.me:getOrnamentCurPlaceNum(templateId)
-end
-
-function HomelandFurnitureStoreCtrl:getOrnamentPlaceIdCurPlaceNum(templateId)
-	local homeObjectInfo = HomeObjectData[templateId]
-
-	if not homeObjectInfo then
-		return true
-	end
-
-	local count = self:getOrnamentCurPlaceNum(templateId)
-
-	if not homeObjectInfo.placeId then
-		count = count + ClientUtils.getItemCountById(templateId)
-
-		if pg.me:isInSelfHomeland() then
-			count = count + ClientUtils.getHomelandItemCountById(templateId)
-		end
-	else
-		local relatedTemplateIds = RevertHomePlaceData[homeObjectInfo.placeId]
-
-		for _, relatedTemplateId in ipairs(relatedTemplateIds) do
-			count = count + ClientUtils.getItemCountById(relatedTemplateId)
-
-			if pg.me:isInSelfHomeland() then
-				count = count + ClientUtils.getHomelandItemCountById(relatedTemplateId)
-			end
-		end
-	end
-
-	return count
-end
-
-function HomelandFurnitureStoreCtrl:refreshLeftInfo()
+function HomelandFurnitureStoreCtrl:refreshLeftInfo(used, limit)
 	local itemData = ItemData[self.curItemId] or {}
 
 	ClientTextUtils.setText(self.view.txtLoadNumUSDFText, ClientHomelandUtils.getLoadValueById(self.curItemId))
@@ -418,12 +361,11 @@ function HomelandFurnitureStoreCtrl:refreshLeftInfo()
 	self:refreshCollectionState()
 	ClientTextUtils.setText(self.view.textNameUSDFText, pg.getLocalizationText(self.objectInfo.name))
 	ClientTextUtils.setText(self.view.txtDescUSDFText, pg.getLocalizationText(self.objectInfo.desc or ""))
-	ClientTextUtils.setText(self.view.textOwnUSDFText, string.format(pg.getGameString("ALREADY_OWNED"), self.ownNum + self.homePlaceNum + self.carGroupPlaceNum))
 
-	local curPlaceAllNum = self.isCarGroupMode and self.carGroupPlaceAllNum or self.homePlaceAllNum + self.carGroupPlaceAllNum
-	local maxCountText = string.format("%d/%d", curPlaceAllNum, self.maxPlaceNum)
+	local owned = ClientHomelandUtils.getFurnitureBuyOwnedCount(self.curItemId)
 
-	ClientTextUtils.setText(self.view.textMaxUSDFText, string.format("%s: %s", pg.getGameString("HOMELAND_MAX_PLACE_NUM"), maxCountText))
+	ClientTextUtils.setText(self.view.textOwnUSDFText, string.format(pg.getGameString("ALREADY_OWNED"), owned))
+	ClientTextUtils.setText(self.view.textMaxUSDFText, pg.getFormatText(pg.getGameString("HOMELAND_MAX_BUY_NUM"), used, limit))
 
 	self.isFavorite = false
 
@@ -460,12 +402,11 @@ function HomelandFurnitureStoreCtrl:refreshCollectionState()
 	self.view.leftUComponent:TryChangePage("Collection", isCollected and 1 or 0)
 end
 
-function HomelandFurnitureStoreCtrl:refreshRightInfo(preserveSelectedCount)
+function HomelandFurnitureStoreCtrl:refreshRightInfo(preserveSelectedCount, remaining)
 	local canObtain = true
 
 	ClientTextUtils.setText(self.view.btnTipsUSDFText, pg.getGameString("CONSOLE_BAR_VIEW_DETAILS"))
 
-	local curOrnamentPlaceIdCurPlaceNum = self:getOrnamentPlaceIdCurPlaceNum(self.curItemId)
 	local unlockState = ClientHomelandUtils.getFurnitureUnlockState(self.curItemId, false)
 
 	if unlockState.conditionLocked then
@@ -487,7 +428,7 @@ function HomelandFurnitureStoreCtrl:refreshRightInfo(preserveSelectedCount)
 		self.view.drawingSourceListUList:SetList(sourceList)
 
 		canObtain = false
-	elseif curOrnamentPlaceIdCurPlaceNum >= self.maxPlaceNum then
+	elseif remaining == 0 then
 		self.view.rightUComponent:TryChangePage("GetType", 2)
 		self.view.emptySoldOutUComponent:TryChangePage("Status", 1)
 
@@ -503,13 +444,21 @@ function HomelandFurnitureStoreCtrl:refreshRightInfo(preserveSelectedCount)
 
 	if self.objectInfo.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.BUY then
 		local selectedCount = preserveSelectedCount and self.view.numSelectorUNumSelector.value or 1
+		local currencyId, unitPrice = self.objectInfo.buyMoneyType, self.objectInfo.buyMoneyNum
+		local maxBuyCount = 1
 
-		self.view.numSelectorUNumSelector:SetAllValue(selectedCount, 1, self.maxPlaceNum - curOrnamentPlaceIdCurPlaceNum, 1)
+		if currencyId and unitPrice and unitPrice > 0 then
+			local balance = pg.me:getItemCountById(currencyId)
+
+			maxBuyCount = math.max(1, math.min(remaining, math.floor(balance / unitPrice)))
+		end
+
+		self.view.numSelectorUNumSelector:SetAllValue(selectedCount, 1, maxBuyCount, 1)
 		self:refreshConsumeInfo()
 	elseif self.objectInfo.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.REDEEM then
 		local selectedCount = preserveSelectedCount and self.view.redeemUNumSelector.value or 1
 
-		self.view.redeemUNumSelector:SetAllValue(selectedCount, 1, self.maxPlaceNum - curOrnamentPlaceIdCurPlaceNum, 1)
+		self.view.redeemUNumSelector:SetAllValue(selectedCount, 1, remaining, 1)
 		self:refreshRedeemInfo()
 	elseif self.objectInfo.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.ACTIVITY then
 		if self.objectInfo.buySource == nil then
@@ -596,11 +545,18 @@ function HomelandFurnitureStoreCtrl:onItemChanged()
 	self:refreshItemInfo(true)
 end
 
-function HomelandFurnitureStoreCtrl:refreshIfCurrentFurnitureUnavailable()
-	local releaseState = ClientHomelandUtils.getFurnitureReleaseState(self.curItemId)
+function HomelandFurnitureStoreCtrl:refreshIfCurrentFurnitureUnavailable(itemId, count)
+	local releaseState = ClientHomelandUtils.getFurnitureReleaseState(itemId)
 
 	if not releaseState.isReleased or releaseState.isReleaseTimeOffShelf then
 		self.itemListComponent:refreshFurnitureTimeState()
+
+		return true
+	end
+
+	if count > ClientHomelandUtils.getFurnitureBuyQuota(itemId) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
+		self:refreshItemInfo(true)
 
 		return true
 	end
@@ -609,7 +565,7 @@ function HomelandFurnitureStoreCtrl:refreshIfCurrentFurnitureUnavailable()
 end
 
 function HomelandFurnitureStoreCtrl:onBtnBuyClick()
-	if self:refreshIfCurrentFurnitureUnavailable() then
+	if self:refreshIfCurrentFurnitureUnavailable(self.curItemId, self.view.numSelectorUNumSelector.value) then
 		return
 	end
 
@@ -624,18 +580,19 @@ function HomelandFurnitureStoreCtrl:onBtnBuyClick()
 		return
 	end
 
-	local costText = LuaUIUtils.getItemCountConsumeShowText(costItemId, costItemNum * self.view.numSelectorUNumSelector.value, true)
-
 	if pg.game.home.curLoginShowConfirmHint then
+		local costText = LuaUIUtils.getItemCountConsumeShowColorRedOnlyText(costItemId, costItemNum * self.view.numSelectorUNumSelector.value, false)
+		local itemId, buyCount = self.curItemId, self.view.numSelectorUNumSelector.value
+
 		pg.global.ui.commonUseConfirm:open({
-			showHint = true,
 			type = 4,
+			showHint = true,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = string.format(pg.getGameString("HOME_BUY_DESC"), costText),
 			data = {
 				{
 					costItemId,
-					costItemNum * self.view.numSelectorUNumSelector.value
+					costItemNum * buyCount
 				}
 			},
 			notEnoughCallback = function(itemId, itemNum)
@@ -648,11 +605,11 @@ function HomelandFurnitureStoreCtrl:onBtnBuyClick()
 			confirmCb = function()
 				pg.global.ui.commonUseConfirm:close()
 
-				if self:refreshIfCurrentFurnitureUnavailable() then
+				if self:refreshIfCurrentFurnitureUnavailable(itemId, buyCount) then
 					return
 				end
 
-				pg.me:serverMsg("RPC_CS_BuyMultiOrnament", self.curItemId, self.view.numSelectorUNumSelector.value, function(returnCode)
+				pg.me:serverMsg("RPC_CS_BuyMultiOrnament", itemId, buyCount, function(returnCode)
 					if returnCode == 0 then
 						pg.global.showBubbleMessage(NoticeDef.BUY_SUCCESS)
 						self:refreshItemInfo()
@@ -670,10 +627,6 @@ function HomelandFurnitureStoreCtrl:onBtnBuyClick()
 			end
 		})
 	else
-		if self:refreshIfCurrentFurnitureUnavailable() then
-			return
-		end
-
 		pg.me:serverMsg("RPC_CS_BuyMultiOrnament", self.curItemId, self.view.numSelectorUNumSelector.value, function(returnCode)
 			if returnCode == 0 then
 				pg.global.showBubbleMessage(NoticeDef.BUY_SUCCESS)
@@ -686,15 +639,16 @@ function HomelandFurnitureStoreCtrl:onBtnBuyClick()
 end
 
 function HomelandFurnitureStoreCtrl:onButtonRedeemClick()
-	if self:refreshIfCurrentFurnitureUnavailable() then
+	local itemId = self.curItemId
+	local redeemCount = self.view.redeemUNumSelector.value
+
+	if self:refreshIfCurrentFurnitureUnavailable(itemId, redeemCount) then
 		return
 	end
 
 	if not self:checkFurnitureUnlocked() then
 		return
 	end
-
-	local redeemCount = self.view.redeemUNumSelector.value
 
 	if pg.game.home.curLoginShowConfirmHint then
 		local buyData = {}
@@ -728,9 +682,9 @@ function HomelandFurnitureStoreCtrl:onButtonRedeemClick()
 		end
 
 		pg.global.ui.commonUseConfirm:open({
+			type = 1,
 			showHint = true,
 			hideCurrency = 1,
-			type = 1,
 			title = pg.getGameString("CONFIRM_BUY"),
 			tipTop = pg.getGameString("HOME_REDEEM_DESC"),
 			data = buyData,
@@ -740,11 +694,11 @@ function HomelandFurnitureStoreCtrl:onButtonRedeemClick()
 			confirmCb = function()
 				pg.global.ui.commonUseConfirm:close()
 
-				if self:refreshIfCurrentFurnitureUnavailable() then
+				if self:refreshIfCurrentFurnitureUnavailable(itemId, redeemCount) then
 					return
 				end
 
-				pg.me:serverMsg("RPC_CS_RedeemMultiOrnament", self.curItemId, redeemCount, function(returnCode)
+				pg.me:serverMsg("RPC_CS_RedeemMultiOrnament", itemId, redeemCount, function(returnCode)
 					if returnCode == 0 then
 						pg.global.showBubbleMessage(NoticeDef.BUY_SUCCESS)
 						self:refreshItemInfo()
@@ -762,11 +716,7 @@ function HomelandFurnitureStoreCtrl:onButtonRedeemClick()
 			hintText = pg.getGameString("LOGIN_NOT_SHOW_HINT")
 		})
 	else
-		if self:refreshIfCurrentFurnitureUnavailable() then
-			return
-		end
-
-		pg.me:serverMsg("RPC_CS_RedeemMultiOrnament", self.curItemId, redeemCount, function(returnCode)
+		pg.me:serverMsg("RPC_CS_RedeemMultiOrnament", itemId, redeemCount, function(returnCode)
 			if returnCode == 0 then
 				pg.global.showBubbleMessage(NoticeDef.BUY_SUCCESS)
 				self:refreshItemInfo()

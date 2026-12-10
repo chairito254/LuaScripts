@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PhotoCamera\\StudioFreeCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PhotoCamera\\StudioFreeCameraMode.lua
 
 local CameraConst = require("GameApp.Camera.CameraConst")
 local Class = require("Core.Framework.Class")
@@ -291,8 +291,18 @@ function StudioFreeCameraMode:getLookAtPos(screenX, screenY, entity)
 	end
 
 	local posX, posY, posZ = entity.eModel:GetPositionAgentPosEx()
+	local anchor = Vector3(posX, posY, posZ)
+	local follow = self.cameraMode.followTransform
 
-	return self.cameraMode:GetLookAtPos(screenX, screenY, Vector3(posX, posY, posZ))
+	if entity.isPet and entity:isPet() and not IsNil(follow) then
+		local hasHead, headPos = entity.eModel:TryGetHead(Const.COMPONENT_INDEX_MODEL)
+
+		if hasHead and follow:InverseTransformPoint(headPos).z < follow:InverseTransformPoint(anchor).z then
+			anchor = headPos
+		end
+	end
+
+	return self.cameraMode:GetLookAtPos(screenX, screenY, anchor)
 end
 
 function StudioFreeCameraMode:reset()

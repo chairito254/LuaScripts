@@ -1,10 +1,22 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseMDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseMDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BaseMDComponent")
 local Class = require("Core.Framework.Class")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local MessageName = require("Const.MessageName")
 local BaseMDComponent = Class.LightClass("BaseMDComponent", HudBaseComponent)
+
+BaseMDComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshRobEggSprite",
+		true
+	},
+	[MessageName.DUNGEON_TEAMMATEVIEW_CHANGE] = {
+		"onTeammateViewChange",
+		true
+	}
+}
 
 function BaseMDComponent:findObjects()
 	return
@@ -12,6 +24,16 @@ end
 
 function BaseMDComponent:initView()
 	self:tryRestoreNpcDuelInCombat()
+	self:refreshRobEggSprite()
+	self:onTeammateViewChange()
+end
+
+function BaseMDComponent:refreshRobEggSprite()
+	self.robEggSprite:refreshVisible()
+end
+
+function BaseMDComponent:onTeammateViewChange()
+	self.focusFrame:onTeammateViewChange()
 end
 
 function BaseMDComponent:tryRestoreNpcDuelInCombat()
@@ -43,7 +65,7 @@ function BaseMDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.playerDuelInCombat
 	})
 	self.robEggSprite = self:getBaseComponentCls(HudSplicingCfg.componentName.robEggSprite).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.robEggSprite
 	})
@@ -58,7 +80,7 @@ function BaseMDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.switchMode
 	})
 	self.focusFrame = self:getBaseComponentCls(HudSplicingCfg.componentName.focusFrame).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiWorldNode.transform,
 		compName = HudSplicingCfg.componentName.focusFrame
 	})

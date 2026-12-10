@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\DungeonConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\DungeonConst.lua
 
 local Const = require("Common.Const.Const")
 local DungeonConst = {}
@@ -99,6 +99,13 @@ DungeonConst.BossRushHardLv2LevelName = {
 	"bossLeft",
 	"bossMid",
 	"bossRight"
+}
+DungeonConst.NPC_DUEL_END_REASON = {
+	DEFEAT_TEMPLATE = 3,
+	DEFEAT_COUNT = 2,
+	ALL_PET_DEAD = 1,
+	UNKNOWN = 0,
+	CHALLENGE_TIMEOUT = 4
 }
 
 return DungeonConst

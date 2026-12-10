@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonTextInput\\CommonTextInputCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonTextInput\\CommonTextInputCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -11,6 +11,7 @@ function CommonTextInputCtrl:onCreate(info)
 	ClientTextUtils.setText(self.view.txtTitleUSDFText, info.title)
 
 	self.confirmCb = info.confirmCb
+	self.plainTextOnly = info.plainTextOnly
 	self.maxLen = info.maxLen or 20
 	self.needSensitiveWordsCheck = info.needSensitiveWordsCheck == true
 
@@ -61,9 +62,17 @@ function CommonTextInputCtrl:addListener()
 
 		local inputText = self.newArgs
 
+		if self.plainTextOnly and not ClientTextUtils.checkPlainTextInput(inputText) then
+			return
+		end
+
 		if self.needSensitiveWordsCheck and not string.isNilOrEmpty(inputText) then
 			pg.me:sensitiveWordsCheck(inputText, function(text)
 				if not self.view then
+					return
+				end
+
+				if self.plainTextOnly and text ~= inputText and not ClientTextUtils.checkPlainTextInput(text) then
 					return
 				end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryPetPropUse\\InventoryPetPropUseModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryPetPropUse\\InventoryPetPropUseModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,9 @@ local InventoryPetPropUseModel = Class.LightClass("InventoryPetPropUseModel", UI
 local PetConfigData = require("Data.pet_config_data")
 local ItemUseCheckUtils = require("Common.Utils.ItemUseCheckUtils")
 local Utils = require("Common.Utils.Utils")
+local NoticeDef = require("Common.NoticeDef")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
+local PetManagementUtils = require("Utils.PetManagementUtils")
 local PetCharacterData = require("Data.pet_character_data")
 local ItemEffectData = require("Data.item_effect_data")
 local SysConfigData = require("Data.sys_config_data")
@@ -380,6 +382,137 @@ function InventoryPetPropUseModel:getEnhanceState(petId)
 	local res, state = ItemUseCheckUtils.check_propertyEnhance(petInfo)
 
 	return state
+end
+
+function InventoryPetPropUseModel:getRecommendEnhanceCost(itemId)
+	local effect = ItemEffectData[itemId]
+	local params = effect and effect.params
+	local cost = Utils.isTable(params) and params[1]
+
+	if type(cost) == "number" and cost > 0 and cost == math.floor(cost) then
+		return cost
+	end
+end
+
+function InventoryPetPropUseModel:checkRecommendEnhance(petId)
+	local petInfo = pg.me.pets[petId]
+
+	if petInfo and Utils.getPetRecommendEnhanceCount(petInfo) == 0 and Utils.isPetCatchReporting(pg.me, petId) then
+		return false, NoticeDef.ERROR_INVALID_STATUS
+	end
+
+	return Utils.checkPetRecommendEnhance(petInfo)
+end
+
+function InventoryPetPropUseModel:findUsablePetForRecommendEnhance()
+	for petId in pairs(collectManagedPetIds()) do
+		if self:checkRecommendEnhance(petId) then
+			return petId
+		end
+	end
+end
+
+local function getRecommendEnhanceBaseLevel(prop)
+	return prop:getBaseIndividualLevel() - (prop.enhancedCount or 0)
+end
+
+function InventoryPetPropUseModel:getRecommendEnhanceSnapshot(petId)
+	local petInfo = pg.me.pets[petId]
+	local props = petInfo and petInfo.basePropertyList
+	local snapshot = {}
+
+	for index = 1, Const.BASE_PROPERTY_CNT do
+		local prop = props and props[index]
+
+		if not prop then
+			return nil
+		end
+
+		local _, nameKey = PetManagementUtils.getPetOldPropIconAndNameKey(index)
+
+		snapshot[index] = {
+			id = index,
+			name = pg.getLocalizationText(nameKey),
+			baseLv = getRecommendEnhanceBaseLevel(prop),
+			mark = prop.iLvMk or 0
+		}
+	end
+
+	return snapshot
+end
+
+function InventoryPetPropUseModel.recommendPreviewAfterIsMax(baseLv)
+	return baseLv + 1 >= PetConfigData.individualPropEnhanceMax
+end
+
+function InventoryPetPropUseModel:getRecommendEnhancePreview(petId)
+	local canUse, noticeId, recommended, others = self:checkRecommendEnhance(petId)
+	local rows = {}
+
+	if not canUse then
+		return false, rows, noticeId
+	end
+
+	local snapshot = self:getRecommendEnhanceSnapshot(petId)
+	local targets = {
+		recommended[1],
+		recommended[2] or others[1]
+	}
+
+	for i, index in ipairs(targets) do
+		local attr = snapshot[index]
+
+		rows[#rows + 1] = {
+			tIndex = 0,
+			beforeIsMax = false,
+			add = 1,
+			id = index,
+			name = attr.name,
+			before = attr.baseLv,
+			beforeBaseLv = attr.baseLv,
+			afterIsMax = InventoryPetPropUseModel.recommendPreviewAfterIsMax(attr.baseLv),
+			isRecommend = i <= #recommended
+		}
+	end
+
+	return true, rows
+end
+
+function InventoryPetPropUseModel:getRecommendEnhanceResult(petId, before)
+	local petInfo = pg.me.pets[petId]
+
+	if not before or Utils.getPetRecommendEnhanceCount(petInfo) == 0 then
+		return nil
+	end
+
+	local rows = {}
+
+	for index, old in ipairs(before) do
+		local prop = petInfo.basePropertyList[index]
+
+		if not prop then
+			return nil
+		end
+
+		local add = (prop.iLvMk or 0) - old.mark
+
+		if add ~= 0 then
+			if add ~= 1 or getRecommendEnhanceBaseLevel(prop) ~= old.baseLv + add then
+				return nil
+			end
+
+			rows[#rows + 1] = {
+				id = index,
+				name = old.name,
+				beforeBaseLv = old.baseLv,
+				add = add
+			}
+		end
+	end
+
+	if #rows == 2 then
+		return rows
+	end
 end
 
 function InventoryPetPropUseModel:getEnhanceData(petId)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpChose\\Component\\PvpChoseGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpChose\\Component\\PvpChoseGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -39,7 +39,7 @@ function PvpChoseGamePadComponent:modeChooseAreaSupplement(data)
 	for i, v in ipairs(data) do
 		t[i] = {}
 		t[i][1] = {
-			Focus = function(x, y)
+			Focus = function()
 				v:TryChangePage("button", 3)
 
 				for _, c in ipairs(data) do
@@ -48,13 +48,12 @@ function PvpChoseGamePadComponent:modeChooseAreaSupplement(data)
 					end
 				end
 
-				self.navigation:baseFocus(t, x, y, self.view.keyList)
+				pg.game.audio:triggerEvent("ui_click_common")
 			end
 		}
 		t[i][1].Fun4 = function(x, y)
 			v.luaClick()
 		end
-		t[i][1].Fun4Name = pg.getGameString("PVP_CONFIRM")
 	end
 
 	self.navigation:initAreaTableSlots(self.navigation.MODE_PET_CHOSE, t)

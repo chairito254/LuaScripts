@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeSeasonUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeSeasonUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Time = require("Core.Common.Time")
@@ -9,6 +9,7 @@ local HomeSeasonData = require("Data.home_season_data")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonStageData = require("Data.home_season_stage_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
+local HomeSeasonDescData = require("Data.home_season_desc_data")
 local HomeSeasonCollectionItemData = require("Data.home_season_collection_item_data")
 local HomeSeasonCollectionRewardData = require("Data.home_season_collection_reward_data")
 local RedDotConst = require("Const.RedDotConst")
@@ -23,9 +24,52 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local RedDotUtils = require("Utils.RedDotUtils")
 local ItemSourceData = require("Data.item_source_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local HomeSeasonChristmasRewardData = require("Data.home_season_christmas_reward_data")
+local HomeSeasonChristmasTreeData = require("Data.home_season_christmas_tree_data")
+local HomeSeasonChristmasItemData = require("Data.home_season_christmas_item_data")
+local HomeCampUtils = require("Common.Utils.HomeCampUtils")
+local logger = require("Core.Log.LoggerManager").getLogger("HomeSeasonUtils")
 local HomeSeasonUtils = {}
 
 HomeSeasonUtils.COLLECTION_REWARD_STATE_CAN_RECEIVE = 1
+
+function HomeSeasonUtils.getModuleRuleDesc(moduleId)
+	local moduleInfo = HomeSeasonModuleData[moduleId]
+	local descId = moduleInfo and moduleInfo.ruleDescId
+	local descInfo = HomeSeasonDescData[descId]
+
+	if not descInfo then
+		logger:error("home season module rule desc missing moduleId=%s descId=%s", tostring(moduleId), tostring(descId))
+
+		return nil
+	end
+
+	local tabDes = pg.getLocalizationText(descInfo.tabDes)
+	local timeParams = {}
+	local timeParamCount = 0
+
+	for index = 1, 10 do
+		timeParams[index] = ""
+
+		local refTimeId = descInfo["refTimeId" .. index]
+
+		if refTimeId and refTimeId ~= 0 then
+			timeParamCount = index
+
+			local timestamp = Utils.getConfigTimeOfAreaByData(nil, refTimeId)
+
+			if timestamp then
+				timeParams[index] = LuaUIUtils.timeStampToUtcString(timestamp)
+			end
+		end
+	end
+
+	if timeParamCount > 0 then
+		tabDes = pg.getFormatText(tabDes, unpack(timeParams, 1, timeParamCount))
+	end
+
+	return tabDes
+end
 
 function HomeSeasonUtils.isSeasonOpen(seasonId, now)
 	local seasonInfo = HomeSeasonData[seasonId]
@@ -438,15 +482,7 @@ function HomeSeasonUtils.getUnfinishedPreQuestId(player)
 	return nil
 end
 
-function HomeSeasonUtils.getFirstUnfinishedStageQuestId(player, now)
-	local seasonId = player and (player.homeSeasonId or 0) or 0
-	local currentStageId = HomeSeasonUtils.getCurrentStageId(seasonId, now)
-	local currentStageInfo = HomeSeasonStageData[currentStageId]
-
-	if not player or not currentStageInfo or currentStageInfo.seasonId ~= seasonId then
-		return nil
-	end
-
+function HomeSeasonUtils.getSortedStages(seasonId)
 	local stageList = {}
 
 	for stageId, stageInfo in pairs(HomeSeasonStageData) do
@@ -473,7 +509,19 @@ function HomeSeasonUtils.getFirstUnfinishedStageQuestId(player, now)
 		return lhs.id < rhs.id
 	end)
 
-	for _, stage in ipairs(stageList) do
+	return stageList
+end
+
+function HomeSeasonUtils.getFirstUnfinishedStageQuestId(player, now)
+	local seasonId = player and (player.homeSeasonId or 0) or 0
+	local currentStageId = HomeSeasonUtils.getCurrentStageId(seasonId, now)
+	local currentStageInfo = HomeSeasonStageData[currentStageId]
+
+	if not player or not currentStageInfo or currentStageInfo.seasonId ~= seasonId then
+		return nil
+	end
+
+	for _, stage in ipairs(HomeSeasonUtils.getSortedStages(seasonId)) do
 		local questId = stage.info.stageQuestId
 
 		if questId and questId ~= 0 and not QuestCommonUtils.questCompleted(player, questId) then
@@ -690,6 +738,51 @@ function HomeSeasonUtils.hasReceivableHomeSeasonMutationReward(player, seasonId)
 	return false
 end
 
+function HomeSeasonUtils.hasReceivableChristmasTreeReward(player, moduleId)
+	local rewards = HomeSeasonChristmasRewardData[moduleId]
+
+	if not player or not rewards then
+		return false
+	end
+
+	local buildingId = player.campVoteResultMap[Const.HOMELAND_SEASON_MODULE_ID.CHRISTMAS_TREE_VOTE]
+	local slots = buildingId and player.seasonBuildingDecorationMap[buildingId]
+
+	if not slots then
+		return false
+	end
+
+	local score = #slots
+	local claimed = player.seasonBuildingRewardMap[moduleId] or EMPTY_TABLE
+
+	for rewardIndex, reward in pairs(rewards) do
+		if score >= reward.score and not claimed[rewardIndex] then
+			return true
+		end
+	end
+
+	return false
+end
+
+function HomeSeasonUtils.hasReceivableHomeSeasonVoteReward(player, moduleId)
+	local moduleInfo = HomeSeasonModuleData[moduleId]
+
+	if not moduleInfo or not HomeCampUtils.getVoteConfig(moduleId) or not HomeSeasonUtils.isSeasonAvailable(player) or player.homeSeasonId ~= moduleInfo.seasonId then
+		return false
+	end
+
+	local totalVotes = HomeCampUtils.getModuleVoteTotalCount(moduleId, player.homeSeasonVoteCountMap)
+	local claimedRewards = player.voteRewardMap[moduleId] or EMPTY_TABLE
+
+	for index, reward in ipairs(HomeSeasonConfigData.homeSeasonVoteTotalRewards) do
+		if totalVotes >= reward[1] and claimedRewards[index] ~= true then
+			return true
+		end
+	end
+
+	return false
+end
+
 function HomeSeasonUtils.isHomeSeasonModuleEntryNew(player, redDotPath)
 	if not player or not redDotPath then
 		return false
@@ -707,7 +800,9 @@ function HomeSeasonUtils.markHomeSeasonModuleEntryViewed(player, redDotPath)
 end
 
 function HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType, moduleId)
-	if moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
+	if HomeCampUtils.getVoteConfig(moduleId) then
+		return string.format(RedDotConst.RedDotPath.HOME_SEASON_VOTE_ENTRY, seasonId, moduleId)
+	elseif moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_STATION_BUILD_ENTRY, seasonId)
 	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DAILY_QUEST then
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_DAILY_QUEST_ENTRY, seasonId)
@@ -717,6 +812,8 @@ function HomeSeasonUtils.getHomeSeasonModuleRedDotPath(seasonId, moduleType, mod
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_PREPARE_QUEST_ENTRY, seasonId)
 	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.PARTY then
 		return string.format(RedDotConst.RedDotPath.HOME_SEASON_PARTY_ENTRY, seasonId)
+	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DECORATION then
+		return string.format(RedDotConst.RedDotPath.HOME_SEASON_DECORATION_ENTRY, seasonId)
 	end
 end
 
@@ -757,7 +854,11 @@ function HomeSeasonUtils.getHomeSeasonModuleRedDotStyle(player, seasonId, module
 		return RedDotConst.RedDotStyle.NONE
 	end
 
-	if moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
+	if HomeCampUtils.getVoteConfig(moduleId) then
+		if HomeSeasonUtils.hasReceivableHomeSeasonVoteReward(player, moduleId) then
+			return RedDotConst.RedDotStyle.REWARD
+		end
+	elseif moduleId == Const.HOMELAND_SEASON_MODULE_ID.STATION_BUILD then
 		if HomeSeasonUtils.hasReceivableHomeSeasonStationReward(player, seasonId) then
 			return RedDotConst.RedDotStyle.REWARD
 		end
@@ -772,6 +873,12 @@ function HomeSeasonUtils.getHomeSeasonModuleRedDotStyle(player, seasonId, module
 
 		if HomeSeasonUtils.hasCollectableHomeSeasonMutationCrop(player, seasonId) then
 			return RedDotConst.RedDotStyle.POINT
+		end
+	elseif moduleType == Const.HOMELAND_SEASON_MODULE_TYPE.DECORATION then
+		local space = player and player.space
+
+		if space and space:isHomeCamp() and HomeSeasonUtils.hasReceivableChristmasTreeReward(player, moduleId) then
+			return RedDotConst.RedDotStyle.REWARD
 		end
 	end
 
@@ -811,6 +918,72 @@ function HomeSeasonUtils.getHomeSeasonRedDotStyle(player, seasonId)
 	end
 
 	return redDotStyle
+end
+
+function HomeSeasonUtils.readChristmasTreeDecorations(slots)
+	local decorations = {}
+
+	if not slots then
+		return decorations
+	end
+
+	for slotId, slot in pairs(slots) do
+		local pointInfo
+
+		for _, areaPoints in pairs(HomeSeasonChristmasTreeData) do
+			pointInfo = areaPoints[slotId]
+
+			if pointInfo then
+				break
+			end
+		end
+
+		if pointInfo then
+			local itemInfo = HomeSeasonChristmasItemData[slot.itemId]
+
+			decorations[slotId] = {
+				itemId = slot.itemId,
+				instanceId = pointInfo.name .. "_" .. slot.itemId,
+				pointName = pointInfo.name,
+				prefabResId = itemInfo.PrefabResId,
+				scale = slot.scale,
+				uid = slot.uid
+			}
+		end
+	end
+
+	return decorations
+end
+
+function HomeSeasonUtils.applyChristmasTreeDecorations(modelView, previous, decorations)
+	local modelInfo = modelView.modelInfo
+	local changed = false
+
+	for slotId, old in pairs(previous) do
+		local current = decorations[slotId]
+
+		if not current or current.instanceId ~= old.instanceId then
+			modelInfo:RemoveAttachInfoWithId(old.instanceId)
+
+			changed = true
+		end
+	end
+
+	if next(decorations) then
+		modelView:InitAttachModel()
+	end
+
+	for slotId, current in pairs(decorations) do
+		local old = previous[slotId]
+
+		if not old or old.instanceId ~= current.instanceId or old.scale ~= current.scale then
+			modelInfo:AddAttachInfo(current.prefabResId, current.instanceId, current.pointName, Vector3.zero, Vector3.zero, Vector3.New(current.scale, current.scale, current.scale), false)
+
+			changed = true
+		end
+	end
+
+	return changed
 end
 
 return HomeSeasonUtils

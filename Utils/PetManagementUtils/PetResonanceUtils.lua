@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetResonanceUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetResonanceUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -344,9 +344,9 @@ return function(PetManagementUtils)
 
 	function PetManagementUtils.getStarUpConvertState(petId, excludeItemList)
 		local emptyState = {
-			hasSeasonalCrystalRow = false,
 			hasOtherReplaceRow = false,
 			canCover = false,
+			hasSeasonalCrystalRow = false,
 			rows = {}
 		}
 		local player = pg.me

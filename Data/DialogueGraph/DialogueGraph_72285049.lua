@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72285049.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72285049.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 72285049,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,11 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -39,27 +44,22 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
 					toplogoComList = {
+						alert = true,
+						petFertility = true,
+						photo = true,
+						quest = true,
+						teamSpeech = true,
+						vlog = true,
+						actionState = true,
+						petExchange = true,
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = false,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
+						bubble = false
 					}
 				}
 			},
@@ -125,11 +125,11 @@ return {
 				staticIdVInput = 2
 			},
 			fields = {
+				templateId = 3,
 				processingTime = 1,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 0,
-				templateId = 3
+				entityType = 0
 			},
 			flowIn = {
 				In = 0
@@ -249,14 +249,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 90830584,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				cameraId = 90830584
 			},
 			flowIn = {
 				In = 0
@@ -305,14 +305,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 90830586,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				cameraId = 90830586
 			},
 			flowIn = {
 				In = 0
@@ -657,10 +657,10 @@ return {
 				audioEventVInput = "ui_photo_shutter"
 			},
 			fields = {
-				enableFadeIn = false,
-				fadeOutTime = 0,
 				fadeInTime = 0,
-				enableFadeOut = false
+				enableFadeOut = false,
+				enableFadeIn = false,
+				fadeOutTime = 0
 			},
 			flowIn = {
 				Play = 0
@@ -787,11 +787,11 @@ return {
 				staticIdVInput = 2
 			},
 			fields = {
+				templateId = 3,
 				processingTime = 1,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 0,
-				templateId = 3
+				entityType = 0
 			},
 			flowIn = {
 				In = 0
@@ -801,6 +801,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 2
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0
@@ -874,14 +877,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 91285036,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				cameraId = 91285036
 			},
 			flowIn = {
 				In = 0
@@ -967,8 +970,8 @@ return {
 				volumeComponentCount = 1,
 				volumeComponents = {
 					{
-						typeName = "GlitchComponent",
 						active = true,
+						typeName = "GlitchComponent",
 						parameters = {
 							m_GlitchSeed = {
 								valueType = "vector3",
@@ -981,18 +984,18 @@ return {
 							},
 							m_GlitchStrength = {
 								valueType = "float",
-								overrideState = true,
-								value = 2
+								value = 2,
+								overrideState = true
 							},
 							m_GlitchSpeed = {
 								valueType = "float",
-								overrideState = true,
-								value = 12
+								value = 12,
+								overrideState = true
 							},
 							m_JitterSpeed = {
 								valueType = "float",
-								overrideState = true,
-								value = 2
+								value = 2,
+								overrideState = true
 							},
 							m_GlitchDirectionStrength = {
 								valueType = "vector2",
@@ -1014,8 +1017,8 @@ return {
 							},
 							m_GlitchBlockClip = {
 								valueType = "float",
-								overrideState = true,
-								value = 0.7
+								value = 0.7,
+								overrideState = true
 							},
 							m_RGBSPlit = {
 								valueType = "vector3",
@@ -1028,8 +1031,8 @@ return {
 							},
 							m_GhostFactor = {
 								valueType = "float",
-								overrideState = true,
-								value = 0.8
+								value = 0.8,
+								overrideState = true
 							},
 							m_Noisy_Tilling = {
 								valueType = "vector2",
@@ -1041,8 +1044,8 @@ return {
 							},
 							m_NoisyOffset = {
 								valueType = "float",
-								overrideState = true,
-								value = 0
+								value = 0,
+								overrideState = true
 							}
 						}
 					}
@@ -1141,8 +1144,8 @@ return {
 				volumeComponentCount = 1,
 				volumeComponents = {
 					{
-						typeName = "GlitchComponent",
 						active = false,
+						typeName = "GlitchComponent",
 						parameters = {
 							m_GlitchSeed = {
 								valueType = "vector3",
@@ -1155,18 +1158,18 @@ return {
 							},
 							m_GlitchStrength = {
 								valueType = "float",
-								overrideState = true,
-								value = 2
+								value = 2,
+								overrideState = true
 							},
 							m_GlitchSpeed = {
 								valueType = "float",
-								overrideState = true,
-								value = 12
+								value = 12,
+								overrideState = true
 							},
 							m_JitterSpeed = {
 								valueType = "float",
-								overrideState = true,
-								value = 1
+								value = 1,
+								overrideState = true
 							},
 							m_GlitchDirectionStrength = {
 								valueType = "vector2",
@@ -1188,8 +1191,8 @@ return {
 							},
 							m_GlitchBlockClip = {
 								valueType = "float",
-								overrideState = true,
-								value = 0
+								value = 0,
+								overrideState = true
 							},
 							m_RGBSPlit = {
 								valueType = "vector3",
@@ -1202,8 +1205,8 @@ return {
 							},
 							m_GhostFactor = {
 								valueType = "float",
-								overrideState = true,
-								value = 1
+								value = 1,
+								overrideState = true
 							},
 							m_Noisy_Tilling = {
 								valueType = "vector2",
@@ -1215,8 +1218,8 @@ return {
 							},
 							m_NoisyOffset = {
 								valueType = "float",
-								overrideState = true,
-								value = 1.2
+								value = 1.2,
+								overrideState = true
 							}
 						}
 					}
@@ -1276,14 +1279,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 73722353,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				cameraId = 73722353
 			},
 			flowIn = {
 				In = 0

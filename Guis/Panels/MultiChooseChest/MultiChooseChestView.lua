@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MultiChooseChest\\MultiChooseChestView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MultiChooseChest\\MultiChooseChestView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -9,6 +9,7 @@ function MultiChooseChestView:findObjects()
 	self.root = self.objectReference:GetRefValue("root")
 	self.btnCloseUButton = self.objectReference:GetRefValue("btnCloseUButton")
 	self.btnClose1UButton = self.objectReference:GetRefValue("btnClose1UButton")
+	self.txtTitleUSDFText = self.objectReference:GetRefValue("txtTitleUSDFText")
 	self.textUSDFText = self.objectReference:GetRefValue("textUSDFText")
 	self.listUList = self.objectReference:GetRefValue("listUList")
 	self.numSelector = self.objectReference:GetRefValue("numSelector")

@@ -1,11 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureContract\\FishingCaptureContractCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureContract\\FishingCaptureContractCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ClientConst = require("Const.ClientConst")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
+local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local AudioConst = require("Const.AudioConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
@@ -15,6 +17,12 @@ local CONTRACT_SUCCESS_DURATION = 1.1
 local BUTTON_STATE_NORMAL = 0
 local BUTTON_STATE_PRESSING = 1
 local BUTTON_STATE_COMPLETED = 2
+
+function FishingCaptureContractCtrl:getViewResId(info)
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase(info)
+
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Pb_Even_BossCatch_Contract", phase)
+end
 
 function FishingCaptureContractCtrl:addListener()
 	self.view.btnContractUButton.luaClick = nil
@@ -54,7 +62,10 @@ function FishingCaptureContractCtrl:onOpen(info)
 
 	self.callback = info and info.callback
 	self.completed = false
-	self.needPlayEndBgm = true
+
+	local activityConfig = FishingCaptureActivityData[ClientActivityUtils.getFishingCaptureUIPhase(info)]
+
+	self.contractEndBgm = activityConfig and activityConfig.timelineBgm
 	self.view.progressUProgress.minValue = 0
 	self.view.progressUProgress.maxValue = 1
 
@@ -73,13 +84,15 @@ function FishingCaptureContractCtrl:onHide()
 end
 
 function FishingCaptureContractCtrl:playContractEndBgm()
-	if not self.needPlayEndBgm then
+	local bgm = self.contractEndBgm
+
+	self.contractEndBgm = nil
+
+	if not bgm or bgm == "" then
 		return
 	end
 
-	self.needPlayEndBgm = false
-
-	pg.game.audio:playBgm(FishingCaptureConst.BGM_CONTRACT_END, AudioConst.BgmPriority.FishingCaptureCubeUI)
+	pg.game.audio:playBgm(bgm, AudioConst.BgmPriority.FishingCaptureCubeUI)
 end
 
 function FishingCaptureContractCtrl:startContractPress()

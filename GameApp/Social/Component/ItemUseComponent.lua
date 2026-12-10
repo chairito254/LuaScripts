@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\ItemUseComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\ItemUseComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
@@ -13,14 +13,15 @@ local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local Vector3 = Vector3
+local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemUseComponent = Class.LiteClass("ItemUseComponent")
 local AI_ID = {
-	RECEIVE_FRIEND = "HORN_MATCHED_FRIEND_TIP",
 	RECEIVE_NONE = "HORN_NOBODY_TIP",
 	RECEIVE_NORMAL = "HORN_MATCHED_STRANGER_TIP",
 	INVITE_STOP = "HORN_STOP_TIP",
 	INVITE_FRIEND = 24,
-	INVITE_NORMAL = 23
+	INVITE_NORMAL = 23,
+	RECEIVE_FRIEND = "HORN_MATCHED_FRIEND_TIP"
 }
 
 function ItemUseComponent:ctor()
@@ -51,10 +52,10 @@ function ItemUseComponent:useInviteItem(invIdx, genId)
 	local me = pg.me
 
 	if me then
-		if pg.me:isInTeam() or pg.me.space.sceneId ~= ClientConst.SCENE_MAIN_SINGLE_WORLD and Utils.isSpacePhase(pg.me.space.sceneId) ~= ClientConst.SCENE_MAIN_SINGLE_WORLD then
+		if me:isInTeam() or not ItemUtils.canUseHornInScene(me.space.sceneId) then
 			pg.global.showBubbleMessageRaw(pg.getGameString("CANT_USE_HORN_TIPS"))
 		else
-			pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("USE_HORN_TIPS"), function()
+			pg.global.showConfirmMsgRaw(pg.getGameString("HINT"), pg.getGameString("USE_HORN_TIPS"), function()
 				pg.global.ui:closeAllNormalPanel()
 
 				if pg.me:isControllingPet() then
@@ -82,8 +83,15 @@ function ItemUseComponent:onUseInviteItemResult(flag, reqRetInfo, matchUids)
 		local time = reqRetInfo.startTs + 500 - Time.secondCache
 
 		if time > 0 then
-			pg.global.ui.tips:showCountDown(time, nil, {
-				positiveTiming = true
+			pg.global.ui.tips:showCountDown(time, reqRetInfo.reqId, {
+				positiveTiming = true,
+				closeFunc = function()
+					pg.me:stopCfgAnimation()
+
+					pg.me.eModel.InSocialAnim = false
+
+					self:onSleAnimationEnd()
+				end
 			})
 		end
 
@@ -129,7 +137,7 @@ function ItemUseComponent:onSleAnimationEnd(endReason)
 		pg.me:reqStopHornAction()
 	end
 
-	pg.global.ui.tips:hideCountDown()
+	pg.global.ui.tips:hideCountDown(self._reqId)
 
 	if not pg.me:isInCatchMode() then
 		pg.me:playDefaultAnimation()
@@ -293,8 +301,8 @@ function ItemUseComponent:testHorn(actorId, enable)
 		if ent then
 			local wPos = ent:getPosition()
 			local info = {
-				id = 111,
 				enable = true,
+				id = 111,
 				pos = wPos
 			}
 
@@ -302,8 +310,8 @@ function ItemUseComponent:testHorn(actorId, enable)
 		end
 	else
 		local info = {
-			id = 111,
-			enable = false
+			enable = false,
+			id = 111
 		}
 
 		facade:sendMsgToUI(MessageName.UI_TRACK_HORN_INVITER, info)

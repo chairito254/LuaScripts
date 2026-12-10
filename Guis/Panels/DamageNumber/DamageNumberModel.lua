@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DamageNumber\\DamageNumberModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DamageNumber\\DamageNumberModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,8 +13,8 @@ local DamageNumberModel = Class.LightClass("DamageNumberModel", UIModel)
 DamageNumberModel.RES_PREFIX_STR = "UI_DamageNumber_"
 DamageNumberModel.WORD_RES = {
 	EXECUTE = "UI_DamageNumber_Execute",
-	IMMUNE = "UI_DamageNumber_Immune",
 	ENERGY = "UI_DamageNumber_Energy",
+	IMMUNE = "UI_DamageNumber_Immune",
 	HEAL = "UI_DamageNumber_Heal",
 	POWER_BREAK = "UI_DamageNumber_PowerBreak",
 	CRITICAL = "UI_DamageNumber_" .. UIConst.DAMAGE_UI_TYPE_DESC.CRITICAL,
@@ -47,8 +47,8 @@ DamageNumberModel.BOSS_CATCH_TYPE_RES_MAP = {
 }
 DamageNumberModel.VX_DMGTYPE_ANI_PRIORITY = {
 	CRITICAL = 2,
-	BREAK = 3,
-	NORMAL = 1
+	NORMAL = 1,
+	BREAK = 3
 }
 DamageNumberModel.VX_DMGNUM_ANINAMES = {
 	[Const.DAMAGE_SHOW_ENUM_WEAK] = {
@@ -82,15 +82,15 @@ DamageNumberModel.VX_NUM_RECOVER_IN_ANIM = "VX_NumRecover_In"
 DamageNumberModel.VX_NUM_IMMUNE_IN_ANIM = "VX_NumImmune_In"
 DamageNumberModel.VX_NUM_EXECUTE_IN_ANIM = "VX_Pb_DmgNumber_Execute_In"
 DamageNumberModel.DAMAGE_STATUS_IDX = {
-	MISS = 0,
 	NULL = 3,
+	SPECIAL = 2,
 	IMMUNE = 1,
-	SPECIAL = 2
+	MISS = 0
 }
 DamageNumberModel.DAMAGE_DESC_IDX = {
-	PALSY = 0,
 	CLEAR = 2,
-	FROZEN = 1
+	FROZEN = 1,
+	PALSY = 0
 }
 
 function DamageNumberModel:getFinalDmgAniByDmgType(damageInfo, damageShowEnum)
@@ -146,9 +146,9 @@ function DamageNumberModel:getSpecialIndexInPrefab(damageStatus)
 end
 
 DamageNumberModel.DAMAGE_NUMBER_IDX = {
-	NULL = 17,
 	ENERGY = 15,
 	HEAL = 12,
+	NULL = 17,
 	PLAYER_BREAK = 16,
 	ENEMY_NORMAL_CRITICAL_NONBREAK = 14,
 	ENEMY_NORMAL_BASIC_NONBREAK = 13,

@@ -1,27 +1,96 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\ChatBulletUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\ChatBulletUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
-local MessageName = require("Const.MessageName")
 local AddressDataConst = require("Const.AddressDataConst")
+local MessageName = require("Const.MessageName")
+local UIConst = require("Const.UIConst")
 local UIObjectPool = require("Utils.UIObjectPool")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ChatBulletUIComponent = Class.LightClass("ChatBulletUIComponent", HudBaseComponent)
 
 ChatBulletUIComponent.messages = {
-	[MessageName.ADD_NEW_CHAT_MESSAGE] = {
-		"addNewChatMessage",
+	[MessageName.UI_ON_SHOW] = {
+		"onPanelShowOrHide",
+		true
+	},
+	[MessageName.UI_ON_HIDE] = {
+		"onPanelShowOrHide",
+		true
+	},
+	[MessageName.UI_ON_VISIBLE_CHANGE] = {
+		"onPanelVisibleChange",
 		true
 	}
 }
+ChatBulletUIComponent.parentNodePriority = {
+	[UIConst.UI_ID_HUD_V2] = 1,
+	[UIConst.UI_ID_CAPTURE_BALL] = 2,
+	[UIConst.UI_ID_BIG_WHITE_BALL] = 3
+}
 
-function ChatBulletUIComponent:initView()
+function ChatBulletUIComponent:onPanelVisibleChange(info)
+	self:onPanelShowOrHide(info.uid)
+end
+
+function ChatBulletUIComponent:onPanelShowOrHide(uid)
+	if self.parentNodePriority[uid] == nil then
+		return
+	end
+
+	self:refreshDisplayParent()
+end
+
+function ChatBulletUIComponent:refreshDisplayParent()
+	if IsNil(self.transform) then
+		return
+	end
+
+	local ui = pg.global.ui
+	local hudParent = self.view.uiNode.transform
+	local parent = hudParent
+	local bestPriority = math.huge
+
+	for uid, priority in pairs(self.parentNodePriority) do
+		if priority < bestPriority then
+			local ctrl = ui:tryGetCtrlByUid(uid)
+
+			if ctrl and ctrl:checkUIVisible() then
+				parent = uid == UIConst.UI_ID_HUD_V2 and hudParent or ctrl.view.transform
+				bestPriority = priority
+			end
+		end
+	end
+
+	if self.transform.parent ~= parent then
+		self.transform:SetParent(parent, false)
+
+		if parent == hudParent then
+			self:adjustSiblingOrder()
+		end
+	end
+end
+
+function ChatBulletUIComponent:onCtor()
 	self._chatMsgQueue = {}
 	self._isPlayingChatMsg = false
+	self._activeChatMessageCount = 0
 	self.chatMessageId = 1
 	self.curBulletRow = 0
-	self.chatMessagePool = UIObjectPool.new(AddressDataConst.UI_CHAT_HUD_TEXT, self.transform, 3, 1, 1, 1)
+end
+
+function ChatBulletUIComponent:initView()
+	self:refreshDisplayParent()
+
+	self.chatMessagePool = UIObjectPool.new(AddressDataConst.UI_CHAT_HUD_TEXT, self.transform, nil, 1, 1, 1)
+
+	self:_tryPlayNextChatMessage()
+end
+
+function ChatBulletUIComponent:onRootNodeLoaded(trans)
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+	self:tryCloseWhenQueueEmpty()
 end
 
 function ChatBulletUIComponent:addNewChatMessage(info)
@@ -41,6 +110,7 @@ function ChatBulletUIComponent:addNewChatMessage(info)
 
 	if info.isCommonBullet or not channelMuted and channelBulletEnabled or typeBulletEnabled then
 		self:enqueueChatMessage(info)
+		self:tryShowComponent()
 	end
 end
 
@@ -59,7 +129,7 @@ function ChatBulletUIComponent:enqueueChatMessage(info)
 end
 
 function ChatBulletUIComponent:_tryPlayNextChatMessage()
-	if self._isPlayingChatMsg or #self._chatMsgQueue == 0 then
+	if not self.chatMessagePool or self._isPlayingChatMsg or #self._chatMsgQueue == 0 then
 		return
 	end
 
@@ -95,6 +165,8 @@ function ChatBulletUIComponent:_playChatMessage(msg)
 		message = pg.game.chat:getTextContentFromExtraInfo(msg.messageData.extraInfo) or message
 	end
 
+	message = pg.game.chat:filterLockedHelpLinks(message)
+
 	local isCommonBullet = msg.isCommonBullet
 
 	self.chatMessagePool:createFromPool(nil, chatMessageId, function(objInfo)
@@ -108,6 +180,8 @@ function ChatBulletUIComponent:_playChatMessage(msg)
 
 			return
 		end
+
+		self._activeChatMessageCount = self._activeChatMessageCount + 1
 
 		local startPosX = 3200
 
@@ -165,6 +239,10 @@ function ChatBulletUIComponent:_playChatMessage(msg)
 
 		DoTweenAnimMgr.AnchorPositionMove(rect, LuaUIUtils.TweenId("anchorPositionMove"), Vector3(-startPosX, bulletPosY, 0), 50 / bulletSpeed, 0, CS.DG.Tweening.Ease.__CastFrom(1), function()
 			self.chatMessagePool:recycleToPool(chatMessageId)
+
+			self._activeChatMessageCount = self._activeChatMessageCount - 1
+
+			self:tryCloseWhenQueueEmpty()
 		end, false, function()
 			if not triggered and rect.anchoredPosition.x < startPosX - button.transform.sizeDelta.x then
 				triggered = true
@@ -174,6 +252,21 @@ function ChatBulletUIComponent:_playChatMessage(msg)
 			end
 		end)
 	end)
+end
+
+function ChatBulletUIComponent:onClose()
+	if self.chatMessagePool then
+		self.chatMessagePool:destroy()
+
+		self.chatMessagePool = nil
+	end
+
+	self._isPlayingChatMsg = false
+	self._activeChatMessageCount = 0
+	self.chatMessageId = 1
+	self.curBulletRow = 0
+
+	HudBaseComponent.onClose(self)
 end
 
 function ChatBulletUIComponent:onDestroy()

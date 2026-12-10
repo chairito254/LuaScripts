@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewTrainingComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewTrainingComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -25,10 +25,10 @@ local math_floor = math.floor
 local string_format = string.format
 local RINFO_STATE_NAME = "InfoState"
 local RINFO_STATE = {
-	Empty_0 = 0,
-	Max_3 = 3,
 	ReadyMax_2 = 2,
-	Upgrade_1 = 1
+	Upgrade_1 = 1,
+	Empty_0 = 0,
+	Max_3 = 3
 }
 
 function NewTrainingComponent:findObjects()

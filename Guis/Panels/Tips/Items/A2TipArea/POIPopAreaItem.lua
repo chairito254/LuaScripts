@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\POIPopAreaItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\POIPopAreaItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -178,8 +178,8 @@ function POIPopAreaItem:GMPushData(data)
 	data.maxLv = 100
 	data.args = {
 		POIIcon = "$UI_Icon_POI_Decrypt_TimeLimited.png",
-		subTitle = "子Title",
-		title = "区域POI"
+		title = "区域POI",
+		subTitle = "子Title"
 	}
 end
 

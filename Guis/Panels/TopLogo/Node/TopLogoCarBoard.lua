@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoCarBoard.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoCarBoard.lua
 
 local Class = require("Core.Framework.Class")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -6,7 +6,7 @@ local TopLogoItem = require("Guis.Panels.TopLogo.Node.TopLogoItem")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local SysConfigData = require("Data.sys_config_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local TopLogoCarBoard = Class.LightClass("TopLogoCarBoard", TopLogoItem)
 
@@ -174,18 +174,21 @@ function TopLogoCarBoard:getHomeCampPetInfos()
 
 		if campCarEnt then
 			local itemsData = {}
-			local petIds = campCarEnt and campCarEnt:getCampPetIds() or {}
 			local dispatchState = campCarEnt:getCampPetDispatchState() or UIConst.HOME_CAMP_DISPATCH_STATE.UnDispatch
-			local campPets = HomeCampUtils.getUICacheCampPetsList(petIds, campCarEnt)
+			local campPets = ClientHomeCampUtils.getCampPetsList(campCarEnt)
 			local campPetCnt = #campPets
 			local isShowCancel = false
 
 			for i = 1, campPetCnt do
-				itemsData[#itemsData + 1] = {
-					campPetInfo = campPets and campPets[i] or nil,
-					dispatchState = dispatchState,
-					isShowCancel = isShowCancel
-				}
+				local campPetInfo = campPets[i]
+
+				if not campPetInfo.isEmpty then
+					itemsData[#itemsData + 1] = {
+						campPetInfo = campPetInfo,
+						dispatchState = dispatchState,
+						isShowCancel = isShowCancel
+					}
+				end
 			end
 
 			return itemsData

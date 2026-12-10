@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventReturnPop\\EventReturnPopCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventReturnPop\\EventReturnPopCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local EventReturnPopCtrl = Class.LightClass("EventReturnPopCtrl", UICtrl)
 
 function EventReturnPopCtrl:onOpen(info)
@@ -10,6 +11,16 @@ function EventReturnPopCtrl:onOpen(info)
 
 	self.popData = info
 	info.confirmed = false
+
+	if not ActivityPopUtils.isInCdnPopTime(info.popConfig) then
+		info.popSkipped = true
+
+		self:dismiss()
+
+		return
+	end
+
+	info.popVisible = true
 
 	if self.view.titleUSDFText then
 		ClientTextUtils.setText(self.view.titleUSDFText, pg.getGameString("RETURN_TITLE"))

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetLoading\\NetLoadingView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetLoading\\NetLoadingView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("NetLoadingView")
 local Class = require("Core.Framework.Class")
@@ -9,6 +9,7 @@ function NetLoadingView:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.textLoadingUBaseText = objectReference:GetRefValue("textLoadingUBaseText")
+	self.progressUProgress = objectReference:GetRefValue("progressUProgress")
 end
 
 function NetLoadingView:registerObjects()

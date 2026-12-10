@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\Component\\InteractUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\Component\\InteractUIComponent.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local InteractionConst = require("Common.Const.InteractionConst")
 local Lume = require("Core.Common.lume")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HotkeyConst = require("Const.HotkeyConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -565,18 +565,19 @@ function InteractUIComponent:tryReplaceNpcDuelDialogueText(interactUnit, btnName
 	end
 
 	local globalId = interactUnit.globalId or interactUnit.info and interactUnit.info.globalId
-	local level = pg.game.npcDuel and pg.game.npcDuel:getNpcDuelLevelByGlobalId(globalId)
+	local npcDuel = pg.game.npcDuel
+	local level = npcDuel and npcDuel:getNpcDuelLevelByGlobalId(globalId)
 
 	if not level or level <= 0 then
 		return btnName
 	end
 
 	local CombatThreatLevelData = require("Data.combat_threat_level_data")
-	local playerLevel = pg.me and pg.me.level or 1
+	local teamAvgLevel = npcDuel:getPlayerTeamAvgLevel() or 1
 	local color
 
 	for index, levelConfig in ipairs(CombatThreatLevelData) do
-		if playerLevel - level >= levelConfig.level then
+		if teamAvgLevel - level >= levelConfig.level then
 			if levelConfig.color == "dangerous" then
 				color = "#F8B04E"
 

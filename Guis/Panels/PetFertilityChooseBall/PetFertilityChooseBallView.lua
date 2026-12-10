@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityChooseBall\\PetFertilityChooseBallView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityChooseBall\\PetFertilityChooseBallView.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("PetFertilityChooseBallView")
@@ -22,7 +22,7 @@ function PetFertilityChooseBallView:findObjects()
 	self.eggPanelUComponent = self.objectReference:GetRefValue("eggPanelUComponent")
 	self.selBallUWidget = self.objectReference:GetRefValue("selBallUWidget")
 	self.selBallUComponent = self.selBallUWidget and self.selBallUWidget.transform:GetComponent("UComponent")
-	self.ImgLineTs = self.selBallUWidget and self.selBallUWidget.transform:Find("ImgLine")
+	self.ImgLineTs = self.selBallUWidget and self.selBallUWidget:GetComponent("ObjectReference"):GetRefValue("imgLineRectTransform")
 end
 
 function PetFertilityChooseBallView:initView()

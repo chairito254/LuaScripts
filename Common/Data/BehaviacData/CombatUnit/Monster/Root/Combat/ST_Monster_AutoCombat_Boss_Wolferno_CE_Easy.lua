@@ -1,57 +1,57 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 	behavior = {
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy",
 		version = 114,
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "creations"
-			},
-			{
-				const = 0,
+				name = "creations",
 				value = "0",
-				type = "float",
-				name = "disToTgtForSkillMon"
+				const = 0
 			},
 			{
-				const = 0,
+				type = "float",
+				name = "disToTgtForSkillMon",
 				value = "0",
-				type = "float",
-				name = "selfhp"
+				const = 0
 			},
 			{
-				const = false,
-				value = "false",
+				type = "float",
+				name = "selfhp",
+				value = "0",
+				const = 0
+			},
+			{
 				type = "bool",
-				name = "hasUsedEx"
+				name = "hasUsedEx",
+				value = "false",
+				const = false
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "goBackDist"
+				name = "goBackDist",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "160",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "126",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -76,8 +76,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "203",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -99,8 +99,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "441",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -125,15 +125,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "472",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "544",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -167,8 +167,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "641",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -211,8 +211,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "127",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -230,29 +230,29 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "159",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Selector",
 												id = "129",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "130",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "131",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -274,8 +274,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "132",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -303,8 +303,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 													},
 													{
 														node = {
-															class = "True",
 															id = "158",
+															class = "True",
 															properties = {},
 															attachments = {},
 															children = {}
@@ -315,15 +315,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "128",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "133",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -345,8 +345,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "134",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -368,8 +368,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "135",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -405,8 +405,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "136",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -442,15 +442,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "137",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "138",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -472,8 +472,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "666",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -483,8 +483,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "668",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -499,8 +499,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "669",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -543,8 +543,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "667",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -559,8 +559,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "139",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -624,15 +624,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "140",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "141",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -642,8 +642,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "143",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -658,15 +658,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "142",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "146",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -693,15 +693,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "147",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "55",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -723,15 +723,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "67",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Assignment",
 																																				id = "56",
+																																				class = "Assignment",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -758,8 +758,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Assignment",
 																																				id = "68",
+																																				class = "Assignment",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -786,8 +786,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Assignment",
 																																				id = "69",
+																																				class = "Assignment",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -817,15 +817,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "Selector",
 																																	id = "70",
+																																	class = "Selector",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "71",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Less"
@@ -852,8 +852,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "72",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -883,29 +883,29 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "Selector",
 																																	id = "73",
+																																	class = "Selector",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "74",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "75",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "166",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Less"
@@ -932,8 +932,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "165",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -963,8 +963,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "76",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -991,15 +991,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "443",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "444",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Greater"
@@ -1026,29 +1026,29 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "185",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Selector",
 																																													id = "644",
+																																													class = "Selector",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "645",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "647",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "LessEqual"
@@ -1075,22 +1075,22 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "648",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "651",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Condition",
 																																																									id = "652",
+																																																									class = "Condition",
 																																																									properties = {
 																																																										{
 																																																											Operator = "Equal"
@@ -1120,15 +1120,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "IfElse",
 																																																									id = "655",
+																																																									class = "IfElse",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "657",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "LessEqual"
@@ -1150,8 +1150,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "201",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -1191,15 +1191,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Sequence",
 																																																												id = "658",
+																																																												class = "Sequence",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "659",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -1257,8 +1257,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "660",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -1307,15 +1307,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "653",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Condition",
 																																																									id = "654",
+																																																									class = "Condition",
 																																																									properties = {
 																																																										{
 																																																											Operator = "Equal"
@@ -1345,15 +1345,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "IfElse",
 																																																									id = "661",
+																																																									class = "IfElse",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "662",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "LessEqual"
@@ -1375,8 +1375,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "638",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -1416,15 +1416,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Sequence",
 																																																												id = "664",
+																																																												class = "Sequence",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "663",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -1482,8 +1482,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "665",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -1538,15 +1538,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "IfElse",
 																																																id = "209",
+																																																class = "IfElse",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "211",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "GreaterEqual"
@@ -1568,15 +1568,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "IfElse",
 																																																			id = "501",
+																																																			class = "IfElse",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "503",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Equal"
@@ -1606,22 +1606,22 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Selector",
 																																																						id = "510",
+																																																						class = "Selector",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Selector",
 																																																									id = "511",
+																																																									class = "Selector",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "508",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -1664,8 +1664,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "541",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -1711,15 +1711,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "551",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "526",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -1777,15 +1777,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "IfElse",
 																																																												id = "504",
+																																																												class = "IfElse",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "505",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "LessEqual"
@@ -1812,15 +1812,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Selector",
 																																																															id = "553",
+																																																															class = "Selector",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "554",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -1860,8 +1860,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "555",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -1904,8 +1904,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "552",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -1954,15 +1954,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "548",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "516",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -2020,8 +2020,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "550",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -2067,15 +2067,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "IfElse",
 																																																			id = "594",
+																																																			class = "IfElse",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "595",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "LessEqual"
@@ -2102,15 +2102,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "617",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "614",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -2135,15 +2135,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "IfElse",
 																																																									id = "615",
+																																																									class = "IfElse",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "616",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "GreaterEqual"
@@ -2165,8 +2165,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "SelectorProbability",
 																																																												id = "604",
+																																																												class = "SelectorProbability",
 																																																												properties = {
 																																																													{
 																																																														UntilSuccessOrEnd = false
@@ -2176,8 +2176,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "605",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -2192,15 +2192,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "610",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "618",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Equal"
@@ -2230,15 +2230,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "IfElse",
 																																																																					id = "613",
+																																																																					class = "IfElse",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "602",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "LessEqual"
@@ -2265,15 +2265,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Selector",
 																																																																								id = "598",
+																																																																								class = "Selector",
 																																																																								properties = {},
 																																																																								attachments = {},
 																																																																								children = {
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "601",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -2313,8 +2313,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																									},
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "600",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -2357,8 +2357,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "599",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -2407,8 +2407,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "606",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -2423,8 +2423,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "607",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -2467,8 +2467,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "609",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -2483,15 +2483,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "611",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "608",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Equal"
@@ -2521,8 +2521,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "612",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2571,15 +2571,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Sequence",
 																																																												id = "603",
+																																																												class = "Sequence",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "SelectorProbability",
 																																																															id = "624",
+																																																															class = "SelectorProbability",
 																																																															properties = {
 																																																																{
 																																																																	UntilSuccessOrEnd = false
@@ -2589,8 +2589,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "625",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -2605,8 +2605,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "627",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2649,8 +2649,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "626",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -2665,8 +2665,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "628",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2709,8 +2709,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "630",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -2725,8 +2725,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "631",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2769,8 +2769,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "629",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -2785,15 +2785,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Sequence",
 																																																																					id = "632",
+																																																																					class = "Sequence",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "633",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "Equal"
@@ -2823,8 +2823,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "634",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -2870,8 +2870,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "636",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -2886,15 +2886,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "IfElse",
 																																																																					id = "619",
+																																																																					class = "IfElse",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "635",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "LessEqual"
@@ -2921,15 +2921,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Selector",
 																																																																								id = "620",
+																																																																								class = "Selector",
 																																																																								properties = {},
 																																																																								attachments = {},
 																																																																								children = {
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "623",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -2969,8 +2969,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																									},
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "622",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -3013,8 +3013,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "621",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -3072,15 +3072,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "457",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "440",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -3105,15 +3105,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "IfElse",
 																																																									id = "212",
+																																																									class = "IfElse",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "214",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "GreaterEqual"
@@ -3135,8 +3135,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "SelectorProbability",
 																																																												id = "298",
+																																																												class = "SelectorProbability",
 																																																												properties = {
 																																																													{
 																																																														UntilSuccessOrEnd = false
@@ -3146,8 +3146,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "299",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -3162,15 +3162,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "528",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "529",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Equal"
@@ -3200,15 +3200,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "IfElse",
 																																																																					id = "556",
+																																																																					class = "IfElse",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "561",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "LessEqual"
@@ -3235,15 +3235,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Selector",
 																																																																								id = "557",
+																																																																								class = "Selector",
 																																																																								properties = {},
 																																																																								attachments = {},
 																																																																								children = {
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "560",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -3283,8 +3283,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																									},
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "559",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -3327,8 +3327,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "558",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -3377,8 +3377,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "300",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -3393,8 +3393,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "227",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -3437,8 +3437,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "DecoratorWeight",
 																																																															id = "410",
+																																																															class = "DecoratorWeight",
 																																																															properties = {
 																																																																{
 																																																																	DecorateWhenChildEnds = "false"
@@ -3453,15 +3453,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "532",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "533",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Equal"
@@ -3491,8 +3491,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "534",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -3541,15 +3541,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Sequence",
 																																																												id = "229",
+																																																												class = "Sequence",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "SelectorProbability",
 																																																															id = "230",
+																																																															class = "SelectorProbability",
 																																																															properties = {
 																																																																{
 																																																																	UntilSuccessOrEnd = false
@@ -3559,8 +3559,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "231",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -3575,8 +3575,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "236",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -3619,8 +3619,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "392",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -3635,8 +3635,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "393",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -3679,8 +3679,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "395",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -3695,8 +3695,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "394",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -3739,8 +3739,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "397",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -3755,15 +3755,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Sequence",
 																																																																					id = "535",
+																																																																					class = "Sequence",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "536",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "Equal"
@@ -3793,8 +3793,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "537",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -3840,8 +3840,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "DecoratorWeight",
 																																																																		id = "574",
+																																																																		class = "DecoratorWeight",
 																																																																		properties = {
 																																																																			{
 																																																																				DecorateWhenChildEnds = "false"
@@ -3856,15 +3856,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "IfElse",
 																																																																					id = "562",
+																																																																					class = "IfElse",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "567",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "LessEqual"
@@ -3891,15 +3891,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Selector",
 																																																																								id = "563",
+																																																																								class = "Selector",
 																																																																								properties = {},
 																																																																								attachments = {},
 																																																																								children = {
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "566",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -3939,8 +3939,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																									},
 																																																																									{
 																																																																										node = {
-																																																																											class = "Action",
 																																																																											id = "565",
+																																																																											class = "Action",
 																																																																											properties = {
 																																																																												{
 																																																																													Method = {
@@ -3983,8 +3983,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Action",
 																																																																								id = "564",
+																																																																								class = "Action",
 																																																																								properties = {
 																																																																									{
 																																																																										Method = {
@@ -4054,8 +4054,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "446",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -4095,8 +4095,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "78",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4124,22 +4124,22 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "79",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "80",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "163",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Less"
@@ -4166,8 +4166,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "164",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -4197,8 +4197,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "125",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4256,8 +4256,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "291",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4297,8 +4297,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "367",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -4308,8 +4308,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "368",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -4324,15 +4324,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "377",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "376",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4366,8 +4366,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "372",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4416,8 +4416,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "369",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -4432,15 +4432,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "378",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "379",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4474,8 +4474,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "373",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4524,8 +4524,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "370",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -4540,8 +4540,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "380",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -4602,8 +4602,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "371",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -4618,8 +4618,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "381",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -4662,8 +4662,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "82",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4694,15 +4694,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "IfElse",
 																																	id = "83",
+																																	class = "IfElse",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "84",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -4724,15 +4724,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "85",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "87",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -4759,8 +4759,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "88",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -4785,15 +4785,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "86",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "89",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -4820,8 +4820,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "90",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -4849,8 +4849,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "91",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -4884,8 +4884,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "145",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -4900,8 +4900,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																								children = {
 																									{
 																										node = {
-																											class = "False",
 																											id = "144",
+																											class = "False",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -4915,22 +4915,22 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "148",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "149",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "150",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -4952,15 +4952,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "151",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Compute",
 																														id = "152",
+																														class = "Compute",
 																														properties = {
 																															{
 																																Operator = "Add"
@@ -4987,8 +4987,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "153",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -5013,15 +5013,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "154",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Compute",
 																														id = "155",
+																														class = "Compute",
 																														properties = {
 																															{
 																																Operator = "Add"
@@ -5048,8 +5048,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "156",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -5077,22 +5077,22 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "92",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "93",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "157",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -5128,8 +5128,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "94",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -5151,8 +5151,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "95",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -5174,8 +5174,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Compute",
 																														id = "417",
+																														class = "Compute",
 																														properties = {
 																															{
 																																Operator = "Sub"
@@ -5202,15 +5202,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "96",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "642",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -5250,8 +5250,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "100",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -5291,15 +5291,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																									},
 																									{
 																										node = {
-																											class = "Selector",
 																											id = "102",
+																											class = "Selector",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "103",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -5309,8 +5309,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "105",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5325,16 +5325,16 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "104",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {
 																																					{
-																																						class = "Precondition",
-																																						effector = false,
-																																						transition = false,
-																																						id = "135",
 																																						precondition = true,
+																																						id = "135",
+																																						effector = false,
+																																						class = "Precondition",
+																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -5366,8 +5366,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "106",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -5403,8 +5403,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "107",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "LessEqual"
@@ -5426,8 +5426,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "108",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5467,8 +5467,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "110",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5483,8 +5483,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "False",
 																																				id = "109",
+																																				class = "False",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {}
@@ -5495,8 +5495,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "112",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5511,15 +5511,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "111",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "113",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -5546,15 +5546,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "114",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "115",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Less"
@@ -5581,8 +5581,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "116",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -5612,8 +5612,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "117",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5647,8 +5647,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "118",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5691,8 +5691,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "119",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5726,16 +5726,16 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																												},
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "124",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {
 																															{
-																																class = "Precondition",
-																																effector = false,
-																																transition = false,
-																																id = "135",
 																																precondition = true,
+																																id = "135",
+																																effector = false,
+																																class = "Precondition",
+																																transition = false,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -5767,15 +5767,15 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																														children = {
 																															{
 																																node = {
-																																	class = "IfElse",
 																																	id = "57",
+																																	class = "IfElse",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "120",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -5797,16 +5797,16 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "63",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {
 																																					{
-																																						class = "Precondition",
-																																						effector = false,
-																																						transition = false,
-																																						id = "109",
 																																						precondition = true,
+																																						id = "109",
+																																						effector = false,
+																																						class = "Precondition",
+																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -5847,8 +5847,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "65",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5888,8 +5888,8 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Wait",
 																																				id = "162",
+																																				class = "Wait",
 																																				properties = {
 																																					{
 																																						Time = {

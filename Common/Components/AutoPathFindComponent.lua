@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AutoPathFindComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AutoPathFindComponent.lua
 
 local class = require("Core.Framework.Class")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
@@ -10,9 +10,9 @@ local AutoPathFindUtils = require("Common.Utils.AutoPathFindUtils")
 local Const = require("Common.Const.Const")
 local AutoPathFindComponent = class.Component("AutoPathFindComponent")
 local AUTOPATHSTATE = {
-	WaitNavmeshFindClosePositionService = 1,
 	WaitNavmeshRandomPositionService = 3,
-	WaitNavmeshRaycastHitService = 2
+	WaitNavmeshRaycastHitService = 2,
+	WaitNavmeshFindClosePositionService = 1
 }
 local navmeshServiceRequestTimeOut = 500
 

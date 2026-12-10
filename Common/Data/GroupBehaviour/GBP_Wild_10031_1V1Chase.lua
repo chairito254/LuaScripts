@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031_1V1Chase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031_1V1Chase.lua
 
 local data = {
 	behavID = "BP_Wild_GroupBehav_1v1Chase",
@@ -43,8 +43,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -77,8 +77,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					func = "sendTrigger_ResPoint",
 					para = "GBPMsg_ResPoint02",
+					func = "sendTrigger_ResPoint",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -90,8 +90,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -103,8 +103,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_ResPoint",
 					para = "GBPMsg_ResPoint02",
+					func = "sendTrigger_ResPoint",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {

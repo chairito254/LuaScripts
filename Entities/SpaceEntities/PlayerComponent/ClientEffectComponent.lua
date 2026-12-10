@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEffectComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEffectComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -19,6 +19,8 @@ local SceneData = require("Data.scene_data")
 local Utils = require("Common.Utils.Utils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local ClientAbilityUtils = require("Utils.ClientAbilityUtils")
+local ClientAbilityConst = require("Const.ClientAbilityConst")
+local HitPresentationQueue = require("GameApp.Ability.HitPresentationQueue")
 local Lume = require("Core.Common.lume")
 local MessageName = require("Const.MessageName")
 local HitModelShakeData = require("Data.hit_model_shake_data")
@@ -809,7 +811,7 @@ function ClientEffectComponent:refreshEffectVisibleByCapture(visible)
 	end
 end
 
-function ClientEffectComponent:playModelShake(modelShakeId)
+function ClientEffectComponent:playModelShake(modelShakeId, hitParams)
 	if not modelShakeId then
 		return
 	end
@@ -825,7 +827,23 @@ function ClientEffectComponent:playModelShake(modelShakeId)
 		return
 	end
 
+	if self.ignoreModelShake then
+		return
+	end
+
 	if self.eModel and shakeModelData and self ~= pg.pawn then
+		local priority
+
+		if hitParams then
+			local casterEntity = pg.getEntityByActorId(hitParams.attackerActorId)
+
+			priority = HitPresentationQueue.precheck(hitParams, casterEntity, self)
+
+			if not priority then
+				return
+			end
+		end
+
 		local duration, frequency, randomness, fadeOut = 0, 0, 90, false
 		local amplitudeX, amplitudeY, amplitudeZ = 0, 0, 0
 
@@ -867,7 +885,28 @@ function ClientEffectComponent:playModelShake(modelShakeId)
 			fadeOut = shakeModelData.fadeOut
 		end
 
-		self.eModel:ShakeModel(Const.COMPONENT_INDEX_MODEL, duration, amplitudeX, amplitudeY, amplitudeZ, frequency, randomness, fadeOut)
+		if not hitParams then
+			self.eModel:ShakeModel(Const.COMPONENT_INDEX_MODEL, duration, amplitudeX, amplitudeY, amplitudeZ, frequency, randomness, fadeOut)
+
+			return
+		end
+
+		local item = HitPresentationQueue.newItem(ClientAbilityConst.HIT_ACTION_KIND.MODEL_SHAKE, ClientEffectComponent.applyHitModelShake, self, priority, hitParams)
+
+		if item then
+			item.duration, item.frequency, item.randomness, item.fadeOut = duration, frequency, randomness, fadeOut
+			item.amplitudeX, item.amplitudeY, item.amplitudeZ = amplitudeX, amplitudeY, amplitudeZ
+
+			HitPresentationQueue.submit(item)
+		end
+	end
+end
+
+function ClientEffectComponent.applyHitModelShake(item)
+	local target = item.target
+
+	if target.eModel and HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.MODEL_SHAKE, target.actorId) then
+		target.eModel:ShakeModel(Const.COMPONENT_INDEX_MODEL, item.duration, item.amplitudeX, item.amplitudeY, item.amplitudeZ, item.frequency, item.randomness, item.fadeOut)
 	end
 end
 
@@ -1202,7 +1241,7 @@ function ClientEffectComponent:setShinyStyle()
 	end
 end
 
-function ClientEffectComponent:playShaderEffect(effectKey)
+function ClientEffectComponent:playShaderEffect(effectKey, overridePreset)
 	local cfg = ShaderEffectData[effectKey]
 
 	if not cfg then
@@ -1225,7 +1264,7 @@ function ClientEffectComponent:playShaderEffect(effectKey)
 	end
 
 	share.recipeName = cfg.recipeName
-	share.presetName = cfg.presetName or ""
+	share.presetName = overridePreset or cfg.presetName or ""
 	share.duration = cfg.duration or 0
 	share.disableWhenFinished = cfg.disableWhenFinished and 1 or 0
 	share.changeMatResId = cfg.changeMatResId or ""

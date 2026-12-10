@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPetNameMaskService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPetNameMaskService.lua
 
 local PlatformTextCommunicationService = require("SDK.Platform.PlatformTextCommunicationService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -9,8 +9,8 @@ local PlatformPetNameMaskService = {}
 
 PlatformPetNameMaskService.Action = {
 	PetExchangePetName = "ugc_pet_exchange_pet_name",
-	TopLogoPetName = "ugc_pet_top_logo_name",
-	PetCustomName = "ugc_pet_custom_name"
+	PetCustomName = "ugc_pet_custom_name",
+	TopLogoPetName = "ugc_pet_top_logo_name"
 }
 
 function PlatformPetNameMaskService.isNilOrEmpty(str)

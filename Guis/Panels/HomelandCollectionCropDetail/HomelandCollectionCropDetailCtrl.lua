@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDetail\\HomelandCollectionCropDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDetail\\HomelandCollectionCropDetailCtrl.lua
 
-local logger = require("Core.Log.LoggerManager").getLogger("HomelandCollectionCropDetailCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -12,12 +12,10 @@ local NoticeDef = require("Common.NoticeDef")
 local HomeSeasonMutationCategoryData = require("Data.home_season_mutation_category_data")
 local HomeSeasonMutationCollectionData = require("Data.home_season_mutation_collection_data")
 local HomeSeasonMutationCollectionByTypeData = require("Data.home_season_mutation_collection_by_type_data")
-local HomeSeasonDescData = require("Data.home_season_desc_data")
+local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomelandConfigData = require("Data.homeland_config_data")
-local Utils = require("Common.Utils.Utils")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
 local HomelandCollectionCropDetailCtrl = Class.LightClass("HomelandCollectionCropDetailCtrl", UICtrl)
-local SEASON_CROP_DESC_OFFSET = 2
 
 HomelandCollectionCropDetailCtrl.messages = {
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
@@ -30,11 +28,18 @@ HomelandCollectionCropDetailCtrl.messages = {
 	}
 }
 HomelandCollectionCropDetailCtrl.ITEM_STATE = {
+	CAN_COLLECT = 2,
 	NOT_COLLECTED = 1,
 	COLLECTED = 0,
-	CAN_GIFT = 3,
-	CAN_COLLECT = 2
+	CAN_GIFT = 3
 }
+
+function HomelandCollectionCropDetailCtrl:getViewResId(info)
+	local seasonId = pg.me and pg.me.homeSeasonId
+	local resourceConfig = HomeSeasonSkinResourceData[seasonId]
+
+	return resourceConfig and resourceConfig.cropDetailPrefab
+end
 
 function HomelandCollectionCropDetailCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -76,40 +81,7 @@ function HomelandCollectionCropDetailCtrl:addListener()
 end
 
 function HomelandCollectionCropDetailCtrl:getSeasonCropRuleDesc()
-	local descId = (self.seasonId or 0) * 100 + SEASON_CROP_DESC_OFFSET
-	local descInfo = HomeSeasonDescData[descId]
-
-	if not descInfo then
-		logger:error("home season crop rule desc missing seasonId=%s descId=%s", tostring(self.seasonId), tostring(descId))
-
-		return nil
-	end
-
-	local tabDes = pg.getLocalizationText(descInfo.tabDes)
-	local timeParams = {}
-	local timeParamCount = 0
-
-	for index = 1, 10 do
-		timeParams[index] = ""
-
-		local refTimeId = descInfo["refTimeId" .. index]
-
-		if refTimeId and refTimeId ~= 0 then
-			timeParamCount = index
-
-			local timestamp = Utils.getConfigTimeOfAreaByData(nil, refTimeId)
-
-			if timestamp then
-				timeParams[index] = LuaUIUtils.timeStampToUtcString(timestamp)
-			end
-		end
-	end
-
-	if timeParamCount > 0 then
-		tabDes = pg.getFormatText(tabDes, unpack(timeParams, 1, timeParamCount))
-	end
-
-	return tabDes
+	return HomeSeasonUtils.getModuleRuleDesc(self.moduleId)
 end
 
 function HomelandCollectionCropDetailCtrl:getCropListData()
@@ -133,6 +105,14 @@ function HomelandCollectionCropDetailCtrl:getCropListData()
 			})
 		end
 	end
+
+	table.sort(cropListData, function(a, b)
+		if a.starNum == b.starNum then
+			return a.itemId < b.itemId
+		end
+
+		return a.starNum < b.starNum
+	end)
 
 	return cropListData
 end
@@ -201,8 +181,8 @@ function HomelandCollectionCropDetailCtrl:renderCropItem(button, data)
 		end
 
 		local tipData = {
-			needShowReward = false,
 			needShowBtnSelfTip = false,
+			needShowReward = false,
 			id = data.itemId,
 			num = itemCount,
 			targetRect = button,
@@ -228,8 +208,8 @@ function HomelandCollectionCropDetailCtrl:renderCropItem(button, data)
 			tipData.rewardViewItemList = {
 				{
 					type = 0,
-					num = 1,
 					tIndex = 0,
+					num = 1,
 					id = data.itemId,
 					ownNum = itemCount
 				}

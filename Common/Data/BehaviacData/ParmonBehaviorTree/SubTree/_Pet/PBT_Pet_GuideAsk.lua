@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideAsk.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideAsk.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_GuideAsk = {
 	behavior = {
-		agenttype = "PetAgent",
-		version = 13,
-		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_GuideAsk",
 		useForRoute = false,
+		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_GuideAsk",
+		version = 13,
 		properties = {},
 		pars = {
 			{
-				name = "tSensorTgtId",
 				type = "int",
-				value = "0",
-				const = 0
+				name = "tSensorTgtId",
+				const = 0,
+				value = "0"
 			},
 			{
-				name = "tRandomWaitTime",
 				type = "float",
-				value = "0",
-				const = 0
+				name = "tRandomWaitTime",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},

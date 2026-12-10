@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\InventoryModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\InventoryModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -444,7 +444,7 @@ end
 function InventoryModel:getGroupInfos()
 	local groupInfos = {}
 
-	for idx = 1, Const.MAX_FORMATION_COUNT do
+	for idx = 1, #pg.me.prepareFormationList do
 		local nameInfo = self:getGroupNameInfo(idx)
 		local groupName
 

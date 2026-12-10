@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91550498.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91550498.lua
 
 return {
-	dialogueId = 91550498,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91550498,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,13 +30,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -44,15 +38,13 @@ return {
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					toplogoComList = {
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -60,7 +52,15 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true,
+						actionState = true
 					}
 				}
 			},
@@ -150,10 +150,14 @@ return {
 				}
 			},
 			fields = {
-				anim = "Behav_Happy",
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 11054300,
 				matchAudioDuration = true,
 				duration = 2,
@@ -198,9 +202,13 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 2,
@@ -261,11 +269,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 0,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = true,
-				entityType = 2,
-				templateId = 0
+				entityType = 2
 			},
 			flowIn = {
 				In = 0

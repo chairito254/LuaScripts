@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Copy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Copy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wishytar_Copy",
-		version = 5,
+		version = 7,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				name = "dashWeight",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "dashWeight"
 			},
 			{
-				type = "int",
-				name = "swordWeight",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "swordWeight"
 			},
 			{
-				type = "int",
-				name = "attackWeight",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "attackWeight"
 			},
 			{
-				type = "int",
-				name = "moveWeight",
 				const = 1,
-				value = "1"
+				type = "int",
+				value = "1",
+				name = "moveWeight"
 			}
 		},
 		attachments = {},
@@ -1472,7 +1472,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -2337,7 +2337,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -3202,7 +3202,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -4840,7 +4840,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -5585,7 +5585,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -6390,7 +6390,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -7909,7 +7909,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																			const = BaseEnum.PathFindType.Auto
 																																		},
 																																		{
-																																			const = BaseEnum.SpeedRateType.Slow
+																																			const = BaseEnum.SpeedRateType.Mid
 																																		},
 																																		{
 																																			const = 0
@@ -8199,7 +8199,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																			const = BaseEnum.PathFindType.Auto
 																																		},
 																																		{
-																																			const = BaseEnum.SpeedRateType.Slow
+																																			const = BaseEnum.SpeedRateType.Mid
 																																		},
 																																		{
 																																			const = 0
@@ -8549,7 +8549,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar_Copy = {
 																																			const = BaseEnum.PathFindType.Auto
 																																		},
 																																		{
-																																			const = BaseEnum.SpeedRateType.Slow
+																																			const = BaseEnum.SpeedRateType.Mid
 																																		},
 																																		{
 																																			const = 0

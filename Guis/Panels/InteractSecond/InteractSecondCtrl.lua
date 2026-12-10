@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InteractSecond\\InteractSecondCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InteractSecond\\InteractSecondCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("InteractSecondCtrl")
 local MessageName = require("Const.MessageName")
@@ -501,9 +501,9 @@ function InteractSecondCtrl:getCurrentInteractInfo()
 	end
 
 	ret[#ret + 1] = {
-		actionPath = "Hud/Interact",
 		btnHierarchyName = "UI_Node_Interaction_Second_Exit",
 		isExit = true,
+		actionPath = "Hud/Interact",
 		btnTitle = pg.getGameString("exitNpcMenu"),
 		customClick = function()
 			self:dismiss()

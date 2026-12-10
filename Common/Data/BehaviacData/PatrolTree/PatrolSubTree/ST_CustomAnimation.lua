@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CustomAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CustomAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -12,58 +12,58 @@ local ST_CustomAnimation = {
 		pars = {
 			{
 				name = "tWaitTime",
-				value = "0",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tAnimationKey",
-				value = "",
 				const = "",
-				type = "string"
+				type = "string",
+				value = ""
 			},
 			{
 				name = "tAnimationTimeout",
-				value = "5",
 				const = 5,
-				type = "float"
+				type = "float",
+				value = "5"
 			},
 			{
 				name = "tEmojiBubbleKey",
-				value = "",
 				const = "",
-				type = "string"
+				type = "string",
+				value = ""
 			},
 			{
 				name = "tEmojiBubbleTimeout",
-				value = "5",
 				const = 5,
-				type = "float"
+				type = "float",
+				value = "5"
 			},
 			{
 				name = "tNeedLoop",
-				value = "false",
 				const = false,
-				type = "bool"
+				type = "bool",
+				value = "false"
 			},
 			{
 				name = "tEmojiBubbleMustPlayFull",
-				value = "false",
 				const = false,
-				type = "bool"
+				type = "bool",
+				value = "false"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -88,8 +88,8 @@ local ST_CustomAnimation = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -123,8 +123,8 @@ local ST_CustomAnimation = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "4",
+						class = "Action",
 						properties = {
 							{
 								Method = {

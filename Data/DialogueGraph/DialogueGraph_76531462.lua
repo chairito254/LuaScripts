@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76531462.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76531462.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 76531462,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,7 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -43,8 +42,8 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
-						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -58,7 +57,8 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true
+						bubble = true,
+						alert = true
 					}
 				}
 			},
@@ -85,16 +85,20 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = 72777542,
-				npcId = -1,
 				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = 72777542,
+				npcId = -1
 			},
 			flowIn = {
 				In = 0

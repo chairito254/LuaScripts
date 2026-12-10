@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\PopupTipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\PopupTipComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -70,9 +70,9 @@ function PopupTipComponent:openPopupTipInfo(data, onClose)
 end
 
 local TINDEX_TYPE = {
+	SUBTITLE = 0,
 	TEXT = 2,
-	TEXT_ORDER = 1,
-	SUBTITLE = 0
+	TEXT_ORDER = 1
 }
 
 function PopupTipComponent:checkDataValid(data)

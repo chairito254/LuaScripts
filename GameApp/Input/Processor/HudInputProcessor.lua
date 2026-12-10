@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\HudInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\HudInputProcessor.lua
 
 local Class = require("Core.Framework.Class")
 local BaseInputProcessor = require("GameApp.Input.Processor.BaseInputProcessor")
@@ -84,7 +84,7 @@ function HudInputProcessor:stopGamepadMenuLongPress()
 	notifyGamepadMenuLongPressProgress(0)
 end
 
-local function canOpenGamepadMenu()
+local function canOpenGamepadMenu(useLDWheel)
 	if not pg.game.input:isUsingGamepad() then
 		return false
 	end
@@ -92,12 +92,13 @@ local function canOpenGamepadMenu()
 	local hudVisible = pg.global.ui.hudV2:checkUIVisible()
 	local photoOpen = pg.global.ui:checkUIOpen(UIConst.UI_ID_PHOTO)
 	local loadingShowOpen = pg.global.ui:checkUIOpen(UIConst.UI_ID_LOADING_SHOW)
+	local canOpenWithoutHud = hudVisible or useLDWheel and pg.global.ui.hudV2:isMusicWheelOpen() or photoOpen or loadingShowOpen or pg.me and pg.me:isMusicAutoPlayModeActive() == true
 
-	if not hudVisible and not photoOpen and not loadingShowOpen then
+	if not canOpenWithoutHud then
 		return false
 	end
 
-	if not pg.global.ui.hudV2:checkCanOpenGamepadMenu() then
+	if not pg.global.ui.hudV2:checkCanOpenGamepadMenu(useLDWheel) then
 		return false
 	end
 
@@ -113,16 +114,96 @@ local function canOpenGamepadMenu()
 	return true
 end
 
-function HudInputProcessor:handleGamepadMenuAction(inputInfo)
-	if inputInfo.phase == "Checked" then
+local function isGamepadMenuComboPressed()
+	local gamepad = CS.UnityEngine.InputSystem.Gamepad.current
+
+	return gamepad ~= nil and gamepad.yButton.isPressed and gamepad.rightShoulder.isPressed
+end
+
+local function isMusicWheelMode()
+	local hudV2 = pg.global.ui.hudV2
+	local layout = hudV2 and hudV2:getCurrentGamepadLayout()
+	local bottomGamepad = layout and layout.bottomGamepad
+
+	return bottomGamepad and bottomGamepad:isWheelMode() == true
+end
+
+local function isMusicPerformanceContext()
+	return pg.global.ui:checkUIOpen(UIConst.UI_ID_MUSIC_MAIN) == true
+end
+
+local function getSingleEntryActionId()
+	local hudV2 = pg.global.ui.hudV2
+	local layout = hudV2 and hudV2:getCurrentGamepadLayout()
+	local bottomGamepad = layout and layout.bottomGamepad
+
+	if not bottomGamepad or not bottomGamepad.getSingleEntryActionId then
+		return nil
+	end
+
+	return bottomGamepad:getSingleEntryActionId(), layout
+end
+
+local function isMusicWheelOpen()
+	local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+	return wheelCtrl and wheelCtrl:isOpenState() == true
+end
+
+local function setWheelOpen(useMusicWheel, isOpen)
+	if useMusicWheel then
+		local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+		wheelCtrl = wheelCtrl or pg.global.ui:__innerRequireCtrl(UIConst.UI_ID_LD_WHEEL)
+
+		if wheelCtrl then
+			if isOpen then
+				wheelCtrl:openWheel()
+			else
+				wheelCtrl:closeWheel()
+			end
+		elseif isOpen then
+			pg.global.ui:open(UIConst.UI_ID_LD_WHEEL)
+		else
+			pg.global.ui:close(UIConst.UI_ID_LD_WHEEL)
+		end
+
+		return
+	end
+
+	pg.global.ui.gamepadMenuNew:setMenuOpen(isOpen)
+end
+
+function HudInputProcessor:handleGamepadMenuAction(inputInfo, phaseId)
+	local musicWheelOpen = isMusicWheelOpen()
+	local comboPressed = isGamepadMenuComboPressed()
+	local musicWheelMode = isMusicWheelMode()
+	local useMusicWheel = musicWheelOpen or comboPressed and musicWheelMode
+
+	if isMusicPerformanceContext() and musicWheelMode and not comboPressed and not musicWheelOpen then
+		return true
+	end
+
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Checked then
 		if self.cancelGamepadMenuPressUntilRelease then
 			return true
 		end
 
-		if not canOpenGamepadMenu() then
+		if not canOpenGamepadMenu(useMusicWheel) then
 			return true
 		end
-	elseif inputInfo.phase == "Performed" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Started then
+		if self.cancelNextGamepadMenuPress or self.cancelGamepadMenuPressUntilRelease then
+			return true
+		end
+
+		if useMusicWheel and canOpenGamepadMenu(true) then
+			self:stopGamepadMenuLongPress()
+			setWheelOpen(true, true)
+		end
+
+		return true
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if self.cancelNextGamepadMenuPress or self.cancelGamepadMenuPressUntilRelease then
 			self.cancelNextGamepadMenuPress = false
 
@@ -131,8 +212,25 @@ function HudInputProcessor:handleGamepadMenuAction(inputInfo)
 			return true
 		end
 
-		if not canOpenGamepadMenu() then
-			pg.global.ui.gamepadMenuNew:setMenuOpen(false)
+		local singleActionId, singleLayout = getSingleEntryActionId()
+
+		if not useMusicWheel and isGamepadMenuComboPressed() and singleActionId and singleLayout.executeHudAction and singleLayout:executeHudAction(singleActionId) then
+			self:stopGamepadMenuLongPress()
+
+			inputInfo.handled = true
+
+			return false
+		end
+
+		if not canOpenGamepadMenu(useMusicWheel) then
+			setWheelOpen(useMusicWheel, false)
+
+			return true
+		end
+
+		if useMusicWheel then
+			self:stopGamepadMenuLongPress()
+			setWheelOpen(true, true)
 
 			return true
 		end
@@ -143,7 +241,7 @@ function HudInputProcessor:handleGamepadMenuAction(inputInfo)
 			self.gamepadMenuTimer = TimerManager.addRepeatTimer(0, function()
 				if not canOpenGamepadMenu() then
 					self:stopGamepadMenuLongPress()
-					pg.global.ui.gamepadMenuNew:setMenuOpen(false)
+					setWheelOpen(useMusicWheel, false)
 
 					return
 				end
@@ -160,15 +258,21 @@ function HudInputProcessor:handleGamepadMenuAction(inputInfo)
 
 				if self.gamepadMenuPressTime >= LONG_PRESS_DELAY then
 					self:stopGamepadMenuLongPress()
-					pg.global.ui.gamepadMenuNew:setMenuOpen(true)
+					setWheelOpen(useMusicWheel, true)
 				end
 			end)
 		else
-			pg.global.ui.gamepadMenuNew:setMenuOpen(true)
+			setWheelOpen(useMusicWheel, true)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		if self.cancelGamepadMenuPressUntilRelease then
 			self:clearCancelGamepadMenuPressState()
+			self:stopGamepadMenuLongPress()
+
+			return true
+		end
+
+		if isMusicWheelOpen() then
 			self:stopGamepadMenuLongPress()
 
 			return true
@@ -185,7 +289,46 @@ function HudInputProcessor:handleGamepadMenuAction(inputInfo)
 	end
 end
 
+function HudInputProcessor:handleOpenLDWheelAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Checked then
+		return false
+	end
+
+	if phaseId ~= HotkeyConst.INPUT_PHASE_ID.Performed then
+		return true
+	end
+
+	local useMusicWheel = isMusicWheelOpen() or isMusicWheelMode()
+
+	if not useMusicWheel then
+		local singleActionId, singleLayout = getSingleEntryActionId()
+
+		if singleActionId and singleLayout.executeHudAction and singleLayout:executeHudAction(singleActionId) then
+			self:stopGamepadMenuLongPress()
+
+			inputInfo.handled = true
+
+			return false
+		end
+	end
+
+	if not canOpenGamepadMenu(useMusicWheel) then
+		return true
+	end
+
+	if useMusicWheel then
+		self:stopGamepadMenuLongPress()
+		setWheelOpen(true, true)
+	end
+
+	return true
+end
+
 function HudInputProcessor:handleGamepadMenuLeftStickAction(inputInfo)
+	if isMusicWheelOpen() then
+		return true
+	end
+
 	local gamepadMenuNew = pg.global.ui.gamepadMenuNew
 
 	if gamepadMenuNew and gamepadMenuNew.handlePostReleaseStick and gamepadMenuNew:handlePostReleaseStick(inputInfo) then
@@ -199,18 +342,18 @@ function HudInputProcessor:handleGamepadConfigMenuAction(inputInfo)
 	return true
 end
 
-function HudInputProcessor:handleExitGhostEyeAction(inputInfo)
-	if inputInfo.phase == "Performed" and pg.me and pg.me:isInGhostEyeState() then
+function HudInputProcessor:handleExitGhostEyeAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed and pg.me and pg.me:isInGhostEyeState() then
 		pg.me:exitGhostEyeState()
 	end
 
 	return true
 end
 
-function HudInputProcessor:handleOpenVlogAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function HudInputProcessor:handleOpenVlogAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self:handleOpenVlogActionPerformed(inputInfo)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self:handleOpenVlogActionCanceled(inputInfo)
 	end
 

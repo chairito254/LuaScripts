@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\MultiTargetsInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\MultiTargetsInfo.lua
 
 local Class = require("Core.Framework.Class")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -91,31 +91,14 @@ function MultiTargetsInfo:actOnPartPreCheckFun(actorId)
 		return false
 	end
 
-	local actionData = self.actionData
-	local ignoreValidTargetFlags = ToBool(actionData.ignoreDashInvincible) and AbilityConst.VALID_TARGET_IGNORE_FLAG.DASH_INVINCIBLE or AbilityConst.VALID_TARGET_IGNORE_FLAG.NONE
-	local ownerEntity = self.ownerEntity
-	local abilityId = self.abilityId
-
-	if actionData.ignoreOwner and ownerEntity == entity then
-		return false
-	end
-
-	if actionData.checkCanLock and not Utils.checkValidLock(entity) then
-		return false
-	end
-
-	if not ownerEntity:checkHitTargetSet(actorId, abilityId, actionData) then
-		return false
-	end
-
-	if not Utils.checkValidTarget(entity, ownerEntity, ignoreValidTargetFlags) then
-		return false
-	end
-
-	return true
+	return not MultiTargetsInfo.preCheckActOnTarget(self.actionData, self.ownerEntity, entity, self.abilityId)
 end
 
 function MultiTargetsInfo.preCheckActOnTarget(actionData, ownerEntity, entity, abilityId)
+	if entity.canBeHit == false and actionData.includeCannotBeHit ~= true then
+		return true
+	end
+
 	local ignoreValidTargetFlags = ToBool(actionData.ignoreDashInvincible) and AbilityConst.VALID_TARGET_IGNORE_FLAG.DASH_INVINCIBLE or AbilityConst.VALID_TARGET_IGNORE_FLAG.NONE
 
 	if actionData.ignoreOwner and ownerEntity == entity then

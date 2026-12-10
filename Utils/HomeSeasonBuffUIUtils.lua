@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeSeasonBuffUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeSeasonBuffUIUtils.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -15,12 +15,12 @@ local function nowSecond()
 	return Time.secondCache or Time.getSecond()
 end
 
-local function localize(textId)
+local function localize(textId, ...)
 	if type(textId) ~= "number" or textId == 0 then
 		return ""
 	end
 
-	return pg.getLocalizationText(textId) or ""
+	return pg.getLocalizationText(textId, ...) or ""
 end
 
 function HomeSeasonBuffUIUtils.isCountBuff(state)
@@ -74,14 +74,14 @@ function HomeSeasonBuffUIUtils.buildBuffInfo(buffId, state, pendingDuration)
 	local remainCount = isCountBuff and HomeSeasonBuffUIUtils.getRemainCount(state) or nil
 	local name = localize(HomeSeasonConfigData.homeSeasonBuffTitle)
 	local commonDesc = localize(HomeSeasonConfigData.homeSeasonBuffDesc)
-	local desc = commonDesc .. localize(row and row.desc or 0)
+	local desc = commonDesc .. localize(row and row.desc or 0, state.buffValue, state.effectCountLimit)
 	local icon = HomeSeasonConfigData.homeSeasonBuffIcon or ""
 
 	return {
+		showOrder = -1,
 		hideCountDown = true,
 		isHomeSeasonBuff = true,
 		templateId = 0,
-		showOrder = -1,
 		isDisplayed = true,
 		instanceId = HomeSeasonBuffUIUtils.getInstanceId(state.buffId or buffId),
 		buffId = tonumber(state.buffId or buffId) or buffId,
@@ -151,7 +151,7 @@ function HomeSeasonBuffUIUtils.isInfoChanged(oldInfos, newInfos)
 		local oldInfo = oldInfos[i]
 		local newInfo = newInfos[i]
 
-		if oldInfo.buffId ~= newInfo.buffId or oldInfo.remainCount ~= newInfo.remainCount or oldInfo.expiredTime ~= newInfo.expiredTime or oldInfo.pendingDuration ~= newInfo.pendingDuration or oldInfo.isCountBuff ~= newInfo.isCountBuff then
+		if oldInfo.buffId ~= newInfo.buffId or oldInfo.desc ~= newInfo.desc or oldInfo.remainCount ~= newInfo.remainCount or oldInfo.expiredTime ~= newInfo.expiredTime or oldInfo.pendingDuration ~= newInfo.pendingDuration or oldInfo.isCountBuff ~= newInfo.isCountBuff then
 			return true
 		end
 	end

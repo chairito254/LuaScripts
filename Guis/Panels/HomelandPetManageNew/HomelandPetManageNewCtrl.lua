@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManageNew\\HomelandPetManageNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManageNew\\HomelandPetManageNewCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPetManageNewCtrl")
 local MessageName = require("Const.MessageName")
@@ -21,14 +21,14 @@ local RogueUtils = require("Utils.RogueUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 
 HomelandPetManageNewCtrl.MAIN_TAB = {
-	FOOD = 1,
-	PET = 0
+	PET = 0,
+	FOOD = 1
 }
 HomelandPetManageNewCtrl.NAV_GROUP = {
-	PET_LIST = "ComPetList",
 	FOOD_LIST = "FoodListPetHome",
-	HOME_BOX = "RightInfoHomePet",
-	FOOD_PANEL = "PanelBtnFood"
+	PET_LIST = "ComPetList",
+	FOOD_PANEL = "PanelBtnFood",
+	HOME_BOX = "RightInfoHomePet"
 }
 HomelandPetManageNewCtrl.messages = {
 	[MessageName.HOMELAND_PETS_CHANGE] = {
@@ -330,11 +330,25 @@ function HomelandPetManageNewCtrl:scheduleGamepadFocus(resolveButton)
 end
 
 function HomelandPetManageNewCtrl:focusDefaultPetListItem()
-	if not self:isPetTabActive() then
+	if not self:isPetTabActive() or not pg.game.input or not pg.game.input:isUsingGamepad() then
+		return
+	end
+
+	local view = self.view
+
+	if PetManagementUtils.deferUntilNormalSlotsReady(function()
+		if self.view == view and not self:checkUIClosing() then
+			self:focusDefaultPetListItem()
+		end
+	end) then
 		return
 	end
 
 	self:scheduleGamepadFocus(function()
+		if self.view ~= view or self:checkUIClosing() or not self:isPetTabActive() then
+			return
+		end
+
 		local buttons = PetManagementUtils._getPetListButtons()
 
 		return buttons and buttons[0]

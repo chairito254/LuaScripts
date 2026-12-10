@@ -1,16 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceFormResourceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceFormResourceComponent.lua
 
 local NoticeDef = require("Common.NoticeDef")
 local Class = require("Core.Framework.Class")
 local AppearanceData = require("Data.appearance_data")
 local json = require("json")
 local AppearanceFormBridgeMethod = {
-	Plan = "Plan",
 	Forget = "Forget",
 	CopyState = "CopyState",
 	Cancel = "Cancel",
 	Restore = "Restore",
-	Apply = "Apply"
+	Apply = "Apply",
+	Plan = "Plan"
 }
 local AppearanceFormResourceComponent = Class.LiteClass("AppearanceFormResourceComponent")
 

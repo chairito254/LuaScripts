@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164003.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164003.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_164003 = {
 	behavior = {
+		version = 152,
 		useForRoute = false,
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_164003",
 		agenttype = "BotPlayerAgent",
-		version = 152,
 		properties = {},
 		pars = {
 			{
 				value = "0",
 				name = "tCurrentPet",
-				type = "int",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
 				value = "0",
 				name = "tCurrentPetHpPercent",
-				type = "float",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
 				value = "0",
 				name = "tSwitchPetId",
-				type = "int",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
 				value = "0",
 				name = "tTargetSkillId",
-				type = "int",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
 				value = "0",
 				name = "tCurrentEp",
-				type = "float",
-				const = 0
+				const = 0,
+				type = "float"
 			}
 		},
 		attachments = {},

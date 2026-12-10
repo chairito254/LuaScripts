@@ -1,24 +1,24 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarTrack_1.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarTrack_1.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarTrack_1 = {
 	behavior = {
+		version = 85,
 		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_FarTrack_1",
 		agenttype = "PuppetAgent",
-		version = 85,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				name = "disToTgtForSkillMon",
 				type = "float"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				name = "goBackDist",
 				type = "float"
 			}

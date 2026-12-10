@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\DailyActiveComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\DailyActiveComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("DailyActiveComponent")
 local Class = require("Core.Framework.Class")
@@ -42,22 +42,24 @@ DailyActiveComponent.messages = {
 }
 
 function DailyActiveComponent:ctor(ctrl, refUContainer, id)
+	self.refUContainer = refUContainer
+
 	UIComponent.ctor(self, ctrl, refUContainer.transform)
 
-	self.refUContainer = refUContainer
 	self.cfgId = id
 	self.refContainersLoaded = false
 end
 
 function DailyActiveComponent:findObjects()
-	if self.transform.childCount == 0 then
-		logger:warn("Transform has no children, UI may not be loaded yet")
+	local content = self.refUContainer.content
+
+	if IsNil(content) then
+		logger:warn("Daily active content is not loaded")
 
 		return
 	end
 
-	local root = self.transform:GetChild(0)
-	local objectReference = root:GetComponent("ObjectReference")
+	local objectReference = content:GetComponent("ObjectReference")
 
 	self.dailyActiveUWidget = objectReference:GetRefValue("dailyActiveUWidget")
 
@@ -673,6 +675,9 @@ function DailyActiveComponent:onDayUpdate()
 	self.eventId = activityId
 
 	if self._rewardReq then
+		local taskList = self.model:getDailyActiveTaskDataList()
+
+		self.listUList:SetList(taskList)
 		self:refreshRewardProgress()
 	else
 		self:refreshPage()

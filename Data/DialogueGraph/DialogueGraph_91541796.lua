@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91541796.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91541796.lua
 
 return {
+	dialogueId = 91541796,
 	schema = 1,
 	startNodeId = 0,
-	dialogueId = 91541796,
 	nodes = {
 		[0] = {
 			kind = 8,
@@ -19,12 +19,9 @@ return {
 		{
 			kind = 11,
 			fields = {
-				onSkipStartConnected = true,
 				modeInfo = {
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -35,11 +32,9 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -51,7 +46,11 @@ return {
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = true
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true
 					}
 				}
 			},
@@ -59,12 +58,6 @@ return {
 				In = 0
 			},
 			flowOut = {
-				OnSkipStart = {
-					{
-						portId = "In",
-						nodeId = 3
-					}
-				},
 				Out = {
 					{
 						portId = "In",
@@ -84,16 +77,20 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = 91541692,
-				npcId = -1,
 				matchAudioDuration = true,
+				npcId = -1,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 91541692,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -123,9 +120,6 @@ return {
 		},
 		{
 			kind = 10,
-			inputs = {
-				endSkipVInput = true
-			},
 			flowIn = {
 				In = 0
 			},

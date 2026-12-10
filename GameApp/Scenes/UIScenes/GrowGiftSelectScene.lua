@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\GrowGiftSelectScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\GrowGiftSelectScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -27,12 +27,12 @@ GrowGiftSelectScene.CAMERA = {
 	PET = "pet"
 }
 GrowGiftSelectScene.PET_CONFIG = {
-	scale = 1,
-	defaultY = 0.9,
-	defaultZoom = 10,
 	maxZoomOffsetY = 0.9,
 	maxZoom = 10,
 	minZoom = 2.5,
+	scale = 1,
+	defaultY = 0.9,
+	defaultZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2

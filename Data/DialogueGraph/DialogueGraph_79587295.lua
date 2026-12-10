@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79587295.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79587295.lua
 
 return {
-	dialogueId = 79587295,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 79587295,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					exitCatchMode = true,
+					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
@@ -41,9 +43,9 @@ return {
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
 					toplogoComList = {
+						multiPlayer = true,
+						combat = true,
 						chat = true,
 						callFriends = true,
 						bubble = true,
@@ -56,9 +58,7 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true
+						npc = true
 					}
 				}
 			},
@@ -83,12 +83,12 @@ return {
 				}
 			},
 			fields = {
+				enableDefaultLookAt = true,
+				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0
+				enableGroupLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -113,17 +113,21 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Behav_HappyLoop",
+				activePanelAnim = false,
+				npcId = 201819,
 				matchAudioDuration = true,
 				duration = 9,
-				blackScreenPlayType = 0,
-				anim = "Behav_HappyLoop",
-				blackScreenIntervalTime = 2,
-				npcId = 201819,
-				npcStaticId = -1,
-				skipTime = 0,
-				portCount = 1,
 				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
 				animCfg = {
 					[1] = "Behav_HappyLoop",
 					[2] = {

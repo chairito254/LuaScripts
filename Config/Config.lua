@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Config\\Config.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Config\\Config.lua
 
 local Config = {
 	Custom = {
 		_Engine_PushAckDict = {
-			NameSpace = "Core.CustomTypes._Engine_PushAckDict",
 			__ValueType__ = "int",
 			__IntTypeKey__ = false,
+			NameSpace = "Core.CustomTypes._Engine_PushAckDict",
 			Properties = {}
 		},
 		Ability = {
@@ -152,13 +152,19 @@ local Config = {
 					0,
 					"ServerOnly",
 					"NPER"
+				},
+				pausedTimeLeft = {
+					"double",
+					0,
+					"OwnClient",
+					"NPER"
 				}
 			}
 		},
 		AbilityLoadingMap = {
-			NameSpace = "CustomTypes.AbilityLoadingMap",
 			__ValueType__ = "AbilityLoadingInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AbilityLoadingMap",
 			Properties = {
 				nextLoadingAbilityId = {
 					"double",
@@ -181,15 +187,15 @@ local Config = {
 			}
 		},
 		AbilityMap = {
-			NameSpace = "CustomTypes.AbilityMap",
 			__ValueType__ = "Ability",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AbilityMap",
 			Properties = {}
 		},
 		AbilityPresetInfo = {
-			NameSpace = "CustomTypes.AbilityPresetInfo",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AbilityPresetInfo",
 			Properties = {
 				name = {
 					"string",
@@ -200,9 +206,9 @@ local Config = {
 			}
 		},
 		AbilityPresetMap = {
-			NameSpace = "CustomTypes.AbilityPresetMap",
 			__ValueType__ = "AbilityPresetInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AbilityPresetMap",
 			Properties = {}
 		},
 		AcceptedQuestData = {
@@ -247,15 +253,15 @@ local Config = {
 			}
 		},
 		AcceptedQuestDataMap = {
-			NameSpace = "CustomTypes.AcceptedQuestDataMap",
 			__ValueType__ = "AcceptedQuestData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AcceptedQuestDataMap",
 			Properties = {}
 		},
 		ActivityPetSaveData = {
-			NameSpace = "CustomTypes.ActivityPetSaveData",
 			__ValueType__ = "ActivityPetSaveWeekSumyData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ActivityPetSaveData",
 			Properties = {
 				pshase = {
 					"int",
@@ -342,9 +348,9 @@ local Config = {
 			}
 		},
 		ActivityTaskInfoMap = {
-			NameSpace = "CustomTypes.ActivityTaskInfoMap",
 			__ValueType__ = "ActivityTaskInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ActivityTaskInfoMap",
 			Properties = {}
 		},
 		ActorPartInfo = {
@@ -377,9 +383,9 @@ local Config = {
 			}
 		},
 		ActorPartsMap = {
-			NameSpace = "CustomTypes.ActorPartsMap",
 			__ValueType__ = "ActorPartInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ActorPartsMap",
 			Properties = {}
 		},
 		AdventureInfo = {
@@ -412,21 +418,21 @@ local Config = {
 			}
 		},
 		AdventureMap = {
-			NameSpace = "CustomTypes.AdventureMap",
 			__ValueType__ = "AdventureInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AdventureMap",
 			Properties = {}
 		},
 		AllSandboxData = {
-			NameSpace = "CustomTypes.AllSandboxData",
 			__ValueType__ = "SingleSandboxData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AllSandboxData",
 			Properties = {}
 		},
 		AppearanceAvatarCustom = {
-			NameSpace = "CustomTypes.AppearanceAvatarCustom",
 			__ValueType__ = "AppearanceAvatarCustomOne",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceAvatarCustom",
 			Properties = {
 				index = {
 					"int",
@@ -454,29 +460,29 @@ local Config = {
 			}
 		},
 		AppearanceUnitDesignList = {
-			NameSpace = "CustomTypes.AppearanceUnitDesignList",
 			__ValueType__ = "AppearanceUnitDesign",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceUnitDesignList"
 		},
 		AssistCarryList = {
-			NameSpace = "CustomTypes.AssistCarryList",
 			__ValueType__ = "AssistCarryInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AssistCarryList"
 		},
 		BaseAttributeList = {
-			NameSpace = "CustomTypes.BaseAttributeList",
 			__ValueType__ = "double",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BaseAttributeList"
 		},
 		BasePropertyList = {
-			NameSpace = "CustomTypes.BasePropertyList",
 			__ValueType__ = "BaseProperty",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BasePropertyList"
 		},
 		AppearanceCustom = {
-			NameSpace = "CustomTypes.AppearanceCustom",
 			__ValueType__ = "AppearanceCustomOne",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceCustom",
 			Properties = {
 				index = {
 					"int",
@@ -487,9 +493,9 @@ local Config = {
 			}
 		},
 		AppearanceCustomOne = {
-			NameSpace = "CustomTypes.AppearanceCustomOne",
 			__ValueType__ = "AppearanceJewelryInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceCustomOne",
 			Properties = {
 				customName = {
 					"string",
@@ -566,15 +572,15 @@ local Config = {
 			}
 		},
 		AppearanceHairCustom = {
-			NameSpace = "CustomTypes.AppearanceHairCustom",
 			__ValueType__ = "AppearanceCustom",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceHairCustom",
 			Properties = {}
 		},
 		AppearanceInfo = {
-			NameSpace = "CustomTypes.AppearanceInfo",
 			__ValueType__ = "AppearanceUnit",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceInfo",
 			Properties = {}
 		},
 		AppearanceJewelryInfo = {
@@ -643,9 +649,9 @@ local Config = {
 			}
 		},
 		AppearanceTailorInfo = {
-			NameSpace = "CustomTypes.AppearanceTailorInfo",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceTailorInfo",
 			Properties = {}
 		},
 		AppearanceUnit = {
@@ -725,9 +731,9 @@ local Config = {
 			}
 		},
 		AppearanceUnitDesignMap = {
-			NameSpace = "CustomTypes.AppearanceUnitDesignMap",
 			__ValueType__ = "AppearanceUnitDesign",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.AppearanceUnitDesignMap",
 			Properties = {}
 		},
 		ArkChestRefreshInfo = {
@@ -754,9 +760,9 @@ local Config = {
 			}
 		},
 		ArkChestRefreshMap = {
-			NameSpace = "CustomTypes.ArkChestRefreshMap",
 			__ValueType__ = "ArkChestRefreshInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ArkChestRefreshMap",
 			Properties = {}
 		},
 		ArkScreenInfo = {
@@ -807,9 +813,9 @@ local Config = {
 			}
 		},
 		ArkScreenInfoMap = {
-			NameSpace = "CustomTypes.ArkScreenInfoMap",
 			__ValueType__ = "ArkScreenInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ArkScreenInfoMap",
 			Properties = {}
 		},
 		AssistCarryInfo = {
@@ -883,9 +889,9 @@ local Config = {
 			}
 		},
 		BadgeInfoMap = {
-			NameSpace = "CustomTypes.BadgeInfoMap",
 			__ValueType__ = "BadgeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BadgeInfoMap",
 			Properties = {
 				moneySum = {
 					"int",
@@ -931,15 +937,15 @@ local Config = {
 			}
 		},
 		BadgeUnlockInfoMap = {
-			NameSpace = "CustomTypes.BadgeUnlockInfoMap",
 			__ValueType__ = "BadgeUnlockInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BadgeUnlockInfoMap",
 			Properties = {}
 		},
 		BanNpcFuncInfo = {
-			NameSpace = "CustomTypes.BanNpcFuncInfo",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BanNpcFuncInfo",
 			Properties = {}
 		},
 		BasePrimaryPropertys = {
@@ -1022,6 +1028,12 @@ local Config = {
 					"OwnClient",
 					"PER"
 				},
+				iLvMk = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
 				indLv = {
 					"int",
 					0,
@@ -1066,48 +1078,48 @@ local Config = {
 			}
 		},
 		BatchDialogueMap = {
-			NameSpace = "CustomTypes.BatchDialogueMap",
 			__ValueType__ = "BatchDialogueInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BatchDialogueMap",
 			Properties = {}
 		},
 		BehaviorStatusMap = {
-			NameSpace = "CustomTypes.BehaviorStatusMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BehaviorStatusMap",
 			Properties = {}
 		},
 		BlockCatchedPetMap = {
-			NameSpace = "CustomTypes.BlockCatchedPetMap",
 			__ValueType__ = "CatchedPetMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BlockCatchedPetMap",
 			Properties = {}
 		},
 		BlockPetRecordMap = {
-			NameSpace = "CustomTypes.BlockPetRecordMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BlockPetRecordMap",
 			Properties = {}
 		},
 		BoolList = {
-			NameSpace = "CustomTypes.BoolList",
 			__ValueType__ = "boolean",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BoolList"
 		},
 		BuffDataList = {
-			NameSpace = "CustomTypes.BuffDataList",
 			__ValueType__ = "BuffData",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.BuffDataList"
 		},
 		CapturePuppetInfos = {
-			NameSpace = "CustomTypes.CapturePuppetInfos",
 			__ValueType__ = "CapturePuppetInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CapturePuppetInfos"
 		},
 		CatchPetInfoList = {
-			NameSpace = "CustomTypes.CatchPetInfoList",
 			__ValueType__ = "CatchPetInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CatchPetInfoList"
 		},
 		BossRushTeammemberInfo = {
 			NameSpace = "CustomTypes.BossRushTeammemberInfo",
@@ -1133,9 +1145,9 @@ local Config = {
 			}
 		},
 		BossRushTeammemberInfoMap = {
-			NameSpace = "CustomTypes.BossRushTeammemberInfoMap",
 			__ValueType__ = "BossRushTeammemberInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.BossRushTeammemberInfoMap",
 			Properties = {}
 		},
 		BuffData = {
@@ -1404,9 +1416,9 @@ local Config = {
 			}
 		},
 		CampScanMap = {
-			NameSpace = "CustomTypes.CampScanMap",
 			__ValueType__ = "CampScanEffect",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CampScanMap",
 			Properties = {}
 		},
 		CapturePuppetInfo = {
@@ -1558,9 +1570,9 @@ local Config = {
 			}
 		},
 		CaptureSessionMap = {
-			NameSpace = "CustomTypes.CaptureSessionMap",
 			__ValueType__ = "CaptureSessionInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.CaptureSessionMap",
 			Properties = {}
 		},
 		CatchPetInfo = {
@@ -1670,9 +1682,9 @@ local Config = {
 			}
 		},
 		CatchReportMap = {
-			NameSpace = "CustomTypes.CatchReportMap",
 			__ValueType__ = "CatchReportInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CatchReportMap",
 			Properties = {}
 		},
 		CatchRogueInfo = {
@@ -1818,9 +1830,9 @@ local Config = {
 			}
 		},
 		CatchRoguePetMap = {
-			NameSpace = "CustomTypes.CatchRoguePetMap",
 			__ValueType__ = "CatchRoguePetInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.CatchRoguePetMap",
 			Properties = {}
 		},
 		CatchRoguePuppetInfo = {
@@ -1865,9 +1877,9 @@ local Config = {
 			}
 		},
 		CatchRoguePuppetMap = {
-			NameSpace = "CustomTypes.CatchRoguePuppetMap",
 			__ValueType__ = "CatchRoguePuppetInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CatchRoguePuppetMap",
 			Properties = {}
 		},
 		CatchedPetInfo = {
@@ -1894,9 +1906,9 @@ local Config = {
 			}
 		},
 		CatchedPetMap = {
-			NameSpace = "CustomTypes.CatchedPetMap",
 			__ValueType__ = "CatchedPetInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CatchedPetMap",
 			Properties = {}
 		},
 		ChainAttackInfo = {
@@ -1993,52 +2005,52 @@ local Config = {
 			}
 		},
 		ClassMergeMap = {
-			NameSpace = "CustomTypes.ClassMergeMap",
 			__ValueType__ = "ClassMergeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ClassMergeMap",
 			Properties = {}
 		},
 		CompletedTargetMap = {
-			NameSpace = "CustomTypes.CompletedTargetMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CompletedTargetMap",
 			Properties = {}
 		},
 		CustomAbilityIds = {
-			NameSpace = "CustomTypes.CustomAbilityIds",
 			__ValueType__ = "CustomAbilityIdsOne",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CustomAbilityIds"
 		},
 		DoubleList = {
-			NameSpace = "CustomTypes.DoubleList",
-			__ValueType__ = "double",
-			__IntTypeKey__ = true
-		},
-		ExampleList = {
-			NameSpace = "CustomTypes.ExampleList",
-			__ValueType__ = "int",
-			__IntTypeKey__ = true
-		},
-		FCSettleRecordList = {
-			NameSpace = "CustomTypes.FCSettleRecordList",
-			__ValueType__ = "FCSettleRecord",
-			__IntTypeKey__ = true
-		},
-		FairPvpPresetList = {
-			NameSpace = "CustomTypes.FairPvpPresetList",
-			__ValueType__ = "FairPvpPreset",
-			__IntTypeKey__ = true
-		},
-		CoolDownInfo = {
-			NameSpace = "CustomTypes.CoolDownInfo",
 			__ValueType__ = "double",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DoubleList"
+		},
+		ExampleList = {
+			__ValueType__ = "int",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ExampleList"
+		},
+		FCSettleRecordList = {
+			__ValueType__ = "FCSettleRecord",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.FCSettleRecordList"
+		},
+		FairPvpPresetList = {
+			__ValueType__ = "FairPvpPreset",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.FairPvpPresetList"
+		},
+		CoolDownInfo = {
+			__ValueType__ = "double",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CoolDownInfo",
 			Properties = {}
 		},
 		CoolDownMap = {
-			NameSpace = "CustomTypes.CoolDownMap",
 			__ValueType__ = "CoolDownInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CoolDownMap",
 			Properties = {}
 		},
 		CoreCarryInfo = {
@@ -2129,15 +2141,15 @@ local Config = {
 			}
 		},
 		CustomMapMarkInnerMap = {
-			NameSpace = "CustomTypes.CustomMapMarkInnerMap",
 			__ValueType__ = "CustomMapMarkInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CustomMapMarkInnerMap",
 			Properties = {}
 		},
 		CustomMapMarkMap = {
-			NameSpace = "CustomTypes.CustomMapMarkMap",
 			__ValueType__ = "CustomMapMarkInnerMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.CustomMapMarkMap",
 			Properties = {
 				genId = {
 					"int",
@@ -2189,15 +2201,15 @@ local Config = {
 			}
 		},
 		DisplayFormPetLabelByCountryMap = {
-			NameSpace = "CustomTypes.DisplayFormPetLabelByCountryMap",
 			__ValueType__ = "DisplayFormPetLabelCountryMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayFormPetLabelByCountryMap",
 			Properties = {}
 		},
 		DisplayFormPetLabelCountryMap = {
-			NameSpace = "CustomTypes.DisplayFormPetLabelCountryMap",
 			__ValueType__ = "DisplayFormPetLabelInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayFormPetLabelCountryMap",
 			Properties = {}
 		},
 		DisplayFormPetLabelInfo = {
@@ -2218,21 +2230,21 @@ local Config = {
 			}
 		},
 		DisplayFormPetLabelMap = {
-			NameSpace = "CustomTypes.DisplayFormPetLabelMap",
 			__ValueType__ = "DisplayFormPetLabelInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayFormPetLabelMap",
 			Properties = {}
 		},
 		DisplayPetFormByCountryMap = {
-			NameSpace = "CustomTypes.DisplayPetFormByCountryMap",
 			__ValueType__ = "DisplayPetFormCountryMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayPetFormByCountryMap",
 			Properties = {}
 		},
 		DisplayPetFormCountryMap = {
-			NameSpace = "CustomTypes.DisplayPetFormCountryMap",
 			__ValueType__ = "DisplayPetFormInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayPetFormCountryMap",
 			Properties = {}
 		},
 		DisplayPetFormInfo = {
@@ -2259,9 +2271,9 @@ local Config = {
 			}
 		},
 		DisplayPetFormMap = {
-			NameSpace = "CustomTypes.DisplayPetFormMap",
 			__ValueType__ = "DisplayPetFormInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.DisplayPetFormMap",
 			Properties = {}
 		},
 		EnvData = {
@@ -2299,9 +2311,9 @@ local Config = {
 			}
 		},
 		EquipShowDataMap = {
-			NameSpace = "CustomTypes.EquipShowDataMap",
 			__ValueType__ = "EquipShowData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.EquipShowDataMap",
 			Properties = {}
 		},
 		EventMap = {
@@ -2322,9 +2334,9 @@ local Config = {
 			}
 		},
 		ExampleDict = {
-			NameSpace = "CustomTypes.ExampleDict",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ExampleDict",
 			Properties = {}
 		},
 		FCSettleRecord = {
@@ -2492,24 +2504,24 @@ local Config = {
 			}
 		},
 		GachaDrawItemRecordList = {
-			NameSpace = "CustomTypes.GachaDrawItemRecordList",
 			__ValueType__ = "GachaDrawItemRecord",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GachaDrawItemRecordList"
 		},
 		GachaDrawRecordList = {
-			NameSpace = "CustomTypes.GachaDrawRecordList",
 			__ValueType__ = "GachaDrawRecord",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GachaDrawRecordList"
 		},
 		GuidenceItemList = {
-			NameSpace = "CustomTypes.GuidenceItemList",
 			__ValueType__ = "GuidenceItem",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GuidenceItemList"
 		},
 		FishingCapturePersistentDataMap = {
-			NameSpace = "CustomTypes.FishingCapturePersistentDataMap",
 			__ValueType__ = "FishingCapturePersistentData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.FishingCapturePersistentDataMap",
 			Properties = {}
 		},
 		FlowerBloomSessionSaveInfo = {
@@ -2554,9 +2566,9 @@ local Config = {
 			}
 		},
 		FlowerBloomSessionSaveMap = {
-			NameSpace = "CustomTypes.FlowerBloomSessionSaveMap",
 			__ValueType__ = "FlowerBloomSessionSaveInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.FlowerBloomSessionSaveMap",
 			Properties = {}
 		},
 		FlowerHoldInfo = {
@@ -2589,9 +2601,9 @@ local Config = {
 			}
 		},
 		FlowerHoldMap = {
-			NameSpace = "CustomTypes.FlowerHoldMap",
 			__ValueType__ = "FlowerHoldInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.FlowerHoldMap",
 			Properties = {}
 		},
 		FormationInfo = {
@@ -2697,6 +2709,12 @@ local Config = {
 					"OwnClient",
 					"PER"
 				},
+				poolDrawRecords = {
+					"IntIntListMap",
+					{},
+					"ServerOnly",
+					"PER"
+				},
 				drawRecords = {
 					"GachaDrawRecordList",
 					{},
@@ -2736,9 +2754,9 @@ local Config = {
 			}
 		},
 		GachaBaseMap = {
-			NameSpace = "CustomTypes.GachaBaseMap",
 			__ValueType__ = "GachaBase",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GachaBaseMap",
 			Properties = {}
 		},
 		GachaDrawItemRecord = {
@@ -2812,9 +2830,9 @@ local Config = {
 			}
 		},
 		GamePlayIdMap = {
-			NameSpace = "CustomTypes.GamePlayIdMap",
 			__ValueType__ = "StringBooleanMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GamePlayIdMap",
 			Properties = {}
 		},
 		GamePlaySubTargetData = {
@@ -2835,9 +2853,9 @@ local Config = {
 			}
 		},
 		GamePlaySubTargetMap = {
-			NameSpace = "CustomTypes.GamePlaySubTargetMap",
 			__ValueType__ = "GamePlaySubTargetData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GamePlaySubTargetMap",
 			Properties = {}
 		},
 		GamePlayTargetData = {
@@ -2864,15 +2882,15 @@ local Config = {
 			}
 		},
 		GamePlayTargetMap = {
-			NameSpace = "CustomTypes.GamePlayTargetMap",
 			__ValueType__ = "GamePlayTargetData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GamePlayTargetMap",
 			Properties = {}
 		},
 		GmTriggerValue = {
-			NameSpace = "CustomTypes.GmTriggerValue",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GmTriggerValue",
 			Properties = {}
 		},
 		GuideCourseInfo = {
@@ -2899,9 +2917,9 @@ local Config = {
 			}
 		},
 		GuideCourseMap = {
-			NameSpace = "CustomTypes.GuideCourseMap",
 			__ValueType__ = "GuideCourseInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GuideCourseMap",
 			Properties = {
 				courseCompleteCnt = {
 					"int",
@@ -2918,9 +2936,9 @@ local Config = {
 			}
 		},
 		GuideCourseMapMap = {
-			NameSpace = "CustomTypes.GuideCourseMapMap",
 			__ValueType__ = "GuideCourseMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GuideCourseMapMap",
 			Properties = {}
 		},
 		GuidenceItem = {
@@ -2941,15 +2959,15 @@ local Config = {
 			}
 		},
 		GuidenceMap = {
-			NameSpace = "CustomTypes.GuidenceMap",
 			__ValueType__ = "GuidenceItemList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GuidenceMap",
 			Properties = {}
 		},
 		GuidenceUnlockedEventMap = {
-			NameSpace = "CustomTypes.GuidenceUnlockedEventMap",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.GuidenceUnlockedEventMap",
 			Properties = {}
 		},
 		HatchBackupInfo = {
@@ -2970,9 +2988,9 @@ local Config = {
 			}
 		},
 		HatchBackupMap = {
-			NameSpace = "CustomTypes.HatchBackupMap",
 			__ValueType__ = "HatchBackupInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HatchBackupMap",
 			Properties = {
 				ver = {
 					"int",
@@ -3095,24 +3113,24 @@ local Config = {
 			}
 		},
 		HomeBlueprintGroupInfoList = {
-			NameSpace = "CustomTypes.HomeBlueprintGroupInfoList",
 			__ValueType__ = "HomeBlueprintGroupInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeBlueprintGroupInfoList"
 		},
 		HomeFoodSlotList = {
-			NameSpace = "CustomTypes.HomeFoodSlotList",
 			__ValueType__ = "HomeFoodSlotInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeFoodSlotList"
 		},
 		HomeOrderList = {
-			NameSpace = "CustomTypes.HomeOrderList",
 			__ValueType__ = "HomeOrderInfo",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeOrderList"
 		},
 		HatchSlotMap = {
-			NameSpace = "CustomTypes.HatchSlotMap",
 			__ValueType__ = "HatchSlotInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HatchSlotMap",
 			Properties = {}
 		},
 		HatredInfo = {
@@ -3139,9 +3157,9 @@ local Config = {
 			}
 		},
 		HatredMap = {
-			NameSpace = "CustomTypes.HatredMap",
 			__ValueType__ = "HatredInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HatredMap",
 			Properties = {}
 		},
 		HoldMaxToastInfo = {
@@ -3156,9 +3174,9 @@ local Config = {
 			}
 		},
 		HoldMaxToastMap = {
-			NameSpace = "CustomTypes.HoldMaxToastMap",
 			__ValueType__ = "HoldMaxToastInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HoldMaxToastMap",
 			Properties = {
 				nextRefreshTs = {
 					"int",
@@ -3186,9 +3204,9 @@ local Config = {
 			}
 		},
 		HomeAreaStats = {
-			NameSpace = "CustomTypes.HomeAreaStats",
 			__ValueType__ = "HomeAreaStatInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeAreaStats",
 			Properties = {}
 		},
 		HomeBasicInfo = {
@@ -3367,9 +3385,9 @@ local Config = {
 			}
 		},
 		HomeEnvMap = {
-			NameSpace = "CustomTypes.HomeEnvMap",
 			__ValueType__ = "HomeEnvInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeEnvMap",
 			Properties = {}
 		},
 		HomeEventInfo = {
@@ -3402,9 +3420,9 @@ local Config = {
 			}
 		},
 		HomeEventMap = {
-			NameSpace = "CustomTypes.HomeEventMap",
 			__ValueType__ = "HomeEventInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomeEventMap",
 			Properties = {
 				eventInsIdsByTimeAsc = {
 					"StringList",
@@ -3449,9 +3467,9 @@ local Config = {
 			}
 		},
 		HomeHandbookItemMap = {
-			NameSpace = "CustomTypes.HomeHandbookItemMap",
 			__ValueType__ = "HomeHandbookItemInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeHandbookItemMap",
 			Properties = {
 				homeHandbookScore = {
 					"int",
@@ -3503,9 +3521,9 @@ local Config = {
 			}
 		},
 		HomeLinkGroupMap = {
-			NameSpace = "CustomTypes.HomeLinkGroupMap",
 			__ValueType__ = "HomeLinkGroupInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeLinkGroupMap",
 			Properties = {}
 		},
 		HomeLinkInfo = {
@@ -3526,9 +3544,9 @@ local Config = {
 			}
 		},
 		HomeLinkMap = {
-			NameSpace = "CustomTypes.HomeLinkMap",
 			__ValueType__ = "HomeLinkInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeLinkMap",
 			Properties = {}
 		},
 		HomeOrderInfo = {
@@ -3585,15 +3603,15 @@ local Config = {
 			}
 		},
 		HomePetAllData = {
-			NameSpace = "CustomTypes.HomePetAllData",
 			__ValueType__ = "HomePetSingleData",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomePetAllData",
 			Properties = {}
 		},
 		HomePetBoxInfo = {
-			NameSpace = "CustomTypes.HomePetBoxInfo",
 			__ValueType__ = "string",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomePetBoxInfo",
 			Properties = {
 				count = {
 					"int",
@@ -3604,9 +3622,9 @@ local Config = {
 			}
 		},
 		HomePetBoxMap = {
-			NameSpace = "CustomTypes.HomePetBoxMap",
 			__ValueType__ = "HomePetBoxInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomePetBoxMap",
 			Properties = {
 				petPositionMap = {
 					"StringIntMapMap",
@@ -3617,15 +3635,15 @@ local Config = {
 			}
 		},
 		HomePetRestData = {
-			NameSpace = "CustomTypes.HomePetRestData",
 			__ValueType__ = "HomePetRestSingleData",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomePetRestData",
 			Properties = {}
 		},
 		HomeSeasonConstructionOrderList = {
-			NameSpace = "CustomTypes.HomeSeasonConstructionOrderList",
 			__ValueType__ = "HomeSeasonConstructionOrder",
-			__IntTypeKey__ = true
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeSeasonConstructionOrderList"
 		},
 		HomePetRestSingleData = {
 			NameSpace = "CustomTypes.HomePetRestSingleData",
@@ -3697,9 +3715,9 @@ local Config = {
 			}
 		},
 		HomeSeasonBuffStateMap = {
-			NameSpace = "CustomTypes.HomeSeasonBuffStateMap",
 			__ValueType__ = "HomeSeasonBuffState",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeSeasonBuffStateMap",
 			Properties = {}
 		},
 		HomeSeasonConstructionOrder = {
@@ -3802,6 +3820,31 @@ local Config = {
 				}
 			}
 		},
+		HomeSeasonVoteMap = {
+			__ValueType__ = "IntIntMapMap",
+			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomeSeasonVoteMap",
+			Properties = {}
+		},
+		HomeSeasonVoteTs = {
+			__ValueType__ = "double",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomeSeasonVoteTs",
+			Properties = {
+				ts = {
+					"double",
+					0,
+					"OwnClient",
+					"PER"
+				}
+			}
+		},
+		HomeSeasonVoteTsMap = {
+			__ValueType__ = "HomeSeasonVoteTs",
+			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomeSeasonVoteTsMap",
+			Properties = {}
+		},
 		HomeVoucherProduceInfo = {
 			NameSpace = "CustomTypes.HomeVoucherProduceInfo",
 			Properties = {
@@ -3903,9 +3946,9 @@ local Config = {
 			}
 		},
 		HomelandAllocationMap = {
-			NameSpace = "CustomTypes.HomelandAllocationMap",
 			__ValueType__ = "HomelandAllocationInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomelandAllocationMap",
 			Properties = {}
 		},
 		HomelandHatchInfo = {
@@ -3936,6 +3979,12 @@ local Config = {
 					"PER"
 				},
 				totalFixedReduction = {
+					"double",
+					0,
+					"ServerOnly",
+					"PER"
+				},
+				totalActualFixedReduction = {
 					"double",
 					0,
 					"ServerOnly",
@@ -4001,6 +4050,12 @@ local Config = {
 					"ServerOnly",
 					"PER"
 				},
+				actualFixedReductionMap = {
+					"IntDoubleMap",
+					{},
+					"ServerOnly",
+					"PER"
+				},
 				timeReductionRateMap = {
 					"IntDoubleMap",
 					{},
@@ -4010,15 +4065,15 @@ local Config = {
 			}
 		},
 		HomelandHatchMap = {
-			NameSpace = "CustomTypes.HomelandHatchMap",
 			__ValueType__ = "HomelandHatchInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandHatchMap",
 			Properties = {}
 		},
 		HomelandHighPriceStore = {
-			NameSpace = "CustomTypes.HomelandHighPriceStore",
 			__ValueType__ = "HomelandHighPriceStoreInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandHighPriceStore",
 			Properties = {}
 		},
 		HomelandHighPriceStoreInfo = {
@@ -4104,9 +4159,9 @@ local Config = {
 			}
 		},
 		HomelandLeisureStateMap = {
-			NameSpace = "CustomTypes.HomelandLeisureStateMap",
 			__ValueType__ = "HomelandLeisureStateInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomelandLeisureStateMap",
 			Properties = {}
 		},
 		HomelandOrderInfo = {
@@ -4138,14 +4193,20 @@ local Config = {
 			}
 		},
 		HomelandProduceExtraStateMap = {
-			NameSpace = "CustomTypes.HomelandProduceExtraStateMap",
 			__ValueType__ = "HomelandProduceExtraStateInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandProduceExtraStateMap",
 			Properties = {}
 		},
 		HomelandProduceFacilityInfo = {
 			NameSpace = "CustomTypes.HomelandProduceFacilityInfo",
 			Properties = {
+				lockedPets = {
+					"IntStringMap",
+					{},
+					"AllClients",
+					"PER"
+				},
 				formulaId = {
 					"int",
 					0,
@@ -4239,9 +4300,9 @@ local Config = {
 			}
 		},
 		HomelandProduceFacilityMap = {
-			NameSpace = "CustomTypes.HomelandProduceFacilityMap",
 			__ValueType__ = "HomelandProduceFacilityInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandProduceFacilityMap",
 			Properties = {}
 		},
 		HomelandProduceFacilityStateInfo = {
@@ -4297,9 +4358,9 @@ local Config = {
 			}
 		},
 		HomelandSpecialOutputMap = {
-			NameSpace = "CustomTypes.HomelandSpecialOutputMap",
 			__ValueType__ = "HomelandSpecialOutputInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandSpecialOutputMap",
 			Properties = {}
 		},
 		HomelandSyncInfo = {
@@ -4353,16 +4414,26 @@ local Config = {
 				}
 			}
 		},
+		IntIntList = {
+			__ValueType__ = "IntList",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntList"
+		},
+		IntList = {
+			__ValueType__ = "int",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntList"
+		},
 		HomelandTimerStateMap = {
-			NameSpace = "CustomTypes.HomelandTimerStateMap",
 			__ValueType__ = "HomelandTimerStateInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.HomelandTimerStateMap",
 			Properties = {}
 		},
 		HomelandTransportData = {
-			NameSpace = "CustomTypes.HomelandTransportData",
 			__ValueType__ = "HomelandTransportInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.HomelandTransportData",
 			Properties = {}
 		},
 		HomelandTransportInfo = {
@@ -4382,20 +4453,10 @@ local Config = {
 				}
 			}
 		},
-		IntIntList = {
-			NameSpace = "CustomTypes.IntIntList",
-			__ValueType__ = "IntList",
-			__IntTypeKey__ = true
-		},
-		IntList = {
-			NameSpace = "CustomTypes.IntList",
-			__ValueType__ = "int",
-			__IntTypeKey__ = true
-		},
 		IDIPRewardMailMap = {
-			NameSpace = "CustomTypes.IDIPRewardMailMap",
 			__ValueType__ = "StringList",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.IDIPRewardMailMap",
 			Properties = {}
 		},
 		InitialQuestData = {
@@ -4422,87 +4483,87 @@ local Config = {
 			}
 		},
 		InitialQuestDataMap = {
-			NameSpace = "CustomTypes.InitialQuestDataMap",
 			__ValueType__ = "InitialQuestData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InitialQuestDataMap",
 			Properties = {}
 		},
 		IntBoolListMap = {
-			NameSpace = "CustomTypes.IntBoolListMap",
 			__ValueType__ = "BoolList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntBoolListMap",
 			Properties = {}
 		},
 		IntBoolMap = {
-			NameSpace = "CustomTypes.IntBoolMap",
 			__ValueType__ = "boolean",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntBoolMap",
 			Properties = {}
 		},
 		IntDoubleListMap = {
-			NameSpace = "CustomTypes.IntDoubleListMap",
 			__ValueType__ = "DoubleList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntDoubleListMap",
 			Properties = {}
 		},
 		IntDoubleMap = {
-			NameSpace = "CustomTypes.IntDoubleMap",
 			__ValueType__ = "double",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntDoubleMap",
 			Properties = {}
 		},
 		IntIntBoolMap = {
-			NameSpace = "CustomTypes.IntIntBoolMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntBoolMap",
 			Properties = {}
 		},
 		IntIntDoubleMap = {
-			NameSpace = "CustomTypes.IntIntDoubleMap",
 			__ValueType__ = "IntDoubleMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntDoubleMap",
 			Properties = {}
 		},
 		IntIntListMap = {
-			NameSpace = "CustomTypes.IntIntListMap",
 			__ValueType__ = "IntList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntListMap",
 			Properties = {}
 		},
 		IntIntMap = {
-			NameSpace = "CustomTypes.IntIntMap",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntMap",
 			Properties = {}
 		},
 		IntIntMapMap = {
-			NameSpace = "CustomTypes.IntIntMapMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntIntMapMap",
 			Properties = {}
 		},
 		IntRbPetPendingInfoListMap = {
-			NameSpace = "CustomTypes.IntRbPetPendingInfoListMap",
 			__ValueType__ = "RbPetPendingInfoList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntRbPetPendingInfoListMap",
 			Properties = {}
 		},
 		IntStringBoolMap = {
-			NameSpace = "CustomTypes.IntStringBoolMap",
 			__ValueType__ = "StringBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntStringBoolMap",
 			Properties = {}
 		},
 		IntStringMap = {
-			NameSpace = "CustomTypes.IntStringMap",
 			__ValueType__ = "string",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntStringMap",
 			Properties = {}
 		},
 		IntStringMapMap = {
-			NameSpace = "CustomTypes.IntStringMapMap",
 			__ValueType__ = "StringIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.IntStringMapMap",
 			Properties = {}
 		},
 		InteractAction = {
@@ -4588,9 +4649,9 @@ local Config = {
 			}
 		},
 		BallItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.BallItemBag",
 			__ValueType__ = "BallItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.BallItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -4690,9 +4751,9 @@ local Config = {
 			}
 		},
 		CommonItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.CommonItemBag",
 			__ValueType__ = "CommonItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.CommonItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -4792,9 +4853,9 @@ local Config = {
 			}
 		},
 		FragmentItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.FragmentItemBag",
 			__ValueType__ = "FragmentItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.FragmentItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -4870,9 +4931,9 @@ local Config = {
 			}
 		},
 		HomelandFurnitureItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.HomelandFurnitureItemBag",
 			__ValueType__ = "HomelandFurnitureItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.HomelandFurnitureItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -4899,6 +4960,21 @@ local Config = {
 					"NPER"
 				}
 			}
+		},
+		ItemDecomposeRecordList = {
+			__ValueType__ = "ItemDecomposeRecord",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ItemDecomposeRecordList"
+		},
+		ItemPos = {
+			__ValueType__ = "int",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ItemPos"
+		},
+		ItemPosList = {
+			__ValueType__ = "ItemPos",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ItemPosList"
 		},
 		HomelandItem = {
 			NameSpace = "CustomTypes.InventoryItem.HomelandItem",
@@ -4948,9 +5024,9 @@ local Config = {
 			}
 		},
 		HomelandItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.HomelandItemBag",
 			__ValueType__ = "HomelandItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.HomelandItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5025,25 +5101,10 @@ local Config = {
 				}
 			}
 		},
-		ItemDecomposeRecordList = {
-			NameSpace = "CustomTypes.ItemDecomposeRecordList",
-			__ValueType__ = "ItemDecomposeRecord",
-			__IntTypeKey__ = true
-		},
-		ItemPos = {
-			NameSpace = "CustomTypes.ItemPos",
-			__ValueType__ = "int",
-			__IntTypeKey__ = true
-		},
-		ItemPosList = {
-			NameSpace = "CustomTypes.ItemPosList",
-			__ValueType__ = "ItemPos",
-			__IntTypeKey__ = true
-		},
 		PetItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.PetItemBag",
 			__ValueType__ = "PetItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.PetItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5101,9 +5162,9 @@ local Config = {
 			}
 		},
 		PetJewelryItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.PetJewelryItemBag",
 			__ValueType__ = "PetJewelryItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.PetJewelryItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5191,9 +5252,9 @@ local Config = {
 			}
 		},
 		PlayerItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.PlayerItemBag",
 			__ValueType__ = "PlayerItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.PlayerItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5293,9 +5354,9 @@ local Config = {
 			}
 		},
 		ReservedItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.ReservedItemBag",
 			__ValueType__ = "ReservedItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.ReservedItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5395,9 +5456,9 @@ local Config = {
 			}
 		},
 		RobEggItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.RobEggItemBag",
 			__ValueType__ = "RobEggItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.RobEggItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5479,9 +5540,9 @@ local Config = {
 			}
 		},
 		TaskItemBag = {
-			NameSpace = "CustomTypes.InventoryItem.TaskItemBag",
 			__ValueType__ = "TaskItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.InventoryItem.TaskItemBag",
 			Properties = {
 				count = {
 					"int",
@@ -5510,15 +5571,15 @@ local Config = {
 			}
 		},
 		ItemCountBind = {
-			NameSpace = "CustomTypes.ItemCountBind",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ItemCountBind",
 			Properties = {}
 		},
 		ItemCountBindMap = {
-			NameSpace = "CustomTypes.ItemCountBindMap",
 			__ValueType__ = "ItemCountBind",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ItemCountBindMap",
 			Properties = {}
 		},
 		ItemDecomposeRecord = {
@@ -5557,27 +5618,27 @@ local Config = {
 			}
 		},
 		ItemProperties = {
-			NameSpace = "CustomTypes.ItemProperties",
 			__ValueType__ = "OriginMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.ItemProperties",
 			Properties = {}
 		},
 		LearnAbilityMap = {
-			NameSpace = "CustomTypes.LearnAbilityMap",
 			__ValueType__ = "AbilityInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LearnAbilityMap",
 			Properties = {}
 		},
 		LearnAbilityTypeMap = {
-			NameSpace = "CustomTypes.LearnAbilityTypeMap",
 			__ValueType__ = "LearnAbilityMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LearnAbilityTypeMap",
 			Properties = {}
 		},
 		LevelItemMap = {
-			NameSpace = "CustomTypes.LevelItemMap",
 			__ValueType__ = "StringIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LevelItemMap",
 			Properties = {}
 		},
 		LeylineFlowerInfo = {
@@ -5706,9 +5767,9 @@ local Config = {
 			}
 		},
 		LeylineFlowerInfoMap = {
-			NameSpace = "CustomTypes.LeylineFlowerInfoMap",
 			__ValueType__ = "LeylineFlowerInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LeylineFlowerInfoMap",
 			Properties = {}
 		},
 		LeylinePuppetSaveInfo = {
@@ -5729,9 +5790,9 @@ local Config = {
 			}
 		},
 		LeylinePuppetSaveMap = {
-			NameSpace = "CustomTypes.LeylinePuppetSaveMap",
 			__ValueType__ = "LeylinePuppetSaveInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LeylinePuppetSaveMap",
 			Properties = {}
 		},
 		LeylineTreeInfo = {
@@ -5800,10 +5861,15 @@ local Config = {
 			}
 		},
 		LeylineTreeInfoMap = {
-			NameSpace = "CustomTypes.LeylineTreeInfoMap",
 			__ValueType__ = "LeylineTreeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.LeylineTreeInfoMap",
 			Properties = {}
+		},
+		NpcDuelBotPetList = {
+			__ValueType__ = "NpcDuelBotPetInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.NpcDuelBotPetList"
 		},
 		LootBoxItem = {
 			NameSpace = "CustomTypes.LootBoxItem",
@@ -5864,20 +5930,15 @@ local Config = {
 			}
 		},
 		MapMarkStatusInfo = {
-			NameSpace = "CustomTypes.MapMarkStatusInfo",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.MapMarkStatusInfo",
 			Properties = {}
 		},
-		NpcDuelBotPetList = {
-			NameSpace = "CustomTypes.NpcDuelBotPetList",
-			__ValueType__ = "NpcDuelBotPetInfo",
-			__IntTypeKey__ = true
-		},
 		MapMarkStatusMap = {
-			NameSpace = "CustomTypes.MapMarkStatusMap",
 			__ValueType__ = "MapMarkStatusInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.MapMarkStatusMap",
 			Properties = {}
 		},
 		MediaMarkerData = {
@@ -5928,15 +5989,15 @@ local Config = {
 			}
 		},
 		MediaMarkerMap = {
-			NameSpace = "CustomTypes.MediaMarkerMap",
 			__ValueType__ = "MediaMarkerData",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.MediaMarkerMap",
 			Properties = {}
 		},
 		MediaMarkerOpData = {
-			NameSpace = "CustomTypes.MediaMarkerOpData",
 			__ValueType__ = "StringList",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.MediaMarkerOpData",
 			Properties = {}
 		},
 		MeteorologyInfo = {
@@ -5963,9 +6024,9 @@ local Config = {
 			}
 		},
 		MeteorologyInfoMap = {
-			NameSpace = "CustomTypes.MeteorologyInfoMap",
 			__ValueType__ = "MeteorologyInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.MeteorologyInfoMap",
 			Properties = {}
 		},
 		MiniGamePlayerInfo = {
@@ -5992,21 +6053,21 @@ local Config = {
 			}
 		},
 		MiniGamePlayerMap = {
-			NameSpace = "CustomTypes.MiniGamePlayerMap",
 			__ValueType__ = "MiniGamePlayerInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.MiniGamePlayerMap",
 			Properties = {}
 		},
 		MmoItemCdMap = {
-			NameSpace = "CustomTypes.MmoItemCdMap",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.MmoItemCdMap",
 			Properties = {}
 		},
 		MmoItemCoolDownMap = {
-			NameSpace = "CustomTypes.MmoItemCoolDownMap",
 			__ValueType__ = "MmoItemCdMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.MmoItemCoolDownMap",
 			Properties = {}
 		},
 		MultiInteractAction = {
@@ -6046,6 +6107,65 @@ local Config = {
 					"int",
 					0,
 					"ServerOnly",
+					"NPER"
+				}
+			}
+		},
+		MusicianPerformanceInfo = {
+			NameSpace = "CustomTypes.MusicianPerformanceInfo",
+			Properties = {
+				instrumentId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				instrumentEntityId = {
+					"string",
+					"",
+					"AllClients",
+					"NPER"
+				},
+				seatIndex = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				performanceState = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				musicType = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				musicId = {
+					"string",
+					"",
+					"AllClients",
+					"NPER"
+				},
+				musicPath = {
+					"string",
+					"",
+					"AllClients",
+					"NPER"
+				},
+				musicStartTime = {
+					"double",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				musicPosition = {
+					"double",
+					0,
+					"AllClients",
 					"NPER"
 				}
 			}
@@ -6138,33 +6258,33 @@ local Config = {
 			}
 		},
 		NpcDuelShowedPetList = {
-			NameSpace = "CustomTypes.NpcDuelShowedPetList",
 			__ValueType__ = "IntIntListMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.NpcDuelShowedPetList",
 			Properties = {}
 		},
 		OSSPhotoRecordMap = {
-			NameSpace = "CustomTypes.OSSPhotoRecordMap",
 			__ValueType__ = "PhotoRecordInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.OSSPhotoRecordMap",
 			Properties = {}
 		},
 		OriginMap = {
-			NameSpace = "CustomTypes.OriginMap",
 			__ValueType__ = "string",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.OriginMap",
 			Properties = {}
 		},
 		OrnamentAllData = {
-			NameSpace = "CustomTypes.OrnamentAllData",
 			__ValueType__ = "OrnamentSingleData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentAllData",
 			Properties = {}
 		},
 		OrnamentBuildAttachData = {
-			NameSpace = "CustomTypes.OrnamentBuildAttachData",
 			__ValueType__ = "OrnamentBuildAttachSingleData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentBuildAttachData",
 			Properties = {}
 		},
 		OrnamentBuildAttachSingleData = {
@@ -6208,16 +6328,26 @@ local Config = {
 			}
 		},
 		OrnamentBuildLinkData = {
-			NameSpace = "CustomTypes.OrnamentBuildLinkData",
 			__ValueType__ = "OrnamentBuildLinkSingleData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentBuildLinkData",
 			Properties = {}
 		},
 		OrnamentBuildLinkSingleData = {
-			NameSpace = "CustomTypes.OrnamentBuildLinkSingleData",
 			__ValueType__ = "int",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentBuildLinkSingleData",
 			Properties = {}
+		},
+		PartnerInfoList = {
+			__ValueType__ = "PartnerInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PartnerInfoList"
+		},
+		PetBallExpActionList = {
+			__ValueType__ = "PetBallExpActionInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBallExpActionList"
 		},
 		OrnamentEnvInfo = {
 			NameSpace = "CustomTypes.OrnamentEnvInfo",
@@ -6249,9 +6379,9 @@ local Config = {
 			}
 		},
 		OrnamentEnvMap = {
-			NameSpace = "CustomTypes.OrnamentEnvMap",
 			__ValueType__ = "OrnamentEnvInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentEnvMap",
 			Properties = {}
 		},
 		OrnamentSingleData = {
@@ -6338,20 +6468,10 @@ local Config = {
 			}
 		},
 		OrnamentTrashAllData = {
-			NameSpace = "CustomTypes.OrnamentTrashAllData",
 			__ValueType__ = "OrnamentTrashSingleData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.OrnamentTrashAllData",
 			Properties = {}
-		},
-		PartnerInfoList = {
-			NameSpace = "CustomTypes.PartnerInfoList",
-			__ValueType__ = "PartnerInfo",
-			__IntTypeKey__ = true
-		},
-		PetBallExpActionList = {
-			NameSpace = "CustomTypes.PetBallExpActionList",
-			__ValueType__ = "PetBallExpActionInfo",
-			__IntTypeKey__ = true
 		},
 		OrnamentTrashSingleData = {
 			NameSpace = "CustomTypes.OrnamentTrashSingleData",
@@ -6371,9 +6491,9 @@ local Config = {
 			}
 		},
 		PVPPetTeamInfo = {
-			NameSpace = "CustomTypes.PVPPetTeamInfo",
 			__ValueType__ = "PVPPetTeamMemberInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PVPPetTeamInfo",
 			Properties = {}
 		},
 		PVPPetTeamMemberInfo = {
@@ -6494,9 +6614,9 @@ local Config = {
 			}
 		},
 		PasserByMap = {
-			NameSpace = "CustomTypes.PasserByMap",
 			__ValueType__ = "PasserByInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PasserByMap",
 			Properties = {}
 		},
 		PayCountData = {
@@ -6529,9 +6649,9 @@ local Config = {
 			}
 		},
 		PayCountMap = {
-			NameSpace = "CustomTypes.PayCountMap",
 			__ValueType__ = "PayCountData",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PayCountMap",
 			Properties = {}
 		},
 		PersistEntityInfo = {
@@ -6558,9 +6678,9 @@ local Config = {
 			}
 		},
 		PersistEntityInfoMap = {
-			NameSpace = "CustomTypes.PersistEntityInfoMap",
 			__ValueType__ = "PersistEntityInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PersistEntityInfoMap",
 			Properties = {}
 		},
 		PetBallActionInfo = {
@@ -6599,9 +6719,9 @@ local Config = {
 			}
 		},
 		PetBallActionMap = {
-			NameSpace = "CustomTypes.PetBallActionMap",
 			__ValueType__ = "PetBallActionInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBallActionMap",
 			Properties = {}
 		},
 		PetBallExpActionInfo = {
@@ -6693,9 +6813,9 @@ local Config = {
 			}
 		},
 		PetBallMap = {
-			NameSpace = "CustomTypes.PetBallMap",
 			__ValueType__ = "PetBallInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetBallMap",
 			Properties = {
 				slotCount = {
 					"int",
@@ -6729,21 +6849,21 @@ local Config = {
 			}
 		},
 		PetBallProductionMap = {
-			NameSpace = "CustomTypes.PetBallProductionMap",
 			__ValueType__ = "PetBallProductionInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBallProductionMap",
 			Properties = {}
 		},
 		PetBehaviorLearnMap = {
-			NameSpace = "CustomTypes.PetBehaviorLearnMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBehaviorLearnMap",
 			Properties = {}
 		},
 		PetBoxInfo = {
-			NameSpace = "CustomTypes.PetBoxInfo",
 			__ValueType__ = "string",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBoxInfo",
 			Properties = {
 				locked = {
 					"boolean",
@@ -6784,9 +6904,9 @@ local Config = {
 			}
 		},
 		PetBoxMap = {
-			NameSpace = "CustomTypes.PetBoxMap",
 			__ValueType__ = "PetBoxInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetBoxMap",
 			Properties = {
 				sequence = {
 					"IntList",
@@ -6856,9 +6976,9 @@ local Config = {
 			}
 		},
 		PetCarryRecommendInfoMap = {
-			NameSpace = "CustomTypes.PetCarryRecommendInfoMap",
 			__ValueType__ = "PetCarryRecommendInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetCarryRecommendInfoMap",
 			Properties = {}
 		},
 		PetCombatInfo = {
@@ -6879,10 +6999,25 @@ local Config = {
 			}
 		},
 		PetCombatMap = {
-			NameSpace = "CustomTypes.PetCombatMap",
 			__ValueType__ = "PetCombatInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetCombatMap",
 			Properties = {}
+		},
+		PetIdList = {
+			__ValueType__ = "string",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetIdList"
+		},
+		PetRecordList = {
+			__ValueType__ = "PetRecordInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetRecordList"
+		},
+		PetReleaseRecordList = {
+			__ValueType__ = "PetReleaseRecord",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetReleaseRecordList"
 		},
 		PetCountryInfo = {
 			NameSpace = "CustomTypes.PetCountryInfo",
@@ -6956,9 +7091,9 @@ local Config = {
 			}
 		},
 		PetCountryMap = {
-			NameSpace = "CustomTypes.PetCountryMap",
 			__ValueType__ = "PetCountryInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetCountryMap",
 			Properties = {}
 		},
 		PetCpIndex = {
@@ -6991,25 +7126,10 @@ local Config = {
 			}
 		},
 		PetFeatureUnlockMap = {
-			NameSpace = "CustomTypes.PetFeatureUnlockMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetFeatureUnlockMap",
 			Properties = {}
-		},
-		PetIdList = {
-			NameSpace = "CustomTypes.PetIdList",
-			__ValueType__ = "string",
-			__IntTypeKey__ = true
-		},
-		PetRecordList = {
-			NameSpace = "CustomTypes.PetRecordList",
-			__ValueType__ = "PetRecordInfo",
-			__IntTypeKey__ = true
-		},
-		PetReleaseRecordList = {
-			NameSpace = "CustomTypes.PetReleaseRecordList",
-			__ValueType__ = "PetReleaseRecord",
-			__IntTypeKey__ = true
 		},
 		PetHandbookCompactState = {
 			NameSpace = "CustomTypes.PetHandbookCompactState",
@@ -7177,9 +7297,9 @@ local Config = {
 			}
 		},
 		PetHandbookMap = {
-			NameSpace = "CustomTypes.PetHandbookMap",
 			__ValueType__ = "PetHandbookInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetHandbookMap",
 			Properties = {
 				petCountryMap = {
 					"PetCountryMap",
@@ -7214,9 +7334,9 @@ local Config = {
 			}
 		},
 		PetIdListMap = {
-			NameSpace = "CustomTypes.PetIdListMap",
 			__ValueType__ = "PetIdList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetIdListMap",
 			Properties = {}
 		},
 		PetInfo = {
@@ -7450,6 +7570,12 @@ local Config = {
 					"OwnClient",
 					"PER"
 				},
+				recommendEnhancedCount = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
 				propertyCountByEvent = {
 					"int",
 					0,
@@ -7543,21 +7669,21 @@ local Config = {
 			}
 		},
 		PetJewelryCustom = {
-			NameSpace = "CustomTypes.PetJewelryCustom",
 			__ValueType__ = "PetJewelryCustomOne",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetJewelryCustom",
 			Properties = {}
 		},
 		PetJewelryCustomOne = {
-			NameSpace = "CustomTypes.PetJewelryCustomOne",
 			__ValueType__ = "PetJewelryInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetJewelryCustomOne",
 			Properties = {}
 		},
 		PetJewelryInfo = {
-			NameSpace = "CustomTypes.PetJewelryInfo",
 			__ValueType__ = "AppearanceJewelryInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetJewelryInfo",
 			Properties = {
 				customShow = {
 					"IntIntMap",
@@ -7586,9 +7712,9 @@ local Config = {
 			}
 		},
 		PetJewelryInfos = {
-			NameSpace = "CustomTypes.PetJewelryInfos",
 			__ValueType__ = "PetJewelryInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetJewelryInfos",
 			Properties = {}
 		},
 		PetJewelryRecord = {
@@ -7609,21 +7735,21 @@ local Config = {
 			}
 		},
 		PetJewelryRecords = {
-			NameSpace = "CustomTypes.PetJewelryRecords",
 			__ValueType__ = "PetJewelryRecord",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetJewelryRecords",
 			Properties = {}
 		},
 		PetMap = {
-			NameSpace = "CustomTypes.PetMap",
 			__ValueType__ = "PetInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetMap",
 			Properties = {}
 		},
 		PetPropResetPaybackMap = {
-			NameSpace = "CustomTypes.PetPropResetPaybackMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetPropResetPaybackMap",
 			Properties = {}
 		},
 		PetPrototypeIdIndex = {
@@ -7737,15 +7863,15 @@ local Config = {
 			}
 		},
 		PetResearchMap = {
-			NameSpace = "CustomTypes.PetResearchMap",
 			__ValueType__ = "PetResearchInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetResearchMap",
 			Properties = {}
 		},
 		PetResearchUnlockedMap = {
-			NameSpace = "CustomTypes.PetResearchUnlockedMap",
 			__ValueType__ = "IntIntMapMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetResearchUnlockedMap",
 			Properties = {}
 		},
 		EvolveResearchInfo = {
@@ -7772,9 +7898,9 @@ local Config = {
 			}
 		},
 		EvolveResearchMap = {
-			NameSpace = "CustomTypes.PetResearch.EvolveResearchMap",
 			__ValueType__ = "EvolveResearchInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetResearch.EvolveResearchMap",
 			Properties = {}
 		},
 		TraitResearchInfo = {
@@ -7794,22 +7920,27 @@ local Config = {
 				}
 			}
 		},
+		PetSimpleList = {
+			__ValueType__ = "PetSimplelInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetSimpleList"
+		},
 		TraitResearchMap = {
-			NameSpace = "CustomTypes.PetResearch.TraitResearchMap",
 			__ValueType__ = "TraitResearchInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetResearch.TraitResearchMap",
 			Properties = {}
 		},
 		PetSelectTransmogSchemeMap = {
-			NameSpace = "CustomTypes.PetSelectTransmogSchemeMap",
 			__ValueType__ = "PetTransmogScheme",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetSelectTransmogSchemeMap",
 			Properties = {}
 		},
 		PetShinyStyleHistoryMap = {
-			NameSpace = "CustomTypes.PetShinyStyleHistoryMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetShinyStyleHistoryMap",
 			Properties = {}
 		},
 		PetShinyStyleRandomInfo = {
@@ -7829,15 +7960,10 @@ local Config = {
 				}
 			}
 		},
-		PetSimpleList = {
-			NameSpace = "CustomTypes.PetSimpleList",
-			__ValueType__ = "PetSimplelInfo",
-			__IntTypeKey__ = true
-		},
 		PetShinyStyleRandomMap = {
-			NameSpace = "CustomTypes.PetShinyStyleRandomMap",
 			__ValueType__ = "PetShinyStyleRandomInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetShinyStyleRandomMap",
 			Properties = {
 				rareCountLimit = {
 					"int",
@@ -7854,15 +7980,15 @@ local Config = {
 			}
 		},
 		PetSimpleListMap = {
-			NameSpace = "CustomTypes.PetSimpleListMap",
 			__ValueType__ = "PetSimpleList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetSimpleListMap",
 			Properties = {}
 		},
 		PetSimpleMap = {
-			NameSpace = "CustomTypes.PetSimpleMap",
 			__ValueType__ = "PetSimplelInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetSimpleMap",
 			Properties = {}
 		},
 		PetSimplelInfo = {
@@ -7978,15 +8104,15 @@ local Config = {
 			}
 		},
 		PetSkillUpgradeEntryMap = {
-			NameSpace = "CustomTypes.PetSkillUpgradeEntryMap",
 			__ValueType__ = "PetSkillUpgradeEntry",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetSkillUpgradeEntryMap",
 			Properties = {}
 		},
 		PetSkillUpgradeMap = {
-			NameSpace = "CustomTypes.PetSkillUpgradeMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetSkillUpgradeMap",
 			Properties = {}
 		},
 		PetStatsInfo = {
@@ -8091,9 +8217,9 @@ local Config = {
 			}
 		},
 		PetTradeDataMap = {
-			NameSpace = "CustomTypes.PetTradeDataMap",
 			__ValueType__ = "OriginMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetTradeDataMap",
 			Properties = {}
 		},
 		PetTransmogInfo = {
@@ -8138,9 +8264,9 @@ local Config = {
 			}
 		},
 		PetTransmogInfoMap = {
-			NameSpace = "CustomTypes.PetTransmogInfoMap",
 			__ValueType__ = "PetTransmogInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PetTransmogInfoMap",
 			Properties = {}
 		},
 		PetTransmogScheme = {
@@ -8209,9 +8335,9 @@ local Config = {
 			}
 		},
 		PetTransmogSchemeMap = {
-			NameSpace = "CustomTypes.PetTransmogSchemeMap",
 			__ValueType__ = "PetTransmogScheme",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetTransmogSchemeMap",
 			Properties = {}
 		},
 		PetTriggerMap = {
@@ -8249,9 +8375,9 @@ local Config = {
 			}
 		},
 		PetUnlockedAbilityMap = {
-			NameSpace = "CustomTypes.PetUnlockedAbilityMap",
 			__ValueType__ = "PetUnlockedAbilityInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PetUnlockedAbilityMap",
 			Properties = {}
 		},
 		PhotoPresetInfo = {
@@ -8307,15 +8433,15 @@ local Config = {
 			}
 		},
 		PhotoRecordMap = {
-			NameSpace = "CustomTypes.PhotoRecordMap",
 			__ValueType__ = "PhotoRecordInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PhotoRecordMap",
 			Properties = {}
 		},
 		PhotoStudioMap = {
-			NameSpace = "CustomTypes.PhotoStudioMap",
 			__ValueType__ = "StringList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PhotoStudioMap",
 			Properties = {}
 		},
 		PhysicsInfo = {
@@ -8390,6 +8516,30 @@ local Config = {
 					"double",
 					0,
 					"OwnClient",
+					"PER"
+				},
+				dailyRandomSandboxRecord = {
+					"IntIntMapMap",
+					{},
+					"ServerOnly",
+					"PER"
+				},
+				todayRandomSandboxId = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
+				todayRandomSandboxScene = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
+				randomSandboxDayBegin = {
+					"double",
+					0,
+					"ServerOnly",
 					"PER"
 				}
 			}
@@ -8529,6 +8679,17 @@ local Config = {
 				}
 			}
 		},
+		PlayerActivityCatchBack = {
+			NameSpace = "CustomTypes.PlayerActivityCatchBack",
+			Properties = {
+				activityBase = {
+					"PlayerActivityBase",
+					{},
+					"OwnClient",
+					"PER"
+				}
+			}
+		},
 		PlayerActivityCollaborate = {
 			NameSpace = "CustomTypes.PlayerActivityCollaborate",
 			Properties = {
@@ -8651,11 +8812,6 @@ local Config = {
 				}
 			}
 		},
-		PrepareFormationList = {
-			NameSpace = "CustomTypes.PrepareFormationList",
-			__ValueType__ = "FormationInfo",
-			__IntTypeKey__ = true
-		},
 		PlayerActivityFirstCharge = {
 			NameSpace = "CustomTypes.PlayerActivityFirstCharge",
 			Properties = {
@@ -8748,6 +8904,12 @@ local Config = {
 					"PER"
 				},
 				collectUnlockPetIds = {
+					"IntIntMap",
+					{},
+					"OwnClient",
+					"PER"
+				},
+				growthGiftVideoState = {
 					"IntIntMap",
 					{},
 					"OwnClient",
@@ -8975,9 +9137,9 @@ local Config = {
 			}
 		},
 		PlayerActivityPreheatsMap = {
-			NameSpace = "CustomTypes.PlayerActivityPreheatsMap",
 			__ValueType__ = "PlayerActivityGuidePreheat",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PlayerActivityPreheatsMap",
 			Properties = {}
 		},
 		PlayerActivityRainbowPhoto = {
@@ -9159,12 +9321,58 @@ local Config = {
 				}
 			}
 		},
+		PlayerActivityStarWish = {
+			NameSpace = "CustomTypes.PlayerActivityStarWish",
+			Properties = {
+				activityBase = {
+					"PlayerActivityBase",
+					{},
+					"OwnClient",
+					"PER"
+				},
+				collectedNpcs = {
+					"IntIntMap",
+					{},
+					"OwnClient",
+					"PER"
+				},
+				dailyCatchNpcCount = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
+				dailyPickEggCount = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				}
+			}
+		},
 		PlayerActivityTotalSpent = {
 			NameSpace = "CustomTypes.PlayerActivityTotalSpent",
 			Properties = {
 				activityBase = {
 					"PlayerActivityBase",
 					{},
+					"OwnClient",
+					"PER"
+				}
+			}
+		},
+		PlayerActivityWeekCatch = {
+			NameSpace = "CustomTypes.PlayerActivityWeekCatch",
+			Properties = {
+				activityBase = {
+					"PlayerActivityBase",
+					{},
+					"OwnClient",
+					"PER"
+				},
+				selectedSceneId = {
+					"int",
+					0,
 					"OwnClient",
 					"PER"
 				}
@@ -9206,9 +9414,9 @@ local Config = {
 			}
 		},
 		PlayerBossRushSeasonData = {
-			NameSpace = "CustomTypes.PlayerBossRushSeasonData",
 			__ValueType__ = "PlayerBossRushCycleData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PlayerBossRushSeasonData",
 			Properties = {
 				seasonId = {
 					"int",
@@ -9218,16 +9426,55 @@ local Config = {
 				}
 			}
 		},
+		PrepareFormationList = {
+			__ValueType__ = "FormationInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PrepareFormationList"
+		},
+		PuppetSaveInfoList = {
+			__ValueType__ = "PuppetSaveInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PuppetSaveInfoList"
+		},
 		PlayerLootBag = {
-			NameSpace = "CustomTypes.PlayerLootBag",
 			__ValueType__ = "RobEggLootItemMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.PlayerLootBag",
+			Properties = {}
+		},
+		PlayerSeasonBuildingDecoration = {
+			NameSpace = "CustomTypes.PlayerSeasonBuildingDecoration",
+			Properties = {
+				itemId = {
+					"int",
+					0,
+					"OwnClient",
+					"PER"
+				},
+				scale = {
+					"double",
+					1,
+					"OwnClient",
+					"PER"
+				}
+			}
+		},
+		PlayerSeasonBuildingDecorationMap = {
+			__ValueType__ = "PlayerSeasonBuildingDecoration",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PlayerSeasonBuildingDecorationMap",
+			Properties = {}
+		},
+		PlayerSeasonBuildingDecorationMapMap = {
+			__ValueType__ = "PlayerSeasonBuildingDecorationMap",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PlayerSeasonBuildingDecorationMapMap",
 			Properties = {}
 		},
 		Position = {
-			NameSpace = "CustomTypes.Position",
 			__ValueType__ = "double",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.Position",
 			Properties = {}
 		},
 		ProfileAssetTimeInfo = {
@@ -9248,9 +9495,9 @@ local Config = {
 			}
 		},
 		ProfileAssetTimeMap = {
-			NameSpace = "CustomTypes.ProfileAssetTimeMap",
 			__ValueType__ = "ProfileAssetTimeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ProfileAssetTimeMap",
 			Properties = {}
 		},
 		PuppetCaptureSaveInfo = {
@@ -9271,30 +9518,10 @@ local Config = {
 			}
 		},
 		PuppetCaptureSaveMap = {
-			NameSpace = "CustomTypes.PuppetCaptureSaveMap",
 			__ValueType__ = "PuppetCaptureSaveInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PuppetCaptureSaveMap",
 			Properties = {}
-		},
-		PuppetSaveInfoList = {
-			NameSpace = "CustomTypes.PuppetSaveInfoList",
-			__ValueType__ = "PuppetSaveInfo",
-			__IntTypeKey__ = true
-		},
-		RainbowPetSaveInfoList = {
-			NameSpace = "CustomTypes.RainbowPetSaveInfoList",
-			__ValueType__ = "RainbowPetSaveInfo",
-			__IntTypeKey__ = true
-		},
-		RbPetPendingInfoList = {
-			NameSpace = "CustomTypes.RbPetPendingInfoList",
-			__ValueType__ = "RbPetPendingInfo",
-			__IntTypeKey__ = true
-		},
-		ReTriggerEventList = {
-			NameSpace = "CustomTypes.ReTriggerEventList",
-			__ValueType__ = "ReTriggerEventInfo",
-			__IntTypeKey__ = true
 		},
 		PuppetPetInfoSaveInfo = {
 			NameSpace = "CustomTypes.PuppetPetInfoSaveInfo",
@@ -9374,9 +9601,9 @@ local Config = {
 			}
 		},
 		PuppetPetInfoSaveMap = {
-			NameSpace = "CustomTypes.PuppetPetInfoSaveMap",
 			__ValueType__ = "PuppetPetInfoSaveInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PuppetPetInfoSaveMap",
 			Properties = {}
 		},
 		PuppetSaveInfo = {
@@ -9432,9 +9659,9 @@ local Config = {
 			}
 		},
 		PvpCommonMap = {
-			NameSpace = "CustomTypes.PvpCommonMap",
 			__ValueType__ = "PvpCommonInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PvpCommonMap",
 			Properties = {}
 		},
 		PvpPetInfo = {
@@ -9467,15 +9694,15 @@ local Config = {
 			}
 		},
 		PvpPetInfoMap = {
-			NameSpace = "CustomTypes.PvpPetInfoMap",
 			__ValueType__ = "PvpPetInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.PvpPetInfoMap",
 			Properties = {}
 		},
 		QuestActionMap = {
-			NameSpace = "CustomTypes.QuestActionMap",
 			__ValueType__ = "IntList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.QuestActionMap",
 			Properties = {}
 		},
 		QuestCloseConditionData = {
@@ -9490,9 +9717,9 @@ local Config = {
 			}
 		},
 		QuestCloseConditionDataMap = {
-			NameSpace = "CustomTypes.QuestCloseConditionDataMap",
 			__ValueType__ = "QuestCloseConditionData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.QuestCloseConditionDataMap",
 			Properties = {}
 		},
 		QuestCompleteActionData = {
@@ -9519,9 +9746,9 @@ local Config = {
 			}
 		},
 		QuestCompleteActionDataMap = {
-			NameSpace = "CustomTypes.QuestCompleteActionDataMap",
 			__ValueType__ = "QuestCompleteActionData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.QuestCompleteActionDataMap",
 			Properties = {}
 		},
 		QuestObjective = {
@@ -9542,9 +9769,9 @@ local Config = {
 			}
 		},
 		QuestObjectivesMap = {
-			NameSpace = "CustomTypes.QuestObjectivesMap",
 			__ValueType__ = "QuestObjective",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.QuestObjectivesMap",
 			Properties = {}
 		},
 		QuizData = {
@@ -9583,9 +9810,9 @@ local Config = {
 			}
 		},
 		QuizDataMap = {
-			NameSpace = "CustomTypes.QuizDataMap",
 			__ValueType__ = "QuizData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.QuizDataMap",
 			Properties = {}
 		},
 		RacingPlayerCommState = {
@@ -9606,9 +9833,9 @@ local Config = {
 			}
 		},
 		RacingPlayerCommStateMap = {
-			NameSpace = "CustomTypes.RacingPlayerCommStateMap",
 			__ValueType__ = "RacingPlayerCommState",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RacingPlayerCommStateMap",
 			Properties = {}
 		},
 		RainbowPetSaveInfo = {
@@ -9657,6 +9884,31 @@ local Config = {
 					"PER"
 				}
 			}
+		},
+		RainbowPetSaveInfoList = {
+			__ValueType__ = "RainbowPetSaveInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RainbowPetSaveInfoList"
+		},
+		RbPetPendingInfoList = {
+			__ValueType__ = "RbPetPendingInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RbPetPendingInfoList"
+		},
+		ReTriggerEventList = {
+			__ValueType__ = "ReTriggerEventInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ReTriggerEventList"
+		},
+		RobEggDataList = {
+			__ValueType__ = "RobEggData",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggDataList"
+		},
+		RobEggLootItemList = {
+			__ValueType__ = "LootBoxItem",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggLootItemList"
 		},
 		RandomShop = {
 			NameSpace = "CustomTypes.RandomShop",
@@ -9846,9 +10098,9 @@ local Config = {
 			}
 		},
 		RecentDungeonPlaymateInfoMap = {
-			NameSpace = "CustomTypes.RecentDungeonPlaymateInfoMap",
 			__ValueType__ = "RecentDungeonPlaymateInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RecentDungeonPlaymateInfoMap",
 			Properties = {}
 		},
 		ResearchPointInfo = {
@@ -9874,25 +10126,10 @@ local Config = {
 				}
 			}
 		},
-		RobEggDataList = {
-			NameSpace = "CustomTypes.RobEggDataList",
-			__ValueType__ = "RobEggData",
-			__IntTypeKey__ = true
-		},
-		RobEggLootItemList = {
-			NameSpace = "CustomTypes.RobEggLootItemList",
-			__ValueType__ = "LootBoxItem",
-			__IntTypeKey__ = true
-		},
-		RobEggRewardBoxList = {
-			NameSpace = "CustomTypes.RobEggRewardBoxList",
-			__ValueType__ = "RobEggRewardBox",
-			__IntTypeKey__ = true
-		},
 		ResearchPointMap = {
-			NameSpace = "CustomTypes.ResearchPointMap",
 			__ValueType__ = "ResearchPointInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ResearchPointMap",
 			Properties = {}
 		},
 		ResearchReportInfo = {
@@ -9913,9 +10150,9 @@ local Config = {
 			}
 		},
 		ResearchReportMap = {
-			NameSpace = "CustomTypes.ResearchReportMap",
 			__ValueType__ = "ResearchReportInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ResearchReportMap",
 			Properties = {}
 		},
 		ResonanceInfo = {
@@ -9948,9 +10185,9 @@ local Config = {
 			}
 		},
 		RewardedTargetMap = {
-			NameSpace = "CustomTypes.RewardedTargetMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RewardedTargetMap",
 			Properties = {}
 		},
 		RobEggData = {
@@ -9983,9 +10220,9 @@ local Config = {
 			}
 		},
 		RobEggHatchMap = {
-			NameSpace = "CustomTypes.RobEggHatchMap",
 			__ValueType__ = "RobEggHatchPoint",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggHatchMap",
 			Properties = {}
 		},
 		RobEggHatchPoint = {
@@ -10177,9 +10414,9 @@ local Config = {
 			}
 		},
 		RobEggKillNpcInfoMap = {
-			NameSpace = "CustomTypes.RobEggKillNpcInfoMap",
 			__ValueType__ = "RobEggKillNpcInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RobEggKillNpcInfoMap",
 			Properties = {}
 		},
 		RobEggKillUserInfo = {
@@ -10224,9 +10461,9 @@ local Config = {
 			}
 		},
 		RobEggKillUserInfoMap = {
-			NameSpace = "CustomTypes.RobEggKillUserInfoMap",
 			__ValueType__ = "RobEggKillUserInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RobEggKillUserInfoMap",
 			Properties = {}
 		},
 		RobEggLevelSettleInfo = {
@@ -10301,9 +10538,9 @@ local Config = {
 			}
 		},
 		RobEggLootItemMap = {
-			NameSpace = "CustomTypes.RobEggLootItemMap",
 			__ValueType__ = "LootBoxItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggLootItemMap",
 			Properties = {}
 		},
 		RobEggMapMark = {
@@ -10324,15 +10561,20 @@ local Config = {
 			}
 		},
 		RobEggMapMarkMap = {
-			NameSpace = "CustomTypes.RobEggMapMarkMap",
 			__ValueType__ = "RobEggMapMark",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RobEggMapMarkMap",
 			Properties = {}
 		},
+		RobEggRewardBoxList = {
+			__ValueType__ = "RobEggRewardBox",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggRewardBoxList"
+		},
 		RobEggPerformanceDetail = {
-			NameSpace = "CustomTypes.RobEggPerformanceDetail",
 			__ValueType__ = "RobEggPerformanceItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggPerformanceDetail",
 			Properties = {}
 		},
 		RobEggPerformanceItem = {
@@ -10388,9 +10630,9 @@ local Config = {
 			}
 		},
 		RobEggResourceMap = {
-			NameSpace = "CustomTypes.RobEggResourceMap",
 			__ValueType__ = "RobEggResource",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggResourceMap",
 			Properties = {}
 		},
 		RobEggRewardBox = {
@@ -10428,15 +10670,15 @@ local Config = {
 			}
 		},
 		RobEggSeasonChallengeMap = {
-			NameSpace = "CustomTypes.RobEggSeasonChallengeMap",
 			__ValueType__ = "RobEggSeasonChallenge",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggSeasonChallengeMap",
 			Properties = {}
 		},
 		RobEggShowCase = {
-			NameSpace = "CustomTypes.RobEggShowCase",
 			__ValueType__ = "ShowCaseAntiqueItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggShowCase",
 			Properties = {
 				allPoint = {
 					"int",
@@ -10453,20 +10695,10 @@ local Config = {
 			}
 		},
 		RobEggShowCaseMap = {
-			NameSpace = "CustomTypes.RobEggShowCaseMap",
 			__ValueType__ = "RobEggShowCase",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggShowCaseMap",
 			Properties = {}
-		},
-		ScenePos = {
-			NameSpace = "CustomTypes.ScenePos",
-			__ValueType__ = "double",
-			__IntTypeKey__ = true
-		},
-		ShieldDataList = {
-			NameSpace = "CustomTypes.ShieldDataList",
-			__ValueType__ = "ShieldData",
-			__IntTypeKey__ = true
 		},
 		RobEggSlotItem = {
 			NameSpace = "CustomTypes.RobEggSlotItem",
@@ -10492,9 +10724,9 @@ local Config = {
 			}
 		},
 		RobEggSlotItemMap = {
-			NameSpace = "CustomTypes.RobEggSlotItemMap",
 			__ValueType__ = "RobEggSlotItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggSlotItemMap",
 			Properties = {}
 		},
 		RobEggTransport = {
@@ -10575,27 +10807,27 @@ local Config = {
 			}
 		},
 		RobEggTransportMap = {
-			NameSpace = "CustomTypes.RobEggTransportMap",
 			__ValueType__ = "RobEggTransport",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RobEggTransportMap",
 			Properties = {}
 		},
 		RobEggUserInfoMap = {
-			NameSpace = "CustomTypes.RobEggUserInfoMap",
 			__ValueType__ = "RobEggInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RobEggUserInfoMap",
 			Properties = {}
 		},
 		RogueBookBossMap = {
-			NameSpace = "CustomTypes.RogueBookBossMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueBookBossMap",
 			Properties = {}
 		},
 		RogueBookEventMap = {
-			NameSpace = "CustomTypes.RogueBookEventMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueBookEventMap",
 			Properties = {}
 		},
 		RogueCombatStatistic = {
@@ -10645,21 +10877,21 @@ local Config = {
 			}
 		},
 		RogueCombatStatisticMap = {
-			NameSpace = "CustomTypes.RogueCombatStatisticMap",
 			__ValueType__ = "RogueCombatStatistic",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RogueCombatStatisticMap",
 			Properties = {}
 		},
 		RogueDiceRollMap = {
-			NameSpace = "CustomTypes.RogueDiceRollMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueDiceRollMap",
 			Properties = {}
 		},
 		RogueDiceRollMapMap = {
-			NameSpace = "CustomTypes.RogueDiceRollMapMap",
 			__ValueType__ = "RogueDiceRollMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueDiceRollMapMap",
 			Properties = {}
 		},
 		RogueDiceStateInfo = {
@@ -10698,9 +10930,9 @@ local Config = {
 			}
 		},
 		RogueDiceStateMap = {
-			NameSpace = "CustomTypes.RogueDiceStateMap",
 			__ValueType__ = "RogueDiceStateInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueDiceStateMap",
 			Properties = {}
 		},
 		RogueInitSeriesInfo = {
@@ -10727,9 +10959,9 @@ local Config = {
 			}
 		},
 		RogueInitSeriesMap = {
-			NameSpace = "CustomTypes.RogueInitSeriesMap",
 			__ValueType__ = "RogueInitSeriesInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.RogueInitSeriesMap",
 			Properties = {
 				curSeries = {
 					"int",
@@ -10764,33 +10996,43 @@ local Config = {
 			}
 		},
 		RoguePetMap = {
-			NameSpace = "CustomTypes.RoguePetMap",
 			__ValueType__ = "IntDoubleMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.RoguePetMap",
 			Properties = {}
 		},
 		SceneAllData = {
-			NameSpace = "CustomTypes.SceneAllData",
 			__ValueType__ = "SceneSaveInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SceneAllData",
 			Properties = {}
 		},
 		SceneEnvData = {
-			NameSpace = "CustomTypes.SceneEnvData",
 			__ValueType__ = "EnvData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SceneEnvData",
 			Properties = {}
 		},
 		SceneLeylineMarkIdTimes = {
-			NameSpace = "CustomTypes.SceneLeylineMarkIdTimes",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SceneLeylineMarkIdTimes",
 			Properties = {}
 		},
+		ScenePos = {
+			__ValueType__ = "double",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ScenePos"
+		},
+		ShieldDataList = {
+			__ValueType__ = "ShieldData",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ShieldDataList"
+		},
 		ScenePosMap = {
-			NameSpace = "CustomTypes.ScenePosMap",
 			__ValueType__ = "ScenePos",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ScenePosMap",
 			Properties = {}
 		},
 		SceneSaveInfo = {
@@ -10954,9 +11196,56 @@ local Config = {
 			}
 		},
 		SealedPetMap = {
-			NameSpace = "CustomTypes.SealedPetMap",
 			__ValueType__ = "SealedPetInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SealedPetMap",
+			Properties = {}
+		},
+		SeasonBuildingDecoration = {
+			NameSpace = "CustomTypes.SeasonBuildingDecoration",
+			Properties = {
+				uid = {
+					"string",
+					"",
+					"AllClients",
+					"PER"
+				},
+				itemId = {
+					"int",
+					0,
+					"AllClients",
+					"PER"
+				},
+				scale = {
+					"double",
+					1,
+					"AllClients",
+					"PER"
+				}
+			}
+		},
+		SeasonBuildingDecorationMap = {
+			__ValueType__ = "SeasonBuildingDecoration",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SeasonBuildingDecorationMap",
+			Properties = {}
+		},
+		SeasonBuildingDecorationMapMap = {
+			__ValueType__ = "SeasonBuildingDecorationMap",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SeasonBuildingDecorationMapMap",
+			Properties = {}
+		},
+		SeasonBuildingHistoryMap = {
+			__ValueType__ = "SeasonBuildingDecorationMapMap",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SeasonBuildingHistoryMap",
+			Properties = {}
+		},
+		SeasonBuildingRecoveredMap = {
+			__ValueType__ = "IntDoubleListMap",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SeasonBuildingRecoveredMap",
 			Properties = {}
 		},
 		ShieldData = {
@@ -11007,9 +11296,9 @@ local Config = {
 			}
 		},
 		ShopMallCart = {
-			NameSpace = "CustomTypes.ShopMallCart",
 			__ValueType__ = "ShopMallCartItem",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.ShopMallCart",
 			Properties = {}
 		},
 		ShopMallCartItem = {
@@ -11057,21 +11346,6 @@ local Config = {
 					"PER"
 				}
 			}
-		},
-		StringList = {
-			NameSpace = "CustomTypes.StringList",
-			__ValueType__ = "string",
-			__IntTypeKey__ = true
-		},
-		StringListList = {
-			NameSpace = "CustomTypes.StringListList",
-			__ValueType__ = "StringList",
-			__IntTypeKey__ = true
-		},
-		TalentList = {
-			NameSpace = "CustomTypes.TalentList",
-			__ValueType__ = "TalentInfo",
-			__IntTypeKey__ = true
 		},
 		SimplifyPetInfo = {
 			NameSpace = "CustomTypes.SimplifyPetInfo",
@@ -11223,9 +11497,9 @@ local Config = {
 			}
 		},
 		SimplifyPetMap = {
-			NameSpace = "CustomTypes.SimplifyPetMap",
 			__ValueType__ = "SimplifyPetInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.SimplifyPetMap",
 			Properties = {}
 		},
 		SingleSandboxData = {
@@ -11299,9 +11573,9 @@ local Config = {
 			}
 		},
 		SkillNodeMap = {
-			NameSpace = "CustomTypes.SkillNodeMap",
 			__ValueType__ = "SkillNodeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SkillNodeMap",
 			Properties = {}
 		},
 		SlotValue = {
@@ -11363,9 +11637,9 @@ local Config = {
 			}
 		},
 		SpawnerShinyMap = {
-			NameSpace = "CustomTypes.SpawnerShinyMap",
 			__ValueType__ = "SpawnerShinyInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SpawnerShinyMap",
 			Properties = {}
 		},
 		SpecialTrainData = {
@@ -11386,9 +11660,9 @@ local Config = {
 			}
 		},
 		SpecialTrainMap = {
-			NameSpace = "CustomTypes.SpecialTrainMap",
 			__ValueType__ = "SpecialTrainData",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SpecialTrainMap",
 			Properties = {
 				isChapterViewed = {
 					"boolean",
@@ -11423,9 +11697,9 @@ local Config = {
 			}
 		},
 		SpecialTrainMapMap = {
-			NameSpace = "CustomTypes.SpecialTrainMapMap",
 			__ValueType__ = "SpecialTrainMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SpecialTrainMapMap",
 			Properties = {}
 		},
 		SpecialTrainTypeInfo = {
@@ -11446,9 +11720,9 @@ local Config = {
 			}
 		},
 		SpecialTrainTypeMap = {
-			NameSpace = "CustomTypes.SpecialTrainTypeMap",
 			__ValueType__ = "SpecialTrainTypeInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.SpecialTrainTypeMap",
 			Properties = {}
 		},
 		StolenAbilityInfo = {
@@ -11481,63 +11755,83 @@ local Config = {
 			}
 		},
 		StolenAbilityRef = {
-			NameSpace = "CustomTypes.StolenAbilityRef",
 			__ValueType__ = "StolenAbilityInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.StolenAbilityRef",
 			Properties = {}
 		},
+		StringList = {
+			__ValueType__ = "string",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.StringList"
+		},
+		StringListList = {
+			__ValueType__ = "StringList",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.StringListList"
+		},
+		TalentList = {
+			__ValueType__ = "TalentInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TalentList"
+		},
+		TeamMemberInfoList = {
+			__ValueType__ = "TeamMemberInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TeamMemberInfoList"
+		},
 		StringBoolMap = {
-			NameSpace = "CustomTypes.StringBoolMap",
 			__ValueType__ = "boolean",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringBoolMap",
 			Properties = {}
 		},
 		StringBooleanMap = {
-			NameSpace = "CustomTypes.StringBooleanMap",
 			__ValueType__ = "boolean",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringBooleanMap",
 			Properties = {}
 		},
 		StringDoubleMap = {
-			NameSpace = "CustomTypes.StringDoubleMap",
 			__ValueType__ = "double",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringDoubleMap",
 			Properties = {}
 		},
 		StringIntMap = {
-			NameSpace = "CustomTypes.StringIntMap",
 			__ValueType__ = "int",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringIntMap",
 			Properties = {}
 		},
 		StringIntMapMap = {
-			NameSpace = "CustomTypes.StringIntMapMap",
 			__ValueType__ = "IntIntMap",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringIntMapMap",
 			Properties = {}
 		},
 		StringIntMapWithChangeEvent = {
-			NameSpace = "CustomTypes.StringIntMapWithChangeEvent",
 			__ValueType__ = "int",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringIntMapWithChangeEvent",
 			Properties = {}
 		},
 		StringItemPosMap = {
-			NameSpace = "CustomTypes.StringItemPosMap",
 			__ValueType__ = "ItemPos",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringItemPosMap",
 			Properties = {}
 		},
 		StringStringListMap = {
-			NameSpace = "CustomTypes.StringStringListMap",
 			__ValueType__ = "StringList",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringStringListMap",
 			Properties = {}
 		},
 		StringStringMap = {
-			NameSpace = "CustomTypes.StringStringMap",
 			__ValueType__ = "string",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.StringStringMap",
 			Properties = {}
 		},
 		SuperBigEggInfo = {
@@ -11593,30 +11887,15 @@ local Config = {
 			}
 		},
 		TaskSpawnerClearMap = {
-			NameSpace = "CustomTypes.TaskSpawnerClearMap",
 			__ValueType__ = "IntIntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TaskSpawnerClearMap",
 			Properties = {}
 		},
-		TeamMemberInfoList = {
-			NameSpace = "CustomTypes.TeamMemberInfoList",
-			__ValueType__ = "TeamMemberInfo",
-			__IntTypeKey__ = true
-		},
-		UnFairPvpPresetList = {
-			NameSpace = "CustomTypes.UnFairPvpPresetList",
-			__ValueType__ = "UnFairPvpPreset",
-			__IntTypeKey__ = true
-		},
-		WeatherInfoList = {
-			NameSpace = "CustomTypes.WeatherInfoList",
-			__ValueType__ = "WeatherInfo",
-			__IntTypeKey__ = true
-		},
 		TaskSpawnerMap = {
-			NameSpace = "CustomTypes.TaskSpawnerMap",
 			__ValueType__ = "IntIntMapMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TaskSpawnerMap",
 			Properties = {}
 		},
 		TeamMemberInfo = {
@@ -11655,9 +11934,9 @@ local Config = {
 			}
 		},
 		TeamMemberInfoMap = {
-			NameSpace = "CustomTypes.TeamMemberInfoMap",
 			__ValueType__ = "TeamMemberInfoList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TeamMemberInfoMap",
 			Properties = {}
 		},
 		TideInfo = {
@@ -11701,9 +11980,9 @@ local Config = {
 			}
 		},
 		TillHelpInfoMap = {
-			NameSpace = "CustomTypes.TillHelpInfoMap",
 			__ValueType__ = "TillHelpInfo",
 			__IntTypeKey__ = false,
+			NameSpace = "CustomTypes.TillHelpInfoMap",
 			Properties = {}
 		},
 		TotemInfo = {
@@ -11736,9 +12015,9 @@ local Config = {
 			}
 		},
 		TotemMap = {
-			NameSpace = "CustomTypes.TotemMap",
 			__ValueType__ = "TotemInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TotemMap",
 			Properties = {}
 		},
 		TreeMeteoInfo = {
@@ -11759,9 +12038,9 @@ local Config = {
 			}
 		},
 		TreeMeteoInfoMap = {
-			NameSpace = "CustomTypes.TreeMeteoInfoMap",
 			__ValueType__ = "TreeMeteoInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TreeMeteoInfoMap",
 			Properties = {}
 		},
 		TriggerMap = {
@@ -11872,15 +12151,15 @@ local Config = {
 			}
 		},
 		TriggerQuestReverseIndexInnerMap = {
-			NameSpace = "CustomTypes.TriggerQuestReverseIndexInnerMap",
 			__ValueType__ = "IntIntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TriggerQuestReverseIndexInnerMap",
 			Properties = {}
 		},
 		TriggerQuestReverseIndexMap = {
-			NameSpace = "CustomTypes.TriggerQuestReverseIndexMap",
 			__ValueType__ = "TriggerQuestReverseIndexInnerMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TriggerQuestReverseIndexMap",
 			Properties = {
 				initialized = {
 					"boolean",
@@ -11891,15 +12170,25 @@ local Config = {
 			}
 		},
 		TriggerRegInnerMap = {
-			NameSpace = "CustomTypes.TriggerRegInnerMap",
 			__ValueType__ = "IntBoolMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TriggerRegInnerMap",
 			Properties = {}
 		},
+		UnFairPvpPresetList = {
+			__ValueType__ = "UnFairPvpPreset",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.UnFairPvpPresetList"
+		},
+		WeatherInfoList = {
+			__ValueType__ = "WeatherInfo",
+			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.WeatherInfoList"
+		},
 		TriggerRegMap = {
-			NameSpace = "CustomTypes.TriggerRegMap",
 			__ValueType__ = "TriggerRegInnerMap",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.TriggerRegMap",
 			Properties = {}
 		},
 		UnFairPvpPreset = {
@@ -11955,9 +12244,9 @@ local Config = {
 			}
 		},
 		UseLimitMap = {
-			NameSpace = "CustomTypes.UseLimitMap",
 			__ValueType__ = "UseLimitInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.UseLimitMap",
 			Properties = {
 				nextRefreshTs = {
 					"int",
@@ -12026,28 +12315,28 @@ local Config = {
 			}
 		},
 		WeatherInfoForecast = {
-			NameSpace = "CustomTypes.WeatherInfoForecast",
 			__ValueType__ = "WeatherInfoList",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.WeatherInfoForecast",
 			Properties = {}
 		},
 		WeatherInfoMap = {
-			NameSpace = "CustomTypes.WeatherInfoMap",
 			__ValueType__ = "WeatherInfo",
 			__IntTypeKey__ = true,
+			NameSpace = "CustomTypes.WeatherInfoMap",
 			Properties = {}
 		}
 	},
 	ArgTypes = {
 		TestInfo = {
+			k1 = "string",
 			k3 = "boolean",
-			k2 = "number",
-			k1 = "string"
+			k2 = "number"
 		},
 		Vector3 = {
+			x = "number",
 			z = "number",
-			y = "number",
-			x = "number"
+			y = "number"
 		}
 	},
 	Entities = {
@@ -12080,8 +12369,8 @@ local Config = {
 			Properties = {}
 		},
 		ClientFollowSpriteVirtualEntity = {
-			NameSpace = "Entities.ClientFollowSpriteVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientFollowSpriteVirtualEntity",
 			Properties = {}
 		},
 		ClientFollowingPhantomVirtualEntity = {
@@ -12097,8 +12386,8 @@ local Config = {
 			Properties = {}
 		},
 		ClientOfflinePlayer = {
-			NameSpace = "Entities.ClientOfflinePlayer",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientOfflinePlayer",
 			Properties = {}
 		},
 		ClientOfflinePuppet = {
@@ -12106,18 +12395,18 @@ local Config = {
 			Properties = {}
 		},
 		ClientOwnClientNpc = {
-			NameSpace = "Entities.ClientOwnClientNpc",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientOwnClientNpc",
 			Properties = {}
 		},
 		ClientPawnEntity = {
-			NameSpace = "Entities.ClientPawnEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientPawnEntity",
 			Properties = {}
 		},
 		ClientPhotoPetVirtualEntity = {
-			NameSpace = "Entities.ClientPhotoPetVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientPhotoPetVirtualEntity",
 			Properties = {}
 		},
 		ClientReplyFlutePortalEntity = {
@@ -12125,38 +12414,38 @@ local Config = {
 			Properties = {}
 		},
 		ClientShadowVirtualEntity = {
-			NameSpace = "Entities.ClientShadowVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientShadowVirtualEntity",
 			Properties = {}
 		},
 		ClientSimpleMoveNpc = {
-			NameSpace = "Entities.ClientSimpleMoveNpc",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleMoveNpc",
 			Properties = {}
 		},
 		ClientSimpleVirtualEntity = {
-			NameSpace = "Entities.ClientSimpleVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleVirtualEntity",
 			Properties = {}
 		},
 		ClientSimpleVirtualEntityWithPhysics = {
-			NameSpace = "Entities.ClientSimpleVirtualEntityWithPhysics",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleVirtualEntityWithPhysics",
 			Properties = {}
 		},
 		ClientSimpleVirtualNpc = {
-			NameSpace = "Entities.ClientSimpleVirtualNpc",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleVirtualNpc",
 			Properties = {}
 		},
 		ClientSimpleVirtualPet = {
-			NameSpace = "Entities.ClientSimpleVirtualPet",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleVirtualPet",
 			Properties = {}
 		},
 		ClientSimpleVirtualPlayer = {
-			NameSpace = "Entities.ClientSimpleVirtualPlayer",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientSimpleVirtualPlayer",
 			Properties = {}
 		},
 		ClientStudioOrnamentVirtualEntity = {
@@ -12164,38 +12453,38 @@ local Config = {
 			Properties = {}
 		},
 		ClientStudioPetVirtualEntity = {
-			NameSpace = "Entities.ClientStudioPetVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientStudioPetVirtualEntity",
 			Properties = {}
 		},
 		ClientStudioPlayerVirtualEntity = {
-			NameSpace = "Entities.ClientStudioPlayerVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientStudioPlayerVirtualEntity",
 			Properties = {}
 		},
 		ClientTempPlayer = {
-			NameSpace = "Entities.ClientTempPlayer",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientTempPlayer",
 			Properties = {}
 		},
 		ClientTempVirtualNpc = {
-			NameSpace = "Entities.ClientTempVirtualNpc",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientTempVirtualNpc",
 			Properties = {}
 		},
 		ClientVirtualEntity = {
-			NameSpace = "Entities.ClientVirtualEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientVirtualEntity",
 			Properties = {}
 		},
 		ClientVirtualNpc = {
-			NameSpace = "Entities.ClientVirtualNpc",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientVirtualNpc",
 			Properties = {}
 		},
 		ClientVirtualPuppet = {
-			NameSpace = "Entities.ClientVirtualPuppet",
 			TickInterval = 0.1,
+			NameSpace = "Entities.ClientVirtualPuppet",
 			Properties = {}
 		},
 		ClientVirtualTarget = {
@@ -12509,7 +12798,8 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.ClientEnvObject",
 			Properties = {},
 			ServerOnlyMsg = {
-				RPC_SC_OnUnlockStart = {}
+				RPC_SC_OnUnlockStart = {},
+				RPC_SC_OnPlayerHoldEnv = {}
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -12566,6 +12856,10 @@ local Config = {
 		},
 		ClientHomePet = {
 			NameSpace = "Entities.SpaceEntities.ClientHomePet",
+			Properties = {}
+		},
+		ClientHomeSeasonStationChristmasTreeNpc = {
+			NameSpace = "Entities.SpaceEntities.ClientHomeSeasonStationChristmasTreeNpc",
 			Properties = {}
 		},
 		ClientHomeSeasonStationPumpkinNpc = {
@@ -12745,6 +13039,9 @@ local Config = {
 				RPC_SC_NotifyScrollingtext = {
 					"table"
 				},
+				RPC_SC_PlayerTeamPuppetMark = {
+					"table"
+				},
 				RPC_SC_SyncTeamEntityData = {
 					"table"
 				}
@@ -12774,6 +13071,10 @@ local Config = {
 					reducedMaxEp = {
 						"number",
 						"on_reducedMaxEp_changed"
+					},
+					castSkillFreeEpCnt = {
+						"number",
+						"on_castSkillFreeEpCnt_changed"
 					},
 					maxHp = {
 						"number",
@@ -12851,8 +13152,8 @@ local Config = {
 			}
 		},
 		ClientMiniGameEntity = {
-			NameSpace = "Entities.SpaceEntities.ClientMiniGameEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientMiniGameEntity",
 			Properties = {}
 		},
 		ClientMmoItem = {
@@ -12921,6 +13222,10 @@ local Config = {
 						"number",
 						"on_curHp_changed"
 					},
+					summonRole = {
+						"number",
+						"on_summonRole_changed"
+					},
 					isSummon = {
 						"boolean",
 						"on_isSummon_changed"
@@ -12953,13 +13258,13 @@ local Config = {
 			}
 		},
 		ClientPetBallEntity = {
-			NameSpace = "Entities.SpaceEntities.ClientPetBallEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientPetBallEntity",
 			Properties = {}
 		},
 		ClientPetGhost = {
-			NameSpace = "Entities.SpaceEntities.ClientPetGhost",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientPetGhost",
 			Properties = {},
 			PropertyCallbacks = {
 				changed = {
@@ -13037,8 +13342,8 @@ local Config = {
 			}
 		},
 		ClientPlayerGhost = {
-			NameSpace = "Entities.SpaceEntities.ClientPlayerGhost",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientPlayerGhost",
 			Properties = {},
 			ServerOnlyMsg = {
 				RPC_SC_OnControlToFollow = {
@@ -13136,8 +13441,8 @@ local Config = {
 			}
 		},
 		ClientPvpBotPlayer = {
-			NameSpace = "Entities.SpaceEntities.ClientPvpBotPlayer",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientPvpBotPlayer",
 			Properties = {}
 		},
 		ClientPvpDungeon = {
@@ -13347,10 +13652,10 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.ClientRobEggLimitTimePortal",
 			Properties = {}
 		},
-		ClientRobEggUnderGroundPlace = {
-			NameSpace = "Entities.SpaceEntities.ClientRobEggUnderGroundPlace",
+		ClientRobEggTideAltar = {
+			NameSpace = "Entities.SpaceEntities.ClientRobEggTideAltar",
 			Properties = {
-				useAfterViewLimitFog = {
+				isActivated = {
 					"boolean",
 					false,
 					"AllClients",
@@ -13359,9 +13664,53 @@ local Config = {
 			},
 			PropertyCallbacks = {
 				changed = {
+					isActivated = {
+						"boolean",
+						"onIsActivatedChanged"
+					}
+				}
+			}
+		},
+		ClientRobEggUnderGroundPlace = {
+			NameSpace = "Entities.SpaceEntities.ClientRobEggUnderGroundPlace",
+			Properties = {
+				useAfterViewLimitFog = {
+					"boolean",
+					false,
+					"AllClients",
+					"NPER"
+				},
+				tideBeadCurNum = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				tideBeginTime = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				}
+			},
+			ServerOnlyMsg = {
+				RPC_SC_BloomDropItems = {
+					"table"
+				}
+			},
+			PropertyCallbacks = {
+				changed = {
 					useAfterViewLimitFog = {
 						"boolean",
 						"on_useAfterViewLimitFog_changed"
+					},
+					tideBeadCurNum = {
+						"number",
+						"on_tideBeadCurNum_changed"
+					},
+					tideBeginTime = {
+						"number",
+						"on_tideBeginTime_changed"
 					},
 					escapeStage = {
 						"number",
@@ -13375,6 +13724,28 @@ local Config = {
 			Properties = {},
 			ServerOnlyMsg = {
 				RPC_SC_RobEggForceSetPosition = {
+					"number",
+					"number",
+					"number"
+				},
+				RPC_SC_RobEggRecoverFromUnderground = {
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number"
+				},
+				RPC_SC_RobEggReleaseTransform = {
+					"string",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
 					"number",
 					"number",
 					"number"
@@ -13401,6 +13772,7 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.ClientRogueDungeon",
 			Properties = {},
 			ServerOnlyMsg = {
+				RPC_SC_ResetRogueVoxelState = {},
 				RPC_SC_ChallengeResult = {
 					"boolean",
 					"int"
@@ -13433,18 +13805,6 @@ local Config = {
 					"float",
 					"int",
 					"float"
-				},
-				RPC_SC_EcsUploadResult = {
-					"table"
-				},
-				RPC_SC_EcsStateChanges = {
-					"table"
-				},
-				RPC_SC_EcsFullState = {
-					"table"
-				},
-				RPC_SC_EcsAuthorityChanged = {
-					"table"
 				},
 				RPC_SC_ShowNoticeMessage = {
 					"int"
@@ -13523,8 +13883,8 @@ local Config = {
 			Properties = {}
 		},
 		ClientVirtualAIEntity = {
-			NameSpace = "Entities.SpaceEntities.ClientVirtualAIEntity",
 			TickInterval = 0.1,
+			NameSpace = "Entities.SpaceEntities.ClientVirtualAIEntity",
 			Properties = {}
 		},
 		ClientWeeklyDungeon = {
@@ -13744,9 +14104,77 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientHomeWishingStar",
 			Properties = {}
 		},
+		ClientInstrumentPreviewEntity = {
+			NameSpace = "Entities.SpaceEntities.Instrument.ClientInstrumentPreviewEntity",
+			Properties = {}
+		},
+		ClientInstrumentVehicle = {
+			NameSpace = "Entities.SpaceEntities.Instrument.ClientInstrumentVehicle",
+			Properties = {}
+		},
+		ClientMusicianInstrumentEntity = {
+			NameSpace = "Entities.SpaceEntities.Instrument.ClientMusicianInstrumentEntity",
+			Properties = {
+				musicianInstrumentId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				musicianVehicleTemplateId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				}
+			}
+		},
+		ClientMusicianInstrumentFurniture = {
+			NameSpace = "Entities.SpaceEntities.Instrument.ClientMusicianInstrumentFurniture",
+			Properties = {
+				musicianInstrumentId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				},
+				musicianVehicleTemplateId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				}
+			}
+		},
+		ClientMusicianInstrumentVisualEntity = {
+			NameSpace = "Entities.SpaceEntities.Instrument.ClientMusicianInstrumentVisualEntity",
+			Properties = {
+				musicianInstrumentId = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				}
+			}
+		},
 		ClientSpaceFurniture = {
 			NameSpace = "Entities.SpaceEntities.SpaceFurniture.ClientSpaceFurniture",
-			Properties = {}
+			Properties = {
+				stateInteractValue = {
+					"int",
+					0,
+					"AllClients",
+					"NPER"
+				}
+			},
+			PropertyCallbacks = {
+				changed = {
+					stateInteractValue = {
+						"number",
+						"on_stateInteractValue_changed"
+					}
+				}
+			}
 		},
 		ClientSpaceFurnitureVehicle = {
 			NameSpace = "Entities.SpaceEntities.SpaceFurniture.ClientSpaceFurnitureVehicle",
@@ -13911,6 +14339,7 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				onInit = true,
+				onPauseAgent = true,
 				onRelease = true
 			}
 		},
@@ -14033,14 +14462,14 @@ local Config = {
 			ComponentMethod = {
 				EVENT_OnHit = true,
 				EVENT_onAudioBgmEventCallback = true,
-				onExitGroupBehaviourFinish = true,
+				onAIPlanFinish = true,
 				EVENT_PostReload = true,
 				notifyBuffTagChange = true,
 				EVENT_OnReachImpulseThreshold = true,
 				onAIStateChange = true,
 				EVENT_OnEcsStateChange = true,
 				EVENT_OnCharacterStateChange = true,
-				onAIPlanFinish = true,
+				onExitGroupBehaviourFinish = true,
 				onJoinGroupBehaviourFinish = true,
 				onAIStateChangeLater = true,
 				onAIDestroyAgent = true,
@@ -14132,18 +14561,18 @@ local Config = {
 			},
 			ComponentMethod = {
 				onAIPauseAgent = true,
-				onAIStartAgent = true,
-				EVENT_PerceptibilitySearchEntityChanged = true,
-				EVENT_PostReload = true,
-				onAIStateChange = true,
-				onLeaveSpace = true,
-				onEnterSpace = true,
 				EVENT_CancelTrapped = true,
 				EVENT_BeTrapped = true,
 				EVENT_OnAuthorityChanged = true,
 				onAIResumeAgent = true,
 				onLeaveTrap = true,
-				onEnterTrap = true
+				onEnterTrap = true,
+				EVENT_PerceptibilitySearchEntityChanged = true,
+				onAIStartAgent = true,
+				EVENT_PostReload = true,
+				onAIStateChange = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -14239,6 +14668,12 @@ local Config = {
 					"number",
 					"table"
 				},
+				RPC_SC_NotifyCombatEvent = {
+					"string",
+					"number",
+					"table",
+					"boolean"
+				},
 				RPC_SC_SetBasicTimeline = {
 					"int",
 					"float"
@@ -14314,6 +14749,11 @@ local Config = {
 					"int"
 				},
 				RPC_SC_AddProjectile = {
+					"table"
+				},
+				RPC_SC_SetProjectileCacheVal = {
+					"int",
+					"string",
 					"table"
 				},
 				RPC_SC_ProjectileReset = {
@@ -14393,7 +14833,10 @@ local Config = {
 				RPC_SC_ShowPetHealEffect = {
 					"string"
 				},
-				RPC_SC_OnPawnMovedDistanceReachThreshold = {},
+				RPC_SC_OnPawnMovedDistanceReachThreshold = {
+					"boolean",
+					"number"
+				},
 				RPC_SC_SyncEnableAbilityCheck = {
 					"boolean"
 				},
@@ -14420,6 +14863,7 @@ local Config = {
 				RPC_SC_OnTargetAttachToSelf = {
 					"int"
 				},
+				RPC_SC_StopBurrow = {},
 				RPC_SC_StopBurrowByHit = {},
 				RPC_SC_OnBuffRefresh = {
 					"number"
@@ -14497,26 +14941,25 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				onSkillSwitched = true,
-				onSkeletonUnloaded = true,
-				EVENT_LoseControlled = true,
-				onPetUnSummon = true,
-				onPetSummon = true,
-				onLeaveSpace = true,
-				onEnterSpace = true,
-				removeBuffEvent = true,
-				addBuffEvent = true,
-				EVENT_OnEntityCacheValChanged = true,
 				onContinuousButtonQteHit = true,
+				EVENT_LoseControlled = true,
 				onActionMaskChange = true,
-				EVENT_OnModelRefreshed = true,
-				onSeamlessPostEnterSpace = true,
+				onSkeletonUnloaded = true,
 				onLeaveCombat = true,
 				onEnterCombat = true,
 				EVENT_OnModelScaleChanged = true,
 				EVENT_OnCharacterStateChange = true,
 				EVENT_BeTrapped = true,
-				EVENT_OnEntityBeAttached = true
+				EVENT_OnEntityCacheValChanged = true,
+				EVENT_OnEntityBeAttached = true,
+				onSkillSwitched = true,
+				EVENT_BuffClockChanged = true,
+				EVENT_OnModelRefreshed = true,
+				onSeamlessPostEnterSpace = true,
+				onPetUnSummon = true,
+				onPetSummon = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
 			},
 			PropertyCallbacks = {
 				itemInserted = {
@@ -14548,6 +14991,10 @@ local Config = {
 						"number",
 						"onBuffExpiredTimeChange"
 					},
+					buffTimeOffset = {
+						"number",
+						"onBuffTimeOffsetChanged"
+					},
 					["buffDataList.*.layer"] = {
 						"number",
 						"onBuffLayerChange"
@@ -14556,6 +15003,14 @@ local Config = {
 						"number",
 						"onAbilityCdChange"
 					},
+					["abilityLoadingMap.*.lastTime"] = {
+						"number",
+						"onAbilityLoadingTimeChanged"
+					},
+					["abilityLoadingMap.*.pausedTimeLeft"] = {
+						"number",
+						"onAbilityLoadingPausedTimeChanged"
+					},
 					["abilityMap.*.overrideEpCost"] = {
 						"number",
 						"onAbilityOverrideEpCostChange"
@@ -14563,6 +15018,10 @@ local Config = {
 					breakEndTime = {
 						"number",
 						"onBreakEndTimeChange"
+					},
+					breakTimeScale = {
+						"number",
+						"onBreakTimeScaleChange"
 					},
 					breakRecoverTime = {
 						"number",
@@ -14708,15 +15167,15 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				onSkeletonLoaded = true,
-				EVENT_OnExitVehicle = true,
-				EVENT_OnCloseUI = true,
-				EVENT_OnCharacterStateChange = true,
-				EVENT_OnAuthorityChanged = true,
 				EVENT_TimeScaleChanged = true,
 				EVENT_AddEComponent = true,
+				EVENT_OnCloseUI = true,
+				EVENT_OnAuthorityChanged = true,
+				EVENT_OnExitVehicle = true,
 				EVENT_OnEnterVehicle = true,
-				onSkeletonUnloaded = true
+				onSkeletonUnloaded = true,
+				onSkeletonLoaded = true,
+				EVENT_OnCharacterStateChange = true
 			}
 		},
 		ClientAnimatorComponent = {
@@ -14737,27 +15196,33 @@ local Config = {
 			},
 			ComponentMethod = {
 				EVENT_ResetScene = true,
-				EVENT_EnterScene = true,
+				EVENT_EModelCreate = true,
 				onMultiPlayerEnvChanged = true,
 				EVENT_OnAuthorityChanged = true,
+				EVENT_EnterScene = true,
 				EVENT_OnHideShowEntityDictChange = true,
-				EVENT_EModelCreate = true,
 				EVENT_OnCharacterStateChange = true
 			}
 		},
 		ClientAppearanceComponent = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientAppearanceComponent",
 			Properties = {},
+			ServerOnlyMsg = {
+				RPC_SC_GmRoleTransform = {
+					"int"
+				},
+				RPC_SC_RoleTransformComplete = {}
+			},
 			ComponentMethod = {
 				onLeaveCombat = true,
-				EVENT_AbilityStateChange = true,
 				tick = true,
-				onEnterCombat = true,
-				EVENT_OnCharacterStateChange = true,
+				EVENT_AbilityStateChange = true,
 				EVENT_OnAnimatorReady = true,
 				EVENT_OnExitVehicle = true,
 				EVENT_OnEnterVehicle = true,
-				EVENT_OnModelRefreshed = true
+				EVENT_OnModelRefreshed = true,
+				onEnterCombat = true,
+				EVENT_OnCharacterStateChange = true
 			},
 			PropertyCallbacks = {
 				entryAdded = {
@@ -14876,6 +15341,10 @@ local Config = {
 					["curShow.isShowBag"] = {
 						"boolean",
 						"on_curShow_isShowBag_changed"
+					},
+					roleTransformCDEndTime = {
+						"number",
+						"on_roleTransformCDEndTime_changed"
 					}
 				}
 			}
@@ -14898,7 +15367,17 @@ local Config = {
 				RPC_SC_Detach = {}
 			},
 			ComponentMethod = {
-				EVENT_AddEComponent = true
+				EVENT_OnAuthorityChanged = true,
+				EVENT_AddEComponent = true,
+				EVENT_BeTrapped = true,
+				EVENT_PostReload = true,
+				EVENT_OnAnimatorReady = true,
+				EVENT_OnCharacterStateChange = true,
+				EVENT_OnLifeDead = true,
+				onEnterCombat = true,
+				EVENT_OnHit = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -14909,6 +15388,10 @@ local Config = {
 					attachTargetId = {
 						"string",
 						"on_attachTargetId_changed"
+					},
+					attachId = {
+						"number",
+						"on_attachId_changed"
 					}
 				}
 			}
@@ -14918,10 +15401,10 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				EVENT_ContactSurfaceVoxelChanged = true,
-				EVENT_AddEComponent = true,
+				EVENT_EModelCreate = true,
 				onLeaveCombat = true,
 				onEnterCombat = true,
-				EVENT_EModelCreate = true
+				EVENT_AddEComponent = true
 			}
 		},
 		ClientAuthorityComponent = {
@@ -14938,8 +15421,10 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				onEnterSpace = true,
-				EVENT_EModelCreate = true
+				EVENT_LeaveScene = true,
+				EVENT_EModelCreate = true,
+				EVENT_EnterScene = true,
+				onEnterSpace = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -14966,6 +15451,10 @@ local Config = {
 				}
 			}
 		},
+		ClientBeTakeComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientBeTakeComponent",
+			Properties = {}
+		},
 		ClientBossSpecialInteractionComponent = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientBossSpecialInteractionComponent",
 			Properties = {},
@@ -14987,6 +15476,70 @@ local Config = {
 			ComponentMethod = {
 				EVENT_IsInControlChange = true,
 				tick = true
+			}
+		},
+		ClientCameraObservationComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientCameraObservationComponent",
+			Properties = {},
+			ComponentMethod = {
+				onLeaveSpace = true,
+				EVENT_LeaveScene = true,
+				EVENT_EnterScene = true,
+				EVENT_OnEntityCacheValChanged = true,
+				onEnterSpace = true
+			}
+		},
+		ClientCarrierComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientCarrierComponent",
+			Properties = {},
+			ComponentMethod = {
+				EVENT_OnHit = true,
+				EVENT_BeTrapped = true,
+				EVENT_OnAuthorityChanged = true,
+				EVENT_OnAnimatorReady = true,
+				EVENT_OnLifeDead = true,
+				onEnterCombat = true,
+				onAIStateChange = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
+			},
+			PropertyCallbacks = {
+				changed = {
+					passengerId = {
+						"string",
+						"on_passengerId_changed"
+					}
+				}
+			}
+		},
+		ClientColdWindEnvObjectComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientColdWindEnvObjectComponent",
+			Properties = {},
+			ComponentMethod = {
+				onEnterSpace = true,
+				EVENT_AddEComponent = true,
+				onLeaveSpace = true,
+				EVENT_OnAuthorityChanged = true
+			}
+		},
+		ClientColdWindRecipientComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientColdWindRecipientComponent",
+			Properties = {},
+			ComponentMethod = {
+				EVENT_OnCharacterStateChange = true,
+				EVENT_AddEComponent = true,
+				EVENT_OnAuthorityChanged = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
+			}
+		},
+		ClientColdWindSettlementComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientColdWindSettlementComponent",
+			Properties = {},
+			ComponentMethod = {
+				EVENT_OnPetControlChanged = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
 			}
 		},
 		ClientCombatActorPartComponent = {
@@ -15159,12 +15712,12 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				onTakeDamage = true,
-				EVENT_OnLifterIdChanged = true,
 				EVENT_onModelLoaded = true,
 				EVENT_LoseControlled = true,
 				EVENT_OnModelRefreshed = true,
+				EVENT_OnLifterIdChanged = true,
 				EVENT_OnCharacterStateChange = true,
+				onTakeDamage = true,
 				onLeaveSpace = true,
 				onEnterSpace = true
 			}
@@ -15237,23 +15790,18 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientEcsComponent",
 			Properties = {},
 			ServerOnlyMsg = {
-				RPC_SC_ApplyECSElement = {
-					"int",
-					"float",
-					"int"
-				},
 				RPC_SC_ClearElement = {
 					"int",
 					"int"
 				}
 			},
 			ComponentMethod = {
-				EVENT_PostInitialized = true,
-				EVENT_OnCharacterStateChange = true,
 				EVENT_onModelLoaded = true,
-				onPetSummon = true,
-				EVENT_BeControlled = true,
 				EVENT_AddEComponent = true,
+				EVENT_OnCharacterStateChange = true,
+				EVENT_BeControlled = true,
+				EVENT_PostInitialized = true,
+				onPetSummon = true,
 				onLeaveSpace = true,
 				onEnterSpace = true
 			}
@@ -15262,17 +15810,25 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientEggModeComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_OnModelRefreshed = true,
-				EVENT_OnLifeDead = true,
 				onEnterTrap = true,
-				EVENT_OnActiveChange = true,
+				EVENT_OnLifeDead = true,
+				EVENT_OnModelRefreshed = true,
 				EVENT_OnPetControlChanged = true,
+				EVENT_OnActiveChange = true,
 				onLeaveTrap = true,
 				onLeaveSpace = true,
 				onEnterSpace = true
 			},
 			PropertyCallbacks = {
 				changed = {
+					fallenEggAidProgress = {
+						"number",
+						"onFallenEggAidProgressChange"
+					},
+					fallenEggMode = {
+						"boolean",
+						"onFallenEggModeChange"
+					},
 					equipShowInfo = {
 						"customDict",
 						"on_equipShowInfo_changed"
@@ -15304,12 +15860,30 @@ local Config = {
 					"string",
 					"number"
 				},
+				RPC_SC_SyncEntityCacheVal = {
+					"string",
+					"table"
+				},
+				RPC_SC_SyncAllEntityCacheVal = {
+					"table"
+				},
 				RPC_SC_SyncRemoveEntityCacheVal = {
 					"string"
 				}
 			},
 			ComponentMethod = {
 				EVENT_EnterScene = true
+			}
+		},
+		ClientEventEliteEffectComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientEventEliteEffectComponent",
+			Properties = {},
+			ComponentMethod = {
+				EVENT_EnterScene = true,
+				EVENT_OnModelRefreshed = true,
+				EVENT_OnModelVisibleChange = true,
+				EVENT_OnAnimatorReady = true,
+				onLeaveSpace = true
 			}
 		},
 		ClientFKeyInteractBase = {
@@ -15431,9 +16005,9 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				EVENT_OnAttachBreak = true,
 				EVENT_AddEComponent = true,
-				EVENT_LoseControlled = true
+				EVENT_LoseControlled = true,
+				EVENT_OnAttachBreak = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -15448,20 +16022,16 @@ local Config = {
 				}
 			}
 		},
-		ClientListenerComponent = {
-			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientListenerComponent",
-			Properties = {}
-		},
 		ClientLookAtComponent = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientLookAtComponent",
 			Properties = {},
 			ComponentMethod = {
+				EVENT_OnAnimatorReady = true,
+				EVENT_OnLookAtRigReady = true,
 				EVENT_LoseControlled = true,
 				EVENT_BeControlled = true,
 				tick = true,
 				notifyBuffTagChange = true,
-				EVENT_OnAnimatorReady = true,
-				EVENT_OnLookAtRigReady = true,
 				onSkeletonUnloaded = true
 			}
 		},
@@ -15579,40 +16149,41 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				EVENT_ContactVoxelChanged = true,
-				EVENT_OnModelVisibleChange = true,
-				EVENT_OnCharacterStateChange = true,
 				EVENT_AddEComponent = true,
+				EVENT_OnModelRefreshed = true,
+				EVENT_OnModelVisibleChange = true,
+				onLeaveSpace = true,
 				EVENT_OnModelScaleChanged = true,
-				EVENT_OnModelRefreshed = true
+				EVENT_OnCharacterStateChange = true
 			}
 		},
 		ClientModelTransmogComponent = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientModelTransmogComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_OnAnimatorReady = true,
 				EVENT_OnMergeAppearanceData = true,
-				EVENT_OnCharacterStateChange = true,
-				EVENT_OnModelRefreshed = true
+				EVENT_OnAnimatorReady = true,
+				EVENT_OnModelRefreshed = true,
+				EVENT_OnCharacterStateChange = true
 			}
 		},
 		ClientMotionComponent = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientMotionComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_BeUnStick = true,
 				EVENT_OnLifeDead = true,
-				EVENT_LoseControlled = true,
-				EVENT_OnCharacterStateChange = true,
-				EVENT_AbilityStateChange = true,
-				EVENT_BeStick = true,
 				onEnterSpace = true,
-				EVENT_BeControlled = true,
 				onAIStartAgent = true,
+				EVENT_AbilityStateChange = true,
 				onAIResumeAgent = true,
 				onAIPauseAgent = true,
 				EVENT_OnEntityBeDetached = true,
-				EVENT_OnEntityBeAttached = true
+				EVENT_OnEntityBeAttached = true,
+				EVENT_BeUnStick = true,
+				EVENT_BeStick = true,
+				EVENT_LoseControlled = true,
+				EVENT_BeControlled = true,
+				EVENT_OnCharacterStateChange = true
 			}
 		},
 		ClientNpcAIReactionComponent = {
@@ -15643,10 +16214,11 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientPetAccessoryComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_IsInControlChange = true,
 				Event_BeforeRefreshModels = true,
-				EVENT_MergedFormPeripheralStateChange = true,
-				Event_AfterRefreshModels = true
+				Event_AfterRefreshModels = true,
+				EVENT_OnAnimatorReady = true,
+				EVENT_IsInControlChange = true,
+				EVENT_MergedFormPeripheralStateChange = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -15748,17 +16320,17 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientPhysicsComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_RefreshPhysx = true,
-				EVENT_OnLifterIdChanged = true,
-				EVENT_onModelLoaded = true,
 				startHomeEventReturnCollision = true,
-				onHomeEventChanged = true,
-				checkSetPvPCollision = true,
 				EVENT_LeaveScene = true,
 				EVENT_EnterScene = true,
 				EVENT_OnAuthorityChanged = true,
+				onHomeEventChanged = true,
 				EVENT_AddEComponent = true,
-				EVENT_OnModelRefreshed = true
+				checkSetPvPCollision = true,
+				EVENT_RefreshPhysx = true,
+				EVENT_OnModelRefreshed = true,
+				EVENT_OnLifterIdChanged = true,
+				EVENT_onModelLoaded = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -15808,26 +16380,26 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientRVOComponent",
 			Properties = {},
 			ComponentMethod = {
+				EVENT_onModelLoaded = true,
+				EVENT_AddEComponent = true,
+				EVENT_OnEntityBeDetached = true,
+				EVENT_OnAuthorityChanged = true,
+				onEnterCombat = true,
+				onLeaveCombat = true,
+				EVENT_BeControlled = true,
+				EVENT_onControlPetSwitchToPlayer = true,
+				EVENT_OnModelVisibleChange = true,
+				onHomelandAIPlanChanged = true,
+				EVENT_onControlPlayerSwitchToPet = true,
+				removeBuffEvent = true,
+				addBuffEvent = true,
+				EVENT_OnEntityBeAttached = true,
 				EVENT_BeUnStick = true,
 				EVENT_BeStick = true,
 				EVENT_LoseControlled = true,
-				EVENT_onModelLoaded = true,
 				onPetUnSummon = true,
 				onPetSummon = true,
-				onEnterSpace = true,
-				EVENT_BeControlled = true,
-				EVENT_onControlPlayerSwitchToPet = true,
-				EVENT_OnAuthorityChanged = true,
-				removeBuffEvent = true,
-				addBuffEvent = true,
-				onHomelandAIPlanChanged = true,
-				EVENT_OnModelVisibleChange = true,
-				onLeaveCombat = true,
-				onEnterCombat = true,
-				EVENT_onControlPetSwitchToPlayer = true,
-				EVENT_AddEComponent = true,
-				EVENT_OnEntityBeDetached = true,
-				EVENT_OnEntityBeAttached = true
+				onEnterSpace = true
 			}
 		},
 		ClientResPointComponent = {
@@ -15849,8 +16421,8 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientSeatComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_onModelLoaded = true,
-				EVENT_OnModelVisibleChange = true
+				EVENT_OnModelVisibleChange = true,
+				EVENT_onModelLoaded = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -15876,12 +16448,12 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientSimpleLookAtComponent",
 			Properties = {},
 			ComponentMethod = {
-				onSeamlessPostEnterSpace = true,
 				onTriggerExit = true,
-				onTriggerEnter = true,
+				EVENT_OnModelRefreshed = true,
+				onSeamlessPostEnterSpace = true,
 				EVENT_OnAnimatorReady = true,
 				onLeaveSpace = true,
-				EVENT_OnModelRefreshed = true
+				onTriggerEnter = true
 			}
 		},
 		ClientSpecialStateRecoverComponent = {
@@ -15905,13 +16477,13 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientStateCheckComponent",
 			Properties = {},
 			ComponentMethod = {
-				notifyBuffTagChange = true,
-				EVENT_OnSpecialAttackModeChange = true,
-				onLeaveSpace = true,
 				EVENT_OnCharacterStateChange = true,
+				onLeaveSpace = true,
+				EVENT_BeControlled = true,
+				EVENT_OnSpecialAttackModeChange = true,
 				EVENT_OnHit = true,
 				onActionMaskChange = true,
-				EVENT_BeControlled = true
+				notifyBuffTagChange = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -15951,12 +16523,12 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				onSkeletonLoaded = true,
-				EVENT_onControlPlayerSwitchToPet = true,
-				EVENT_OnMoveInputStateChanged = true,
 				EVENT_onControlPetSwitchToPlayer = true,
 				EVENT_onControlPetSwitchToAnotherPet = true,
-				EVENT_OnPetStart = true,
 				EVENT_OnPetDestroy = true,
+				EVENT_onControlPlayerSwitchToPet = true,
+				EVENT_OnMoveInputStateChanged = true,
+				EVENT_OnPetStart = true,
 				EVENT_OnCharacterStateChange = true
 			},
 			PropertyCallbacks = {
@@ -15976,6 +16548,14 @@ local Config = {
 				EVENT_EModelCreate = true,
 				onLeaveSpace = true,
 				onEnterSpace = true
+			},
+			PropertyCallbacks = {
+				changed = {
+					authoritativeBehaviorTimeScale = {
+						"number",
+						"on_authoritativeBehaviorTimeScale_changed"
+					}
+				}
 			}
 		},
 		ClientTopLogoComponent = {
@@ -15990,6 +16570,38 @@ local Config = {
 				EVENT_OnHit = true,
 				EVENT_OnEnterInteractRange = true,
 				onEnterSpace = true
+			}
+		},
+		ClientTrainFollowComponent = {
+			NameSpace = "Entities.SpaceEntities.CommonComponent.ClientTrainFollowComponent",
+			Properties = {},
+			ServerOnlyMsg = {
+				RPC_SC_TrainFollowTarget = {
+					"string",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"number",
+					"boolean"
+				}
+			},
+			ComponentMethod = {
+				onLeaveSpace = true,
+				onEnterSpace = true
+			},
+			PropertyCallbacks = {
+				changed = {
+					trainSessionId = {
+						"string",
+						"on_trainSessionId_changed"
+					},
+					trainMemberCount = {
+						"number",
+						"on_trainMemberCount_changed"
+					}
+				}
 			}
 		},
 		ClientTrapComponent = {
@@ -16154,6 +16766,10 @@ local Config = {
 			Properties = {},
 			PropertyCallbacks = {
 				changed = {
+					homeSeasonVoteResultMap = {
+						"customDict",
+						"refreshHomeSeasonStationScene"
+					},
 					homeSeasonConstructionState = {
 						"customDict",
 						"on_homeSeasonConstructionState_changed"
@@ -16161,6 +16777,10 @@ local Config = {
 					homeSeasonMemberConstructionMap = {
 						"customDict",
 						"on_homeSeasonMemberConstructionMap_changed"
+					},
+					seasonBuildingDecorationMap = {
+						"customDict",
+						"onSeasonBuildingDecorationsChanged"
 					}
 				}
 			}
@@ -16203,8 +16823,8 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientEntityEditorComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_onEntityScaleChanged = true,
 				EVENT_OnModelVisibleChange = true,
+				EVENT_onEntityScaleChanged = true,
 				EVENT_onEntityPositionChanged = true,
 				EVENT_onModelLoaded = true
 			}
@@ -16247,18 +16867,18 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				EVENT_onModelLoaded = true,
+				EVENT_OnAddExtraDebugInfo = true,
 				EVENT_OnModelVisibleChange = true,
-				EVENT_InitInteractionList = true,
 				EVENT_onEntityPositionChanged = true,
-				EVENT_OnAddExtraDebugInfo = true
+				EVENT_InitInteractionList = true
 			}
 		},
 		ClientHomeStateInteractComponent = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientHomeStateInteractComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_InitInteractionList = true,
-				EVENT_onModelLoaded = true
+				EVENT_onModelLoaded = true,
+				EVENT_InitInteractionList = true
 			}
 		},
 		ClientHomeTemplateEditorComponent = {
@@ -16269,17 +16889,17 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientHomeVehicleComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_InitInteractionList = true,
-				EVENT_AnimancerAnimUpdate = true
+				EVENT_AnimancerAnimUpdate = true,
+				EVENT_InitInteractionList = true
 			}
 		},
 		ClientHomelandAIComponent = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientHomelandAIComponent",
 			Properties = {},
 			ComponentMethod = {
-				onHomelandAIPlanChanged = true,
-				onHomelandAIRefresh = true,
 				onHomePettingLeisureFailed = true,
+				onHomelandAIRefresh = true,
+				onHomelandAIPlanChanged = true,
 				EVENT_OnAuthorityChanged = true
 			}
 		},
@@ -16290,9 +16910,9 @@ local Config = {
 				RPC_SC_OnOrnamentPositionChanged = {}
 			},
 			ComponentMethod = {
+				EVENT_OnAddExtraDebugInfo = true,
 				EVENT_onEntityPositionChanged = true,
-				EVENT_onModelLoaded = true,
-				EVENT_OnAddExtraDebugInfo = true
+				EVENT_onModelLoaded = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -16329,6 +16949,10 @@ local Config = {
 		},
 		ClientWallPartComponent = {
 			NameSpace = "Entities.SpaceEntities.Home.ClientWallPartComponent",
+			Properties = {}
+		},
+		ClientHomeSeasonGiftComponent = {
+			NameSpace = "Entities.SpaceEntities.HomelandComponent.ClientHomeSeasonGiftComponent",
 			Properties = {}
 		},
 		ClientHomelandBgmComponent = {
@@ -16493,9 +17117,9 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				EVENT_onOrnamentAdd = true,
 				EVENT_onOrnamentChanged = true,
-				EVENT_onOrnamentRemove = true
+				EVENT_onOrnamentRemove = true,
+				EVENT_onOrnamentAdd = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -16510,6 +17134,10 @@ local Config = {
 					["facility.*"] = {
 						"customDict",
 						"on_facility_changed"
+					},
+					["facility.*.lockedPets"] = {
+						"customDict",
+						"on_facility_lockedPets_changed"
 					},
 					["facility.*.disable"] = {
 						"boolean",
@@ -16792,16 +17420,16 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				EVENT_ResetAllStateByEscape = true,
-				EVENT_OnCharacterStateChange = true,
+				EVENT_LeaveScene = true,
+				EVENT_AddEComponent = true,
+				EVENT_EnterScene = true,
 				tick = true,
-				onLeaveSpace = true,
+				EVENT_OnPlayerDead = true,
+				EVENT_ResetAllStateByEscape = true,
 				EVENT_BeControlled = true,
 				EVENT_PostInitialized = true,
-				EVENT_LeaveScene = true,
-				EVENT_EnterScene = true,
-				EVENT_AddEComponent = true,
-				EVENT_OnPlayerDead = true
+				onLeaveSpace = true,
+				EVENT_OnCharacterStateChange = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -16822,6 +17450,10 @@ local Config = {
 				RPC_SC_NotifyPlayerTeamChainChance = {
 					"string"
 				},
+				RPC_SC_ShowPlayerTeamChainProgress = {},
+				RPC_SC_NotifyPlayerTeamChainResult = {
+					"boolean"
+				},
 				RPC_SC_NotifyTriggerExtremeChain = {
 					"table"
 				}
@@ -16835,6 +17467,10 @@ local Config = {
 					["chainAttackInfo.inExtreme"] = {
 						"boolean",
 						"onChainAttackInfoInExtremeChanged"
+					},
+					["chainAttackInfo.teamChainPetList"] = {
+						"customList",
+						"onChainAttackInfoTeamChainPetListChanged"
 					}
 				}
 			}
@@ -16843,6 +17479,22 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientChatComponent",
 			Properties = {},
 			ServerOnlyMsg = {
+				RPC_SC_ElfinChat = {
+					"boolean",
+					"table"
+				},
+				RPC_SC_ElfinAppraise = {
+					"boolean",
+					"table"
+				},
+				RPC_SC_ElfinDislike = {
+					"boolean",
+					"table"
+				},
+				RPC_SC_ElfinDislikeOptions = {
+					"boolean",
+					"table"
+				},
 				RPC_SC_QueryShareInfoResult = {
 					"int",
 					"string",
@@ -17129,20 +17781,20 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientEffectComponent",
 			Properties = {},
 			ComponentMethod = {
+				EVENT_TimeScaleChanged = true,
+				EVENT_OnPetControlChanged = true,
+				EVENT_EnterScene = true,
+				EVENT_AddEComponent = true,
+				EVENT_OnAnimatorReady = true,
+				EVENT_OnExitVehicle = true,
+				EVENT_OnEnterVehicle = true,
+				EVENT_OnModelRefreshed = true,
 				onSkeletonLoaded = true,
-				EVENT_OnModelVisibleChange = true,
+				EVENT_onModelLoaded = true,
 				EVENT_LoseControlled = true,
 				EVENT_BeControlled = true,
-				EVENT_OnPetControlChanged = true,
-				EVENT_OnExitVehicle = true,
-				EVENT_OnAnimatorReady = true,
-				onEnterSpace = true,
-				EVENT_onModelLoaded = true,
-				EVENT_EnterScene = true,
-				EVENT_TimeScaleChanged = true,
-				EVENT_AddEComponent = true,
-				EVENT_OnEnterVehicle = true,
-				EVENT_OnModelRefreshed = true
+				EVENT_OnModelVisibleChange = true,
+				onEnterSpace = true
 			}
 		},
 		ClientEventComponent = {
@@ -17294,8 +17946,8 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientGhostEyeDetectedComponent",
 			Properties = {},
 			ComponentMethod = {
-				EVENT_onModelLoaded = true,
-				EVENT_OnModelRefreshed = true
+				EVENT_OnModelRefreshed = true,
+				EVENT_onModelLoaded = true
 			}
 		},
 		ClientGlobalSurveyComponent = {
@@ -17433,6 +18085,14 @@ local Config = {
 			},
 			PropertyCallbacks = {
 				changed = {
+					curRobEggSeasonId = {
+						"number",
+						"on_curRobEggSeasonId_changed"
+					},
+					curRobEggSeasonStage = {
+						"number",
+						"on_curRobEggSeasonStage_changed"
+					},
 					eggLv = {
 						"number",
 						"on_eggLv_changed"
@@ -17457,6 +18117,10 @@ local Config = {
 						"customDict",
 						"on_rankRewardFlag_changed"
 					},
+					onceRewardFlag = {
+						"customDict",
+						"on_onceRewardFlag_changed"
+					},
 					["rewardBoxList.*.id"] = {
 						"number",
 						"on_rewardBoxList_id_changed"
@@ -17468,6 +18132,14 @@ local Config = {
 					refreshCountDaily = {
 						"number",
 						"on_refreshCountDaily_changed"
+					},
+					eggUnlockTalentLev = {
+						"customDict",
+						"onGrabEggTalentLevelChanged"
+					},
+					["eggUnlockTalentLev.*"] = {
+						"number",
+						"onTalentLevelValueChanged"
 					},
 					robEggEvtProps = {
 						"customDict",
@@ -17481,7 +18153,7 @@ local Config = {
 						"number",
 						"on_safeBoxNum_changed"
 					},
-					seasonId = {
+					robEggChallengeSeasonId = {
 						"number",
 						"onGrabEggChallengeSeasonIdChanged"
 					},
@@ -17517,9 +18189,9 @@ local Config = {
 						"number",
 						"on_curLoadBearing_changed"
 					},
-					eggGameSuccessTimes = {
+					totalRobEggSuccessTimes = {
 						"number",
-						"on_eggGameSuccessTimes_changed"
+						"on_totalRobEggSuccessTimes_changed"
 					},
 					achievedCoin = {
 						"number",
@@ -17613,8 +18285,8 @@ local Config = {
 			},
 			ComponentMethod = {
 				EVENT_OnAnimatorReady = true,
-				EVENT_OnModelVisibleChange = true,
 				EVENT_OnMoveInputStateChanged = true,
+				EVENT_OnModelVisibleChange = true,
 				EVENT_OnCharacterStateChange = true
 			},
 			PropertyCallbacks = {
@@ -18288,6 +18960,37 @@ local Config = {
 				}
 			}
 		},
+		ClientMusicianComponent = {
+			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientMusicianComponent",
+			Properties = {
+				musicianPerformanceInfo = {
+					"MusicianPerformanceInfo",
+					{},
+					"AllClients",
+					"NPER"
+				}
+			},
+			ServerOnlyMsg = {
+				RPC_SC_OnMusicianRealtimeMusic = {
+					"table"
+				}
+			},
+			ComponentMethod = {
+				onSkeletonLoaded = true
+			},
+			PropertyCallbacks = {
+				changed = {
+					musicianPerformanceInfo = {
+						"customDict",
+						"on_musicianPerformanceInfo_changed"
+					},
+					["musicianPerformanceInfo.performanceState"] = {
+						"number",
+						"on_musicianPerformanceInfo_performanceState_changed"
+					}
+				}
+			}
+		},
 		ClientOfflineCaptureComponent = {
 			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientOfflineCaptureComponent",
 			Properties = {}
@@ -18306,6 +19009,9 @@ local Config = {
 				},
 				RPC_SC_NotifyPaySuccess = {
 					"table"
+				},
+				RPC_SC_NotifyPayDeliveryComplete = {
+					"string"
 				},
 				RPC_SC_NotifyPayCoinSuccess = {
 					"string",
@@ -18645,20 +19351,20 @@ local Config = {
 				}
 			},
 			ComponentMethod = {
-				onSkeletonLoaded = true,
-				EVENT_OnExitVehicle = true,
-				EVENT_LoseControlled = true,
-				onQuickCapture = true,
-				OnPetEat = true,
+				EVENT_ResetScene = true,
+				EVENT_AddEComponent = true,
+				EVENT_EnterScene = true,
 				OnPetProud = true,
 				EVENT_OnTeleport = true,
-				EVENT_OnCharacterStateChange = true,
-				EVENT_ResetScene = true,
+				EVENT_OnExitVehicle = true,
+				EVENT_OnEnterVehicle = true,
+				OnPetEat = true,
+				onSkeletonLoaded = true,
+				onQuickCapture = true,
+				EVENT_LoseControlled = true,
 				EVENT_ResetAllStateByEscape = true,
-				EVENT_EnterScene = true,
 				onEnterSpace = true,
-				EVENT_AddEComponent = true,
-				EVENT_OnEnterVehicle = true
+				EVENT_OnCharacterStateChange = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -18933,6 +19639,10 @@ local Config = {
 					curPetFormationIndex = {
 						"number",
 						"on_curPetFormationIndex_changed"
+					},
+					quickLinkFormation = {
+						"customList",
+						"on_quickLinkFormation_changed"
 					}
 				}
 			}
@@ -19145,6 +19855,14 @@ local Config = {
 					ecoTraceFinishRewardFlag = {
 						"boolean",
 						"onEcoTraceFinishRewardFlagChange"
+					},
+					activityWeekCatch = {
+						"customDict",
+						"on_activityWeekCatch_changed"
+					},
+					activityStarWish = {
+						"customDict",
+						"onStarWishActivityChanged"
 					},
 					arkCarnVotePet = {
 						"customDict",
@@ -19390,6 +20108,14 @@ local Config = {
 			ComponentMethod = {
 				onLeaveSpace = true,
 				onEnterSpace = true
+			},
+			PropertyCallbacks = {
+				changed = {
+					fishingCapturePersistentDataMap = {
+						"customDict",
+						"on_fishingCapturePersistentDataMap_changed"
+					}
+				}
 			}
 		},
 		ClientPlayerHomeCampComponent = {
@@ -19446,6 +20172,10 @@ local Config = {
 					curCampStaticId = {
 						"number",
 						"on_curCampStaticId_changed"
+					},
+					curCampLineUid = {
+						"number",
+						"on_curCampLineUid_changed"
 					},
 					statHomeCarOrnament = {
 						"customDict",
@@ -19692,6 +20422,38 @@ local Config = {
 					homeSeasonSubmitNextReceiveTs = {
 						"number",
 						"onHomeSeasonSubmitNextReceiveTs_changed"
+					},
+					seasonBuildingAddCount = {
+						"customDict",
+						"onSeasonBuildingAddCount_changed"
+					},
+					seasonBuildingDecorationMap = {
+						"customDict",
+						"onSeasonBuildingDecorationMap_changed"
+					},
+					seasonBuildingRewardMap = {
+						"customDict",
+						"onSeasonBuildingRewardMap_changed"
+					},
+					homeSeasonVoteCountMap = {
+						"customDict",
+						"onHomeSeasonVoteCountMap_changed"
+					},
+					campVoteMap = {
+						"customDict",
+						"onCampVoteMap_changed"
+					},
+					campVoteResultMap = {
+						"customDict",
+						"onCampVoteResultMap_changed"
+					},
+					voteRewardMap = {
+						"customDict",
+						"onVoteRewardMap_changed"
+					},
+					homeSeasonVoteSubmitDayKey = {
+						"number",
+						"onHomeSeasonVoteSubmitDayKey_changed"
 					}
 				},
 				entryAdded = {
@@ -19966,7 +20728,7 @@ local Config = {
 					"boolean"
 				},
 				RPC_SC_NpcDuelEnd = {
-					"boolean"
+					"table"
 				},
 				RPC_SC_NpcDuelInitFailed = {}
 			},
@@ -20105,12 +20867,16 @@ local Config = {
 				RPC_SC_RobEggLimitTimeEvent = {
 					"string",
 					"table"
+				},
+				RPC_SC_RobEggEbbTideEvent = {
+					"string",
+					"table"
 				}
 			},
 			ComponentMethod = {
-				EVENT_OnDropCarry = true,
+				notifyBuffTagChange = true,
 				onLeaveSpace = true,
-				notifyBuffTagChange = true
+				EVENT_OnDropCarry = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -20488,10 +21254,10 @@ local Config = {
 			Properties = {},
 			ComponentMethod = {
 				EVENT_onControlPetSwitchToAnotherPet = true,
-				EVENT_onControlPlayerSwitchToPet = true,
 				onLeaveCombat = true,
-				onEnterCombat = true,
 				EVENT_OnPetLifeDead = true,
+				onEnterCombat = true,
+				EVENT_onControlPlayerSwitchToPet = true,
 				EVENT_OnPetDestroy = true,
 				EVENT_onControlPetSwitchToPlayer = true
 			}
@@ -20671,6 +21437,25 @@ local Config = {
 				}
 			}
 		},
+		ClientSplineTeleportComponent = {
+			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientSplineTeleportComponent",
+			Properties = {},
+			ServerOnlyMsg = {
+				RPC_SC_BeginSplineTeleport = {
+					"table"
+				},
+				RPC_SC_EndSplineTeleport = {
+					"table"
+				}
+			},
+			ComponentMethod = {
+				onLoseServer = true,
+				EVENT_PostReload = true,
+				tick = true,
+				onLeaveSpace = true,
+				onEnterSpace = true
+			}
+		},
 		ClientTeamComponent = {
 			NameSpace = "Entities.SpaceEntities.PlayerComponent.ClientTeamComponent",
 			Properties = {},
@@ -20710,6 +21495,9 @@ local Config = {
 					"table",
 					"table"
 				},
+				RPC_SC_DungeonChestStates = {
+					"table"
+				},
 				RPC_SC_SyncDungeonTeamInfo = {
 					"table"
 				},
@@ -20719,6 +21507,13 @@ local Config = {
 				RPC_SC_DungeonEnterTips = {
 					"int",
 					"int",
+					"table"
+				},
+				RPC_SC_CheckTeamMemberConditionRet = {
+					"int",
+					"int",
+					"boolean",
+					"table",
 					"table"
 				},
 				RPC_SC_NewTeamInfo = {},
@@ -21153,6 +21948,20 @@ local Config = {
 					"string",
 					"table"
 				},
+				RPC_SC_SwitchSandboxNotify = {
+					"int",
+					"int"
+				},
+				RPC_SC_PrepareSandboxAssetSwitch = {
+					"string",
+					"table"
+				},
+				RPC_SC_CommitSandboxAssetSwitch = {
+					"string"
+				},
+				RPC_SC_CancelSandboxAssetSwitch = {
+					"string"
+				},
 				RPC_SC_SandboxPhaseChange = {
 					"int",
 					"int"
@@ -21221,9 +22030,9 @@ local Config = {
 			NameSpace = "Entities.SpaceEntities.VehicleEntities.ClientVehicleBodyAnimationComponent",
 			Properties = {},
 			ComponentMethod = {
+				EVENT_OnVehiclePassengerExitFinished = true,
 				EVENT_OnVehiclePassengerEnterFinished = true,
-				EVENT_onModelLoaded = true,
-				EVENT_OnVehiclePassengerExitFinished = true
+				EVENT_onModelLoaded = true
 			},
 			PropertyCallbacks = {
 				changed = {
@@ -21232,6 +22041,26 @@ local Config = {
 						"on_vehicleBodyAnimationPassengerCount_changed"
 					}
 				}
+			}
+		},
+		ClientVehicleIndependentDataComponent = {
+			NameSpace = "Entities.SpaceEntities.VehicleEntities.ClientVehicleIndependentDataComponent",
+			Properties = {},
+			ServerOnlyMsg = {
+				RPC_SC_UpdateVehicleIndependentDataState = {
+					"table"
+				},
+				RPC_SC_UpdateVehicleIndependentData = {
+					"int",
+					"int",
+					"int",
+					"int"
+				}
+			},
+			ComponentMethod = {
+				start = true,
+				onEnterSpace = true,
+				EVENT_OnAuthorityChanged = true
 			}
 		},
 		ClientVehicleRideComponent = {

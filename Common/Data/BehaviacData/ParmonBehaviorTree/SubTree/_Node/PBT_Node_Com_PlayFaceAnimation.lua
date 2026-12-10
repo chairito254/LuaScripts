@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_PlayFaceAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_PlayFaceAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_PlayFaceAnimation = {
 	behavior = {
+		version = 14,
 		useForRoute = true,
 		agenttype = "CombatAgent",
-		version = 14,
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_PlayFaceAnimation",
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				value = "0",
 				const = 0,
+				type = "float",
 				name = "tFadeTime"
 			},
 			{
-				type = "string",
 				value = "",
 				const = "",
+				type = "string",
 				name = "tFaceName"
 			}
 		},

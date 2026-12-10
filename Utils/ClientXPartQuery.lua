@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartQuery.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartQuery.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local UIConst = require("Const.UIConst")
 local json = require("json")
@@ -130,77 +130,77 @@ end
 function ClientXPartQuery._initAllPackGroup()
 	local data = {
 		{
-			name = 1419302567,
-			order = "1"
+			order = "1",
+			name = 1419302567
 		},
 		{
-			name = 1335248695,
-			order = "2"
+			order = "2",
+			name = 1335248695
 		},
 		{
-			name = 1210451004,
-			order = "3"
+			order = "3",
+			name = 1210451004
 		},
 		{
-			name = 1733741503,
-			order = "4"
+			order = "4",
+			name = 1733741503
 		},
 		{
-			name = 1151875584,
-			order = "5"
+			order = "5",
+			name = 1151875584
 		}
 	}
 	local testTitleCN = {
 		{
-			name = 1419302567,
 			title = "基础",
+			name = 1419302567,
 			order = "1"
 		},
 		{
-			name = 1335248695,
 			title = "场景",
+			name = 1335248695,
 			order = "2"
 		},
 		{
-			name = 1210451004,
 			title = "玩法",
+			name = 1210451004,
 			order = "3"
 		},
 		{
-			name = 1733741503,
 			title = "外观",
+			name = 1733741503,
 			order = "4"
 		},
 		{
-			name = 1151875584,
 			title = "其它",
+			name = 1151875584,
 			order = "5"
 		}
 	}
 	local testTitleEN = {
 		{
-			name = 1419302567,
 			title = "basic",
+			name = 1419302567,
 			order = "1"
 		},
 		{
-			name = 1335248695,
 			title = "scene",
+			name = 1335248695,
 			order = "2"
 		},
 		{
-			name = 1210451004,
 			title = "play",
+			name = 1210451004,
 			order = "3"
 		},
 		{
-			name = 1733741503,
 			title = "skin",
+			name = 1733741503,
 			order = "4"
 		},
 		{
-			name = 1151875584,
 			title = "other",
+			name = 1151875584,
 			order = "5"
 		}
 	}
@@ -243,34 +243,34 @@ function ClientXPartQuery._initAllPackItem()
 	local data1 = {
 		{
 			clsid = 23,
-			instid = 0,
 			id = 23,
+			instid = 0,
 			title = testTitleRole
 		}
 	}
 	local data2 = {
 		{
 			clsid = 24,
-			instid = 0,
 			id = 24,
+			instid = 0,
 			title = testTitleNovice
 		},
 		{
 			clsid = 25,
-			instid = 0,
 			id = 25,
+			instid = 0,
 			title = testTitleArk
 		},
 		{
 			clsid = 26,
-			instid = 0,
 			id = 26,
+			instid = 0,
 			title = testTitleWater
 		},
 		{
 			clsid = 27,
-			instid = 0,
 			id = 27,
+			instid = 0,
 			title = testTitleFire
 		}
 	}
@@ -279,8 +279,8 @@ function ClientXPartQuery._initAllPackItem()
 	local data5 = {
 		{
 			clsid = 65,
-			instid = 0,
 			id = 65,
+			instid = 0,
 			title = testTitleWorld
 		}
 	}
@@ -684,8 +684,6 @@ function ClientXPartQuery.doDownPartList(dryRun, notCompletePartID, limitKB)
 		len = #notCompletePartID
 		strList = table.val_to_str(notCompletePartID)
 	end
-
-	print(string.format("@fjs doDownPartList: run len[%d], arr[%s], stk[%s]", len, strList, debug.traceback()))
 
 	if dryRun == true then
 		return

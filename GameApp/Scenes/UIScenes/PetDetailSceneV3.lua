@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetDetailSceneV3.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetDetailSceneV3.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -391,9 +391,25 @@ function PetDetailSceneV3:trySwitchView(pageId, cb)
 	self:switchCamera(self.curPageViewId)
 end
 
+function PetDetailSceneV3:frameMainPet(templateId, pageId)
+	local scale = self:getPetTargetScale(templateId, pageId)
+
+	if pageId ~= PAGE_ID.ABILITY and pageId ~= PAGE_ID.TOPIC then
+		return scale
+	end
+
+	local _, modelPos = self:getPetTargetRotationPosition(templateId, pageId)
+	local anchor = self.petRootTransform:TransformPoint(modelPos)
+
+	return self:framePetPreview(templateId, scale, anchor, self.uiSceneCamera, {
+		transform = self.cameraGoDict[pageId].transform,
+		baseLocalPosition = self.cameraPosDict[pageId]
+	})
+end
+
 function PetDetailSceneV3:TweenPetScale(pageId)
 	if self.pageId ~= pageId and self.mainEnt then
-		local targetScale = self:getPetTargetScale(self.curShowPetTemplateId, pageId)
+		local targetScale = self:frameMainPet(self.curShowPetTemplateId, pageId)
 
 		if targetScale ~= self.mainPetScale then
 			DoTweenAnimMgr.Scale(self.mainEnt.actorId, LuaUIUtils.TweenId(ID_MAIN_PET_SCALE), Vector3.one * targetScale, SysConfigData.PetManualScaleSwitchDuration or 0.2, 0, CS.DG.Tweening.Ease.__CastFrom(6), function()
@@ -1324,7 +1340,7 @@ function PetDetailSceneV3:onSwitchPet(templateId, label, pageId, countryId, cb)
 	self:showPet(templateId, label, nil, shinyStyleId)
 	self:resetSurveyPageCamera()
 
-	self.mainPetScale = self:getPetTargetScale(templateId, pageId)
+	self.mainPetScale = self:frameMainPet(templateId, pageId)
 	self.mainEntRotation, self.mainEntPos = self:getPetTargetRotationPosition(templateId, pageId)
 
 	self:refreshEntScale(self.mainEnt, self.mainPetScale, self.mainEntRotation, self.mainEntPos)

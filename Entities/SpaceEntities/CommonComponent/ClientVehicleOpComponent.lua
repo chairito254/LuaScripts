@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVehicleOpComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVehicleOpComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -15,25 +15,25 @@ local ClientConst = require("Const.ClientConst")
 local NoticeDef = require("Common.NoticeDef")
 local SceneData = require("Data.scene_data")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local EntityManager = require("Core.Common.EntityManager")
 local Time = require("Core.Common.Time")
 local RIDE_NOTICE_KEYS = {
-	full = "VEHICLE_RIDE_FULL",
-	invite_accepted = "VEHICLE_RIDE_INVITE_ACCEPTED",
-	cancelled = "VEHICLE_RIDE_CANCELLED",
-	invite_rejected = "VEHICLE_RIDE_INVITE_REJECTED",
-	expired = "VEHICLE_RIDE_EXPIRED",
-	invite_expired = "VEHICLE_RIDE_INVITE_EXPIRED",
 	rejected = "VEHICLE_RIDE_REJECTED",
-	invite_cancelled = "VEHICLE_RIDE_INVITE_CANCELLED",
+	invite_accepted = "VEHICLE_RIDE_INVITE_ACCEPTED",
 	accepted = "VEHICLE_RIDE_ACCEPTED",
-	invite_boarded = "VEHICLE_RIDE_INVITE_BOARDED",
+	invite_rejected = "VEHICLE_RIDE_INVITE_REJECTED",
 	pending = "VEHICLE_RIDE_PENDING",
+	invite_expired = "VEHICLE_RIDE_INVITE_EXPIRED",
 	invite_pending = "VEHICLE_RIDE_INVITE_PENDING",
-	unavailable = "VEHICLE_RIDE_UNAVAILABLE"
+	invite_cancelled = "VEHICLE_RIDE_INVITE_CANCELLED",
+	unavailable = "VEHICLE_RIDE_UNAVAILABLE",
+	invite_boarded = "VEHICLE_RIDE_INVITE_BOARDED",
+	full = "VEHICLE_RIDE_FULL",
+	cancelled = "VEHICLE_RIDE_CANCELLED",
+	expired = "VEHICLE_RIDE_EXPIRED"
 }
 local VEHICLE_MOUNT_REQUEST_TIMEOUT = 5
 local RIDE_REQUEST_INVITE = 1
@@ -197,6 +197,30 @@ function ClientVehicleOpComponent:updateState()
 end
 
 function ClientVehicleOpComponent:mainPlayerMountVehicle(vehicleId)
+	local vehicle = pg.getEntityByActorId(vehicleId)
+	local config = vehicle and vehicle:getVehicleConfig()
+
+	if config and config.controllerCls == "SnowSledRideController" then
+		local featureVehicle = vehicle.featureVehicle
+
+		if IsNil(featureVehicle) then
+			pg.global.showBubbleMessageRaw(pg.getGameString("VEHICLE_RIDE_UNAVAILABLE"))
+
+			return
+		end
+
+		local controllerData = config.controllerData or {}
+		local mountMaxSideTilt = controllerData.mountMaxSideTilt or 30
+		local mountMaxPitch = controllerData.mountMaxPitch or 45
+		local exceedsMountTilt = mountMaxSideTilt < featureVehicle:GetMountSideTiltAngle() or mountMaxPitch < featureVehicle:GetMountPitchAngle()
+
+		if exceedsMountTilt or not featureVehicle:CanReachHandleHeightForMount(self.actorId) then
+			pg.global.showBubbleMessageRaw(pg.getGameString("SLED_MOUNT_SIDE_TILT"))
+
+			return
+		end
+	end
+
 	local requestId = self:beginVehicleMountRequest(vehicleId)
 
 	if requestId then
@@ -435,9 +459,9 @@ function ClientVehicleOpComponent:RPC_SC_RideVehicleRequestCreated(info)
 		headIcon = 1,
 		playerName = isInvite and info.ownerName or info.passengerName
 	}
-	local titleKey = isInvite and "VEHICLE_RIDE_INVITE_TITLE" or "VEHICLE_RIDE_APPLY_TITLE"
+	local noticeKey = isInvite and "VEHICLE_RIDE_INVITE" or "VEHICLE_RIDE_APPLY"
 
-	pg.global.ui.tips:addHudNotice(playerId, playerInfo, pg.getGameString(titleKey), info.expireAt - info.createdAt, function()
+	pg.global.ui.tips:addHudNotice(playerId, playerInfo, pg.getGameString(noticeKey), info.expireAt - info.createdAt, function()
 		return self:submitVehicleRideRequest(info, true)
 	end, function()
 		return self:submitVehicleRideRequest(info, false)

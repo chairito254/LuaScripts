@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\RuntimeDebug.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\RuntimeDebug.lua
 
 local RuntimeDebug = {}
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -140,8 +140,8 @@ local function normalizeValue(value, depth, visited)
 		end
 
 		return {
-			truncated = true,
 			type = "string",
+			truncated = true,
 			value = normalized
 		}
 	end

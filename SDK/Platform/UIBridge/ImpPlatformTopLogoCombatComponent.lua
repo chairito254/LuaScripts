@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformTopLogoCombatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformTopLogoCombatComponent.lua
 
 local M = {}
 local Utils = require("Common.Utils.Utils")
@@ -46,6 +46,7 @@ M.IDENTITY_FIELDS = {
 	"platformFamily",
 	"platform",
 	"os",
+	"isPlatformFriend",
 	"isAllowedCrossPlatform",
 	"platformUGCSwitch"
 }
@@ -754,18 +755,13 @@ function M:refreshName(force, rawName)
 				if sent ~= true and M.switchQueryStates[uidKey] == M.SwitchQueryState.Pending then
 					M.switchQueryStates[uidKey] = nil
 				end
-
-				queryState = M.switchQueryStates[uidKey]
 			else
 				M.requestOwnerPlayerInfo(ownerUid, self, "refreshName", onSwitchQueryResolved)
 			end
 
-			if queryState ~= M.SwitchQueryState.Completed then
-				return M.injectTopLogoDisplayName(displayPlayerInfo, PlatformNameMaskService:getMaskedPlayerName(ownerUid))
+			if M.switchQueryStates[uidKey] == M.SwitchQueryState.Completed then
+				displayPlayerInfo = M.getTopLogoDisplayPlayerInfo(M.getCachedPlayerInfo(ownerUid) or ownerPlayerInfo)
 			end
-
-			ownerPlayerInfo = M.getCachedPlayerInfo(ownerUid) or ownerPlayerInfo
-			displayPlayerInfo = M.getTopLogoDisplayPlayerInfo(ownerPlayerInfo)
 		end
 	end
 

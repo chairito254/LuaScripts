@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellActivityService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellActivityService.lua
 
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformShellActivityContext = require("SDK.Platform.PlatformShellActivityContext")

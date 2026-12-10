@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91165467.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91165467.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,8 +36,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -46,6 +46,9 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = false,
@@ -56,10 +59,7 @@ return {
 					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
-					pauseNearbyMonsterAI = false,
-					enhanceAmbientIntensity = false,
-					exitCatchMode = false,
-					resetAllActions = true
+					pauseNearbyMonsterAI = false
 				}
 			},
 			flowIn = {
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -82,11 +82,11 @@ return {
 				staticIdVInput = 2
 			},
 			fields = {
+				templateId = 301,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
-				templateId = 301,
 				aniStateList = {
 					"Float_Start",
 					"Float_Idle",
@@ -99,8 +99,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -116,8 +116,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

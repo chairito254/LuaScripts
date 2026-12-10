@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RuntimeUnitPhysicsTuning.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RuntimeUnitPhysicsTuning.lua
 
 local CommonConst = require("Common.Const.Const")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -13,12 +13,12 @@ local logger = LoggerManager.getLogger("RuntimeUnitPhysicsTuning")
 local Vector3 = Vector3
 local Color = Color
 local RuntimeUnitPhysicsTuning = {
-	previewAll = false,
 	previewModelHeight = true,
-	previewAppliedAll = false,
-	prefsPrefix = "runtimeUnitPhysicsTuning_",
 	previewHitBody = true,
 	previewRb = true,
+	previewAll = false,
+	previewAppliedAll = false,
+	prefsPrefix = "runtimeUnitPhysicsTuning_",
 	originalMap = {},
 	overrideMap = {}
 }

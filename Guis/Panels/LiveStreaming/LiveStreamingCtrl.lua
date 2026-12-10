@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LiveStreaming\\LiveStreamingCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LiveStreaming\\LiveStreamingCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local UICtrl = require("Guis.UICtrl")
@@ -68,6 +68,12 @@ function LiveStreamingCtrl:onOpen(info)
 				return
 			end
 
+			if not self.view then
+				pg.global.resMgr:ResDestroyObject(uiRoot)
+
+				return
+			end
+
 			self.UIRoot = uiRoot
 			self.isLoadingRoot = false
 			uiRoot.transform.position = Vector3(0, 0, 0)
@@ -118,6 +124,12 @@ function LiveStreamingCtrl:onAddNewMsg(info)
 
 	pg.global.resMgr:GetInstanceFromCacheByLua(AddressDataConst.UI_3D_LIVE_STREAMING_POP, function(itemObj, userData)
 		if IsNil(itemObj) then
+			return
+		end
+
+		if not self.view then
+			pg.global.resMgr:ResDestroyObject(itemObj)
+
 			return
 		end
 
@@ -235,6 +247,10 @@ function LiveStreamingCtrl:onRenderMsgItem(itemObj, info)
 end
 
 function LiveStreamingCtrl:clicklike(info)
+	if not self.view then
+		return
+	end
+
 	local like = #info > 4 and info[5] or 0
 
 	if like >= 1 then

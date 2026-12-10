@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityPetChoice\\VitalityPetChoiceCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityPetChoice\\VitalityPetChoiceCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
 local PetData = require("Data.pet_data")
 local EnergyMatchThemeData = require("Data.energy_match_theme_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -14,12 +15,12 @@ local CommonSwitch = require("Common.CommonSwitch")
 local VitalityPetChoiceCtrl = Class.LightClass("VitalityPetChoiceCtrl", UICtrl)
 
 VitalityPetChoiceCtrl.BonusType = {
-	Personality = "personality",
-	Ability = "ability",
-	Evolution = "evolution",
-	Form = "form",
 	Position = "position",
-	Attribute = "attribute"
+	Personality = "personality",
+	Attribute = "attribute",
+	Evolution = "evolution",
+	Ability = "ability",
+	Form = "form"
 }
 VitalityPetChoiceCtrl.BONUS_TYPE_ATTRIBUTE = "attribute"
 VitalityPetChoiceCtrl.TAG_BONUS_TYPE = "vitality"
@@ -110,15 +111,16 @@ end
 
 function VitalityPetChoiceCtrl:initTagList()
 	function self.view.listTagUList.luaRenderItem(button, _, data)
-		local txtName = button:Find("Text"):GetComponent("USDFText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txtName = objectReference:GetRefValue("txtNameUSDFText")
 
 		ClientTextUtils.setText(txtName, data.name)
 
-		local imgIcon = button:Find("Icon"):GetComponent("UImage")
+		local imgIcon = objectReference:GetRefValue("iconUImage")
 
 		imgIcon.url = data.icon
 
-		local bgIcon = button:Find("BgIcon"):GetComponent("UImage")
+		local bgIcon = objectReference:GetRefValue("bgIconUImage")
 
 		bgIcon.gameObject:SetActiveEx(data.showBG)
 	end
@@ -215,17 +217,22 @@ function VitalityPetChoiceCtrl:refreshPetItem(button, petInfo)
 		starBgUImage:SetActive(isNewStar)
 	end
 
-	panelRatingUContainer:LoadDefaultUrlManually()
-
-	local ratingUContainerReference = panelRatingUContainer.content:GetComponent("ObjectReference")
-	local numCPUSDFText = ratingUContainerReference:GetRefValue("numCPUSDFText")
-
 	imgIcon.url = LuaUIUtils.getPetIcon(petData.iconName, LuaUIUtils.PET_ICON)
 	button.enabledTooltip = false
 	self.petScoreMap[petInfo.id] = petInfo.scoreData
 	petInfo.score = petInfo.scoreData.totalScore
 
-	ClientTextUtils.setText(numCPUSDFText, petInfo.scoreData.totalScore)
+	local view = self.view
+
+	PetCardAsyncUtils.loadContent(panelRatingUContainer, function()
+		return self._isOpen and self.view == view and view and not view._destroyed and NotNil(button) and button.dataFromUList == petInfo
+	end, function(content)
+		content.gameObject:SetActiveEx(true)
+
+		local refs = content:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(refs:GetRefValue("numCPUSDFText"), petInfo.scoreData.totalScore)
+	end)
 	iconEvolveUImage.gameObject:SetActiveEx(false)
 
 	petInfo.scoreListData = self:getScoreListData(petInfo.scoreData)
@@ -282,7 +289,8 @@ function VitalityPetChoiceCtrl:addListener()
 	end
 
 	function self.view.scoreUList.luaRenderItem(button, index, data)
-		local txt = button:Find("Text"):GetComponent("USDFText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txt = objectReference:GetRefValue("txtNameUSDFText")
 
 		ClientTextUtils.setText(txt, data.name .. ": " .. data.score)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Range_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Range_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -2374,11 +2374,11 @@ local ST_Monster_AutoCombat_Range_Rogue = {
 																																							properties = {},
 																																							attachments = {
 																																								{
-																																									precondition = true,
-																																									id = "135",
-																																									transition = false,
-																																									class = "Precondition",
 																																									effector = false,
+																																									transition = false,
+																																									id = "135",
+																																									precondition = true,
+																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2547,11 +2547,11 @@ local ST_Monster_AutoCombat_Range_Rogue = {
 																																	properties = {},
 																																	attachments = {
 																																		{
-																																			precondition = true,
-																																			id = "135",
-																																			transition = false,
-																																			class = "Precondition",
 																																			effector = false,
+																																			transition = false,
+																																			id = "135",
+																																			precondition = true,
+																																			class = "Precondition",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -2645,11 +2645,11 @@ local ST_Monster_AutoCombat_Range_Rogue = {
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															precondition = true,
-																																															id = "104",
-																																															transition = false,
-																																															class = "Precondition",
 																																															effector = false,
+																																															transition = false,
+																																															id = "104",
+																																															precondition = true,
+																																															class = "Precondition",
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"
@@ -2755,11 +2755,11 @@ local ST_Monster_AutoCombat_Range_Rogue = {
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															precondition = true,
-																																															id = "109",
-																																															transition = false,
-																																															class = "Precondition",
 																																															effector = false,
+																																															transition = false,
+																																															id = "109",
+																																															precondition = true,
+																																															class = "Precondition",
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"

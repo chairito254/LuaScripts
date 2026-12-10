@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\QuestModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\QuestModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -23,9 +23,9 @@ local Class = require("Core.Framework.Class")
 local QuestModel = Class.LightClass("QuestModel", UIModel)
 
 QuestModel.MainStoryType = {
-	Animal = 3,
 	Regonial = 2,
-	Chapter = 1
+	Chapter = 1,
+	Animal = 3
 }
 QuestModel.VXAniName = {
 	Chapter_Story_Item_In = {
@@ -72,7 +72,7 @@ function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 
 				if reveal and QuestUtils.isWorldRumorEntry(quest.questId) then
 					if selectedAreaIds == nil then
-						selectedAreaIds = pg.game.map:getMapAreaSelectedSetting()
+						selectedAreaIds = pg.game.map:getMapAreaSelectedSetting(mainType)
 					end
 
 					local location = self:getClueLocationId(quest.questId)
@@ -175,7 +175,7 @@ function QuestModel:getAllChapterTypes(mainType, selectIdQuestId)
 
 							if mainType == QuestConst.MainType.Adventure then
 								if selectedAreaIds == nil then
-									selectedAreaIds = pg.game.map:getMapAreaSelectedSetting()
+									selectedAreaIds = pg.game.map:getMapAreaSelectedSetting(mainType)
 								end
 
 								if selectedAreaIds ~= nil and next(selectedAreaIds) then
@@ -351,8 +351,8 @@ function QuestModel:checkAreaCanShow(mainType, selectedAreaIds, locationId)
 	return canShow
 end
 
-function QuestModel:getMapAreaFilterIntro()
-	self.countryAreaList = pg.game.map:getMapAreaSelectedSetting()
+function QuestModel:getMapAreaFilterIntro(mainType)
+	self.countryAreaList = pg.game.map:getMapAreaSelectedSetting(mainType)
 
 	if next(self.countryAreaList) then
 		local countTryName, mapAreaName, smallMapAreaCount

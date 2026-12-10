@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoEggTransmitter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoEggTransmitter.lua
 
 local Class = require("Core.Framework.Class")
 local AddressDataConst = require("Const.AddressDataConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoItem = require("Guis.Panels.TopLogo.Node.TopLogoItem")
 local TopLogoEggStateComponent = require("Guis.Panels.TopLogo.Component.TopLogoEggStateComponent")

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_69589121.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_69589121.lua
 
 return {
+	dialogueId = 69589121,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 69589121,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -30,6 +30,9 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -41,10 +44,12 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						chat = false,
+						callFriends = true,
+						bubble = false,
+						alert = true,
+						battleRoom = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -55,12 +60,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = false,
-						callFriends = true,
-						bubble = false,
-						alert = true,
-						battleRoom = true
+						combat = true
 					}
 				}
 			},
@@ -70,14 +70,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				},
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -86,17 +86,17 @@ return {
 			kind = 13,
 			valueIn = {
 				npcIdVInput = {
-					nodeId = 7,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 7
 				}
 			},
 			fields = {
-				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0
+				cameraPreset = 0,
+				resetOrientation = true
 			},
 			flowIn = {
 				In = 0
@@ -104,8 +104,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -122,8 +122,8 @@ return {
 			},
 			fields = {
 				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 8,
@@ -131,7 +131,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -146,8 +150,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -164,8 +168,8 @@ return {
 			},
 			fields = {
 				skipTime = 3,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 11,
@@ -173,7 +177,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -188,8 +196,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -202,8 +210,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

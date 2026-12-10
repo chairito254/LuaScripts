@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformInviteTokenService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformInviteTokenService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local Time = require("Core.Common.Time")
@@ -8,11 +8,11 @@ local PlatformInviteTokenService = {}
 
 PlatformInviteTokenService.TokenType = PlatformShellConst.TokenType
 PlatformInviteTokenService.ErrorCode = {
-	SEND_FAILED = "send_failed",
 	CLEARED = "cleared",
 	INVALID_TOKEN_TYPE = "invalid_token_type",
 	SUCCESS = "success",
-	TIMEOUT = "timeout"
+	TIMEOUT = "timeout",
+	SEND_FAILED = "send_failed"
 }
 PlatformInviteTokenService.REQUEST_TIMEOUT = 10
 PlatformInviteTokenService.FRESH_MARGIN = 30

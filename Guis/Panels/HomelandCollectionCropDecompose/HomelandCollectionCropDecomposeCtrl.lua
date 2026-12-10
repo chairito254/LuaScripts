@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDecompose\\HomelandCollectionCropDecomposeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDecompose\\HomelandCollectionCropDecomposeCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandCollectionCropDecomposeCtrl")
 local Class = require("Core.Framework.Class")
@@ -13,7 +13,7 @@ local HomelandCollectionCropDecomposeCtrl = Class.LightClass("HomelandCollection
 HomelandCollectionCropDecomposeCtrl.messages = {}
 
 function HomelandCollectionCropDecomposeCtrl:getManagedBlurEffect()
-	return self.view and self.view.transform:GetComponentInChildren(typeof(CS.UIBlurEffect))
+	return self.view and self.view.bgBlurUIBlurEffect
 end
 
 function HomelandCollectionCropDecomposeCtrl:onCreate(info)
@@ -53,7 +53,7 @@ function HomelandCollectionCropDecomposeCtrl:addListener()
 		self:setAllCropsSelected(not self.view.btnAllSelectedUButton.isSelected)
 	end
 
-	self.numSelector = self.view.btnInputUButton:GetComponentInParent(typeof(CS.XGUI.UNumSelector))
+	self.numSelector = self.view.numSelectorUNumSelector
 
 	function self.numSelector.luaValueChanged(value)
 		self:setCurrentSelectedCount(value)
@@ -116,8 +116,10 @@ function HomelandCollectionCropDecomposeCtrl:refreshCropListData()
 	self.seasonCropListData = {}
 	self.cropDataByItemId = {}
 
+	local collectedMap = pg.me.homeSeasonMutationCollectedMap or {}
+
 	for itemId, collectionInfo in pairs(HomeSeasonMutationCollectionData) do
-		if collectionInfo.seasonId == self.seasonId then
+		if collectionInfo.seasonId == self.seasonId and collectedMap[itemId] ~= nil then
 			local itemCount = ClientUtils.getItemCountById(itemId)
 
 			if pg.me:isInSelfHomeland() then
@@ -297,8 +299,8 @@ function HomelandCollectionCropDecomposeCtrl:getRewardListData()
 
 	for rewardItemId, rewardItemCount in pairs(rewardCountByItemId) do
 		rewardListData[#rewardListData + 1] = {
-			type = 0,
 			tIndex = 0,
+			type = 0,
 			id = rewardItemId,
 			num = rewardItemCount
 		}

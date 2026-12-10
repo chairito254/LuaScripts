@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87822340.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87822340.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 87822340,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,12 +30,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideAllUI = false,
-					disableSpaceFollow = true,
-					applyStateConflict = false,
-					pauseNearbyMonsterAI = false,
-					enhanceAmbientIntensity = false,
-					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
 					modeType = 0,
@@ -43,7 +37,13 @@ return {
 					hideTopLogo = false,
 					hideMarkShare = false,
 					hideInteractionSign = false,
-					showHud = false
+					showHud = false,
+					hideAllUI = false,
+					disableSpaceFollow = true,
+					applyStateConflict = false,
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false
 				}
 			},
 			flowIn = {
@@ -73,12 +73,12 @@ return {
 				}
 			},
 			fields = {
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -103,6 +103,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 87822038,
@@ -137,6 +141,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 87822038,
@@ -171,6 +179,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 87822038,
@@ -205,6 +217,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 87822038,

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LeylineTree\\LeylineTreeView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LeylineTree\\LeylineTreeView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -59,6 +59,9 @@ function LeylineTreeView:findObjects()
 	self.progressCountDown1 = self.objectReference:GetRefValue("progressCountDown1")
 	self.progressCountDown2 = self.objectReference:GetRefValue("progressCountDown2")
 	self.progressCountDown3 = self.objectReference:GetRefValue("progressCountDown3")
+	self.energyButton1UButton = self.objectReference:GetRefValue("energyButton1UButton")
+	self.energyButton2UButton = self.objectReference:GetRefValue("energyButton2UButton")
+	self.energyButton3UButton = self.objectReference:GetRefValue("energyButton3UButton")
 	self.btnWeatherUButton = self.objectReference:GetRefValue("btnWeatherUButton")
 	self.disableButtonUButton = self.objectReference:GetRefValue("disableButtonUButton")
 	self.weatherRequiredTip = self.objectReference:GetRefValue("weatherRequiredTip")

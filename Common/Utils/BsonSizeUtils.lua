@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\BsonSizeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\BsonSizeUtils.lua
 
 local BsonSizeUtils = {}
 local BSON_TYPE_BYTES = {
-	["nil"] = 0,
 	boolean = 1,
+	string = 5,
 	number = 8,
-	string = 5
+	["nil"] = 0
 }
 
 local function getBsonKeySize(key)

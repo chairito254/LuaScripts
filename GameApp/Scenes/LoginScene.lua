@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\LoginScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\LoginScene.lua
 
 local UIConst = require("Const.UIConst")
 local BaseScene = require("GameApp.Scenes.BaseScene")
@@ -9,7 +9,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local logger = LoggerManager.getLogger("LoginScene")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local FeedRevisit = require("GameApp.Feed.FeedRevisit")
 local LoginScene = Class.LightClass("LoginScene", BaseScene)
 
@@ -36,6 +36,9 @@ end
 
 function LoginScene:openLoginUI()
 	local ok, err = xpcall(function()
+		pg.global.sdkManager:reportLoadingStep("boot_login_entry", "", {
+			step = "login_ui_request"
+		})
 		pg.global.ui:closeAllUIPanel({
 			[UIConst.UI_ID_TIPS] = true,
 			[UIConst.UI_ID_TOPLOGO] = true
@@ -43,6 +46,15 @@ function LoginScene:openLoginUI()
 		pg.global.ui:open(UIConst.UI_ID_TIPS)
 		pg.global.ui:open(UIConst.UI_ID_LOGIN, nil, function()
 			local sdkManager = pg.global.sdkManager
+			local login = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOGIN)
+
+			if not login or not login.view or not login:checkUIAssetReady() or not login:checkUIOpen() then
+				sdkManager:reportLoadingStep("boot_login_entry", "", {
+					step = "login_ui_callback",
+					reason = "login_view_unavailable"
+				})
+			end
+
 			local isRevisit = FeedRevisit.hasPending() or FeedRevisit.isRevisit(sdkManager:getSidebarFocusData())
 
 			if not isRevisit and sdkManager:isDouyinCloudChannel() and not sdkManager:getIsFeedScene() then
@@ -56,6 +68,11 @@ function LoginScene:openLoginUI()
 	end, debug.traceback)
 
 	if not ok then
+		pg.global.sdkManager:reportLoadingStep("boot_error", "blocked", {
+			error_code = "login_ui_open_exception",
+			reason = "login_ui_open_failed"
+		})
+
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			logger:error("open login ui failed: %s", tostring(err))
 		end

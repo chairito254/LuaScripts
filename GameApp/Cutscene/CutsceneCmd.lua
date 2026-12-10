@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Cutscene\\CutsceneCmd.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Cutscene\\CutsceneCmd.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
@@ -417,7 +417,7 @@ function CutsceneCmd:setEventCallback(callback)
 	self.eventCallback = callback
 end
 
-function CutsceneCmd:play(endCallback)
+function CutsceneCmd:play(endCallback, waitForStart, onStarted)
 	if not self.cutscene:IsResValid() then
 		self.endCallback = endCallback
 
@@ -438,7 +438,25 @@ function CutsceneCmd:play(endCallback)
 		self:setRefEntityByTemplateId(self.extraData.bindTemplateId or bindEntity.templateId, bindEntity)
 	end
 
-	self.cutscene:Play()
+	if waitForStart then
+		local started = false
+
+		waitForStart(self, function()
+			if started or self.playState ~= ClientConst.CUTSCENE_STATE_READY or IsNil(self.cutscene) then
+				return
+			end
+
+			started = true
+
+			self.cutscene:Play()
+
+			if onStarted then
+				onStarted()
+			end
+		end)
+	else
+		self.cutscene:Play()
+	end
 end
 
 function CutsceneCmd:setStopTime(stopTime, endCallback)
@@ -586,6 +604,12 @@ function CutsceneCmd:onTimelinePreEnd()
 end
 
 function CutsceneCmd:onTimelineResInvalid()
+	if self._valleyLoadingStarted then
+		self._valleyLoadingInterrupted = true
+	end
+
+	self.extraData.loadingTimelineValley = nil
+
 	self:onTimelinePreEnd()
 	self:onTimelineEnd()
 end

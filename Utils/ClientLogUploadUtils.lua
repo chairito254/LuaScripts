@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientLogUploadUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientLogUploadUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -21,52 +21,52 @@ local MAX_UPLOAD_HEAD_LOG_RAW_SIZE = 131072
 local MAX_UPLOAD_RECENT_LOG_RAW_SIZE = 10485760
 local RUNTIME_PLATFORM_LOG_CONFIGS = {
 	WindowsEditor = {
-		uploadFolder = "editor",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "editor"
 	},
 	WindowsPlayer = {
-		uploadFolder = "win",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "win"
 	},
 	OSXEditor = {
-		uploadFolder = "editor",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "editor"
 	},
 	OSXPlayer = {
-		uploadFolder = "mac",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "mac"
 	},
 	LinuxEditor = {
-		uploadFolder = "editor",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "editor"
 	},
 	LinuxPlayer = {
-		uploadFolder = "linux",
-		useUnityLogPath = true
+		useUnityLogPath = true,
+		osType = "linux"
 	},
 	Android = {
-		uploadFolder = "android",
-		useUnityLogPath = false
+		useUnityLogPath = false,
+		osType = "android"
 	},
 	IPhonePlayer = {
-		uploadFolder = "ios",
-		useUnityLogPath = false
+		useUnityLogPath = false,
+		osType = "ios"
 	},
 	OpenHarmony = {
-		uploadFolder = "harmony",
-		useUnityLogPath = false
+		useUnityLogPath = false,
+		osType = "harmony"
 	},
 	PS5 = {
-		uploadFolder = "ps5",
-		useUnityLogPath = false
+		useUnityLogPath = false,
+		osType = "ps5"
 	},
 	GameCoreXboxSeries = {
-		uploadFolder = "xbox",
-		useUnityLogPath = false
+		useUnityLogPath = false,
+		osType = "xbox"
 	}
 }
 local _isSupportedPlatform = false
-local _uploadFolder, _useUnityLogPath, _logFullPath, _logPrevFullPath
+local _osType, _useUnityLogPath, _logFullPath, _logPrevFullPath
 local _isLogPrevUploaded = false
 local _lastSuccessfulUploadTime = 0
 local _uploadRequestStartTime = 0
@@ -91,14 +91,14 @@ local function initLogModule()
 	end
 
 	_isSupportedPlatform = false
-	_uploadFolder = config.uploadFolder
+	_osType = config.osType
 	_useUnityLogPath = config.useUnityLogPath
 
-	if _uploadFolder == nil or type(_uploadFolder) ~= "string" or _useUnityLogPath == nil or type(_useUnityLogPath) ~= "boolean" then
+	if _osType == nil or type(_osType) ~= "string" or _useUnityLogPath == nil or type(_useUnityLogPath) ~= "boolean" then
 		_isSupportedPlatform = false
 
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("无效的日志上传配置, 请检查, 当前平台: %s, _uploadFolder变量类型: %s, _useUnityLogPath变量类型: %s", UnityPlatform, type(_uploadFolder), type(_useUnityLogPath))
+			logger:error("无效的日志上传配置, 请检查, 当前平台: %s, _osType变量类型: %s, _useUnityLogPath变量类型: %s", UnityPlatform, type(_osType), type(_useUnityLogPath))
 		end
 
 		return
@@ -451,9 +451,9 @@ end
 
 local function onUploadCallback(logName, isPrevLogUpload, success, httpStatus, error)
 	if not success then
-		logger:error("Upload log failed, %s: %s, http status: %s, error: %s", _uploadFolder, logName, httpStatus, error)
+		logger:error("Upload log failed, %s: %s, http status: %s, error: %s", _osType, logName, httpStatus, error)
 	elseif LoggerManager.checkLogger(LoggerConst.INFO) then
-		logger:info("Upload log success, %s: %s, http status: %s", _uploadFolder, logName, httpStatus)
+		logger:info("Upload log success, %s: %s, http status: %s", _osType, logName, httpStatus)
 	end
 
 	if isPrevLogUpload then
@@ -482,7 +482,7 @@ local function body2LogString(body)
 	if bodyType == "table" then
 		log = table.val_to_str(body)
 	elseif bodyType == "string" then
-		log = #body <= 1024 and body or "string#" .. #body
+		log = #body <= 4096 and body or "string#" .. #body
 	else
 		log = tostring(body)
 	end
@@ -542,7 +542,12 @@ local function createMultipartData(fields, filename, fileContent)
 			table.insert(parts, delimiter)
 			table.insert(parts, string.format("Content-Disposition: form-data; name=\"%s\"", key))
 			table.insert(parts, "")
-			table.insert(parts, tostring(value))
+
+			if type(value) == "table" then
+				table.insert(parts, json.encode(value))
+			else
+				table.insert(parts, tostring(value))
+			end
 		end
 	end
 
@@ -609,32 +614,36 @@ local function getRawFpAccountId()
 	return pg.global.sdkManager:getAccountId()
 end
 
-local function getSafeFpAccountId()
-	local accountId = getRawFpAccountId()
+local function getSafeChannelTag()
+	local channelTag = getRawFpAccountId()
 
-	if not accountId or accountId == "" then
-		return "0"
+	if not channelTag or channelTag == "" then
+		if IsGLDeclared("ClientConfigSDKChannelName") and ClientConfigSDKChannelName and ClientConfigSDKChannelName ~= "" then
+			channelTag = ClientConfigSDKChannelName
+		else
+			channelTag = "0"
+		end
 	end
 
 	local repl = "_"
 
-	if string.find(accountId, "_", 1, true) then
+	if string.find(channelTag, "_", 1, true) then
 		repl = "-"
 	end
 
-	return string.gsub(accountId, "[^%w%-_]", repl)
+	return string.gsub(channelTag, "[^%w%-_]", repl)
 end
 
 local function createHttpApiRequestId(zstdRaw)
-	local fpAccountIdId = getSafeFpAccountId()
+	local channelTag = getSafeChannelTag()
 	local uid = getSafeUid()
 	local ms = math.floor(Time.getMillisecondUTC())
 	local us = math.floor(Time.getMicrosecond())
 
-	return string.format("%s_%s_%x_%x_%x", fpAccountIdId, uid, ms, us, #zstdRaw)
+	return string.format("%s_%s_%x_%x_%x", channelTag, uid, ms, us, #zstdRaw)
 end
 
-local function uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload)
+local function uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload, uploadTag)
 	local function requestCallback(success, httpStatus, error, response)
 		if not success or httpStatus ~= 200 then
 			onUploadCallback(logName, isPrevLogUpload, success, httpStatus, httpStatus == 200 and error or response)
@@ -664,8 +673,15 @@ local function uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload)
 		["Content-Encoding"] = "zstd",
 		["Content-Type"] = "application/octet-stream",
 		request_id = createHttpApiRequestId(logZstdRaw),
-		path = _uploadFolder,
-		["Content-Disposition"] = string.format("attachment; filename=\"%s.log\"", logName)
+		path = _osType,
+		raw_path = isPrevLogUpload and _logPrevFullPath or _logFullPath,
+		upload_tag = uploadTag and uploadTag:match("^%s*(.-)%s*$") or "",
+		os_type = _osType,
+		game_channel = ClientConfigGameChannelName,
+		client_version = ClientFullVersion,
+		["Content-Disposition"] = string.format("attachment; filename=\"%s.log\"", logName),
+		client_config = type(ClientConfigJson) == "string" and ClientConfigJson:find("%S") and ClientConfigJson or ClientConfig,
+		switch_config = type(SwitchConfigJson) == "string" and SwitchConfigJson:find("%S") and SwitchConfigJson or SwitchConfig
 	}
 	local fileName = logName .. ".log.zst"
 	local body, header = createMultipartData(multipartData, fileName, logZstdRaw)
@@ -676,7 +692,7 @@ local function uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload)
 	sendHttpRequest(host, method, API_PATH_UPLOAD, header, body, true, requestCallback)
 end
 
-local function uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload)
+local function uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload, uploadTag)
 	local function signatureCallback(success, httpStatus, error, response)
 		if not success or httpStatus ~= 200 then
 			onUploadCallback(logName, isPrevLogUpload, false, httpStatus, httpStatus == 200 and error or response)
@@ -746,27 +762,39 @@ local function uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload)
 		["Content-Encoding"] = "zstd",
 		["Content-Type"] = "application/octet-stream",
 		request_id = createHttpApiRequestId(logZstdRaw),
-		path = _uploadFolder,
+		path = _osType,
 		file_name = logName .. ".log.zst",
 		file_size = #logZstdRaw,
+		raw_path = isPrevLogUpload and _logPrevFullPath or _logFullPath,
+		upload_tag = uploadTag and uploadTag:match("^%s*(.-)%s*$") or "",
+		os_type = _osType,
+		game_channel = ClientConfigGameChannelName,
+		client_version = ClientFullVersion,
 		["Content-Disposition"] = string.format("attachment; filename=\"%s.log\"", logName)
 	}
+
+	if type(ClientConfigJson) == "string" and type(SwitchConfigJson) == "string" and SwitchConfigJson:find("%S") and ClientConfigJson:find("%S") then
+		body = string.format("%s,\"client_config\":%s,\"switch_config\":%s}", json.encode(body):sub(1, -2), ClientConfigJson, SwitchConfigJson)
+	else
+		body.client_config = ClientConfig
+		body.switch_config = SwitchConfig
+		body = json.encode(body)
+	end
+
 	local header = {
-		Accept = "application/json",
 		["Content-Type"] = "application/json",
+		Accept = "application/json",
 		Authorization = API_BEARER_AUTH
 	}
 	local HttpRequest = require("Core.Net.Http.HttpRequest")
 	local host = getHttpUploadHost()
 	local method = HttpRequest.Method.POST
 
-	body = json.encode(body)
-
 	sendHttpRequest(host, method, API_PATH_SIGN, header, body, true, signatureCallback)
 end
 
 local function uploadByClientService(logName, logZstdRaw, isPrevLogUpload)
-	local key = string.format("%s/%s.log.zst", _uploadFolder, logName)
+	local key = string.format("%s/%s.log.zst", _osType, logName)
 
 	local function serviceCallback(_, uploadSuccess, errorType, httpStatus)
 		onUploadCallback(logName, isPrevLogUpload, uploadSuccess, httpStatus, errorType)
@@ -775,26 +803,26 @@ local function uploadByClientService(logName, logZstdRaw, isPrevLogUpload)
 	ClientUtils.addBinaryResource(OSS_RESOURCE_TYPE, key, logZstdRaw, serviceCallback)
 end
 
-local function uploadImpl(logName, logZstdRaw, isPrevLogUpload)
+local function uploadImpl(logName, logZstdRaw, isPrevLogUpload, uploadTag)
 	if UPLOAD_API_TYPE == 0 then
 		uploadByClientService(logName, logZstdRaw, isPrevLogUpload)
 	elseif UPLOAD_API_TYPE == 1 then
-		uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload)
+		uploadByHttpApiV1(logName, logZstdRaw, isPrevLogUpload, uploadTag)
 	elseif UPLOAD_API_TYPE == 2 then
-		uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload)
+		uploadByHttpApiV2(logName, logZstdRaw, isPrevLogUpload, uploadTag)
 	else
 		onUploadCallback(logName, isPrevLogUpload, false, -1, "Unknown upload api type: " .. UPLOAD_API_TYPE)
 	end
 end
 
 local function getLogName(millisecondUTC, logSize)
-	local fpAccountId = getSafeFpAccountId()
+	local channelTag = getSafeChannelTag()
 	local uid = getSafeUid()
 
-	return string.format("%s_%s_%s_%x", fpAccountId, uid, millisecondUTC, logSize)
+	return string.format("%s_%s_%s_%x", channelTag, uid, millisecondUTC, logSize)
 end
 
-local function silentUploadPrevLog(millisecondUTC)
+local function silentUploadPrevLog(millisecondUTC, uploadTag)
 	if _isLogPrevUploaded or not _logPrevFullPath or _logPrevFullPath == "" then
 		return
 	end
@@ -810,13 +838,13 @@ local function silentUploadPrevLog(millisecondUTC)
 	local logName = getLogName(millisecondUTC, #logZstdRaw)
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
-		logger:info("Start upload prev log, %s: %s, raw size: %.1f KB, log path: %s", _uploadFolder, logName, #logZstdRaw / 1024, _logPrevFullPath)
+		logger:info("Start upload prev log, %s: %s, raw size: %.1f KB, log path: %s", _osType, logName, #logZstdRaw / 1024, _logPrevFullPath)
 	end
 
-	uploadImpl(logName, logZstdRaw, true)
+	uploadImpl(logName, logZstdRaw, true, uploadTag)
 end
 
-function ClientLogUploadUtils.uploadLog()
+function ClientLogUploadUtils.uploadLog(uploadTag)
 	if not _isSupportedPlatform then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			logger:error("当前平台不支持或未成功初始化日志上传模块, 该方法正常不应被触发, 平台: %s", tostring(UnityPlatform))
@@ -848,17 +876,30 @@ function ClientLogUploadUtils.uploadLog()
 		return false
 	end
 
-	if not _uploadFolder or _uploadFolder == "" then
+	if not _osType or _osType == "" then
 		logger:error("Can't upload log, upload folder is nil or empty")
 		ClientUtils.showBubbleMessageRaw(pg.getGameString("UPLOAD_LOG_INIT_FAILED"))
 
 		return false
 	end
 
+	if uploadTag ~= nil and type(uploadTag) ~= "string" then
+		local encodeSuccess, jsonResult = pcall(json.encode, uploadTag)
+
+		if not encodeSuccess then
+			logger:error("Can't encode upload tag to json, type: %s, err: %s", type(uploadTag), jsonResult)
+			ClientUtils.showBubbleMessageRaw(pg.getGameString("UPLOAD_LOG_INIT_FAILED"))
+
+			return false
+		end
+
+		uploadTag = tostring(jsonResult)
+	end
+
 	local millisecondUTC = math.floor(Time.getMillisecondUTC())
 
-	logger:info("[%s][%s] Ready upload log, fpAccountId: %s, uid: %s, path: %s", millisecondUTC, _uploadFolder, getRawFpAccountId(), getSafeUid(), _logFullPath)
-	pcall(silentUploadPrevLog, millisecondUTC - 1)
+	logger:info("[%s][%s] Ready upload log, fpAccountId: %s, uid: %s, path: %s", millisecondUTC, _osType, getRawFpAccountId(), getSafeUid(), _logFullPath)
+	pcall(silentUploadPrevLog, millisecondUTC - 1, uploadTag)
 
 	if not _useUnityLogPath then
 		local flushSuccess, flushError = pcall(CS.FunPlus.WorldX.Utils.DeviceLogPersister.FlushImmediate)
@@ -879,16 +920,16 @@ function ClientLogUploadUtils.uploadLog()
 	local logName = getLogName(millisecondUTC, #logZstdRaw)
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
-		logger:info("Start upload log, %s: %s, raw size: %.1f KB", _uploadFolder, logName, #logZstdRaw / 1024)
+		logger:info("Start upload log, %s: %s, raw size: %.1f KB", _osType, logName, #logZstdRaw / 1024)
 	end
 
 	_uploadRequestStartTime = nowDeviceTime
 
 	ClientUtils.showBubbleMessageRaw(pg.getGameString("UPLOAD_LOG_START"))
-	uploadImpl(logName, logZstdRaw, false)
+	uploadImpl(logName, logZstdRaw, false, uploadTag)
 	ClientUtils.gc()
 
-	return true
+	return true, logName
 end
 
 function ClientLogUploadUtils.isSupportedPlatform()

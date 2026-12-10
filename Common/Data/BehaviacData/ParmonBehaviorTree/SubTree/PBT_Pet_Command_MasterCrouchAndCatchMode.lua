@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Command_MasterCrouchAndCatchMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Command_MasterCrouchAndCatchMode.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_Command_MasterCrouchAndCatchMode = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_Pet_Command_MasterCrouchAndCatchMode",
 		useForRoute = false,
 		version = 5,
 		agenttype = "PetAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_Pet_Command_MasterCrouchAndCatchMode",
 		properties = {},
 		pars = {},
 		attachments = {},
@@ -28,10 +28,10 @@ local PBT_Pet_Command_MasterCrouchAndCatchMode = {
 						},
 						attachments = {
 							{
+								id = "6",
 								transition = false,
 								effector = false,
 								precondition = true,
-								id = "6",
 								class = "Precondition",
 								properties = {
 									{
@@ -56,10 +56,10 @@ local PBT_Pet_Command_MasterCrouchAndCatchMode = {
 								}
 							},
 							{
+								id = "7",
 								transition = false,
 								effector = false,
 								precondition = true,
-								id = "7",
 								class = "Precondition",
 								properties = {
 									{
@@ -84,10 +84,10 @@ local PBT_Pet_Command_MasterCrouchAndCatchMode = {
 								}
 							},
 							{
+								id = "11",
 								transition = false,
 								effector = false,
 								precondition = true,
-								id = "11",
 								class = "Precondition",
 								properties = {
 									{
@@ -112,10 +112,10 @@ local PBT_Pet_Command_MasterCrouchAndCatchMode = {
 								}
 							},
 							{
+								id = "5",
 								transition = false,
 								effector = false,
 								precondition = true,
-								id = "5",
 								class = "Precondition",
 								properties = {
 									{

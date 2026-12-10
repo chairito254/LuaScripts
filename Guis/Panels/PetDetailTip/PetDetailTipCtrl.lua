@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDetailTip\\PetDetailTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDetailTip\\PetDetailTipCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -35,10 +35,10 @@ PetDetailTipCtrl.SKILL_TYPE_NAME = {
 	"SP_SKILL"
 }
 PetDetailTipCtrl.SKILL_TYPE = {
-	normal = "normal",
 	skill = "skill",
 	appear = "appear",
-	ultimate = "ultimate"
+	ultimate = "ultimate",
+	normal = "normal"
 }
 
 local templateId = 1023300

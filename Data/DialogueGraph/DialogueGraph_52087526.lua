@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_52087526.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_52087526.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,8 +29,8 @@ return {
 			kind = 5,
 			valueIn = {
 				entityIdVInput = {
-					portId = "Value",
-					nodeId = 7
+					nodeId = 7,
+					portId = "Value"
 				}
 			},
 			fields = {
@@ -46,8 +46,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -59,38 +59,37 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "Value",
-					nodeId = 8
+					nodeId = 8,
+					portId = "Value"
 				},
 				targetPositionVInput = {
-					portId = "OutPosition",
-					nodeId = 10
+					nodeId = 10,
+					portId = "OutPosition"
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
 							time = 0,
+							weightedMode = 0,
+							value = 0,
+							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							value = 0
+							inTangent = 0
 						},
 						{
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
 							time = 1,
+							weightedMode = 0,
+							value = 1,
+							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							value = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -101,8 +100,8 @@ return {
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -111,8 +110,8 @@ return {
 			kind = 5,
 			valueIn = {
 				entityIdVInput = {
-					portId = "Value",
-					nodeId = 8
+					nodeId = 8,
+					portId = "Value"
 				}
 			},
 			fields = {
@@ -128,8 +127,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -138,8 +137,8 @@ return {
 			kind = 5,
 			valueIn = {
 				entityIdVInput = {
-					portId = "Value",
-					nodeId = 7
+					nodeId = 7,
+					portId = "Value"
 				}
 			},
 			fields = {
@@ -155,8 +154,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -172,8 +171,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -182,24 +181,24 @@ return {
 			kind = 43,
 			valueIn = {
 				dialogsetIDVInput = {
-					portId = "Value",
-					nodeId = 11
+					nodeId = 11,
+					portId = "Value"
 				},
 				sceneIDVinput = {
-					portId = "Value",
-					nodeId = 9
+					nodeId = 9,
+					portId = "Value"
 				},
 				slotIDVInput = {
-					portId = "Value",
-					nodeId = 12
+					nodeId = 12,
+					portId = "Value"
 				}
 			}
 		}
 	},
 	blackboard = {
+		DialogSetID = 0,
 		BestuckSlotID = 0,
 		BestuckID = 0,
-		AskhelpID = 0,
-		DialogSetID = 0
+		AskhelpID = 0
 	}
 }

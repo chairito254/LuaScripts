@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchSurveyCompleted\\PetDispatchSurveyCompletedCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchSurveyCompleted\\PetDispatchSurveyCompletedCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -12,9 +12,9 @@ local lume = require("Core.Common.lume")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local ClientConst = require("Const.ClientConst")
 local RATING_TO_INDEX = {
+	B = 0,
 	S = 2,
-	A = 1,
-	B = 0
+	A = 1
 }
 local PetDispatchSurveyCompletedCtrl = Class.LightClass("PetDispatchSurveyCompletedCtrl", UICtrl)
 
@@ -77,7 +77,6 @@ function PetDispatchSurveyCompletedCtrl:setState(state)
 	end
 
 	self:refresh()
-	self:refreshTipsTouchAnyConsole()
 	self:refreshConsoleBarState()
 end
 
@@ -93,7 +92,6 @@ function PetDispatchSurveyCompletedCtrl:onBackGroundClick()
 			self.model.state = 2
 
 			self:refresh()
-			self:refreshTipsTouchAnyConsole()
 			self:refreshConsoleBarState()
 			pg.game.input:playRumbleByName(ClientConst.RumbleLayer.DEFAULT, "CommonMiddle")
 		end
@@ -174,7 +172,7 @@ function PetDispatchSurveyCompletedCtrl:refreshBaseReward(taskInfo, clueConfig)
 
 		local awardDes = clueConfig.awardDes and pg.getLocalizationText(clueConfig.awardDes) or ""
 
-		ClientTextUtils.setText(self.view.textBaseDes, table.concat(names, pg.getGameString("DISPATCH_TASK_FINISHED_MARK")) .. awardDes)
+		ClientTextUtils.setText(self.view.textBaseDes, table.concat(names, pg.getGameString("INTERVAL_SYMBOL")) .. awardDes)
 	end
 
 	if self.view.listRewardBaseUList then
@@ -226,7 +224,7 @@ function PetDispatchSurveyCompletedCtrl:refreshAdventureReward(taskInfo, clueCon
 	end
 
 	local activityData = pg.me and ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.PetDispatch)
-	local phase = activityData and activityData.eventPhase or 1
+	local phase = activityData and activityData.activityBase.activityPhase or 1
 	local entry = PetDispatchUtils.getAdventureRewardEntry(phase, rewardIndex)
 	local entryType = entry and entry[1] or 0
 	local entryValue = entry and entry[2]
@@ -315,20 +313,12 @@ function PetDispatchSurveyCompletedCtrl:renderAdventurePet(disPatchInfo)
 	end
 end
 
-function PetDispatchSurveyCompletedCtrl:refreshTipsTouchAnyConsole()
-	if self.view.tipsTouchAnyConsoleUWidget then
-		self.view.tipsTouchAnyConsoleUWidget:SetActive(self.model.state == 1)
-	end
-end
-
 function PetDispatchSurveyCompletedCtrl:checkUIShowVirtualMouseCursor()
 	return false
 end
 
 function PetDispatchSurveyCompletedCtrl:refreshConsoleBarState()
-	if CS.XGUI.Navigation.NavManager.Instance then
-		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ThemeMonth_SurveyComplete_Detail", self.model.state == 2, true)
-	end
+	self.view.tipsTouchAnyConsoleBar:SetState("ThemeMonth_SurveyComplete_Detail", self.model.state == 2, true)
 end
 
 return PetDispatchSurveyCompletedCtrl

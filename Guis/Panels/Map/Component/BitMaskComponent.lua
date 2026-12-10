@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\BitMaskComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\BitMaskComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -20,7 +20,7 @@ end
 
 function BitMaskComponent:init()
 	if pg.game.map.desiredCleanSmallArea and pg.game.map.desiredCleanSmallArea[self.ctrl.sceneId] then
-		self.fogTrans = self.view.mapScrollContent:Find("Fog")
+		self.fogTrans = self.view.fogTransform
 
 		if not self.fogTrans then
 			return
@@ -62,23 +62,6 @@ function BitMaskComponent:setMapFogBitMask(sceneId, desiredCleanSmallArea)
 	end
 end
 
-function BitMaskComponent:getAllFogUImages()
-	local ret = {}
-	local fogChunkGroup = self.fogTrans:Find("FogChunkGroup")
-	local childCount = fogChunkGroup.childCount
-
-	for i = 0, childCount - 1 do
-		local chunkTrans = fogChunkGroup:GetChild(i)
-		local uImage = chunkTrans:GetComponent("UImage")
-
-		if uImage then
-			table.insert(ret, uImage)
-		end
-	end
-
-	return ret
-end
-
 function BitMaskComponent:destroy()
 	if self.unlockTimer then
 		self.ctrl:killTimer(self.unlockTimer)
@@ -96,17 +79,31 @@ function BitMaskComponent:isAreaFogUnlocking()
 		return false
 	end
 
-	local fogChunkGroup = self.fogTrans:Find("FogChunkGroup")
+	local mapFogGenerator = self.fogTrans:GetComponent("MapFogGenerator")
 
-	if IsNil(fogChunkGroup) then
+	if IsNil(mapFogGenerator) then
 		return false
 	end
 
-	for i = 0, fogChunkGroup.childCount - 1 do
-		local animation = fogChunkGroup:GetChild(i):GetComponent("Animation")
+	local chunks = mapFogGenerator:GetChunkData()
 
-		if not IsNil(animation) and animation:IsPlaying(AREA_FOG_UNLOCK_ANIMATION_NAME) then
-			return true
+	if chunks == nil then
+		return false
+	end
+
+	for i = 0, chunks.Length - 1 do
+		local column = chunks[i]
+
+		for j = 0, column.Length - 1 do
+			local image = column[j].uImageReference
+
+			if not IsNil(image) then
+				local animation = image:GetComponent("Animation")
+
+				if not IsNil(animation) and animation:IsPlaying(AREA_FOG_UNLOCK_ANIMATION_NAME) then
+					return true
+				end
+			end
 		end
 	end
 
@@ -119,7 +116,7 @@ function BitMaskComponent:onDestroy()
 end
 
 function BitMaskComponent:areaFogUnlock()
-	local fogTrans = self.view.mapScrollContent:Find("Fog")
+	local fogTrans = self.view.fogTransform
 
 	self.fogTrans = fogTrans
 

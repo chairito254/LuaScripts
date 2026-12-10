@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89783503.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89783503.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 89783503,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,12 +30,11 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
 					showHud = true,
-					hideAllUI = true,
+					hideInteractionSign = false,
+					hideMarkShare = true,
+					hideTopLogo = true,
+					blockCameraZoom = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
@@ -44,13 +43,8 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					hideAllUI = true,
 					toplogoComList = {
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -59,7 +53,13 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true
 					}
 				}
 			},
@@ -90,12 +90,12 @@ return {
 				}
 			},
 			fields = {
+				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
-				reactPreset = 0,
-				nodeMode = 0
+				reactPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -120,16 +120,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 89779055,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -171,16 +175,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 89779055,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -222,16 +230,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 89779055,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -256,16 +268,20 @@ return {
 				}
 			},
 			fields = {
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 89779055,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				duration = 2
 			},
 			flowIn = {
 				In = 0

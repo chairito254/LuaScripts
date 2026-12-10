@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91293482.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91293482.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,20 +29,20 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
 					modeType = 2,
-					hideAllUI = true,
-					showHud = true,
-					hideInteractionSign = true,
-					hideMarkShare = false,
 					blockCameraZoom = true,
 					hideTopLogo = true,
-					enhanceAmbientIntensity = true,
+					hideMarkShare = true,
 					toplogoComList = {
 						teamSpeech = true,
 						quest = true,
@@ -69,8 +69,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -86,14 +86,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -119,14 +119,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91293485,
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 91293485,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -143,8 +143,6 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 3,
-				npcStaticId = -1,
 				npcId = 400100,
 				matchAudioDuration = true,
 				duration = 5.38,
@@ -152,7 +150,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1
+				skipTime = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -160,8 +164,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -174,8 +178,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -191,8 +195,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

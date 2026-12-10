@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\EventConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\EventConst.lua
 
 local enum_dummy = {
 	is_enum_dummy = true
@@ -38,6 +38,8 @@ local EventConst = {
 	TOPLOGO_SHIELD_BREAK = enum_dummy,
 	TOPLOGO_BREAK_POINT = enum_dummy,
 	TOPLOGO_HEALTH_POINT = enum_dummy,
+	TOPLOGO_HP_MAX_LIMIT_CHANGED = enum_dummy,
+	HEALTH_BAR_VISIBILITY_CHANGED = enum_dummy,
 	TOPLOGO_HEIGHT = enum_dummy,
 	TOPLOGO_TEAM_STATE = enum_dummy,
 	TOPLOGO_PETFERTILITY = enum_dummy,
@@ -57,10 +59,12 @@ local EventConst = {
 	ON_BUFF_REMOVE = enum_dummy,
 	ON_BUFF_EXPIRED_TIME_CHANGE = enum_dummy,
 	PLAYER_ACTION_STATE_CHANGED = enum_dummy,
+	MUSICIAN_PERFORMANCE_INFO_CHANGED = enum_dummy,
 	NPC_SPECIAL_STATE_UPDATE = enum_dummy,
 	ON_MAP_MARK_TRACE_ADD = enum_dummy,
 	ON_MAP_MARK_TRACE_REMOVE = enum_dummy,
 	ON_MAP_MARK_UPDATED = enum_dummy,
+	ON_EVENT_TASK_MAP_MARK_DIRTY = enum_dummy,
 	ON_MAP_MARK_CHUNK_INDEX_CHANGED = enum_dummy,
 	ON_MAP_AREA_UNLOCK = enum_dummy,
 	ON_LEYLINE_RAINBOW_PET_SPAWN_PRESENTED = enum_dummy,
@@ -123,7 +127,8 @@ local EventConst = {
 	ON_PLAYER_START_RIFT = enum_dummy,
 	ON_PLAYER_END_RIFT = enum_dummy,
 	RIFT_STATE_CHANGED = enum_dummy,
-	RIFT_DEFEAT = enum_dummy
+	RIFT_DEFEAT = enum_dummy,
+	ON_CURRENT_AREA_WEATHER_REFRESH = enum_dummy
 }
 
 for attr, v in pairs(EventConst) do

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68830482.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68830482.lua
 
 return {
-	dialogueId = 68830482,
 	schema = 1,
 	startNodeId = 2,
+	dialogueId = 68830482,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -39,8 +39,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
@@ -53,9 +51,9 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
 					toplogoComList = {
-						petChat = true,
-						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = false,
@@ -69,7 +67,9 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true
+						petExchange = true,
+						petChat = true,
+						npc = true
 					}
 				}
 			},
@@ -100,12 +100,12 @@ return {
 				}
 			},
 			fields = {
-				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -130,17 +130,21 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
+				npcId = -1,
+				matchAudioDuration = true,
+				duration = 11,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
-				skipTime = 0,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 11,
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -172,17 +176,21 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 3,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
+				npcId = -1,
+				matchAudioDuration = true,
+				duration = 9,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
-				skipTime = 3,
 				portCount = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 9,
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -285,17 +293,21 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
+				npcId = -1,
+				matchAudioDuration = true,
+				duration = 9,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
-				skipTime = 0,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 9,
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {

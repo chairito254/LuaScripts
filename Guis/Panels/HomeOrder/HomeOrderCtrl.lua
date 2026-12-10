@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeOrder\\HomeOrderCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeOrder\\HomeOrderCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomeOrderCtrl")
@@ -8,6 +8,7 @@ local UICtrl = require("Guis.UICtrl")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ItemData = require("Data.item_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
@@ -20,6 +21,7 @@ local FlyFeedbackConst = require("Common.Const.FlyFeedbackConst")
 local UIConst = require("Const.UIConst")
 local EventConst = require("Common.Const.EventConst")
 local HomelandConfigData = require("Data.homeland_config_data")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local HomelandFacilityDataReverse = require("Data.homeland_facility_data_reverse")
@@ -134,7 +136,7 @@ end
 
 function HomeOrderCtrl:onDestroy()
 	HomeOrderRedDotUtils.clearWhenLeave()
-	self:_stopAIAssistantAnimationTimer()
+	self:onHide()
 
 	if CS.XGUI.Navigation.NavManager.Instance then
 		CS.XGUI.Navigation.NavManager.Instance:RemoveLuaFocusCursorMovedListener("HomeOrder")
@@ -164,6 +166,7 @@ end
 
 function HomeOrderCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+	self:stopAIAssistant()
 
 	self._carLevel = pg.me.homeBasicInfo.level
 	self._totalRefreshCnt = self.model.getFreeRefreshCnt()
@@ -240,14 +243,12 @@ function HomeOrderCtrl:setOrderList(data)
 
 	self.view.aITipsRectTransform.gameObject:SetActiveEx(showAIAssistant)
 
-	if showAIAssistant ~= self._aiAssistantShown then
-		self._aiAssistantShown = showAIAssistant
+	self._aiAssistantShown = showAIAssistant
 
-		if showAIAssistant then
-			self:_playAIAssistantAnimation()
-		else
-			self:_stopAIAssistantAnimationTimer()
-		end
+	if showAIAssistant then
+		self:loadAIAssistant()
+	else
+		self:stopAIAssistant()
 	end
 
 	self.view.refreshUComponent:SetActive(self.model:isFlushFuncUnlocked())
@@ -264,19 +265,37 @@ function HomeOrderCtrl:_stopAIAssistantAnimationTimer()
 	self._aiAssistantLoopTimerId = nil
 end
 
-function HomeOrderCtrl:_playAIAssistantAnimation()
+function HomeOrderCtrl:stopAIAssistant()
 	self:_stopAIAssistantAnimationTimer()
 
-	local container = self.view.aIUContainer
+	self.aiAssistantAnimationToken = nil
 
-	if not container then
+	if self.aiAssistantLoading then
+		self.aiAssistantLoading = false
+
+		UIContainerAsyncUtils.hide(self.view and self.view.aIUContainer)
+	end
+
+	self.aiAssistantContent = nil
+end
+
+function HomeOrderCtrl:loadAIAssistant()
+	local view = self.view
+	local container = view and view.aIUContainer
+
+	if not view or view._destroyed or self:checkUIClosing() or not self.aiAssistantPageShown or not self._aiAssistantShown or IsNil(container) or self.aiAssistantLoading or self.aiAssistantContent then
 		return
 	end
 
+	local function isCurrent()
+		return self.view == view and not view._destroyed and not self:checkUIClosing() and self.aiAssistantPageShown and self._aiAssistantShown and view.aIUContainer == container
+	end
+
 	local function playAnimation(content)
-		if IsNil(content) then
-			return
-		end
+		self.aiAssistantLoading = false
+		self.aiAssistantContent = content
+
+		content.gameObject:SetActiveEx(true)
 
 		local animation = content:GetComponent("Animation")
 
@@ -291,10 +310,17 @@ function HomeOrderCtrl:_playAIAssistantAnimation()
 			animation:Play(AI_ENTER_ANIM)
 		end
 
+		local token = {}
+
+		self.aiAssistantAnimationToken = token
 		self._aiAssistantLoopTimerId = self:startTimer(function()
+			if self.aiAssistantAnimationToken ~= token then
+				return
+			end
+
 			self._aiAssistantLoopTimerId = nil
 
-			if not self._aiAssistantShown or IsNil(animation) then
+			if not isCurrent() or container.content ~= content or IsNil(animation) then
 				return
 			end
 
@@ -302,19 +328,23 @@ function HomeOrderCtrl:_playAIAssistantAnimation()
 		end, enterDuration)
 	end
 
-	if container:CheckURLLoaded() then
-		playAnimation(container.content)
-	else
-		container:LoadDefaultUrlManually(playAnimation)
-	end
+	self.aiAssistantLoading = true
+
+	UIContainerAsyncUtils.load(container, nil, isCurrent, playAnimation, function()
+		self.aiAssistantLoading = false
+	end)
 end
 
 function HomeOrderCtrl:onShow()
-	return
+	self.aiAssistantPageShown = true
+
+	self:loadAIAssistant()
 end
 
 function HomeOrderCtrl:onHide()
-	return
+	self.aiAssistantPageShown = false
+
+	self:stopAIAssistant()
 end
 
 function HomeOrderCtrl:refreshHomeMoney()
@@ -413,6 +443,14 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 	local listLevelUList = objectReference:GetRefValue("listLevelUList")
 	local textTitleUSDFText = objectReference:GetRefValue("textTitleUSDFText")
 	local listNeedUList = objectReference:GetRefValue("listNeedUList")
+	local itemNeedUButton = objectReference:GetRefValue("itemNeedUButton")
+
+	if itemNeedUButton then
+		itemNeedUButton.luaClick = nil
+
+		itemNeedUButton:SetActive(false)
+	end
+
 	local textDescriptionUSDFText = objectReference:GetRefValue("textDescriptionUSDFText")
 	local urgencyUWidget = objectReference:GetRefValue("urgencyUWidget")
 	local textNumUSDFText = objectReference:GetRefValue("textNumUSDFText")
@@ -425,6 +463,7 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local seasonUWidget = objectReference:GetRefValue("seasonUWidget")
 	local txtSeasonUSDFText = objectReference:GetRefValue("txtSeasonUSDFText")
+	local imgBgSeasonUImage = objectReference:GetRefValue("imgBgSeasonUImage")
 	local treePath = string.format(RedDotConst.RedDotPath.HOME_ORDER_ITEM, data.orderRedKey or data.insId or index)
 
 	pg.global.setRedDot(treePath, button, data.isNewOrder == true, RedDotConst.RedDotStyle.NEW)
@@ -435,6 +474,9 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 	seasonUWidget:SetActive(isSeasonOrder)
 
 	if isSeasonOrder then
+		local resourceConfig = HomeSeasonSkinResourceData[pg.me.homeSeasonId]
+
+		self:setImage(imgBgSeasonUImage, resourceConfig and resourceConfig.orderImage)
 		ClientTextUtils.setText(txtSeasonUSDFText, pg.getGameString("HOME_SEASON_ORDER_DESC"))
 	end
 
@@ -493,28 +535,10 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 		ClientTextUtils.setText(textTitleUSDFText, ClientTextUtils.getLocalizationText(data.title))
 
 		function listNeedUList.luaRenderItem(needBtn, idx, needData)
-			local needRef = needBtn:GetComponent("ObjectReference")
-			local iconUImage = needRef:GetRefValue("iconUImage")
-			local textUSDFText = needRef:GetRefValue("textUSDFText")
-
-			self:_refreshNeedText(textUSDFText, needData)
-
-			local item = ItemData[needData[1]]
-
-			if item and item.icon ~= nil and item.icon ~= "" then
-				if string.startsWith(item.icon, "http") then
-					iconUImage:SetTextureByUrl(item.icon)
-				else
-					iconUImage.url = item.icon
-				end
-			end
-
-			function needBtn.luaClick()
-				self:_openNeedItemTip(needData[1], needBtn)
-			end
+			self:_renderNeedItem(needBtn, needData)
 		end
 
-		listNeedUList:SetList(data.needItemData)
+		self:_refreshOrderNeedItems(listNeedUList, itemNeedUButton, data.needItemData)
 
 		local hasLockedNeedItem = self:_hasLockedNeedItem(data.needItemData)
 
@@ -533,7 +557,7 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 		end
 
 		LuaUIUtils.setRewardListByDropIdsBatch(listAwardUList, data.rewardData, multiNum, true)
-		self:_registerRenderedOrderItem(button, data, listNeedUList, btnSubmitUButton)
+		self:_registerRenderedOrderItem(button, data, listNeedUList, btnSubmitUButton, itemNeedUButton)
 
 		btnSubmitUButton.visualInteractable = self.model._checkCanSubmit(data.needItemData)
 
@@ -551,7 +575,7 @@ function HomeOrderCtrl:renderOneOrder(button, index, data)
 					end)
 				end
 			else
-				listNeedUList:SetList(data.needItemData)
+				self:_refreshOrderNeedItems(listNeedUList, itemNeedUButton, data.needItemData)
 
 				btnSubmitUButton.visualInteractable = false
 
@@ -656,8 +680,9 @@ function HomeOrderCtrl:_openNeedItemTip(itemId, targetRect)
 	local hasHomeFormula = formulaData ~= nil
 	local tipParam = {
 		autoHor = true,
-		padding = 8,
 		num = 1,
+		hierarchyMode = 1,
+		padding = 8,
 		id = itemId,
 		targetRect = targetRect,
 		formulaTracking = hasHomeFormula
@@ -695,6 +720,8 @@ function HomeOrderCtrl:_openNeedItemTip(itemId, targetRect)
 		tipParam.price = Utils.getHomeItemPrice(defaultOutputItem)
 	end
 
+	targetRect.PopupTool.hierarchy = tipParam.hierarchyMode
+
 	pg.global.ui.commonItemTip:open(tipParam)
 end
 
@@ -721,6 +748,47 @@ function HomeOrderCtrl:_hasLockedNeedItem(needItemData)
 	end
 
 	return false
+end
+
+function HomeOrderCtrl:_renderNeedItem(needBtn, needData)
+	local needRef = needBtn:GetComponent("ObjectReference")
+	local iconUImage = needRef:GetRefValue("iconUImage")
+	local textUSDFText = needRef:GetRefValue("textUSDFText")
+
+	self:_refreshNeedText(textUSDFText, needData)
+
+	local item = ItemData[needData[1]]
+
+	if item and item.icon ~= nil and item.icon ~= "" then
+		if string.startsWith(item.icon, "http") then
+			iconUImage:SetTextureByUrl(item.icon)
+		else
+			iconUImage.url = item.icon
+		end
+	end
+
+	function needBtn.luaClick()
+		self:_openNeedItemTip(needData[1], needBtn)
+	end
+end
+
+function HomeOrderCtrl:_refreshOrderNeedItems(listNeedUList, itemNeedUButton, needItemData)
+	local needs = needItemData or EMPTY_TABLE
+	local useSingleItem = itemNeedUButton ~= nil and #needs == 1
+
+	if itemNeedUButton then
+		itemNeedUButton.luaClick = nil
+
+		itemNeedUButton:SetActive(useSingleItem)
+	end
+
+	listNeedUList:SetActive(not useSingleItem and #needs > 0)
+
+	if useSingleItem then
+		self:_renderNeedItem(itemNeedUButton, needs[1])
+	else
+		listNeedUList:SetList(needs)
+	end
 end
 
 function HomeOrderCtrl:_refreshNeedText(textUSDFText, needData)
@@ -769,7 +837,7 @@ function HomeOrderCtrl:_unregisterRenderedOrderButton(button)
 	self.renderedButtonInsIdMap[button] = nil
 end
 
-function HomeOrderCtrl:_registerRenderedOrderItem(button, data, listNeedUList, btnSubmitUButton)
+function HomeOrderCtrl:_registerRenderedOrderItem(button, data, listNeedUList, btnSubmitUButton, itemNeedUButton)
 	if not data or not data.insId then
 		return
 	end
@@ -778,6 +846,7 @@ function HomeOrderCtrl:_registerRenderedOrderItem(button, data, listNeedUList, b
 	self.renderedButtonInsIdMap = self.renderedButtonInsIdMap or {}
 	self.renderedOrderItemMap[data.insId] = {
 		listNeedUList = listNeedUList,
+		itemNeedUButton = itemNeedUButton,
 		btnSubmitUButton = btnSubmitUButton
 	}
 	self.renderedButtonInsIdMap[button] = data.insId
@@ -792,7 +861,7 @@ function HomeOrderCtrl:_refreshRenderedOrderNeed(insId)
 	end
 
 	if renderedInfo.listNeedUList then
-		renderedInfo.listNeedUList:SetList(data.needItemData)
+		self:_refreshOrderNeedItems(renderedInfo.listNeedUList, renderedInfo.itemNeedUButton, data.needItemData)
 	end
 
 	if renderedInfo.btnSubmitUButton then
@@ -897,8 +966,8 @@ function HomeOrderCtrl:reqRefreshOrder(insId)
 			local payDesc = string.format(ClientTextUtils.getGameString("HOME_ORDER_PAY_REFRESH_DESC"), payCostStr)
 
 			pg.global.ui.commonUseConfirm:open({
-				showHint = true,
 				type = 4,
+				showHint = true,
 				title = pg.getGameString("HOME_ORDER_PAY_REFRESH_TITLE"),
 				tipTop = payDesc,
 				data = {

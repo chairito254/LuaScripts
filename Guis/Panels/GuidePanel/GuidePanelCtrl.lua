@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuidePanel\\GuidePanelCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuidePanel\\GuidePanelCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -268,7 +268,9 @@ function GuidePanelCtrl:refreshBerthTip(guideID, popup, arrowDir)
 	self.guidePopupMainCom = mainCom
 	self.guidePopupStepId = guideID
 
-	ClientTextUtils.setText(contentTxt, pg.getLocalizationText(stepCfg.msg, true))
+	ClientTextUtils.setText(contentTxt, pg.getLocalizationText(stepCfg.msg, {
+		iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+	}))
 	mainCom:TryChangePage("TipsType", 0)
 	mainCom:TryChangePage("Next", 0)
 	self:clearPopupTipTimer()
@@ -789,7 +791,9 @@ function GuidePanelCtrl:refreshTopTips(stepCfg)
 
 	mainCom:TryChangePage("Type", 0)
 	mainCom:TryChangePage("CountDown", self.stepInfo.isCountDown and 1 or 0)
-	ClientTextUtils.setText(tipTxt, pg.getLocalizationText(stepCfg.msg, true))
+	ClientTextUtils.setText(tipTxt, pg.getLocalizationText(stepCfg.msg, {
+		iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+	}))
 
 	local isCountDown, countDownTime = self:checkIsCountDown(stepCfg)
 
@@ -833,9 +837,13 @@ function GuidePanelCtrl:refreshAICallPanel(stepCfg)
 	end
 
 	if stepCfg.type == Const.GUIDE_TYPE.GT_FLOATING_AI then
-		ClientTextUtils.setText(contextTxt, pg.getLocalizationText(stepCfg.msg, true))
+		ClientTextUtils.setText(contextTxt, pg.getLocalizationText(stepCfg.msg, {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
 	else
-		ClientTextUtils.setText(contextTxt, pg.getLocalizationText(stepCfg.aiCallText, true))
+		ClientTextUtils.setText(contextTxt, pg.getLocalizationText(stepCfg.aiCallText, {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
 	end
 
 	mainCom:TryChangePage("Next", 0)

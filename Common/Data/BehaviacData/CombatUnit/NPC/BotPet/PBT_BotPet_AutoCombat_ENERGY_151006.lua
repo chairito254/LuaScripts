@@ -1,165 +1,165 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_ENERGY_151006.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_ENERGY_151006.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 	behavior = {
+		useForRoute = false,
 		agenttype = "PetAgent",
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_ENERGY_151006",
 		version = 330,
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				const = false,
+				name = "tShow50PCBubble",
 				type = "bool",
-				value = "false",
-				name = "tShow50PCBubble"
-			},
-			{
 				const = false,
+				value = "false"
+			},
+			{
+				name = "tShow20PCBubble",
 				type = "bool",
-				value = "false",
-				name = "tShow20PCBubble"
+				const = false,
+				value = "false"
 			},
 			{
-				const = 0,
+				name = "CurrentDistToTarget",
 				type = "float",
-				value = "0",
-				name = "CurrentDistToTarget"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "CurrentEP",
 				type = "float",
-				value = "0",
-				name = "CurrentEP"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "CurrentHpPercent",
 				type = "float",
-				value = "0",
-				name = "CurrentHpPercent"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "Weight_JumpBack",
 				type = "int",
-				value = "0",
-				name = "Weight_JumpBack"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "Weight_RunBack",
 				type = "int",
-				value = "0",
-				name = "Weight_RunBack"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "Weight_Skill",
 				type = "int",
-				value = "0",
-				name = "Weight_Skill"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "Weight_CommonAttack",
 				type = "int",
-				value = "0",
-				name = "Weight_CommonAttack"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "Weight_NothingToDo",
 				type = "int",
-				value = "0",
-				name = "Weight_NothingToDo"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "maxSkillDist",
 				type = "float",
-				value = "0",
-				name = "maxSkillDist"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "skillStopDist",
 				type = "float",
-				value = "0",
-				name = "skillStopDist"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "goBackDist",
 				type = "float",
-				value = "0",
-				name = "goBackDist"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "tNewTargetForCatchMode",
 				type = "int",
-				value = "0",
-				name = "tNewTargetForCatchMode"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "CurrentBoxDistToTarget",
 				type = "float",
-				value = "0",
-				name = "CurrentBoxDistToTarget"
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "tAngryPrepare",
 				type = "int",
-				value = "0",
-				name = "tAngryPrepare"
-			},
-			{
 				const = 0,
-				type = "float",
-				value = "0",
-				name = "tDrowningDepth"
+				value = "0"
 			},
 			{
+				name = "tDrowningDepth",
+				type = "float",
 				const = 0,
-				type = "float",
-				value = "0",
-				name = "tFlyHeight"
+				value = "0"
 			},
 			{
+				name = "tFlyHeight",
+				type = "float",
 				const = 0,
-				type = "float",
-				value = "0",
-				name = "tVerticalDistToTgt"
+				value = "0"
 			},
 			{
-				const = "0",
+				name = "tVerticalDistToTgt",
+				type = "float",
+				const = 0,
+				value = "0"
+			},
+			{
+				name = "tSkillPlan",
 				type = "string",
-				value = "0",
-				name = "tSkillPlan"
-			},
-			{
-				const = 0,
-				type = "int",
-				value = "0",
-				name = "tSkillUsed"
-			},
-			{
 				const = "0",
-				type = "string",
-				value = "0",
-				name = "tCurrentTactics"
+				value = "0"
 			},
 			{
-				const = 0,
+				name = "tSkillUsed",
 				type = "int",
-				value = "0",
-				name = "tPopSkillCount"
+				const = 0,
+				value = "0"
+			},
+			{
+				name = "tCurrentTactics",
+				type = "string",
+				const = "0",
+				value = "0"
+			},
+			{
+				name = "tPopSkillCount",
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "569",
 			class = "Sequence",
+			id = "569",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "687",
 						class = "Compute",
+						id = "687",
 						properties = {
 							{
 								Operator = "Mul"
@@ -191,8 +191,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 				},
 				{
 					node = {
-						id = "686",
 						class = "Assignment",
+						id = "686",
 						properties = {
 							{
 								CastRight = "false"
@@ -214,8 +214,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 				},
 				{
 					node = {
-						id = "1446",
 						class = "Assignment",
+						id = "1446",
 						properties = {
 							{
 								CastRight = "false"
@@ -237,8 +237,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 				},
 				{
 					node = {
-						id = "570",
 						class = "DecoratorLoop",
+						id = "570",
 						properties = {
 							{
 								Count = {
@@ -256,22 +256,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 						children = {
 							{
 								node = {
-									id = "464",
 									class = "Sequence",
+									id = "464",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "117",
 												class = "Sequence",
+												id = "117",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "1397",
 															class = "Assignment",
+															id = "1397",
 															properties = {
 																{
 																	CastRight = "false"
@@ -293,8 +293,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "116",
 															class = "Assignment",
+															id = "116",
 															properties = {
 																{
 																	CastRight = "false"
@@ -330,8 +330,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "550",
 															class = "Assignment",
+															id = "550",
 															properties = {
 																{
 																	CastRight = "false"
@@ -367,8 +367,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "121",
 															class = "Assignment",
+															id = "121",
 															properties = {
 																{
 																	CastRight = "false"
@@ -395,8 +395,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "118",
 															class = "Assignment",
+															id = "118",
 															properties = {
 																{
 																	CastRight = "false"
@@ -423,8 +423,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "229",
 															class = "Assignment",
+															id = "229",
 															properties = {
 																{
 																	CastRight = "false"
@@ -446,8 +446,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "252",
 															class = "Assignment",
+															id = "252",
 															properties = {
 																{
 																	CastRight = "false"
@@ -469,8 +469,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "249",
 															class = "Assignment",
+															id = "249",
 															properties = {
 																{
 																	CastRight = "false"
@@ -492,8 +492,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "250",
 															class = "Assignment",
+															id = "250",
 															properties = {
 																{
 																	CastRight = "false"
@@ -515,8 +515,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "251",
 															class = "Assignment",
+															id = "251",
 															properties = {
 																{
 																	CastRight = "false"
@@ -538,8 +538,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "458",
 															class = "Assignment",
+															id = "458",
 															properties = {
 																{
 																	CastRight = "false"
@@ -561,8 +561,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "1123",
 															class = "Assignment",
+															id = "1123",
 															properties = {
 																{
 																	CastRight = "false"
@@ -584,8 +584,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "1366",
 															class = "Assignment",
+															id = "1366",
 															properties = {
 																{
 																	CastRight = "false"
@@ -610,22 +610,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 										},
 										{
 											node = {
-												id = "6",
 												class = "Selector",
+												id = "6",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "624",
 															class = "Sequence",
+															id = "624",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "623",
 																		class = "Condition",
+																		id = "623",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -655,22 +655,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																},
 																{
 																	node = {
-																		id = "640",
 																		class = "IfElse",
+																		id = "640",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "641",
 																					class = "And",
+																					id = "641",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "635",
 																								class = "Condition",
+																								id = "635",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -700,8 +700,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "642",
 																								class = "Condition",
+																								id = "642",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -734,15 +734,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																			},
 																			{
 																				node = {
-																					id = "638",
 																					class = "Sequence",
+																					id = "638",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "649",
 																								class = "Action",
+																								id = "649",
 																								properties = {
 																									{
 																										Method = {
@@ -800,8 +800,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "648",
 																								class = "Action",
+																								id = "648",
 																								properties = {
 																									{
 																										Method = {
@@ -841,15 +841,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																			},
 																			{
 																				node = {
-																					id = "689",
 																					class = "Sequence",
+																					id = "689",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "690",
 																								class = "Assignment",
+																								id = "690",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -879,22 +879,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "645",
 																								class = "IfElse",
+																								id = "645",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "653",
 																											class = "And",
+																											id = "653",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "636",
 																														class = "Condition",
+																														id = "636",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -916,8 +916,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "678",
 																														class = "Condition",
+																														id = "678",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -942,15 +942,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "679",
 																											class = "IfElse",
+																											id = "679",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "652",
 																														class = "Condition",
+																														id = "652",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -972,15 +972,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "661",
 																														class = "Sequence",
+																														id = "661",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "691",
 																																	class = "Compute",
+																																	id = "691",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -1007,8 +1007,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "659",
 																																	class = "Action",
+																																	id = "659",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1036,8 +1036,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "658",
 																																	class = "Action",
+																																	id = "658",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1095,8 +1095,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "660",
 																																	class = "Action",
+																																	id = "660",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1130,15 +1130,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "680",
 																														class = "Sequence",
+																														id = "680",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "682",
 																																	class = "Action",
+																																	id = "682",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1196,8 +1196,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "681",
 																																	class = "Action",
+																																	id = "681",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1240,22 +1240,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "664",
 																											class = "Selector",
+																											id = "664",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "627",
 																														class = "Sequence",
+																														id = "627",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "677",
 																																	class = "Action",
+																																	id = "677",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1301,8 +1301,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "628",
 																																	class = "Action",
+																																	id = "628",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1342,15 +1342,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "665",
 																														class = "IfElse",
+																														id = "665",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "663",
 																																	class = "Condition",
+																																	id = "663",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1380,8 +1380,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "669",
 																																	class = "Action",
+																																	id = "669",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1439,8 +1439,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "671",
 																																	class = "Action",
+																																	id = "671",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1495,22 +1495,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 													},
 													{
 														node = {
-															id = "436",
 															class = "Selector",
+															id = "436",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "1404",
 																		class = "Sequence",
+																		id = "1404",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "1405",
 																					class = "DecoratorAlwaysSuccess",
+																					id = "1405",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "true"
@@ -1520,36 +1520,36 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																					children = {
 																						{
 																							node = {
-																								id = "1414",
 																								class = "Selector",
+																								id = "1414",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1415",
 																											class = "Sequence",
+																											id = "1415",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1448",
 																														class = "Selector",
+																														id = "1448",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1439",
 																																	class = "And",
+																																	id = "1439",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1369",
 																																				class = "Condition",
+																																				id = "1369",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1571,8 +1571,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1440",
 																																				class = "Condition",
+																																				id = "1440",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1597,8 +1597,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1447",
 																																	class = "Condition",
+																																	id = "1447",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1623,15 +1623,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "1386",
 																														class = "Sequence",
+																														id = "1386",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1388",
 																																	class = "Assignment",
+																																	id = "1388",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1653,8 +1653,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1406",
 																																	class = "Assignment",
+																																	id = "1406",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1681,8 +1681,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1410",
 																																	class = "Assignment",
+																																	id = "1410",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1709,8 +1709,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1444",
 																																	class = "Compute",
+																																	id = "1444",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -1737,15 +1737,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1411",
 																																	class = "IfElse",
+																																	id = "1411",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1409",
 																																				class = "Condition",
+																																				id = "1409",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -1767,15 +1767,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1408",
 																																				class = "Sequence",
+																																				id = "1408",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1412",
 																																							class = "Action",
+																																							id = "1412",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1833,8 +1833,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1413",
 																																							class = "Action",
+																																							id = "1413",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1877,8 +1877,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1407",
 																																				class = "Action",
+																																				id = "1407",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1927,29 +1927,29 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "1424",
 																											class = "Sequence",
+																											id = "1424",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1449",
 																														class = "Selector",
+																														id = "1449",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1442",
 																																	class = "And",
+																																	id = "1442",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1425",
 																																				class = "Condition",
+																																				id = "1425",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1971,8 +1971,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1441",
 																																				class = "Condition",
+																																				id = "1441",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1997,8 +1997,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1450",
 																																	class = "Condition",
+																																	id = "1450",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -2023,15 +2023,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "1416",
 																														class = "Sequence",
+																														id = "1416",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1417",
 																																	class = "Assignment",
+																																	id = "1417",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -2053,8 +2053,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1418",
 																																	class = "Assignment",
+																																	id = "1418",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -2081,8 +2081,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1419",
 																																	class = "Assignment",
+																																	id = "1419",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -2109,8 +2109,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1445",
 																																	class = "Compute",
+																																	id = "1445",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -2137,15 +2137,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1420",
 																																	class = "IfElse",
+																																	id = "1420",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1427",
 																																				class = "Condition",
+																																				id = "1427",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -2167,15 +2167,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1426",
 																																				class = "Sequence",
+																																				id = "1426",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1423",
 																																							class = "Action",
+																																							id = "1423",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2233,8 +2233,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1421",
 																																							class = "Action",
+																																							id = "1421",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2277,8 +2277,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1422",
 																																				class = "Action",
+																																				id = "1422",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2333,19 +2333,19 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																			},
 																			{
 																				node = {
-																					id = "1394",
 																					class = "Selector",
+																					id = "1394",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1451",
 																								class = "ReferencedBehavior",
+																								id = "1453",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
-																											const = "PBT_AutoCombat_KeepDis"
+																											const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																										}
 																									},
 																									{
@@ -2380,15 +2380,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "1346",
 																								class = "Sequence",
+																								id = "1346",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1347",
 																											class = "Condition",
+																											id = "1347",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -2415,15 +2415,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "1437",
 																											class = "Sequence",
+																											id = "1437",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1436",
 																														class = "Assignment",
+																														id = "1436",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2445,8 +2445,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "1435",
 																														class = "Assignment",
+																														id = "1435",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2473,8 +2473,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "1434",
 																														class = "Assignment",
+																														id = "1434",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2501,15 +2501,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "1433",
 																														class = "IfElse",
+																														id = "1433",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1428",
 																																	class = "Condition",
+																																	id = "1428",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -2531,15 +2531,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1429",
 																																	class = "Sequence",
+																																	id = "1429",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1430",
 																																				class = "Action",
+																																				id = "1430",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2597,8 +2597,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1432",
 																																				class = "Action",
+																																				id = "1432",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2641,8 +2641,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																															},
 																															{
 																																node = {
-																																	id = "1431",
 																																	class = "Action",
+																																	id = "1431",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2691,8 +2691,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "1452",
 																								class = "ReferencedBehavior",
+																								id = "1452",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -2730,22 +2730,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																},
 																{
 																	node = {
-																		id = "442",
 																		class = "IfElse",
+																		id = "442",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "445",
 																					class = "And",
+																					id = "445",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "417",
 																								class = "Condition",
+																								id = "417",
 																								properties = {
 																									{
 																										Operator = "Greater"
@@ -2767,8 +2767,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "402",
 																								class = "Condition",
+																								id = "402",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2798,8 +2798,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "415",
 																								class = "Condition",
+																								id = "415",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -2824,22 +2824,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																			},
 																			{
 																				node = {
-																					id = "584",
 																					class = "Sequence",
+																					id = "584",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "593",
 																								class = "IfElse",
+																								id = "593",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "592",
 																											class = "Condition",
+																											id = "592",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2861,15 +2861,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "596",
 																											class = "Sequence",
+																											id = "596",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "605",
 																														class = "Action",
+																														id = "605",
 																														properties = {
 																															{
 																																Method = {
@@ -2927,8 +2927,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "604",
 																														class = "Assignment",
+																														id = "604",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2953,8 +2953,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "594",
 																											class = "Noop",
+																											id = "594",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -2965,8 +2965,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "599",
 																								class = "Condition",
+																								id = "599",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -3002,8 +3002,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "595",
 																								class = "Action",
+																								id = "595",
 																								properties = {
 																									{
 																										Method = {
@@ -3037,15 +3037,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "601",
 																								class = "IfElse",
+																								id = "601",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "602",
 																											class = "Condition",
+																											id = "602",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -3067,15 +3067,15 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "603",
 																											class = "Sequence",
+																											id = "603",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "597",
 																														class = "Action",
+																														id = "597",
 																														properties = {
 																															{
 																																Method = {
@@ -3115,8 +3115,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "600",
 																														class = "Assignment",
+																														id = "600",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -3141,8 +3141,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "598",
 																											class = "Noop",
+																											id = "598",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -3153,22 +3153,22 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "589",
 																								class = "Selector",
+																								id = "589",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "588",
 																											class = "Sequence",
+																											id = "588",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "590",
 																														class = "Condition",
+																														id = "590",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -3195,8 +3195,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																												},
 																												{
 																													node = {
-																														id = "586",
 																														class = "Action",
+																														id = "586",
 																														properties = {
 																															{
 																																Method = {
@@ -3242,8 +3242,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																									},
 																									{
 																										node = {
-																											id = "587",
 																											class = "Action",
+																											id = "587",
 																											properties = {
 																												{
 																													Method = {
@@ -3289,8 +3289,8 @@ local PBT_BotPet_AutoCombat_ENERGY_151006 = {
 																						},
 																						{
 																							node = {
-																								id = "591",
 																								class = "Action",
+																								id = "591",
 																								properties = {
 																									{
 																										Method = {

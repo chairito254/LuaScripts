@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandWishStarData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandWishStarData.lua
 
 local Const = require("Common.Const.Const")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandWishStarData")
@@ -12,12 +12,12 @@ HomelandWishStarData.BUILD_AREA_ID = Const.HOMELAND_AREA_TYPE.BUILD
 HomelandWishStarData.SECONDS_PER_DAY = 86400
 HomelandWishStarData.COLLECT_PENDING_TIMEOUT_SECONDS = 10
 HomelandWishStarData.CHANGE_REASON = {
-	SERVER_COLLECTED = "serverCollected",
-	PREVIEW_CLEARED = "previewCleared",
 	SERVER_SNAPSHOT = "serverSnapshot",
-	PREVIEW_COLLECTED = "previewCollected",
+	PREVIEW_CLEARED = "previewCleared",
 	PREVIEW_SNAPSHOT = "previewSnapshot",
-	RESET = "reset"
+	PREVIEW_COLLECTED = "previewCollected",
+	RESET = "reset",
+	SERVER_COLLECTED = "serverCollected"
 }
 HomelandWishStarData._serverSnapshot = nil
 HomelandWishStarData._previewSnapshot = nil
@@ -303,9 +303,9 @@ function HomelandWishStarData.getSnapshot(space)
 
 	if not snapshot then
 		return HomelandWishStarData._cacheSnapshot(space, {
+			canCollect = false,
 			isFull = false,
 			hasData = false,
-			canCollect = false,
 			hasBottle = hasBottle,
 			hasBuildPets = hasBuildPets,
 			totalBuildPetCount = totalBuildPetCount,

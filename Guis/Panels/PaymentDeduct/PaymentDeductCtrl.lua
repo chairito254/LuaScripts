@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -7,6 +7,7 @@ local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local SDKLoginConfig = require("SDK.SDKLoginConfig")
+local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local PaymentDeductModel = require("Guis.Panels.PaymentDeduct.PaymentDeductModel")
 local PaymentDeductView = require("Guis.Panels.PaymentDeduct.PaymentDeductView")
 local PaymentDeductShopsComponent = require("Guis.Panels.PaymentDeduct.PaymentDeductShopsComponent")
@@ -38,7 +39,7 @@ function PaymentDeductCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	if SDKLoginConfig.isEnabled() then
-		local products = csSDKManager:GetPayProductsTable()
+		local products = RechargeUtils.getPayProductsTable()
 
 		if not products or next(products) == nil then
 			csSDKManager:GetPayProductsInfo()

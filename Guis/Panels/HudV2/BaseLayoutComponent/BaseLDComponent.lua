@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseLDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseLDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BaseLDComponent")
 local Class = require("Core.Framework.Class")
-local Time = require("Core.Common.Time")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local HudRecommendGesture = require("Guis.Panels.HudV2.HudRecommendGesture")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
 local ConflictTypes = require("Common.ConflictTypes")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
@@ -16,6 +16,9 @@ local CommonSwitch = require("Common.CommonSwitch")
 local MessageName = require("Const.MessageName")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local Utils = require("Common.Utils.Utils")
+local MusicianUtils = require("Common.Utils.MusicianUtils")
+local HudBottomGamepadComponent = require("Guis.Panels.HudV2.BaseComponent.HudBottomGamepadComponent")
+local HudActionRegistry = require("Guis.Panels.HudV2.HudActionRegistry")
 local BaseLDComponent = Class.LightClass("BaseLDComponent", HudBaseComponent)
 
 BaseLDComponent.messages = {
@@ -72,13 +75,18 @@ function BaseLDComponent:findObjects()
 	self.propUWidget = objectReference:GetRefValue("propUWidget")
 	self.ballBarUWidget = objectReference:GetRefValue("ballBarUWidget")
 	self.btnChat = objectReference:GetRefValue("btnChat")
-	self.chatBubbleUWidget = objectReference:GetRefValue("chatBubbleUWidget")
-	self.txtContentUBaseText = objectReference:GetRefValue("txtContentUBaseText")
 	self.btnEmoticonUButton = objectReference:GetRefValue("btnEmoticonUButton")
 	self.btnEnterPhotoUButton = objectReference:GetRefValue("btnEnterPhotoUButton")
 	self.btnEmoticonObjectReference = objectReference:GetRefValue("btnEmoticonObjectReference")
+	self.recommendGesture = HudRecommendGesture.new(self.btnEmoticonObjectReference:GetRefValue("emoRecommendUContainer"))
 	self.btnEnterPhotoHotKeyContent = objectReference:GetRefValue("btnEnterPhotoHotKeyContent")
 	self.btnVoiceUButton = objectReference:GetRefValue("btnVoiceUButton")
+	self.btnMusicUContainer = objectReference:GetRefValue("btnMusicUContainer")
+	self.keyFunctionHotKeyContent = objectReference:GetRefValue("keyFunctionHotKeyContent")
+	self.btnVoiceMusicUButton = objectReference:GetRefValue("btnVoiceMusicUButton")
+	self.tempVoicePlaceRectTransform = objectReference:GetRefValue("tempVoicePlaceRectTransform")
+	self.btnBoxULayoutBox = objectReference:GetRefValue("btnBoxULayoutBox")
+	self.btnSingleUButton = objectReference:GetRefValue("btnSingleUButton")
 end
 
 function BaseLDComponent:initView()
@@ -89,6 +97,14 @@ function BaseLDComponent:initView()
 	self:refreshBtnChatVisible()
 	self:onInputDeviceChanged()
 	self:refreshPhotoBtnState()
+	self.focus:onLockedTargetChange()
+	self.ctrl:refreshMusicButtonVisible()
+end
+
+function BaseLDComponent:refreshBottomGamepadState()
+	if self.bottomGamepad then
+		self.bottomGamepad:refresh()
+	end
 end
 
 function BaseLDComponent:onTeammateViewChange()
@@ -163,23 +179,133 @@ function BaseLDComponent:openPhotoPanel(preset, snapshot, photoType)
 end
 
 function BaseLDComponent:bindComponent()
-	self.ball = self:getBaseComponentCls("ball").new(self, self.ballBarUWidget.transform, {
+	local ballComponentName = HudSplicingCfg.componentName.ball
+
+	self.ball = self:getBaseComponentCls(ballComponentName).new(self, self.ballBarUWidget.transform, {
 		needLoadRes = false,
-		compName = "ball"
+		compName = ballComponentName
 	})
 	self.voice = self:getBaseComponentCls("voice").new(self, self.btnVoiceUButton.transform, {
 		needLoadRes = false,
-		compName = "voice"
+		compName = "voice",
+		voiceTooltipButton = self.btnVoiceMusicUButton
 	})
+	self.bottomGamepad = HudBottomGamepadComponent.new(self)
 	self.quickChat = self:getBaseComponentCls(HudSplicingCfg.componentName.quickChat).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.quickChat
 	})
 	self.focus = self:getBaseComponentCls(HudSplicingCfg.componentName.focus).new(self, nil, {
-		isFixRoot = true,
+		isAutoLoad = false,
 		compName = HudSplicingCfg.componentName.focus
 	})
+end
+
+function BaseLDComponent:getHudActionContext()
+	local context = self.hudActionContext
+
+	if not context then
+		context = {
+			owner = self
+		}
+
+		function context.canOpenChat()
+			return HudActionRegistry.canOpenChat(context)
+		end
+
+		function context.canOpenMusic()
+			return HudActionRegistry.canOpenMusic(context)
+		end
+
+		function context.canOpenEmotion()
+			return self:canOpenEmotion()
+		end
+
+		function context.canOpenVoice()
+			return self.voice ~= nil and self.voice:canOpenVoiceTooltip()
+		end
+
+		function context.openChat()
+			return self:openChat()
+		end
+
+		function context.openEmotion()
+			return self:openEmoticonPanel()
+		end
+
+		function context.openMusic()
+			pg.global.ui:open(UIConst.UI_ID_MUSIC_LISTEN, {})
+
+			return true
+		end
+
+		function context.openVoice()
+			return self.voice ~= nil and self.voice:openVoiceTooltip()
+		end
+
+		self.hudActionContext = context
+	end
+
+	local musicianComponent = self.ctrl and self.ctrl.musicianComponent
+	local musicButton = musicianComponent and musicianComponent.getMusicButton and musicianComponent:getMusicButton()
+
+	context.chatButton = self.btnChat
+	context.emotionButton = self.btnEmoticonUButton
+	context.musicButton = musicButton
+	context.musicContainer = self.btnMusicUContainer
+	context.voiceButton = self.btnVoiceUButton
+	context.quickMarkButton = self.btnSingleUButton
+
+	return context
+end
+
+function BaseLDComponent:getHudActionEntries()
+	self.hudActionEntries = self.hudActionEntries or {}
+
+	return HudActionRegistry:getActions(self:getHudActionContext(), self.hudActionEntries)
+end
+
+function BaseLDComponent:executeHudAction(actionId)
+	for _, action in ipairs(self:getHudActionEntries()) do
+		if action.id == actionId then
+			return action.available == true and action.execute() or false
+		end
+	end
+
+	return false
+end
+
+function BaseLDComponent:canOpenChat()
+	return self:getHudActionContext().canOpenChat()
+end
+
+function BaseLDComponent:canOpenEmotion()
+	if not self.btnEmoticonUButton or not pg.me then
+		return false
+	end
+
+	if not QuestUtils.isQuestFinished(Const.INTERACT_GESTURE_QUEST_ID) then
+		return false
+	end
+
+	if self:isInDuel() then
+		return false
+	end
+
+	if pg.space and pg.space:isRogueEnv() then
+		return false
+	end
+
+	if pg.me.inTeammateView then
+		return false
+	end
+
+	if pg.space and pg.space.isRacingDungeon and pg.space:isRacingDungeon() then
+		return false
+	end
+
+	return true
 end
 
 function BaseLDComponent:isInDuel()
@@ -193,38 +319,35 @@ function BaseLDComponent:refreshButtonVisibleState()
 		return
 	end
 
-	self:refreshBtnChatVisible()
-	self:refreshInteractGestureBtnState()
+	self:refreshBtnChatVisible(true)
+	self:refreshInteractGestureBtnState(true)
 	self:refreshPhotoBtnState()
+	self:refreshBottomGamepadState()
 end
 
-function BaseLDComponent:refreshBtnChatVisible()
-	local visible = true
-
-	if self:isInDuel() then
-		visible = false
-	end
-
-	if not pg.game:checkModuleEnable(ClientConst.ModuleKey.Chat) then
-		visible = false
-	end
-
-	if not LuaUIUtils.checkFuncCanOpen(Const.FUNCTION_IDS.CHAT) then
-		visible = false
-	end
+function BaseLDComponent:refreshBtnChatVisible(skipBottomGamepad)
+	local visible = self:canOpenChat()
 
 	self.btnChat:SetActive(visible)
+
+	if self.quickChat then
+		self.quickChat:refreshBtnChatAnim()
+	end
+
+	if not skipBottomGamepad then
+		self:refreshBottomGamepadState()
+	end
 end
 
 function BaseLDComponent:bindBtnChatEvents()
 	function self.btnChat.luaClick()
-		self:openChat()
+		self:executeHudAction(HudActionRegistry.ACTION_ID.CHAT)
 	end
 
 	local objectReference = self.btnChat:GetComponent("ObjectReference")
 	local btnChatHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
 
-	btnChatHotKeyContent:SetHotKeyPaths("Hud/OpenChat")
+	btnChatHotKeyContent:SetHotKeyPaths("Raw/KeyBoardEnter")
 
 	local function openChatByHotKey()
 		local quickChatGameObject = self.quickChat.gameObject
@@ -245,7 +368,10 @@ function BaseLDComponent:bindBtnChatEvents()
 	end, function()
 		return pg.game.chat:redDot_HudChatGetAllUnreadMessage()
 	end)
-	self:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKey)
+	self:bindHotKeyPerform("Raw/KeyBoardEnter", function()
+		self:tryOpenChatByHotKey(openChatByHotKey)
+	end)
+	self:bindMapHotKey()
 end
 
 function BaseLDComponent:isQuickChatVisible()
@@ -279,134 +405,27 @@ function BaseLDComponent:tryOpenChatByHotKey(openChatByHotKey)
 	return openChatByHotKey()
 end
 
-function BaseLDComponent:bindMapChatHotKey(btnChatHotKeyContent, openChatByHotKey)
-	local actionPath = "Raw/GamepadSelect"
-	local longPressStartTime = 0.25
+function BaseLDComponent:bindMapHotKey()
+	local longPressStartTime = 0.2
 
 	local function openMapByHotKey()
 		self.ctrl:tryOpenMapByHotKey()
-
-		return false
 	end
 
-	local function resetMapChatPress()
+	local function ignoreLongPress()
 		return
 	end
 
-	local openTeamResetBind = self:bindHotKeyPerform("Hud/OpenTeam", function()
-		resetMapChatPress()
+	local mapHotKeyBind = self.ctrl:bindHotKey("Raw/GamepadSelect", openMapByHotKey, ignoreLongPress, self.btnChat.gameObject, {
+		startTriggerPressTime = longPressStartTime
+	})
 
-		return true
-	end)
+	mapHotKeyBind.priority = 1
 
-	openTeamResetBind.priority = 1
-
-	LuaUIUtils.waitHotKeyContentObjectReference(self, btnChatHotKeyContent, function(objectReference)
-		local progressPressContainer = objectReference:GetRefValue("progressPressContainerUContainer")
-
-		if not progressPressContainer then
-			return
-		end
-
-		self.mapChatProgressPressContainer = progressPressContainer
-
-		progressPressContainer:SetActive(pg.game.input:isUsingGamepad())
-		progressPressContainer:LoadDefaultUrlManually(function()
-			local progress = progressPressContainer.content
-
-			if not progress then
-				return
-			end
-
-			local longPressTriggered = false
-			local releasedAfterLongPressStart = false
-			local ignoreUntilReleased = false
-			local ignoreSetFrame = -1
-			local pressName = actionPath .. "press"
-			local pressTimeName = actionPath .. "pressTime"
-
-			progress:ProgressToValue(0, nil, 0)
-
-			local hotKeyBind = self.ctrl:bindHotKeyWithProgress(actionPath, function()
-				longPressTriggered = true
-
-				self:tryOpenChatByHotKey(openChatByHotKey)
-				progress:ProgressToValue(0, nil, 0)
-			end, self.btnChat.gameObject, progress, function()
-				progress:ProgressToValue(0, nil, 0)
-
-				if not longPressTriggered and not releasedAfterLongPressStart then
-					openMapByHotKey()
-				end
-
-				longPressTriggered = false
-				releasedAfterLongPressStart = false
-			end, {
-				passThrough = true,
-				priority = 1,
-				startTriggerPressTime = longPressStartTime
-			})
-			local progressTrigger = hotKeyBind.luaTrigger
-
-			function hotKeyBind.luaTrigger(inputInfo)
-				if inputInfo.phase == "Checked" then
-					return false
-				end
-
-				if ignoreUntilReleased then
-					local isFreshPress = inputInfo.phase == "Started" and Time.frameCount > ignoreSetFrame
-
-					if isFreshPress then
-						ignoreUntilReleased = false
-						longPressTriggered = false
-						releasedAfterLongPressStart = false
-
-						progress:ProgressToValue(0, nil, 0)
-					elseif inputInfo.phase == "Canceled" then
-						ignoreUntilReleased = false
-						longPressTriggered = false
-						releasedAfterLongPressStart = false
-
-						progress:ProgressToValue(0, nil, 0)
-
-						return true
-					else
-						return true
-					end
-				end
-
-				if inputInfo.phase == "Performed" then
-					longPressTriggered = false
-					releasedAfterLongPressStart = false
-				elseif inputInfo.phase == "Canceled" then
-					releasedAfterLongPressStart = (self.ctrl[pressTimeName] or 0) > longPressStartTime
-				end
-
-				return progressTrigger(inputInfo)
-			end
-
-			function resetMapChatPress()
-				ignoreUntilReleased = true
-				ignoreSetFrame = Time.frameCount
-
-				if self.ctrl[pressName] then
-					self.ctrl:killTimer(self.ctrl[pressName])
-				end
-
-				self.ctrl[pressName] = nil
-				self.ctrl[pressTimeName] = 0
-				longPressTriggered = false
-				releasedAfterLongPressStart = false
-
-				progress:ProgressToValue(0, nil, 0)
-			end
-		end)
-	end)
-	self:bindHotKeyPerform("Raw/KeyBoardEnter", function()
-		self:tryOpenChatByHotKey(openChatByHotKey)
-	end)
 	self:bindHotKeyPerform("Hud/OpenChat", function()
-		if pg.game.input:isUsingGamepad() and not self.btnChat.gameObject.activeInHierarchy and not self:isQuickChatVisible() then
+		local shouldOpenMap = pg.game.input:isUsingGamepad() and not self.btnChat.gameObject.activeInHierarchy and not self:isQuickChatVisible()
+
+		if shouldOpenMap then
 			self.ctrl:tryOpenMapByHotKey()
 
 			return false
@@ -418,12 +437,16 @@ end
 
 function BaseLDComponent:openChat(shouldFocusInput)
 	if self:isInDuel() then
-		return
+		return false
 	end
 
 	if self.quickChat then
 		self.quickChat:openChat(shouldFocusInput)
+
+		return true
 	end
+
+	return false
 end
 
 function BaseLDComponent:onNewChatMessage(info)
@@ -464,134 +487,51 @@ function BaseLDComponent:bindBtnEmoticonEvents()
 	self.btnEmoticonUButton.enabledTooltip = false
 
 	function self.btnEmoticonUButton.luaClick()
-		self:openEmoticonPanel()
+		self:executeHudAction(HudActionRegistry.ACTION_ID.EMOTION)
 	end
 
 	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HUD_INTERACT_GESTURE, self.btnEmoticonUButton, function()
 		return pg.game.social.interactGestureComponent:hasNewInteractGesture()
 	end)
 	self:bindHotKeyPerform("Hud/OpenEmotion", function()
-		self:openEmoticonPanel()
+		self:executeHudAction(HudActionRegistry.ACTION_ID.EMOTION)
 	end, self.btnEmoticonUButton.gameObject, "Hud/OpenEmotion")
 
 	self.btnEmoticonHotKeyContent = self.btnEmoticonObjectReference:GetRefValue("btnEmoticonHotKeyContent")
-	self.btnEmoticonConsoleHotKeyContent = self.btnEmoticonObjectReference:GetRefValue("btnEmoticonHotKeyContent")
 
-	self:bindGamepadEmoticonLongPress()
-end
-
-function BaseLDComponent:bindGamepadEmoticonLongPress()
-	local hotKeyContent = self.btnEmoticonConsoleHotKeyContent
-
-	if not hotKeyContent then
-		return
-	end
-
-	LuaUIUtils.waitHotKeyContentObjectReference(self, hotKeyContent, function(objectReference)
-		local progressPressContainers = {}
-		local progressPressContainer1 = objectReference:GetRefValue("progressPressContainerSet1UContainer")
-
-		if progressPressContainer1 then
-			progressPressContainers[#progressPressContainers + 1] = progressPressContainer1
-		end
-
-		local progressPressContainer2 = objectReference:GetRefValue("progressPressContainerSet2UContainer")
-
-		if progressPressContainer2 then
-			progressPressContainers[#progressPressContainers + 1] = progressPressContainer2
-		end
-
-		if #progressPressContainers == 0 then
-			return
-		end
-
-		self.emoticonProgressPressContainers = progressPressContainers
-
-		local loadedProgresses = {}
-		local pendingContainerCount = #progressPressContainers
-
-		for _, container in ipairs(progressPressContainers) do
-			container:SetActive(pg.game.input:isUsingGamepad())
-			container:LoadDefaultUrlManually(function()
-				local progress = container.content
-
-				if progress then
-					loadedProgresses[#loadedProgresses + 1] = progress
-				end
-
-				pendingContainerCount = pendingContainerCount - 1
-
-				if pendingContainerCount == 0 then
-					self:bindGamepadEmoticonProgress(loadedProgresses)
-				end
-			end)
-		end
-	end)
-end
-
-function BaseLDComponent:bindGamepadEmoticonProgress(loadedProgresses)
-	if #loadedProgresses == 0 then
-		return
-	end
-
-	local progress = {}
-
-	function progress:ProgressToValue(value, options, duration)
-		for _, loadedProgress in ipairs(loadedProgresses) do
-			loadedProgress:ProgressToValue(value, options, duration)
-		end
-	end
-
-	progress:ProgressToValue(0, nil, 0)
-	self.ctrl:bindHotKeyWithProgress("Hud/GamepadOpenEmoticon", function()
-		progress:ProgressToValue(0, nil, 0)
-		self:openEmoticonPanel()
-	end, self.btnEmoticonUButton.gameObject, progress, function()
-		progress:ProgressToValue(0, nil, 0)
-	end, {
-		gamepadOnly = true
-	})
+	self.btnEmoticonHotKeyContent:SetHotKeyPaths("Hud/OpenEmotion")
 end
 
 function BaseLDComponent:onInputDeviceChanged()
-	local isGamepad = pg.game.input:isUsingGamepad()
-
-	if self.mapChatProgressPressContainer then
-		self.mapChatProgressPressContainer:SetActive(isGamepad)
-	end
-
-	if self.emoticonProgressPressContainers then
-		for _, container in ipairs(self.emoticonProgressPressContainers) do
-			container:SetActive(isGamepad)
-		end
-	end
-
-	if isGamepad then
-		if self.btnEmoticonConsoleHotKeyContent then
-			self.btnEmoticonConsoleHotKeyContent:SetHotKeyPaths("Hud/GamepadOpenEmoticon")
-		end
-	elseif self.btnEmoticonHotKeyContent then
+	if self.btnEmoticonHotKeyContent then
 		self.btnEmoticonHotKeyContent:SetHotKeyPaths("Hud/OpenEmotion")
 	end
 
 	self:refreshPhotoBtnState()
+	self:refreshBottomGamepadState()
 end
 
 function BaseLDComponent:openEmoticonPanel(info)
 	if self:isInDuel() then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
 
-		return
+		return false
 	end
 
 	if self.ctrl and self.ctrl.isInVehicle then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
 
-		return
+		return false
+	end
+
+	if pg.me:isMusicModeActive() then
+		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
+
+		return false
 	end
 
 	if not QuestUtils.isQuestFinished(Const.INTERACT_GESTURE_QUEST_ID) then
-		return
+		return false
 	end
 
 	local ent = pg.me:isControllingPet() and pg.me:getCurPetEntity() or pg.me
@@ -599,7 +539,7 @@ function BaseLDComponent:openEmoticonPanel(info)
 	if not CharacterStateConst.isChildOfState(ent.characterState, CharacterStateConst.LOCOMOTION) and ent.characterState ~= CharacterStateConst.SOCIALANIM then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
 
-		return
+		return false
 	end
 
 	if self.ctrl and self.ctrl.RD and self.ctrl.RD.interactGesture then
@@ -609,8 +549,12 @@ function BaseLDComponent:openEmoticonPanel(info)
 
 		if interactGesture:tryShowComponent() then
 			interactGesture:openEmoticonPanel(info)
+
+			return true
 		end
 	end
+
+	return false
 end
 
 function BaseLDComponent:onInteractGestureUnlockChanged()
@@ -619,7 +563,7 @@ end
 
 function BaseLDComponent:showEmotionBtn(show)
 	if self.btnEmoticonUButton then
-		self.btnEmoticonUButton:SetActiveFastest(show)
+		self.btnEmoticonUButton:SetActive(show)
 	end
 
 	local quality = pg.game.social.interactGestureComponent:getAppearanceSuitActionQuality()
@@ -627,21 +571,8 @@ function BaseLDComponent:showEmotionBtn(show)
 	self.btnEmoticonUButton:TryChangePage("BtnEmoticon", quality > 0 and quality - 3 or 0)
 end
 
-function BaseLDComponent:refreshInteractGestureBtnState()
-	local show = QuestUtils.isQuestFinished(Const.INTERACT_GESTURE_QUEST_ID)
-
-	if self:isInDuel() then
-		show = false
-	end
-
-	if pg.space and pg.space:isRogueEnv() then
-		show = false
-	end
-
-	if pg.me and pg.me.inTeammateView then
-		show = false
-	end
-
+function BaseLDComponent:refreshInteractGestureBtnState(skipBottomGamepad)
+	local show = self:canOpenEmotion()
 	local isRacingDungeon = pg.space and pg.space.isRacingDungeon and pg.space:isRacingDungeon() or false
 
 	if isRacingDungeon then
@@ -651,6 +582,10 @@ function BaseLDComponent:refreshInteractGestureBtnState()
 	self.btnEmoticonUButton.ignoreLayout = isRacingDungeon
 
 	self:showEmotionBtn(show)
+
+	if not skipBottomGamepad then
+		self:refreshBottomGamepadState()
+	end
 end
 
 function BaseLDComponent:onModuleEnableChanged(changeInfo)
@@ -662,26 +597,32 @@ function BaseLDComponent:onModuleEnableChanged(changeInfo)
 
 	if moduleKey == ClientConst.ModuleKey.Chat then
 		self:refreshBtnChatVisible()
+	else
+		self:refreshBottomGamepadState()
 	end
 end
 
 function BaseLDComponent:refreshCommonSwitchState()
-	self:refreshBtnChatVisible()
+	self:refreshBtnChatVisible(true)
+	self:refreshBottomGamepadState()
 end
 
 function BaseLDComponent:onSystemFunctionUnlocked()
-	self:refreshBtnChatVisible()
+	self:refreshBtnChatVisible(true)
 	self:refreshPhotoBtnState()
+	self:refreshBottomGamepadState()
 end
 
 function BaseLDComponent:onSystemFunctionShielded()
-	self:refreshBtnChatVisible()
+	self:refreshBtnChatVisible(true)
 	self:refreshPhotoBtnState()
+	self:refreshBottomGamepadState()
 end
 
 function BaseLDComponent:onSystemFunctionLocked()
-	self:refreshBtnChatVisible()
+	self:refreshBtnChatVisible(true)
 	self:refreshPhotoBtnState()
+	self:refreshBottomGamepadState()
 end
 
 function BaseLDComponent:refreshPhotoBtnState()
@@ -707,40 +648,18 @@ function BaseLDComponent:setVisible(visible)
 end
 
 function BaseLDComponent:showRecommendGesture(show, data)
-	local objectReference = self.btnEmoticonObjectReference
-
-	if not objectReference then
-		return
-	end
-
-	local emoRecommendRectTransform = objectReference:GetRefValue("emoRecommendRectTransform")
-	local iconUImage = objectReference:GetRefValue("iconUImage")
-	local btnPoseUButton = objectReference:GetRefValue("btnPoseUButton")
-	local emoRecommendUWidget = emoRecommendRectTransform:GetComponent("UWidget")
-
 	if show then
-		btnPoseUButton.gameObject:SetActiveEx(true)
-
-		iconUImage.url = data.icon
-
-		function btnPoseUButton.luaClick()
-			if data.func then
-				data.func()
-			end
-
-			self:showRecommendGesture(false)
-		end
-
-		emoRecommendRectTransform.gameObject:SetActiveEx(true)
+		self.recommendGesture:show(data)
 	else
-		btnPoseUButton.gameObject:SetActiveEx(false)
-		emoRecommendUWidget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.User1, function()
-			emoRecommendRectTransform.gameObject:SetActiveEx(false)
-		end)
+		self.recommendGesture:hide()
 	end
 end
 
 function BaseLDComponent:onDestroy()
+	if self.recommendGesture then
+		self.recommendGesture:destroy()
+	end
+
 	HudBaseComponent.onDestroy(self)
 end
 
@@ -751,6 +670,10 @@ function BaseLDComponent:playShowAnim()
 end
 
 function BaseLDComponent:playHideAnim()
+	if self.recommendGesture then
+		self.recommendGesture:hide(true)
+	end
+
 	if self.uWidget then
 		self.uWidget:InvokeCallback(CS.XGUI.EInvokeTime.Hide)
 	end

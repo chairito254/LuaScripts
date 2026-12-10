@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFacilityInfo\\HomelandFacilityInfoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFacilityInfo\\HomelandFacilityInfoCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandFacilityInfoCtrl")
 local Class = require("Core.Framework.Class")
@@ -30,10 +30,13 @@ local AddressDataConst = require("Const.AddressDataConst")
 local PetData = require("Data.pet_data")
 local PetHatchEggData = require("Data.pet_hatch_egg_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
-local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local HomelandFacilityInfoCtrl = Class.LightClass("HomelandFacilityInfoCtrl", UICtrl)
 
 HomelandFacilityInfoCtrl.messages = {
+	[MessageName.HOMELAND_PET_WORK_LOCK_CHANGED] = {
+		"onFacilityAllocateChanged",
+		true
+	},
 	[MessageName.HOMELAND_FACILITY_ALLOCATE_CHANGED] = {
 		"onFacilityAllocateChanged",
 		true
@@ -100,6 +103,21 @@ function HomelandFacilityInfoCtrl:addListener()
 		self:renderPetItem(button, index, subData)
 	end
 
+	self:bindHotKeyPerform(HotKeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest, function()
+		local pet = self:getGamepadPetLockTarget()
+
+		if not pet then
+			return false
+		end
+
+		LuaUIUtils.togglePetWorkLock(self.ornamentId, pet.posIndex, pet.petId)
+
+		return true
+	end, self.view.listPet.gameObject)
+	self:addNavFocusListener(function()
+		self:refreshFacilityGamepadHints()
+	end)
+
 	local closeBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.closeBtn.gameObject, "closeBind")
 
 	closeBind.priority = 10
@@ -142,6 +160,47 @@ function HomelandFacilityInfoCtrl:addListener()
 			pg.global.ui:open(UIConst.UI_ID_PET_GIFT_TIPS_RECOMMEND, talentData)
 		end
 	end
+end
+
+function HomelandFacilityInfoCtrl:getGamepadPetLockTarget()
+	if not self.petListVisible then
+		return
+	end
+
+	local focus = pg.global.navMgr.CurrentFocusedUContent
+	local focusedPet = focus and focus.dataFromUList
+	local target, count = nil, 0
+
+	for _, pet in ipairs(self.petList) do
+		if pet == focusedPet then
+			if pet.canToggleLock then
+				return pet
+			end
+
+			return
+		end
+
+		if pet.canToggleLock then
+			target = pet
+			count = count + 1
+		end
+	end
+
+	if count == 1 then
+		return target
+	end
+end
+
+function HomelandFacilityInfoCtrl:refreshFacilityGamepadHints()
+	local bar = CS.XGUI.Navigation.ConsoleBar
+	local pet = self:getGamepadPetLockTarget()
+
+	bar.SetStateForAll("canToggleFacilityPetLock", pet ~= nil and not pet.workLocked)
+	bar.SetStateForAll("canUnlockFacilityPet", pet ~= nil and pet.workLocked == true)
+
+	local pause = self.isHatchBox and self.type1BtnPauseUButton or self.type1disableBtn
+
+	bar.SetStateForAll("canPauseFacility", LuaUIUtils.isUIViewVisible(pause) and pause.interactable)
 end
 
 function HomelandFacilityInfoCtrl:getOrnamentInfo()
@@ -283,11 +342,8 @@ function HomelandFacilityInfoCtrl:initType3Info()
 		self:switchFacilityState()
 	end
 
-	local btnLTrans = self.type3btnTabUButton.transform:Find("BtnL")
-	local btnRTrans = self.type3btnTabUButton.transform:Find("BtnR")
-
-	self.type3btnL = btnLTrans and btnLTrans:GetComponent("UButton") or nil
-	self.type3btnR = btnRTrans and btnRTrans:GetComponent("UButton") or nil
+	self.type3btnL = objectReference:GetRefValue("btnLUButton")
+	self.type3btnR = objectReference:GetRefValue("btnRUButton")
 
 	if self.type3btnL then
 		function self.type3btnL.luaClick()
@@ -402,8 +458,12 @@ function HomelandFacilityInfoCtrl:setExpand(expand)
 end
 
 function HomelandFacilityInfoCtrl:setConsumableAndOutputList(formulaId, isPet)
-	if self.lastConsumeFormulaId ~= formulaId then
+	local facilityData = HomelandFacilityData[Utils.getHomeObjectFacilityId(self.ornamentInfo.homeId)]
+	local facilityLevel = facilityData.level
+
+	if self.lastConsumeFormulaId ~= formulaId or self.lastConsumeFacilityLevel ~= facilityLevel then
 		self.lastConsumeFormulaId = formulaId
+		self.lastConsumeFacilityLevel = facilityLevel
 
 		table.clear(self.consumeList)
 
@@ -437,7 +497,7 @@ function HomelandFacilityInfoCtrl:setConsumableAndOutputList(formulaId, isPet)
 
 		self.type1ConsumeList:SetList(self.consumeList)
 
-		local outputList = HomeLandUtils.getFormulaOutputList(formulaData)
+		local outputList = HomeLandUtils.getFormulaOutputList(formulaData, facilityLevel)
 
 		table.clear(self.outputList)
 
@@ -1133,6 +1193,7 @@ function HomelandFacilityInfoCtrl:onTick()
 
 	self:refreshStateInfo()
 	self:updatePetListVisible()
+	self:refreshFacilityGamepadHints()
 	self:refreshHomeAbilityRecommend()
 end
 
@@ -1283,6 +1344,10 @@ function HomelandFacilityInfoCtrl:updatePetListVisible()
 			if facilityInfo.extraStateMap[Const.HOMELAND_EXTRA_STATES.OUTPUT_LIMIT] then
 				petPanelText = pg.getGameString("HOMELAND_ITEM_NEED_TRANSPORT_WARN")
 			end
+
+			if facilityInfo.lockedPets and #facilityInfo.lockedPets > 0 then
+				petListVisible = true
+			end
 		else
 			petListVisible = false
 		end
@@ -1310,9 +1375,12 @@ function HomelandFacilityInfoCtrl:renderPetItem(button, index, data)
 		return
 	end
 
-	LuaUIUtils.renderHomePetHead(button, data)
+	LuaUIUtils.renderHomePetHead(button, data, nil, {
+		workLockOrnamentId = self.ornamentId
+	})
 
 	button.draggable = false
+	button.navForceInteractable = data.canToggleLock
 	button.interactable = false
 end
 
@@ -1418,46 +1486,63 @@ function HomelandFacilityInfoCtrl:refreshPetList()
 	self:updatePetListVisible()
 
 	if not self.petListVisible then
+		self:refreshFacilityGamepadHints()
+
 		return
 	end
 
-	local relatedPets = pg.space.facilityAllocationInfo[self.ornamentId]
+	local space = pg.space
+	local facility = self:getFacilityInfo()
+	local slots = LuaUIUtils.getFacilityPetSlots(space, self.ornamentId)
+	local maxPetCount = Utils.getFacilityMaxPetCount(self.homeTemplateId)
+	local isOwner = space:isSelfHomeland(pg.me)
+	local canLock = isOwner and maxPetCount > 0 and HomeLandUtils.canLockPetWork(space, self.ornamentId)
 
 	table.clear(self.petList)
 
-	if relatedPets then
-		for _, petId in ipairs(relatedPets) do
-			local allocation = pg.me.space.allocation[petId]
+	for posIndex = 1, maxPetCount do
+		local petId = slots[posIndex]
 
-			if not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId] then
-				local pet = pg.me.pets[petId]
-				local petInfo = PetManagementDataHelper.setUpPetInfo(pet)
+		if petId then
+			local pet = space.pets[petId]
+			local petInfo = {
+				tIndex = 0,
+				id = petId,
+				petId = petId,
+				templateId = pet.templateId,
+				iconName = PetData[pet.templateId].iconName,
+				label = pet.label,
+				gender = pet.gender,
+				isShiny = Utils.isLabelShiny(pet.label),
+				shinyStyle = pet.shinyStyle,
+				isDark = Utils.isLabelDark(pet.label),
+				posIndex = posIndex,
+				workLocked = facility.lockedPets and facility.lockedPets[posIndex] == petId
+			}
 
+			petInfo.canToggleLock = canLock or isOwner and petInfo.workLocked == true
+
+			local allocation = space.allocation[petId]
+
+			if allocation and allocation.ornamentId == self.ornamentId and not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId] then
 				petInfo.opId = allocation.opId
 				petInfo.facilityType = self.facilityType
-				petInfo.facilityInfo = self.facilityInfo
+				petInfo.facilityInfo = facility
 				petInfo.fitPersonality = allocation.fitTalent
-				petInfo.petId = petId
 				petInfo.workload = allocation.workload
 				petInfo.isWorking = true
-				petInfo.tIndex = 0
-
-				table.insert(self.petList, petInfo)
 			end
+
+			self.petList[posIndex] = petInfo
+		else
+			self.petList[posIndex] = {
+				tIndex = 1
+			}
 		end
 	end
 
-	local homeEntInfo = HomeObjectData[self.homeTemplateId] or {}
-	local maxPetCount = homeEntInfo.maxPetCount or 0
-	local curCount = #self.petList
-
-	for i = curCount + 1, maxPetCount do
-		table.insert(self.petList, {
-			tIndex = 1
-		})
-	end
-
 	self.view.listPet:SetList(self.petList)
+	self:refreshFacilityGamepadHints()
 end
 
 function HomelandFacilityInfoCtrl:renderBuffItem(button, index, data)
@@ -1539,8 +1624,8 @@ function HomelandFacilityInfoCtrl:refreshBuffList(facilityInfo, buffList)
 
 		if lightRequire then
 			local requireInfo = {
-				tIndex = 0,
 				isLight = true,
+				tIndex = 0,
 				requireRate = lightRequire
 			}
 

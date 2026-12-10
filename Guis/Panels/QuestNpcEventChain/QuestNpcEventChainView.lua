@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestNpcEventChain\\QuestNpcEventChainView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestNpcEventChain\\QuestNpcEventChainView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -21,8 +21,8 @@ function QuestNpcEventChainView:findObjects()
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.mainTitleText = objectReference:GetRefValue("mainTitleText")
 	self.dialogueBtn = objectReference:GetRefValue("dialogueBtn")
-	self.hintUWidget = self.dialogueSimpleUWidget.transform:Find("Panel/Hint"):GetComponent("UWidget")
-	self.belogginginUWidget = self.dialogueSimpleUWidget.transform:Find("Panel/Beloggingin"):GetComponent("UWidget")
+	self.hintUWidget = objectReference:GetRefValue("hintUWidget")
+	self.belogginginUWidget = objectReference:GetRefValue("belogginginUWidget")
 end
 
 function QuestNpcEventChainView:registerObjects()

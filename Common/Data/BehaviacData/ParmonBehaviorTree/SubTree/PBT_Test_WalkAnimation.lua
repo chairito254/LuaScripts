@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Test_WalkAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Test_WalkAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Test_WalkAnimation = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Test_WalkAnimation",
 		version = 19,
-		agenttype = "PetAgent",
 		useForRoute = false,
+		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Test_WalkAnimation",
 		properties = {},
 		pars = {},
 		attachments = {},

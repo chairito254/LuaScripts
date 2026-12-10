@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10143_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10143_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10143_BossRush = {
 	behavior = {
 		useForRoute = false,
+		version = 123,
 		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10143_BossRush",
-		version = 123,
 		properties = {},
 		pars = {
 			{
+				type = "float",
 				name = "disToTgtForSkillMon",
-				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
+				type = "float",
 				name = "goBackDist",
-				type = "float",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
+				type = "int",
 				name = "tPlayer",
-				type = "int",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				name = "shuimushanbi",
 				type = "int",
-				value = "0",
-				const = 0
+				name = "shuimushanbi",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\SpecialTrainNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\SpecialTrainNewCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -749,9 +749,12 @@ function SpecialTrainNewCtrl:setCenterInfo(keepScrollPos)
 	end
 
 	if #questItemList > 0 then
-		self.view.listCenterUList:SetList(questItemList)
+		if keepScrollPos then
+			self.view.listCenterUList.itemData = questItemList
 
-		if not keepScrollPos then
+			self.view.listCenterUList:RefreshList(true)
+		else
+			self.view.listCenterUList:SetList(questItemList)
 			self.view.listCenterUList:GoToPos(Vector2.zero, true)
 		end
 	end

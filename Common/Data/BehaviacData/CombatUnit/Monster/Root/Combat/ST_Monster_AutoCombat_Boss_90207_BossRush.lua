@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_90207_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_90207_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_90207_BossRush = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_90207_BossRush",
 		version = 126,
+		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_90207_BossRush",
 		properties = {},
 		pars = {
 			{
-				name = "disToTgtForSkillMon",
 				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "disToTgtForSkillMon"
 			},
 			{
-				name = "goBackDist",
 				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "goBackDist"
 			},
 			{
-				name = "tSkill_ComboAttack",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_ComboAttack"
 			},
 			{
-				name = "tSkill_902070105",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_902070105"
 			},
 			{
-				name = "tSkill_902071225",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_902071225"
 			},
 			{
-				name = "tSkill_902070402",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_902070402"
 			},
 			{
-				name = "tSkill_902070702",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_902070702"
 			},
 			{
-				name = "tSkill_ComboAttackPro",
 				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				name = "tSkill_ComboAttackPro"
 			}
 		},
 		attachments = {},

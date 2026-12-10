@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceDownload\\ResourceDownloadCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceDownload\\ResourceDownloadCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -19,9 +19,9 @@ ResourceDownloadCtrl.ARK_DOWNLOAD_PART_ID = LuaCSConst.XPartConst.PCIDArk
 ResourceDownloadCtrl.WORLD_DOWNLOAD_PART_ID = LuaCSConst.XPartConst.PCIDWorld
 ResourceDownloadCtrl.ARK_SHOP_SOURCE_ID = 103031
 ResourceDownloadCtrl.GoButtonAction = {
-	ArkShopping = 2,
 	Close = 1,
-	None = 0
+	None = 0,
+	ArkShopping = 2
 }
 
 function ResourceDownloadCtrl:onCreate(info)

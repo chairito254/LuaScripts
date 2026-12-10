@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\BaseInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\BaseInputProcessor.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -31,30 +31,26 @@ function BaseInputProcessor:onEnableInputMap(mapName, enabled)
 	return
 end
 
-function BaseInputProcessor:handleActionTriggered(inputInfo, actionName, phase)
-	actionName = actionName or inputInfo.actionName
-
-	if inputInfo:CheckBlocked() then
+function BaseInputProcessor:handleActionTriggered(inputInfo, actionName, phaseId, blocked, x, y)
+	if blocked then
 		if not self.triggerActions[actionName] then
 			return true
 		else
-			phase = "Canceled"
-			inputInfo.phase = phase
+			phaseId = HotkeyConst.INPUT_PHASE_ID.Canceled
+			inputInfo.phase = "Canceled"
 		end
 	end
 
-	phase = phase or inputInfo.phase
-
-	if phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self.triggerActions[actionName] = true
-	elseif phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self.triggerActions[actionName] = nil
 	end
 
 	local func = self[string.format("handle%sAction", actionName)]
 
 	if func ~= nil then
-		return func(self, inputInfo)
+		return func(self, inputInfo, phaseId, x, y)
 	end
 
 	return true

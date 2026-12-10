@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\HomelandPetBoxComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\HomelandPetBoxComponent.lua
 
 local HomeAbilityData = require("Data.home_ability_data")
 local lume = require("Core.Common.lume")
@@ -26,9 +26,9 @@ local HomelandPetBoxComponent = Class.LightClass("HomelandPetBoxComponent", UICo
 
 HomelandPetBoxComponent.DEFAULT_AREA_ID = Const.HOMELAND_AREA_TYPE.PRODUCE
 HomelandPetBoxComponent.BATCH_MODE = {
-	MOVE_OUT = 2,
 	PUT_IN = 1,
-	NONE = 0
+	NONE = 0,
+	MOVE_OUT = 2
 }
 HomelandPetBoxComponent.APPEARANCE_TYPE = HomeLandUtils.HOME_VOUCHER_APPEARANCE_TYPE
 
@@ -389,11 +389,11 @@ function HomelandPetBoxComponent:initPetManagementTemplate(state)
 
 	PetManagementUtils.setListButtonDelegateTable(self.petManagementDelegateTable, self)
 
-	PetManagementUtils.displayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
 	PetManagementUtils.dynamicUpdateDropWidget = true
 
 	PetManagementUtils.initSimpleMidTemplate(self.petListUComponent, {
 		owner = self,
+		displayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland,
 		contextRestoreCb = function()
 			self:restorePetManagementTemplate()
 		end

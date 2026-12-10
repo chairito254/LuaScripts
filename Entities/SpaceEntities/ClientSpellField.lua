@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientSpellField.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientSpellField.lua
 
 local Class = require("Core.Framework.Class")
 local ClientPawnEntity = require("Entities.ClientPawnEntity")
@@ -90,7 +90,7 @@ function ClientSpellField:onEnterSpace()
 	local rotation = self:getRotation()
 
 	if self.isOnGround == nil or self.isOnGround then
-		pos = PhysicsUtils.getGroundPos(pos, 4, self.eModel.rigidbody, ToBool(self.isOnWater))
+		pos = PhysicsUtils.getGroundPos(pos, 4, self.eModel.rigidbody, ToBool(self.isOnWater), nil, 10)
 
 		self:setPosRot(pos, rotation)
 	elseif ToBool(self.isOnWater) then

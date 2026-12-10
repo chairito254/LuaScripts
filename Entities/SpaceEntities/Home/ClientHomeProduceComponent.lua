@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeProduceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeProduceComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -14,7 +14,7 @@ local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local GlobalData = require("Core.Client.GlobalData")
 local EffectConst = require("Const.EffectConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Time = require("Core.Common.Time")
 local NoticeDef = require("Common.NoticeDef")
 local AddressDataConst = require("Const.AddressDataConst")

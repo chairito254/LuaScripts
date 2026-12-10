@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetInheritChoose\\PetInheritChooseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetInheritChoose\\PetInheritChooseCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetInheritChooseCtrl")
 local MessageName = require("Const.MessageName")
@@ -386,9 +386,9 @@ function PetInheritChooseCtrl:initUI()
 	})
 
 	local ctrlConfig = {
-		isForbidRatioToolTip = true,
 		isForbidFavoriteBtn = true,
-		isForbidUBtnDrag = true
+		isForbidUBtnDrag = true,
+		isForbidRatioToolTip = true
 	}
 
 	PetManagementUtils.selectSlot = nil

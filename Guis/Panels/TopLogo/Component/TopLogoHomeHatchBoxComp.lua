@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeHatchBoxComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeHatchBoxComp.lua
 
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local SysConfigData = require("Data.sys_config_data")
 local PerceptibilityConst = require("Common.Const.PerceptibilityConst")
@@ -75,7 +75,7 @@ function TopLogoHomeHatchBoxComp:findObjects()
 	function self.buffList.luaRenderItem(button, index, data)
 		button:TryChangePage("BuffType", data.buffType)
 
-		local icon = button.transform:Find("Icon"):GetComponent("UImage")
+		local icon = button:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 
 		icon.url = data.iconUrl
 	end

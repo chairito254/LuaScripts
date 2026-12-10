@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RobEggCollectionDisplayEffectUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RobEggCollectionDisplayEffectUtils.lua
 
 local ClientEffectUtils = require("Utils.ClientEffectUtils")
 local ClientConst = require("Const.ClientConst")
@@ -37,7 +37,7 @@ local function getItemModelRootTransform(entity)
 	return nil
 end
 
-local function getRawEffectResId(effectKey)
+local function normalizePrefabResId(effectKey)
 	if type(effectKey) ~= "string" or effectKey == "" then
 		return effectKey
 	end
@@ -55,10 +55,7 @@ local function getRawEffectResId(effectKey)
 	return resId
 end
 
-local function getCommonMountEffectEntries(modelResId)
-	local mountData = modelResId and ClientEffectUtils.getBestFitData(modelResId, nil)
-	local entries = {}
-
+local function appendCommonMountEffectEntries(entries, mountData, modelRootTransform)
 	for _, info in pairs(mountData or {}) do
 		if Utils.isTable(info) and Utils.isTable(info.resIdList) then
 			for _, effectInfo in ipairs(info.resIdList) do
@@ -68,11 +65,43 @@ local function getCommonMountEffectEntries(modelResId)
 					entries[#entries + 1] = {
 						mountInfo = info,
 						effectInfo = effectInfo,
-						effectKey = effectKey
+						effectKey = effectKey,
+						modelRootTransform = modelRootTransform
 					}
 				end
 			end
 		end
+	end
+end
+
+local function collectChildModelEffects(entries, modelRootTransform)
+	if IsNil(modelRootTransform) then
+		return
+	end
+
+	local modelName = string.gsub(modelRootTransform.name, "%(Clone%)$", "")
+	local modelResId = normalizePrefabResId(modelName)
+	local mountData = ClientEffectUtils.getBestFitData(modelResId, nil)
+
+	if mountData then
+		appendCommonMountEffectEntries(entries, mountData, modelRootTransform)
+
+		return
+	end
+
+	for index = 0, modelRootTransform.childCount - 1 do
+		collectChildModelEffects(entries, modelRootTransform:GetChild(index))
+	end
+end
+
+local function getCommonMountEffectEntries(modelResId, modelRootTransform)
+	local entries = {}
+	local mountData = modelResId and ClientEffectUtils.getBestFitData(modelResId, nil)
+
+	if mountData then
+		appendCommonMountEffectEntries(entries, mountData, modelRootTransform)
+	else
+		collectChildModelEffects(entries, modelRootTransform)
 	end
 
 	return entries
@@ -83,7 +112,7 @@ local function playCommonMountEffect(effectKey, extraInfo)
 		return nil
 	end
 
-	local resId = getRawEffectResId(effectKey)
+	local resId = normalizePrefabResId(effectKey)
 	local rawInfo = {
 		staticSpeed = true,
 		duration = -1,
@@ -101,8 +130,8 @@ local function playCommonMountEffect(effectKey, extraInfo)
 	return pg.global.effectMgr:PlayEffect(0, resId, effectConfigInfo, 0, true)
 end
 
-function RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId)
-	return #getCommonMountEffectEntries(modelResId) > 0
+function RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId, entity)
+	return #getCommonMountEffectEntries(modelResId, getItemModelRootTransform(entity)) > 0
 end
 
 function RobEggCollectionDisplayEffectUtils.clearCommonMountEffects(entity)
@@ -132,9 +161,9 @@ function RobEggCollectionDisplayEffectUtils.applyCommonMountEffects(entity, mode
 		return false
 	end
 
-	local entries = getCommonMountEffectEntries(modelResId)
+	local modelRootTransform = getItemModelRootTransform(entity)
 
-	if #entries == 0 then
+	if IsNil(modelRootTransform) then
 		if onLoaded then
 			onLoaded(false)
 		end
@@ -142,9 +171,9 @@ function RobEggCollectionDisplayEffectUtils.applyCommonMountEffects(entity, mode
 		return false
 	end
 
-	local modelRootTransform = getItemModelRootTransform(entity)
+	local entries = getCommonMountEffectEntries(modelResId, modelRootTransform)
 
-	if IsNil(modelRootTransform) then
+	if #entries == 0 then
 		if onLoaded then
 			onLoaded(false)
 		end
@@ -179,7 +208,8 @@ function RobEggCollectionDisplayEffectUtils.applyCommonMountEffects(entity, mode
 	for _, entry in ipairs(entries) do
 		local info = entry.mountInfo
 		local effectInfo = entry.effectInfo
-		local targetTransform = findTransformRecursive(modelRootTransform, info.bone) or modelRootTransform
+		local mountRootTransform = entry.modelRootTransform
+		local targetTransform = findTransformRecursive(mountRootTransform, info.bone) or mountRootTransform
 		local extraInfo = {
 			targetTrans = targetTransform,
 			layer = ClientConst.LayerDefine.LAYER_UI_SCENE,

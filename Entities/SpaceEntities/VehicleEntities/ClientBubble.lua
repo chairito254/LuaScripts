@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientBubble.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientBubble.lua
 
 local class = require("Core.Framework.Class")
 local ClientVehicle = require("Entities.SpaceEntities.VehicleEntities.ClientVehicle")
@@ -22,11 +22,11 @@ local Components = {}
 class.AddComponents(ClientBubble, Components)
 
 local PUPPET_SEAT_FILTER_BIT = {
+	HOME_PET = 1,
 	BOSS = 16,
 	ELITE = 8,
 	NPC = 4,
-	WILD_MONSTER = 2,
-	HOME_PET = 1
+	WILD_MONSTER = 2
 }
 
 function ClientBubble:ctor(entityId)

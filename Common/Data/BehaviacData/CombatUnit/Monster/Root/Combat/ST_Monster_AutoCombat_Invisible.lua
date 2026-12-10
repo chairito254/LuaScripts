@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Invisible.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Invisible.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Invisible = {
 	behavior = {
+		version = 9,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Invisible",
 		useForRoute = false,
-		version = 9,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "1",
 						class = "DecoratorLoop",
+						id = "1",
 						properties = {
 							{
 								Count = {
@@ -38,22 +38,22 @@ local ST_Monster_AutoCombat_Invisible = {
 						children = {
 							{
 								node = {
-									id = "0",
 									class = "Selector",
+									id = "0",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "5",
 												class = "Sequence",
+												id = "5",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "7",
 															class = "Action",
+															id = "7",
 															properties = {
 																{
 																	Method = {
@@ -96,15 +96,15 @@ local ST_Monster_AutoCombat_Invisible = {
 										},
 										{
 											node = {
-												id = "8",
 												class = "Sequence",
+												id = "8",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "9",
 															class = "Action",
+															id = "9",
 															properties = {
 																{
 																	Method = {

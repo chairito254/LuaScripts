@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\TimeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\TimeUtils.lua
 
 local Time = require("Core.Common.Time")
 local Const = require("Common.Const.Const")
@@ -121,8 +121,8 @@ function TimeUtils.getDayBegin(now)
 
 	return os.time({
 		min = 0,
-		hour = 0,
 		sec = 0,
+		hour = 0,
 		year = t.year,
 		month = t.month,
 		day = t.day
@@ -235,8 +235,8 @@ function TimeUtils.getWeekBegin(now)
 
 	return os.time({
 		min = 0,
-		hour = 0,
 		sec = 0,
+		hour = 0,
 		year = t.year,
 		month = t.month,
 		day = t.day - days_to_monday
@@ -271,10 +271,10 @@ function TimeUtils.getMonthBegin(now)
 	local t = os.date("*t", now)
 
 	return os.time({
-		min = 0,
-		hour = 0,
-		sec = 0,
 		day = 1,
+		min = 0,
+		sec = 0,
+		hour = 0,
 		year = t.year,
 		month = t.month
 	})
@@ -394,10 +394,10 @@ function TimeUtils.getNextMonthBegin(now)
 	end
 
 	return os.time({
-		min = 0,
-		hour = 0,
-		sec = 0,
 		day = 1,
+		min = 0,
+		sec = 0,
+		hour = 0,
 		year = year,
 		month = month
 	})

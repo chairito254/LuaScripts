@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioImportSaveUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioImportSaveUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local ClientUtils = require("Utils.ClientUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local AppearancePointEnum = require("Data.appearance_point_enum")
@@ -114,8 +115,11 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 				return nil
 			end
 
+			local name = preset and preset.isChange and preset.name or ""
+
+			target.displayName = ClientTextUtils.removeRichText(name)
 			target.payload = {
-				name = preset and preset.name or "",
+				name = name,
 				stainMatMap = design.stainMatMap or "",
 				decalMatMap = design.decalMatMap or ""
 			}
@@ -147,7 +151,10 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 				}
 			end
 
-			target.name = preset and preset.customName or ""
+			local saved = preset and #preset.hairInfo > 0
+
+			target.name = saved and preset.customName or ""
+			target.displayName = ClientTextUtils.removeRichText(target.name)
 
 			if target.reuseExisting and (not preset or AppearanceDesignPresetUtils.findHairPreset(target.payload, {
 				[target.slotId] = preset
@@ -167,7 +174,15 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 				return nil
 			end
 
-			target.name = FacePresetService.getPresetName(preset and preset.customName, target.slotId, target.category == "face" and "face" or "makeupCustom")
+			local category = target.category == "face" and "face" or "makeupCustom"
+			local display = FacePresetService.getPresetDisplayData(player, category, target.slotId)
+
+			if display.hasContent then
+				target.name, target.displayName = display.rawName, display.name
+			else
+				target.name = FacePresetService.getPresetName(nil, target.slotId, category)
+				target.displayName = target.name
+			end
 
 			if target.reuseExisting then
 				local isFace = target.category == "face"
@@ -191,7 +206,7 @@ function PhotographyStudioImportSaveUtils.prepare(content, sections, previewPlay
 				end
 			end
 
-			target.photoId = FacePhotoService.getPhotoId(player, target.category == "face" and "face" or "makeupCustom", target.slotId)
+			target.photoId = FacePhotoService.getPhotoId(player, category, target.slotId)
 		elseif target.category ~= "photo" then
 			return nil
 		end
@@ -512,7 +527,7 @@ function SaveTask:saveNext(index)
 			target.item.photoId = target.photoId
 			target.item.unlocked, target.item.hasContent = true, true
 			target.item.state = 1
-			target.item.name = target.name or target.payload.name
+			target.item.name = target.displayName
 
 			self:saveNext(index + 1)
 		end, "VERIFY_PIC_UPLOAD_FAIL")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SpeechComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SpeechComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -188,10 +188,15 @@ function SpeechComponent:handleTriggerFunc()
 	self:clearRecordTimers()
 
 	local triggerFunc = self.waitTriggerFunc
+	local requestSeq = self.recordStartSeq
 
 	self.waitTriggerFunc = nil
 
 	local stopAccepted = pg.global.gmeManager:StopStreamingRecording(function(fileID, filePath, fileSize, duration, text, auditResult, code, tooShort)
+		if requestSeq ~= self.recordStartSeq then
+			return
+		end
+
 		pg.game.speech:onRecordStopped(fileID, filePath, fileSize, duration, text, auditResult, code, tooShort)
 
 		self.recording = false
@@ -219,11 +224,21 @@ function SpeechComponent:handleTriggerFunc()
 end
 
 function SpeechComponent:transition(fileID, filePath, fileSize, duration, text, auditResult)
+	if self.recordAITrackKey and not pg.game.chat.aiChat:isCurrent(self.recordAITrackKey) then
+		self:refreshSpeechPanel(false)
+
+		return
+	end
+
 	self:refreshSpeechPanel(false)
 
 	if not string.isNilOrEmpty(text) then
 		self.view.bottomSendUComponent:TryChangePage("Switch", 0)
 		self.view.chatUInputField:SetTextWithoutNotify(text)
+
+		if self.ctrl.isAIChat and self.ctrl:isAIChat() then
+			self.ctrl:hideAIQueryHistory()
+		end
 	end
 end
 
@@ -237,7 +252,16 @@ function SpeechComponent:listen(fileID, filePath, fileSize, duration, text, audi
 end
 
 function SpeechComponent:send(fileID, filePath, fileSize, duration, text, auditResult)
-	pg.game.speech:sendRecordedAudioMessage(fileID, filePath, duration, text, auditResult)
+	if self.recordAITrackKey then
+		pg.game.chat.aiChat:send(text, self.recordAITrackKey)
+
+		if self.ctrl.hideAIQueryHistory then
+			self.ctrl:hideAIQueryHistory()
+		end
+	else
+		pg.game.speech:sendRecordedAudioMessage(fileID, filePath, duration, text, auditResult)
+	end
+
 	self:refreshSpeechPanel(false)
 end
 
@@ -246,6 +270,8 @@ function SpeechComponent:refreshSpeechPanel(visible)
 	pg.game.speech:stopPlayAudioFile()
 
 	if visible then
+		self.recordAITrackKey = self.ctrl:isAIChat() and pg.game.chat.aiChat.trackKey or nil
+
 		local languageCode = pg.game.chat:getCurrentGmeLanguageCode()
 
 		self.recordStartSeq = self.recordStartSeq + 1

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRogueDungeon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRogueDungeon.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -75,6 +75,12 @@ function ClientRogueDungeon:start()
 
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 		self.logger:debug("ClientRogueDungeon (%s) start", self:repr(), self.status)
+	end
+end
+
+function ClientRogueDungeon:RPC_SC_ResetRogueVoxelState()
+	if pg.space == self then
+		self:clearDungeonVoxelState()
 	end
 end
 

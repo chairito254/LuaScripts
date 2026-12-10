@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendIntimacy\\FriendIntimacyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendIntimacy\\FriendIntimacyCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -48,8 +48,8 @@ local PET_TRADE_LIMIT_PROGRESS_BY_TYPE = {
 	}
 }
 local FUNCTION_TOOLTIP_PAGE = {
-	Send = 0,
-	Unlock = 2
+	Unlock = 2,
+	Send = 0
 }
 local FUNCTION_TOOLTIP_SPONSOR_TEXT_BY_TYPE = {
 	[FriendshipPermissionType.Action] = "FRIEND_INTIMACY_GO_TO_ACTION",
@@ -198,8 +198,8 @@ function FriendIntimacyCtrl:showFriendshipUpAfterRender()
 			formerLevel = self._friendshipLevelCache,
 			curLevel = self.friendshipLevel
 		}, nil, onFriendshipUpClosed, {
-			cameraPresetKey = 2,
-			skipDecalCombineReadyCheck = true
+			skipDecalCombineReadyCheck = true,
+			cameraPresetKey = 2
 		})
 	end
 end
@@ -218,17 +218,18 @@ function FriendIntimacyCtrl:focusFirstUnlockedFunction(uList)
 	end
 
 	if highestUnlockedLevelIdx > 0 then
-		local levelTransform = uList.content.transform:GetChild(highestUnlockedLevelIdx - 1)
-		local levelBtn = levelTransform:GetComponent("UButton")
+		local _, levelBtn = uList:TryGetChildAt(highestUnlockedLevelIdx - 1)
 
 		if levelBtn then
 			local levelObjRef = levelBtn:GetComponent("ObjectReference")
 			local functionUList = levelObjRef:GetRefValue("functionUList")
 
-			if functionUList and functionUList.content.transform.childCount > 0 then
-				local functionTransform = functionUList.content.transform:GetChild(0)
+			if functionUList then
+				local found, functionBtn = functionUList:TryGetChildAt(0)
 
-				self._firstUnlockedFuncBtn = functionTransform:GetComponent("UButton")
+				if found then
+					self._firstUnlockedFuncBtn = functionBtn
+				end
 			end
 		end
 	end

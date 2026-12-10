@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AreaDebugBridge.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AreaDebugBridge.lua
 
 local LuaCondition = require("Common.Utils.LuaCondition")
+local SplineTeleportUtils = require("Common.Utils.SplineTeleportUtils")
 local M = {}
 
 local function getAreaData(space, id)
@@ -154,6 +155,84 @@ function M.dump(mode, entityId)
 		pawnId = me.id,
 		areas = areas,
 		states = states
+	}
+end
+
+function M.dumpSplineTeleport(mode, entityId)
+	local entity, debugName = M.resolveEntity(mode, entityId)
+
+	if not entity then
+		return {
+			ok = false,
+			err = "no entity (" .. tostring(debugName) .. ")",
+			areas = {}
+		}
+	end
+
+	local space = entity.space
+
+	if not space or not space.runtimeAreas then
+		return {
+			err = "no space/runtimeAreas",
+			ok = false,
+			areas = {}
+		}
+	end
+
+	local areas = {}
+
+	for areaId, data in pairs(space.runtimeAreas) do
+		if type(data) == "table" and data.splineTeleport and SplineTeleportUtils.validateConfig(data) then
+			local id = data.id or areaId
+
+			if type(id) == "number" and id == id and id > -math.huge and id < math.huge then
+				local entry = {
+					id = id,
+					enabled = data.enable ~= false,
+					corridors = {}
+				}
+
+				for _, corridor in ipairs(data.splineTeleport.corridors) do
+					local copy = {
+						id = corridor.id,
+						closed = corridor.closed,
+						samples = {}
+					}
+
+					for _, sample in ipairs(corridor.samples) do
+						copy.samples[#copy.samples + 1] = {
+							position = {
+								sample.position[1],
+								sample.position[2],
+								sample.position[3]
+							},
+							halfWidth = sample.halfWidth,
+							heightAbove = sample.heightAbove,
+							heightBelow = sample.heightBelow
+						}
+					end
+
+					entry.corridors[#entry.corridors + 1] = copy
+				end
+
+				table.sort(entry.corridors, function(a, b)
+					return a.id < b.id
+				end)
+
+				areas[#areas + 1] = entry
+			end
+		end
+	end
+
+	table.sort(areas, function(a, b)
+		return a.id < b.id
+	end)
+
+	return {
+		ok = true,
+		sceneId = space.sceneId or 0,
+		spaceId = tostring(space.id or ""),
+		areas = areas
 	}
 end
 

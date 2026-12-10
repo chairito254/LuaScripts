@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ShowEmojiBubble.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ShowEmojiBubble.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ShowEmojiBubble = {
 	behavior = {
 		agenttype = "CombatAgent",
+		version = 5,
 		name = "ParmonBehaviorTree/SubTree/PBT_ShowEmojiBubble",
 		useForRoute = true,
-		version = 5,
 		properties = {},
 		pars = {
 			{
-				value = "",
-				name = "tEmojiBubbleKey",
+				const = "",
 				type = "string",
-				const = ""
+				name = "tEmojiBubbleKey",
+				value = ""
 			},
 			{
-				value = "5",
-				name = "tEmojiBubbleTimeout",
+				const = 5,
 				type = "float",
-				const = 5
+				name = "tEmojiBubbleTimeout",
+				value = "5"
 			}
 		},
 		attachments = {},

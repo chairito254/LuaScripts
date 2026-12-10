@@ -1,69 +1,69 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CastCutsomSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_CastCutsomSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_CastCutsomSkill = {
 	behavior = {
-		agenttype = "CombatAgent",
+		version = 6,
 		name = "PatrolTree/PatrolSubTree/ST_CastCutsomSkill",
 		useForRoute = true,
-		version = 6,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				name = "tWaitTime",
-				value = "0",
-				const = 0
-			},
-			{
-				type = "int",
-				name = "tSkillId",
-				value = "0",
-				const = 0
-			},
-			{
-				type = "int",
-				name = "tSkillTargetActorId",
-				value = "0",
-				const = 0
-			},
-			{
-				type = "string",
-				name = "tEmojiBubbleKey",
-				value = "",
-				const = ""
-			},
-			{
+				const = 0,
 				type = "float",
+				value = "0"
+			},
+			{
+				name = "tSkillId",
+				const = 0,
+				type = "int",
+				value = "0"
+			},
+			{
+				name = "tSkillTargetActorId",
+				const = 0,
+				type = "int",
+				value = "0"
+			},
+			{
+				name = "tEmojiBubbleKey",
+				const = "",
+				type = "string",
+				value = ""
+			},
+			{
 				name = "tEmojiBubbleTimeout",
-				value = "0",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "bool",
 				name = "tRaycastOpen",
-				value = "false",
-				const = false
+				const = false,
+				type = "bool",
+				value = "false"
 			},
 			{
-				type = "CastAbilitySourceType",
 				name = "tCastAbilitySource",
+				type = "CastAbilitySourceType",
 				value = "Normal",
 				const = BaseEnum.CastAbilitySourceType.Normal
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -88,15 +88,15 @@ local ST_CastCutsomSkill = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "IfElse",
+						id = "3",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "9",
 									class = "Condition",
+									id = "9",
 									properties = {
 										{
 											Operator = "Equal"
@@ -118,8 +118,8 @@ local ST_CastCutsomSkill = {
 							},
 							{
 								node = {
-									id = "7",
 									class = "Assignment",
+									id = "7",
 									properties = {
 										{
 											CastRight = "false"
@@ -149,8 +149,8 @@ local ST_CastCutsomSkill = {
 							},
 							{
 								node = {
-									id = "8",
 									class = "Noop",
+									id = "8",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -161,8 +161,8 @@ local ST_CastCutsomSkill = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {
@@ -196,8 +196,8 @@ local ST_CastCutsomSkill = {
 				},
 				{
 					node = {
-						id = "5",
 						class = "Action",
+						id = "5",
 						properties = {
 							{
 								Method = {

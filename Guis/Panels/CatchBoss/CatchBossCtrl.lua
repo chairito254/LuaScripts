@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBoss\\CatchBossCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBoss\\CatchBossCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CatchBossCtrl")
 local MessageName = require("Const.MessageName")
@@ -162,7 +162,7 @@ function CatchBossCtrl:renderBossElementItem(button, idx, data)
 end
 
 function CatchBossCtrl:renderBossTagItem(button, idx, data)
-	local txtTagName = button:Find("TxtTag"):GetComponent("UBaseText")
+	local txtTagName = button:GetComponent("ObjectReference"):GetRefValue("txtTagUBaseText")
 
 	ClientTextUtils.setText(txtTagName, data.tag)
 end

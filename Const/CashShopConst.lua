@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\CashShopConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\CashShopConst.lua
 
 local CashShopConst = {}
 
@@ -26,7 +26,8 @@ CashShopConst.ShowModle = {
 	BattlePass = 4,
 	MonthCard = 3,
 	PIC = 2,
-	MODLE = 1
+	MODLE = 1,
+	GiftPack = 7
 }
 CashShopConst.BgType = {
 	SPECIAL_SCENE = 3,
@@ -62,15 +63,15 @@ CashShopConst.CommodityAvatarType = {
 	ACCESSORY_PACKAGE = 4000
 }
 CashShopConst.AccessoryPreviewTarget = {
-	FURNITURE = 2,
 	PET = 1,
-	PLAYER = 0
+	PLAYER = 0,
+	FURNITURE = 2
 }
 CashShopConst.SuitPowerType = {
-	PLAYER_PET_TIPS = 4,
-	PLAYER_PET_INTERACTION = 3,
 	PET_IDLE = 2,
-	FASHION_SWITCH = 1
+	FASHION_SWITCH = 1,
+	PLAYER_PET_TIPS = 4,
+	PLAYER_PET_INTERACTION = 3
 }
 CashShopConst.ShopItemType = {
 	DETAILS = 1,
@@ -78,9 +79,9 @@ CashShopConst.ShopItemType = {
 }
 CashShopConst.CommodityItemType = {
 	CHAT_BUBBLE = 3,
-	PANEL = 4,
+	AVATAR_FRAME = 1,
 	AVATAR = 2,
-	AVATAR_FRAME = 1
+	PANEL = 4
 }
 CashShopConst.AppearanceModelType = {
 	PET = 2,
@@ -92,9 +93,9 @@ CashShopConst.CardShopType = {
 }
 CashShopConst.PetActionType = {
 	CashShop = 3,
-	BattlePassPurchase = 1,
+	CashShopBuy = 4,
 	BattlePass = 2,
-	CashShopBuy = 4
+	BattlePassPurchase = 1
 }
 
 return CashShopConst

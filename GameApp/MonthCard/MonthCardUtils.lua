@@ -1,8 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MonthCard\\MonthCardUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MonthCard\\MonthCardUtils.lua
 
 local Time = require("Core.Common.Time")
+local Const = require("Common.Const.Const")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local SysConfigData = require("Data.sys_config_data")
+local SceneData = require("Data.scene_data")
+local MapAreaConfigData = require("Data.map_area_config_data")
 local MonthCardBgData = require("Data.monthcard_bg_data")
 local AttributeEntryData = require("Data.attribute_entry_data")
 local CustomTriggerData = require("Data.custom_trigger_data")
@@ -115,9 +118,31 @@ function MonthCardUtils.getDailyRewardState()
 	return MonthCardConst.DAILY_REWARD_STATE.AVAILABLE
 end
 
+function MonthCardUtils.isWorldMainMap(sceneId)
+	local scene = SceneData[sceneId]
+
+	if not scene or not Utils.isSpaceSingleWorld(scene.type) or scene.mainScene then
+		return false
+	end
+
+	for _, area in pairs(MapAreaConfigData) do
+		if area.Mapid == sceneId then
+			return true
+		end
+	end
+
+	return false
+end
+
 function MonthCardUtils.isDailyRewardPopupBlockedScene(sceneId)
 	if sceneId == nil then
-		return false
+		return true
+	end
+
+	local spaceType = Utils.getSpaceType(sceneId)
+
+	if sceneId ~= Const.SCENE_ID.ARK and not Utils.isHomeland(spaceType) and not Utils.isHomeCamp(spaceType) and not MonthCardUtils.isWorldMainMap(sceneId) then
+		return true
 	end
 
 	for _, blockedSceneId in ipairs(SysConfigData.monthly_pass_blocked_sections or {}) do
@@ -145,7 +170,6 @@ local MONTH_ABBR = {
 }
 
 function MonthCardUtils.getCurrentMonthDay()
-	local Const = require("Common.Const.Const")
 	local areaOffset = Const.TIME_AREA_OFFSET_UTCO[Utils.getServerArea()] or 0
 	local t = os.date("!*t", Time.secondCache + areaOffset)
 
@@ -153,7 +177,6 @@ function MonthCardUtils.getCurrentMonthDay()
 end
 
 function MonthCardUtils.getMonthCardBg()
-	local Const = require("Common.Const.Const")
 	local areaOffset = Const.TIME_AREA_OFFSET_UTCO[Utils.getServerArea()] or 0
 	local t = os.date("!*t", Time.secondCache + areaOffset)
 	local teamplayId = t.year * 100 + t.month
@@ -200,11 +223,13 @@ function MonthCardUtils.getPrivilegeListByIds(idList, colorType, title)
 	end
 
 	local isOverseas = Utils.isOverseas()
+	local pkgChannel = pg.global.sdkManager:getPkgChannel()
 
 	for _, id in ipairs(idList) do
 		local entry = AttributeEntryData[id]
+		local isRemoteChannel = entry and entry.remoteChannel and table.contains(entry.remoteChannel, pkgChannel)
 
-		if entry and (entry.country ~= 1 or not isOverseas) then
+		if entry and (entry.country ~= 1 or not isOverseas) and not isRemoteChannel then
 			result[#result + 1] = {
 				id = id,
 				desc = entry.desc,

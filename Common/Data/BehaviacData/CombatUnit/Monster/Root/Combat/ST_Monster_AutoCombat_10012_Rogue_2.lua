@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10012_Rogue_2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10012_Rogue_2.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10012_Rogue_2 = {
 	behavior = {
 		useForRoute = false,
-		version = 89,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10012_Rogue_2",
+		agenttype = "PuppetAgent",
+		version = 89,
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				name = "disToTgtForSkillMon",
 				const = 0,
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
 				name = "goBackDist",
 				const = 0,
-				value = "0"
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},

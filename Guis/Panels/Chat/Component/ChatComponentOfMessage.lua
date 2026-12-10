@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\ChatComponentOfMessage.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\ChatComponentOfMessage.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ChatComponent = require("Guis.Panels.Chat.Component.ChatComponent")
@@ -10,8 +10,10 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local AbilityConst = require("Common.Const.AbilityConst")
 local AttributeConst = require("Common.Const.AttributeConst")
 local Const = require("Common.Const.Const")
+local SparkConst = require("Common.Const.SparkConst")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local CardBackgroundData = require("Data.card_background_data")
+local FriendshipLevelData = require("Data.friendship_level_data")
 local LevelData = require("Data.level_data")
 local PlayerHeadFrameData = require("Data.player_head_frame_data")
 local PlayerHeadIconData = require("Data.player_head_icon_data")
@@ -46,9 +48,9 @@ local MessageWordType = {
 	Normal = 1
 }
 local HomeSeasonMutationGiftState = {
-	NoButton = 0,
 	Gifted = 2,
-	CanGift = 1
+	CanGift = 1,
+	NoButton = 0
 }
 local SubMessageType = ChatSystem.subMessageType
 local playerMessagePageTypeMap = {
@@ -101,22 +103,38 @@ function ChatComponent:initChatMessageList()
 	self.playerAvatarUidByButton = {}
 
 	function self.view.messageListUList.luaSetToPool(widget)
+		self:releasePresetImgRefByButton(widget)
 		self:clearPlayerAvatarBinding(widget)
+		self:clearAudioMessageListenerByWidget(widget)
+		self:clearAIAnswerImages(widget)
 	end
 
 	function self.view.messageListUList.luaDynamicRenderItem(button, index, data)
-		self:renderMessageItemLayout(button, index, data)
+		self:renderMessageItemLayout(button, index, data, true)
 	end
 
 	function self.view.messageListUList.luaRenderItem(button, index, data)
 		self:renderMessageItemLayout(button, index, data)
 
+		if data.aiAnswer then
+			return
+		end
+
 		if data.tIndex == pg.game.chat.messageType.OtherPlayer or data.tIndex == pg.game.chat.messageType.SelfPlayer then
 			local objectReference = button:GetComponent("ObjectReference")
+			local btnImgLikabilityUButton = objectReference:GetRefValue("btnImgLikabilityUButton")
+			local imgLikabilityUImage = objectReference:GetRefValue("imgLikabilityUImage")
 			local textUButton = objectReference:GetRefValue("textUButton")
 			local textObjectReference = textUButton:GetComponent("ObjectReference")
 			local btnAddUButton = textObjectReference:GetRefValue("btnAddUButton")
 			local avatarUButton = objectReference:GetRefValue("avatarUButton")
+			local isShowFriendLike = data.channelType ~= pg.game.chat.channelType.Player and pg.game.chat:checkFriendList(data.playerId)
+			local friendshipLevel = isShowFriendLike and pg.game.chat:getFriendship(data.playerId)
+			local friendshipData = friendshipLevel and FriendshipLevelData[friendshipLevel]
+
+			btnImgLikabilityUButton.gameObject:SetActiveEx(isShowFriendLike)
+
+			imgLikabilityUImage.url = friendshipData and friendshipData.levelIcon or nil
 
 			self:collectPlayerInfoForAvatar(avatarUButton, data.playerId)
 
@@ -136,6 +154,8 @@ function ChatComponent:initChatMessageList()
 
 			button:TryChangePage("GroupOwner", isGroupOwner and 1 or 0)
 
+			btnAddUButton.luaClick = nil
+
 			if data.isRepeat then
 				btnAddUButton:SetActive(true)
 
@@ -148,7 +168,7 @@ function ChatComponent:initChatMessageList()
 
 			function textUButton.luaRenderTooltip(btn, cmp)
 				if self:checkTextIsHyperLink(data.extraInfo) then
-					if data.extraInfo[Const.CHAT_EXTRA_TYPE.Pet] then
+					if self:isPetMessage(data) then
 						self:renderPetInfoCard(data, cmp)
 					elseif data.extraInfo[Const.CHAT_EXTRA_TYPE.Item] then
 						LuaUIUtils.refreshItemInfo(cmp, data.extraInfo[Const.CHAT_EXTRA_TYPE.Item], textUButton)
@@ -179,9 +199,23 @@ function ChatComponent:initChatMessageList()
 			return
 		end
 
-		if self.needSetBottom then
-			uList:GoToIndex(-1, true)
+		if self:isAIChat() then
+			local stayedAtBottom = self.aiBottomScrollY and math.abs(uList.currentScrollPosition.y - self.aiBottomScrollY) <= MessageListScrollEpsilon
 
+			if self.needSetBottom or stayedAtBottom then
+				if uList.needScrollable then
+					uList:SetNormalizedScrollPositionEx(0, 0)
+				end
+
+				self.aiBottomScrollY = uList.currentScrollPosition.y
+			else
+				self.aiBottomScrollY = nil
+			end
+		elseif self.needSetBottom then
+			uList:GoToIndex(-1, true)
+		end
+
+		if self.needSetBottom then
 			if pg.global.navMgr.CurrentFocusedGroupName == "ListChat" then
 				local itemData = uList.itemData
 				local latestData = itemData and itemData.Count > 0 and itemData[itemData.Count - 1] or nil
@@ -588,7 +622,7 @@ function ChatComponent:checkTextIsHyperLink(extraInfo)
 		return false
 	end
 
-	return extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.Pet] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.Item] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.Picture] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.FriendCard] ~= nil
+	return extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] ~= nil or pg.game.chat:getPetCardSnapshot(extraInfo) ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.Item] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.Picture] ~= nil or extraInfo[Const.CHAT_EXTRA_TYPE.FriendCard] ~= nil
 end
 
 function ChatComponent:checkTextCanRepeat(extraInfo)
@@ -596,10 +630,20 @@ function ChatComponent:checkTextCanRepeat(extraInfo)
 		return true
 	end
 
-	return extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Pet] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Item] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Picture] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.FriendCard] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Reply] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift] == nil
+	return extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] == nil and pg.game.chat:getPetCardSnapshot(extraInfo) == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Item] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Picture] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.FriendCard] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.Reply] == nil and extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift] == nil
 end
 
-function ChatComponent:renderMessageItemLayout(button, index, data)
+function ChatComponent:renderMessageItemLayout(button, index, data, layoutOnly)
+	if not self:isPictureMessage(data) then
+		self:releasePresetImgRefByButton(button)
+	end
+
+	if data.aiAnswer then
+		self:renderAIAnswer(button, data, layoutOnly)
+
+		return
+	end
+
 	self:renderMessageItem(button, index, data)
 
 	local messageType = pg.game.chat.messageType
@@ -638,6 +682,10 @@ function ChatComponent:renderReplyMessageLayout(textObjectReference, textUButton
 	local txtExtendUSDFText = textObjectReference:GetRefValue("txtExtendUSDFText")
 	local replyInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.Reply]
 
+	ClientTextUtils.setText(txtExtendUSDFText, "")
+
+	txtExtendUSDFText.fontSize = WordSize[MessageWordType.Reply][self.wordSizeSetting]
+
 	textUButton:TryChangePage("Translate", replyInfo and 1 or 0)
 
 	if not replyInfo then
@@ -660,24 +708,23 @@ function ChatComponent:renderReplyMessageLayout(textObjectReference, textUButton
 
 	local extendText = string.isNilOrEmpty(replyPlayerName) and "" or replyPlayerName .. ":\n"
 
-	ClientTextUtils.setText(txtExtendUSDFText, extendText .. replyInfo.textContent)
-
-	txtExtendUSDFText.fontSize = WordSize[MessageWordType.Reply][self.wordSizeSetting]
+	ClientTextUtils.setText(txtExtendUSDFText, extendText .. pg.game.chat:filterLockedHelpLinks(replyInfo.textContent))
 end
 
-function ChatComponent:renderPlayerMessageHeader(button, data, playerInfo, hooks)
-	if not playerInfo then
-		return
+function ChatComponent:renderPlayerMessageHeader(button, data, playerInfo, hooks, senderNameUSDFText)
+	local playerName = ""
+
+	if playerInfo then
+		playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, playerInfo.playerName)
+
+		if data.playerId == pg.me.uid then
+			playerName = ClientTextUtils.removeRichText(pg.me.playerName)
+		end
+
+		playerName = hooks and hooks.renderMessageRootPlayerName and hooks.renderMessageRootPlayerName(self, button, data, playerInfo, playerName, senderNameUSDFText) or playerName
 	end
 
-	local playerName = LuaUIUtils.getPlayerDisplayName(data.playerId, playerInfo.playerName)
-
-	if data.playerId == pg.me.uid then
-		playerName = pg.me.playerName
-	end
-
-	playerName = hooks and hooks.renderMessageRootPlayerName and hooks.renderMessageRootPlayerName(self, button, data, playerInfo, playerName) or playerName
-	button:GetChild("TxtName"):GetComponent("UBaseText").text = playerName
+	senderNameUSDFText.text = playerName
 end
 
 function ChatComponent:renderPlayerChatBubble(textObjectReference, chatBubbleId, playerId)
@@ -692,26 +739,25 @@ function ChatComponent:renderPlayerChatBubble(textObjectReference, chatBubbleId,
 	bubbleUImage.url = pg.game.chat:GetChatBubbleRes(chatBubbleId, isOtherPlayer)
 end
 
-function ChatComponent:renderPlayerMessagePopName(button, messageEle, data, playerInfo, hooks)
+function ChatComponent:renderPlayerMessagePopName(button, senderNameUSDFText, data, playerInfo, hooks)
+	if IsNil(senderNameUSDFText) then
+		return
+	end
+
 	if not playerInfo then
+		senderNameUSDFText.text = ""
+
 		return
 	end
 
 	local popPlayerName = LuaUIUtils.getPlayerDisplayName(data.playerId, playerInfo.playerName)
 
 	if data.playerId == pg.me.uid then
-		popPlayerName = pg.me.playerName
+		popPlayerName = ClientTextUtils.removeRichText(pg.me.playerName)
 	end
 
-	popPlayerName = hooks and hooks.renderMessagePopPlayerName and hooks.renderMessagePopPlayerName(self, button, data, playerInfo, popPlayerName) or popPlayerName
-
-	local ok, popNameNode = pcall(function()
-		return messageEle:GetChild("Name"):GetChild("TxtName"):GetComponent("UBaseText")
-	end)
-
-	if ok and popNameNode and (type(IsNil) ~= "function" or not IsNil(popNameNode)) then
-		popNameNode.text = popPlayerName
-	end
+	popPlayerName = hooks and hooks.renderMessagePopPlayerName and hooks.renderMessagePopPlayerName(self, button, data, playerInfo, popPlayerName, senderNameUSDFText) or popPlayerName
+	senderNameUSDFText.text = popPlayerName
 end
 
 function ChatComponent:isChatGroupOwnerMessage(data)
@@ -734,20 +780,21 @@ function ChatComponent:isPetMessage(data)
 		return
 	end
 
-	return data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.Pet] ~= nil
+	return pg.game.chat:getPetCardSnapshot(data.extraInfo) ~= nil
 end
 
 function ChatComponent:addPictureSpriteCallback(imgKey, callback)
+	local photoModel = pg.global.ui.photo.model
+	local chatCachePolicy = photoModel.PRESET_IMG_CACHE_POLICY.LRU
+
 	self.pictureSpriteInfoMap = self.pictureSpriteInfoMap or {}
 
 	local spriteInfo = self.pictureSpriteInfoMap[imgKey]
 
 	if spriteInfo then
-		if spriteInfo.sprite then
-			callback(spriteInfo.sprite)
-		else
-			spriteInfo.callbacks[#spriteInfo.callbacks + 1] = callback
-		end
+		photoModel:retainPresetImg(imgKey, chatCachePolicy)
+
+		spriteInfo.callbacks[#spriteInfo.callbacks + 1] = callback
 
 		return
 	end
@@ -761,18 +808,13 @@ function ChatComponent:addPictureSpriteCallback(imgKey, callback)
 	local function onPresetImgLoaded(sprite)
 		local curSpriteInfo = self.pictureSpriteInfoMap and self.pictureSpriteInfoMap[imgKey]
 
-		if not curSpriteInfo then
+		if not curSpriteInfo or curSpriteInfo ~= spriteInfo then
 			return
 		end
 
 		local callbacks = curSpriteInfo.callbacks
 
-		if sprite then
-			curSpriteInfo.sprite = sprite
-			curSpriteInfo.callbacks = nil
-		else
-			self.pictureSpriteInfoMap[imgKey] = nil
-		end
+		self.pictureSpriteInfoMap[imgKey] = nil
 
 		for _, callbackFunc in ipairs(callbacks) do
 			callbackFunc(sprite)
@@ -781,7 +823,65 @@ function ChatComponent:addPictureSpriteCallback(imgKey, callback)
 
 	self.pictureSpriteInfoMap[imgKey] = spriteInfo
 
-	pg.global.ui.photo.model:queryPresetImg(imgKey, onPresetImgLoaded)
+	photoModel:queryPresetImg(imgKey, onPresetImgLoaded, nil, chatCachePolicy)
+end
+
+function ChatComponent:releasePresetImgRefByImage(photoUImage)
+	if not photoUImage then
+		return
+	end
+
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+	local imgKey = self.presetImgKeyByImage and self.presetImgKeyByImage[photoUImage]
+
+	if imgKey and photoModel then
+		photoModel:releasePresetImg(imgKey)
+	end
+
+	if self.presetImgKeyByImage then
+		self.presetImgKeyByImage[photoUImage] = nil
+	end
+end
+
+function ChatComponent:releasePresetImgRefByButton(button)
+	if not button then
+		return
+	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+
+	if not objectReference then
+		return
+	end
+
+	local photoUImage = objectReference:GetRefValue("photoUImage")
+
+	self:releasePresetImgRefByImage(photoUImage)
+
+	local photographObjectReference = objectReference:GetRefValue("photographObjectReference")
+
+	if not photographObjectReference then
+		return
+	end
+
+	local imglistUList = photographObjectReference:GetRefValue("listUList")
+
+	if not imglistUList then
+		return
+	end
+
+	local buttons = imglistUList:GetAllButtons()
+
+	if not buttons then
+		return
+	end
+
+	for i = 0, buttons.Length - 1 do
+		local imageObjectReference = buttons[i]:GetComponent("ObjectReference")
+		local imageUImage = imageObjectReference and imageObjectReference:GetRefValue("imageUImage")
+
+		self:releasePresetImgRefByImage(imageUImage)
+	end
 end
 
 function ChatComponent:renderPicturePhotoUImage(button, data, photoUImage)
@@ -789,49 +889,66 @@ function ChatComponent:renderPicturePhotoUImage(button, data, photoUImage)
 		return
 	end
 
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+	local oldImgKey = self.presetImgKeyByImage[photoUImage]
+
+	if oldImgKey and photoModel then
+		photoModel:releasePresetImg(oldImgKey)
+
+		self.presetImgKeyByImage[photoUImage] = nil
+	end
+
 	photoUImage.url = nil
 	photoUImage.sprite = nil
+
+	local function isCurrentMessage()
+		local currentData = button.dataFromUList
+
+		return currentData == data or currentData and currentData.messageData == data
+	end
 
 	local pictureInfo = data and data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.Picture]
 	local resId = pictureInfo and pictureInfo.resId
 
 	if not string.isNilOrEmpty(resId) then
-		photoUImage.url = resId
+		photoUImage:SetUrlWithCallback(resId, nil)
 
 		return
 	end
 
 	local imgKey = pictureInfo and pictureInfo.imgKey
-	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
 
 	if string.isNilOrEmpty(imgKey) or not photoModel then
 		return
 	end
 
 	local function onPictureSpriteLoaded(sprite)
-		local currentData = button.dataFromUList
-		local isCurrentMessage = currentData == data or currentData and currentData.messageData == data
 		local isCurrentPresetImage = string.isNilOrEmpty(pictureInfo.resId) and pictureInfo.imgKey == imgKey
 
-		if not isCurrentMessage or not isCurrentPresetImage then
+		if not isCurrentMessage() or not isCurrentPresetImage then
 			return
 		end
 
 		photoUImage.sprite = sprite
 	end
 
+	self.presetImgKeyByImage[photoUImage] = imgKey
+
 	self:addPictureSpriteCallback(imgKey, onPictureSpriteLoaded)
 end
 
-function ChatComponent:renderTextMessageItem(ownerButton, messageEle, data)
-	local textEle = messageEle:GetChild("Text")
-	local textUSDFText = textEle:GetChild("TxtName"):GetComponent("USDFText")
+function ChatComponent:renderTextMessageItem(ownerButton, objectReference, data)
+	local textUButton = objectReference:GetRefValue("textUButton")
+	local textObjectReference = textUButton:GetComponent("ObjectReference")
+	local textUSDFText = textObjectReference:GetRefValue("textUSDFText")
 
 	textUSDFText.disableTextLinkHotkey = true
 	textUSDFText.luaOnHyperlinkClick = nil
 	textUSDFText.luaResolveHyperlinkEffect = nil
 
 	if self:checkTextIsHyperLink(data.extraInfo) then
+		textUSDFText.enabledHyperlink = true
+
 		local textContent = pg.game.chat:getTextContentFromExtraInfo(data.extraInfo)
 
 		if data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.Picture] then
@@ -839,15 +956,9 @@ function ChatComponent:renderTextMessageItem(ownerButton, messageEle, data)
 		end
 
 		local hyperText = pg.getFormatText(pg.getGameString("HYPER_LINK"), textContent)
-		local objectReference = ownerButton:GetComponent("ObjectReference")
-		local textUButton = objectReference and objectReference:GetRefValue("textUButton")
 
 		if textUButton then
-			function textUSDFText.luaOnHyperlinkClick(action, _, contentRect)
-				if not action then
-					return
-				end
-
+			function textUSDFText.luaOnHyperlinkClick(_, _, contentRect)
 				local triggerButton = findHyperlinkButton(contentRect, textUButton)
 
 				self:handleTextMessageHyperlink(triggerButton, ownerButton, data)
@@ -860,7 +971,22 @@ function ChatComponent:renderTextMessageItem(ownerButton, messageEle, data)
 
 		ClientTextUtils.setText(textUSDFText, hyperText)
 	else
-		ClientTextUtils.setText(textUSDFText, self:getMessageTranslationDisplayText(data))
+		local displayText = self:getMessageTranslationDisplayText(data)
+		local hasHyperlink = not string.isNilOrEmpty(displayText) and string.find(string.lower(displayText), "<link=", 1, true) ~= nil
+
+		textUSDFText.enabledHyperlink = hasHyperlink
+
+		if hasHyperlink then
+			function textUSDFText.luaOnHyperlinkClick(action, content, contentRect)
+				if action then
+					LuaUIUtils.clickHyperText(action, content, contentRect, nil, "1")
+				elseif textUButton.luaClick then
+					textUButton.luaClick()
+				end
+			end
+		end
+
+		ClientTextUtils.setText(textUSDFText, displayText)
 	end
 
 	if self.wordSizeSetting == WordSizeOptions.Normal then
@@ -872,10 +998,10 @@ end
 
 function ChatComponent:getMessageTranslationDisplayText(data)
 	if self:isShowingMessageTranslation(data) then
-		return self:getMessageTranslationState(data).translatedText
+		return pg.game.chat:filterLockedHelpLinks(self:getMessageTranslationState(data).translatedText)
 	end
 
-	return self:getMessageTranslationSourceText(data)
+	return pg.game.chat:filterLockedHelpLinks(self:getMessageTranslationSourceText(data))
 end
 
 function ChatComponent:resolveTextMessageHyperlinkEffect(data)
@@ -885,7 +1011,7 @@ function ChatComponent:resolveTextMessageHyperlinkEffect(data)
 		return nil
 	end
 
-	if extraInfo[Const.CHAT_EXTRA_TYPE.Pet] or extraInfo[Const.CHAT_EXTRA_TYPE.Item] then
+	if self:isPetMessage(data) or extraInfo[Const.CHAT_EXTRA_TYPE.Item] then
 		return LuaUIUtils.HYPERLINK_EFFECT.TOOLTIP
 	elseif extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] then
 		return LuaUIUtils.HYPERLINK_EFFECT.OTHER
@@ -905,7 +1031,7 @@ function ChatComponent:handleTextMessageHyperlink(triggerButton, ownerButton, da
 		if data.tIndex == pg.game.chat.messageType.OtherPlayer then
 			self:onPositionCardClick(extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard])
 		end
-	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Pet] then
+	elseif self:isPetMessage(data) then
 		function triggerButton.luaRenderTooltip(_, cmp)
 			self:renderPetInfoCard(data, cmp, function()
 				self:completeDeferredTooltipOpen(triggerButton)
@@ -941,6 +1067,8 @@ function ChatComponent:renderJumpSharedMessageItem(button, data)
 
 	ClientTextUtils.setText(gotoUSDFText, data.textContent or "")
 
+	btnClickToUButton.luaClick = nil
+
 	function btnClickToUButton.luaClick()
 		local extraInfo = data.extraInfo or {}
 		local confirmText = extraInfo.confirmText
@@ -962,15 +1090,32 @@ function ChatComponent:renderJumpSharedMessageItem(button, data)
 end
 
 function ChatComponent:renderFriendCardMessageItem(button, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local cardReference = objectReference:GetRefValue("cardObjectReference")
+	local btnCardUButton = cardReference:GetRefValue("btnCardUButton")
+	local btnAddFriendUButton = cardReference:GetRefValue("btnAddFriendUButton")
+	local avatarObjectReference = cardReference:GetRefValue("avatarObjectReference")
+	local txtNameUSDFText = cardReference:GetRefValue("txtNameUSDFText")
+	local textUSDFText = cardReference:GetRefValue("textUSDFText")
+	local cardUComponent = cardReference:GetRefValue("cardUComponent")
 	local friendCardUid = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.FriendCard]
+	local hasFriendCardUid = not string.isNilOrEmpty(friendCardUid)
+	local playerInfo = hasFriendCardUid and pg.game.chat:getPlayerInfo(friendCardUid) or nil
 
-	if string.isNilOrEmpty(friendCardUid) then
-		return
-	end
+	if not hasFriendCardUid or playerInfo == nil then
+		btnCardUButton.luaClick = nil
+		btnAddFriendUButton.luaClick = nil
 
-	local playerInfo = pg.game.chat:getPlayerInfo(friendCardUid)
+		btnAddFriendUButton.gameObject:SetActiveEx(false)
+		cardUComponent:TryChangePage("State", 0)
+		ClientTextUtils.setText(txtNameUSDFText, "")
+		ClientTextUtils.setText(textUSDFText, "")
+		self:renderFriendCardAvatar(avatarObjectReference, nil)
 
-	if playerInfo == nil then
+		if not hasFriendCardUid then
+			return
+		end
+
 		pg.game.chat:getPlayerInfoFromServer(friendCardUid, nil, function(serverPlayerInfo)
 			if serverPlayerInfo == nil or self.view == nil then
 				return
@@ -981,15 +1126,6 @@ function ChatComponent:renderFriendCardMessageItem(button, data)
 
 		return
 	end
-
-	local objectReference = button:GetComponent("ObjectReference")
-	local cardReference = objectReference:GetRefValue("cardObjectReference")
-	local btnCardUButton = cardReference:GetRefValue("btnCardUButton")
-	local btnAddFriendUButton = cardReference:GetRefValue("btnAddFriendUButton")
-	local avatarObjectReference = cardReference:GetRefValue("avatarObjectReference")
-	local txtNameUSDFText = cardReference:GetRefValue("txtNameUSDFText")
-	local textUSDFText = cardReference:GetRefValue("textUSDFText")
-	local cardUComponent = cardReference:GetRefValue("cardUComponent")
 
 	ClientTextUtils.setText(textUSDFText, pg.getGameString("SHARED_FRIEND_CARD"))
 
@@ -1012,19 +1148,19 @@ function ChatComponent:renderFriendCardAvatar(avatarObjectReference, playerInfo)
 	local imgAvatarUImage = avatarObjectReference:GetRefValue("imgAvatarUImage")
 	local frameUImage = avatarObjectReference:GetRefValue("frameUImage")
 	local textLvUSDFText = avatarObjectReference:GetRefValue("textLvUSDFText")
-	local headIconCfg = PlayerHeadIconData[playerInfo.headIcon]
-	local headFrameCfg = PlayerHeadFrameData[playerInfo.headFrame] or PlayerHeadFrameData[1]
+	local headIconCfg = playerInfo and PlayerHeadIconData[playerInfo.headIcon]
+	local headFrameCfg = playerInfo and (PlayerHeadFrameData[playerInfo.headFrame] or PlayerHeadFrameData[1])
 
-	if headIconCfg and imgAvatarUImage then
-		imgAvatarUImage.url = headIconCfg.res
+	if imgAvatarUImage then
+		imgAvatarUImage.url = headIconCfg and headIconCfg.res or nil
 	end
 
-	if headFrameCfg and frameUImage then
-		frameUImage.url = headFrameCfg.res
+	if frameUImage then
+		frameUImage.url = headFrameCfg and headFrameCfg.res or nil
 	end
 
 	if textLvUSDFText then
-		ClientTextUtils.setText(textLvUSDFText, playerInfo.level)
+		ClientTextUtils.setText(textLvUSDFText, playerInfo and playerInfo.level or "")
 	end
 
 	LuaUIUtils.refreshPlayerNewbieButton(avatarObjectReference, playerInfo, false)
@@ -1063,12 +1199,6 @@ function ChatComponent:refreshFriendCardAddButton(cardUComponent, btnAddFriendUB
 end
 
 function ChatComponent:renderHomeSeasonMutationGiftMessageItem(button, data)
-	local cardInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift]
-
-	if not cardInfo then
-		return
-	end
-
 	local objectReference = button:GetComponent("ObjectReference")
 	local giftUButton = objectReference:GetRefValue("giftUButton")
 	local giftObjectReference = giftUButton:GetComponent("ObjectReference")
@@ -1077,15 +1207,32 @@ function ChatComponent:renderHomeSeasonMutationGiftMessageItem(button, data)
 	local btnThanksUButton = giftObjectReference:GetRefValue("btnThanksUButton")
 	local txtCanGetUSDFText = giftObjectReference:GetRefValue("txtCanGetUSDFText")
 	local txtIsGetUSDFText = giftObjectReference:GetRefValue("txtIsGetUSDFText")
-	local giftState = HomeSeasonMutationGiftState.NoButton
+	local cardInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonMutationGift]
 
-	if not string.isNilOrEmpty(cardInfo.requestId) and data.playerId ~= pg.me.uid and cardInfo.expireTs > Time.secondCache then
+	btnThanksUButton.luaClick = nil
+
+	giftUButton:TryChangePage("GiftState", HomeSeasonMutationGiftState.NoButton)
+	rewardItemUButton.gameObject:SetActiveEx(false)
+
+	if not cardInfo then
+		ClientTextUtils.setText(txtDetailsUSDFText, "")
+		ClientTextUtils.setText(txtCanGetUSDFText, "")
+		ClientTextUtils.setText(txtIsGetUSDFText, "")
+
+		return
+	end
+
+	local giftState = HomeSeasonMutationGiftState.NoButton
+	local expireTs = tonumber(cardInfo.expireTs) or 0
+
+	if not string.isNilOrEmpty(cardInfo.requestId) and data.playerId ~= pg.me.uid and expireTs > Time.secondCache then
 		local usedRequestMap = pg.me.homeSeasonMutationUsedHelpRequests or {}
 
 		giftState = usedRequestMap[cardInfo.requestId] and HomeSeasonMutationGiftState.Gifted or HomeSeasonMutationGiftState.CanGift
 	end
 
 	giftUButton:TryChangePage("GiftState", giftState)
+	rewardItemUButton.gameObject:SetActiveEx(true)
 	ClientTextUtils.setText(txtDetailsUSDFText, pg.game.chat:getHomeSeasonMutationCardText(cardInfo))
 	LuaUIUtils.renderRewardItem(rewardItemUButton, {
 		num = 1,
@@ -1159,7 +1306,11 @@ function ChatComponent:renderEmojiMessageItem(button, data)
 	emojiUContainer.gameObject:SetActiveEx(isEmoji)
 	imgEmojiUImage.gameObject:SetActiveEx(not isEmoji)
 
+	emojiScaleDownAdapter.targetTransform = nil
+
 	if isEmoji then
+		imgEmojiUImage.url = nil
+
 		local emojiPath = data.extraInfo[Const.CHAT_EXTRA_TYPE.Emoji]
 
 		emojiUContainer:SetUrlWithCallback(emojiPath, function(content)
@@ -1184,12 +1335,13 @@ function ChatComponent:renderEmojiMessageItem(button, data)
 			content:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 		end)
 	else
+		emojiUContainer.url = nil
 		imgEmojiUImage.url = data.extraInfo[Const.CHAT_EXTRA_TYPE.Emoji]
 	end
 end
 
-function ChatComponent:renderInviteMessageItem(listButton, messageEle, data)
-	local btnTeamInvite = messageEle:GetChild("InviteInfo")
+function ChatComponent:renderInviteMessageItem(listButton, objectReference, data)
+	local btnTeamInvite = objectReference:GetRefValue("inviteInfoUButton")
 
 	self:handleInviteInfo(listButton, btnTeamInvite, data)
 end
@@ -1202,6 +1354,10 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 
 	inviteButton.luaClick = nil
 	inviteButton.navForceInteractable = true
+	inviteButton.interactable = false
+
+	ClientTextUtils.setText(txtNumUBaseText, "")
+	ClientTextUtils.setText(txtInviteUBaseText, "")
 
 	if data.subType == pg.game.chat.subMessageType.DungeonInvite then
 		self:renderDungeonInviteInfo(listButton, inviteButton, data, txtNameUBaseText, txtNumUBaseText, txtInviteUBaseText)
@@ -1209,6 +1365,11 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 		inviteButton:TryChangePage("Type", 0)
 
 		local inviteInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.PhotographyStudioInvite]
+
+		if inviteInfo == nil then
+			return
+		end
+
 		local studioUid = inviteInfo and inviteInfo.studioUid
 		local invitationUid = inviteInfo and inviteInfo.invitationUid or data.playerId
 		local invitedUid = inviteInfo and inviteInfo.invitedUid
@@ -1258,7 +1419,11 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 					if appearanceCtrl then
 						appearanceCtrl:openPhotographyStudioEditor(studioUid)
 					end
-				end)
+				end, nil, {
+					paramsTable = {
+						needShowAvatar = true
+					}
+				})
 
 				return
 			end
@@ -1271,17 +1436,16 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 		end
 	elseif data.subType == pg.game.chat.subMessageType.PVPInvite then
 		inviteButton:TryChangePage("Type", 1)
+		inviteButton:TryChangePage("LostEffectiveness", 0)
 
 		local playerInfo = pg.game.chat:getPlayerInfo(data.playerId)
+		local playerName = playerInfo and LuaUIUtils.getPlayerDisplayName(data.playerId, playerInfo.playerName) or ""
+		local pvpInviteText = string.format(pg.getGameString("PVP_COVENANT_TO_YOU"), playerName)
 
-		inviteButton.interactable = false
-
-		ClientTextUtils.setText(txtNameUBaseText, string.format(pg.getGameString("PVP_COVENANT_TO_YOU"), LuaUIUtils.getPlayerDisplayName(data.playerId, playerInfo.playerName)))
+		ClientTextUtils.setText(txtNameUBaseText, pvpInviteText)
 	elseif data.subType == pg.game.chat.subMessageType.EnterWorld then
 		inviteButton:TryChangePage("Type", 2)
-
-		inviteButton.interactable = false
-
+		inviteButton:TryChangePage("LostEffectiveness", 0)
 		ClientTextUtils.setText(txtNameUBaseText, pg.getGameString("ENTER_WORLD_REQUEST_TITLE"))
 	elseif data.subType == pg.game.chat.subMessageType.HomeCampInvite then
 		inviteButton:TryChangePage("Type", 6)
@@ -1336,16 +1500,24 @@ function ChatComponent:handleInviteInfo(listButton, inviteButton, data)
 		inviteButton:TryChangePage("LostEffectiveness", isValid and 0 or 1)
 
 		function inviteButton.luaClick()
-			if not interactable then
+			if not interactable or self.homeSeasonCelebrationInviteClickQuerying[inviteInfo.ownerUid] then
 				return
 			end
 
-			pg.global.showConfirmMsgRaw(pg.getGameString("HOME_SEASON_CELEBRATION_TITLE"), pg.getGameString("HOME_SEASON_CELEBRATION_VISIT_CONFIRM_CONTENT"), function()
-				self:tryEnterHomeSeasonCelebrationByInvite(data)
-			end)
+			pg.me:enterHomelandByUid(inviteInfo.ownerUid, {
+				confirmKey = "HOME_SEASON_CELEBRATION_VISIT_CONFIRM_CONTENT",
+				titleKey = "HOME_SEASON_CELEBRATION_TITLE",
+				onConfirm = function(enter)
+					self:tryEnterHomeSeasonCelebrationByInvite(data, enter)
+				end
+			})
 		end
 	elseif data.subType == pg.game.chat.subMessageType.Team then
 		inviteButton:TryChangePage("Type", 2)
+		inviteButton:TryChangePage("LostEffectiveness", 0)
+
+		inviteButton.interactable = data.playerId ~= pg.me.uid
+
 		ClientTextUtils.setText(txtNameUBaseText, data.textContent)
 		ClientTextUtils.setText(txtInviteUBaseText, pg.getGameString("TEAM_INVITE"))
 
@@ -1762,7 +1934,7 @@ function ChatComponent:renderInteractMessagePictureContent(button, data, picture
 	local imglistUList = photographObjectReference:GetRefValue("listUList")
 
 	if sourcePlayerUSDFText then
-		ClientTextUtils.setText(sourcePlayerUSDFText, pg.getFormatText(pg.getGameString("CHAT_PLAYER_SAY_FORMAT"), pg.me.playerName, ""))
+		ClientTextUtils.setText(sourcePlayerUSDFText, pg.getFormatText(pg.getGameString("CHAT_PLAYER_SAY_FORMAT"), ClientTextUtils.removeRichText(pg.me.playerName), ""))
 	end
 
 	function imglistUList.luaRenderItem(imageButton, imageIndex, imageData)
@@ -1775,6 +1947,13 @@ function ChatComponent:renderInteractMessagePictureContent(button, data, picture
 		local imageUImage = objectReference:GetRefValue("imageUImage")
 
 		self:renderPicturePhotoUImage(imageButton, imageData and imageData.messageData, imageUImage)
+	end
+
+	function imglistUList.luaSetToPool(imageButton)
+		local imageObjectReference = imageButton:GetComponent("ObjectReference")
+		local imageUImage = imageObjectReference and imageObjectReference:GetRefValue("imageUImage")
+
+		self:releasePresetImgRefByImage(imageUImage)
 	end
 
 	local buttonUButton = photographObjectReference:GetRefValue("buttonUButton")
@@ -1793,7 +1972,7 @@ function ChatComponent:renderInteractMessagePictureContent(button, data, picture
 
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 
-	ClientTextUtils.setText(txtNameUSDFText, self:getInteractContentText(data))
+	ClientTextUtils.setText(txtNameUSDFText, pg.game.chat:filterLockedHelpLinks(self:getInteractContentText(data)))
 end
 
 function ChatComponent:bindInteractMessageViewGamepad(viewUButton)
@@ -1842,8 +2021,8 @@ function ChatComponent:renderInteractMessageTextDisplay(context)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local replyInfo = context.ownerData.extraInfo.reply
 
-	ClientTextUtils.setText(textReplyTextPlus, context.ownerData.textContent)
-	self:renderInteractMessageSourceText(txtNameUSDFText, replyInfo and replyInfo.textContent or "", context.expiredText)
+	ClientTextUtils.setText(textReplyTextPlus, pg.game.chat:filterLockedHelpLinks(context.ownerData.textContent))
+	self:renderInteractMessageSourceText(txtNameUSDFText, pg.game.chat:filterLockedHelpLinks(replyInfo and replyInfo.textContent or ""), context.expiredText)
 end
 
 function ChatComponent:renderInteractMessagePetLikeContent(context)
@@ -1851,7 +2030,11 @@ function ChatComponent:renderInteractMessagePetLikeContent(context)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local sourceMessageData = context.sourceMessageData
 	local petNameText = pg.game.chat:getTextContentFromExtraInfo(sourceMessageData.extraInfo)
-	local sourceContent = pg.getFormatText(pg.getGameString("HYPER_LINK"), petNameText)
+	local sourceContent = pg.game.chat:filterLockedHelpLinks(sourceMessageData.textContent or "")
+
+	if petNameText then
+		sourceContent = pg.getFormatText(pg.getGameString("HYPER_LINK"), petNameText)
+	end
 
 	self:renderInteractMessageSourceText(txtNameUSDFText, sourceContent, context.expiredText)
 end
@@ -1860,7 +2043,7 @@ function ChatComponent:renderInteractMessageSourceText(txtNameUSDFText, sourceCo
 	local resourceText = expiredText
 
 	if not expiredText then
-		resourceText = pg.getFormatText(pg.getGameString("CHAT_PLAYER_SAY_FORMAT"), pg.me.playerName, sourceContent)
+		resourceText = pg.getFormatText(pg.getGameString("CHAT_PLAYER_SAY_FORMAT"), ClientTextUtils.removeRichText(pg.me.playerName), sourceContent)
 	end
 
 	ClientTextUtils.setText(txtNameUSDFText, resourceText)
@@ -2136,7 +2319,7 @@ function ChatComponent:getInteractReplyChannelId(data)
 
 	if not string.isNilOrEmpty(replyChannel) then
 		return replyChannel
-	elseif not string.isNilOrEmpty(data.sourceGroupId) then
+	elseif not string.isNilOrEmpty(data.sourceGroupId) and data.sourceGroupId ~= pg.me.uid then
 		return data.sourceGroupId
 	elseif not string.isNilOrEmpty(extraInfo.liker) then
 		return extraInfo.liker
@@ -2165,13 +2348,17 @@ function ChatComponent:getInteractChannelName(channelId, sourceType)
 	elseif sourceType == Const.CHAT_TYPE.PRIVATE then
 		local playerInfo = pg.game.chat:getPlayerInfo(channelId)
 
-		return playerInfo and playerInfo.playerName or pg.getGameString("CHAT_CHANNEL_PRIVATE")
+		if playerInfo and playerInfo.playerName then
+			return ClientTextUtils.removeRichText(playerInfo.playerName)
+		end
+
+		return pg.getGameString("CHAT_CHANNEL_PRIVATE")
 	end
 
 	return nil
 end
 
-function ChatComponent:renderPlayerMessageContent(button, index, data, messageEle)
+function ChatComponent:renderPlayerMessageContent(button, index, data, objectReference)
 	local isPictureMessage = self:isPictureMessage(data)
 	local messagePageType = playerMessagePageTypeMap[data.subType]
 
@@ -2184,7 +2371,7 @@ function ChatComponent:renderPlayerMessageContent(button, index, data, messageEl
 	if isPictureMessage then
 		self:renderPictureMessageItem(button, index, data)
 	elseif data.subType == SubMessageType.Text then
-		self:renderTextMessageItem(button, messageEle, data)
+		self:renderTextMessageItem(button, objectReference, data)
 	elseif data.subType == SubMessageType.JumpShared then
 		self:renderJumpSharedMessageItem(button, data)
 	elseif data.subType == SubMessageType.FriendCard then
@@ -2194,15 +2381,15 @@ function ChatComponent:renderPlayerMessageContent(button, index, data, messageEl
 	elseif data.subType == SubMessageType.Emoji then
 		self:renderEmojiMessageItem(button, data)
 	elseif data.subType == SubMessageType.Team then
-		self:renderInviteMessageItem(button, messageEle, data)
+		self:renderInviteMessageItem(button, objectReference, data)
 	elseif data.subType == SubMessageType.Audio then
 		self:renderAudioMessageItem(button, index, data)
 	elseif data.subType == SubMessageType.DungeonInvite or data.subType == SubMessageType.PVPInvite or data.subType == SubMessageType.EnterWorld or data.subType == SubMessageType.PhotographyStudioInvite then
-		self:renderInviteMessageItem(button, messageEle, data)
+		self:renderInviteMessageItem(button, objectReference, data)
 	elseif data.subType == SubMessageType.HomeCampInvite then
-		self:renderInviteMessageItem(button, messageEle, data)
+		self:renderInviteMessageItem(button, objectReference, data)
 	elseif data.subType == SubMessageType.HomeSeasonCelebrationInvite then
-		self:renderInviteMessageItem(button, messageEle, data)
+		self:renderInviteMessageItem(button, objectReference, data)
 	elseif data.subType == SubMessageType.Gift then
 		self:renderGiftMessageItem(button, data)
 	end
@@ -2214,11 +2401,17 @@ function ChatComponent:renderGiftMessageItem(button, data)
 	local lotteryGiftObjectReference = lotteryGiftUButton:GetComponent("ObjectReference")
 	local bgUImage = lotteryGiftObjectReference:GetRefValue("bgUImage")
 	local txtNameUSDFText = lotteryGiftObjectReference:GetRefValue("txtNameUSDFText")
+	local giftInfo = data.extraInfo
 
-	bgUImage.url = data.extraInfo.bgUrl
+	lotteryGiftUButton.luaClick = nil
+	bgUImage.url = giftInfo and giftInfo.bgUrl or nil
 
-	bgUImage.gameObject:SetActiveEx(true)
-	ClientTextUtils.setText(txtNameUSDFText, pg.getGameString("CHAT_GIFT_CLICK_RECEIVE"))
+	bgUImage.gameObject:SetActiveEx(giftInfo ~= nil)
+	ClientTextUtils.setText(txtNameUSDFText, giftInfo and pg.getGameString("CHAT_GIFT_CLICK_RECEIVE") or "")
+
+	if not giftInfo then
+		return
+	end
 
 	function lotteryGiftUButton.luaClick()
 		self.model:invokeGiftFunction(data)
@@ -2228,26 +2421,27 @@ end
 function ChatComponent:renderPlayerMessageItem(button, index, data)
 	local playerInfo = pg.game.chat:getPlayerInfo(data.playerId)
 	local hooks = ChatComponent._platformHooks
-
-	LuaUIUtils.renderPlayerInfo(button, data.playerId)
-
 	local objectReference = button:GetComponent("ObjectReference")
+	local senderNameUSDFText = objectReference:GetRefValue("senderNameUSDFText")
+
+	LuaUIUtils.renderPlayerInfo(senderNameUSDFText, data.playerId)
+
 	local textUButton = objectReference:GetRefValue("textUButton")
 	local textObjectReference = textUButton:GetComponent("ObjectReference")
 
 	self:renderPlayerChatBubble(textObjectReference, data.chatBubble, data.playerId)
-	self:renderPlayerMessageHeader(button, data, playerInfo, hooks)
+	self:renderPlayerMessageHeader(button, data, playerInfo, hooks, senderNameUSDFText)
 
-	local playerEle = button:GetChild("PlayerInfo"):GetComponent("UButton")
+	local playerEle = objectReference:GetRefValue("playerInfoUButton")
+
+	playerEle.interactable = true
 
 	self.ctrl:handlePlayerTooltip(playerEle, data, nil, true, true)
 
 	playerEle.enabledTooltip = false
 
-	local messageEle = button:GetChild("Pop")
-
-	self:renderPlayerMessagePopName(button, messageEle, data, playerInfo, hooks)
-	self:renderPlayerMessageContent(button, index, data, messageEle)
+	self:renderPlayerMessagePopName(button, senderNameUSDFText, data, playerInfo, hooks)
+	self:renderPlayerMessageContent(button, index, data, objectReference)
 end
 
 function ChatComponent:renderSystemNoticeMessageItem(button, data)
@@ -2257,7 +2451,8 @@ function ChatComponent:renderSystemNoticeMessageItem(button, data)
 		button:TryChangePage("Tag", 3)
 	end
 
-	local contentEle = button.transform:Find("TxtName"):GetComponent("UBaseText")
+	local objectReference = button:GetComponent("ObjectReference")
+	local contentEle = objectReference:GetRefValue("txtNameUSDFText")
 
 	contentEle.luaOnHyperlinkClick = nil
 	contentEle.luaResolveHyperlinkEffect = nil
@@ -2295,6 +2490,10 @@ function ChatComponent:buildPersistentTipText(data, tipInfo)
 
 	local operatorUid = tipInfo.operatorUid
 
+	if tipInfo.tipType == Const.CHAT_TIP_TYPE.SparkExpireWarning then
+		operatorUid = pg.game.chat:getSparkExpireTipPlayerUid(tipInfo)
+	end
+
 	if string.isNilOrEmpty(operatorUid) then
 		return data.textContent or ""
 	end
@@ -2311,21 +2510,23 @@ function ChatComponent:buildPersistentTipText(data, tipInfo)
 	end
 
 	if tipType == Const.CHAT_TIP_TYPE.GroupNameChange then
-		return self:buildGroupNameChangeTipText(tipInfo, operatorName)
+		return pg.game.chat:getGroupNameChangeTipText(tipInfo, operatorName)
+	end
+
+	if tipType == Const.CHAT_TIP_TYPE.SparkExpireWarning then
+		local streakDays = tipInfo.streakDays
+
+		if streakDays == nil then
+			streakDays = LuaUIUtils.getPlayerSparkInfo(operatorUid)
+		end
+
+		local currentLevelData = LuaUIUtils.getPlayerSparkCurrentLevelData(streakDays)
+		local currentIconText = string.format("<sprite name=\"%s\">", currentLevelData.icon)
+
+		return pg.getFormatText(pg.getGameString("CHAT_SPARK_EXPIRE_WARNING"), operatorName, currentIconText)
 	end
 
 	return self:buildGroupMemberInviteTipText(data, tipInfo, operatorName)
-end
-
-function ChatComponent:buildGroupNameChangeTipText(tipInfo, operatorName)
-	local chatGroup = pg.game.chat:getFriendChatGroup(tipInfo.groupId) or {
-		groupId = tipInfo.groupId,
-		master = tipInfo.operatorUid,
-		chatGroupName = tipInfo.groupName
-	}
-	local displayGroupName = pg.game.chat:getChatGroupDisplayName(chatGroup, tipInfo.groupName)
-
-	return pg.getFormatText(pg.getGameString("CHANGE_GROUP_NAME_MESSAGE"), operatorName, displayGroupName)
 end
 
 function ChatComponent:buildGroupMemberInviteTipText(data, tipInfo, operatorName)
@@ -2407,6 +2608,8 @@ function ChatComponent:renderTipsMessageItem(button, data)
 end
 
 function ChatComponent:renderMessageItem(button, index, data)
+	self:clearAudioMessageListenerByWidget(button)
+
 	if data.tIndex == pg.game.chat.messageType.OtherPlayer or data.tIndex == pg.game.chat.messageType.SelfPlayer then
 		self:renderPlayerMessageItem(button, index, data)
 	elseif data.tIndex == pg.game.chat.messageType.Interact then
@@ -2414,11 +2617,33 @@ function ChatComponent:renderMessageItem(button, index, data)
 	elseif data.tIndex == pg.game.chat.messageType.SystemNotice then
 		self:renderSystemNoticeMessageItem(button, data)
 	elseif data.tIndex == pg.game.chat.messageType.TimeStamp then
-		ClientTextUtils.setText(button:GetChild("TxtName"):GetComponent("UBaseText"), LuaUIUtils.timeStampToSystemLocalString(data.timeStamp, nil, false))
+		local objectReference = button:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(objectReference:GetRefValue("txtNameUSDFText"), LuaUIUtils.timeStampToSystemLocalString(data.timeStamp, nil, false))
 	elseif data.tIndex == pg.game.chat.messageType.Marquee then
 		self:renderMarqueeMessageItem(button, data)
 	elseif data.tIndex == pg.game.chat.messageType.Tips then
 		self:renderTipsMessageItem(button, data)
+	end
+end
+
+function ChatComponent:clearAudioMessageListener(voiceUButton)
+	local listenerMap = self.listeningStateListener
+	local listener = listenerMap and listenerMap[voiceUButton]
+
+	if listener then
+		pg.game.speech:removeListeningStateListener(listener)
+
+		listenerMap[voiceUButton] = nil
+	end
+end
+
+function ChatComponent:clearAudioMessageListenerByWidget(widget)
+	local objectReference = widget:GetComponent("ObjectReference")
+	local voiceUButton = objectReference and objectReference:GetRefValue("voiceUButton")
+
+	if voiceUButton then
+		self:clearAudioMessageListener(voiceUButton)
 	end
 end
 
@@ -2431,6 +2656,7 @@ function ChatComponent:renderAudioMessageItem(button, index, data)
 	local textUSDFText = voiceObjectReference:GetRefValue("textUSDFText")
 	local vxVoiceUWidget = voiceObjectReference:GetRefValue("vxVoiceUWidget")
 
+	self:clearAudioMessageListener(voiceUButton)
 	self:renderMessageTranslationLayout(voiceObjectReference, voiceUButton, data)
 
 	local audioInfo = self:getAudioMessageInfo(data)
@@ -2472,11 +2698,7 @@ function ChatComponent:renderAudioMessageItem(button, index, data)
 		self.listeningStateListener = {}
 	end
 
-	if self.listeningStateListener[fileID] then
-		pg.game.speech:removeListeningStateListener(self.listeningStateListener[fileID])
-	end
-
-	self.listeningStateListener[fileID] = function(isListening, filePath)
+	local function listener(isListening, filePath)
 		if not self.view then
 			return
 		end
@@ -2488,7 +2710,9 @@ function ChatComponent:renderAudioMessageItem(button, index, data)
 		end
 	end
 
-	pg.game.speech:addListeningStateListener(self.listeningStateListener[fileID])
+	self.listeningStateListener[voiceUButton] = listener
+
+	pg.game.speech:addListeningStateListener(listener)
 end
 
 function ChatComponent:bindAudioMessageTooltip(voiceUButton, data)
@@ -2593,8 +2817,13 @@ function ChatComponent:isPetCardTriggerValid(context)
 end
 
 function ChatComponent:renderPetInfoCard(messageData, component, onContentReady)
-	local extraInfo = messageData.extraInfo[Const.CHAT_EXTRA_TYPE.Pet]
-	local decodedExtraInfo = json.decode(decompress(extraInfo))
+	local pet = pg.game.chat:getPetCardSnapshot(messageData.extraInfo)
+
+	if not pet then
+		return
+	end
+
+	local decodedExtraInfo = Utils.deepCopyTable(pet)
 
 	self:m_normalizeSharePetInfo(decodedExtraInfo)
 
@@ -2916,7 +3145,7 @@ function ChatComponent:onImageClick(data)
 	pg.global.ui:open(UIConst.UI_ID_CHAT_PHOTOGRAPH, {
 		mode = 0,
 		photoInfo = photoInfo,
-		playerName = playerInfo and playerInfo.playerName or "",
+		playerName = ClientTextUtils.removeRichText(playerInfo and playerInfo.playerName),
 		likeCount = data.likeCount or 0,
 		chatLikeInfo = chatLikeInfo
 	})

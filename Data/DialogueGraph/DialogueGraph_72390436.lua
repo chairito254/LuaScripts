@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72390436.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72390436.lua
 
 return {
+	dialogueId = 72390436,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 72390436,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -40,11 +44,11 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
 						photo = true,
 						petFertility = true,
 						petExchange = true,
@@ -55,11 +59,7 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true
+						alert = true
 					}
 				}
 			},
@@ -107,12 +107,12 @@ return {
 				}
 			},
 			fields = {
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -137,17 +137,21 @@ return {
 				}
 			},
 			fields = {
-				npcId = -1,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0,
-				portCount = 1,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = -1,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -219,17 +223,21 @@ return {
 				}
 			},
 			fields = {
-				npcId = -1,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0,
-				portCount = 1,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = -1,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -252,6 +260,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -275,17 +286,21 @@ return {
 				}
 			},
 			fields = {
-				npcId = -1,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0,
-				portCount = 1,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
+				npcId = -1,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {
@@ -308,6 +323,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -355,14 +373,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
 				recombineQuality = 0,
-				visualizeDOF = false,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 72390598,
-				squeezeFactor = 1
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -371,8 +389,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				staticIdVInput = 72389909,
-				boneNameVInput = "Bip001 Head"
+				boneNameVInput = "Bip001 Head",
+				staticIdVInput = 72389909
 			},
 			fields = {
 				entityType = 2

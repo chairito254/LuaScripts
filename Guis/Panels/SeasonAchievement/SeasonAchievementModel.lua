@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonAchievement\\SeasonAchievementModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonAchievement\\SeasonAchievementModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -15,51 +15,51 @@ local SeasonActivityData = require("Data.season_activity_data")
 local SeasonAchievementModel = Class.LightClass("SeasonAchievementModel", UIModel)
 local MANUAL_DEFINITIONS = {
 	{
-		taskGroupField = "petTaskGroup",
-		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask1.png",
-		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle1.png",
 		manualTipsOpenPic = "$UI_Img_Event_Season_Achievement_TaskText1_1.png",
+		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask1.png",
 		manualTipsPic = "$UI_Img_Event_Season_Achievement_TaskText1.png",
 		manualTitleOpenPic = "$UI_Img_Event_Season_Achievement_TaskBtnOpen1.png",
 		manualIcon = "$UI_Img_Event_Season_Achievement_TaskIcon1.png",
 		manualTitlePic = "$UI_Img_Event_Season_Achievement_TaskBtn1.png",
 		manualTitleName = "SEASON_TASKTYPE1",
+		taskGroupField = "petTaskGroup",
+		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle1.png",
 		subTaskType = ActivityConst.ActivityTaskSubType.AchiTask_SeasonAchieve_Emo
 	},
 	{
-		taskGroupField = "battleTaskGroup",
-		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask2.png",
-		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle2.png",
 		manualTipsOpenPic = "$UI_Img_Event_Season_Achievement_TaskText2_1.png",
+		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask2.png",
 		manualTipsPic = "$UI_Img_Event_Season_Achievement_TaskText2.png",
 		manualTitleOpenPic = "$UI_Img_Event_Season_Achievement_TaskBtnOpen2.png",
 		manualIcon = "$UI_Img_Event_Season_Achievement_TaskIcon2.png",
 		manualTitlePic = "$UI_Img_Event_Season_Achievement_TaskBtn2.png",
 		manualTitleName = "SEASON_TASKTYPE2",
+		taskGroupField = "battleTaskGroup",
+		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle2.png",
 		subTaskType = ActivityConst.ActivityTaskSubType.AchiTask_SeasonAchieve_Battle
 	},
 	{
-		taskGroupField = "eggTaskGroup",
-		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask3.png",
-		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle3.png",
 		manualTipsOpenPic = "$UI_Img_Event_Season_Achievement_TaskText3_1.png",
+		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask3.png",
 		manualTipsPic = "$UI_Img_Event_Season_Achievement_TaskText3.png",
 		manualTitleOpenPic = "$UI_Img_Event_Season_Achievement_TaskBtnOpen3.png",
 		manualIcon = "$UI_Img_Event_Season_Achievement_TaskIcon3.png",
 		manualTitlePic = "$UI_Img_Event_Season_Achievement_TaskBtn3.png",
 		manualTitleName = "SEASON_TASKTYPE3",
+		taskGroupField = "eggTaskGroup",
+		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle3.png",
 		subTaskType = ActivityConst.ActivityTaskSubType.AchiTask_SeasonAchieve_Rogg
 	},
 	{
-		taskGroupField = "homeTaskGroup",
-		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask4.png",
-		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle4.png",
 		manualTipsOpenPic = "$UI_Img_Event_Season_Achievement_TaskText4_1.png",
+		manualBgMarkPic = "$UI_Img_Event_Season_Achievement_TaskMask4.png",
 		manualTipsPic = "$UI_Img_Event_Season_Achievement_TaskText4.png",
 		manualTitleOpenPic = "$UI_Img_Event_Season_Achievement_TaskBtnOpen4.png",
 		manualIcon = "$UI_Img_Event_Season_Achievement_TaskIcon4.png",
 		manualTitlePic = "$UI_Img_Event_Season_Achievement_TaskBtn4.png",
 		manualTitleName = "SEASON_TASKTYPE4",
+		taskGroupField = "homeTaskGroup",
+		manualIconBgPic = "$UI_Img_Event_Season_Achievement_TaskTitle4.png",
 		subTaskType = ActivityConst.ActivityTaskSubType.AchiTask_SeasonAchieve_Home
 	}
 }

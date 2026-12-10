@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68832605.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68832605.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -51,8 +51,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				speedVInput = 1.2,
 				moveTypeVInput = 2,
+				speedVInput = 1.2,
 				targetEulerAngleVInput = {
 					0,
 					338,
@@ -66,34 +66,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 11,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 11
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							inTangent = 0,
+							inWeight = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							value = 0,
-							outTangent = 1,
-							inTangent = 0,
-							inWeight = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
+							inTangent = 1,
+							inWeight = 0,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							value = 1,
-							outTangent = 0,
-							inTangent = 1,
-							inWeight = 0,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -104,8 +103,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -121,8 +120,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -131,8 +130,8 @@ return {
 			kind = 20,
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 11,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 11
 				}
 			},
 			flowIn = {
@@ -141,8 +140,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "0"
+						portId = "0",
+						nodeId = 6
 					}
 				}
 			}
@@ -154,14 +153,14 @@ return {
 				maxAwaitTime = -1
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -177,8 +176,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -186,8 +185,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				speedVInput = 0.9,
 				moveTypeVInput = 2,
+				speedVInput = 0.9,
 				targetEulerAngleVInput = {
 					0,
 					338,
@@ -201,34 +200,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 12,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 12
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							inTangent = 0,
+							inWeight = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							value = 0,
-							outTangent = 1,
-							inTangent = 0,
-							inWeight = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
+							inTangent = 1,
+							inWeight = 0,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							value = 1,
-							outTangent = 0,
-							inTangent = 1,
-							inWeight = 0,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -239,8 +237,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				}
 			}
@@ -256,8 +254,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				}
 			}
@@ -266,8 +264,8 @@ return {
 			kind = 20,
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 12,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 12
 				}
 			},
 			flowIn = {
@@ -276,8 +274,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "1"
+						portId = "1",
+						nodeId = 6
 					}
 				}
 			}

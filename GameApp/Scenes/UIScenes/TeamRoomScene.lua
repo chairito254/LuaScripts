@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\TeamRoomScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\TeamRoomScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -29,6 +29,7 @@ local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local ClientTeamRoomFollowSpriteVirtualEntity = require("Entities.ClientTeamRoomFollowSpriteVirtualEntity")
 local Utils = require("Common.Utils.Utils")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
+local TeamUtils = require("Utils.TeamUtils")
 local logger = require("Core.Log.LoggerManager").getLogger("TeamRoomScene")
 local TopLogoItemFocusIndicator = require("Guis.Panels.TopLogo.Node.TopLogoItemFocusIndicator")
 
@@ -105,6 +106,18 @@ function TeamRoomScene:onStart()
 	local objectReference = globalObj:GetComponent("ObjectReference")
 
 	self.camera = objectReference:GetRefValue("camera")
+
+	local cameraData = NotNil(self.camera) and self.camera:GetComponent("XCameraData")
+
+	if cameraData and cameraData.m_UseCustomCameraShowFlags then
+		local flags = cameraData.m_CameraShowFlags
+
+		if not flags.m_EnableDecal then
+			flags.m_EnableDecal = true
+			cameraData.m_CameraShowFlags = flags
+		end
+	end
+
 	self.effectRoot = objectReference:GetRefValue("effectRoot")
 	self.effectRootReady = objectReference:GetRefValue("effectRootReady")
 	self.effectRootNoReady = objectReference:GetRefValue("effectRootNoReady")
@@ -149,6 +162,7 @@ function TeamRoomScene:onActiveChanged(active)
 	if active then
 		for index, model in pairs(self.playerModels) do
 			if model then
+				model:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.TEAM_ROOM_SCENE, true)
 				self:removeDelayAniTick(index)
 
 				if self:isUidPrepare(self.playerDatas[index].uid) then
@@ -171,18 +185,23 @@ function TeamRoomScene:onActiveChanged(active)
 	end
 end
 
-function TeamRoomScene:checkPlayerAppearanceUpdate(playerData, index)
-	if not playerData or playerData.empty then
-		return false
+local function getMemberShowKey(show, previous)
+	if type(show) ~= "table" then
+		return show
 	end
 
-	local playerInfo = self:getTeamMembersInfo()[playerData.uid]
+	local tailor = show.tailorInfos or EMPTY_TABLE
 
-	if not playerInfo or playerInfo.isBot then
-		return false
+	if type(previous) == "table" and previous ~= show and previous.source == show and previous.suitId == show.suitId and previous.formId == show.formId and Utils.isTableEqual(previous.tailorInfos, tailor) then
+		return previous
 	end
 
-	return self.curAvatarCfg[index] ~= playerInfo.avatarConfig or self.curShow[index] ~= playerInfo.curShow
+	return {
+		source = show,
+		suitId = show.suitId,
+		formId = show.formId,
+		tailorInfos = lume.clone(tailor)
+	}
 end
 
 function TeamRoomScene:checkPetAppearanceUpdate(petData, index)
@@ -198,7 +217,7 @@ function TeamRoomScene:getTeamInfo()
 		return self.teamInfo
 	end
 
-	return pg.me:getShowTeamInfo()
+	return TeamUtils.getTeamInfoForFormationPreview(pg.me:getShowTeamInfo())
 end
 
 function TeamRoomScene:getTeamMembersInfo()
@@ -501,7 +520,7 @@ function TeamRoomScene:createMemberModel(playerInfo)
 		return entity
 	end
 
-	return ClientVirtualEntityUtils.createVirtualPlayer(playerInfo.avatarConfig, playerInfo.curShow, playerInfo.avatarPresetKey)
+	return ClientVirtualEntityUtils.createVirtualPlayer(playerInfo.avatarConfig, playerInfo.curShow, playerInfo.avatarPresetKey, true)
 end
 
 function TeamRoomScene:refreshModels()
@@ -554,53 +573,49 @@ function TeamRoomScene:refreshModels()
 			self:removeDelayAniTick(index)
 		end
 
-		if not playerData.empty and not self.playerModels[index] then
-			local playerInfo = membersInfo[playerData.uid]
+		local playerInfo = not playerData.empty and membersInfo[playerData.uid]
+		local showKey = playerInfo and not playerInfo.isBot and getMemberShowKey(playerInfo.curShow, self.curShow[index])
 
-			if playerInfo then
-				local newPlayerModel = self:createMemberModel(playerInfo)
+		if not self.playerModels[index] and playerInfo then
+			local newPlayerModel = self:createMemberModel(playerInfo)
 
-				self.curAvatarCfg[index] = playerInfo.avatarConfig
-				self.curShow[index] = playerInfo.curShow
-				self.playerModels[index] = newPlayerModel
+			self.curAvatarCfg[index] = playerInfo.avatarConfig
+			self.curShow[index] = showKey
+			self.playerModels[index] = newPlayerModel
 
-				function newPlayerModel.eModel.modelModelView.luaOnModelRefreshFinshed()
-					newPlayerModel.eModel.modelModelView:BoneSpringGlobalWindAffected(false)
-				end
-
-				self:refreshPlayerModelTransform(newPlayerModel, tran)
-				newPlayerModel:setLodTickEnable(Const.LOD_TICK_KEY.DEFAULT, false)
-				newPlayerModel:setRendererLod(0)
-				newPlayerModel:setModelLayer(ClientConst.LayerDefine.LAYER_UI_SCENE)
-				self:applyHairLayerCount(newPlayerModel)
-
-				if self:isUidPrepare(playerData.uid) then
-					self:runWhenAnimatorReady(newPlayerModel, function()
-						if self.playerModels[index] == newPlayerModel and self:isUidPrepare(playerData.uid) then
-							self:onPlayerReady(playerData.uid)
-						end
-					end)
-				elseif self:checkNewEnter(playerData.uid) then
-					lookAtTargetIndex = index
-
-					self:playEnterEffect(newPlayerModel, index)
-				end
-
-				self.playerModelUids[index] = playerData.uid
+			function newPlayerModel.eModel.modelModelView.luaOnModelRefreshFinshed()
+				newPlayerModel.eModel.modelModelView:BoneSpringGlobalWindAffected(false)
 			end
+
+			self:refreshPlayerModelTransform(newPlayerModel, tran)
+			newPlayerModel:setLodTickEnable(Const.LOD_TICK_KEY.DEFAULT, false)
+			newPlayerModel:setRendererLod(0)
+			newPlayerModel:setDisableEffectLod(true)
+			newPlayerModel:setModelLayer(ClientConst.LayerDefine.LAYER_UI_SCENE)
+			self:applyHairLayerCount(newPlayerModel)
+
+			if self:isUidPrepare(playerData.uid) then
+				self:runWhenAnimatorReady(newPlayerModel, function()
+					if self.playerModels[index] == newPlayerModel and self:isUidPrepare(playerData.uid) then
+						self:onPlayerReady(playerData.uid)
+					end
+				end)
+			elseif self:checkNewEnter(playerData.uid) then
+				lookAtTargetIndex = index
+
+				self:playEnterEffect(newPlayerModel, index)
+			end
+
+			self.playerModelUids[index] = playerData.uid
 		end
 
 		self:refreshPlayerModelTransform(self.playerModels[index], tran)
 
-		if self.playerModels[index] and self:checkPlayerAppearanceUpdate(playerData, index) then
-			local playerInfo = membersInfo[playerData.uid]
+		if self.playerModels[index] and playerInfo and not playerInfo.isBot and (self.curAvatarCfg[index] ~= playerInfo.avatarConfig or self.curShow[index] ~= showKey) then
+			ClientVirtualEntityUtils.refreshPlayerEntityAppearance(self.playerModels[index], playerInfo.avatarConfig, playerInfo.curShow, playerInfo.avatarPresetKey)
 
-			if playerInfo then
-				ClientVirtualEntityUtils.refreshPlayerEntityAppearance(self.playerModels[index], playerInfo.avatarConfig, playerInfo.curShow, playerInfo.avatarPresetKey)
-
-				self.curAvatarCfg[index] = playerInfo.avatarConfig
-				self.curShow[index] = playerInfo.curShow
-			end
+			self.curAvatarCfg[index] = playerInfo.avatarConfig
+			self.curShow[index] = showKey
 		end
 	end
 

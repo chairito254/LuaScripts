@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryProfiler\\MemoryUsage.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryProfiler\\MemoryUsage.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local memprofile = require("memprofile")
 local helper = require("Core.Profiler.MemoryProfiler.MemoryProfileHelper")
 local MemoryUsage = {
-	countKV = false,
 	maxDeep = 10,
 	totalByte = 0,
+	countKV = false,
 	logger = LoggerManager.getLogger("MemUsage"),
 	visitedObj = {}
 }

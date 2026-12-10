@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonWaiting\\CommonWaitingCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonWaiting\\CommonWaitingCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -10,11 +10,52 @@ function CommonWaitingCtrl:onOpen(info)
 
 	UICtrl.onOpen(self, info)
 
+	local widget = self.view.widget
+
+	if not IsNil(widget) then
+		if self._waitingContentOpacity == nil then
+			self._waitingContentOpacity = widget.renderOpacity
+		end
+
+		widget.renderOpacity = 0
+	end
+
+	local progress = self.view.progressUProgress
+
+	if not IsNil(progress) then
+		local totalCount = info and info.totalCount
+		local visible = totalCount ~= nil and totalCount > 0
+
+		if visible then
+			progress.normalizedValue = 0
+		end
+
+		progress:SetActive(visible)
+	end
+
 	if IsNil(self.view.textLoadingUBaseText) then
 		return
 	end
 
 	ClientTextUtils.setText(self.view.textLoadingUBaseText, info and info.text or "")
+end
+
+function CommonWaitingCtrl:showWaitingContent()
+	local opacity = self._waitingContentOpacity
+
+	self._waitingContentOpacity = nil
+
+	if opacity ~= nil and self.view and not IsNil(self.view.widget) then
+		self.view.widget.renderOpacity = opacity
+	end
+end
+
+function CommonWaitingCtrl:setProgress(processedCount, totalCount)
+	local progress = self.view.progressUProgress
+
+	if not IsNil(progress) then
+		progress.normalizedValue = processedCount / totalCount
+	end
 end
 
 function CommonWaitingCtrl:onPostOpen(info, isReOpen)
@@ -46,6 +87,7 @@ function CommonWaitingCtrl:onDestroy()
 
 	if self.view then
 		self.view:setViewVisible(false)
+		self:showWaitingContent()
 	end
 
 	UICtrl.onDestroy(self)

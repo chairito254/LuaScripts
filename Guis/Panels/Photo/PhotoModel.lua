@@ -1,9 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoModel.lua
 
 local PhotoIdentifyData = require("Data.photo_identify_data")
 local UIModel = require("Guis.UIModel")
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
+local TimerManager = require("Core.Timer.TimerManager")
 local PhotoModel = Class.LightClass("PhotoModel", UIModel)
+local json = require("json")
 local Lume = require("Core.Common.lume")
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -13,17 +16,32 @@ local PetData = require("Data.pet_data")
 local PhotoOfficialPresetData = require("Data.photo_official_preset_data")
 local PhotoPrefabData = require("Data.photo_prefab_data")
 local StudioSceneId = 521
+local PRESET_IMG_CACHE_POLICY = {
+	TRANSIENT = 1,
+	LRU = 2
+}
+local PRESET_IMG_DESTROY_DELAY = 10
+local PRESET_IMG_POLICY_PRIORITY = {
+	[PRESET_IMG_CACHE_POLICY.TRANSIENT] = 1,
+	[PRESET_IMG_CACHE_POLICY.LRU] = 2
+}
+local PRESET_IMG_CACHE_LIMITS = {
+	[ClientConst.RealPlatform.Mobile] = 3,
+	[ClientConst.RealPlatform.PC] = 6,
+	[ClientConst.RealPlatform.Console] = 6
+}
 
+PhotoModel.PRESET_IMG_CACHE_POLICY = PRESET_IMG_CACHE_POLICY
 PhotoModel.CameraModeIds = {
 	FreeCamera = 0,
 	FishEye = 2,
 	WideAngle = 1
 }
 PhotoModel.TemplateType = {
-	Hot = 2,
 	Official = 1,
 	Saved = 4,
-	Liked = 3
+	Liked = 3,
+	Hot = 2
 }
 
 function PhotoModel:ctor()
@@ -33,10 +51,195 @@ function PhotoModel:ctor()
 	self.templateCache = {}
 	self.templateIdMap = {}
 	self.presetImgSpriteMap = {}
+	self.presetImgCachePolicyMap = {}
+	self.presetImgRefCountMap = {}
+	self.presetImgLruQueue = {}
+	self.presetImgDestroyMap = {}
+	self.presetImgDestroyTimer = nil
 	self.presetImgRequestSerial = 0
 	self.officialKey2Data = nil
 	self.studioPreset = nil
 	self.studioAssetsId = nil
+end
+
+function PhotoModel:getPresetImgCacheLimit(policy)
+	local platformId = ClientUtils.getRealPlatformId()
+
+	return PRESET_IMG_CACHE_LIMITS[platformId]
+end
+
+function PhotoModel:touchPresetImgLru(key)
+	local queue = self.presetImgLruQueue
+
+	self:removePresetImgLru(key)
+
+	queue[#queue + 1] = key
+end
+
+function PhotoModel:removePresetImgLru(key)
+	local queue = self.presetImgLruQueue
+
+	for index = #queue, 1, -1 do
+		if queue[index] == key then
+			table.remove(queue, index)
+		end
+	end
+end
+
+function PhotoModel:destroyPresetImg(key)
+	self:cancelPresetImgDestroy(key)
+	self:removePresetImgLru(key)
+
+	local sprite = self.presetImgSpriteMap[key]
+
+	if sprite then
+		pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+	end
+
+	self.presetImgSpriteMap[key] = nil
+	self.presetImgCachePolicyMap[key] = nil
+end
+
+function PhotoModel:findEvictablePresetImg()
+	local queue = self.presetImgLruQueue
+
+	for index = #queue, 1, -1 do
+		local key = queue[index]
+		local hasSprite = self.presetImgSpriteMap[key] ~= nil
+		local isLruPolicy = self.presetImgCachePolicyMap[key] == PRESET_IMG_CACHE_POLICY.LRU
+
+		if not hasSprite or not isLruPolicy then
+			table.remove(queue, index)
+		end
+	end
+
+	for _, key in ipairs(queue) do
+		local hasReference = (self.presetImgRefCountMap[key] or 0) > 0
+		local isPendingDestroy = self.presetImgDestroyMap[key] == true
+
+		if not hasReference and not isPendingDestroy then
+			return key
+		end
+	end
+
+	return nil
+end
+
+function PhotoModel:cancelPresetImgDestroy(key)
+	self.presetImgDestroyMap[key] = nil
+
+	if next(self.presetImgDestroyMap) == nil and self.presetImgDestroyTimer then
+		TimerManager.removeTimer(self.presetImgDestroyTimer)
+
+		self.presetImgDestroyTimer = nil
+	end
+end
+
+function PhotoModel:destroyPendingPresetImgs()
+	self.presetImgDestroyTimer = nil
+
+	local destroyKey = next(self.presetImgDestroyMap)
+
+	while destroyKey ~= nil do
+		self.presetImgDestroyMap[destroyKey] = nil
+
+		if (self.presetImgRefCountMap[destroyKey] or 0) == 0 then
+			self:destroyPresetImg(destroyKey)
+		end
+
+		destroyKey = next(self.presetImgDestroyMap)
+	end
+end
+
+function PhotoModel:schedulePresetImgDestroy(key)
+	self:removePresetImgLru(key)
+
+	self.presetImgDestroyMap[key] = true
+
+	if self.presetImgDestroyTimer then
+		return
+	end
+
+	self.presetImgDestroyTimer = TimerManager.addTimer(PRESET_IMG_DESTROY_DELAY, CallbackHandler(self, "destroyPendingPresetImgs"))
+end
+
+function PhotoModel:trimPresetImgCache(policy)
+	if policy ~= PRESET_IMG_CACHE_POLICY.LRU then
+		return
+	end
+
+	local limit = self:getPresetImgCacheLimit(policy)
+
+	if not limit then
+		return
+	end
+
+	local cacheCount = 0
+
+	for key in pairs(self.presetImgSpriteMap) do
+		local isLruPolicy = self.presetImgCachePolicyMap[key] == PRESET_IMG_CACHE_POLICY.LRU
+		local isPendingDestroy = self.presetImgDestroyMap[key] == true
+
+		if isLruPolicy and not isPendingDestroy then
+			cacheCount = cacheCount + 1
+		end
+	end
+
+	while limit < cacheCount do
+		local evictKey = self:findEvictablePresetImg()
+
+		if not evictKey then
+			return
+		end
+
+		self:schedulePresetImgDestroy(evictKey)
+
+		cacheCount = cacheCount - 1
+	end
+end
+
+function PhotoModel:retainPresetImg(key, policy)
+	self:cancelPresetImgDestroy(key)
+
+	local currentPolicy = self.presetImgCachePolicyMap[key]
+	local shouldUpdatePolicy = currentPolicy == nil
+
+	shouldUpdatePolicy = shouldUpdatePolicy or PRESET_IMG_POLICY_PRIORITY[policy] > PRESET_IMG_POLICY_PRIORITY[currentPolicy]
+
+	if shouldUpdatePolicy then
+		self.presetImgCachePolicyMap[key] = policy
+	end
+
+	local hasCachedSprite = self.presetImgSpriteMap[key] ~= nil
+	local isLruPolicy = self.presetImgCachePolicyMap[key] == PRESET_IMG_CACHE_POLICY.LRU
+
+	if hasCachedSprite and isLruPolicy then
+		self:touchPresetImgLru(key)
+	end
+
+	self.presetImgRefCountMap[key] = (self.presetImgRefCountMap[key] or 0) + 1
+end
+
+function PhotoModel:releasePresetImg(key)
+	local refCount = self.presetImgRefCountMap[key]
+
+	if not refCount then
+		return
+	end
+
+	refCount = refCount - 1
+
+	if refCount > 0 then
+		self.presetImgRefCountMap[key] = refCount
+
+		return
+	end
+
+	self.presetImgRefCountMap[key] = nil
+
+	local policy = self.presetImgCachePolicyMap[key]
+
+	self:schedulePresetImgDestroy(key)
 end
 
 function PhotoModel:getTableDataByOfficialKey(officialId)
@@ -211,6 +414,41 @@ function PhotoModel:getOfficialTemplate(isStudio)
 	return ret
 end
 
+function PhotoModel.readOfficialPreset(key, sceneId)
+	local cameraMgr = pg.global.cameraMgr
+	local vc = cameraMgr and cameraMgr.vcManager
+
+	if not vc or string.isNilOrEmpty(key) then
+		return nil
+	end
+
+	local ok, text = pcall(function()
+		return vc:GetOfficialPresetJson(key)
+	end)
+
+	if ok and text == "" then
+		return nil
+	end
+
+	if ok and not string.isNilOrEmpty(text) then
+		local decodedOk, preset = pcall(json.decode, text)
+
+		if decodedOk and type(preset) == "table" then
+			if sceneId ~= nil and tonumber(preset.sceneId) ~= sceneId then
+				return nil
+			end
+
+			return preset
+		end
+	end
+
+	if sceneId == nil then
+		return vc:GetPhotoPreset(key)
+	end
+
+	return vc:GetPhotoPreset(key, sceneId)
+end
+
 function PhotoModel:genOfficialTemplateData(key)
 	local id = Utils.genPhotoPresetUniqueId(true, key)
 
@@ -221,13 +459,14 @@ function PhotoModel:genOfficialTemplateData(key)
 	local tableData = self:getTableDataByOfficialKey(key)
 	local data = {}
 
-	data.preset = pg.global.cameraMgr.vcManager:GetPhotoPreset(key)
+	data.preset = self.readOfficialPreset(key)
 	data.title = tableData.name
 	data.desc = tableData.describe
 	data.time = nil
 	data.userName = tableData.owner
 	data.id = id
 	data.isOfficial = true
+	data.picUrl = tableData.pic
 	self.templateIdMap[id] = data
 
 	return data
@@ -497,36 +736,65 @@ function PhotoModel:queryTemplateByPresetId(presetId, callback)
 	end
 end
 
-function PhotoModel:queryPresetImg(key, callback, id)
-	if self.presetImgSpriteMap[key] then
-		callback(self.presetImgSpriteMap[key], id)
-	else
-		local requestSerial = self.presetImgRequestSerial
+function PhotoModel:queryPresetImg(key, callback, id, policy)
+	policy = policy or PRESET_IMG_CACHE_POLICY.LRU
 
-		ClientUtils.pullPicture(key, function(resultKey, sprite)
-			if requestSerial ~= self.presetImgRequestSerial then
-				if sprite then
-					pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-				end
+	self:retainPresetImg(key, policy)
 
-				return
-			end
+	local cachedSprite = self.presetImgSpriteMap[key]
 
-			if resultKey == key and sprite then
-				local cachedSprite = self.presetImgSpriteMap[key]
+	if cachedSprite then
+		callback(cachedSprite, id)
 
-				if cachedSprite then
-					pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-
-					sprite = cachedSprite
-				else
-					self.presetImgSpriteMap[key] = sprite
-				end
-
-				callback(sprite, id)
-			end
-		end)
+		return
 	end
+
+	local requestSerial = self.presetImgRequestSerial
+
+	ClientUtils.pullPicture(key, function(resultKey, sprite)
+		if requestSerial ~= self.presetImgRequestSerial then
+			if sprite then
+				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			end
+
+			return
+		end
+
+		if resultKey ~= key or not sprite then
+			if sprite then
+				pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			end
+
+			callback(nil, id)
+
+			return
+		end
+
+		local currentSprite = self.presetImgSpriteMap[key]
+
+		if currentSprite then
+			pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			callback(currentSprite, id)
+
+			return
+		end
+
+		if not self.presetImgRefCountMap[key] then
+			pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
+			callback(nil, id)
+
+			return
+		end
+
+		self.presetImgSpriteMap[key] = sprite
+
+		if self.presetImgCachePolicyMap[key] == PRESET_IMG_CACHE_POLICY.LRU then
+			self:touchPresetImgLru(key)
+		end
+
+		self:trimPresetImgCache(self.presetImgCachePolicyMap[key])
+		callback(sprite, id)
+	end)
 end
 
 function PhotoModel:releaseTemplateContent(content)
@@ -549,11 +817,13 @@ function PhotoModel:clearTemplateCache()
 	self.templateCache = {}
 	self.templateIdMap = {}
 
-	for _, sprite in pairs(self.presetImgSpriteMap) do
-		pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
-	end
+	for key in pairs(self.presetImgSpriteMap) do
+		local refCount = self.presetImgRefCountMap[key] or 0
 
-	self.presetImgSpriteMap = {}
+		if refCount <= 0 then
+			self:schedulePresetImgDestroy(key)
+		end
+	end
 end
 
 function PhotoModel:isArriveTrackPos(sceneId, x, y, z)

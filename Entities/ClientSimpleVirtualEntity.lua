@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualEntity.lua
 
 local CommonConst = require("Common.Const.Const")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -40,6 +40,7 @@ function ClientSimpleVirtualEntity:destroy()
 
 	self.cutsceneLoadCallback = nil
 	self.postModelLoadedCallback = nil
+	self.applyModelAttachments = nil
 end
 
 function ClientSimpleVirtualEntity:initializeComponents()
@@ -103,6 +104,10 @@ function ClientSimpleVirtualEntity:refreshAppearance()
 
 	self:postComponentMethod("EVENT_OnMergeAppearanceData", configData, extraInfo)
 	ClientModelUtils.applyModelAppearance(modelView.modelInfo, configData, extraInfo)
+
+	if self.applyModelAttachments then
+		self.applyModelAttachments(modelView)
+	end
 
 	if self.attachBaseEffects then
 		self:attachBaseEffects(extraInfo.attachEffects, self.isIgnoreEffectLod)

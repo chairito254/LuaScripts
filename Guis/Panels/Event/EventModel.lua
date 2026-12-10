@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -16,6 +16,7 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local Time = require("Core.Common.Time")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local UIModel = require("Guis.UIModel")
+local UIConst = require("Const.UIConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local GameEventData = require("Data.game_event_data")
 local GameEventTypeData = require("Data.game_event_type_data")
@@ -61,12 +62,16 @@ local SocialPartyData = require("Data.social_party_data")
 local EventCommonGuideData = require("Data.event_common_guide_data")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local EventGrowthGiftData = require("Data.event_growth_gitf_data")
+local EventGrowthGiftVideoData = require("Data.event_growth_gift_video_data")
 local EventHalloweenData = require("Data.event_halloween_data")
 local EventRainbowPhotoData = require("Data.event_rainbow_photo_data")
 local EventCollaborateData = require("Data.event_collaborate_data")
 local ActivateTasksData = require("Data.activate_tasks_data")
 local PetShinyStyleData = require("Data.pet_shiny_style_data")
 local PetShinyFunctionStyleData = require("Data.pet_shiny_function_style_data")
+local EventHolidayData = require("Data.event_holiday_data")
+local ItemData = require("Data.item_data")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 
 EventModel.TitleColor = {
 	Black = 0,
@@ -79,6 +84,55 @@ end
 
 function EventModel:isEventIdOpen(eventId)
 	return ClientActivityUtils.isEventIdOpen(eventId)
+end
+
+function EventModel:isEventTabHidden(eventId)
+	return ClientActivityUtils.isEventTabHidden(eventId)
+end
+
+function EventModel:getHeaderTitle(eventId)
+	local eventData = GameEventData[eventId]
+
+	if eventData and eventData.name and self:isEventTabHidden(eventId) then
+		return pg.getLocalizationText(eventData.name)
+	end
+
+	return pg.getGameString("GAME_EVENT")
+end
+
+function EventModel:getEventIdByOpenInfo(info)
+	if not Utils.isTable(info) then
+		return
+	end
+
+	if info.eventType then
+		return self:getEventIdByEventType(info.eventType)
+	end
+
+	return info.id
+end
+
+function EventModel:getEventPageData(eventId)
+	if not self:isEventIdOpen(eventId) then
+		return
+	end
+
+	local eventData = GameEventData[eventId]
+	local eventTypeData = GameEventTypeData[eventData.eventType]
+	local tabType = eventTypeData and eventTypeData.tabType
+
+	if tabType ~= UIConst.EVENT_TAB_TYPE.ACTIVITY and tabType ~= UIConst.EVENT_TAB_TYPE.DAILY then
+		return
+	end
+
+	return {
+		id = eventId,
+		eventType = eventData.eventType,
+		tabType = tabType,
+		hideTab = self:isEventTabHidden(eventId),
+		guideId = eventData.guideId,
+		container = eventData.container
+	}
 end
 
 function EventModel:getTabText(eventId)
@@ -109,7 +163,7 @@ function EventModel:getTabList(tabType)
 	for id, eventData in pairs(GameEventData) do
 		local eventTypeInfo = GameEventTypeData[eventData.eventType]
 
-		if eventTypeInfo and eventTypeInfo.tabType == tabType and self:isEventIdOpen(id) then
+		if eventTypeInfo and eventTypeInfo.tabType == tabType and not self:isEventTabHidden(id) and self:isEventIdOpen(id) then
 			local icon = eventData.iconResId
 
 			if eventData.eventType == ActivityConst.EventType.FishingCapture then
@@ -297,10 +351,10 @@ function EventModel:getEventLockInfo(eventId)
 end
 
 EventModel.WeekWishPageState = {
-	Begin = 0,
 	EggGet = 3,
 	EggAppear = 2,
-	Prayers = 1
+	Prayers = 1,
+	Begin = 0
 }
 
 function EventModel:getWeekWishInfo(curPhase)
@@ -420,10 +474,10 @@ function EventModel:isWeekWishEggRewardCanGet(curPhase)
 end
 
 EventModel.PuppetCatchState = {
-	Finish = 3,
-	Reward = 2,
 	Track = 1,
-	Normal = 0
+	Normal = 0,
+	Finish = 3,
+	Reward = 2
 }
 
 function EventModel:getCurPuppetCatchActivityId()
@@ -892,9 +946,9 @@ function EventModel:getArkPartyVoteInfo(voteKey)
 end
 
 EventModel.PuppetPhotoState = {
+	Normal = 0,
 	Finish = 2,
-	Reward = 1,
-	Normal = 0
+	Reward = 1
 }
 
 function EventModel:getPhotoPuppet(eventId)
@@ -1764,34 +1818,70 @@ end
 
 EventModel.FishingCaptureStageContentFields = {
 	[FishingCaptureConst.ActivityStage.FlowerGathering] = {
-		title = "trainTab",
+		desc = "trainDesc",
 		rule = "trainRule",
-		desc = "trainDesc"
+		title = "trainTab"
 	},
 	[FishingCaptureConst.ActivityStage.IrisCompanion] = {
-		title = "trainTab2",
+		desc = "trainDesc2",
 		rule = "trainRule2",
-		desc = "trainDesc2"
+		title = "trainTab2"
 	},
 	[FishingCaptureConst.ActivityStage.WindkissCompanion] = {
-		title = "trainTab3",
+		desc = "trainDesc3",
 		rule = "trainRule3",
-		desc = "trainDesc3"
+		title = "trainTab3"
 	}
 }
 EventModel.FishingCaptureExchangeState = {
+	Normal = 1,
 	Exchanged = 3,
-	NotEnough = 2,
-	Normal = 1
+	NotEnough = 2
 }
 EventModel.FishingCaptureEntranceState = {
+	Locked = 1,
 	Completed = 3,
-	Available = 2,
-	Locked = 1
+	Available = 2
 }
 
 function EventModel:getFishingCaptureActivityConfig(eventPhase)
 	return FishingCaptureActivityData[eventPhase]
+end
+
+function EventModel:getFishingCaptureReturnPhaseList(eventId)
+	local list = {}
+
+	for phase, config in pairs(FishingCaptureActivityData) do
+		if config.isBack == 1 then
+			local progress = pg.me:getFishingCaptureReturnProgress(eventId, phase)
+			local canBuild, canSeek = ClientActivityUtils.getFishingCaptureReturnActionDots(config, progress)
+			local priority = 2
+
+			if progress and progress.contractCompleted then
+				priority = 3
+			elseif canBuild or canSeek then
+				priority = 1
+			end
+
+			list[#list + 1] = {
+				phase = phase,
+				priority = priority,
+				completed = progress and progress.contractCompleted,
+				canBuild = canBuild,
+				canSeek = canSeek
+			}
+		end
+	end
+
+	table.sort(list, function(a, b)
+		if a.priority ~= b.priority then
+			return a.priority < b.priority
+		end
+
+		return a.phase > b.phase
+	end)
+
+	return list
 end
 
 function EventModel:getFishingCaptureStageContentConfig(eventPhase, stage)
@@ -2208,9 +2298,9 @@ end
 
 function EventModel:getCollaborateTaskPageData(eventId)
 	local page = {
+		totalCount = 0,
 		completedCount = 0,
 		ready = false,
-		totalCount = 0,
 		taskList = {}
 	}
 
@@ -2349,6 +2439,390 @@ function EventModel:getReturnProgressInfo(tasks)
 	end
 
 	return current, target
+end
+
+function EventModel:getGrowthGiftVideoList()
+	local videos = {}
+
+	for videoId, cfg in pairs(EventGrowthGiftVideoData) do
+		videos[#videos + 1] = {
+			videoId = videoId,
+			video = cfg.video,
+			videoName = cfg.videoName1
+		}
+	end
+
+	table.sort(videos, function(a, b)
+		return a.videoId < b.videoId
+	end)
+
+	return videos
+end
+
+function EventModel:getGrowthGiftVideoUrl(video)
+	if string.isNilOrEmpty(video) then
+		return nil
+	end
+
+	if string.match(video, "^https?://") then
+		return video
+	end
+
+	local language = pg.game.setting:getLanguageType()
+	local suffix = ClientConst.GROWTH_GIFT_VIDEO_LANGUAGE_SUFFIX[language]
+
+	if not suffix then
+		return nil
+	end
+
+	local videoName = pg.getFormatText(video, suffix)
+	local host = Utils.isOverseas() and ClientConst.SERVER_LIST.GLOBAL_HOST or ClientConst.SERVER_LIST.CN_HOST
+	local videoPath = IS_MOBILE and "/public/video/m/" or "/public/video/"
+
+	return "https://" .. host .. videoPath .. videoName
+end
+
+function EventModel:getWeekCatchAreaList(eventId)
+	local config = ClientActivityUtils.getWeekCatchConfig(eventId)
+	local areas = {}
+
+	for _, sceneId in ipairs(config and config.sceneIdList or EMPTY_TABLE) do
+		local area = ClientActivityUtils.getWeekCatchAreaConfig(sceneId)
+
+		if area then
+			areas[#areas + 1] = {
+				sceneId = sceneId,
+				name = area.sceneName and pg.getLocalizationText(area.sceneName) or "",
+				icon = area.sceneIcon or "",
+				background = area.sceneBackground or "",
+				rewardDropId = area.rewardId,
+				unlocked = ClientActivityUtils.isWeekCatchAreaUnlocked(sceneId),
+				lockTips = area.lockTips and pg.getLocalizationText(area.lockTips) or ""
+			}
+		end
+	end
+
+	return areas
+end
+
+function EventModel:setWeekCatchPreviewScene(eventId, sceneId)
+	for _, area in ipairs(self:getWeekCatchAreaList(eventId)) do
+		if area.sceneId == sceneId and area.unlocked then
+			self._weekCatchPreview = {
+				eventId = eventId,
+				sceneId = sceneId,
+				resetTime = ClientActivityUtils.getWeekCatchNextResetTime()
+			}
+
+			return true
+		end
+	end
+
+	return false
+end
+
+function EventModel:getWeekCatchSelectedScene(eventId)
+	local activity = ClientActivityUtils.getWeekCatchActivity(eventId)
+
+	return activity and activity.selectedSceneId or 0
+end
+
+function EventModel:canAcceptWeekCatchArea(eventId, sceneId)
+	return ClientActivityUtils.canAcceptWeekCatchArea(eventId, sceneId)
+end
+
+function EventModel:getWeekCatchTask(eventId, taskId)
+	for _, task in ipairs(self:getWeekCatchTaskList(eventId)) do
+		if task.taskId == taskId then
+			return task
+		end
+	end
+
+	return nil
+end
+
+function EventModel:getWeekCatchTaskRedDotStyle(eventId, taskId)
+	local task = self:getWeekCatchTask(eventId, taskId)
+
+	return task and task.canReceive and RedDotConst.RedDotStyle.REWARD or RedDotConst.RedDotStyle.NONE
+end
+
+function EventModel:getWeekCatchTaskSource(eventId, taskId)
+	local task = self:getWeekCatchTask(eventId, taskId)
+
+	if not task or not task.config then
+		return nil
+	end
+
+	local configuredSourceId = task.config.sourceId
+
+	if configuredSourceId and configuredSourceId ~= 0 then
+		return ItemSourceData[configuredSourceId], configuredSourceId
+	end
+
+	local sandboxId = ClientActivityUtils.getWeekCatchTaskSandboxId(taskId)
+
+	if not sandboxId then
+		return nil
+	end
+
+	local sourceId
+
+	for id, source in pairs(ItemSourceData) do
+		local mark = source.sourceMarkPoint
+
+		if source.type == LuaUIUtils.ITEM_SOURCE_TYPE_MAP_MARK and source.sourceScene == task.sceneId and mark and mark[1] == sandboxId and source.buttonTxt and (not sourceId or id < sourceId) then
+			sourceId = id
+		end
+	end
+
+	return sourceId and ItemSourceData[sourceId], sourceId
+end
+
+function EventModel:getWeekCatchTaskList(eventId)
+	local tasks = ClientActivityUtils.getWeekCatchTaskSlots(eventId)
+
+	for _, task in ipairs(tasks) do
+		if task.config then
+			local config = task.config
+
+			task.title = config.eventTitle and pg.getLocalizationText(config.eventTitle) or ""
+			task.description = config.taskDes and pg.getLocalizationText(config.taskDes) or ""
+			task.icon = config.eventIcon or ""
+			task.canReceive = task.state == ActivityConst.TaskState.Finihed_CanRecv
+			task.received = task.state == ActivityConst.TaskState.Received or task.state == ActivityConst.TaskState.Received_SendMail
+			task.statePage = task.received and 2 or task.canReceive and 1 or 0
+			task.reward = (LuaUIUtils.getRewardItemByDropId(config.award, task.received, task.canReceive) or EMPTY_TABLE)[1]
+			task.redDotPath = string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId) .. ".weekCatch.task_" .. tostring(task.taskId)
+		end
+	end
+
+	return tasks
+end
+
+function EventModel:getWeekCatchPageData(eventId)
+	local selectedSceneId = self:getWeekCatchSelectedScene(eventId)
+	local resetTime = ClientActivityUtils.getWeekCatchNextResetTime()
+	local preview = self._weekCatchPreview
+	local previewSceneId = preview and preview.eventId == eventId and preview.resetTime == resetTime and preview.sceneId or 3000
+	local areas = self:getWeekCatchAreaList(eventId)
+	local background = ""
+	local investigationText = ""
+	local rewardDropId
+	local selectedIndex = -1
+
+	for index, area in ipairs(areas) do
+		if area.sceneId == (selectedSceneId ~= 0 and selectedSceneId or previewSceneId) then
+			background = area.background
+			rewardDropId = area.rewardDropId
+			selectedIndex = index - 1
+
+			if area.sceneId == selectedSceneId and area.name ~= "" then
+				investigationText = pg.getFormatText(pg.getGameString("FC_WEEK_DOING"), area.name)
+			end
+		end
+	end
+
+	if selectedIndex == -1 and areas[1] then
+		background = areas[1].background
+		rewardDropId = areas[1].rewardDropId
+	end
+
+	return {
+		selectedSceneId = selectedSceneId,
+		areas = areas,
+		selectedIndex = selectedIndex,
+		investigationText = investigationText,
+		background = background,
+		tasks = self:getWeekCatchTaskList(eventId),
+		nextResetTime = resetTime,
+		rewardDropId = rewardDropId
+	}
+end
+
+function EventModel:getWeekCatchCountdownText(seconds, formatText)
+	local hours = math.max(1, math.ceil(math.max(0, seconds) / 3600))
+
+	return pg.getFormatText(formatText, math.floor(hours / 24), hours % 24)
+end
+
+EventModel.ChristmasDisplayConfig = {
+	[10000107] = {
+		moneyItemId = 990098,
+		petGetSourceId = 8380,
+		petId = 1046400,
+		stageProgressKey = "CHRISTMAS_OVERVIEW_STAGE_PROGRESS_TEMP",
+		petTitleKey = "CHRISTMAS_OVERVIEW_PET_TITLE_TEMP"
+	}
+}
+
+function EventModel:getChristmasDisplayConfig(eventId)
+	return self.ChristmasDisplayConfig[eventId] or EMPTY_TABLE
+end
+
+function EventModel:getChristmasText(key, temporaryText)
+	if not key then
+		return ""
+	end
+
+	local text = pg.getGameString(key)
+
+	return text == key and temporaryText or text
+end
+
+function EventModel:getChristmasEntryData(eventId, moduleId)
+	local modules = EventHolidayData[eventId]
+	local config = modules and modules[moduleId]
+
+	if not config then
+		return
+	end
+
+	local unlocked, unlockTime = ClientActivityUtils.getChristmasEntryUnlockState(config, moduleId)
+
+	if moduleId == ClientActivityUtils.CHRISTMAS_EMAIL_MODULE_ID and not unlocked then
+		return
+	end
+
+	local lockText = ""
+	local conditionId = config.conditionId
+
+	if not unlocked and config.unlockTime then
+		lockText = self:getChristmasUnlockTimeText(unlockTime)
+	elseif not unlocked and conditionId and conditionId > 0 then
+		local condition = CustomTriggerData[conditionId]
+
+		lockText = condition and condition.note and pg.getLocalizationText(condition.note) or ""
+	end
+
+	return {
+		name = config.title and pg.getLocalizationText(config.title) or "",
+		sourceId = config.sourceId,
+		sourceData = config.sourceId and ItemSourceData[config.sourceId],
+		unlocked = unlocked,
+		lockText = lockText,
+		unlockTime = unlockTime,
+		progressText = moduleId <= 4 and self:getChristmasProgressText(eventId, moduleId) or "",
+		endTime = (moduleId == 3 or moduleId == 4) and self:getChristmasModuleEndTime(eventId, moduleId) or nil
+	}
+end
+
+function EventModel:getChristmasUnlockTimeText(unlockTime)
+	if not unlockTime then
+		return ""
+	end
+
+	local date = TimeUtils.getAreaDateTable(unlockTime)
+
+	return pg.getFormatText(pg.getGameString("XMAS_EVENT_UNLOCK_TIME"), date.month, date.day, string.format("%02d", date.hour), string.format("%02d", date.min))
+end
+
+function EventModel:getChristmasEntryRedDotPath(eventId, entryKey)
+	if ClientActivityUtils.ChristmasRedDotGetters[entryKey] then
+		return ClientActivityUtils.getChristmasEntryRedDotPath(eventId, entryKey)
+	end
+end
+
+function EventModel:getChristmasEntryRedDotStyle(eventId, entryKey)
+	return ClientActivityUtils.getChristmasEntryRedDotStyle(eventId, entryKey)
+end
+
+function EventModel:getChristmasNextUnlockTime(eventId)
+	local modules = EventHolidayData[eventId]
+	local now = Time.getSecond()
+	local nextTime
+
+	for moduleId = 1, 8 do
+		local unlockTime = Utils.getConfigTimeOfArea(modules and modules[moduleId], "unlockTime")
+
+		if unlockTime and now < unlockTime and (not nextTime or unlockTime < nextTime) then
+			nextTime = unlockTime
+		end
+	end
+
+	return nextTime
+end
+
+function EventModel:getChristmasModuleProgress(eventId, moduleId)
+	if moduleId == 1 then
+		return ClientActivityUtils.getLittleFireFestivalRewardCounts()
+	elseif moduleId == 2 then
+		return ClientActivityUtils.getStarWishDailyProgress()
+	end
+
+	return nil, nil
+end
+
+function EventModel:getChristmasModuleEndTime(eventId, moduleId)
+	return nil
+end
+
+function EventModel:getChristmasProgressText(eventId, moduleId)
+	local current, total = self:getChristmasModuleProgress(eventId, moduleId)
+
+	if current == nil or total == nil or total <= 0 then
+		return ""
+	end
+
+	if moduleId == 2 then
+		local format = self:getChristmasText("XMAS_EVENT_WORLD_DAILY_COIN_PROGRESS", "今日{0}/{1}")
+
+		return pg.getFormatText(format, current, total)
+	elseif moduleId == 3 then
+		local key = self:getChristmasDisplayConfig(eventId).stageProgressKey
+		local format = self:getChristmasText(key, "已闯关卡{0}/{1}")
+
+		return format ~= "" and pg.getFormatText(format, current, total) or ""
+	end
+
+	return string.format("%s/%s", current, total)
+end
+
+function EventModel:getChristmasPetGetSource(eventId)
+	local sourceId = self:getChristmasDisplayConfig(eventId).petGetSourceId
+
+	return ItemSourceData[sourceId], sourceId
+end
+
+function EventModel:getChristmasPetId(eventId)
+	local petId = self:getChristmasDisplayConfig(eventId).petId
+
+	return petId and PetData[petId] and petId or nil
+end
+
+function EventModel:getChristmasPetName(eventId)
+	local petId = self:getChristmasPetId(eventId)
+
+	return petId and LuaUIUtils.getPetNameWithIdOrTmpId(petId) or ""
+end
+
+function EventModel:getChristmasCurrencyData(eventId)
+	local itemId = self:getChristmasDisplayConfig(eventId).moneyItemId
+
+	if not itemId or not ItemData[itemId] then
+		return
+	end
+
+	return {
+		id = itemId,
+		count = pg.me:getItemCountById(itemId)
+	}
+end
+
+function EventModel:getChristmasPetTitle(eventId)
+	local key = self:getChristmasDisplayConfig(eventId).petTitleKey
+
+	return self:getChristmasText(key, "活动专属")
+end
+
+function EventModel:getChristmasCountdownText(seconds, dayText, hourText)
+	local totalHours = math.ceil(math.max(0, seconds) / 3600)
+	local days = math.floor(totalHours / 24)
+	local hours = totalHours % 24
+	local dayPart = days > 0 and tostring(days) .. dayText or nil
+	local hourPart = hours > 0 and tostring(hours) .. hourText or nil
+
+	return ClientTextUtils.concatByLanguage(dayPart, hourPart)
 end
 
 return EventModel

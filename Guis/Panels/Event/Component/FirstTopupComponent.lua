@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FirstTopupComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FirstTopupComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("FirstTopupComponent")
 local Class = require("Core.Framework.Class")
@@ -17,13 +17,7 @@ function FirstTopupComponent:findObjects()
 		return
 	end
 
-	if self.transform.childCount == 0 then
-		logger:warn("findObjects: no child found, content may not be loaded yet")
-
-		return
-	end
-
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	if not objectReference then
 		logger:warn("findObjects: ObjectReference not found")
@@ -108,15 +102,26 @@ function FirstTopupComponent:focusOnReward()
 	local navMgr = pg.global.navMgr
 	local focused = navMgr and navMgr.CurrentFocusedUContent
 
-	if not focused or IsNil(focused) then
+	if IsNil(focused) or not self.cardRenderer or not self.rewardTasks or pg.global.scene:checkHideRedDot() then
 		return false
 	end
 
-	local components = focused.gameObject:GetComponentsInChildren(typeof(CS.XGUI.UComponent), false)
+	local focusedTransform = focused.transform
 
-	for i = 0, components.Length - 1 do
-		if components[i].name == "UI_Com_RedTag_Reward" then
-			return true
+	for index = 1, 3 do
+		local taskData = self.rewardTasks[index]
+		local button = self.cardRenderer:getCardButton(index)
+
+		if taskData and taskData.taskState == ActivityConst.TaskState.Finihed_CanRecv and NotNil(button) and button.templateKey == RedDotConst.RedDotStyle.REWARD and button.gameObject.activeInHierarchy then
+			local transform = button.transform
+
+			while NotNil(transform) do
+				if transform == focusedTransform then
+					return true
+				end
+
+				transform = transform.parent
+			end
 		end
 	end
 

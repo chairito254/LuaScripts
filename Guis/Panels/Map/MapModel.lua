@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapModel.lua
 
 local UIModel = require("Guis.UIModel")
 local Const = require("Common.Const.Const")
@@ -9,9 +9,14 @@ local DropData = require("Data.drop_data")
 local PetData = require("Data.pet_data")
 local GameplayTargetData = require("Data.gameplay_target_data")
 local MapLevelConfigData = require("Data.map_level_config_data")
+local MapLayerLevelData = require("Data.map_layer_level_data")
+local MapLevelConfigLoadData = require("Data.map_level_config_load_data")
+local SceneUtils = require("Common.Utils.SceneUtils")
+local AddressDataConst = require("Const.AddressDataConst")
 local MapFiltrateConfigData = require("Data.map_filtrate_config_data")
 local DefaultMapMarkData = require("Data.default_map_mark_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local ElementNameToId = require("Data.element_name_to_id")
 local ClientUtils = require("Utils.ClientUtils")
 local MapModel = Class.LightClass("MapModel", UIModel)
@@ -33,11 +38,12 @@ local NpcDuelSharedUtils = require("Common.Utils.NpcDuelSharedUtils")
 local WeatherData = require("Data.weather_data")
 
 MapModel.MAPS = {
-	IDYLL_WATER = 3003,
 	ARK = 501,
-	IDYLL = 3000
+	IDYLL = 3000,
+	IDYLL_WATER = 3003
 }
 
+local MARK_LAYER_STATE = UIConst.MAP_CONST.MARK_LAYER_STATE
 local PET_SHOW_TAB = PetResearchUtils.PET_SHOW_TAB.FORM
 
 function MapModel:refreshPetShowTab(curTab)
@@ -100,7 +106,7 @@ function MapModel:getCustomMarkName(id, sceneId)
 	if string.isNilOrEmpty(customMarkInfo.name) then
 		return pg.getGameString("CUSTOM_MARK")
 	else
-		return pg.getLocalizationText(customMarkInfo.name)
+		return ClientTextUtils.removeRichText(pg.getLocalizationText(customMarkInfo.name))
 	end
 end
 
@@ -361,6 +367,91 @@ function MapModel:getWeatherData(smallAreaId)
 	return weatherData, weatherInfoToday, weatherState
 end
 
+function MapModel:getLayerIconUrl(state)
+	return state == MARK_LAYER_STATE.ACTIVE and AddressDataConst.UI_MARK_IMG_LAYER_ACTIVE or AddressDataConst.UI_MARK_IMG_LAYER_INACTIVE
+end
+
+function MapModel:getMarkLayerState(mark, preview)
+	if not mark.belongAreaId or mark.type == Const.MAP_CONST.TYPE.AREA or mark.type == Const.MAP_CONST.TYPE.GRAB_EGG then
+		return MARK_LAYER_STATE.NONE
+	end
+
+	local sceneId = pg.game.map:convertSceneId(mark.realSceneId)
+	local areas = MapLevelConfigLoadData[sceneId]
+	local area = areas and areas[mark.belongAreaId]
+
+	if not area or area.isGround == 1 then
+		return MARK_LAYER_STATE.NONE
+	end
+
+	if preview[1] ~= sceneId or preview[2] == 0 then
+		return MARK_LAYER_STATE.INACTIVE
+	end
+
+	local current = areas[preview[5]]
+
+	if mark.belongAreaId == preview[5] or current and LuaUIUtils.tableContains(current.relevantAreaIds, mark.belongAreaId) then
+		return MARK_LAYER_STATE.ACTIVE
+	end
+
+	return MARK_LAYER_STATE.INACTIVE
+end
+
+function MapModel:getMarkLayerList(mark)
+	local sceneId = pg.game.map:convertSceneId(mark.realSceneId)
+	local ground = {
+		sceneId,
+		0,
+		0,
+		0,
+		0
+	}
+	local areaId = mark.belongAreaId
+
+	if not areaId then
+		return {}, ground
+	end
+
+	local areas = MapLevelConfigLoadData[sceneId]
+	local levels = MapLayerLevelData[sceneId]
+	local indexed = levels and levels[areaId]
+	local area = areas and areas[areaId]
+
+	if not indexed and (not area or area.isGround == 1) then
+		return {}, ground
+	end
+
+	local sceneAreas = SceneUtils.getSceneAreaData(sceneId)
+	local event = MapHelper.getAreaMapLayerEvent(sceneAreas and sceneAreas[areaId])
+	local layerId, level, slice
+
+	if event then
+		layerId, level, slice = unpack(event[2])
+	else
+		if not indexed then
+			return {}, ground
+		end
+
+		layerId, level = indexed.layerId, indexed.layerLevel
+	end
+
+	local rows, unlockedLevels = self:getLayerData(sceneId, layerId)
+
+	for _, row in ipairs(rows) do
+		if row.layerData[2] == layerId and row.levelIndex == level and (not slice or unlockedLevels[level][slice]) then
+			return rows, {
+				sceneId,
+				layerId,
+				level,
+				slice or row.layerData[4],
+				areaId
+			}
+		end
+	end
+
+	return rows, ground
+end
+
 function MapModel:getLayerData(sceneId, layerId)
 	local ret = {}
 
@@ -370,9 +461,19 @@ function MapModel:getLayerData(sceneId, layerId)
 
 	local areaData = MapLevelConfigData[sceneId][layerId]
 	local unlockData = pg.me:getMapLayerUnlockData()
+	local unlockedLevels = unlockData[sceneId] and unlockData[sceneId][layerId]
 
 	for k, v in pairs(areaData) do
-		if unlockData[sceneId] and unlockData[sceneId][layerId] and unlockData[sceneId][layerId][k] then
+		local unlocked = unlockedLevels and unlockedLevels[k]
+		local layerArea
+
+		for index in pairs(v) do
+			if unlocked and unlocked[index] and (not layerArea or index < layerArea) then
+				layerArea = index
+			end
+		end
+
+		if layerArea then
 			local temp = v[0] or v[1]
 			local t = {}
 
@@ -384,7 +485,8 @@ function MapModel:getLayerData(sceneId, layerId)
 				sceneId,
 				layerId,
 				k,
-				v[1] and 1 or 0
+				layerArea,
+				v[layerArea].areaId
 			}
 			ret[#ret + 1] = t
 		end
@@ -400,6 +502,7 @@ function MapModel:getLayerData(sceneId, layerId)
 		sceneId,
 		0,
 		0,
+		0,
 		0
 	}
 	ret[#ret + 1] = t
@@ -408,7 +511,7 @@ function MapModel:getLayerData(sceneId, layerId)
 		return a.levelIndex > b.levelIndex
 	end)
 
-	return ret
+	return ret, unlockedLevels
 end
 
 function MapModel:getSortTagListData(sceneId)
@@ -524,7 +627,8 @@ function MapModel:getSearchListData(searchText, sceneId)
 		local tempT = {}
 
 		for _, v1 in pairs(v.categories) do
-			local defaultData = configCountData[v1] and DefaultMapMarkData[v1]
+			local count = configCountData[v1]
+			local defaultData = count and count.active and count.active > 0 and DefaultMapMarkData[v1]
 			local typeName = defaultData and defaultData.typeName
 
 			if typeName and string.find(pg.getLocalizationText(typeName), searchText) then

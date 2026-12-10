@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampChooseExploreArea\\HomeCampChooseExploreAreaCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampChooseExploreArea\\HomeCampChooseExploreAreaCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampChooseExploreAreaCtrl")
@@ -9,7 +9,7 @@ local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 local NoticeDef = require("Common.NoticeDef")
@@ -119,12 +119,6 @@ function HomeCampChooseExploreAreaCtrl:setupConfirmHotKey()
 	local objectReference = button:GetComponent("ObjectReference")
 	local hotKeyContent = objectReference and objectReference:GetRefValue("keyHotKeyContent")
 	local hotKeyContentObject = hotKeyContent and not IsNil(hotKeyContent) and hotKeyContent.gameObject or nil
-
-	if not hotKeyContentObject then
-		local keyTransform = button.transform:Find("PanelText/Key") or button.transform:Find("Key")
-
-		hotKeyContentObject = keyTransform and not IsNil(keyTransform) and keyTransform.gameObject or nil
-	end
 
 	button:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth, hotKeyContentObject)
 end
@@ -284,9 +278,9 @@ function HomeCampChooseExploreAreaCtrl:buildExploreAreaRewardItems(campId, itemI
 		})
 	end
 
-	HomeCampUtils.trySetUnknownDispatchItem(rewardItems, true)
+	ClientHomeCampUtils.trySetUnknownDispatchItem(rewardItems, true)
 
-	local extraRewardItemIds = HomeCampUtils.getCampDisplayExtraRewardList(campId)
+	local extraRewardItemIds = ClientHomeCampUtils.getCampDisplayExtraRewardList(campId)
 
 	for index, itemId in ipairs(extraRewardItemIds) do
 		local itemCfg = ItemData[itemId] or {}

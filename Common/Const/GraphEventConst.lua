@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GraphEventConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GraphEventConst.lua
 
 local AccessControl = require("Core.Framework.AccessControl")
 local enum_dummy = {
@@ -27,12 +27,12 @@ for attr, v in pairs(GraphEventConst) do
 end
 
 local EventComment = {
-	ENTER_BATTLE_FIELD = "进入污染区域事件",
-	ALL_PLAYER_DEATH = "所有玩家死亡",
 	SPAWNER_DEATH = "Spawner死亡",
 	PLAYER_RELOGIN = "玩家重登",
 	AI_EVENT = "AI相关事件",
-	LEAVE_BATTLE_FIELD = "离开污染区域事件"
+	LEAVE_BATTLE_FIELD = "离开污染区域事件",
+	ENTER_BATTLE_FIELD = "进入污染区域事件",
+	ALL_PLAYER_DEATH = "所有玩家死亡"
 }
 local ParamEvent = {
 	SPAWNER_DEATH = {

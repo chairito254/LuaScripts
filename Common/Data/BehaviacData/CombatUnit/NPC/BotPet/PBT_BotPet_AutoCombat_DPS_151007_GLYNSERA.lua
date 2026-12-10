@@ -1,146 +1,146 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA = {
 	behavior = {
-		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA",
+		version = 379,
 		useForRoute = false,
-		version = 377,
+		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA",
 		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "bool",
 				const = false,
-				value = "false",
-				name = "tShow50PCBubble"
-			},
-			{
 				type = "bool",
+				name = "tShow50PCBubble",
+				value = "false"
+			},
+			{
 				const = false,
-				value = "false",
-				name = "tShow20PCBubble"
+				type = "bool",
+				name = "tShow20PCBubble",
+				value = "false"
 			},
 			{
-				type = "float",
 				const = 0,
-				value = "0",
-				name = "CurrentDistToTarget"
-			},
-			{
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "CurrentEP"
+				name = "CurrentDistToTarget",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "CurrentHpPercent"
+				name = "CurrentEP",
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "float",
+				name = "CurrentHpPercent",
+				value = "0"
+			},
+			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "Weight_JumpBack"
+				name = "Weight_JumpBack",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "Weight_RunBack"
+				name = "Weight_RunBack",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "skillCount"
+				name = "skillCount",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "Weight_CommonAttack"
+				name = "Weight_CommonAttack",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "Weight_NothingToDo"
+				name = "Weight_NothingToDo",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "maxSkillDist"
+				name = "maxSkillDist",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "skillStopDist"
+				name = "skillStopDist",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "goBackDist"
+				name = "goBackDist",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "tNewTargetForCatchMode"
+				name = "tNewTargetForCatchMode",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "CurrentBoxDistToTarget"
+				name = "CurrentBoxDistToTarget",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0",
-				name = "tAngryPrepare"
+				name = "tAngryPrepare",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "tDrowningDepth"
+				name = "tDrowningDepth",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "tFlyHeight"
+				name = "tFlyHeight",
+				value = "0"
 			},
 			{
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0",
-				name = "tVerticalDistToTgt"
+				name = "tVerticalDistToTgt",
+				value = "0"
 			},
 			{
-				type = "string",
 				const = "0",
-				value = "0",
-				name = "tSkillPlan"
-			},
-			{
-				type = "int",
-				const = 0,
-				value = "0",
-				name = "tSkillUsed"
-			},
-			{
 				type = "string",
+				name = "tSkillPlan",
+				value = "0"
+			},
+			{
+				const = 0,
+				type = "int",
+				name = "tSkillUsed",
+				value = "0"
+			},
+			{
 				const = "",
-				value = "",
-				name = "tCurrentTactics"
+				type = "string",
+				name = "tCurrentTactics",
+				value = ""
 			}
 		},
 		attachments = {},
@@ -2042,7 +2042,109 @@ local PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA = {
 																															},
 																															{
 																																node = {
-																																	id = "1587",
+																																	id = "1663",
+																																	class = "Selector",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				id = "1587",
+																																				class = "Action",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "castSkill",
+																																							params = {
+																																								{
+																																									field = "tgt"
+																																								},
+																																								{
+																																									field = "skillId"
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				id = "1664",
+																																				class = "Action",
+																																				properties = {
+																																					{
+																																						Method = {
+																																							func = "castSkill",
+																																							params = {
+																																								{
+																																									field = "tgt"
+																																								},
+																																								{
+																																									const = 11330520
+																																								},
+																																								{
+																																									const = false
+																																								},
+																																								{
+																																									const = 0
+																																								},
+																																								{
+																																									const = true
+																																								},
+																																								{
+																																									const = BaseEnum.CastAbilitySourceType.Normal
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						ResultOption = "BT_INVALID"
+																																					},
+																																					{
+																																						ResultResumeOption = "BT_ResumeSelf"
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															}
+																														}
+																													}
+																												},
+																												{
+																													node = {
+																														id = "1665",
+																														class = "Selector",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	id = "1583",
 																																	class = "Action",
 																																	properties = {
 																																		{
@@ -2080,49 +2182,49 @@ local PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA = {
 																																	attachments = {},
 																																	children = {}
 																																}
+																															},
+																															{
+																																node = {
+																																	id = "1666",
+																																	class = "Action",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						field = "tgt"
+																																					},
+																																					{
+																																						const = 11330520
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = true
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
 																															}
 																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "1583",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "castSkill",
-																																	params = {
-																																		{
-																																			field = "tgt"
-																																		},
-																																		{
-																																			field = "skillId"
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = BaseEnum.CastAbilitySourceType.Normal
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
 																													}
 																												}
 																											}
@@ -2222,30 +2324,7 @@ local PBT_BotPet_AutoCombat_DPS_151007_GLYNSERA = {
 																												},
 																												{
 																													Opr = {
-																														func = "getSkillIdByFeature",
-																														params = {
-																															{
-																																const = 0
-																															},
-																															{
-																																const = true
-																															},
-																															{
-																																const = 11330521
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = true
-																															},
-																															{
-																																const = true
-																															}
-																														}
+																														const = 11330410
 																													}
 																												}
 																											},

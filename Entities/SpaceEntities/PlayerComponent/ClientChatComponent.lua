@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientChatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientChatComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
+local CommonSwitch = require("Common.CommonSwitch")
 local ChatPushData = require("Data.chat_push_data")
 local MessageName = require("Const.MessageName")
 local GlobalData = require("Core.Client.GlobalData")
@@ -13,6 +14,8 @@ local UIConst = require("Const.UIConst")
 local ChatSendResult = require("GameApp.Chat.ChatSendResult")
 local Time = require("Core.Common.Time")
 local NoticeDef = require("Common.NoticeDef")
+local SysConfigData = require("Data.sys_config_data")
+local SceneUtils = require("Common.Utils.SceneUtils")
 local ClientChatComponent = class.Component("ClientChatComponent")
 
 function ClientChatComponent:ctor()
@@ -22,6 +25,22 @@ end
 
 function ClientChatComponent:init(avtDict)
 	return true
+end
+
+function ClientChatComponent:RPC_SC_ElfinChat(success, response)
+	pg.game.chat.aiChat:onChatResult(success, response)
+end
+
+function ClientChatComponent:RPC_SC_ElfinAppraise(success, response)
+	pg.game.chat.aiChat:onAppraiseResult(success, response)
+end
+
+function ClientChatComponent:RPC_SC_ElfinDislike(success, response)
+	pg.game.chat.aiChat:onDislikeResult(success, response)
+end
+
+function ClientChatComponent:RPC_SC_ElfinDislikeOptions(success, response)
+	pg.game.chat.aiChat:onDislikeOptionsResult(success, response)
 end
 
 function ClientChatComponent:destroy()
@@ -365,6 +384,7 @@ function ClientChatComponent:chatSend(targetId, targetIds, groupId, type, messag
 
 	local isSystemMessage = chatMessageType == Const.CHAT_MESSAGE_TYPE.System
 	local chatFlow = isSystemMessage and "system_chat_flow" or "player_chat_flow"
+	local langGroup = Utils.getMainLanguageByUid(self.uid)
 	local callback = CallbackHandler(self, "_chatSendCallback", messageExtraInfo, messageData, blockSwitchChannel)
 
 	self:callService("ChatService", "chat", requestMessage, callback, {
@@ -377,6 +397,7 @@ function ClientChatComponent:chatSend(targetId, targetIds, groupId, type, messag
 		chat_content = message,
 		chat_channel = type,
 		chat_groupId = groupId,
+		lang_group = langGroup,
 		chat_extraInfo = encodeChatBiValue(messageExtraInfo)
 	})
 
@@ -434,6 +455,7 @@ function ClientChatComponent:buildChatRequest(targetId, targetIds, groupId, chat
 	end
 
 	requestExtraInfo[Const.CHAT_EXTRA_TYPE.ChatType] = chatMessageType
+	requestExtraInfo.keywordLinkEnabled = CommonSwitch.CHAT_KEYWORD_LINK ~= false
 
 	return {
 		self.uid,
@@ -468,6 +490,15 @@ function ClientChatComponent:_chatSendCallback(extraInfo, messageData, blockSwit
 end
 
 function ClientChatComponent:chatSendPositionCard(channelType, channelId)
+	local curSceneId = SceneUtils.getMainSceneId(self.space.sceneId)
+	local validSceneIds = SysConfigData.CHAT_SEND_POSITION_SCENE or {}
+
+	if not table.contains(validSceneIds, curSceneId) then
+		pg.global.showBubbleMessage(NoticeDef.FLUTE_CANNOT_USE_IN_CURRENT_SCENE)
+
+		return
+	end
+
 	self:serverMsg("RPC_CS_GetChatPositionCard", CallbackHandler(self, "_chatSendPositionCardCallback", channelType, channelId))
 end
 

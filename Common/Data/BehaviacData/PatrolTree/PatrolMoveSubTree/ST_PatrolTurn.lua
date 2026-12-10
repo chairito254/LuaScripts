@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolTurn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolTurn.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -12,15 +12,15 @@ local ST_PatrolTurn = {
 		pars = {
 			{
 				value = "0",
+				const = 0,
 				type = "float",
-				name = "tTurnYaw",
-				const = 0
+				name = "tTurnYaw"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Action",
 			id = "1",
+			class = "Action",
 			properties = {
 				{
 					Method = {

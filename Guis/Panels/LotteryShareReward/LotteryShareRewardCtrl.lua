@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShareReward\\LotteryShareRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShareReward\\LotteryShareRewardCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local Utils = require("Common.Utils.Utils")
+local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local LotteryUtils = require("Utils.LotteryUtils")
 local DropUtils = require("Common.Utils.DropUtils")
@@ -200,7 +201,9 @@ function LotteryShareRewardCtrl:sendThanksMessage()
 		return
 	end
 
-	local sent = chat:sendMessage(pg.getGameString("GACHA_SHARE_THANKS_MESSAGE"), chat.subMessageType.Text, chat.channelType.Friend, chat.channelType.Friend, nil, false)
+	local sent = chat:sendMessage(pg.getGameString("GACHA_SHARE_THANKS_MESSAGE"), chat.subMessageType.Text, chat.channelType.Friend, chat.channelType.Friend, {
+		[Const.CHAT_EXTRA_TYPE.ChatType] = Const.CHAT_MESSAGE_TYPE.System
+	}, false)
 
 	if sent == true then
 		chat:markThanksSent(shareKey)

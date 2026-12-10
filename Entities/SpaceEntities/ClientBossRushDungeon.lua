@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientBossRushDungeon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientBossRushDungeon.lua
 
 local Class = require("Core.Framework.Class")
 local ClientPveDungeon = require("Entities.SpaceEntities.ClientPveDungeon")
@@ -10,7 +10,7 @@ local BossRushLevelData = require("Data.bossrush_guanka_data")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local EntityManager = require("Core.Common.EntityManager")
 local EventBus = require("Common.Ability.Buff.EventBus")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local ENABLE_FIRST_BOSS_DEATH_TIP = false
 local BOSS_SPAWNER_ORDER_BY_GRAPH = {

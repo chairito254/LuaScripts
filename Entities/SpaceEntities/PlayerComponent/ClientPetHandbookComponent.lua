@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetHandbookComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetHandbookComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -837,8 +837,8 @@ end
 
 function ClientPetHandbookComponent:RPC_SC_ClearPetHandbookData()
 	self:applyHandBookData({
-		petHandbookSortMode = 0,
 		petHandbookDisplayMode = 0,
+		petHandbookSortMode = 0,
 		petHandbookMap = {},
 		displayPetFormMap = {},
 		displayPetLabelMap = {},

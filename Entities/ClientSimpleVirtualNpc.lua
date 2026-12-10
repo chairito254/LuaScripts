@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualNpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleVirtualNpc.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -13,7 +13,7 @@ local PuppetData = require("Data.puppet_data")
 local SysConfigData = require("Data.sys_config_data")
 local NpcAvatarData = require("Data.npc_avatar_data")
 local EModelUtils = require("Entities.Utils.EModelUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local ClientSimpleVirtualNpc = Class.Class("ClientSimpleVirtualNpc", ClientSimpleVirtualEntity)
 
 function ClientSimpleVirtualNpc:init(dict)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPaymentReconcileService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPaymentReconcileService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -13,13 +13,13 @@ PlatformPaymentReconcileService.POLL_INTERVAL = 300
 PlatformPaymentReconcileService.READY_RETRY_INTERVAL = 5
 PlatformPaymentReconcileService.state = {
 	ownerUserId = "",
+	initialized = false,
 	signedOut = false,
 	runtimeReady = false,
-	generation = 0,
+	stopped = false,
 	callbackRegistered = false,
 	callbackEpoch = 0,
-	stopped = false,
-	initialized = false
+	generation = 0
 }
 
 function PlatformPaymentReconcileService.nowSeconds()

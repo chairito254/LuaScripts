@@ -1,9 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoNpcComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoNpcComponent.lua
 
 local Class = require("Core.Framework.Class")
+local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
+local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
 local TopLogoConst = require("Const.TopLogoConst")
@@ -43,7 +45,10 @@ function TopLogoNpcComponent:refreshNpcInfo()
 		self.name = self.entity:getAttachEntityName()
 	end
 
-	if canSpecialStateRecover then
+	if self.entity.isHomePet then
+		self.careerName = self.entity:getCareerNameFromEnt()
+		self.m_careerNameIsMasterName = true
+	elseif canSpecialStateRecover then
 		self.careerName = self.entity:getCareerName() or npcInfo.careerName
 		self.m_careerNameIsMasterName = false
 	elseif self.entity.getSubName then
@@ -254,7 +259,7 @@ function TopLogoNpcComponent:m_refreshNpcUIByState(force)
 	local showName = state == UIConst.TOPLOGO_NPC_STATE.CLOSE and self.m_validName
 
 	self:m_setNpcWidgetVisible(self.iconUImage, showIcon, force)
-	self:m_setNpcWidgetVisible(self.careerUText, showCareer, force)
+	self:m_setNpcWidgetVisible(self.careerUText, showCareer, force or self.entity.isHomePet == true and not self.m_validCareer)
 	self:m_setNpcWidgetVisible(self.nameUText, showName, force)
 end
 
@@ -359,18 +364,46 @@ function TopLogoNpcComponent:refreshTopLogoInfo()
 	end
 end
 
+function TopLogoNpcComponent:m_checkHomePetOwnerName()
+	local pet = self.entity
+	local ownerUid = pet.ownerUid
+
+	if self.lastUpdateState ~= UIConst.TOPLOGO_NPC_STATE.CLOSE then
+		self.m_requestedOwnerNameUid = nil
+	elseif Time.realSecondCache < (self.m_nextOwnerNameCheckTime or 0) then
+		return false
+	end
+
+	self.m_nextOwnerNameCheckTime = Time.realSecondCache + Const.Friend.QUERY_PLAYER_CD
+
+	local name = pet:getCareerNameFromEnt()
+
+	if not name and not string.isNilOrEmpty(ownerUid) and self.m_requestedOwnerNameUid ~= ownerUid then
+		self.m_requestedOwnerNameUid = ownerUid
+
+		pg.game.chat:queryFriendShowTitleName(ownerUid, function(success)
+			if success and self.entity == pet and pet.ownerUid == ownerUid then
+				self.topLogoNpcInfoUpdate()
+			end
+		end)
+	end
+
+	return name ~= self.careerName
+end
+
 function TopLogoNpcComponent:m_refreshTplNpcUI()
 	if not self:checkContainerLoaded() then
 		return
 	end
 
 	local titleDirty = self:checkAndResetDirty(EventConst.NPC_SPECIAL_STATE_UPDATE)
+	local currentState = self:m_getCurrentNpcUIState()
+
+	titleDirty = self.entity.isHomePet and currentState == UIConst.TOPLOGO_NPC_STATE.CLOSE and self:m_checkHomePetOwnerName() or titleDirty
 
 	if titleDirty then
 		self:refreshNpcTitle()
 	end
-
-	local currentState = self:m_getCurrentNpcUIState()
 
 	if titleDirty or self.lastUpdateState ~= currentState then
 		self:m_refreshNpcUIByStateWithPending(false)
@@ -385,7 +418,14 @@ function TopLogoNpcComponent:onLanguageChanged()
 	end
 
 	TopLogoNpcComponent.super.onLanguageChanged(self)
+
+	local hadCareer = self.m_validCareer
+
 	self:refreshNpcTitle()
+
+	if self.entity.isHomePet and self.m_validCareer ~= hadCareer then
+		self:m_refreshNpcUIByStateWithPending(false)
+	end
 end
 
 function TopLogoNpcComponent:refreshNpcTitle(isOnlySetText)
@@ -408,10 +448,14 @@ function TopLogoNpcComponent:refreshNpcTitle(isOnlySetText)
 		selfNameL18n = ClientTextUtils.concatByLanguage(selfNameL18n, actorIdSuffix)
 	end
 
-	local careerNameL18n = pg.getLocalizationText(self.careerName or "")
+	local careerText = self.careerName or ""
+
+	if not self.entity.isHomePet then
+		careerText = pg.getLocalizationText(careerText)
+	end
 
 	ClientTextUtils.setText(self.nameUText, selfNameL18n)
-	ClientTextUtils.setText(self.careerUText, careerNameL18n)
+	ClientTextUtils.setText(self.careerUText, careerText)
 
 	if self.m_refreshCareerTextColor then
 		self:m_refreshCareerTextColor()

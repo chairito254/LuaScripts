@@ -1,159 +1,159 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_155047SUP.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_155047SUP.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 	behavior = {
-		useForRoute = false,
-		version = 326,
 		agenttype = "PetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_155047SUP",
+		version = 326,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				type = "bool",
+				value = "false",
 				name = "tShow50PCBubble",
-				type = "bool",
-				const = false,
-				value = "false"
+				const = false
 			},
 			{
+				type = "bool",
+				value = "false",
 				name = "tShow20PCBubble",
-				type = "bool",
-				const = false,
-				value = "false"
+				const = false
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "CurrentDistToTarget",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "CurrentEP",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "CurrentHpPercent",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "Weight_JumpBack",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "Weight_RunBack",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "Weight_Skill",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "Weight_CommonAttack",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "Weight_NothingToDo",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "maxSkillDist",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "skillStopDist",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "goBackDist",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "tNewTargetForCatchMode",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "CurrentBoxDistToTarget",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "int",
+				value = "0",
 				name = "tAngryPrepare",
-				type = "int",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "tDrowningDepth",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "tFlyHeight",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "float",
+				value = "0",
 				name = "tVerticalDistToTgt",
-				type = "float",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
+				type = "string",
+				value = "0",
 				name = "tSkillPlan",
-				type = "string",
-				const = "0",
-				value = "0"
+				const = "0"
 			},
 			{
-				name = "tSkillUsed",
 				type = "int",
-				const = 0,
-				value = "0"
+				value = "0",
+				name = "tSkillUsed",
+				const = 0
 			},
 			{
-				name = "tCurrentTactics",
 				type = "string",
-				const = "0",
-				value = "0"
+				value = "0",
+				name = "tCurrentTactics",
+				const = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "569",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Compute",
 						id = "687",
+						class = "Compute",
 						properties = {
 							{
 								Operator = "Mul"
@@ -185,8 +185,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "686",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -208,8 +208,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "570",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -227,8 +227,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 						children = {
 							{
 								node = {
-									class = "Parallel",
 									id = "10",
+									class = "Parallel",
 									properties = {
 										{
 											ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -247,22 +247,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "464",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "117",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "1398",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -284,8 +284,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "116",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -321,8 +321,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "550",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -358,8 +358,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "121",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -386,8 +386,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "118",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -414,8 +414,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "229",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -437,8 +437,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "252",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -460,8 +460,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "249",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -483,8 +483,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "250",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -506,8 +506,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "251",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -529,8 +529,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "458",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -552,8 +552,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "1123",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -575,8 +575,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "1366",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -601,22 +601,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "6",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "624",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "623",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -646,22 +646,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "640",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "And",
 																								id = "641",
+																								class = "And",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "635",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -691,8 +691,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "642",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "LessEqual"
@@ -725,15 +725,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "638",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "649",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -791,8 +791,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "648",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -832,15 +832,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "689",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "690",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -870,22 +870,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "IfElse",
 																											id = "645",
+																											class = "IfElse",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "And",
 																														id = "653",
+																														class = "And",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "636",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -907,8 +907,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																															},
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "678",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -933,15 +933,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "IfElse",
 																														id = "679",
+																														class = "IfElse",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "652",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -963,15 +963,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "661",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Compute",
 																																				id = "691",
+																																				class = "Compute",
 																																				properties = {
 																																					{
 																																						Operator = "Add"
@@ -998,8 +998,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "659",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1027,8 +1027,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "658",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1086,8 +1086,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "660",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1121,15 +1121,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "680",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "682",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1187,8 +1187,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "681",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1231,22 +1231,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "664",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "627",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "677",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1292,8 +1292,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "628",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1333,15 +1333,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																															},
 																															{
 																																node = {
-																																	class = "IfElse",
 																																	id = "665",
+																																	class = "IfElse",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "663",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1371,8 +1371,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "669",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1430,8 +1430,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "671",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1486,15 +1486,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "1402",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorAlwaysSuccess",
 																					id = "1401",
+																					class = "DecoratorAlwaysSuccess",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "true"
@@ -1504,15 +1504,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "1400",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "1369",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1534,15 +1534,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "1386",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "1388",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -1587,8 +1587,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "1391",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "NotEqual"
@@ -1610,8 +1610,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "1390",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1651,8 +1651,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "1403",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1686,22 +1686,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "1394",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "1346",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "1404",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1723,8 +1723,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "ReferencedBehavior",
 																											id = "1152",
+																											class = "ReferencedBehavior",
 																											properties = {
 																												{
 																													ReferenceBehavior = {
@@ -1734,148 +1734,148 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Name = "tShow50PCBubble",
 																															Type = "Self",
+																															Name = "tShow50PCBubble",
 																															Value = {
 																																field = "tShow50PCBubble"
 																															}
 																														},
 																														{
-																															Name = "tShow20PCBubble",
 																															Type = "Self",
+																															Name = "tShow20PCBubble",
 																															Value = {
 																																field = "tShow20PCBubble"
 																															}
 																														},
 																														{
-																															Name = "CurrentDistToTarget",
 																															Type = "Self",
+																															Name = "CurrentDistToTarget",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Name = "CurrentEP",
 																															Type = "Self",
+																															Name = "CurrentEP",
 																															Value = {
 																																field = "CurrentEP"
 																															}
 																														},
 																														{
-																															Name = "CurrentHpPercent",
 																															Type = "Self",
+																															Name = "CurrentHpPercent",
 																															Value = {
 																																field = "CurrentHpPercent"
 																															}
 																														},
 																														{
-																															Name = "Weight_JumpBack",
 																															Type = "Self",
+																															Name = "Weight_JumpBack",
 																															Value = {
 																																field = "Weight_JumpBack"
 																															}
 																														},
 																														{
-																															Name = "Weight_RunBack",
 																															Type = "Self",
+																															Name = "Weight_RunBack",
 																															Value = {
 																																field = "Weight_RunBack"
 																															}
 																														},
 																														{
-																															Name = "Weight_Skill",
 																															Type = "Self",
+																															Name = "Weight_Skill",
 																															Value = {
 																																field = "Weight_Skill"
 																															}
 																														},
 																														{
-																															Name = "Weight_CommonAttack",
 																															Type = "Self",
+																															Name = "Weight_CommonAttack",
 																															Value = {
 																																field = "Weight_CommonAttack"
 																															}
 																														},
 																														{
-																															Name = "Weight_NothingToDo",
 																															Type = "Self",
+																															Name = "Weight_NothingToDo",
 																															Value = {
 																																field = "Weight_NothingToDo"
 																															}
 																														},
 																														{
-																															Name = "maxSkillDist",
 																															Type = "Self",
+																															Name = "maxSkillDist",
 																															Value = {
 																																field = "maxSkillDist"
 																															}
 																														},
 																														{
-																															Name = "skillStopDist",
 																															Type = "Self",
+																															Name = "skillStopDist",
 																															Value = {
 																																field = "skillStopDist"
 																															}
 																														},
 																														{
-																															Name = "goBackDist",
 																															Type = "Self",
+																															Name = "goBackDist",
 																															Value = {
 																																field = "goBackDist"
 																															}
 																														},
 																														{
-																															Name = "tNewTargetForCatchMode",
 																															Type = "Self",
+																															Name = "tNewTargetForCatchMode",
 																															Value = {
 																																field = "tNewTargetForCatchMode"
 																															}
 																														},
 																														{
-																															Name = "CurrentBoxDistToTarget",
 																															Type = "Self",
+																															Name = "CurrentBoxDistToTarget",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
 																														},
 																														{
-																															Name = "tAngryPrepare",
 																															Type = "Self",
+																															Name = "tAngryPrepare",
 																															Value = {
 																																field = "tAngryPrepare"
 																															}
 																														},
 																														{
-																															Name = "tDrowningDepth",
 																															Type = "Self",
+																															Name = "tDrowningDepth",
 																															Value = {
 																																field = "tDrowningDepth"
 																															}
 																														},
 																														{
-																															Name = "tFlyHeight",
 																															Type = "Self",
+																															Name = "tFlyHeight",
 																															Value = {
 																																field = "tFlyHeight"
 																															}
 																														},
 																														{
-																															Name = "tVerticalDistToTgt",
 																															Type = "Self",
+																															Name = "tVerticalDistToTgt",
 																															Value = {
 																																field = "tVerticalDistToTgt"
 																															}
 																														},
 																														{
-																															Name = "tSkillPlan",
 																															Type = "Self",
+																															Name = "tSkillPlan",
 																															Value = {
 																																field = "tSkillPlan"
 																															}
 																														},
 																														{
-																															Name = "tSkillUsed",
 																															Type = "Self",
+																															Name = "tSkillUsed",
 																															Value = {
 																																field = "tSkillUsed"
 																															}
@@ -1892,22 +1892,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																						},
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "758",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Or",
 																											id = "757",
+																											class = "Or",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "755",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Less"
@@ -1929,8 +1929,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "756",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Greater"
@@ -1955,15 +1955,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "759",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "760",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -2021,8 +2021,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "761",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -2065,8 +2065,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "762",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2102,11 +2102,11 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																											},
 																											attachments = {
 																												{
-																													class = "Precondition",
-																													transition = false,
-																													effector = false,
 																													precondition = true,
+																													transition = false,
 																													id = "356",
+																													class = "Precondition",
+																													effector = false,
 																													properties = {
 																														{
 																															BinaryOperator = "And"
@@ -2150,29 +2150,29 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 										},
 										{
 											node = {
-												class = "Selector",
 												id = "80",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "87",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "And",
 																		id = "100",
+																		class = "And",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "101",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Less"
@@ -2199,8 +2199,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "102",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -2225,8 +2225,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "93",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -2260,8 +2260,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "92",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "true"
@@ -2286,15 +2286,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "88",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "94",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -2321,8 +2321,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "95",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "true"
@@ -2347,22 +2347,22 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "89",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "And",
 																		id = "103",
+																		class = "And",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "104",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Less"
@@ -2389,8 +2389,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "105",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -2415,8 +2415,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "96",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -2450,8 +2450,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "97",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "true"
@@ -2476,15 +2476,15 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "90",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "98",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -2511,8 +2511,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "99",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "true"
@@ -2537,8 +2537,8 @@ local ST_Monster_AutoCombat_NpcChallenge_155047SUP = {
 													},
 													{
 														node = {
-															class = "Noop",
 															id = "91",
+															class = "Noop",
 															properties = {},
 															attachments = {},
 															children = {}

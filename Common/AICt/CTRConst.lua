@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AICt\\CTRConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AICt\\CTRConst.lua
 
 local _M = {}
 
@@ -28,19 +28,19 @@ _M.NodeBaseType = {
 	NormalNode = 0
 }
 _M.ParamType = {
-	EventTriggerParams = 4,
 	MessageTriggerParams = 3,
 	TickTriggerParams = 2,
-	TickLodTriggerParams = 1
+	TickLodTriggerParams = 1,
+	EventTriggerParams = 4
 }
 _M.ForeachKV = {
-	MAP_KEY = 1,
-	MAP_VALUE = 2
+	MAP_VALUE = 2,
+	MAP_KEY = 1
 }
 _M.FlowFinishType = {
+	Break = 3,
 	Interrupt = 2,
-	Finish = 1,
-	Break = 3
+	Finish = 1
 }
 _M.DefaultNullTable = {}
 _M.FiltKey = "filtKey"

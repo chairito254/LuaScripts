@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\VirtualEntUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\VirtualEntUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -96,6 +96,16 @@ function VirtualEntUtils.createDefaultAbility(entity, abilityId, abilityLevel, c
 
 			VirtualEntUtils.createDefaultAbility(entity, subAbilityId, abilityLevel, cdEndTime, true)
 		end
+	end
+
+	for _, relatedAbilityId in ipairs(abilityLevelTemplate.relatedAbilityIds or EMPTY_TABLE) do
+		if relatedAbilityId == abilityId then
+			entity.logger:error("duplicate related ability id", abilityId)
+
+			break
+		end
+
+		VirtualEntUtils.createDefaultAbility(entity, relatedAbilityId, abilityLevel, cdEndTime, true)
 	end
 
 	ability:onAbilityAdded()

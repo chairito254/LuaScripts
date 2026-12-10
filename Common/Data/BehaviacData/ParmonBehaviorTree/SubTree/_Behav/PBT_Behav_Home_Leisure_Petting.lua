@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_Petting.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_Petting.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Leisure_Petting = {
 	behavior = {
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_Petting",
+		agenttype = "CombatAgent",
 		version = 30,
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				name = "tTargetActorId",
+				const = 0,
 				value = "0",
-				const = 0
+				type = "int"
 			},
 			{
-				type = "bool",
 				name = "tIsMasterInIdle",
+				const = false,
 				value = "false",
-				const = false
+				type = "bool"
 			},
 			{
-				type = "float",
 				name = "tMoveDist",
+				const = 0,
 				value = "0",
-				const = 0
+				type = "float"
 			},
 			{
-				type = "int",
 				name = "tStopLoop",
+				const = 0,
 				value = "0",
-				const = 0
+				type = "int"
 			},
 			{
-				type = "string",
 				name = "tEmojiKey",
+				const = "",
 				value = "",
-				const = ""
+				type = "string"
 			},
 			{
-				type = "string",
 				name = "tAnimationStartKey",
+				const = "",
 				value = "",
-				const = ""
+				type = "string"
 			},
 			{
-				type = "string",
 				name = "tAnimationLoopKey",
+				const = "",
 				value = "",
-				const = ""
+				type = "string"
 			},
 			{
-				type = "string",
 				name = "tAnimationEndKey",
+				const = "",
 				value = "",
-				const = ""
+				type = "string"
 			}
 		},
 		attachments = {},
@@ -108,11 +108,11 @@ local PBT_Behav_Home_Leisure_Petting = {
 						},
 						attachments = {
 							{
-								transition = false,
-								effector = false,
 								precondition = true,
 								id = "97",
 								class = "Precondition",
+								transition = false,
+								effector = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -304,11 +304,11 @@ local PBT_Behav_Home_Leisure_Petting = {
 												properties = {},
 												attachments = {
 													{
-														transition = false,
-														effector = false,
 														precondition = true,
 														id = "87",
 														class = "Precondition",
+														transition = false,
+														effector = false,
 														properties = {
 															{
 																BinaryOperator = "And"

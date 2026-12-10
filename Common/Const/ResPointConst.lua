@@ -1,43 +1,43 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ResPointConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ResPointConst.lua
 
 local ResPointConst = {}
 
 ResPointConst.PointType = {
+	Dynamic = 1,
 	Static = 0,
-	Formation = 2,
-	Dynamic = 1
+	Formation = 2
 }
 ResPointConst.DirRefType = {
+	PointForward = 1,
 	NoLimit = 0,
 	EntToPort = 4,
 	WorldNorth = 3,
-	PortToPoint = 2,
-	PointForward = 1
+	PortToPoint = 2
 }
 ResPointConst.DirDescType = {
-	FixAngle = 0,
-	Range = 1
+	Range = 1,
+	FixAngle = 0
 }
 ResPointConst.FollowRotateType = {
+	All = 0,
 	FormationFollow = 10,
 	OnlyYaw = 2,
-	None = 1,
-	All = 0
+	None = 1
 }
 ResPointConst.PortInteractState = {
-	PreJoin = 0,
-	Join = 1
+	Join = 1,
+	PreJoin = 0
 }
 ResPointConst.DefaultDirDescConfig = {
+	dirInteractMaxNum = -1,
 	towardsYawType = 0,
-	limitYawRangeType = 0,
-	dirInteractMaxNum = -1
+	limitYawRangeType = 0
 }
 ResPointConst.DefaultPortConfig = {
+	interactMaxNum = -1,
 	interactMaxHeight = -1,
 	interactDist = -1,
 	bodySize = 0,
-	interactMaxNum = -1,
 	interactDirDescs = {
 		ResPointConst.DefaultDirDescConfig
 	},
@@ -48,8 +48,8 @@ ResPointConst.DefaultPortConfig = {
 	}
 }
 ResPointConst.ActiveType = {
-	PlayerRange = 0,
-	None = 1
+	None = 1,
+	PlayerRange = 0
 }
 ResPointConst.ActiveRange = {
 	[0] = 30,
@@ -58,13 +58,13 @@ ResPointConst.ActiveRange = {
 	100
 }
 ResPointConst.SearchFailReason = {
+	HEIGHT_EXCEED = 2,
 	CAN_NOT_BE_SEARCH = 1,
 	NONE = 0,
 	PORT_TAG_NOT_MATCH = 6,
 	PORT_FULL = 5,
 	POINT_TAG_NOT_MATCH = 4,
-	RANGE_EXCEED = 3,
-	HEIGHT_EXCEED = 2
+	RANGE_EXCEED = 3
 }
 ResPointConst.InactiveRangeDelta = 5
 ResPointConst.DynamicPointRepathCd = 0.7

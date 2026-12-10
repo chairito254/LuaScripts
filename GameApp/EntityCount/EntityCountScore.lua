@@ -1,13 +1,37 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountScore.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountScore.lua
 
 local InfoIndex = require("GameApp.EntityCount.Config.EntityCountConfig").InfoIndex
 local STATIC_ID, POSITION, STATE = InfoIndex.STATIC_ID, InfoIndex.POSITION, InfoIndex.STATE
 local DISPLAY_LEVEL, NO_MODEL = InfoIndex.DISPLAY_LEVEL, InfoIndex.NO_MODEL
+local NPC_TIER, DISTANCE_LIMITED = InfoIndex.NPC_TIER, InfoIndex.DISTANCE_LIMITED
 local EntityManager = require("Core.Common.EntityManager")
 local SysConfigData = require("Data.sys_config_data")
 local ClientConst = require("Const.ClientConst")
+local ClientSwitch = require("Common.ClientSwitch")
 local EntityCountScore = {}
 local NEGATIVE_INFINITY = -math.huge
+
+function EntityCountScore.getNpcTierBonus(info, loadConfig)
+	local tier = info[NPC_TIER]
+
+	if tier == 0 then
+		return loadConfig.tierSBonus
+	end
+
+	if tier == 1 then
+		return loadConfig.tierABonus
+	end
+
+	return loadConfig.tierBBonus
+end
+
+function EntityCountScore.isHigherPriority(weight, otherWeight, margin)
+	if weight == math.huge or weight == NEGATIVE_INFINITY or otherWeight == math.huge or otherWeight == NEGATIVE_INFINITY then
+		return otherWeight < weight
+	end
+
+	return weight > otherWeight + (margin or 0)
+end
 
 function EntityCountScore.isInCameraSector(npcPos, cameraX, cameraZ, forwardX, forwardZ, forwardLengthSqr, loadConfig, isCreated, npcX, npcZ)
 	local viewOffsetX = (npcX or npcPos[1]) - cameraX
@@ -116,10 +140,14 @@ function EntityCountScore:getCandidateWeight(entityId, info, playerPos, forwardX
 		weight = math.max(weight, creationWeight)
 	end
 
-	return weight
+	return weight + EntityCountScore.getNpcTierBonus(info, loadConfig)
 end
 
 function EntityCountScore.getScheduledWeight(owner, entityType, entityId, info, playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ)
+	if info[NO_MODEL] or info[DISTANCE_LIMITED] then
+		return owner:getDistanceExemptionDecision(entityType, entityId, info, playerPos)
+	end
+
 	local ignored, resolvedPos, resolvedX, resolvedZ = owner:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], entityId, info[POSITION], playerPos, info)
 
 	if ignored then
@@ -130,6 +158,10 @@ function EntityCountScore.getScheduledWeight(owner, entityType, entityId, info, 
 end
 
 function EntityCountScore:getSelectionWeight(entityType, entityId, info, playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ)
+	if info[NO_MODEL] or info[DISTANCE_LIMITED] then
+		return self:getDistanceExemptionDecision(entityType, entityId, info, playerPos)
+	end
+
 	local ignored, resolvedPos, resolvedX, resolvedZ = self:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], entityId, info[POSITION], playerPos, info)
 
 	if ignored then
@@ -160,6 +192,10 @@ function EntityCountScore:createConfig(defaults, target)
 	target.baseScore = scoreDefaults.base
 	target.frontDistanceDiscount = scoreDefaults.frontDiscount
 
+	assert(scoreDefaults.tierBBonus >= 0 and scoreDefaults.tierABonus >= scoreDefaults.tierBBonus and scoreDefaults.tierSBonus >= scoreDefaults.tierABonus and scoreDefaults.tierSBonus < math.huge, "NPC tier bonuses must be finite and S >= A >= B >= 0")
+
+	target.tierSBonus, target.tierABonus, target.tierBBonus = scoreDefaults.tierSBonus, scoreDefaults.tierABonus, scoreDefaults.tierBBonus
+
 	return target
 end
 
@@ -176,17 +212,13 @@ function EntityCountScore:findCandidates(entityType, entities, playerPos, forwar
 		local weight
 
 		if isCreated or canCreate then
-			if info[NO_MODEL] then
-				weight = self:getNoModelInteractionDecision(entityType, entityId, info, playerPos)
-			else
-				weight = EntityCountScore.getSelectionWeight(self, entityType, entityId, info, playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ)
-			end
+			weight = EntityCountScore.getSelectionWeight(self, entityType, entityId, info, playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ)
 		end
 
 		if weight ~= nil then
 			if canCreate then
 				createEntityId, createWeight = self:selectCreationCandidate(entityType, entities, entityId, weight, createEntityId, createWeight)
-			elseif isCreated and weight < destroyWeight then
+			elseif isCreated and EntityCountScore.isHigherPriority(destroyWeight, weight) then
 				destroyEntityId = entityId
 				destroyWeight = weight
 			end
@@ -209,11 +241,21 @@ function EntityCountScore.readConfigNumber(configKey, defaultValue)
 end
 
 function EntityCountScore.sampleContext()
-	local playerPos = pg.playerPos
+	local centerPos = pg.playerPos
 	local cameraMgr = pg.global and pg.global.cameraMgr
 
-	if playerPos == nil or cameraMgr == nil then
+	if centerPos == nil or cameraMgr == nil then
 		return nil
+	end
+
+	local context = ClientSwitch.EnableBigBallEntityLoadCenter and ClientConst.ENABLE_BILLBOARD_ENTITY and pg.me and pg.me.currentContext
+
+	if context and context.className == "DriveBallContext" and context._inControl then
+		local ball = context.ballEnt
+
+		if ball and ball:isBallReady() then
+			centerPos = ball:getPositionAgentPosition()
+		end
 	end
 
 	local cameraX, _, cameraZ, forwardX, _, forwardZ = cameraMgr:GetWorldCameraPositionAndForwardEx()
@@ -223,7 +265,7 @@ function EntityCountScore.sampleContext()
 
 	local forwardLengthSqr = forwardX * forwardX + forwardZ * forwardZ
 
-	return playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ
+	return centerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ
 end
 
 return EntityCountScore

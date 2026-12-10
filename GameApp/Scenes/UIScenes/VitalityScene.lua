@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\VitalityScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\VitalityScene.lua
 
 local Class = require("Core.Framework.Class")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
@@ -46,9 +46,9 @@ local fingerGestures = fingerGestures
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 
 VitalityScene.AREA = {
+	BOTTOM = 20,
 	MID = 0,
-	TOP = -20,
-	BOTTOM = 20
+	TOP = -20
 }
 VitalityScene.GAMEPAD_PRESS = {
 	SWIPE_MODEL = 0,
@@ -57,8 +57,8 @@ VitalityScene.GAMEPAD_PRESS = {
 VitalityScene.SCROLL_DURATION = 0.1
 VitalityScene.CAMERA = {
 	PET = "pet",
-	SIMPLE = "simple",
-	FIXED = "fixed"
+	FIXED = "fixed",
+	SIMPLE = "simple"
 }
 VitalityScene.CONFIG = {
 	[11] = {
@@ -70,11 +70,11 @@ VitalityScene.CONFIG = {
 			1.3
 		},
 		minZoomOffsetYSplit = {
-			Waist = 0.8,
-			Chest = 1.1,
 			Hair = 1.3,
 			Foot = 0.1,
-			Thigh = 0.4
+			Thigh = 0.4,
+			Waist = 0.8,
+			Chest = 1.1
 		}
 	},
 	[21] = {
@@ -86,21 +86,21 @@ VitalityScene.CONFIG = {
 			1.4
 		},
 		minZoomOffsetYSplit = {
-			Waist = 0.7,
-			Chest = 1.1,
 			Hair = 1.4,
 			Foot = 0.1,
-			Thigh = 0.4
+			Thigh = 0.4,
+			Waist = 0.7,
+			Chest = 1.1
 		}
 	}
 }
 VitalityScene.PET_CONFIG = {
-	maxZoom = 10,
-	scale = 1,
-	defaultY = 0.5,
 	defaultZoom = 10,
 	maxZoomOffsetY = 0.9,
+	maxZoom = 10,
 	minZoom = 2.5,
+	scale = 1,
+	defaultY = 0.5,
 	minZoomOffsetY = {
 		0.2,
 		1.2
@@ -636,7 +636,7 @@ function VitalityScene:showClothes(defaultSuitId)
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
 	if entity.copyEntity and entity.getAppearanceConfigId then
-		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = entity:getAppearanceConfigId(slotId)
 
 			AppearanceEffectUtils.setAppearance(entity, slotId, clothesId)
@@ -652,7 +652,7 @@ function VitalityScene:showClothes(defaultSuitId)
 			end
 		end
 	elseif pg.me then
-		for i = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for i = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = pg.me.curShow.customShow[i]
 
 			AppearanceEffectUtils.setAppearance(entity, i, clothesId)
@@ -681,7 +681,7 @@ function VitalityScene:hideClothes()
 	local modelView = entity.eModel.modelView
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self:getCurClothesId(self.curEntityId, partId)
 
 		if clothesId then
@@ -953,7 +953,7 @@ function VitalityScene:previewCustomClothes(entityId, outfitId)
 
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId
 
 		if outfitId then
@@ -1055,7 +1055,7 @@ function VitalityScene:getCurSuitId(entityId)
 	local suitId
 	local comparedList = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self:getCurClothesId(entityId, partId)
 
 		if clothesId and not table.contains(comparedList, clothesId) then

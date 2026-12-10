@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Net\\Http\\HttpRequest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Net\\Http\\HttpRequest.lua
 
 local class = require("Core.Framework.Class")
 local HttpRequest = class.Class("HttpRequest")
 
 HttpRequest.Method = {
+	GET = "GET",
 	PATCH = "PATCH",
 	PUT = "PUT",
-	POST = "POST",
-	GET = "GET"
+	POST = "POST"
 }
 
 function HttpRequest:ctor(host, port, method, url, header, body, ssl)

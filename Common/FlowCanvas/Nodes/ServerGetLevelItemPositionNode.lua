@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ServerGetLevelItemPositionNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ServerGetLevelItemPositionNode.lua
 
 local Class = require("Core.Framework.Class")
 local FlowNode = require("Common.FlowCanvas.Nodes.FlowNode")
@@ -21,9 +21,9 @@ function ServerGetLevelItemPositionNode:callbackPosition(context)
 
 	if not space then
 		return {
+			x = 0,
 			z = 0,
-			y = 0,
-			x = 0
+			y = 0
 		}
 	end
 
@@ -33,9 +33,9 @@ function ServerGetLevelItemPositionNode:callbackPosition(context)
 
 	if not levelItem then
 		return {
+			x = 0,
 			z = 0,
-			y = 0,
-			x = 0
+			y = 0
 		}
 	end
 

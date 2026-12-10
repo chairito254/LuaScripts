@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientAIHelperComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientAIHelperComponent.lua
 
 local Utils = require("Common.Utils.Utils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -15,6 +15,8 @@ local Const = require("Common.Const.Const")
 local ClientAIHelperComponent = class.Component("ClientAIHelperComponent")
 local GRAB_EGG_BLOCKED_AI_HELPER_GROUPS = {
 	[ClientConst.AI_HELPER.Special_Id.Shiny] = true,
+	[ClientConst.AI_HELPER.Special_Id.ShinyWhite] = true,
+	[ClientConst.AI_HELPER.Special_Id.ShinyBlack] = true,
 	[ClientConst.AI_HELPER.Special_Id.Dark] = true,
 	[ClientConst.AI_HELPER.Special_Id.Rainbow] = true
 }
@@ -32,7 +34,7 @@ function ClientAIHelperComponent:onEnterTrap(actorId, eventId)
 		return
 	end
 
-	if self.AiHelperDetect.rangeEntsAmber[actorId] or self.AiHelperDetect.rangeEntsShiny[actorId] or self.AiHelperDetect.rangeEntsDark[actorId] or self.AiHelperDetect.rangeEntsRainbow[actorId] then
+	if self.AiHelperDetect.rangeEntsAmber[actorId] or self.AiHelperDetect.rangeEntsShiny[actorId] or self.AiHelperDetect.rangeEntsWhiteShiny[actorId] or self.AiHelperDetect.rangeEntsShadowShiny[actorId] or self.AiHelperDetect.rangeEntsDark[actorId] or self.AiHelperDetect.rangeEntsRainbow[actorId] then
 		return
 	end
 
@@ -56,6 +58,18 @@ function ClientAIHelperComponent:tryRefreshBy3DDist()
 		self:tryRefreshAiIds(true, ClientConst.AI_HELPER.Special_Id.Shiny)
 	else
 		self:tryRefreshAiIds(false, ClientConst.AI_HELPER.Special_Id.Shiny)
+	end
+
+	if self:trackNearWhiteShinyPuppet() then
+		self:tryRefreshAiIds(true, ClientConst.AI_HELPER.Special_Id.ShinyWhite)
+	else
+		self:tryRefreshAiIds(false, ClientConst.AI_HELPER.Special_Id.ShinyWhite)
+	end
+
+	if self:trackNearShadowShinyPuppet() then
+		self:tryRefreshAiIds(true, ClientConst.AI_HELPER.Special_Id.ShinyBlack)
+	else
+		self:tryRefreshAiIds(false, ClientConst.AI_HELPER.Special_Id.ShinyBlack)
 	end
 
 	if self:trackNearDarkPuppet() then
@@ -93,12 +107,18 @@ function ClientAIHelperComponent:insertAITrapEnt(actorId, ent)
 	local isEnemyPuppet = Utils.isEnemy(self, ent) and Utils.isPuppet(ent) and not Utils.isNpc(ent)
 	local hasSpriteIdAfterCatch = ent.spriteIdAfterCatch ~= nil and ent.spriteIdAfterCatch ~= ""
 
-	if isEnemyPuppet and hasSpriteIdAfterCatch and Utils.isLabelShiny(ent.label) then
-		self.AiHelperDetect.rangeEntsShiny[actorId] = ent
-	elseif isEnemyPuppet and hasSpriteIdAfterCatch and Utils.isLabelDark(ent.label) then
+	if isEnemyPuppet and hasSpriteIdAfterCatch and Utils.isLabelDark(ent.label) then
 		self.AiHelperDetect.rangeEntsDark[actorId] = ent
 	elseif isEnemyPuppet and hasSpriteIdAfterCatch and Utils.isRainbowType(Utils.getPuppetPetPrototypeId(ent.templateId)) then
 		self.AiHelperDetect.rangeEntsRainbow[actorId] = ent
+	elseif isEnemyPuppet and hasSpriteIdAfterCatch and Utils.isLabelShiny(ent.label) then
+		if ent.shinyStyle == Const.PET_SHINY_STYLE.WHITE then
+			self.AiHelperDetect.rangeEntsWhiteShiny[actorId] = ent
+		elseif ent.shinyStyle == Const.PET_SHINY_STYLE.BLACK then
+			self.AiHelperDetect.rangeEntsShadowShiny[actorId] = ent
+		else
+			self.AiHelperDetect.rangeEntsShiny[actorId] = ent
+		end
 	elseif self:isLuminAmber(ent) then
 		if Utils.openChestLimit(self, ent) then
 			return
@@ -121,6 +141,10 @@ function ClientAIHelperComponent:onLeaveTrap(actorId, eventId)
 		self.AiHelperDetect.rangeEntsAmber[actorId] = nil
 	elseif self.AiHelperDetect.rangeEntsShiny[actorId] then
 		self.AiHelperDetect.rangeEntsShiny[actorId] = nil
+	elseif self.AiHelperDetect.rangeEntsWhiteShiny[actorId] then
+		self.AiHelperDetect.rangeEntsWhiteShiny[actorId] = nil
+	elseif self.AiHelperDetect.rangeEntsShadowShiny[actorId] then
+		self.AiHelperDetect.rangeEntsShadowShiny[actorId] = nil
 	elseif self.AiHelperDetect.rangeEntsDark[actorId] then
 		self.AiHelperDetect.rangeEntsDark[actorId] = nil
 	elseif self.AiHelperDetect.rangeEntsRainbow[actorId] then
@@ -136,6 +160,8 @@ function ClientAIHelperComponent:resetAiHelperData()
 	self.AiHelperDetect = {
 		rangeEntsAmber = {},
 		rangeEntsShiny = {},
+		rangeEntsWhiteShiny = {},
+		rangeEntsShadowShiny = {},
 		rangeEntsDark = {},
 		rangeEntsRainbow = {},
 		rangeLevelItem = {},
@@ -347,6 +373,14 @@ end
 
 function ClientAIHelperComponent:trackNearShinyPuppet()
 	return self:trackNearEntByType(self.AiHelperDetect.rangeEntsShiny)
+end
+
+function ClientAIHelperComponent:trackNearWhiteShinyPuppet()
+	return self:trackNearEntByType(self.AiHelperDetect.rangeEntsWhiteShiny)
+end
+
+function ClientAIHelperComponent:trackNearShadowShinyPuppet()
+	return self:trackNearEntByType(self.AiHelperDetect.rangeEntsShadowShiny)
 end
 
 function ClientAIHelperComponent:trackNearDarkPuppet()

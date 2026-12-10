@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarPreview\\AvatarPreviewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarPreview\\AvatarPreviewCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -318,7 +318,7 @@ function AvatarPreviewCtrl:unEquipSuit()
 	local entity = self.avatarScene:getEntity(self.entityId)
 	local params = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self.avatarScene:getCurClothesId(self.entityId, partId)
 
 		if clothesId then
@@ -345,7 +345,7 @@ function AvatarPreviewCtrl:equipSuit(suitId)
 	local entity = self.avatarScene:getEntity(self.entityId)
 	local params = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self.avatarScene:getCurClothesId(self.entityId, partId)
 
 		if clothesId then

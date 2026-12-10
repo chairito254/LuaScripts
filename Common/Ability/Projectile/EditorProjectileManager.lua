@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\EditorProjectileManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\EditorProjectileManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -48,6 +48,11 @@ function EditorProjectileManager:addProjectile(projectileParams, combatContext)
 	self.projectileMap[projectileParams.instanceId] = projectile
 
 	projectile:start()
+
+	if projectile.isDestroyed or self:getProjectile(projectileParams.instanceId) ~= projectile then
+		return nil
+	end
+
 	SkillBPDebugData.CallXLuaEntServerMsgNoCb(projectileParams.srcActorId, "RPC_CS_DebugModeAddProjectile", {
 		projectileParams,
 		combatContext.id

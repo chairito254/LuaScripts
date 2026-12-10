@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\TradeConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\TradeConst.lua
 
 local TradeConst = {}
 
@@ -8,25 +8,25 @@ TradeConst.TRADE_TYPE_PET = 2
 TradeConst.PRICE_MODE_RECOMMEND = 0
 TradeConst.PRICE_MODE_FREE = 1
 TradeConst.BUY_ACTION = {
-	RUSH_SETTLE = 3,
 	RUSH = 2,
-	BUY = 1
+	BUY = 1,
+	RUSH_SETTLE = 3
 }
 TradeConst.LISTING_STATUS = {
+	REMOVED = "removed",
 	RUSH = "rush",
+	EXPIRED = "expired",
+	SETTLED = "settled",
+	AUDIT = "audit",
 	SOLD = "sold",
 	SELLING = "selling",
 	NOTICE = "notice",
-	ERROR = "error",
-	REMOVED = "removed",
-	EXPIRED = "expired",
-	SETTLED = "settled",
-	AUDIT = "audit"
+	ERROR = "error"
 }
 TradeConst.BUY_ACTION = {
-	RUSH_SETTLE = 3,
 	RUSH = 2,
-	BUY = 1
+	BUY = 1,
+	RUSH_SETTLE = 3
 }
 TradeConst.ACTIVE_STATUS_SET = {
 	[TradeConst.LISTING_STATUS.NOTICE] = true,
@@ -41,8 +41,8 @@ TradeConst.TERMINAL_STATUS_SET = {
 	[TradeConst.LISTING_STATUS.REMOVED] = true
 }
 TradeConst.TXN_MARK = {
-	SELLER_MAILED = "sellerMailed",
 	BUYER_PAID = "buyerPaid",
+	SELLER_MAILED = "sellerMailed",
 	SELLER_ASSET_ESCROWED = "sellerAssetEscrowed",
 	SELLER_SETTLED = "sellerSettled",
 	BUYER_DELIVERED = "buyerDelivered"

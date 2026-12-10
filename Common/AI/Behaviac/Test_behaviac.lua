@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Test_behaviac.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Test_behaviac.lua
 
 local pg = require("Lib.Pg")
 local luaCodeRootDir
@@ -87,8 +87,8 @@ AgentMeta.setBehaviorTreeFolder(luaCodeRootDir .. "/Common/Data/BehaviacData")
 local path_demo = AgentMeta.getBehaviorTreePath("testAIFile")
 
 AgentMeta.registerEnumType("FirstEnum", {
-	e2 = 1,
-	e1 = 0
+	e1 = 0,
+	e2 = 1
 })
 myRobot:btSetCurrent(path_demo)
 myRobot:btExec()

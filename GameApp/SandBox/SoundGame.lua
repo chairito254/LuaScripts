@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SoundGame.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\SoundGame.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
@@ -26,13 +26,25 @@ function SoundGame:play(csSoundGame)
 		return
 	end
 
+	self.useQTE = self.csSoundGame.useQTE
+
 	pg.global.ui:open(UIConst.UI_ID_GAME_COUNT_TIME, {
 		callback = function()
-			pg.global.ui:open(UIConst.UI_ID_SOUND_GAME, {
-				soundGame = self
-			}, function()
-				pg.global.ui:close(UIConst.UI_ID_GAME_COUNT_TIME)
-			end)
+			if self.csSoundGame and self.csSoundGame.useQTE then
+				pg.global.ui:open(UIConst.UI_ID_SOUND_GAME_QTE, {
+					soundGame = self,
+					iconRes = csSoundGame.iconRes,
+					hitText = csSoundGame.hitText
+				}, function()
+					pg.global.ui:close(UIConst.UI_ID_GAME_COUNT_TIME)
+				end)
+			else
+				pg.global.ui:open(UIConst.UI_ID_SOUND_GAME, {
+					soundGame = self
+				}, function()
+					pg.global.ui:close(UIConst.UI_ID_GAME_COUNT_TIME)
+				end)
+			end
 
 			self.cutScene = pg.game.cutscene:playCutscene(majorConfig.resId, majorConfig.resId, self:getPosition(), self:getRotation(), nil, nil, {
 				createCallback = function(cmd)
@@ -61,14 +73,30 @@ end
 
 function SoundGame:hit()
 	if NotNil(self.csSoundGame) then
-		local result = self.csSoundGame:Hit()
+		if self.useQTE then
+			local result = self.csSoundGame:QteHit()
 
-		if result then
-			pg.global.ui.soundGame:perfect()
+			if result then
+				pg.global.ui.soundGameQte:showResult(result)
+			end
 		else
-			pg.global.ui.soundGame:miss()
+			local result = self.csSoundGame:Hit()
+
+			if result then
+				pg.global.ui.soundGame:perfect()
+			else
+				pg.global.ui.soundGame:miss()
+			end
 		end
 	end
+end
+
+function SoundGame:startHit(speed)
+	pg.global.ui.soundGameQte:startHit(speed)
+end
+
+function SoundGame:miss()
+	pg.global.ui.soundGameQte:miss()
 end
 
 function SoundGame:destroy()
@@ -76,7 +104,12 @@ function SoundGame:destroy()
 
 	self.csSoundGame = nil
 
-	pg.global.ui:close(UIConst.UI_ID_SOUND_GAME)
+	if self.useQTE then
+		pg.global.ui:close(UIConst.UI_ID_SOUND_GAME_QTE)
+	else
+		pg.global.ui:close(UIConst.UI_ID_SOUND_GAME)
+	end
+
 	SoundGame.super.destroy(self)
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceExpiryUIService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceExpiryUIService.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")

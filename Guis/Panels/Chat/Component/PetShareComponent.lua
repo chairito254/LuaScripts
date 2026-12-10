@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\PetShareComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\PetShareComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -9,6 +9,7 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 local AddressDataConst = require("Const.AddressDataConst")
+local PetSlotAsyncUtils = require("Utils.PetSlotAsyncUtils")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local Utils = require("Common.Utils.Utils")
@@ -78,9 +79,10 @@ local function getShareSkillPresetName(petInfo)
 	end
 
 	local abilityPresetMap = petInfo.abilityPresetMap and petInfo.abilityPresetMap[petInfo.curAbilityPreset]
+	local presetName = ClientTextUtils.removeRichText(abilityPresetMap and abilityPresetMap.name)
 
-	if abilityPresetMap and abilityPresetMap.name and abilityPresetMap.name ~= "" then
-		return abilityPresetMap.name
+	if presetName ~= "" then
+		return presetName
 	end
 
 	return ClientTextUtils.concatByLanguage(pg.getGameString("ABILITY_PLAN"), petInfo.curAbilityPreset)
@@ -302,8 +304,10 @@ function PetShareComponent:initView()
 
 	self.boxPetNewListContainers = {}
 
+	local slotReferences = self.mainPetListUwidget:GetComponent("ObjectReference")
+
 	for i = 0, 23 do
-		self.boxPetNewListContainers[i] = self.petListUWidget.transform:GetChild(i).transform:GetComponent("UContainer")
+		self.boxPetNewListContainers[i] = slotReferences:GetRefValue("slot" .. i .. "UContainer")
 	end
 
 	self.curBoxIndex = 1
@@ -360,6 +364,13 @@ end
 
 function PetShareComponent:refreshSearchState(text)
 	local isFiltering = hasSearchText(text)
+	local wasFiltering = self.petSlotFiltering
+
+	self.petSlotFiltering = isFiltering
+
+	if isFiltering then
+		self:cancelPetSlotLoads()
+	end
 
 	self.mainPetListUwidget:TryChangePage("State", isFiltering and 1 or 0)
 	self.btnLeftUButton:SetActive(not isFiltering)
@@ -367,6 +378,10 @@ function PetShareComponent:refreshSearchState(text)
 
 	if not isFiltering then
 		self.listFilterUList:SetList({})
+
+		if wasFiltering then
+			self:refreshPetList(self.curBoxIndex)
+		end
 	end
 end
 
@@ -430,25 +445,31 @@ function PetShareComponent:refreshPetList(index)
 
 	local boxId = pg.me.petBoxMap.sequence[index]
 	local extraPetInfo = PetManagementDataHelper.getBoxInfoById(boxId)
+	local ctrl, view, containers = self.ctrl, self.view, self.boxPetNewListContainers
+	local batch = {}
 
-	for i = 0, #self.boxPetNewListContainers do
+	self.petSlotBatch = batch
+
+	local function isCurrent()
+		return self.ctrl == ctrl and self.view == view and self.petSlotBatch == batch and not ctrl:checkUIClosing()
+	end
+
+	for i = 0, #containers do
 		local data = extraPetInfo[i + 1]
+		local empty = not data or data.isEmpty
+		local url = empty and AddressDataConst.PET_EMPTY_SLOT or AddressDataConst.PET_NORMAL_SLOT
 
-		if not data or data.isEmpty then
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_EMPTY_SLOT
-		else
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_NORMAL_SLOT
-		end
+		PetSlotAsyncUtils.load(containers[i], url, isCurrent, function(content)
+			if empty then
+				self:setEmptyButton(content)
+			else
+				local button = content:GetComponent("UButton")
 
-		if data and not data.isEmpty then
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+				self:setBoxPetListData(button, i, data, isPetTipsOpen(self.uWidget))
 
-			self:setBoxPetListData(uBtn, i, data, isTipsOpen)
-
-			uBtn.dataFromUList = data
-		else
-			self:setEmptyButton(self.boxPetNewListContainers[i].content)
-		end
+				button.dataFromUList = data
+			end
+		end)
 	end
 
 	if self.boxInfos[index].customName and self.boxInfos[index].customName ~= "" then
@@ -569,15 +590,17 @@ function PetShareComponent:onPetPreviewUISceneLoaded()
 	pg.game.uiScene:switchToScene(UISceneConst.PET_MANAGEMENT_PREVIEW_SCENE, true, true, true, self.petPreviewSceneOwnerKey)
 	self.petPreviewUIScene:setLocalEnv()
 
-	if not self.petDetailsUContainer:CheckURLLoaded() then
-		self.petDetailsUContainer:LoadDefaultUrlManually(function()
-			if not self.isPetPreviewActive or not self.petPreviewUIScene then
+	local isTemplateBound = self.petDetailsUContainer:CheckURLLoaded() and PetManagementUtils.isContextOwner(self)
+
+	if not isTemplateBound then
+		self.petDetailsUContainer:LoadDefaultUrlManually(function(content)
+			if not self.isPetPreviewActive or not self.petPreviewUIScene or IsNil(content) then
 				return
 			end
 
-			self.petDetailsUContainer.content:TryChangePage("BgState", 1)
+			content:TryChangePage("BgState", 1)
 			PetManagementUtils.clearAbilityUContainerObjects()
-			PetManagementUtils.initSimpleInfoTemplate(self.petDetailsUContainer.content, {
+			PetManagementUtils.initSimpleInfoTemplate(content, {
 				defaultSelectTabIndex = 0,
 				uiScene = self.petPreviewUIScene,
 				owner = self,
@@ -636,8 +659,6 @@ end
 function PetShareComponent:setBoxPetListData(button, index, data, keepSelected)
 	button.dataFromUList = data
 
-	LuaUIUtils.renderPetHead(button, data)
-
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
 
@@ -672,6 +693,9 @@ function PetShareComponent:setBoxPetListData(button, index, data, keepSelected)
 		end
 	end
 
+	LuaUIUtils.renderPetHead(button, data, {
+		addonComponent = self
+	})
 	button:TryChangePage("isBoss", 0)
 
 	local isSelected = keepSelected and isPetTipsOpen(self.uWidget) and self.selectedPetData and self.selectedPetData.id == data.id
@@ -712,6 +736,8 @@ function PetShareComponent:setEmptyButton(button)
 	function button.luaClick()
 		self:selectEmptyPetSlot(button)
 	end
+
+	button.draggable = false
 end
 
 function PetShareComponent:onClose(force)
@@ -733,6 +759,9 @@ function PetShareComponent:onClose(force)
 		end
 	end
 
+	self:cancelPetSlotLoads()
+
+	self.petSlotFiltering = nil
 	self.isSearching = false
 
 	self.uWidget:TryChangePage("Search", 0)
@@ -752,7 +781,14 @@ function PetShareComponent:onClose(force)
 	self.view.panelUComponent:TryChangePage("ShowPopup", 0)
 end
 
+function PetShareComponent:cancelPetSlotLoads()
+	self.petSlotBatch = nil
+
+	PetSlotAsyncUtils.cancel(self.boxPetNewListContainers)
+end
+
 function PetShareComponent:onDestroy()
+	self:cancelPetSlotLoads()
 	self:hidePetPreviewUIScene(true)
 	PetManagementUtils.destroyTemplate(self)
 end

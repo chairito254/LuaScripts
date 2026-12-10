@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetShiny\\PetShinyView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetShiny\\PetShinyView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -23,13 +23,7 @@ function PetShinyView:findObjects()
 	self.txtNullUSDFText = objectReference:GetRefValue("txtNullUSDFText")
 	self.txtNumberNowUSDFText = objectReference:GetRefValue("txtNumberNowUSDFText")
 	self.iconUImage = objectReference:GetRefValue("iconUImage")
-
-	local currentStyleText = self.iconUImage.transform:Find("Text")
-
-	if NotNil(currentStyleText) then
-		self.currentStyleUSDFText = currentStyleText:GetComponent("USDFText")
-	end
-
+	self.currentStyleUSDFText = objectReference:GetRefValue("currentStyleUSDFText")
 	self.btnBack2UButton = objectReference:GetRefValue("btnBack2UButton")
 	self.replaceTitleUSDFText = objectReference:GetRefValue("replaceTitleUSDFText")
 	self.txtReplaceUSDFText = objectReference:GetRefValue("txtReplaceUSDFText")

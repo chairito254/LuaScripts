@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87810605.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87810605.lua
 
 return {
-	dialogueId = 87810605,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 87810605,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,8 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = false,
-					hideTopLogo = false,
 					hideMarkShare = false,
 					hideInteractionSign = false,
 					showHud = false,
@@ -42,7 +40,9 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
-					modeType = 0
+					modeType = 0,
+					blockCameraZoom = false,
+					hideTopLogo = false
 				}
 			},
 			flowIn = {
@@ -66,12 +66,12 @@ return {
 				}
 			},
 			fields = {
-				nodeMode = 0,
-				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
-				reactPreset = 0
+				reactPreset = 0,
+				nodeMode = 0,
+				enableGroupLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -96,8 +96,6 @@ return {
 				}
 			},
 			fields = {
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
@@ -105,7 +103,13 @@ return {
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
-				chatType = 3
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0

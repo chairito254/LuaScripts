@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72061903.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72061903.lua
 
 return {
 	startNodeId = 1,
@@ -30,9 +30,6 @@ return {
 			fields = {
 				shakeType = 1,
 				cameraShakeItem = {
-					flags = 0,
-					shakeFrequency = 6,
-					shakeDissipation = 28,
 					shakeRadius = 70,
 					decayTime = 2,
 					sustainTime = 0.1,
@@ -40,27 +37,30 @@ return {
 					holdForever = false,
 					playSpace = 0,
 					shakeType = 1,
+					flags = 0,
+					shakeFrequency = 6,
+					shakeDissipation = 28,
 					shakeRadiusCurve = {
 						postWrapMode = 8,
 						preWrapMode = 8,
 						keys = {
 							{
 								outWeight = 0,
-								inWeight = 0,
+								time = 0,
 								outTangent = 0,
 								inTangent = 0,
-								weightedMode = 0,
-								time = 0,
-								value = 1
+								inWeight = 0,
+								value = 1,
+								weightedMode = 0
 							},
 							{
 								outWeight = 0,
-								inWeight = 0,
+								time = 1,
 								outTangent = 0,
 								inTangent = 0,
-								weightedMode = 0,
-								time = 1,
-								value = 1
+								inWeight = 0,
+								value = 1,
+								weightedMode = 0
 							}
 						}
 					},
@@ -85,21 +85,21 @@ return {
 						keys = {
 							{
 								outWeight = 0,
-								inWeight = 0,
+								time = 0,
 								outTangent = 0,
 								inTangent = 0,
-								weightedMode = 0,
-								time = 0,
-								value = 1
+								inWeight = 0,
+								value = 1,
+								weightedMode = 0
 							},
 							{
 								outWeight = 0,
-								inWeight = 0,
+								time = 1,
 								outTangent = 0,
 								inTangent = 0,
-								weightedMode = 0,
-								time = 1,
-								value = 1
+								inWeight = 0,
+								value = 1,
+								weightedMode = 0
 							}
 						}
 					},

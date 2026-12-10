@@ -1,7 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10262_BossBattle_LisrenSummonDeath.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10262_BossBattle_LisrenSummonDeath.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 5
+
 local _B = CTHelper.BeginBehaviourV2
 
 function _M.executeMessageTrigger(flow, eventName)

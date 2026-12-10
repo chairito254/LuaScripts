@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\RankBaseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\RankBaseCtrl.lua
 
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local MessageName = require("Const.MessageName")
@@ -577,6 +577,7 @@ function RankBaseCtrl:onRankTabSelected(data)
 	end
 
 	self:refreshSelectedRank(data)
+	self.view.listRankingUList:GoToIndex(0, true)
 	self.view.listLeftTabUList:RefreshList()
 	self.view.listLeftTabUList:GoToIndex(0)
 end

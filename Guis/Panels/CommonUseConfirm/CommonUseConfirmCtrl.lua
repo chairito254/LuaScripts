@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonUseConfirm\\CommonUseConfirmCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonUseConfirm\\CommonUseConfirmCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,11 +19,11 @@ local TimerManager = require("Core.Timer.TimerManager")
 local ClientUtils = require("Utils.ClientUtils")
 
 CommonUseConfirmCtrl.ShowType = {
-	CommonUse = 1,
 	CashShop = 5,
 	OnlyText = 4,
 	OpenChest = 3,
-	RogueExchangeReward = 2
+	RogueExchangeReward = 2,
+	CommonUse = 1
 }
 CommonUseConfirmCtrl.messages = {
 	[MessageName.ITEM_CONDITION_CONVERT_CHANGED] = {
@@ -69,7 +69,7 @@ end
 
 function CommonUseConfirmCtrl:onOpen()
 	if self.isResetBlur then
-		local blurTs = self.view.transform:Find("Blur")
+		local blurTs = self.view.objectReference:GetRefValue("blurTransform")
 
 		if NotNil(blurTs) then
 			blurTs.gameObject:SetActiveEx(false)
@@ -566,7 +566,7 @@ end
 function CommonUseConfirmCtrl:refreshExchangeRewardInfo(isInit)
 	self.view.countUBaseText:SetActive(true)
 
-	local tipText = string.gsub(pg.getGameString("EXCHANGE_REWARD_TIP"), "{0}", LuaUIUtils.getItemCountConsumeShowText(Const.CommonEnergyType_Stamina, self.iData.exchangeCost))
+	local tipText = string.gsub(self.iData.exchangeTipTemplate or pg.getGameString("EXCHANGE_REWARD_TIP"), "{0}", LuaUIUtils.getItemCountConsumeShowText(Const.CommonEnergyType_Stamina, self.iData.exchangeCost))
 
 	ClientTextUtils.setText(self.view.iTipTop, tipText)
 
@@ -582,6 +582,16 @@ end
 
 function CommonUseConfirmCtrl:onInputDeviceChanged(deviceType)
 	return
+end
+
+function CommonUseConfirmCtrl:onVisibleChange(visible)
+	UICtrl.onVisibleChange(self, visible)
+
+	local mobileOperate = self.adapter:tryGetCtrlByUid(UIConst.UI_ID_HUD_MOBILE_OPERATE)
+
+	if mobileOperate then
+		mobileOperate:setUIHide(self.uid, visible)
+	end
 end
 
 function CommonUseConfirmCtrl:onDestroy()

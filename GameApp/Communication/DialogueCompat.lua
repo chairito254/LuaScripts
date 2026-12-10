@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueCompat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueCompat.lua
 
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
@@ -13,10 +13,10 @@ local UIConst = require("Const.UIConst")
 local DialogueLookAt = require("GameApp.Communication.DialogueLookAt")
 local M = {}
 local DialogueResult = {
-	FAILED = 3,
 	NORMAL = 2,
 	SPECIAL = 1,
-	None = 0
+	None = 0,
+	FAILED = 3
 }
 
 function M:__showDialogText(chatType, dialogueId, index, param, npcEntityId, customInfo)

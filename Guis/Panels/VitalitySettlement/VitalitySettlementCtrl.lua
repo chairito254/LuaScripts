@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalitySettlement\\VitalitySettlementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalitySettlement\\VitalitySettlementCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -14,6 +14,7 @@ local ActivityUtils = require("Common.Utils.ActivityUtils")
 local Utils = require("Common.Utils.Utils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
+local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
@@ -27,12 +28,12 @@ local EventVitalityPetAnimationData = require("Data.event_vitality_pet_animation
 local EnergyAccessoriesRankData = require("Data.energy_accessories_rank_data")
 
 VitalitySettlementCtrl.BonusType = {
-	Personality = "personality",
-	Form = "form",
-	Evolution = "evolution",
 	Position = "position",
+	Personality = "personality",
 	Attribute = "attribute",
-	Ability = "ability"
+	Evolution = "evolution",
+	Ability = "ability",
+	Form = "form"
 }
 VitalitySettlementCtrl.BonusTypeOrder = {
 	"Ability",
@@ -43,9 +44,9 @@ VitalitySettlementCtrl.BonusTypeOrder = {
 	"Evolution"
 }
 VitalitySettlementCtrl.ShowStage = {
+	Accessory = 3,
 	Multiplier = 2,
-	Base = 1,
-	Accessory = 3
+	Base = 1
 }
 VitalitySettlementCtrl.SCORE_STAGE_RUMBLE_NAMES = {
 	"CommonLight",
@@ -56,20 +57,20 @@ VitalitySettlementCtrl.SCORE_STAGE_RUMBLE_NAMES = {
 VitalitySettlementCtrl.MAX_FINAL_SCORE_RUMBLE_RATING = 3
 VitalitySettlementCtrl.FINAL_SCORE_RUMBLE_CONFIG = {
 	[0] = {
-		duration = 1,
-		name = "CommonLoopMiddle"
+		name = "CommonLoopMiddle",
+		duration = 1
 	},
 	{
-		duration = 1,
-		name = "CommonLoopMiddle"
+		name = "CommonLoopMiddle",
+		duration = 1
 	},
 	{
-		duration = 1,
-		name = "CommonLoopHigh"
+		name = "CommonLoopHigh",
+		duration = 1
 	},
 	{
-		duration = 1.5,
-		name = "CommonLoopHigh"
+		name = "CommonLoopHigh",
+		duration = 1.5
 	}
 }
 VitalitySettlementCtrl.ScoreNodeInterval = 0.5
@@ -91,8 +92,8 @@ VitalitySettlementCtrl.StageStayDurations = {
 }
 VitalitySettlementCtrl.FinalStageStayDuration = 2
 VitalitySettlementCtrl.TextPoolType = {
-	Points = 2,
-	Normal = 1
+	Normal = 1,
+	Points = 2
 }
 
 function VitalitySettlementCtrl:onCreate(info)
@@ -101,10 +102,10 @@ function VitalitySettlementCtrl:onCreate(info)
 	self.isDestroyed = false
 	self.petScoreData = info.petScoreData or {}
 	self.accessoryScoreData = info.accessoryScoreData or {
-		tagCount = 0,
 		tagScore = 0,
 		fashion = 0,
 		totalScore = 0,
+		tagCount = 0,
 		tagScores = {},
 		accessoryScores = {}
 	}
@@ -143,6 +144,7 @@ function VitalitySettlementCtrl:onCreate(info)
 	ClientTextUtils.setText(self.view.sumScoreText, tostring(sumScore))
 	self.view.animationUWidget.gameObject:SetActiveEx(true)
 	self.view.settlementUWidget.gameObject:SetActiveEx(false)
+	self.view.btnSkipUButton.gameObject:SetActiveEx(true)
 
 	if self.view.vXEventSettlementAnimation then
 		self.view.vXEventSettlementAnimation.playAutomatically = false
@@ -196,6 +198,14 @@ end
 
 function VitalitySettlementCtrl:startShowAfterModelReady(aniTime)
 	if self.showStarted then
+		return
+	end
+
+	if PetAccessoryConfigUtils.defer(self, "petShow", function()
+		self:startShowAfterModelReady(aniTime)
+	end, function()
+		return not self.isDestroyed and not self:checkUIClosing() and self.avatarScene ~= nil
+	end) then
 		return
 	end
 
@@ -933,6 +943,7 @@ function VitalitySettlementCtrl:addListener()
 		self.view.settlementUWidget:TryChangePage("Rating", ratingIndex)
 		self.view.animationUWidget.gameObject:SetActiveEx(false)
 		self.view.settlementUWidget.gameObject:SetActiveEx(true)
+		self.view.btnSkipUButton.gameObject:SetActiveEx(false)
 		self.avatarScene:playShowAnimation(self.entityId, "Idle")
 		pg.game.audio:stopBgm(AudioConst.BgmPriority.Vitality_UI)
 		pg.game.audio:triggerEvent("SFX_UI_Vitality_Score_Total")
@@ -1021,6 +1032,8 @@ function VitalitySettlementCtrl:destroyChatMessagePools()
 end
 
 function VitalitySettlementCtrl:onDestroy()
+	PetAccessoryConfigUtils.cancel(self)
+
 	self.isDestroyed = true
 
 	self:stopFinalScoreRumble()

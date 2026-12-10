@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HomeLandGoap\\HomeLandAction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\HomeLandGoap\\HomeLandAction.lua
 
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeLandGoal = require("Common.AI.HomeLandGoap.HomeLandGoal")
@@ -43,9 +43,9 @@ HomeLandAction.HomeLandActionList = {
 		name = "GoWorkAction",
 		cost = 1,
 		preconditions = {
+			hasWorkTarget = true,
 			entityNeedWork = true,
-			moveToTarget = true,
-			hasWorkTarget = true
+			moveToTarget = true
 		},
 		effects = {
 			entityNeedWork = false
@@ -56,8 +56,8 @@ HomeLandAction.HomeLandActionList = {
 		name = "MoveToTargetAction",
 		cost = 1,
 		preconditions = {
-			moveToTarget = false,
-			hasWorkTarget = true
+			hasWorkTarget = true,
+			moveToTarget = false
 		},
 		effects = {
 			moveToTarget = true

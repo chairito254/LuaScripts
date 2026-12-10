@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\AppearanceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\AppearanceComponent.lua
 
 local Class = require("Core.Framework.Class")
 local CashShopContainerComponent = require("Guis.Panels.CashShop.Component.CashShopContainerComponent")
@@ -15,7 +15,7 @@ function AppearanceComponent:findObjects()
 
 	CashShopContainerComponent.findObjects(self)
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self._subContainers = {
 		[CashShopConst.ShopAvatarType.PROMINENT] = {

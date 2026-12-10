@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80365318.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80365318.lua
 
 return {
 	schema = 1,
@@ -29,12 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = false,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -42,7 +36,13 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true
+					blockEvent = true,
+					modeType = 2,
+					showHud = true,
+					hideInteractionSign = true,
+					blockCameraZoom = true,
+					hideTopLogo = false,
+					hideMarkShare = true
 				}
 			},
 			flowIn = {
@@ -103,14 +103,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 80373167,
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 80373167,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -146,6 +146,9 @@ return {
 			inputs = {
 				blendTimeVInput = 0.8
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -161,9 +164,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				isFadeInVInput = true,
 				durationVInput = 0,
-				isResetValueInput = true
+				isResetValueInput = true,
+				isFadeInVInput = true
 			},
 			valueIn = {
 				entityIdVInput = {

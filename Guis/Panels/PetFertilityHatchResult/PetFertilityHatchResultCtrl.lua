@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityHatchResult\\PetFertilityHatchResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityHatchResult\\PetFertilityHatchResultCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -73,7 +73,9 @@ function PetFertilityHatchResultCtrl:onCancelBtnClick()
 end
 
 function PetFertilityHatchResultCtrl:onConfirmBtnClick()
-	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, nil, function()
+	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+		enableQuickLinkFormation = true
+	}, function()
 		if pg.global.ui:checkUIShow(UIConst.UI_ID_PET_FERTILITY) then
 			pg.global.ui.petFertility:closePanel()
 		end

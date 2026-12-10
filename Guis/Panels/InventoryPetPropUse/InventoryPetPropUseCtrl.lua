@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryPetPropUse\\InventoryPetPropUseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryPetPropUse\\InventoryPetPropUseCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("InventoryPetPropUseCtrl")
 local MessageName = require("Const.MessageName")
@@ -10,6 +10,7 @@ local InventoryPetPropUseCtrl = Class.LightClass("InventoryPetPropUseCtrl", UICt
 local ItemConst = require("Common.Const.ItemConst")
 local NoticeDef = require("Common.NoticeDef")
 local PetManagementUtils = require("Utils.PetManagementUtils")
+local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local ClientUtils = require("Utils.ClientUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -124,6 +125,7 @@ end
 
 local ATTRI_TEMPLATE_CHANGE_PET_SIZE_TYPE = 1
 local RANDOM_TO_TALENT_ITEM_COUNT = 4
+local RECOMMEND_ENHANCE_TIMEOUT = 30
 
 local function buildChangePetSizeTypeItemData(petData)
 	local normalText = pg.getGameString("USEITEM_TYPE_CHANGE_PET_SIZE_DESC2")
@@ -158,6 +160,10 @@ InventoryPetPropUseCtrl.messages = {
 	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
 		"onItemCountMapChanged",
 		true
+	},
+	[MessageName.PLAYER_PET_CUR_PROPERTY_CHANGED] = {
+		"onPetPropertyChanged",
+		true
 	}
 }
 
@@ -181,6 +187,8 @@ function InventoryPetPropUseCtrl:addListener()
 end
 
 function InventoryPetPropUseCtrl:onDestroy()
+	self:clearRecommendEnhanceRequest()
+
 	if self._gamepadFocusFrameId then
 		TimerManager.delFrameCb(self._gamepadFocusFrameId)
 
@@ -213,6 +221,8 @@ function InventoryPetPropUseCtrl:onPostOpen(info, isReOpen)
 		return
 	end
 
+	self:clearRecommendEnhanceRequest()
+
 	self.petData = nil
 	self.changeList = nil
 	self.detailRefs = nil
@@ -228,6 +238,7 @@ function InventoryPetPropUseCtrl:onPostOpen(info, isReOpen)
 	self.hideLabelInfo = false
 
 	self.view.consumeUWidget:SetActive(true)
+	self.view.listCostUList:SetList({})
 	PetManagementUtils.destroyTemplate(self)
 	self:initUI()
 end
@@ -240,6 +251,8 @@ function InventoryPetPropUseCtrl:onShow()
 end
 
 function InventoryPetPropUseCtrl:onHide()
+	self.initialGamepadPetId = nil
+
 	if self._gamepadFocusFrameId then
 		TimerManager.delFrameCb(self._gamepadFocusFrameId)
 
@@ -259,7 +272,7 @@ function InventoryPetPropUseCtrl:initData(info)
 end
 
 function InventoryPetPropUseCtrl:checkCanOpen(showNotice, info)
-	if info and (info.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE or info.sType == ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT) and LuaUIUtils.checkWarehousePetOperationLocked(info.petId, PetWarehouseConst.PetWarehouseText.FRUIT_USE_FORBIDDEN, showNotice) then
+	if info and (info.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE or info.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE or info.sType == ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT) and LuaUIUtils.checkWarehousePetOperationLocked(info.petId, PetWarehouseConst.PetWarehouseText.FRUIT_USE_FORBIDDEN, showNotice) then
 		return false
 	end
 
@@ -307,7 +320,11 @@ function InventoryPetPropUseCtrl:initUI()
 
 	local petIdToSelect = self.targetPetId
 
-	if self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE then
+	if self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE then
+		if not self.model:isPetInManagementScope(petIdToSelect) or not self.model:checkRecommendEnhance(petIdToSelect) then
+			petIdToSelect = self.model:findUsablePetForRecommendEnhance()
+		end
+	elseif self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE then
 		if petIdToSelect and not self.model:canUseChangePetSizeTypeOnPet(petIdToSelect) then
 			petIdToSelect = nil
 		end
@@ -328,9 +345,20 @@ function InventoryPetPropUseCtrl:initUI()
 	end
 
 	PetManagementUtils.destroyTemplate()
+
+	self.initialGamepadPetId = nil
+
+	if self.targetPetId and self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE and pg.game.input:isUsingGamepad() then
+		self.initialGamepadPetId = petIdToSelect
+	end
+
 	self:bindPetListSelectionRefresh()
 	PetManagementUtils.setListButtonDelegateTable({
 		luaPress = function(button, index, petData)
+			if self.initialGamepadPetId then
+				return false
+			end
+
 			if self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE and petData and petData.id and not self.model:canUseChangePetSizeTypeOnPet(petData.id) then
 				return false
 			end
@@ -348,6 +376,8 @@ function InventoryPetPropUseCtrl:initUI()
 			self:renderPetListItem(button, petData)
 		end,
 		onGamepadPetBoxPageSwitched = function()
+			self.initialGamepadPetId = nil
+
 			self:scheduleGamepadPageSelection()
 		end
 	}, self)
@@ -357,6 +387,13 @@ function InventoryPetPropUseCtrl:initUI()
 		uiScene = self.uiScene,
 		selectPetId = petIdToSelect
 	})
+
+	local pet = petIdToSelect and pg.me.pets[petIdToSelect]
+	local petData = PetManagementDataHelper.setUpPetInfo(pet)
+
+	self.petData = petData
+
+	self:refreshPropInfo(petData)
 
 	if not petIdToSelect then
 		PetManagementUtils.setSelectedPet(0)
@@ -381,14 +418,18 @@ end
 function InventoryPetPropUseCtrl:onInputDeviceChanged()
 	if pg.game.input:isUsingGamepad() then
 		self:scheduleGamepadPageSelection()
-	elseif self._gamepadFocusFrameId then
-		TimerManager.delFrameCb(self._gamepadFocusFrameId)
+	else
+		self.initialGamepadPetId = nil
 
-		self._gamepadFocusFrameId = nil
+		if self._gamepadFocusFrameId then
+			TimerManager.delFrameCb(self._gamepadFocusFrameId)
+
+			self._gamepadFocusFrameId = nil
+		end
 	end
 end
 
-function InventoryPetPropUseCtrl:scheduleGamepadPageSelection()
+function InventoryPetPropUseCtrl:scheduleGamepadPageSelection(isFocusRetry)
 	if not pg.game.input:isUsingGamepad() then
 		return
 	end
@@ -400,24 +441,51 @@ function InventoryPetPropUseCtrl:scheduleGamepadPageSelection()
 	self._gamepadFocusFrameId = TimerManager.addNextFrameCb(function()
 		self._gamepadFocusFrameId = nil
 
-		self:refreshGamepadPageFocus()
+		self:refreshGamepadPageFocus(isFocusRetry)
 	end)
 end
 
-function InventoryPetPropUseCtrl:refreshGamepadPageFocus()
+function InventoryPetPropUseCtrl:refreshGamepadPageFocus(isFocusRetry)
 	if not pg.game.input:isUsingGamepad() or not self:checkUIShow() or not PetManagementUtils.isContextOwner(self) then
-		return
-	end
-
-	local focused = CS.XGUI.Navigation.NavManager.Instance.CurrentFocusedUContent
-
-	if not focused then
 		return
 	end
 
 	local buttons, lastIndex = PetManagementUtils._getPetListButtons()
 
 	if not buttons then
+		return
+	end
+
+	local nav = CS.XGUI.Navigation.NavManager.Instance
+
+	if self.initialGamepadPetId then
+		for index = 0, lastIndex do
+			local button = buttons[index]
+			local data = NotNil(button) and button.dataFromUList
+
+			if data and data.id == self.initialGamepadPetId then
+				local focused = nav.CurrentFocusedUContent == button or nav:FocusItem(button)
+
+				if not focused and not isFocusRetry then
+					self:scheduleGamepadPageSelection(true)
+
+					return
+				end
+
+				self.initialGamepadPetId = nil
+
+				PetManagementUtils.setSelectedPet(index)
+
+				return
+			end
+		end
+
+		self.initialGamepadPetId = nil
+	end
+
+	local focused = nav.CurrentFocusedUContent
+
+	if not focused then
 		return
 	end
 
@@ -467,7 +535,7 @@ end
 
 function InventoryPetPropUseCtrl:renderPetListItem(button, petData)
 	function button.luaNavFocused()
-		if pg.game.input:isUsingGamepad() and not button.isSelected then
+		if not self.initialGamepadPetId and pg.game.input:isUsingGamepad() and not button.isSelected then
 			button:OnClickSimulate(true)
 		end
 	end
@@ -482,10 +550,17 @@ function InventoryPetPropUseCtrl:renderPetListItem(button, petData)
 	local isModifyPetLabel = self.sType == ItemConst.USEITEM_TYPE_MODIFY_PET_LABEL
 	local isChangePetSizeType = self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE
 	local isUsed = isPropertyEnhance and self.model:getEnhanceState(petData.id) == NoticeDef.ERROR_ALREADY_ENHANCED
+	local isLimit = false
 	local canUse = not isUsed
 
 	if canUse then
-		if isPropertyEnhance then
+		if self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE then
+			local eligible, noticeId = self.model:checkRecommendEnhance(petData.id)
+
+			canUse = eligible
+			isUsed = noticeId == NoticeDef.ERROR_ALREADY_ENHANCED
+			isLimit = noticeId == NoticeDef.ERROR_ALL_MAX_ENHANCED
+		elseif isPropertyEnhance then
 			canUse = self.model:getEnhanceData(petData.id) and not self:isCatchReporting(petData.id)
 		elseif isCharacterRandom then
 			canUse = self.model:getCharacterRandomData(petData.id)
@@ -503,7 +578,13 @@ function InventoryPetPropUseCtrl:renderPetListItem(button, petData)
 	local txtUsedUSDFText = button:GetComponent("ObjectReference"):GetRefValue("txtUsedUSDFText")
 
 	if not canUse then
-		local key = isUsed and "INVENTORY_PETPROP_USED" or "INVENTORY_PETPROP_CANTUSE"
+		local key = "INVENTORY_PETPROP_CANTUSE"
+
+		if isUsed then
+			key = "INVENTORY_PETPROP_USED"
+		elseif isLimit then
+			key = "MONTH_CARD_LIMITS_WARNING"
+		end
 
 		ClientTextUtils.setText(txtUsedUSDFText, ClientTextUtils.getGameString(key))
 	end
@@ -516,6 +597,14 @@ function InventoryPetPropUseCtrl:refreshPropInfo(petData)
 	self.view.propInfoUWidget:SetActive(not petData.isEmpty)
 
 	if petData.isEmpty then
+		if self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE then
+			self.view.btnUse.interactable = false
+			self.view.btnUse.luaClick = nil
+
+			self.view.btnUse:TryChangePage("button", BTN_PAGE_DISABLED)
+			self.view.consumeUWidget:SetActive(false)
+		end
+
 		return
 	end
 
@@ -523,7 +612,7 @@ function InventoryPetPropUseCtrl:refreshPropInfo(petData)
 
 	local refs = self:getDetailRefs()
 
-	ClientTextUtils.setText(refs.txtDescUBaseText, pg.getLocalizationText(self.propData.funcRep))
+	ClientTextUtils.setText(refs.txtDescUBaseText, not string.isNilOrEmpty(self.propData.funcRep) and pg.getLocalizationText(self.propData.funcRep) or "")
 
 	if self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_LABEL or self.sType == ItemConst.USEITEM_TYPE_MODIFY_PET_LABEL then
 		self.view.propInfoUWidget:TryChangePage("type", TYPE_PAGE_CHANGE_LABEL)
@@ -531,10 +620,12 @@ function InventoryPetPropUseCtrl:refreshPropInfo(petData)
 		self.view.propInfoUWidget:TryChangePage("type", TYPE_PAGE_NORMAL)
 	end
 
-	local canUse, tips
+	local canUse, tips, canAfford
 
 	if self.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE then
 		canUse, tips = self:refreshEnhanceView(petData, refs)
+	elseif self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE then
+		canUse, tips, canAfford = self:refreshRecommendEnhanceView(petData, refs)
 	elseif self.sType == ItemConst.USEITEM_TYPE_PET_CHARACTER_RANDOM then
 		canUse, tips = self:refreshCharacterRandomView(petData, refs)
 	elseif self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_LABEL then
@@ -547,7 +638,7 @@ function InventoryPetPropUseCtrl:refreshPropInfo(petData)
 		canUse, tips = self:refreshRandomToTalentView(petData, refs)
 	end
 
-	self:refreshUseState(petData, refs, canUse, tips or "")
+	self:refreshUseState(petData, refs, canUse, tips or "", canAfford)
 end
 
 function InventoryPetPropUseCtrl:refreshPropHeader(petData)
@@ -569,10 +660,9 @@ function InventoryPetPropUseCtrl:refreshPropHeader(petData)
 end
 
 function InventoryPetPropUseCtrl:_renderItemCount(button)
-	local objectReference = button:GetComponent("ObjectReference")
-	local countText = objectReference:GetRefValue("countText")
-
-	ClientTextUtils.setText(countText, ClientUtils.getItemCountById(self.propData.itemId))
+	LuaUIUtils.refreshItemInfoTitleNormal(button, {
+		itemId = self.propData.itemId
+	}, self.propData.itemId, self.propData, ClientUtils.getItemCountById(self.propData.itemId))
 end
 
 function InventoryPetPropUseCtrl:refreshEnhanceView(petData, refs)
@@ -608,6 +698,60 @@ function InventoryPetPropUseCtrl:refreshEnhanceView(petData, refs)
 	end
 
 	return canUse, tips
+end
+
+function InventoryPetPropUseCtrl.recommendEnhanceNoticeTipKey(noticeId)
+	if noticeId == NoticeDef.ERROR_INVALID_STATUS then
+		return "INVENTORY_PETPROP_REASON_REPORT"
+	elseif noticeId == NoticeDef.ERROR_ALREADY_ENHANCED then
+		return "INVENTORY_PETPROP_REASON_USED"
+	elseif noticeId == NoticeDef.ERROR_ALL_MAX_ENHANCED then
+		return "PET_USE_ITEM_ENHANCE_RECOMMEND_PROP_TIP"
+	end
+end
+
+function InventoryPetPropUseCtrl:refreshRecommendEnhanceView(petData, refs)
+	local itemId = self.propData.itemId
+	local cost = self.model:getRecommendEnhanceCost(itemId)
+
+	self.view.consumeUWidget:SetActive(cost ~= nil)
+	self.view.listCostUList:SetList(cost and {
+		{
+			id = itemId,
+			num = cost
+		}
+	} or {})
+	refs.featureUWidget:SetActive(false)
+
+	local canUse, rows, noticeId = self.model:getRecommendEnhancePreview(petData.id)
+
+	refs.listAttri:SetActive(canUse)
+
+	if canUse then
+		function refs.listAttri.luaRenderItem(button, index, row)
+			self:refreshImproveItem(button, index, row)
+		end
+
+		refs.listAttri:SetList(rows)
+	end
+
+	if not cost then
+		return false, ClientUtils.getSysNoticeStr(NoticeDef.ERROR_CONFIG_HAS_ERROR)
+	end
+
+	local canAfford = cost <= (ClientUtils.getItemCountById(itemId) or 0)
+	local tips
+	local tipKey = InventoryPetPropUseCtrl.recommendEnhanceNoticeTipKey(noticeId)
+
+	if tipKey then
+		tips = pg.getGameString(tipKey)
+	elseif noticeId then
+		tips = ClientUtils.getSysNoticeStr(noticeId)
+	elseif canUse and not canAfford then
+		tips = ClientUtils.getSysNoticeStr(NoticeDef.ITEM_COUNT_LACK)
+	end
+
+	return canUse, tips, canAfford
 end
 
 function InventoryPetPropUseCtrl:refreshCharacterRandomView(petData, refs)
@@ -841,7 +985,7 @@ function InventoryPetPropUseCtrl:refreshModifyPetLabelView(petData, refs)
 	return true, nil
 end
 
-function InventoryPetPropUseCtrl:refreshUseState(petData, refs, canUse, tips)
+function InventoryPetPropUseCtrl:refreshUseState(petData, refs, canUse, tips, canAfford)
 	if self.isSameLabel then
 		refs.usedUWidget:SetActive(false)
 	else
@@ -863,7 +1007,7 @@ function InventoryPetPropUseCtrl:refreshUseState(petData, refs, canUse, tips)
 		ClientTextUtils.setText(refs.textUsedUBaseText, tips)
 	end
 
-	local canClick = self:canBindUseButton(canUse)
+	local canClick = self:canBindUseButton(canUse and canAfford ~= false)
 
 	if canClick then
 		function self.view.btnUse.luaClick()
@@ -887,10 +1031,21 @@ function InventoryPetPropUseCtrl:refreshImproveItem(button, index, data)
 	local trainBeforeUComponent = objectReference:GetRefValue("trainBeforeUComponent")
 	local trainAfterUComponent = objectReference:GetRefValue("trainAfterUComponent")
 	local after = data.before + data.add
+	local isRecommend = data.isRecommend == true
+	local cappedRecommend = isRecommend and data.beforeIsMax
+
+	button:TryChangePage("good", isRecommend and 0 or 1)
+	button:TryChangePage("Limit", cappedRecommend and 0 or 1)
+
+	if cappedRecommend then
+		local txtLimit = objectReference:GetRefValue("txtLimit")
+
+		ClientTextUtils.setText(txtLimit, pg.getGameString("MONTH_CARD_LIMITS_WARNING"))
+	end
 
 	ClientTextUtils.setText(txtName, data.name)
 	ClientTextUtils.setText(txtNumBefore, data.before)
-	ClientTextUtils.setText(txtAdd, "+" .. tostring(data.add))
+	ClientTextUtils.setText(txtAdd, cappedRecommend and "" or "+" .. tostring(data.add))
 	ClientTextUtils.setText(txtNumAfter, after)
 	button:TryChangePage("IsAdd", data.add > 0 and 1 or 0)
 
@@ -1053,7 +1208,7 @@ function InventoryPetPropUseCtrl:isShinyLabelItem()
 end
 
 function InventoryPetPropUseCtrl:onPetTalentListChanged(info)
-	if not Utils.isTable(info) then
+	if self.sType ~= ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT or not Utils.isTable(info) then
 		return
 	end
 
@@ -1068,11 +1223,15 @@ function InventoryPetPropUseCtrl:onPetTalentListChanged(info)
 end
 
 function InventoryPetPropUseCtrl:onItemCountMapChanged(info)
-	if not info or not self.propData or info.itemId ~= self.propData.itemId or not self.view.itemUContainer:CheckURLLoaded() then
+	if not info or not self.propData or info.itemId ~= self.propData.itemId then
 		return
 	end
 
-	self:_renderItemCount(self.view.itemUContainer.content)
+	if self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE and self.petData then
+		self:refreshPropInfo(self.petData)
+	elseif self.view.itemUContainer:CheckURLLoaded() then
+		self:_renderItemCount(self.view.itemUContainer.content)
+	end
 end
 
 function InventoryPetPropUseCtrl:refreshRandomToTalentAfterUse(petId)
@@ -1099,7 +1258,7 @@ function InventoryPetPropUseCtrl:refreshRandomToTalentAfterUse(petId)
 end
 
 function InventoryPetPropUseCtrl:checkWarehouseFruitUseLocked(petId)
-	if self.sType ~= ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE and self.sType ~= ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT then
+	if self.sType ~= ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE and self.sType ~= ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE and self.sType ~= ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT then
 		return false
 	end
 
@@ -1112,6 +1271,12 @@ function InventoryPetPropUseCtrl:useItem(petId)
 	end
 
 	if PetManagementUtils.checkHomePetOperationLocked(petId) then
+		return
+	end
+
+	if self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE then
+		self:useRecommendEnhance(petId)
+
 		return
 	end
 
@@ -1143,9 +1308,15 @@ function InventoryPetPropUseCtrl:useItem(petId)
 		useCount = self.modifyLabelConfig and self.modifyLabelConfig.consumeCount or 1
 	end
 
+	local useType = self.sType
+
 	LuaMsgUtils.useItemById(self.propData.itemId, useCount, {
 		petId = petId
 	}, function()
+		if self.sType ~= useType or self:checkUIClosing() then
+			return
+		end
+
 		local presentationStarted = false
 
 		if self.sType == ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT then
@@ -1188,6 +1359,10 @@ function InventoryPetPropUseCtrl:useItem(petId)
 			PetManagementUtils.selectPet(petId)
 		end
 	end, function()
+		if self.sType ~= useType or self:checkUIClosing() then
+			return
+		end
+
 		self:setUseButtonPending(false)
 
 		if self.petData then
@@ -1196,12 +1371,165 @@ function InventoryPetPropUseCtrl:useItem(petId)
 	end)
 end
 
+function InventoryPetPropUseCtrl:useRecommendEnhance(petId)
+	if not self.petData or self.petData.id ~= petId or self._useItemPending then
+		return
+	end
+
+	local itemId = self.propData.itemId
+	local cost = self.model:getRecommendEnhanceCost(itemId)
+	local eligible = self.model:checkRecommendEnhance(petId)
+
+	if not eligible or not cost or cost > (ClientUtils.getItemCountById(itemId) or 0) then
+		self:refreshPropInfo(self.petData)
+
+		return
+	end
+
+	local before = self.model:getRecommendEnhanceSnapshot(petId)
+
+	if not before then
+		return
+	end
+
+	self:setUseButtonPending(true)
+
+	local request = {
+		petId = petId,
+		petData = self.petData,
+		before = before
+	}
+
+	self.recommendEnhanceRequest = request
+
+	local deadline = Time.secondCache + RECOMMEND_ENHANCE_TIMEOUT
+
+	request.timer = self:startTimer(function()
+		if self.recommendEnhanceRequest == request then
+			self:finishRecommendEnhanceRequest(request, Time.secondCache >= deadline)
+		end
+	end, 0.25, true)
+
+	LuaMsgUtils.useItemById(itemId, cost, {
+		petId = petId
+	}, function()
+		if self.recommendEnhanceRequest == request then
+			request.succeeded = true
+
+			self:finishRecommendEnhanceRequest(request)
+		end
+	end, function()
+		if self.recommendEnhanceRequest == request then
+			self:clearRecommendEnhanceRequest()
+
+			if not self:checkUIClosing() and self.petData then
+				self:refreshPropInfo(self.petData)
+			end
+		end
+	end)
+end
+
+function InventoryPetPropUseCtrl:clearRecommendEnhanceRequest()
+	local request = self.recommendEnhanceRequest
+
+	if request then
+		self.recommendEnhanceRequest = nil
+
+		self:killTimer(request.timer)
+		self:setUseButtonPending(false)
+	end
+end
+
+function InventoryPetPropUseCtrl:onPetPropertyChanged(info)
+	if self.sType ~= ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE or not info or self:checkUIClosing() then
+		return
+	end
+
+	local request = self.recommendEnhanceRequest
+
+	if request and request.petId == info.petId then
+		self:finishRecommendEnhanceRequest(request)
+	else
+		self:refreshRecommendEnhancePet(info.petId)
+	end
+end
+
+function InventoryPetPropUseCtrl:refreshRecommendEnhancePet(petId)
+	if not PetManagementUtils.isContextOwner(self) then
+		return
+	end
+
+	local buttons, lastIndex = PetManagementUtils._getPetListButtons()
+
+	if buttons then
+		for i = 0, lastIndex do
+			local button = buttons[i]
+
+			if NotNil(button) then
+				local data = button.dataFromUList
+
+				if data and data.id == petId then
+					self:renderPetListItem(button, data)
+
+					break
+				end
+			end
+		end
+	end
+
+	if self.petData and self.petData.id == petId then
+		self.petData = self.model:getPetDisplayData(petId) or {
+			isEmpty = true
+		}
+
+		PetManagementUtils._refreshPetInfoDetail(self.petData)
+		self:refreshPropInfo(self.petData)
+	end
+end
+
+function InventoryPetPropUseCtrl:finishRecommendEnhanceRequest(request, timedOut)
+	if self:checkUIClosing() then
+		self:clearRecommendEnhanceRequest()
+
+		return
+	end
+
+	local result = request.succeeded and self.model:getRecommendEnhanceResult(request.petId, request.before)
+
+	if not result and not timedOut then
+		return
+	end
+
+	self:clearRecommendEnhanceRequest()
+	self:refreshRecommendEnhancePet(request.petId)
+
+	if self.petData and self.petData.id ~= request.petId then
+		self:refreshPropInfo(self.petData)
+	end
+
+	if not result then
+		pg.global.showBubbleMessageById(NoticeDef.ERROR_CALLBACK_TIMEOUT)
+
+		return
+	end
+
+	if self:checkUIVisible() and PetManagementUtils.isContextOwner(self) then
+		self:openResultPanel(request.petData, result)
+	end
+end
+
 function InventoryPetPropUseCtrl:openResultPanel(petData, changeList, titleStrKey)
+	local isRecommendEnhance = self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE
+
 	pg.global.ui:open(UIConst.UI_ID_PET_PROP_USE_RESULT, {
 		petData = petData,
 		changeList = changeList,
 		sType = self.sType,
 		openFunc = function()
+			if isRecommendEnhance and (not PetManagementUtils.isContextOwner(self) or not self.petData or self.petData.id ~= petData.id) then
+				return
+			end
+
 			PetManagementUtils._previewMaxLevel()
 		end,
 		titleStrKey = titleStrKey

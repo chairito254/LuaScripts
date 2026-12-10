@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakLeave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakLeave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SneakLeave = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/PBT_SneakLeave",
-		version = 5,
 		useForRoute = false,
+		version = 5,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				type = "int",
-				name = "tTargetId",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "tTargetId"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "8",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -49,8 +49,8 @@ local PBT_SneakLeave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "9",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -70,8 +70,8 @@ local PBT_SneakLeave = {
 				},
 				{
 					node = {
-						class = "DecoratorTime",
 						id = "3",
+						class = "DecoratorTime",
 						properties = {
 							{
 								Time = {
@@ -86,8 +86,8 @@ local PBT_SneakLeave = {
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "7",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -127,8 +127,8 @@ local PBT_SneakLeave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "6",
+						class = "Action",
 						properties = {
 							{
 								Method = {

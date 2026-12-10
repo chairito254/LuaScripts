@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\CarryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\CarryComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -87,17 +87,9 @@ function CarryComponent:findObjects()
 
 	ClientTextUtils.setText(self.contactTxtNameUSDFText, "")
 
-	local disTs = self.transform:Find("Solt/Dis")
-
-	self.certifyContactTUAnimation = disTs and disTs:GetComponent("Animation")
-
-	local carryEquipTs = self.transform:Find("Solt/Dis/Display/Bg")
-
-	self.carryEquipTUAnimation = carryEquipTs and carryEquipTs:GetComponent("Animation")
-
-	local contactBgTs = self.transform:Find("Solt/Dis/Display/Bg/Contact")
-
-	self.contactBgUWidget = contactBgTs and contactBgTs:GetComponent("UWidget")
+	self.certifyContactTUAnimation = self.objectReference:GetRefValue("certifyContactAnimation")
+	self.carryEquipTUAnimation = self.objectReference:GetRefValue("carryEquipAnimation")
+	self.contactBgUWidget = self.objectReference:GetRefValue("contactBgUWidget")
 end
 
 function CarryComponent:initView()
@@ -468,9 +460,9 @@ function CarryComponent:onOptionSelected(selectInfo, forceDeselect)
 
 			if hasInvalidCarryPetCore then
 				self.carryPetInfo = {
-					genID = 0,
 					invId = 0,
-					isEquipped = false
+					isEquipped = false,
+					genID = 0
 				}
 			end
 
@@ -1393,10 +1385,11 @@ function CarryComponent:refreshCoreCarryCertifyTooltip(tooltip, coreCarryInfo)
 		return
 	end
 
-	self:refreshCoreCarryCertifyInfo(tooltip:GetComponent("ObjectReference"), coreCarryInfo)
+	local objectReference = tooltip:GetComponent("ObjectReference")
 
-	local bgTs = tooltip.transform:Find("Tips/Bg")
-	local bgUImage = bgTs and bgTs:GetComponent("UImage")
+	self:refreshCoreCarryCertifyInfo(objectReference, coreCarryInfo)
+
+	local bgUImage = objectReference:GetRefValue("bgUImage")
 
 	if NotNil(bgUImage) then
 		bgUImage.url = ""
@@ -1408,14 +1401,11 @@ function CarryComponent:refreshPropInfo(uWidget, data)
 	local scrollInfo = objectReference:GetRefValue("scrollInfo")
 	local equipPetIcon = objectReference:GetRefValue("equipPetIcon")
 	local txtPetName = objectReference:GetRefValue("txtPetName")
-	local txtTitleTs = uWidget.transform:Find("Panel/Equiped/LayoutBox/TxtTitle")
-	local txtTitleUBaseText = txtTitleTs and txtTitleTs:GetComponent("USDFText")
 	local isEquipped = data.isEquipped or false
 	local isCompare = data.isCompare or false
 
 	equipPetIcon.url = data.petIcon or ""
 
-	ClientTextUtils.setText(txtTitleUBaseText, "")
 	self:setEquipTipText(txtPetName, isEquipped, isCompare, data.petName)
 	uWidget:TryChangePage("Equiped", isEquipped and 1 or 0)
 	uWidget:TryChangePage("EquipedSel", isEquipped and isCompare and 1 or 0)
@@ -1632,8 +1622,7 @@ function CarryComponent:refreshAssistPropInfo(uWidget, data, isCompare)
 	local scrollInfo = objectReference:GetRefValue("scrollInfo")
 	local imgEquipPetIcon = objectReference:GetRefValue("imgEquipPetIcon")
 	local txtEquipPetName = objectReference:GetRefValue("txtEquipPetName")
-	local txtTitleTs = uWidget.transform:Find("Panel/Equiped/LayoutBox/TxtTitle")
-	local txtTitleUBaseText = txtTitleTs and txtTitleTs:GetComponent("USDFText")
+	local txtTitleUBaseText = objectReference:GetRefValue("equippedTitleUSDFText")
 	local scrollObjectReference = scrollInfo.content:GetComponent("ObjectReference")
 	local txtName = scrollObjectReference:GetRefValue("txtName")
 	local txtAsstScore = scrollObjectReference:GetRefValue("txtAsstScore")
@@ -1746,7 +1735,7 @@ function CarryComponent:refreshBtnState()
 
 					self.btnStrengthen.interactable = true
 
-					local rayBox = self.btnStrengthen.transform:Find("RayBox")
+					local rayBox = self.objectReference:GetRefValue("strengthenRayBoxRectTransform")
 
 					if NotNil(rayBox) then
 						rayBox.gameObject:SetActiveEx(true)

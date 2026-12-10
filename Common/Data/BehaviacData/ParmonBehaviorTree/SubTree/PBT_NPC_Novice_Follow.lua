@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_NPC_Novice_Follow.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_NPC_Novice_Follow.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_NPC_Novice_Follow = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_NPC_Novice_Follow",
-		version = 6,
 		useForRoute = false,
+		version = 6,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				type = "int",
+				name = "tFollowEntActorID",
 				value = "0",
-				name = "tFollowEntActorID"
+				const = 0,
+				type = "int"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "3",
 			class = "DecoratorLoop",
+			id = "3",
 			properties = {
 				{
 					Count = {
@@ -38,22 +38,22 @@ local PBT_NPC_Novice_Follow = {
 			children = {
 				{
 					node = {
-						id = "4",
 						class = "Sequence",
+						id = "4",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "23",
 									class = "IfElse",
+									id = "23",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "17",
 												class = "Condition",
+												id = "17",
 												properties = {
 													{
 														Operator = "GreaterEqual"
@@ -89,8 +89,8 @@ local PBT_NPC_Novice_Follow = {
 										},
 										{
 											node = {
-												id = "14",
 												class = "Action",
+												id = "14",
 												properties = {
 													{
 														Method = {
@@ -121,8 +121,8 @@ local PBT_NPC_Novice_Follow = {
 										},
 										{
 											node = {
-												id = "24",
 												class = "Noop",
+												id = "24",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -133,8 +133,8 @@ local PBT_NPC_Novice_Follow = {
 							},
 							{
 								node = {
-									id = "13",
 									class = "Action",
+									id = "13",
 									properties = {
 										{
 											Method = {
@@ -161,11 +161,11 @@ local PBT_NPC_Novice_Follow = {
 									},
 									attachments = {
 										{
+											class = "Precondition",
+											effector = false,
 											precondition = true,
 											transition = false,
 											id = "25",
-											class = "Precondition",
-											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -208,8 +208,8 @@ local PBT_NPC_Novice_Follow = {
 							},
 							{
 								node = {
-									id = "29",
 									class = "DecoratorLoop",
+									id = "29",
 									properties = {
 										{
 											Count = {
@@ -225,11 +225,11 @@ local PBT_NPC_Novice_Follow = {
 									},
 									attachments = {
 										{
+											class = "Precondition",
+											effector = false,
 											precondition = true,
 											transition = false,
 											id = "30",
-											class = "Precondition",
-											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -270,15 +270,15 @@ local PBT_NPC_Novice_Follow = {
 									children = {
 										{
 											node = {
-												id = "28",
 												class = "Sequence",
+												id = "28",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "31",
 															class = "Action",
+															id = "31",
 															properties = {
 																{
 																	Method = {
@@ -312,8 +312,8 @@ local PBT_NPC_Novice_Follow = {
 													},
 													{
 														node = {
-															id = "26",
 															class = "Action",
+															id = "26",
 															properties = {
 																{
 																	Method = {
@@ -333,8 +333,8 @@ local PBT_NPC_Novice_Follow = {
 													},
 													{
 														node = {
-															id = "27",
 															class = "Action",
+															id = "27",
 															properties = {
 																{
 																	Method = {

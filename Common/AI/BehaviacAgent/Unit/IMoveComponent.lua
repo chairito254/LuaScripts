@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IMoveComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IMoveComponent.lua
 
 local class = require("Core.Framework.Class")
 local CalcUtils = require("Common.Utils.CalcUtils")
@@ -1265,18 +1265,23 @@ function IMoveComponent:leaveTargetInCatchFailure(tgtActorId, leaveDistance, spe
 	return ret
 end
 
-function IMoveComponent:checkIsInRangeAndSectorTgt(targetActorId, degreeMin, degreeMax, rangeMin, rangeMax, noTgtBodySize, noSelfBodySize)
-	local tgtEnt = pg.getEntityByActorId(targetActorId)
+function IMoveComponent:checkIsInRangeAndSectorTgt(originalActorId, targetActorId, degreeMin, degreeMax, rangeMin, rangeMax, noTgtBodySize, noSelfBodySize)
+	if originalActorId == 0 and targetActorId == 0 then
+		return false
+	end
 
-	if tgtEnt then
+	local oriEnt = originalActorId == 0 and self.ent or pg.getEntityByActorId(originalActorId)
+	local tgtEnt = targetActorId == 0 and self.ent or pg.getEntityByActorId(targetActorId)
+
+	if oriEnt and tgtEnt then
 		local bodySizeBias = CalcUtils.getBodySizeBias(tgtEnt, self.ent, not noTgtBodySize, not noSelfBodySize)
 
 		Vector3.enableCreateFromCache()
 
-		local tgtDirection = tgtEnt:getRotation():Forward():Normalize()
-		local myPos = self.ent:getPosition()
+		local tgtDirection = oriEnt:getRotation():Forward():Normalize()
+		local oriPos = oriEnt:getPosition()
 		local tgtPos = tgtEnt:getPosition()
-		local result = CalcUtils.isPointInAnnularSector(tgtPos[1], tgtPos[3], tgtDirection[1], tgtDirection[3], myPos[1], myPos[3], rangeMin - bodySizeBias, rangeMax + bodySizeBias, degreeMin, degreeMax)
+		local result = CalcUtils.isPointInAnnularSector(tgtPos[1], tgtPos[3], tgtDirection[1], tgtDirection[3], oriPos[1], oriPos[3], rangeMin - bodySizeBias, rangeMax + bodySizeBias, degreeMin, degreeMax)
 
 		Vector3.disableCreateFromCache()
 
@@ -1362,6 +1367,40 @@ function IMoveComponent:getDistByPos(pos, noBodySize, actorId)
 	local bodySizeBias = CalcUtils.getBodySizeBias(self.ent, nil, not noBodySize, false)
 
 	return math_max(Vector3.Distance(myPos, pos) - bodySizeBias, 0)
+end
+
+function IMoveComponent:moveToPosByLinkLine__resetState(resetStateType)
+	self.moveAbility:resetMoveToPos(resetStateType)
+	VectorPool.returnVector(self.x_moveToPosByLinkLine_targetPos)
+
+	self.x_moveToPosByLinkLine_targetPos = nil
+end
+
+function IMoveComponent:moveToPosByLinkLine(posA, posB, posType, dist, maxTime, faceToPos, stopDist, speedRateType)
+	if not self.x_moveToPosByLinkLine_targetPos then
+		local distParam = dist or 0.5
+
+		Vector3.enableCreateFromCache()
+
+		local d = posB - posA
+		local ddir = Vector3.Normalize(d)
+		local dmag = Vector3.Magnitude(d)
+		local finalPos
+
+		if posType == 1 then
+			finalPos = posA + d * distParam
+		elseif posType == 2 then
+			finalPos = posA + ddir * (dmag + distParam)
+		elseif posType == 3 then
+			finalPos = posA + -ddir * distParam
+		end
+
+		self.x_moveToPosByLinkLine_targetPos = VectorPool.getVector(3, finalPos)
+
+		Vector3.disableCreateFromCache()
+	end
+
+	return self.moveAbility:moveToPos(self.x_moveToPosByLinkLine_targetPos, maxTime, faceToPos, stopDist, speedRateType, nil, AutoPathFindUtils.PathFindType.Voxel)
 end
 
 function IMoveComponent:sideWalk__resetState(resetStateType)

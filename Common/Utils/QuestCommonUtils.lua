@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\QuestCommonUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\QuestCommonUtils.lua
 
 local QuestConst = require("Common.Const.QuestConst")
 local QuestBase = require("Data.Quest.quest_base")
@@ -28,6 +28,10 @@ function QuestCommonUtils.getQuestCategory(questId)
 end
 
 function QuestCommonUtils.getQuestData(player, questId)
+	if not player then
+		return
+	end
+
 	local qdd = QuestBase[questId]
 
 	if not qdd then
@@ -374,6 +378,10 @@ function QuestCommonUtils.clearQuestTriggerConfigCache()
 end
 
 function QuestCommonUtils.getQuestPlayerData(player, questId)
+	if not player then
+		return
+	end
+
 	local qData = player.acceptedQuestMap[questId]
 
 	if qData ~= nil then

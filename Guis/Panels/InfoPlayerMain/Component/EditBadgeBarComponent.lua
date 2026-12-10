@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditBadgeBarComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditBadgeBarComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -143,8 +143,8 @@ function EditBadgeBarComponent:refreshBadgeBarPanel(selectEquipIndex)
 
 	function self.btnEmptyGoUButton.luaClick()
 		pg.global.ui.playerEnhance:open({
-			defaultTab = 1,
 			defaultMode = 4,
+			defaultTab = 1,
 			badgeTabIndex = self.listTabUList.selectedItem.tabIndex
 		})
 	end

@@ -1,140 +1,140 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10403.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10403.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10403 = {
 	behavior = {
 		version = 275,
+		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10403",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10403",
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				name = "disToTgtForSkillMon",
-				value = "0",
-				const = 0
-			},
-			{
 				type = "float",
+				const = 0,
+				value = "0"
+			},
+			{
 				name = "goBackDist",
-				value = "0",
-				const = 0
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "tPlayer",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "Attack",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "Attackttimes",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "thq1",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "sidewalk",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "walkback",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "buff",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "thq2",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "shq",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "lxq",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "qfdj",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "lxdj",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "bbq",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs1",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs3",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs4",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs5",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "int",
 				name = "fs6",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},

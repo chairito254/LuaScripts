@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\_SubTree\\ST_GoHome.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\_SubTree\\ST_GoHome.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_GoHome = {
 	behavior = {
-		useForRoute = false,
 		name = "CombatUnit/_SubTree/ST_GoHome",
 		agenttype = "WxAgent",
 		version = 5,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0:",
 				name = "tBornPos",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "1",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,15 +52,15 @@ local ST_GoHome = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "3",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "7",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -82,8 +82,8 @@ local ST_GoHome = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "8",
+									class = "Action",
 									properties = {
 										{
 											Method = {

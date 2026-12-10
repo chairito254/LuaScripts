@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetSwitch\\PetSwitchAnim.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetSwitch\\PetSwitchAnim.lua
 
 local LuaTimeline = require("GameApp.Timeline.LuaTimeline")
 local Const = require("Common.Const.Const")
@@ -124,7 +124,7 @@ function PetSwitchAnim:playPetToPetAnim(petEnt, playerEnt)
 			self.curPetEnt:playSoundEvent(AudioConst.EVENT_AVATAR_MERGE_RECIEVE)
 		end
 
-		self.curPetEnt:playSwitchAppearEffect(self:getDissolveAppearTime())
+		self.curPetEnt:playSwitchAppearEffectWhenModelReady(self:getDissolveAppearTime(), self.curPlayerEnt)
 
 		if not self.curPlayerEnt:EXTRA_TEMP_PET_ST() then
 			self.curPetEnt:playSummonPetSound()
@@ -748,7 +748,7 @@ function PetSwitchAnim:playFollowToFollowAnim(petEnt)
 		petEnt:playSummonPetSound()
 	end
 
-	petEnt:playSwitchAppearEffect(self:getDissolveAppearTime())
+	petEnt:playSwitchAppearEffectWhenModelReady(self:getDissolveAppearTime(), playerEnt)
 end
 
 function PetSwitchAnim:playSwitchToPlayerAnimSpecial(petEnt, playerEnt)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicle.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,6 +9,7 @@ local ClientConst = require("Const.ClientConst")
 local ClientPrefabModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientPrefabModelComponent")
 local ClientTopLogoComponent = require("Entities.SpaceEntities.CommonComponent.ClientTopLogoComponent")
 local Utils = require("Common.Utils.Utils")
+local AnimationUtils = require("Common.Utils.AnimationUtils")
 local ClientInteractionComponent = require("Entities.SpaceEntities.CommonComponent.ClientInteractionComponent")
 local BenchController = require("GameApp.Controller.BenchController")
 local ClientAudioComponent = require("Entities.SpaceEntities.CommonComponent.ClientAudioComponent")
@@ -22,6 +23,7 @@ local ClientPhysicsComponent = require("Entities.SpaceEntities.CommonComponent.C
 local ClientSeatComponent = require("Entities.SpaceEntities.CommonComponent.ClientSeatComponent")
 local ClientActorComponent = require("Entities.SpaceEntities.CommonComponent.ClientActorComponent")
 local ClientVehicleBodyAnimationComponent = require("Entities.SpaceEntities.VehicleEntities.ClientVehicleBodyAnimationComponent")
+local ClientVehicleIndependentDataComponent = require("Entities.SpaceEntities.VehicleEntities.ClientVehicleIndependentDataComponent")
 local ClientVehicleRideComponent = require("Entities.SpaceEntities.VehicleEntities.ClientVehicleRideComponent")
 local ClientEcsComponent = require("Entities.SpaceEntities.CommonComponent.ClientEcsComponent")
 local ClientEcologyComponent = require("Entities.SpaceEntities.CommonComponent.ClientEcologyComponent")
@@ -29,10 +31,12 @@ local SysConfigData = require("Data.sys_config_data")
 local RouteController = require("GameApp.Controller.RouteController")
 local DandelionController = require("GameApp.Controller.DandelionController")
 local SpecialVehicleRideController = require("GameApp.Controller.SpecialVehicleRideController")
+local SnowSledRideController = require("GameApp.Controller.SnowSledRideController")
 local SpecialVehicleRideConst = require("Common.Const.SpecialVehicleRideConst")
 local ECSConst = require("Common.Const.ECSConst")
 local SpecialVehicleMoveSound = require("Entities.SpaceEntities.VehicleEntities.SpecialVehicleMoveSound")
 local TimerManager = require("Core.Timer.TimerManager")
+local WeatherUtils = require("GameApp.Weather.WeatherUtils")
 local Vector3 = Vector3
 local MotionState = SpecialVehicleRideConst.MotionState
 local SPECIAL_VEHICLE_RIDE_RIGIDBODY = "SpecialVehicleRide_Chair"
@@ -50,6 +54,7 @@ local Components = {
 	ClientEcologyComponent,
 	ClientVehicleBodyAnimationComponent,
 	ClientVehicleRideComponent,
+	ClientVehicleIndependentDataComponent,
 	ClientEcsComponent
 }
 
@@ -59,6 +64,8 @@ if EnableBotTest then
 		ClientPhysicsComponent,
 		ClientEffectComponent,
 		ClientSeatComponent,
+		ClientVehicleRideComponent,
+		ClientVehicleIndependentDataComponent,
 		ClientEcologyComponent
 	}
 end
@@ -80,6 +87,16 @@ end
 
 function ClientVehicle:isSpecialVehicleRideControllerCls(controllerCls)
 	return controllerCls == "SpecialVehicleRideController"
+end
+
+function ClientVehicle:isSnowSledControllerCls(controllerCls)
+	return controllerCls == "SnowSledRideController"
+end
+
+function ClientVehicle:canLeaveGroundTrail(surfaceVoxelData, contactPoint)
+	local material = WeatherUtils.resolveFootStepMaterial(self, surfaceVoxelData, contactPoint)
+
+	return WeatherUtils.canLeaveFootPrint(material)
 end
 
 function ClientVehicle:init(bdict)
@@ -155,32 +172,46 @@ end
 function ClientVehicle:registerFeatureVehicle(featureVehicle)
 	self.featureVehicle = featureVehicle
 
-	local vehicleConfig = self:getVehicleConfig()
+	self:bindIndependentDataFeature(featureVehicle)
 
-	if not self:isSpecialVehicleRideControllerCls(vehicleConfig.controllerCls) then
+	local vehicleConfig = self:getVehicleConfig()
+	local isSpecialVehicle = self:isSpecialVehicleRideControllerCls(vehicleConfig.controllerCls)
+	local isSnowSled = self:isSnowSledControllerCls(vehicleConfig.controllerCls)
+
+	if not isSpecialVehicle and not isSnowSled then
 		return
 	end
 
 	local controllerSystem = pg.game and pg.game.controller
 
-	if not controllerSystem then
+	if not controllerSystem and not isSnowSled then
 		self:resyncSpecialVehicleMoveSound()
 
 		return
 	end
 
-	local controller = controllerSystem.curController
+	local controller = controllerSystem and controllerSystem.curController
+	local hasLocalControl = controller and controller.vehicle == self and controller.pawn and controller.controlActive == true
 
-	if controller and controller.vehicle == self and controller.pawn and controller.controlActive == true then
+	if hasLocalControl then
 		featureVehicle:BeginControl(controller.pawn.actorId)
-	elseif self.rideComponent and self.rideComponent.vehicleRideDriverActorId ~= 0 then
-		featureVehicle:SetRemoteMotionState(self.rideComponent.vehicleRideDriverActorId, self.rideComponent.vehicleRideMotionState)
+	end
+
+	local rideComponent = self.rideComponent
+	local needsMotionRestore = (isSnowSled or not hasLocalControl) and rideComponent and rideComponent.vehicleRideDriverActorId ~= 0 and featureVehicle.OnRideMotionState
+
+	if needsMotionRestore then
+		featureVehicle:OnRideMotionState(rideComponent.vehicleRideDriverActorId, rideComponent.vehicleRideMotionState)
 	end
 
 	self:resyncSpecialVehicleMoveSound()
 end
 
 function ClientVehicle:unregisterFeatureVehicle(featureVehicle)
+	if self.independentDataFeature == featureVehicle then
+		self.independentDataFeature = nil
+	end
+
 	if self.featureVehicle == featureVehicle then
 		self.featureVehicle = nil
 	end
@@ -202,7 +233,32 @@ function ClientVehicle:onSpecialVehicleRideLanded(driverActorId)
 end
 
 function ClientVehicle:getControllerData()
-	return Utils.deepCopyTable(self:getVehicleConfig().controllerData or {})
+	local vehicleConfig = self:getVehicleConfig()
+	local controllerData = Utils.deepCopyTable(vehicleConfig.controllerData or {})
+
+	if vehicleConfig.vehicleType == "SnowSled" then
+		local animation = controllerData.characterAnimation or {}
+
+		controllerData.snowSledAnimationKeys = {
+			start = AnimationUtils.getID(animation.startAnim),
+			startRun = AnimationUtils.getID(animation.startRunAnim),
+			loop = AnimationUtils.getID(animation.loopAnim),
+			leftLoop = AnimationUtils.getID(animation.leftLoopAnim),
+			rightLoop = AnimationUtils.getID(animation.rightLoopAnim),
+			["end"] = AnimationUtils.getID(animation.endAnim)
+		}
+
+		local driverSeatIndex = SysConfigData.VehicleRideDriverSeatIndex or 1
+		local seats = vehicleConfig.seats
+		local driverSeatId = seats and seats[driverSeatIndex]
+		local driverSeat = driverSeatId and vehicle_seat_data[driverSeatId]
+		local driverAttach = driverSeat and vehicle_seat_attach_data[driverSeat.playerAttachId]
+
+		controllerData.snowSledDriverSeatId = driverSeatId
+		controllerData.snowSledDriverSeatHp = driverAttach and driverAttach.seatHP
+	end
+
+	return controllerData
 end
 
 function ClientVehicle:getActorController(player)
@@ -210,6 +266,8 @@ function ClientVehicle:getActorController(player)
 
 	if self:isSpecialVehicleRideControllerCls(controllerCls) and self:isVehicleRideOwner(player.uid) then
 		return SpecialVehicleRideController.new(player, self)
+	elseif self:isSnowSledControllerCls(controllerCls) and self:isVehicleRideOwner(player.uid) then
+		return SnowSledRideController.new(player, self)
 	elseif controllerCls == "RouteController" then
 		return DandelionController.new(player, self)
 	elseif controllerCls == "RideVehicleController" then
@@ -462,7 +520,9 @@ end
 function ClientVehicle:refreshSpecialVehicleMoveSoundByMotion(motionState)
 	self.specialVehicleRideMotionState = motionState
 
-	if self:getVehicleConfig().specialVehicleRide ~= true then
+	local vehicleConfig = self:getVehicleConfig()
+
+	if vehicleConfig.specialVehicleRide ~= true then
 		self:clearMoveLoopSoundDelayTimer()
 		self:stopSpecialVehicleMoveLoopSound()
 		self:stopSpecialVehicleMoveStopSound()
@@ -471,7 +531,9 @@ function ClientVehicle:refreshSpecialVehicleMoveSoundByMotion(motionState)
 	end
 
 	if motionState == MotionState.MOVE_START then
-		self:scheduleSpecialVehicleMoveLoopSound()
+		if not self:isSnowSledControllerCls(vehicleConfig.controllerCls) then
+			self:scheduleSpecialVehicleMoveLoopSound()
+		end
 
 		return
 	end

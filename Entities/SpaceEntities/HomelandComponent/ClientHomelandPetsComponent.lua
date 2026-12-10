@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandPetsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandPetsComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local Const = require("Common.Const.Const")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local ProduceBuff = require("Common.Homeland.HomelandProduceBuffUtils")
 local ClientHomelandPetsComponent = Class.Component("ClientHomelandPetsComponent", ClientHomeBasePetsComponent)

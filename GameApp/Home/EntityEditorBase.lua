@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\EntityEditorBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\EntityEditorBase.lua
 
 local Class = require("Core.Framework.Class")
 local EntityEditorHistory = require("GameApp.Home.EntityEditorHistory")
@@ -21,10 +21,14 @@ local ClientUtils = require("Utils.ClientUtils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local HomeObjectData = require("Data.home_object_data")
 local HomeEditorOutline = require("GameApp.Home.HomeEditorOutline")
-local LinkHelper = require("Common.Homeland.OrnamentBuild.LinkHelper")
 local EntityEditorBase = Class.LiteClass("EntityEditorBase")
 
 EntityEditorBase.GRID_ADSORPTION_EPSILON = 0.0001
+EntityEditorBase.HORIZONTAL_BOUNDARY_EPSILON = 0.01
+EntityEditorBase.PLACE_SURFACE_SUB_TYPES = {
+	[401] = true,
+	[201] = true
+}
 
 function EntityEditorBase:ctor()
 	self.targetEntity = nil
@@ -386,6 +390,7 @@ function EntityEditorBase:getWorldRotation(rotation)
 end
 
 function EntityEditorBase:clearHistory()
+	self:stopGamepadDragCursor()
 	self.history:clearHistory()
 
 	self.inDraggingYPos = false
@@ -493,6 +498,8 @@ function EntityEditorBase:onStartDragTemplate(screenPos, useRaycastDrag, rayCast
 		return
 	end
 
+	self:stopGamepadDragCursor()
+
 	self.positionDirty = false
 
 	local startDragTemplatePos = self.templateEntity:getPosition():Clone()
@@ -517,10 +524,80 @@ function EntityEditorBase:onStartDragTemplate(screenPos, useRaycastDrag, rayCast
 	end
 
 	self.dragPositionDiff = screenPos - templateScreenPos
+	self.gamepadDragScreenPos = screenPos:Clone()
+	self.gamepadDragTargetPosition = startDragTemplatePos:Clone()
 
 	self:moveTo(true, self.startDragTemplatePos)
+	self:startGamepadDragCursor()
 
 	return true
+end
+
+function EntityEditorBase:startGamepadDragCursor()
+	if self.gamepadDragCursorTimer or not pg.game.input:isUsingGamepad() then
+		return
+	end
+
+	local mouseObject = pg.global.ui.uiMgr.virtualMouseGameObject
+
+	if not NotNil(mouseObject) then
+		return
+	end
+
+	self.gamepadDragCursor = mouseObject:GetComponent(typeof(CS.UnityEngine.InputSystem.UI.VirtualMouseInput))
+
+	local anchor = self.gamepadDragScreenPos or pg.global.inputMgr:GetVirtualMousePosition()
+
+	self.gamepadDragCursorAnchor = anchor:Clone()
+	self.gamepadDragInputTimer = TimerManager.addRepeatNextFrameCb(function()
+		self:updateGamepadDragInput()
+	end)
+	self.gamepadDragCursorTimer = pg.game.camera:addLateUpdateTimer(function()
+		self:updateGamepadDragCursor()
+	end)
+end
+
+function EntityEditorBase:stopGamepadDragCursor()
+	if self.gamepadDragInputTimer then
+		TimerManager.delFrameCb(self.gamepadDragInputTimer)
+
+		self.gamepadDragInputTimer = nil
+	end
+
+	if self.gamepadDragCursorTimer then
+		pg.game.camera:removeLateUpdateTimer(self.gamepadDragCursorTimer)
+
+		self.gamepadDragCursorTimer = nil
+	end
+
+	self.gamepadDragCursor = nil
+	self.gamepadDragCursorAnchor = nil
+end
+
+function EntityEditorBase:updateGamepadDragInput()
+	local mouse = self.gamepadDragCursor
+
+	if not self.inDraggingPos or not pg.game.input:isUsingGamepad() or not self.templateEntity or self.templateEntity.destroyed or not NotNil(mouse) or not mouse.isActiveAndEnabled then
+		self:stopGamepadDragCursor()
+
+		return
+	end
+
+	self:onDraggingTemplate(pg.global.inputMgr:GetVirtualMousePosition())
+
+	return self.inDraggingPos
+end
+
+function EntityEditorBase:updateGamepadDragCursor()
+	if not self:updateGamepadDragInput() then
+		return
+	end
+
+	local mouse = self.gamepadDragCursor
+
+	mouse:SetVirtualMousePosition(mouse:ClampToCanvas(self.gamepadDragCursorAnchor))
+
+	self.gamepadDragScreenPos = pg.global.inputMgr:GetVirtualMousePosition():Clone()
 end
 
 function EntityEditorBase:getScreenCastPosition(screenPosition, yBase, raycastScreenPos)
@@ -551,7 +628,7 @@ function EntityEditorBase:getScreenCastPosition(screenPosition, yBase, raycastSc
 	return valid, resultPosition
 end
 
-function EntityEditorBase:getRaycastSurfacePosition(screenPosition, buildType)
+function EntityEditorBase:getRaycastSurfacePosition(screenPosition)
 	local hitEntities = self.tempRaycastHitEntities
 	local hitPoints = self.tempRaycastHitPoints
 
@@ -561,9 +638,9 @@ function EntityEditorBase:getRaycastSurfacePosition(screenPosition, buildType)
 
 	for i, ent in ipairs(hitEntities) do
 		if self:isValidRaycastSurfaceEntity(ent) then
-			local linkData = buildType and LinkHelper.getLinkData(ent.homeTemplateId)
+			local homeObjectInfo = HomeObjectData[ent.homeTemplateId]
 
-			if not buildType or linkData and linkData.buildType == buildType then
+			if homeObjectInfo and EntityEditorBase.PLACE_SURFACE_SUB_TYPES[homeObjectInfo.subType] then
 				return true, hitPoints[i]
 			end
 		end
@@ -599,6 +676,18 @@ function EntityEditorBase:onDraggingTemplate(screenPos)
 		return
 	end
 
+	if self.gamepadDragCursorTimer and pg.game.input:isUsingGamepad() then
+		screenPos = pg.global.inputMgr:GetVirtualMousePosition()
+
+		local mouse = self.gamepadDragCursor
+
+		if not NotNil(mouse) or not mouse.isActiveAndEnabled or not mouse.stickAction.action.enabled or screenPos.x < 0 or screenPos.y < 0 then
+			self:onFinishDragTemplate()
+
+			return
+		end
+	end
+
 	local yBase
 
 	if self.startDragTemplatePos then
@@ -615,26 +704,79 @@ function EntityEditorBase:onDraggingTemplate(screenPos)
 	local valid, placePos = self:getScreenCastPosition(baseScreenPos, yBase, raycastScreenPos)
 
 	if valid then
+		if pg.game.input:isUsingGamepad() and self:followGamepadDrag(screenPos, placePos, yBase) then
+			return
+		end
+
+		self.gamepadDragScreenPos = screenPos:Clone()
+		self.gamepadDragTargetPosition = placePos:Clone()
 		self.positionDirty = true
 
 		self:moveTo(false, placePos)
 	end
 end
 
+function EntityEditorBase:followGamepadDrag(screenPos, placePos, yBase)
+	self:startGamepadDragCursor()
+
+	local previousScreenPos = self.gamepadDragScreenPos
+
+	self.gamepadDragScreenPos = screenPos:Clone()
+
+	if not previousScreenPos or not self.gamepadDragTargetPosition then
+		self.gamepadDragTargetPosition = self.templateEntity:getPosition():Clone()
+
+		return true
+	end
+
+	if screenPos.x == previousScreenPos.x and screenPos.y == previousScreenPos.y then
+		return true
+	end
+
+	local raycastScreenPos = self.useRaycastDrag and previousScreenPos - self.raycastDragPositionDiff or nil
+	local valid, previousPlacePos = self:getScreenCastPosition(previousScreenPos - self.dragPositionDiff, yBase, raycastScreenPos)
+
+	if not valid then
+		return true
+	end
+
+	local targetPosition = self.gamepadDragTargetPosition + (placePos - previousPlacePos)
+
+	targetPosition.y = placePos.y
+	self.gamepadDragTargetPosition = targetPosition:Clone()
+
+	local previousPosition = self.templateEntity:getPosition():Clone()
+
+	self.positionDirty = true
+
+	self:moveTo(false, targetPosition)
+
+	local displacement = self.templateEntity:getPosition() - previousPosition
+	local camera = self.rootCameraMode.editorCamera
+
+	if displacement.x ~= 0 or displacement.z ~= 0 then
+		camera:setPosition(camera:getPosition() + displacement)
+	end
+
+	return true
+end
+
 function EntityEditorBase:onFinishDragTemplate(screenPos)
+	self:stopGamepadDragCursor()
+
 	if not self.inDraggingPos then
 		return
 	end
 
-	if not self.positionDirty then
-		return
+	if self.positionDirty then
+		self.history:push(self.posOper)
 	end
-
-	self.history:push(self.posOper)
 
 	self.posOper = nil
 	self.dragPositionDiff = nil
 	self.startDragTemplatePos = nil
+	self.gamepadDragScreenPos = nil
+	self.gamepadDragTargetPosition = nil
 	self.inDraggingPos = false
 end
 
@@ -810,6 +952,21 @@ function EntityEditorBase:getBoundAreaRange()
 	return -0.5, 0.5, -0.5, 0.5, 0, 1
 end
 
+function EntityEditorBase:getBlueprintAxisClampRange(minPosition, maxPosition)
+	if maxPosition < minPosition then
+		local epsilon = EntityEditorBase.HORIZONTAL_BOUNDARY_EPSILON
+		local gridEpsilon = EntityEditorBase.GRID_ADSORPTION_EPSILON
+		local minCm = math.ceil((minPosition - epsilon) * 100 - gridEpsilon)
+		local maxCm = math.floor((maxPosition + epsilon) * 100 + gridEpsilon)
+
+		if minCm <= maxCm then
+			return minCm / 100, maxCm / 100
+		end
+	end
+
+	return minPosition, maxPosition
+end
+
 function EntityEditorBase:innerClampLocalPosition(position, customAreaRange, gridAdsorptionOrigin, floorLiftTemplateId)
 	local resultPosition = position:Clone()
 	local gridAdsorption = pg.game.home:getHomeEditorPlayerSetting(ClientConst.HomelandEditorSetting.GridAdsorption, true)
@@ -838,6 +995,11 @@ function EntityEditorBase:innerClampLocalPosition(position, customAreaRange, gri
 		local positionMaxX = areaRange[2] - maxX
 		local positionMinZ = areaRange[3] - minZ
 		local positionMaxZ = areaRange[4] - maxZ
+
+		if self.carGroup and self.templateEntity then
+			positionMinX, positionMaxX = self:getBlueprintAxisClampRange(positionMinX, positionMaxX)
+			positionMinZ, positionMaxZ = self:getBlueprintAxisClampRange(positionMinZ, positionMaxZ)
+		end
 
 		if useRelativeGridAdsorption then
 			local minGridCountX = math.ceil((positionMinX - gridAdsorptionOrigin.x) / Const.HOMELAND_GRID_SIZE - EntityEditorBase.GRID_ADSORPTION_EPSILON)
@@ -1620,7 +1782,7 @@ function EntityEditorBase:checkBoundInArea(position, rotation, bounds)
 	local areaRange = self:getAreaRange()
 
 	if areaRange then
-		local epsilon = 0.01
+		local epsilon = EntityEditorBase.HORIZONTAL_BOUNDARY_EPSILON
 		local minX = position.x - boundX / 2
 		local maxX = position.x + boundX / 2
 		local minZ = position.z - boundZ / 2

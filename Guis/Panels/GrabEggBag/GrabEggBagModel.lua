@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggBagModel")
@@ -30,7 +30,7 @@ local SysConfigData = require("Data.sys_config_data")
 local RobEggChipData = require("Data.robegg_chip_data")
 local RobEggRepairKitData = require("Data.robegg_repair_kit_data")
 local RobEggEquipData = require("Data.robegg_equip_data")
-local RobEggTalentData = require("Data.rob_egg_talent_data")
+local RobEggTalentData = require("Data.rob_egg_talent_new_data")
 local ConflictTypes = require("Common.ConflictTypes")
 local CALCINATION_GOTO_TEXT_KEY = "GRAB_EGG_CALCINATION_GOTO"
 local CALCINATION_GOTO_DEFAULT_TEXT = "去煅烧"
@@ -381,9 +381,9 @@ function GrabEggBagModel:getNormalItemDataList(bagCapacity, list)
 
 	for i = bagCapacity + 1, fillTo do
 		ret[#ret + 1] = {
+			isMyBag = true,
 			tIndex = 3,
-			empty = true,
-			isMyBag = true
+			empty = true
 		}
 	end
 
@@ -1235,7 +1235,8 @@ end
 
 function GrabEggBagModel:getNextSafeBoxLinkTalentName()
 	local talentId = self:getNextSafeBoxLinkTalentId()
-	local cfg = talentId and RobEggTalentData[talentId]
+	local levels = talentId and RobEggTalentData[talentId]
+	local cfg = levels and levels[1]
 
 	if not cfg then
 		return nil
@@ -1257,8 +1258,8 @@ end
 function GrabEggBagModel:getChipSlotData(equipData, slotIdx)
 	if not equipData or not equipData.packSlot then
 		return {
-			empty = true,
 			isMyBag = true,
+			empty = true,
 			chipSlotIdx = slotIdx
 		}
 	end
@@ -1267,8 +1268,8 @@ function GrabEggBagModel:getChipSlotData(equipData, slotIdx)
 
 	if not packSlot:checkChipSlotValid(slotIdx) then
 		return {
-			empty = true,
 			isMyBag = true,
+			empty = true,
 			chipSlotIdx = slotIdx
 		}
 	end
@@ -1330,17 +1331,14 @@ function GrabEggBagModel:getEquipChipCount(packSlot)
 	return count
 end
 
-function GrabEggBagModel:getChipType(chipItemId)
-	local chipData = RobEggChipData[chipItemId]
-
-	if not chipData then
+function GrabEggBagModel:canUseChip(chipItemId, slotType)
+	if not RobEggChipData[chipItemId] then
 		local outData = RobEggItemOut[chipItemId]
-		local inId = outData and outData.inid
 
-		chipData = inId and RobEggChipData[inId]
+		chipItemId = outData and outData.inid
 	end
 
-	return chipData and chipData.type
+	return ItemUtils.canUseChip(chipItemId, slotType)
 end
 
 function GrabEggBagModel:canInsertChip(chipItemId, equipPackSlot, slotIdx)
@@ -1352,15 +1350,7 @@ function GrabEggBagModel:canInsertChip(chipItemId, equipPackSlot, slotIdx)
 		return false
 	end
 
-	local chipType = self:getChipType(chipItemId)
-
-	if not chipType then
-		return false
-	end
-
-	local slotType = equipPackSlot:getChipType(slotIdx)
-
-	return chipType == slotType
+	return self:canUseChip(chipItemId, equipPackSlot:getChipType(slotIdx))
 end
 
 function GrabEggBagModel:getMyBagEmptyCount()
@@ -1489,12 +1479,6 @@ function GrabEggBagModel:checkEquipSwapPlaceEnough(equipData, targetData)
 end
 
 function GrabEggBagModel:findChipSlotForItem(chipItemId)
-	local chipType = self:getChipType(chipItemId)
-
-	if not chipType then
-		return nil, nil
-	end
-
 	local equipList = {
 		self:getWeaponData(),
 		self:getArmorData()
@@ -1506,15 +1490,11 @@ function GrabEggBagModel:findChipSlotForItem(chipItemId)
 			local chipSlotNum = packSlot:getChipSlotNum() or 0
 
 			for i = 1, chipSlotNum do
-				if packSlot:checkChipSlotValid(i) then
-					local slotChipType = packSlot:getChipType(i)
+				if self:canInsertChip(chipItemId, packSlot, i) then
+					local chipId = packSlot:getChipId(i)
 
-					if slotChipType == chipType then
-						local chipId = packSlot:getChipId(i)
-
-						if not chipId or chipId == 0 then
-							return equipData, i
-						end
+					if not chipId or chipId == 0 then
+						return equipData, i
 					end
 				end
 			end
@@ -1525,12 +1505,6 @@ function GrabEggBagModel:findChipSlotForItem(chipItemId)
 end
 
 function GrabEggBagModel:findBestChipSlotForItem(chipItemId)
-	local chipType = self:getChipType(chipItemId)
-
-	if not chipType then
-		return nil, nil
-	end
-
 	local fallbackEquip, fallbackIdx
 	local equipList = {
 		self:getWeaponData(),
@@ -1543,7 +1517,7 @@ function GrabEggBagModel:findBestChipSlotForItem(chipItemId)
 			local chipSlotNum = packSlot:getChipSlotNum() or 0
 
 			for i = 1, chipSlotNum do
-				if packSlot:checkChipSlotValid(i) and packSlot:getChipType(i) == chipType then
+				if self:canInsertChip(chipItemId, packSlot, i) then
 					local chipId = packSlot:getChipId(i)
 
 					if not chipId or chipId == 0 then

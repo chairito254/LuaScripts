@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMainPage\\HomelandMainPageCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMainPage\\HomelandMainPageCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandMainPageCtrl")
 local MessageName = require("Const.MessageName")
@@ -340,9 +340,9 @@ function HomelandMainPageCtrl:showHomeCarRenameInput()
 
 		return true
 	end, nil, {
+		noSensitiveWordsCheck = true,
 		errorHide = true,
 		characterLimit = 20,
-		noSensitiveWordsCheck = true,
 		text = self.homeCarBaseInfo.name
 	})
 end

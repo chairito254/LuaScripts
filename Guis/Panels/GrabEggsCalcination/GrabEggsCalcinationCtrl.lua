@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsCalcinationCtrl")
 local Class = require("Core.Framework.Class")
@@ -627,6 +627,8 @@ function GrabEggsCalcinationCtrl:renderItem(uButton, index, data)
 		local itemObjRef = itemGrabEggs96UWidget:GetComponent("ObjectReference")
 
 		if itemObjRef then
+			LuaUIUtils.bindGrabEggSelectEffect(itemGrabEggs96UWidget, itemObjRef:GetRefValue("vXSelectUContainer"))
+
 			local itemIconUImage = itemObjRef:GetRefValue("itemIconUImage")
 
 			if itemIconUImage then

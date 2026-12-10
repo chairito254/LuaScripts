@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84006213.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84006213.lua
 
 return {
-	dialogueId = 84006213,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 84006213,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -198,16 +198,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 2,
 				npcStaticId = 0,
 				npcId = 0,
 				matchAudioDuration = true,
 				duration = 6.12,
 				disableCamera = false,
-				chatType = 10,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 2
+				chatType = 10
 			},
 			flowIn = {
 				In = 0
@@ -237,6 +241,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -284,14 +291,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 84006458,
-				squeezeFactor = 1,
 				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0

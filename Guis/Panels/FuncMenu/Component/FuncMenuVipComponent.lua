@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\Component\\FuncMenuVipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\Component\\FuncMenuVipComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -177,8 +177,8 @@ function FuncMenuVipComponent:requestMiniProgramUrlLink()
 		uid = uid
 	})
 	local headers = {
-		["Content-Type"] = "application/json",
-		Accept = "application/json"
+		Accept = "application/json",
+		["Content-Type"] = "application/json"
 	}
 	local host = POST_HOSTS[self:getEnvironmentKey()][self:getRegionKey()]
 	local request = HttpRequest(host, nil, HttpRequest.Method.POST, MINI_PROGRAM_URL_LINK_PATH, headers, body, true)

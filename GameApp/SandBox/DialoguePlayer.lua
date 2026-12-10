@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\DialoguePlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\DialoguePlayer.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
@@ -44,17 +44,24 @@ function DialoguePlayer:play()
 		return
 	end
 
+	self.playTimes = (self.playTimes or 0) + 1
+
+	local playTimes = self.playTimes
 	local extraData = {}
 
 	function extraData.customCallback(ret)
+		if not self:isValid() then
+			if self.playTimes == playTimes then
+				self.logger:error("DialoguePlayer customCallback missing shell, itemId=%s graphId=%s", self.id, majorConfig.dialogueGraphId)
+			end
+
+			return
+		end
+
 		local comp = self.shell.gameObject:GetComponent("DialoguePlayer")
 
 		comp:OnCustomCallback(ret)
 	end
-
-	self.playTimes = (self.playTimes or 0) + 1
-
-	local playTimes = self.playTimes
 
 	pg.game.dialogue:playDialogueGraph(majorConfig.dialogueGraphId, function(ret, id)
 		if self.playTimes ~= playTimes then

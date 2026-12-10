@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientNpcDuelDungeon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientNpcDuelDungeon.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -714,8 +714,8 @@ function ClientNpcDuelDungeon:npcDuelBotSwitchPet()
 	botEntity.controlState = Const.CONTROL_STATE_CONTROL
 
 	local extraData = {
-		ignoreCamera = true,
-		forcePlay = true
+		forcePlay = true,
+		ignoreCamera = true
 	}
 	local param = {
 		clientSwitchReason = Const.CLIENT_SWITCH_REASON.NpcDuel
@@ -1144,6 +1144,7 @@ end
 function ClientNpcDuelDungeon:destroy()
 	if pg.game.npcDuel then
 		pg.game.npcDuel:npcDuelRemoveAreaEffect()
+		pg.game.npcDuel:markLeavingNpcDuel()
 	end
 
 	pg.global.ui:show(UIConst.UI_ID_HUD_V2)

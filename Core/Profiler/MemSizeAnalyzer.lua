@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemSizeAnalyzer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemSizeAnalyzer.lua
 
 local SIZE = {
+	UPVAL_CLOSED = 32,
 	PROTO_BASE = 128,
 	THREAD_DEFAULT_STACK = 40,
 	THREAD_SLOT = 16,
@@ -17,8 +18,7 @@ local SIZE = {
 	TAB_ARRAY_SLOT = 16,
 	TAB_HEADER = 56,
 	TVALUE = 16,
-	GCHEADER = 8,
-	UPVAL_CLOSED = 32
+	GCHEADER = 8
 }
 local SKIP_NAMES = {
 	BddDataMgr = true
@@ -493,11 +493,11 @@ function MemSizeAnalyzer:analyze(rootName, rootObj)
 	rawset(self._nodes, NODE_MARKER, true)
 
 	local vroot = {
-		name = "__root__",
-		domsize = 0,
 		shallow = 0,
 		typename = "root",
 		id = 0,
+		domsize = 0,
+		name = "__root__",
 		children = {},
 		parents = {},
 		dominated = {},

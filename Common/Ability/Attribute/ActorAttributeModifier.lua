@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Attribute\\ActorAttributeModifier.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Attribute\\ActorAttributeModifier.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -381,7 +381,7 @@ function ActorAttributeModifier.processReduceCurTpRate(actorCombatAttribute, att
 	local tpPowerRate = casterBodyShapeEffectData and casterBodyShapeEffectData.TpPowerRate or 1
 	local tpResistRate = targetBodyShapeEffectData and targetBodyShapeEffectData.TpResistRate or 1
 	local tpDamFixRate = combatContext and combatContext.lvModifyData.tpDamFixRate or 1
-	local elementTpReduceRate = CombatActionTool.getElementTpReduceAddRatio(owner, elementType)
+	local elementTpReduceRate = CombatActionTool.getElementTpReduceAddRatio(owner, elementType, combatContext)
 	local rawValue = value
 
 	value = value * tpPower * tpDamFixRate * elementTpReduceRate * tpPowerRate / tpResistRate

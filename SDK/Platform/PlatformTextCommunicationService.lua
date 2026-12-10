@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformTextCommunicationService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformTextCommunicationService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
@@ -12,9 +12,9 @@ local PlatformTextCommunicationService = {}
 
 PlatformTextCommunicationService.PERMISSION_NAME = {
 	LocalPrivacyText = "LocalCommunicatePrivacyText",
-	Voice = "CommunicateUsingVoice",
+	Text = "CommunicateUsingText",
 	LocalPrivacyVoice = "LocalCommunicatePrivacyVoice",
-	Text = "CommunicateUsingText"
+	Voice = "CommunicateUsingVoice"
 }
 PlatformTextCommunicationService.TIP_DEDUPE_INTERVAL = 1
 PlatformTextCommunicationService.TIP_KEY_ALIAS = {
@@ -32,16 +32,16 @@ PlatformTextCommunicationService.state = {
 	localPrivilegePendingByPermission = {}
 }
 PlatformTextCommunicationService.Decision = {
-	Allow = "allow",
-	Unknown = "unknown",
 	Deny = "deny",
+	Unknown = "unknown",
+	Allow = "allow",
 	Fallback = "fallback"
 }
 PlatformTextCommunicationService.LocalUserGeneratedContentPrivacy = {
-	Allow = "allow",
-	Blocked = "blocked",
 	Fallback = "fallback",
-	FriendsOnly = "friends_only"
+	FriendsOnly = "friends_only",
+	Allow = "allow",
+	Blocked = "blocked"
 }
 PlatformTextCommunicationService.PermissionName = PlatformTextCommunicationService.PERMISSION_NAME
 

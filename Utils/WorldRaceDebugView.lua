@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\WorldRaceDebugView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\WorldRaceDebugView.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -10,9 +10,9 @@ local Time = require("Core.Common.Time")
 local logger = LoggerManager.getLogger("WorldRaceDebugView")
 local GmCS = CS.FunPlus.WorldX.Utils.GmToolUtils
 local WorldRaceDebugView = {
-	_localLastCheckpointIndex = -1,
 	_enabled = false,
 	TICK_INTERVAL = 0.1,
+	_localLastCheckpointIndex = -1,
 	MODE_NAMES = {
 		[WorldRaceDungeonConst.MODE.UNKNOWN] = "UNKNOWN",
 		[WorldRaceDungeonConst.MODE.SINGLE] = "SINGLE",

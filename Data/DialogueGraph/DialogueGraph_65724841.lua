@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65724841.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65724841.lua
 
 return {
 	schema = 1,
@@ -42,8 +42,9 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcStaticId = -1,
+				skipTime = 0,
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 401026,
 				matchAudioDuration = true,
 				duration = 2,
@@ -51,8 +52,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Happy",
-				skipTime = 0,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {
@@ -90,8 +94,10 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
+				skipTime = 0,
+				portCount = 1,
+				activePanelAnim = false,
 				npcId = 401026,
 				matchAudioDuration = true,
 				duration = 4,
@@ -99,7 +105,9 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -124,8 +132,9 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcStaticId = -1,
+				skipTime = 0,
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 401026,
 				matchAudioDuration = true,
 				duration = 4,
@@ -133,8 +142,11 @@ return {
 				chatType = 5,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Happy",
-				skipTime = 0,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\MultiPetFollowStateMachine.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\MultiPetFollowStateMachine.lua
 
 local Class = require("Core.Framework.Class")
 local State = require("Common.Container.FSM.State")
@@ -9,8 +9,8 @@ local PlayableConst = require("Common.Const.PlayableConst")
 local PlayableAnimGroupKey = CS.FunPlus.WorldX.Animations.PlayableAnimGroupKey
 local TagMask = CS.FunPlus.WorldX.Animations.TagMask
 local FollowStateName = {
-	Idle = 1,
-	Run = 2
+	Run = 2,
+	Idle = 1
 }
 local MultiPetFollowIdleState = Class.LiteClass("MultiPetFollowIdleState", State)
 
@@ -218,9 +218,9 @@ function MultiPetFollowStateMachine:applyRunAnimOverride()
 	}
 
 	owner:setAnimGroupData(PlayableConst.AnimGroupKey.Max, {
-		playSpecialIdle = false,
 		canJump = false,
 		canDash = false,
+		playSpecialIdle = false,
 		overrideData = overrideData
 	})
 end

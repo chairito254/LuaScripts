@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\Component\\ResearchPointReportComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\Component\\ResearchPointReportComponent.lua
 
 local PetResearchReportSortData = require("Data.pet_research_report_sort_data")
 local Class = require("Core.Framework.Class")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_NPC\\PBT_NPC_LeadPatrol_WaitPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_NPC\\PBT_NPC_LeadPatrol_WaitPlayer.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,36 +6,36 @@ local PBT_NPC_LeadPatrol_WaitPlayer = {
 	behavior = {
 		version = 5,
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_NPC/PBT_NPC_LeadPatrol_WaitPlayer",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_NPC/PBT_NPC_LeadPatrol_WaitPlayer",
 		properties = {},
 		pars = {
 			{
 				const = 0,
 				type = "int",
-				name = "tLeadTargetActorId",
-				value = "0"
+				value = "0",
+				name = "tLeadTargetActorId"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "3",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "2",
+						class = "Sequence",
 						properties = {},
 						attachments = {
 							{
 								effector = false,
-								transition = false,
-								id = "11",
 								precondition = true,
 								class = "Precondition",
+								id = "11",
+								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -79,8 +79,8 @@ local PBT_NPC_LeadPatrol_WaitPlayer = {
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "6",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -114,8 +114,8 @@ local PBT_NPC_LeadPatrol_WaitPlayer = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "9",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -149,8 +149,8 @@ local PBT_NPC_LeadPatrol_WaitPlayer = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "8",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -178,8 +178,8 @@ local PBT_NPC_LeadPatrol_WaitPlayer = {
 				},
 				{
 					node = {
-						class = "True",
 						id = "7",
+						class = "True",
 						properties = {},
 						attachments = {},
 						children = {}

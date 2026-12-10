@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\PropListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\PropListComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ItemConst = require("Common.Const.ItemConst")
@@ -592,8 +592,7 @@ function PropListComponent:onRenderPropItem(button, index, data)
 	local exclusiveUContainer = objectReference:GetRefValue("exclusiveUContainer")
 	local noneUWidget = objectReference:GetRefValue("noneUWidget")
 	local txtNoneName = objectReference:GetRefValue("txtNoneName")
-	local timeCountDownTransform = button.transform:Find("PanelCardRoot/PanelCard/Addon/TimeCountDown")
-	local timeCountDownUContainer = NotNil(timeCountDownTransform) and timeCountDownTransform:GetComponent("UContainer")
+	local timeCountDownUContainer = objectReference:GetRefValue("timeCountDownUContainer")
 	local ttlState = ItemTTLUtils.getState(data.packSlot, Time.secondCache)
 	local ttlUnavailable = ttlState == ItemTTLUtils.STATE_NOT_STARTED or ttlState == ItemTTLUtils.STATE_EXPIRED
 	local isCatchBallState = self.model:isInOperationState(self.model.STATE_CATCHBALL)
@@ -663,9 +662,8 @@ function PropListComponent:onRenderPropItem(button, index, data)
 
 		if showTTL then
 			local function refreshCountDown()
-				local contentTransform = timeCountDownUContainer.content.transform
-				local txtNameTransform = contentTransform:Find("CountDown/TxtName")
-				local txtName = txtNameTransform:GetComponent("USDFText")
+				local countDownObjectReference = timeCountDownUContainer.content:GetComponent("ObjectReference")
+				local txtName = countDownObjectReference:GetRefValue("txtNameUSDFText")
 				local countDownText = LuaUIUtils.formatItemTTLRemaining(data.packSlot, Time.secondCache)
 
 				ClientTextUtils.setText(txtName, countDownText)

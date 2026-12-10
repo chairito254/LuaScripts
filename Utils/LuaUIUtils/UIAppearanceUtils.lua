@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIAppearanceUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIAppearanceUtils.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -130,6 +130,17 @@ return function(LuaUIUtils)
 		end
 	end
 
+	function LuaUIUtils.getClothesSlotState(slotId, clothesId)
+		if clothesId == nil then
+			local pointData = AppearancePointData[slotId]
+			local isFree = pointData and pointData.hidden ~= 1 and (pointData.costNum == nil or pointData.costNum == 0)
+
+			return isFree and LuaUIUtils.SLOT_STATE.EMPTY or LuaUIUtils.SLOT_STATE.LOCKED
+		end
+
+		return LuaUIUtils.isClothesBelongToSlot(clothesId, slotId) and LuaUIUtils.SLOT_STATE.HAVE or LuaUIUtils.SLOT_STATE.EMPTY
+	end
+
 	function LuaUIUtils.getClothesInfo(entity, clothesId, customShow)
 		local res = {}
 		local claimed = AppearanceOwnershipUtils.isOwned(entity, clothesId)
@@ -196,7 +207,7 @@ return function(LuaUIUtils)
 		local suitId
 		local comparedList = {}
 
-		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = customShow and customShow[slotId] or entity.curShow.customShow[slotId]
 
 			if entity.getAppearanceConfigId then
@@ -310,7 +321,7 @@ return function(LuaUIUtils)
 		local res = {}
 		local curCustomShow = entity.curShow.customShow or {}
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = curCustomShow[partId]
 
 			if clothesId ~= 0 and LuaUIUtils.isClothesBelongToSlot(clothesId, partId) then

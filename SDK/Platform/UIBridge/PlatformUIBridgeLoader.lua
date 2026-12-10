@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\PlatformUIBridgeLoader.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\PlatformUIBridgeLoader.lua
 
 if pg.isReloading then
 	return
@@ -186,14 +186,14 @@ loader.registerDynamicHooks("Guis.Panels.HomeStationManage.Component.HomeCurrent
 })
 loader.registerDynamicHooks("Utils.PetManagementUtils", "SDK.Platform.UIBridge.ImpPlatformDetailComponent", {
 	{
-		hookName = "refreshPetUtilSourcePlayerName",
-		methodName = "refreshSourcePlayerName"
+		methodName = "refreshSourcePlayerName",
+		hookName = "refreshPetUtilSourcePlayerName"
 	}
 }, "_platformImpPlatformDetailComponent")
 loader.registerDynamicHooks("Guis.Panels.PetManagement.Component.DetailComponent", "SDK.Platform.UIBridge.ImpPlatformDetailComponent", {
 	{
-		hookName = "refreshDetailSourcePlayerName",
-		methodName = "refreshSourcePlayerName"
+		methodName = "refreshSourcePlayerName",
+		hookName = "refreshDetailSourcePlayerName"
 	}
 })
 loader.registerDynamicHooks("Guis.Panels.InfoPlayerCard.InfoPlayerCardCtrl", "SDK.Platform.UIBridge.ImpPlatformInfoPlayerCardCtrl", {
@@ -311,12 +311,12 @@ loader.registerDynamicHooks("Guis.Panels.TopLogo.Component.TopLogoCombatComponen
 }, "_platformTopLogoOnlineID")
 loader.registerDynamicMembers("Guis.Panels.Chat.Component.FriendTabComponent", "SDK.Platform.UIBridge.ImpPlatformFriendTabComponent", {
 	{
-		memberType = "value",
-		fieldName = "ConsolePlatformType"
+		fieldName = "ConsolePlatformType",
+		memberType = "value"
 	},
 	{
-		memberType = "value",
-		fieldName = "FriendChannelType"
+		fieldName = "FriendChannelType",
+		memberType = "value"
 	},
 	{
 		fieldName = "getConsolePlatformType"
@@ -757,6 +757,7 @@ loader.registerDynamicHooks("Guis.Panels.Login.LoginCtrl", "SDK.Platform.UIBridg
 		methodName = "shouldDeferLoginWatchdog"
 	}
 }, "_platformImpPlatformLoginCtrl")
+loader.registerDynamicHook("SDK.SDKManager", "getAutoLoginBlockReason", "SDK.Platform.UIBridge.ImpPlatformLoginCtrl")
 loader.registerDynamicHooks("Entities.LoginAgent", "SDK.Platform.UIBridge.ImpPlatformLoginAgent", {
 	{
 		methodName = "_enrichLoginExtraInfo"
@@ -1017,8 +1018,8 @@ loader.registerDynamicHooks("GameApp.Chat.ChatSystem", "SDK.Platform.EntityMixin
 		methodName = "getVisibleChannelMessageListData"
 	},
 	{
-		hookName = "shouldShowPlatformMessage",
-		methodName = "shouldShowChatMessagePresentation"
+		methodName = "shouldShowChatMessagePresentation",
+		hookName = "shouldShowPlatformMessage"
 	},
 	{
 		methodName = "getChatGroupDisplayName"

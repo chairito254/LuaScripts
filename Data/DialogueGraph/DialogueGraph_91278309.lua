@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91278309.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91278309.lua
 
 return {
-	dialogueId = 91278309,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91278309,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -57,8 +57,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 9108085,
 				disablePresetLookAtVInput = true,
+				dialogueIdVInput = 9108085,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -66,16 +66,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				blackScreenPlayType = 0,
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
-				chatType = 2,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 2,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 2,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -116,10 +120,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
-				staticIdVInput = -1251227112,
 				speedVInput = 0.75,
 				moveTypeVInput = 4,
+				maxLimitTimeVInput = 10,
+				staticIdVInput = -1251227112,
 				targetEulerAngleVInput = {
 					0,
 					49.5,
@@ -132,29 +136,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							time = 0,
 							weightedMode = 0,
 							value = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							outWeight = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
+							time = 1,
 							weightedMode = 0,
 							value = 1,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							outWeight = 0,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -174,8 +177,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Love",
-				staticIdVInput = -1251227112
+				staticIdVInput = -1251227112,
+				playableStateVInput = "Behav_Love"
 			},
 			fields = {
 				templateId = 5200041,
@@ -199,10 +202,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
-				staticIdVInput = -1251227112,
 				speedVInput = 0.75,
 				moveTypeVInput = 4,
+				maxLimitTimeVInput = 10,
+				staticIdVInput = -1251227112,
 				targetEulerAngleVInput = {
 					0,
 					230.6,
@@ -215,29 +218,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							time = 0,
 							weightedMode = 0,
 							value = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							outWeight = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
+							time = 1,
 							weightedMode = 0,
 							value = 1,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							outWeight = 0,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -257,9 +259,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = -1251227112,
 				playableStateVInput = "Behav_DoubtStart",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = -1251227112
 			},
 			fields = {
 				templateId = 5200041,
@@ -288,10 +290,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
-				staticIdVInput = -1251227112,
 				speedVInput = 0.75,
 				moveTypeVInput = 4,
+				maxLimitTimeVInput = 10,
+				staticIdVInput = -1251227112,
 				targetEulerAngleVInput = {
 					0,
 					180,
@@ -304,29 +306,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							time = 0,
 							weightedMode = 0,
 							value = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							outWeight = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
+							time = 1,
 							weightedMode = 0,
 							value = 1,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							outWeight = 0,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -346,10 +347,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
-				staticIdVInput = -1251227112,
 				speedVInput = 0.75,
 				moveTypeVInput = 4,
+				maxLimitTimeVInput = 10,
+				staticIdVInput = -1251227112,
 				targetPositionVInput = {
 					31.37,
 					25,
@@ -357,29 +358,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							time = 0,
 							weightedMode = 0,
 							value = 0,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							outWeight = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
+							time = 1,
 							weightedMode = 0,
 							value = 1,
+							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							outWeight = 0,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -399,8 +399,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Love",
-				staticIdVInput = -1251227112
+				staticIdVInput = -1251227112,
+				playableStateVInput = "Behav_Love"
 			},
 			fields = {
 				templateId = 5200041,
@@ -441,14 +441,14 @@ return {
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91288571,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -479,7 +479,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -515,6 +514,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 2
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

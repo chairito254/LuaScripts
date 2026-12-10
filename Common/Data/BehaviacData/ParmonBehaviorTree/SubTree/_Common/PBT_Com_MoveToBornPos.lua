@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Common\\PBT_Com_MoveToBornPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Common\\PBT_Com_MoveToBornPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_MoveToBornPos = {
 	behavior = {
-		version = 5,
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Common/PBT_Com_MoveToBornPos",
+		version = 5,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0:",
 				name = "bornPos",
+				value = "0:",
 				type = "vector<float>",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "3",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "7",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -49,15 +49,15 @@ local PBT_Com_MoveToBornPos = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "4",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "1",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -106,8 +106,8 @@ local PBT_Com_MoveToBornPos = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "9",
+									class = "Action",
 									properties = {
 										{
 											Method = {

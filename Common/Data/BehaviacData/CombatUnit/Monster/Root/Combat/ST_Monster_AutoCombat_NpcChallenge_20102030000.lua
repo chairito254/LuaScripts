@@ -1,86 +1,86 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20102030000.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20102030000.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_20102030000 = {
 	behavior = {
 		useForRoute = false,
-		version = 70,
 		agenttype = "PetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20102030000",
+		version = 70,
 		properties = {},
 		pars = {
 			{
-				name = "CurrentEP",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "CurrentEP"
 			},
 			{
-				name = "maxSkillDist",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "maxSkillDist"
 			},
 			{
-				name = "skillStopDist",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "skillStopDist"
 			},
 			{
-				name = "goBackDist",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "goBackDist"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "tSkillUsed",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "tSkillUsed"
 			},
 			{
-				name = "skillId",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "skillId"
 			},
 			{
-				name = "CurrentDistToTarget",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentHpPercent",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "CurrentHpPercent"
 			},
 			{
-				name = "Weight_RunBack",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "Weight_RunBack"
 			},
 			{
-				name = "BlackHole",
+				type = "int",
 				const = 4,
-				type = "int",
-				value = "4"
+				value = "4",
+				name = "BlackHole"
 			},
 			{
-				name = "Noise",
-				const = 6,
 				type = "int",
-				value = "6"
+				const = 6,
+				value = "6",
+				name = "Noise"
 			}
 		},
 		attachments = {},

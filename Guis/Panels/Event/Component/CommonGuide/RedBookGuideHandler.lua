@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CommonGuide\\RedBookGuideHandler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CommonGuide\\RedBookGuideHandler.lua
 
 local Class = require("Core.Framework.Class")
 local GuideHandlerBase = require("Guis.Panels.Event.Component.CommonGuide.GuideHandlerBase")
@@ -169,15 +169,15 @@ function RedBookGuideHandler:_refreshRedBook()
 
 	local rightRefs = {
 		{
-			txt = "txtTask1",
 			get = "getUButton1",
+			txt = "txtTask1",
 			root = "rightBtn1UButton",
 			goto_ = "btnTask1",
 			reward = "rewardTask1"
 		},
 		{
-			txt = "txtTask2",
 			get = "getUButton2",
+			txt = "txtTask2",
 			root = "rightBtn2UButton",
 			goto_ = "btnTask2",
 			reward = "rewardTask2"

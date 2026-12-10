@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakSprint.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakSprint.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SneakSprint = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_SneakSprint",
 		version = 5,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				type = "int",
 				const = 0,
-				value = "0",
-				name = "tTargetId"
+				name = "tTargetId",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Condition",
 						id = "2",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -49,15 +49,15 @@ local PBT_SneakSprint = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "4",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "6",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -94,8 +94,8 @@ local PBT_SneakSprint = {
 							},
 							{
 								node = {
-									class = "True",
 									id = "7",
+									class = "True",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -106,8 +106,8 @@ local PBT_SneakSprint = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "5",
+						class = "Action",
 						properties = {
 							{
 								Method = {

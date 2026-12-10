@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10693.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10693.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10693 = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10693",
-		useForRoute = false,
 		version = 160,
+		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10693",
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
+				const = 0,
+				value = "0",
 				name = "tSkill_ComboAttack",
-				value = "0",
-				const = 0
+				type = "int"
 			},
 			{
-				type = "float",
+				const = 0,
+				value = "0",
 				name = "skillStopDist",
-				value = "0",
-				const = 0
+				type = "float"
 			},
 			{
-				type = "int",
+				const = 0,
+				value = "0",
 				name = "tPlayer",
-				value = "0",
-				const = 0
+				type = "int"
 			},
 			{
-				type = "int",
-				name = "FirstAbsorb",
+				const = 0,
 				value = "0",
-				const = 0
+				name = "FirstAbsorb",
+				type = "int"
 			}
 		},
 		attachments = {},

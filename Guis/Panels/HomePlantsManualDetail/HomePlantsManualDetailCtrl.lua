@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomePlantsManualDetail\\HomePlantsManualDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomePlantsManualDetail\\HomePlantsManualDetailCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomePlantsManualDetailCtrl")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -57,8 +57,8 @@ function HomePlantsManualDetailCtrl:addListener()
 		end
 
 		pg.global.ui.commonItemTip:open({
-			showConfirmBtn = true,
 			num = 1,
+			showConfirmBtn = true,
 			id = data.itemId,
 			targetRect = button,
 			btnDataList = {

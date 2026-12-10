@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameCountTime\\GameCountTimeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameCountTime\\GameCountTimeCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -22,7 +22,7 @@ end
 
 function GameCountTimeCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
-	self.view.widget:TryChangePage("State", 1)
+	self.view:showCountDown(self, 3)
 	self:startTimer(function()
 		if info and info.callback then
 			info.callback()

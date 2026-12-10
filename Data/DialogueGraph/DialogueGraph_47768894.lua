@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_47768894.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_47768894.lua
 
 return {
 	startNodeId = 1,
@@ -34,12 +34,12 @@ return {
 				}
 			},
 			fields = {
+				cameraPreset = 0,
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 1,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -65,17 +65,21 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				blackScreenIntervalTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				blackScreenPlayType = 0,
 				anim = "Attack01",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
 				animCfg = {
 					[1] = "Attack01",
 					[2] = {
@@ -108,17 +112,21 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 25,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				blackScreenIntervalTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				blackScreenPlayType = 0,
 				anim = "Attack01",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
 				animCfg = {
 					[1] = "Attack01",
 					[2] = {
@@ -151,17 +159,21 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 3,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				blackScreenIntervalTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				blackScreenPlayType = 0,
 				anim = "Attack01",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
 				animCfg = {
 					[1] = "Attack01",
 					[2] = {
@@ -194,17 +206,21 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				blackScreenIntervalTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				blackScreenPlayType = 0,
 				anim = "Attack04",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
 				animCfg = {
 					[1] = "Attack04",
 					[2] = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10693.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10693.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -4125,11 +4125,11 @@ local ST_Monster_AutoCombat_NpcChallenge_10693 = {
 																																				},
 																																				attachments = {
 																																					{
-																																						class = "Precondition",
 																																						transition = false,
-																																						id = "356",
 																																						effector = false,
 																																						precondition = true,
+																																						id = "356",
+																																						class = "Precondition",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -4269,11 +4269,11 @@ local ST_Monster_AutoCombat_NpcChallenge_10693 = {
 																																							properties = {},
 																																							attachments = {
 																																								{
-																																									class = "Effector",
 																																									transition = false,
-																																									id = "1288",
 																																									effector = true,
 																																									precondition = false,
+																																									id = "1288",
+																																									class = "Effector",
 																																									properties = {
 																																										{
 																																											Operator = "Invalid"
@@ -4435,11 +4435,11 @@ local ST_Monster_AutoCombat_NpcChallenge_10693 = {
 																														properties = {},
 																														attachments = {
 																															{
-																																class = "Effector",
 																																transition = false,
-																																id = "1288",
 																																effector = true,
 																																precondition = false,
+																																id = "1288",
+																																class = "Effector",
 																																properties = {
 																																	{
 																																		Operator = "Invalid"

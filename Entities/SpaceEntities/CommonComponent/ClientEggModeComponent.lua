@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEggModeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEggModeComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -8,6 +8,9 @@ local logger = LoggerManager.getLogger("ClientEggModeComponent")
 local LoggerConst = require("Core.Log.LoggerConst")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
+local UIConst = require("Const.UIConst")
+local EventConst = require("Common.Const.EventConst")
+local RobEggConst = require("Common.Const.RobEggConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local InteractionConst = require("Common.Const.InteractionConst")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -27,7 +30,17 @@ local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
+local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
+local PhysicsUtils = require("Common.Utils.PhysicsUtils")
+local Vector3 = Vector3
 local ROB_EGG_PVP_DEATH_EFFECT_RES = "$Eff_Env_GrabEgg_Pvp_AvatarDie.prefab"
+local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE = 0.25
+local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD = 0.1
+local LAYER_EGG_UNDERPLACE_SCENE = 20
+local HUGE_EGG_HIT_KNOCKBACK_WALL_MASK = bit.bor(bit.lshift(1, ClientConst.LayerDefine.LAYER_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_AIR_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_NO_CLIMBING_SCENE), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOCLIMB), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOACROSS), bit.lshift(1, LAYER_EGG_UNDERPLACE_SCENE))
+local HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK = CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_LAYERS
+local HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO = 0.5
+local HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN = 0.01
 local ClientEggModeComponent = class.Component("ClientEggModeComponent")
 
 function ClientEggModeComponent:ctor()
@@ -53,6 +66,113 @@ function ClientEggModeComponent:start()
 
 	if ToBool(self.controlEggId) then
 		self:switchToEgg(false)
+	end
+
+	if self ~= pg.me and self.fallenEggMode then
+		self:onFallenEggModeChange(false, true)
+	end
+end
+
+function ClientEggModeComponent:getFallenEggAidRatio()
+	local duration = math.max(SysConfigData.DEATH_EGG_SELF_RESCUE_TIME or 15, 0.01)
+	local progress = self.fallenEggAidProgress or 0
+
+	if (self.fallenEggAidRate or 0) > 0 and self.fallenAidEndTime > 0 then
+		progress = duration - math.max(0, self.fallenAidEndTime - self:getGameTime()) * self.fallenEggAidRate
+	end
+
+	return math.clamp(progress / duration, 0, 1)
+end
+
+function ClientEggModeComponent:refreshFallenEggAidUI()
+	if not self.fallenEggMode then
+		return
+	end
+
+	self:ensureAndExecuteTplComMethod(UIConst.TOPLOGO_COMPONENT.TEAM_MATE, "setStateType", self:FALLEN_AID_ST() and UIConst.TOPLOGO_TEAM_MATE_STATE.AID or UIConst.TOPLOGO_TEAM_MATE_STATE.FALLEN)
+	pg.global.eventEmitter:emit(EventConst.ON_ALLY_MARK_STATE_CHANGED, self.id)
+end
+
+function ClientEggModeComponent:onFallenEggAidProgressChange(old, new)
+	if self ~= pg.me or not self.fallenEggMode or old == new then
+		return
+	end
+
+	if self.fallenEggAidHideTimer then
+		self:removeTimer(self.fallenEggAidHideTimer)
+	else
+		pg.global.ui.tips:showControlPanel(Time.realSecondCache + 1800, pg.getGameString("FALLEN_EGG_AID_TITLE"), 1, Time.realSecondCache, function()
+			if self.destroyed or not self.fallenEggMode then
+				return nil
+			end
+
+			return self:getFallenEggAidRatio()
+		end, self:getAiIdByGroupId(RobEggConst.FALLEN_EGG_SELF_AI_GROUP_ID))
+	end
+
+	self.fallenEggAidHideTimer = self:addTimer(SysConfigData.DEATH_EGG_SELF_HUDTXT_TIME or 2, function()
+		self:clearFallenEggAidToast()
+	end)
+end
+
+function ClientEggModeComponent:clearFallenEggAidToast()
+	if self.fallenEggAidHideTimer then
+		self:removeTimer(self.fallenEggAidHideTimer)
+
+		self.fallenEggAidHideTimer = nil
+
+		pg.global.ui.tips:hideControlPanel()
+	end
+end
+
+function ClientEggModeComponent:onFallenEggModeChange(old, new)
+	if self == pg.me and self.eModel then
+		self:onEggModeSpeedRatioChange()
+	end
+
+	self:refreshTopLogoHeight()
+	self:refreshTopLogoAliveGate()
+	self:refreshTopLogoVisibleGate()
+
+	if new then
+		if self == pg.me and not old then
+			self:clearFallenEggAidToast()
+			pg.global.ui.tips:hideControlPanel()
+		end
+
+		if self.isInPlayerTrigger then
+			self:onLeaveInteractTrigger()
+		end
+
+		if self:isControllingEgg() then
+			self:switchToEgg(false)
+		end
+
+		self:refreshFallenEggAidUI()
+	end
+
+	if self == pg.me then
+		pg.game:setModuleEnable("FallenEgg", ClientConst.ModuleKey.PetLink, not new)
+
+		if new then
+			facade:SendMessageCommand(MessageName.ENTER_LIFE_FALLEN)
+
+			if not old then
+				self:tryRefreshAiIds(true, RobEggConst.FALLEN_EGG_SELF_AI_GROUP_ID, false)
+			end
+		else
+			self:clearFallenEggAidToast()
+		end
+	end
+
+	facade:sendMsgToUI(MessageName.TEAM_PLAYER_STATE_CHANGED, {
+		uid = self.uid,
+		state = self.life,
+		fallenEggMode = new
+	})
+
+	if pg.game and pg.game.map and pg.game.map.refreshAllyMarks then
+		pg.game.map:refreshAllyMarks()
 	end
 end
 
@@ -159,6 +279,7 @@ function ClientEggModeComponent:createFollowSprite()
 end
 
 function ClientEggModeComponent:destroy()
+	self:clearFallenEggAidToast()
 	self:cancelSpriteMasterReconcile()
 	self:clearEggDashHitReport()
 
@@ -436,7 +557,7 @@ function ClientEggModeComponent:switchToEgg(needAnim)
 		return
 	end
 
-	if needAnim and self.isModelLoaded and pg.pawn:checkCanChangeModelBeforeInteract() then
+	if needAnim and not self.fallenEggMode and not ToBool(eggEnt.fallenPlayerId) and self.isModelLoaded and pg.pawn:checkCanChangeModelBeforeInteract() then
 		self:playPlayerToEggAnim(eggEnt)
 	else
 		self:completeSwitchToEgg(eggEnt)
@@ -496,6 +617,106 @@ function ClientEggModeComponent:setupRobEggPhysicsController(eggEnt)
 	end
 
 	return true
+end
+
+function ClientEggModeComponent:tryHandleHugeEggHitKnockback(srcActorId, isFromThorns)
+	if not self:isControllingEgg() then
+		return
+	end
+
+	local eggEnt = self:getCurControllingEgg()
+
+	if not eggEnt or eggEnt.subType ~= Const.ROB_EGG_TYPE.SUPER_BIG then
+		return
+	end
+
+	if isFromThorns or self ~= pg.me then
+		return true
+	end
+
+	local now = self:getGameTime()
+	local knockbackCd = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_CD or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD
+
+	if self.lastHugeEggHitKnockbackTime and knockbackCd > now - self.lastHugeEggHitKnockbackTime then
+		return true
+	end
+
+	local thornsCd = AbilitySettingGlobalConstData.thornsCollisionCd or 0.1
+	local isThornsKnockback = self.lastThornsCollisionTime and thornsCd > now - self.lastThornsCollisionTime
+
+	if isThornsKnockback or self:THORNS_HIT_ST() or not eggEnt.eModel or not eggEnt:hasEModelComponent(Const.COMPONENT_IDX_PHYSX) then
+		return true
+	end
+
+	local sourceEntity = srcActorId and pg.getEntityByActorId(srcActorId)
+
+	if not sourceEntity or sourceEntity.space ~= self.space then
+		return true
+	end
+
+	local direction = eggEnt:getHitPosition() - sourceEntity:getPosition()
+
+	direction.y = 0
+
+	local distance = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_DISTANCE or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE
+
+	if distance <= 0 or direction:SqrMagnitude() <= 0.0001 then
+		return true
+	end
+
+	Vector3.SetNormalize(direction)
+
+	distance = self:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, distance)
+
+	if distance <= 0 then
+		self.lastHugeEggHitKnockbackTime = now
+
+		return true
+	end
+
+	local fromPos = eggEnt:getPosition()
+	local toPos = fromPos + direction:Mul(distance)
+
+	self.lastHugeEggHitKnockbackTime = now
+
+	eggEnt:forceSetPosEx(toPos.x, toPos.y, toPos.z, false)
+
+	return true
+end
+
+function ClientEggModeComponent:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, desiredDistance)
+	local radius, height = eggEnt:getEggPhysxData()
+
+	if not radius or not height then
+		return 0
+	end
+
+	local center = eggEnt:getHitPosition()
+	local rightX, rightZ = -direction.z, direction.x
+	local capsuleHalfSegment = math.max(height * 0.5 - radius, 0)
+	local capsuleAxis = eggEnt:getRotation():MulVec3(Vector3.constUp)
+	local frontRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * direction.x + capsuleAxis.z * direction.z)
+	local sideRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * rightX + capsuleAxis.z * rightZ)
+	local sideOffset = sideRadius * HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO
+	local safeDistance = desiredDistance
+
+	for lane = -1, 1 do
+		local laneSideOffset = sideOffset * lane
+		local centerOrigin = Vector3.New(center.x + rightX * laneSideOffset, center.y, center.z + rightZ * laneSideOffset)
+		local hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance + frontRadius + HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, HUGE_EGG_HIT_KNOCKBACK_WALL_MASK)
+
+		if hit then
+			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - frontRadius - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
+		end
+
+		hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance, HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK)
+
+		if hit then
+			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
+		end
+	end
+
+	return safeDistance
 end
 
 function ClientEggModeComponent:recoverToPlayer(eggEntId)
@@ -774,8 +995,8 @@ function ClientEggModeComponent:tryDeformToEggMan(templateId)
 	end
 
 	self:deformTo(eggManData, {
-		isEggManMode = true,
 		isPuppet = true,
+		isEggManMode = true,
 		templateId = templateId
 	})
 

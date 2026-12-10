@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76513913.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76513913.lua
 
 return {
+	dialogueId = 76513913,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 76513913,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -37,13 +43,13 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					toplogoComList = {
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true,
 						bubble = true,
 						alert = true,
 						actionState = true,
@@ -52,13 +58,7 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true
+						petExchange = true
 					}
 				}
 			},
@@ -100,12 +100,12 @@ return {
 				}
 			},
 			fields = {
-				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
-				nodeMode = 0
+				nodeMode = 0,
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -136,17 +136,21 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				animLoopEInvoke = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				skipTime = 0.5,
+				portCount = 1,
+				npcStaticId = -1,
+				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				anim = "EnvBehav_ScreenShowStart",
-				npcStaticId = -1,
-				portCount = 1,
-				skipTime = 0.5,
-				blackScreenIntervalTime = 2,
-				npcId = 401050,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -170,8 +174,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 75365378
+				staticIdVInput = 75365378,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662127.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662127.lua
 
 return {
+	startNodeId = 1,
 	dialogueId = 90662127,
 	schema = 1,
-	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,8 +36,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -47,6 +47,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = false,
@@ -60,8 +61,8 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -76,8 +77,7 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						battleRoom = true,
-						actionState = true
+						battleRoom = true
 					}
 				}
 			},
@@ -87,14 +87,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -103,17 +103,17 @@ return {
 			kind = 13,
 			valueIn = {
 				npcIdVInput = {
-					portId = "EntityID",
-					nodeId = 18
+					nodeId = 18,
+					portId = "EntityID"
 				}
 			},
 			fields = {
+				cameraPreset = 2,
 				resetOrientation = true,
 				reactPreset = 2,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 2
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -121,8 +121,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -138,32 +138,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				}
 			}
@@ -175,8 +175,8 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 19
+					nodeId = 19,
+					portId = "EntityID"
 				}
 			},
 			fields = {
@@ -193,10 +193,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				pitchSpeedRatioVInput = 0.016,
 				fovBlendFuncVInput = "Linear",
 				yawSpeedRatioVInput = 0.005,
 				targetZoomVInput = 0.07,
-				pitchSpeedRatioVInput = 0.016,
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -218,16 +218,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 400102,
-				matchAudioDuration = true,
 				duration = 8.5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 400102,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -235,8 +239,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				}
 			}
@@ -249,8 +253,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -266,14 +270,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				}
 			}
@@ -281,8 +285,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				endSkipVInput = true,
-				showAllUIVInput = false
+				showAllUIVInput = false,
+				endSkipVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -290,8 +294,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -307,8 +311,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -324,8 +328,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -346,14 +350,13 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 20
+					nodeId = 20,
+					portId = "EntityID"
 				}
 			},
 			fields = {
 				setRotation = false,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -380,14 +383,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 255,
-				fStop = 10.18,
-				cameraId = 0,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 255,
+				fStop = 10.18,
+				cameraId = 0
 			},
 			flowIn = {
 				In = 0
@@ -395,8 +398,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				}
 			}
@@ -404,8 +407,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 4.2,
 				fovVInput = 30,
+				blendTimeVInput = 4.2,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -423,14 +426,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 338,
-				fStop = 10.18,
-				cameraId = 0,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 338,
+				fStop = 10.18,
+				cameraId = 0
 			},
 			flowIn = {
 				In = 0

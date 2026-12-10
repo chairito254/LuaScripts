@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossBuffComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossBuffComp.lua
 
 local Class = require("Core.Framework.Class")
 local BuffUIUtils = require("Utils.BuffUIUtils")
@@ -7,7 +7,6 @@ local UIConst = require("Const.UIConst")
 local SysConfigData = require("Data.sys_config_data")
 local TimerManager = require("Core.Timer.TimerManager")
 local Prof = require("Guis.Panels.Tips.Items.TopTipArea.BossTitleProfiler")
-local AbilityConst = require("Common.Const.AbilityConst")
 local ToBool = ToBool
 local BossBuffComp = Class.LightClass("BossBuffComp")
 
@@ -345,11 +344,8 @@ function BossBuffComp:refreshEcsAmount(ent)
 	end
 
 	local target = self.owner.curTarget
-	local amountCache = target.ecsAmountCache
-	local maxElementType = amountCache and amountCache.maxElementType
-	local needShow = maxElementType ~= nil and AbilityConst.ECS_ELEMENT_2_ABILITY[maxElementType] ~= nil and amountCache.maxValue > 0
 
-	if not needShow then
+	if not BuffUIUtils.shouldRefreshElementBuff(target, self) then
 		self.elementToplogoUContainer:SetActiveFastest(false)
 		BuffUIUtils.tryDestroyEleBuffsTimer(self)
 		Prof.endSample()

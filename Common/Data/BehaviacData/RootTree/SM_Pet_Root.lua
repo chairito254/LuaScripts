@@ -1,59 +1,59 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Pet_Root.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Pet_Root.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local SM_Pet_Root = {
 	behavior = {
-		version = 8,
-		name = "RootTree/SM_Pet_Root",
 		useForRoute = false,
 		agenttype = "PetAgent",
+		name = "RootTree/SM_Pet_Root",
+		version = 8,
 		properties = {},
 		pars = {
 			{
-				type = "string",
-				const = "",
+				value = "",
 				name = "tCurrentPlan",
-				value = ""
+				const = "",
+				type = "string"
 			},
 			{
-				type = "string",
-				const = "",
+				value = "",
 				name = "tSubTreePath",
-				value = ""
-			},
-			{
-				type = "bool",
-				const = false,
-				name = "tRunPlan",
-				value = "false"
-			},
-			{
-				type = "string",
 				const = "",
+				type = "string"
+			},
+			{
+				value = "false",
+				name = "tRunPlan",
+				const = false,
+				type = "bool"
+			},
+			{
+				value = "",
 				name = "tCurrentPlanId",
-				value = ""
+				const = "",
+				type = "string"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "1",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "2",
+						class = "Sequence",
 						properties = {},
 						attachments = {
 							{
+								id = "13",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "13",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -80,8 +80,8 @@ local SM_Pet_Root = {
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "3",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -103,8 +103,8 @@ local SM_Pet_Root = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "4",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -126,8 +126,8 @@ local SM_Pet_Root = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "10",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "true"
@@ -149,16 +149,16 @@ local SM_Pet_Root = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "5",
+									class = "Selector",
 									properties = {},
 									attachments = {
 										{
+											id = "6",
+											transition = false,
+											effector = false,
 											precondition = true,
 											class = "Precondition",
-											effector = false,
-											transition = false,
-											id = "6",
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -185,15 +185,15 @@ local SM_Pet_Root = {
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "6",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "ReferencedBehavior",
 															id = "7",
+															class = "ReferencedBehavior",
 															properties = {
 																{
 																	ReferenceBehavior = {
@@ -207,8 +207,8 @@ local SM_Pet_Root = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "8",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -233,8 +233,8 @@ local SM_Pet_Root = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "11",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -259,8 +259,8 @@ local SM_Pet_Root = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "12",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -282,8 +282,8 @@ local SM_Pet_Root = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "9",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -311,8 +311,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "14",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -322,11 +322,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -350,11 +350,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -383,8 +383,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "17",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -394,11 +394,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -422,11 +422,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -455,8 +455,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "18",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -466,11 +466,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -494,11 +494,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -527,8 +527,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "19",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -541,11 +541,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -569,11 +569,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -602,8 +602,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "20",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -613,11 +613,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -641,11 +641,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -674,8 +674,8 @@ local SM_Pet_Root = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "21",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -685,11 +685,11 @@ local SM_Pet_Root = {
 						},
 						attachments = {
 							{
+								id = "15",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "15",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -713,11 +713,11 @@ local SM_Pet_Root = {
 								}
 							},
 							{
+								id = "16",
+								transition = false,
+								effector = false,
 								precondition = true,
 								class = "Precondition",
-								effector = false,
-								transition = false,
-								id = "16",
 								properties = {
 									{
 										BinaryOperator = "And"

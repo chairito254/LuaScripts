@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91382115.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91382115.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91382115,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -95,16 +95,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				activePanelAnim = false,
+				npcStaticId = -1,
+				npcId = 5120101,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5120101,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -139,16 +143,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				activePanelAnim = false,
+				npcStaticId = -1,
+				npcId = 5120102,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5120102,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -183,16 +191,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				activePanelAnim = false,
+				npcStaticId = -1,
+				npcId = 0,
+				matchAudioDuration = true,
+				duration = 2.38,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 2.38
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -255,29 +267,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							value = 0,
-							weightedMode = 0,
-							time = 0,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
+							value = 0
 						},
 						{
-							value = 1,
-							weightedMode = 0,
-							time = 1,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -291,8 +302,8 @@ return {
 			inputs = {
 				staticIdVInput = 91028814,
 				maxLimitTimeVInput = 15,
-				moveTypeVInput = 2,
 				autoPathfindingVInput = true,
+				moveTypeVInput = 2,
 				targetEulerAngleVInput = {
 					0,
 					303,
@@ -305,29 +316,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							value = 0,
-							weightedMode = 0,
-							time = 0,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
+							value = 0
 						},
 						{
-							value = 1,
-							weightedMode = 0,
-							time = 1,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -349,8 +359,8 @@ return {
 			inputs = {
 				staticIdVInput = 91028818,
 				maxLimitTimeVInput = 15,
-				moveTypeVInput = 2,
 				autoPathfindingVInput = true,
+				moveTypeVInput = 2,
 				targetPositionVInput = {
 					-658.545,
 					100.107,
@@ -358,29 +368,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							value = 0,
-							weightedMode = 0,
-							time = 0,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
+							value = 0
 						},
 						{
-							value = 1,
-							weightedMode = 0,
-							time = 1,
-							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
+							value = 1
 						}
 					}
 				}

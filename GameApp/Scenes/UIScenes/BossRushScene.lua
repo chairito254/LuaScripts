@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\BossRushScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\BossRushScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -23,6 +23,7 @@ function BossRushScene:onStart(param)
 	self.rightMiniGameEntity = nil
 	self.playerModels = {}
 	self.playerModelUids = {}
+	self.curCycle = nil
 
 	self:initScene(param)
 end
@@ -159,7 +160,13 @@ function BossRushScene:setEntityParam(root, ent, lightTransform, fxTransform, cf
 end
 
 function BossRushScene:setEntities(left, right, mid, leftMiniGame, rightMiniGame)
-	local cycleData = BossRushUtils.getCycleData()
+	local cycleData, id = BossRushUtils.getCycleData()
+
+	if self.curCycle ~= nil and self.curCycle == id then
+		return
+	end
+
+	self.curCycle = id
 
 	if left then
 		if self.leftEntity then

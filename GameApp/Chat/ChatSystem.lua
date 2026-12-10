@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ChatSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ChatSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SystemBase = require("GameApp.Core.SystemBase")
+local AIChatSession = require("GameApp.Chat.AIChatSession")
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
@@ -14,7 +15,7 @@ local RedDotConst = require("Const.RedDotConst")
 local ChatSettingData = require("Data.chat_setting_data")
 local Utils = require("Common.Utils.Utils")
 local EntityManager = require("Core.Common.EntityManager")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local json = require("json")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -25,10 +26,12 @@ local LanguageAssociateData = require("Data.language_associate_data")
 local HomeSeasonCelebrationData = require("Data.home_season_celebration_data")
 local CommonSwitch = require("Common.CommonSwitch")
 local SysConfigData = require("Data.sys_config_data")
+local SparkConst = require("Common.Const.SparkConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientRepo = require("Core.Client.ClientRepo")
 local logger = require("Core.Log.LoggerManager").getLogger("ChatSystem")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
+local HotkeyConst = require("Const.HotkeyConst")
 local HOME_SEASON_CELEBRATION_INVITE_DISPLAY_KEEP_SECONDS = 86400
 local ChatSystem = Class.LightClass("ChatSystem", SystemBase)
 local WORLD_CHANNEL_LINE_PATTERN = "^" .. Const.CHAT_ATTR_WORLD.group_base .. "_([%d]+)$"
@@ -47,6 +50,10 @@ local PLAYER_DYNAMIC_STATE_FIELDS = {
 }
 local DUNGEON_INVITE_PLAYER_STATE_HOLD_TIME = 30
 
+ChatSystem.quickSendType = {
+	Private = 2,
+	Team = 1
+}
 ChatSystem.settingType = {
 	BulletSetSpeed = 3,
 	Bullet = 2,
@@ -57,26 +64,27 @@ ChatSystem.settingType = {
 	BulletSetSize = 4
 }
 ChatSystem.tabType = {
+	Notice = 4,
 	Public = 3,
-	Team = 2,
 	Chat = 1,
+	AI = 7,
+	Team = 2,
 	Mail = 6,
-	Friend = 5,
-	Notice = 4
+	Friend = 5
 }
 ChatSystem.subTabType = {
 	Team = 2
 }
 ChatSystem.channelType = {
-	Player = "0",
-	Team = "3",
-	Interact = "6",
-	Vehicle = "13",
-	Group = "12",
-	Near = "2",
 	Home = "9",
-	World = "1",
+	Interact = "6",
 	System = "4",
+	Near = "2",
+	World = "1",
+	Player = "0",
+	Vehicle = "13",
+	Team = "3",
+	Group = "12",
 	Friend = "7"
 }
 ChatSystem.chatMessageKeepCountMap = {
@@ -166,31 +174,31 @@ function ChatSystem:isChatLikeDisabledChannel(channelType)
 end
 
 ChatSystem.messageType = {
+	SelfPlayer = 1,
 	OtherPlayer = 0,
 	Interact = 7,
 	Marquee = 6,
 	BlankItem = 5,
 	Tips = 4,
 	SystemNotice = 3,
-	TimeStamp = 2,
-	SelfPlayer = 1
+	TimeStamp = 2
 }
 ChatSystem.subMessageType = {
-	FriendCard = 20,
-	Team = 17,
-	HomeCampInvite = 18,
-	EnterWorld = 16,
-	PVPInvite = 15,
-	DungeonInvite = 14,
-	Emoji = 13,
 	Audio = 12,
 	Text = 11,
-	Picture = 19,
+	Team = 17,
 	Gift = 25,
 	HomeSeasonCelebrationInvite = 24,
 	HomeSeasonMutationGift = 23,
 	PhotographyStudioInvite = 22,
-	JumpShared = 21
+	JumpShared = 21,
+	FriendCard = 20,
+	Picture = 19,
+	HomeCampInvite = 18,
+	EnterWorld = 16,
+	PVPInvite = 15,
+	DungeonInvite = 14,
+	Emoji = 13
 }
 ChatSystem.jumpType = {
 	ShareHome = 1
@@ -251,6 +259,7 @@ function ChatSystem:onDestroy()
 end
 
 function ChatSystem:onTick()
+	self.aiChat:tick()
 	self:getWorldMessageCD()
 	self:clearChannelListDataByTime()
 end
@@ -264,6 +273,8 @@ function ChatSystem:onPlayerDestroy(player)
 end
 
 function ChatSystem:resetData()
+	self.aiChat = AIChatSession.new()
+
 	if self.channelHistoryPreloadTimerId then
 		self:killTimer(self.channelHistoryPreloadTimerId)
 	end
@@ -292,6 +303,7 @@ function ChatSystem:resetData()
 	self.interactionMessageSequence = 0
 	self.interactionMessageIdSet = {}
 	self.pendingChatSendMessages = {}
+	self.sparkExpireTipSent = {}
 	self._thanksSentShareIds = {}
 	self.messageExtraInfo = {}
 	self.playerDatas = {}
@@ -309,77 +321,77 @@ function ChatSystem:resetData()
 	self.friendshipPermissions = {}
 	self.worldChannelListData = {
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_WORLD_SHORT",
 			label = "CHAT_CHANNEL_WORLD",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_WORLD_SHORT",
 			type = ChatSystem.channelType.World,
 			channelId = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_WORLD.group_base
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_CLASS_FORMAT_SHORT",
 			label = "CHAT_CHANNEL_CLASS_FORMAT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_CLASS_FORMAT_SHORT",
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_CLASS.group_base
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_COUNTRY_FORMAT_SHORT",
 			label = "CHAT_CHANNEL_COUNTRY_FORMAT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_COUNTRY_FORMAT_SHORT",
 			type = ChatSystem.channelType.World,
 			groupBase = Const.CHAT_ATTR_LANGUAGE.group_base
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_TEAM_SHORT",
-			groupId = "",
 			label = "CHAT_CHANNEL_TEAM",
 			tIndex = 0,
+			state = 1,
+			groupId = "",
+			shortLabel = "CHAT_CHANNEL_TEAM_SHORT",
 			type = ChatSystem.channelType.Team,
 			channelId = ChatSystem.channelType.Team
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_HOME_SHORT",
 			label = "CHAT_CHANNEL_HOME",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_HOME_SHORT",
 			type = ChatSystem.channelType.Home
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_NEAR_SHORT",
 			label = "CHAT_CHANNEL_NEAR",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_NEAR_SHORT",
 			type = ChatSystem.channelType.Near,
 			channelId = ChatSystem.channelType.Near
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_FRIEND_SHORT",
 			label = "CHAT_CHANNEL_FRIEND",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_FRIEND_SHORT",
 			type = ChatSystem.channelType.Friend,
 			channelId = ChatSystem.channelType.Friend
 		}
 	}
 	self.systemChannelListData = {
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_SYSTEM_SHORT",
 			label = "CHAT_CHANNEL_SYSTEM",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_SYSTEM_SHORT",
 			type = ChatSystem.channelType.System,
 			channelId = ChatSystem.channelType.System
 		},
 		{
-			state = 1,
-			shortLabel = "CHAT_CHANNEL_INTERACT_SHORT",
 			label = "CHAT_CHANNEL_INTERACT",
 			tIndex = 0,
+			state = 1,
+			shortLabel = "CHAT_CHANNEL_INTERACT_SHORT",
 			type = ChatSystem.channelType.Interact,
 			channelId = ChatSystem.channelType.Interact
 		}
@@ -396,8 +408,8 @@ function ChatSystem:resetData()
 	self.platformVisibleChatMessageListData = nil
 	self.friendList = {
 		{
-			tIndex = 0,
-			label = ""
+			label = "",
+			tIndex = 0
 		},
 		{
 			state = 0,
@@ -540,6 +552,9 @@ function ChatSystem:initPlayerData(force)
 		newbieBuffLastTriggerTime = me.newbieBuffLastTriggerTime,
 		returnBuffActivityId = Utils.isReturnBuffSelfEnabled(me) and me.activityReturn.activityBase.activityId or 0
 	}
+
+	playerData.playerName = ClientTextUtils.stripPlayerNameTags(playerData.playerName)
+
 	local _h = ChatSystem._platformHooks
 
 	playerData = _h and _h.buildSelfPlayerData and _h.buildSelfPlayerData(self, me, playerData) or playerData
@@ -693,6 +708,10 @@ end
 function ChatSystem:setPlayerData(uid, playerData, onlyFillMissing, overwriteFields)
 	if string.isNilOrEmpty(uid) or not Utils.isTable(playerData) then
 		return self.playerDatas[uid]
+	end
+
+	if playerData.playerName ~= nil then
+		playerData.playerName = ClientTextUtils.stripPlayerNameTags(playerData.playerName)
 	end
 
 	local cachedPlayerData = self.playerDatas[uid]
@@ -2089,7 +2108,7 @@ function ChatSystem:showEntityMessageBubbleByUid(uid, messageData)
 				messageText = self:getTextContentFromExtraInfo(messageData.extraInfo) or messageText
 			end
 
-			targetEnt.eventEmitter:emit(EventConst.TOPLOGO_PLAYER_CHAT_BUBBLE, true, messageText, messageData.isArkFont == true, messageData.chatBubble)
+			targetEnt.eventEmitter:emit(EventConst.TOPLOGO_PLAYER_CHAT_BUBBLE, true, self:filterLockedHelpLinks(messageText), messageData.isArkFont == true, messageData.chatBubble)
 		end
 	end
 end
@@ -2120,6 +2139,114 @@ function ChatSystem:showEntityMessageTypingByUid(uid, type)
 	end
 end
 
+function ChatSystem:filterLockedHelpLinks(text)
+	if not text or not text:find("help_", 1, true) then
+		return text
+	end
+
+	local parts
+	local cursor, nextLink = 1, 1
+
+	while true do
+		local first, last, groupId, label = text:find("<link=[\"']?help_(%d+)[\"']?>(.-)</link>", nextLink)
+
+		if not first then
+			break
+		end
+
+		local found, helpId = pg.global.ui.help.model.getHelpIdByGroupId(tonumber(groupId))
+		local unlocked = found and pg.me and Utils.getHelpIsUnlock(pg.me, helpId) == Const.HELP_UNLOCK_LEVEL.UNLOCK
+
+		if not unlocked then
+			local closing = text:match("^</(%a+)>", last + 1)
+
+			while closing == "style" or closing == "color" or closing == "u" do
+				local pattern = closing == "u" and "()<u>$" or "()<" .. closing .. "=[^<>]+>$"
+				local opening = text:sub(cursor, first - 1):match(pattern)
+
+				if not opening then
+					break
+				end
+
+				first = cursor + opening - 1
+				last = last + #closing + 3
+				closing = text:match("^</(%a+)>", last + 1)
+			end
+
+			parts = parts or {}
+			parts[#parts + 1] = text:sub(cursor, first - 1)
+			parts[#parts + 1] = ClientTextUtils.removeRichText(label)
+			cursor = last + 1
+		end
+
+		nextLink = last + 1
+	end
+
+	if not parts then
+		return text
+	end
+
+	parts[#parts + 1] = text:sub(cursor)
+
+	return table.concat(parts)
+end
+
+local petCardSnapshots = setmetatable({}, {
+	__mode = "k"
+})
+
+function ChatSystem:getPetCardSnapshot(extraInfo)
+	local payload = extraInfo and extraInfo[Const.CHAT_EXTRA_TYPE.Pet]
+
+	if not extraInfo or payload == nil then
+		return nil
+	end
+
+	local cached = petCardSnapshots[extraInfo]
+
+	if cached and cached.payload == payload then
+		return cached.pet
+	end
+
+	local ok, pet = pcall(function()
+		return json.decode(decompress(payload))
+	end)
+	local reason
+
+	if not ok then
+		reason = tostring(pet)
+	elseif not Utils.isTable(pet) or not tonumber(pet.templateId) then
+		reason = "missing pet snapshot or invalid templateId"
+	elseif pet.name ~= nil and type(pet.name) ~= "string" and type(pet.name) ~= "number" then
+		reason = "invalid pet name"
+	elseif pet.customName ~= nil and type(pet.customName) ~= "string" then
+		reason = "invalid pet customName"
+	end
+
+	if reason then
+		logger:warn("invalid chat pet card, using message text: %s", reason)
+
+		pet = nil
+	else
+		pet.templateId = tonumber(pet.templateId)
+
+		if type(pet.name) == "string" then
+			pet.name = ClientTextUtils.removeRichText(pet.name)
+		end
+
+		if pet.customName then
+			pet.customName = ClientTextUtils.removeRichText(pet.customName)
+		end
+	end
+
+	petCardSnapshots[extraInfo] = {
+		payload = payload,
+		pet = pet
+	}
+
+	return pet
+end
+
 function ChatSystem:getTextContentFromExtraInfo(extraInfo)
 	if not extraInfo then
 		return nil
@@ -2127,14 +2254,20 @@ function ChatSystem:getTextContentFromExtraInfo(extraInfo)
 
 	if extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] then
 		return pg.game.chat:getLocationText(extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard])
-	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Pet] then
-		if string.isNilOrEmpty(decompress(extraInfo[Const.CHAT_EXTRA_TYPE.Pet])) then
-			return ""
+	end
+
+	local pet = self:getPetCardSnapshot(extraInfo)
+
+	if pet then
+		local petName = pet.name
+
+		if string.isNilOrEmpty(petName) then
+			petName = LuaUIUtils.getPetNameByPetInfo(pet)
+		else
+			petName = pg.getLocalizationText(petName)
 		end
 
-		local decodedExtraInfo = json.decode(decompress(extraInfo[Const.CHAT_EXTRA_TYPE.Pet]))
-
-		return pg.getFormatText(pg.getGameString("CHAT_SEND_PET"), pg.getLocalizationText(decodedExtraInfo.name))
+		return pg.getFormatText(pg.getGameString("CHAT_SEND_PET"), petName)
 	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Item] then
 		return pg.getFormatText(pg.getGameString("CHAT_SEND_PET"), pg.getLocalizationText(extraInfo[Const.CHAT_EXTRA_TYPE.Item].name))
 	elseif extraInfo[Const.CHAT_EXTRA_TYPE.Picture] then
@@ -2159,6 +2292,10 @@ function ChatSystem:getPersistentTipText(tipInfo)
 
 	local operatorUid = tipInfo.operatorUid
 
+	if tipType == Const.CHAT_TIP_TYPE.SparkExpireWarning then
+		operatorUid = self:getSparkExpireTipPlayerUid(tipInfo)
+	end
+
 	if string.isNilOrEmpty(operatorUid) then
 		return nil
 	end
@@ -2178,16 +2315,40 @@ function ChatSystem:getPersistentTipText(tipInfo)
 		return self:getGroupNameChangeTipText(tipInfo, operatorName)
 	end
 
+	if tipType == Const.CHAT_TIP_TYPE.SparkExpireWarning then
+		local streakDays = tipInfo.streakDays
+
+		if streakDays == nil then
+			streakDays = LuaUIUtils.getPlayerSparkInfo(operatorUid)
+		end
+
+		local currentLevelData = LuaUIUtils.getPlayerSparkCurrentLevelData(streakDays)
+		local currentIconText = string.format("<sprite name=\"%s\">", currentLevelData.icon)
+
+		return pg.getFormatText(pg.getGameString("CHAT_SPARK_EXPIRE_WARNING"), operatorName, currentIconText)
+	end
+
 	return self:getGroupMemberInviteTipText(tipInfo, operatorName)
 end
 
+function ChatSystem:getSparkExpireTipPlayerUid(tipInfo)
+	local selfUid = tostring(pg.me.uid)
+
+	if tostring(tipInfo.senderUid) == selfUid then
+		return tipInfo.receiverUid
+	end
+
+	return tipInfo.senderUid
+end
+
 function ChatSystem:getGroupNameChangeTipText(tipInfo, operatorName)
+	local groupName = type(tipInfo.groupName) == "string" and ClientTextUtils.removeRichText(tipInfo.groupName) or nil
 	local chatGroup = self:getFriendChatGroup(tipInfo.groupId) or {
 		groupId = tipInfo.groupId,
 		master = tipInfo.operatorUid,
-		chatGroupName = tipInfo.groupName
+		chatGroupName = groupName
 	}
-	local displayGroupName = self:getChatGroupDisplayName(chatGroup, tipInfo.groupName)
+	local displayGroupName = self:getChatGroupDisplayName(chatGroup, groupName)
 
 	return pg.getFormatText(pg.getGameString("CHANGE_GROUP_NAME_MESSAGE"), operatorName, displayGroupName)
 end
@@ -2439,9 +2600,9 @@ end
 
 function ChatSystem:getCurSimpleChatChannelInfo()
 	local TabIndex = {
+		Home = 3,
 		Team = 2,
-		Near = 4,
-		Home = 3
+		Near = 4
 	}
 
 	if pg.me == nil or pg.me.space == nil then
@@ -2577,11 +2738,8 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 
 	self.btnTeamChat.luaClick = openChatFunc
 
-	local openChatBind = KeyBindingPro.GetOrAddKeyBindingByName(self.btnTeamChat.gameObject, "openChatBind")
-
-	openChatBind.isVirtual = true
-	openChatBind.actionPath = "Raw/KeyBoardEnter"
-	openChatBind.luaTrigger = openChatFunc
+	self.btnTeamChat:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect, key1HotKeyContent.gameObject)
+	self.btnTeamChat:SetPCAction("Raw/KeyBoardEnter", key1HotKeyContent.gameObject)
 
 	if not pg.me or not teamId or teamId == "" then
 		self.btnFastUButton:SetActive(false)
@@ -2613,20 +2771,18 @@ function ChatSystem:setTeamMiniChatWidget(chatWidget)
 		local sendDatas = {}
 
 		for id, data in pairs(ChatQuickSendData) do
-			sendDatas[#sendDatas + 1] = {
-				label = data.cardName,
-				sort = data.sort or id
-			}
+			if data.type == ChatSystem.quickSendType.Team then
+				sendDatas[#sendDatas + 1] = {
+					label = data.cardName,
+					sort = data.sort or id
+				}
+			end
 		end
 
 		table.sort(sendDatas, function(a, b)
 			return a.sort < b.sort
 		end)
 		listUList:SetList(sendDatas)
-	end
-
-	if NotNil(key1HotKeyContent) then
-		key1HotKeyContent:SetHotKeyPaths("Hud/OpenChat")
 	end
 
 	local messageData = self:getChannelLastMessage(teamId)
@@ -2642,7 +2798,11 @@ function ChatSystem:refreshTeamMiniChatWidget()
 	self:setTeamMiniChatWidget(self.teamMiniChatWidget)
 end
 
-function ChatSystem:clearTeamMiniChatWidget()
+function ChatSystem:clearTeamMiniChatWidget(chatWidget)
+	if chatWidget and self.teamMiniChatWidget ~= chatWidget then
+		return
+	end
+
 	self.teamMiniChatWidget = nil
 	self.btnTeamChat = nil
 	self.txtMessageTeamChat = nil
@@ -2650,16 +2810,22 @@ function ChatSystem:clearTeamMiniChatWidget()
 end
 
 function ChatSystem:onChatMessageUpdate(info)
-	local teamId = pg.me and pg.me:getCurTeamInfo().teamId
-
-	if not pg.me or not teamId then
+	if not info then
 		return
 	end
 
-	if info.channelId == teamId then
+	local teamId = pg.me and pg.me:getCurTeamInfo().teamId
+
+	if teamId and tostring(info.channelId) == tostring(teamId) then
 		local messageData = self:getChannelLastMessage(teamId)
 
 		self:refreshTeamMiniChatMessage(messageData)
+	end
+
+	local isPrivateChatUpdate = self.privateMiniChatPlayerId and tostring(info.channelId) == tostring(self.privateMiniChatPlayerId)
+
+	if isPrivateChatUpdate then
+		self:refreshPrivateMiniChatWidget(self.privateMiniChatPlayerId)
 	end
 end
 
@@ -2691,10 +2857,164 @@ function ChatSystem:refreshTeamMiniChatMessage(messageData)
 	if messageData.subType == pg.game.chat.subMessageType.Text or messageData.subType == pg.game.chat.subMessageType.Audio then
 		local messageText = messageData.subType == pg.game.chat.subMessageType.Audio and self:getAudioMessageText(messageData) or messageData.textContent
 
-		ClientTextUtils.setText(self.txtMessageTeamChat, prefix, messageText)
+		ClientTextUtils.setText(self.txtMessageTeamChat, prefix, self:filterLockedHelpLinks(messageText))
 	elseif messageData.subType == pg.game.chat.subMessageType.Emoji then
 		ClientTextUtils.setText(self.txtMessageTeamChat, prefix, pg.getGameString("CHAT_BUBBLE_EMOJI"))
 	end
+end
+
+function ChatSystem:setPrivateMiniChatWidget(chatWidget, playerId)
+	self.privateMiniChatWidget = chatWidget
+	self.privateMiniChatPlayerId = playerId
+
+	local objectReference = chatWidget:GetComponent("ObjectReference")
+
+	self.btnPrivateChat = objectReference:GetRefValue("btnChat")
+	self.txtMessagePrivateChat = objectReference:GetRefValue("txtMessage")
+	self.btnFastPrivateUButton = objectReference:GetRefValue("btnFastUButton")
+
+	local key1HotKeyContent = objectReference:GetRefValue("key1HotKeyContent")
+
+	local function openChatFunc()
+		if string.isNilOrEmpty(self.privateMiniChatPlayerId) then
+			return
+		end
+
+		if not self:tryCreatePrivateChat(self.privateMiniChatPlayerId, false) then
+			return
+		end
+
+		local openParam = {
+			initTab = self.tabType.Chat,
+			initChannelId = self.privateMiniChatPlayerId
+		}
+		local options = {
+			openAdditive = true,
+			ignoreDisableMainCamera = true
+		}
+
+		pg.global.ui:open(UIConst.UI_ID_CHAT, openParam, nil, nil, options)
+	end
+
+	self.btnPrivateChat.luaClick = openChatFunc
+
+	self.btnPrivateChat:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadSelect, key1HotKeyContent.gameObject)
+	self.btnPrivateChat:SetPCAction("Raw/KeyBoardEnter", key1HotKeyContent.gameObject)
+
+	if not pg.me or string.isNilOrEmpty(playerId) then
+		self.btnFastPrivateUButton:SetActive(false)
+
+		self.btnFastPrivateUButton.luaRenderTooltip = nil
+
+		ClientTextUtils.setText(self.txtMessagePrivateChat, "")
+
+		return
+	end
+
+	local canCreateChat = self:tryCreatePrivateChat(playerId, false)
+
+	if not canCreateChat then
+		self.btnFastPrivateUButton:SetActive(false)
+
+		self.btnFastPrivateUButton.luaRenderTooltip = nil
+
+		self:refreshPrivateMiniChatMessage(self:getChannelLastMessage(playerId))
+
+		return
+	end
+
+	self.btnFastPrivateUButton:SetActive(true)
+
+	local function renderQuickSendTooltip(btn, popup)
+		local objRef = popup:GetComponent("ObjectReference")
+		local listUList = objRef:GetRefValue("listUList")
+
+		function listUList.luaRenderItem(button, index, data)
+			local listObjRef = button:GetComponent("ObjectReference")
+			local txtNameUSDFText = listObjRef:GetRefValue("txtNameUSDFText")
+
+			ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(data.label))
+
+			function button.luaClick()
+				self:sendMessage(pg.getLocalizationText(data.label), pg.game.chat.subMessageType.Text, self.channelType.Player, self.privateMiniChatPlayerId)
+			end
+		end
+
+		local sendDatas = {}
+
+		for id, data in pairs(ChatQuickSendData) do
+			if data.type == ChatSystem.quickSendType.Private then
+				sendDatas[#sendDatas + 1] = {
+					label = data.cardName,
+					sort = data.sort or id
+				}
+			end
+		end
+
+		local function sortQuickSendData(a, b)
+			return a.sort < b.sort
+		end
+
+		table.sort(sendDatas, sortQuickSendData)
+		listUList:SetList(sendDatas)
+	end
+
+	self.btnFastPrivateUButton.luaRenderTooltip = renderQuickSendTooltip
+
+	local messageData = self:getChannelLastMessage(playerId)
+
+	self:refreshPrivateMiniChatMessage(messageData)
+end
+
+function ChatSystem:refreshPrivateMiniChatWidget(playerId)
+	if not self.privateMiniChatWidget then
+		return
+	end
+
+	if playerId and tostring(playerId) ~= tostring(self.privateMiniChatPlayerId) then
+		return
+	end
+
+	self:setPrivateMiniChatWidget(self.privateMiniChatWidget, self.privateMiniChatPlayerId)
+end
+
+function ChatSystem:clearPrivateMiniChatWidget(chatWidget)
+	if chatWidget and self.privateMiniChatWidget ~= chatWidget then
+		return
+	end
+
+	self.privateMiniChatWidget = nil
+	self.privateMiniChatPlayerId = nil
+	self.btnPrivateChat = nil
+	self.txtMessagePrivateChat = nil
+	self.btnFastPrivateUButton = nil
+end
+
+function ChatSystem:refreshPrivateMiniChatMessage(messageData)
+	if not self.btnPrivateChat then
+		return
+	end
+
+	if messageData == nil then
+		ClientTextUtils.setText(self.txtMessagePrivateChat, "")
+
+		return
+	end
+
+	local playerInfo = self:getPlayerInfo(messageData.playerId)
+	local playerName = playerInfo and playerInfo.playerName
+	local prefix = playerName and playerName .. ": " or ""
+	local messageText
+
+	if messageData.subType == pg.game.chat.subMessageType.Audio then
+		messageText = self:getAudioMessageText(messageData)
+	elseif messageData.subType == pg.game.chat.subMessageType.Emoji then
+		messageText = pg.getGameString("CHAT_BUBBLE_EMOJI")
+	else
+		messageText = self:getTextContentFromExtraInfo(messageData.extraInfo) or messageData.textContent or ""
+	end
+
+	ClientTextUtils.setText(self.txtMessagePrivateChat, prefix, self:filterLockedHelpLinks(messageText))
 end
 
 function ChatSystem:recvRequestFriendAction(uid, actionId)

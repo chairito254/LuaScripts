@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SetFullbodyIdle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SetFullbodyIdle.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SetFullbodyIdle = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		version = 10,
 		useForRoute = true,
+		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_SetFullbodyIdle",
+		version = 10,
 		properties = {},
 		pars = {
 			{
 				value = "",
 				const = "",
-				name = "tAnimationKey",
-				type = "string"
+				type = "string",
+				name = "tAnimationKey"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "11",
 			class = "Action",
+			id = "11",
 			properties = {
 				{
 					Method = {

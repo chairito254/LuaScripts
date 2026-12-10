@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\TemperatureUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\TemperatureUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("TemperatureUIComponent")
 local Class = require("Core.Framework.Class")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local TimerManager = require("Core.Timer.TimerManager")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local NORMAL_HIDE_DELAY = 2
 local SWITCH_HOLD_DURATION = 2
-local TEMPERATURE_CHANGE_EPSILON = 0.01
 local TEMPERATURE_CONTROLLER = "Temperature"
 local SWITCH_CONTROLLER = "Switch"
 local SWITCH_FIXED = "Fixed"
@@ -15,66 +15,16 @@ local SWITCH_DOWN = "Down"
 local ANIM_IN = "VX_Node_Temperature_In"
 local ANIM_OUT = "VX_Node_Temperature_Out"
 local POINTER_TWEEN_ID = "TemperaturePointerMove"
+local POINTER_CHANGE_EPSILON = 0.01
 local POINTER_TWEEN_DURATION = 0.3
 local POINTER_TWEEN_EASE = CS.DG.Tweening.Ease.__CastFrom(6)
-local POINTER_METER_EXTREME = 135
-local POINTER_HALF_RANGE = 72
 local TemperatureUIComponent = Class.LightClass("TemperatureUIComponent", HudBaseComponent)
-local TEMPERATURE_SEGMENTS = {
-	{
-		meterMax = -105,
-		meterMin = -135,
-		tempMax = -40,
-		page = "Cold3",
-		tempMin = -math.huge
-	},
-	{
-		meterMax = -75,
-		meterMin = -105,
-		tempMax = -20,
-		tempMin = -40,
-		page = "Cold2"
-	},
-	{
-		meterMax = -15,
-		meterMin = -75,
-		tempMax = 0,
-		tempMin = -20,
-		page = "Cold1"
-	},
-	{
-		meterMax = 15,
-		meterMin = -15,
-		tempMax = 30,
-		tempMin = 0,
-		page = "Normal"
-	},
-	{
-		meterMax = 75,
-		meterMin = 15,
-		tempMax = 60,
-		tempMin = 30,
-		page = "Hot1"
-	},
-	{
-		meterMax = 105,
-		meterMin = 75,
-		tempMax = 80,
-		tempMin = 60,
-		page = "Hot2"
-	},
-	{
-		meterMax = 135,
-		meterMin = 105,
-		tempMin = 80,
-		page = "Hot3",
-		tempMax = math.huge
-	}
-}
+local TemperatureUtils = require("Common.Utils.TemperatureUtils")
 
 TemperatureUIComponent.messages = {}
 
 function TemperatureUIComponent:onCtor()
+	self.temperatureContainer = self.uWidget
 	self.isViewReady = false
 	self.isHidden = true
 end
@@ -104,18 +54,56 @@ function TemperatureUIComponent:initView()
 		UIUtils.PlayAnimation(self.uIAnimation, ANIM_OUT)
 	end
 
-	if self.pendingTemperature ~= nil then
-		local temperature = self.pendingTemperature
+	self.temperatureContainer:SetActive(false)
+	self:restoreTemperature()
+end
 
-		self.pendingTemperature = nil
+function TemperatureUIComponent:restoreTemperature()
+	local pawn = pg.pawn
 
-		self:_refreshTemperature(temperature)
+	if pawn and pawn.lastHudTargetTemperature ~= nil then
+		self:setPointerDegree(pawn.lastHudTargetTemperature)
 	end
+end
+
+function TemperatureUIComponent:loadContent()
+	if self.contentLoading or self.isViewReady then
+		return
+	end
+
+	if self.temperatureContainer:CheckURLLoaded() then
+		self:onTemperatureContentLoaded(self.temperatureContainer.content)
+
+		return
+	end
+
+	self.contentLoading = true
+
+	self.temperatureContainer:LoadDefaultUrlManually(function(content)
+		self.contentLoading = false
+
+		if not self.view then
+			return
+		end
+
+		self:onTemperatureContentLoaded(content)
+	end)
+end
+
+function TemperatureUIComponent:onTemperatureContentLoaded(content)
+	self.contentLoading = false
+
+	if IsNil(content) then
+		logger:error("Failed to load HUD temperature content, component, url: ", self.compName, self.temperatureContainer.defaultUrl)
+
+		return
+	end
+
+	self:onRootNodeLoaded(content.transform)
 end
 
 function TemperatureUIComponent:onDestroy()
 	self.isViewReady = false
-	self.pendingTemperature = nil
 
 	self:_clearHideTimer()
 	self:_clearSwitchTimer()
@@ -130,13 +118,23 @@ end
 function TemperatureUIComponent:setPointerDegree(temperature)
 	temperature = tonumber(temperature)
 
-	if not temperature or temperature ~= temperature then
+	if not TemperatureUtils.isFinite(temperature) then
 		return
 	end
 
-	if not self.isViewReady then
-		self.pendingTemperature = temperature
+	temperature = math.floor(temperature)
 
+	if not self.isViewReady then
+		local segment = self:_getTemperatureDisplayInfo(temperature)
+
+		if segment.page ~= "Normal" then
+			self:loadContent()
+		end
+
+		return
+	end
+
+	if self.currentTemperature == temperature then
 		return
 	end
 
@@ -144,8 +142,11 @@ function TemperatureUIComponent:setPointerDegree(temperature)
 end
 
 function TemperatureUIComponent:_refreshTemperature(temperature)
-	local segment, meterValue = self:_getTemperatureDisplayInfo(temperature)
-	local pointerY = self:_getPointerYByMeterValue(meterValue)
+	local segment, pointerY = self:_getTemperatureDisplayInfo(temperature)
+
+	if segment.page ~= "Normal" then
+		self.temperatureContainer:SetActive(true)
+	end
 
 	self:_updateSwitchPage(temperature)
 	self:_tweenPointerY(pointerY)
@@ -160,15 +161,7 @@ function TemperatureUIComponent:_refreshTemperature(temperature)
 end
 
 function TemperatureUIComponent:_getTemperatureDisplayInfo(temperature)
-	local segment = TEMPERATURE_SEGMENTS[#TEMPERATURE_SEGMENTS]
-
-	for _, candidate in ipairs(TEMPERATURE_SEGMENTS) do
-		if temperature < candidate.tempMax then
-			segment = candidate
-
-			break
-		end
-	end
+	local segment = TemperatureUtils.segments[TemperatureUtils.getTemperatureSegmentId(temperature)]
 
 	if segment.tempMin == -math.huge then
 		return segment, segment.meterMin
@@ -191,10 +184,10 @@ function TemperatureUIComponent:_updateSwitchPage(temperature)
 
 	local delta = temperature - self.currentTemperature
 
-	if delta > TEMPERATURE_CHANGE_EPSILON then
+	if delta > 0 then
 		self:_changeSwitchPage(SWITCH_UP)
 		self:_restartSwitchFixedTimer()
-	elseif delta < -TEMPERATURE_CHANGE_EPSILON then
+	elseif delta < 0 then
 		self:_changeSwitchPage(SWITCH_DOWN)
 		self:_restartSwitchFixedTimer()
 	end
@@ -224,18 +217,6 @@ function TemperatureUIComponent:_restartSwitchFixedTimer()
 	end)
 end
 
-function TemperatureUIComponent:_getPointerYByMeterValue(meterValue)
-	local normalizedValue = meterValue / POINTER_METER_EXTREME
-
-	if normalizedValue < -1 then
-		normalizedValue = -1
-	elseif normalizedValue > 1 then
-		normalizedValue = 1
-	end
-
-	return normalizedValue * POINTER_HALF_RANGE
-end
-
 function TemperatureUIComponent:_applyPointerY(pointerY)
 	self.currentPointerY = pointerY
 
@@ -261,7 +242,7 @@ function TemperatureUIComponent:_tweenPointerY(targetPointerY)
 		return
 	end
 
-	if math.abs(targetPointerY - fromPointerY) < TEMPERATURE_CHANGE_EPSILON then
+	if math.abs(targetPointerY - fromPointerY) < POINTER_CHANGE_EPSILON then
 		self:_applyPointerY(targetPointerY)
 
 		return

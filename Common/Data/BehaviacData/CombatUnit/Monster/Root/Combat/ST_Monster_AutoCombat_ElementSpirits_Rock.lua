@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_ElementSpirits_Rock.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_ElementSpirits_Rock.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_ElementSpirits_Rock",
-		agenttype = "PuppetAgent",
 		version = 21,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_ElementSpirits_Rock",
 		properties = {},
 		pars = {
 			{
-				const = 7,
 				type = "float",
 				value = "7",
+				const = 7,
 				name = "disToTgtForSkillMon"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "DecoratorLoop",
+						id = "3",
 						properties = {
 							{
 								Count = {
@@ -71,22 +71,22 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 						children = {
 							{
 								node = {
-									id = "116",
 									class = "Sequence",
+									id = "116",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Sequence",
+												id = "4",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "5",
 															class = "Assignment",
+															id = "5",
 															properties = {
 																{
 																	CastRight = "false"
@@ -108,15 +108,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 													},
 													{
 														node = {
-															id = "194",
 															class = "IfElse",
+															id = "194",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "196",
 																		class = "Condition",
+																		id = "196",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -143,8 +143,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																},
 																{
 																	node = {
-																		id = "198",
 																		class = "True",
+																		id = "198",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -152,8 +152,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																},
 																{
 																	node = {
-																		id = "197",
 																		class = "Action",
+																		id = "197",
 																		properties = {
 																			{
 																				Method = {
@@ -176,15 +176,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 													},
 													{
 														node = {
-															id = "181",
 															class = "IfElse",
+															id = "181",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "6",
 																		class = "Condition",
+																		id = "6",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -206,15 +206,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																},
 																{
 																	node = {
-																		id = "182",
 																		class = "Sequence",
+																		id = "182",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "7",
 																					class = "Assignment",
+																					id = "7",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -250,8 +250,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																			},
 																			{
 																				node = {
-																					id = "8",
 																					class = "Assignment",
+																					id = "8",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -287,15 +287,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																			},
 																			{
 																				node = {
-																					id = "9",
 																					class = "IfElse",
+																					id = "9",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "10",
 																								class = "Condition",
+																								id = "10",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -317,15 +317,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																						},
 																						{
 																							node = {
-																								id = "200",
 																								class = "Sequence",
+																								id = "200",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "193",
 																											class = "Action",
+																											id = "193",
 																											properties = {
 																												{
 																													Method = {
@@ -386,8 +386,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																									},
 																									{
 																										node = {
-																											id = "201",
 																											class = "Action",
+																											id = "201",
 																											properties = {
 																												{
 																													Method = {
@@ -427,8 +427,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																									},
 																									{
 																										node = {
-																											id = "202",
 																											class = "Action",
+																											id = "202",
 																											properties = {
 																												{
 																													Method = {
@@ -451,15 +451,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																						},
 																						{
 																							node = {
-																								id = "178",
 																								class = "Sequence",
+																								id = "178",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "177",
 																											class = "Action",
+																											id = "177",
 																											properties = {
 																												{
 																													Method = {
@@ -499,8 +499,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																									},
 																									{
 																										node = {
-																											id = "179",
 																											class = "Action",
+																											id = "179",
 																											properties = {
 																												{
 																													Method = {
@@ -529,15 +529,15 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																},
 																{
 																	node = {
-																		id = "184",
 																		class = "Sequence",
+																		id = "184",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "190",
 																					class = "Action",
+																					id = "190",
 																					properties = {
 																						{
 																							Method = {
@@ -598,8 +598,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																			},
 																			{
 																				node = {
-																					id = "191",
 																					class = "Action",
+																					id = "191",
 																					properties = {
 																						{
 																							Method = {
@@ -639,8 +639,8 @@ local ST_Monster_AutoCombat_ElementSpirits_Rock = {
 																			},
 																			{
 																				node = {
-																					id = "192",
 																					class = "Action",
+																					id = "192",
 																					properties = {
 																						{
 																							Method = {

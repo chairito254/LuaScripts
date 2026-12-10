@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\Component\\HelpGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\Component\\HelpGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -30,8 +30,8 @@ end
 
 function HelpGamePadComponent:initAreas()
 	self.navigation.AREAS = {
-		LIST_AREA = 2,
-		RESEARCH_AREA = 1
+		RESEARCH_AREA = 1,
+		LIST_AREA = 2
 	}
 	self.navigation.RESEARCH_AREA = {
 		[self.navigation.MOVE_DIRECTION.DOWN] = self.navigation.AREAS.LIST_AREA
@@ -46,8 +46,8 @@ function HelpGamePadComponent:initAreas()
 	}
 	self.navigation.cursorArea = self.navigation.AREAS.LIST_AREA
 	self.navigation.cursorIndex = {
-		y = 1,
-		x = 1
+		x = 1,
+		y = 1
 	}
 
 	self:researchAreaSupplement()

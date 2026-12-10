@@ -1,759 +1,759 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\Meta\\MetaData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\Meta\\MetaData.lua
 
 local data = {
 	{
-		base = "behaviacAgent",
 		type = "WxAgent",
+		base = "behaviacAgent",
 		properties = {
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	},
 	{
-		base = "WxAgent",
 		type = "CombatAgent",
+		base = "WxAgent",
 		properties = {
 			{
-				defaultValue = false,
-				name = "combatReadyIsTurnToTarget"
+				name = "combatReadyIsTurnToTarget",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "battlestage"
+				name = "battlestage",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isCombatPrepareTrigger"
+				name = "isCombatPrepareTrigger",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "minKeepBoxDist"
+				name = "minKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "bestKeepBoxDist"
+				name = "bestKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxAttackDist"
+				name = "maxAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "attackStopBoxDist"
+				name = "attackStopBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minAttackDist"
+				name = "minAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxKeepBoxDist"
+				name = "maxKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minBoxDist"
+				name = "minBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "commonCombatSubtree"
+				name = "commonCombatSubtree",
+				defaultValue = ""
 			},
 			{
-				defaultValue = 0,
-				name = "tgt"
+				name = "tgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillId"
+				name = "skillId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 50,
-				name = "sideWalkWeight"
+				name = "sideWalkWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 50,
-				name = "attackWeight"
+				name = "attackWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = "PBT_AutoCombat",
-				name = "Param_ST_Monster_AutoCombat"
+				name = "Param_ST_Monster_AutoCombat",
+				defaultValue = "PBT_AutoCombat"
 			},
 			{
-				defaultValue = "ST_GoHome",
-				name = "Param_ST_GoHome"
+				name = "Param_ST_GoHome",
+				defaultValue = "ST_GoHome"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Born"
+				name = "Param_ST_Born",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Combat_Prepare_Default",
-				name = "Param_ST_Combat_Prepare"
+				name = "Param_ST_Combat_Prepare",
+				defaultValue = "PBT_Combat_Prepare_Default"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Idle"
+				name = "Param_ST_Idle",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Alert"
+				name = "Param_ST_Alert",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Sensed"
+				name = "Param_ST_Sensed",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	},
 	{
-		base = "CombatAgent",
 		type = "PetAgent",
+		base = "CombatAgent",
 		properties = {
 			{
-				defaultValue = 0,
-				name = "masterId"
+				name = "masterId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "guideTargetActorId"
+				name = "guideTargetActorId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isEnterCombatByInvadeMode"
+				name = "isEnterCombatByInvadeMode",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "afkFov"
+				name = "afkFov",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "switchedPet"
+				name = "switchedPet",
+				defaultValue = false
 			},
 			{
-				defaultValue = false,
-				name = "combatReadyIsTurnToTarget"
+				name = "combatReadyIsTurnToTarget",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "battlestage"
+				name = "battlestage",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isCombatPrepareTrigger"
+				name = "isCombatPrepareTrigger",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "minKeepBoxDist"
+				name = "minKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "bestKeepBoxDist"
+				name = "bestKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxAttackDist"
+				name = "maxAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "attackStopBoxDist"
+				name = "attackStopBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minAttackDist"
+				name = "minAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxKeepBoxDist"
+				name = "maxKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minBoxDist"
+				name = "minBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "commonCombatSubtree"
+				name = "commonCombatSubtree",
+				defaultValue = ""
 			},
 			{
-				defaultValue = 0,
-				name = "tgt"
+				name = "tgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillId"
+				name = "skillId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 50,
-				name = "sideWalkWeight"
+				name = "sideWalkWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 50,
-				name = "attackWeight"
+				name = "attackWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = "PBT_AutoCombat",
-				name = "Param_ST_Monster_AutoCombat"
+				name = "Param_ST_Monster_AutoCombat",
+				defaultValue = "PBT_AutoCombat"
 			},
 			{
-				defaultValue = "ST_GoHome",
-				name = "Param_ST_GoHome"
+				name = "Param_ST_GoHome",
+				defaultValue = "ST_GoHome"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Born"
+				name = "Param_ST_Born",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Combat_Prepare_Default",
-				name = "Param_ST_Combat_Prepare"
+				name = "Param_ST_Combat_Prepare",
+				defaultValue = "PBT_Combat_Prepare_Default"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Idle"
+				name = "Param_ST_Idle",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Alert"
+				name = "Param_ST_Alert",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Sensed"
+				name = "Param_ST_Sensed",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	},
 	{
-		base = "CombatAgent",
 		type = "PuppetAgent",
+		base = "CombatAgent",
 		properties = {
 			{
-				defaultValue = 0,
-				name = "behaviorActTgtId"
+				name = "behaviorActTgtId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "CounterInt_1"
+				name = "CounterInt_1",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "fightCd"
+				name = "fightCd",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "atkCd"
+				name = "atkCd",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillCd"
+				name = "skillCd",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "combatReadyIsTurnToTarget"
+				name = "combatReadyIsTurnToTarget",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "battlestage"
+				name = "battlestage",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isCombatPrepareTrigger"
+				name = "isCombatPrepareTrigger",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "minKeepBoxDist"
+				name = "minKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "bestKeepBoxDist"
+				name = "bestKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxAttackDist"
+				name = "maxAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "attackStopBoxDist"
+				name = "attackStopBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minAttackDist"
+				name = "minAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxKeepBoxDist"
+				name = "maxKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minBoxDist"
+				name = "minBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "commonCombatSubtree"
+				name = "commonCombatSubtree",
+				defaultValue = ""
 			},
 			{
-				defaultValue = 0,
-				name = "tgt"
+				name = "tgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillId"
+				name = "skillId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 50,
-				name = "sideWalkWeight"
+				name = "sideWalkWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 50,
-				name = "attackWeight"
+				name = "attackWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = "PBT_AutoCombat",
-				name = "Param_ST_Monster_AutoCombat"
+				name = "Param_ST_Monster_AutoCombat",
+				defaultValue = "PBT_AutoCombat"
 			},
 			{
-				defaultValue = "ST_GoHome",
-				name = "Param_ST_GoHome"
+				name = "Param_ST_GoHome",
+				defaultValue = "ST_GoHome"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Born"
+				name = "Param_ST_Born",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Combat_Prepare_Default",
-				name = "Param_ST_Combat_Prepare"
+				name = "Param_ST_Combat_Prepare",
+				defaultValue = "PBT_Combat_Prepare_Default"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Idle"
+				name = "Param_ST_Idle",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Alert"
+				name = "Param_ST_Alert",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Sensed"
+				name = "Param_ST_Sensed",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	},
 	{
-		base = "CombatAgent",
 		type = "PetBallAgent",
+		base = "CombatAgent",
 		properties = {
 			{
-				defaultValue = false,
-				name = "combatReadyIsTurnToTarget"
+				name = "combatReadyIsTurnToTarget",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "battlestage"
+				name = "battlestage",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isCombatPrepareTrigger"
+				name = "isCombatPrepareTrigger",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "minKeepBoxDist"
+				name = "minKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "bestKeepBoxDist"
+				name = "bestKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxAttackDist"
+				name = "maxAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "attackStopBoxDist"
+				name = "attackStopBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minAttackDist"
+				name = "minAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxKeepBoxDist"
+				name = "maxKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minBoxDist"
+				name = "minBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "commonCombatSubtree"
+				name = "commonCombatSubtree",
+				defaultValue = ""
 			},
 			{
-				defaultValue = 0,
-				name = "tgt"
+				name = "tgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillId"
+				name = "skillId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 50,
-				name = "sideWalkWeight"
+				name = "sideWalkWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 50,
-				name = "attackWeight"
+				name = "attackWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = "PBT_AutoCombat",
-				name = "Param_ST_Monster_AutoCombat"
+				name = "Param_ST_Monster_AutoCombat",
+				defaultValue = "PBT_AutoCombat"
 			},
 			{
-				defaultValue = "ST_GoHome",
-				name = "Param_ST_GoHome"
+				name = "Param_ST_GoHome",
+				defaultValue = "ST_GoHome"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Born"
+				name = "Param_ST_Born",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Combat_Prepare_Default",
-				name = "Param_ST_Combat_Prepare"
+				name = "Param_ST_Combat_Prepare",
+				defaultValue = "PBT_Combat_Prepare_Default"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Idle"
+				name = "Param_ST_Idle",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Alert"
+				name = "Param_ST_Alert",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Sensed"
+				name = "Param_ST_Sensed",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	},
 	{
-		base = "CombatAgent",
 		type = "VirtualAIAgent",
+		base = "CombatAgent",
 		properties = {
 			{
-				defaultValue = false,
-				name = "combatReadyIsTurnToTarget"
+				name = "combatReadyIsTurnToTarget",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "battlestage"
+				name = "battlestage",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "isCombatPrepareTrigger"
+				name = "isCombatPrepareTrigger",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "minKeepBoxDist"
+				name = "minKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "bestKeepBoxDist"
+				name = "bestKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxAttackDist"
+				name = "maxAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "attackStopBoxDist"
+				name = "attackStopBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minAttackDist"
+				name = "minAttackDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "maxKeepBoxDist"
+				name = "maxKeepBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "minBoxDist"
+				name = "minBoxDist",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "commonCombatSubtree"
+				name = "commonCombatSubtree",
+				defaultValue = ""
 			},
 			{
-				defaultValue = 0,
-				name = "tgt"
+				name = "tgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "skillId"
+				name = "skillId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 50,
-				name = "sideWalkWeight"
+				name = "sideWalkWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 50,
-				name = "attackWeight"
+				name = "attackWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = "PBT_AutoCombat",
-				name = "Param_ST_Monster_AutoCombat"
+				name = "Param_ST_Monster_AutoCombat",
+				defaultValue = "PBT_AutoCombat"
 			},
 			{
-				defaultValue = "ST_GoHome",
-				name = "Param_ST_GoHome"
+				name = "Param_ST_GoHome",
+				defaultValue = "ST_GoHome"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Born"
+				name = "Param_ST_Born",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Combat_Prepare_Default",
-				name = "Param_ST_Combat_Prepare"
+				name = "Param_ST_Combat_Prepare",
+				defaultValue = "PBT_Combat_Prepare_Default"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Idle"
+				name = "Param_ST_Idle",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Alert"
+				name = "Param_ST_Alert",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = "PBT_Noop",
-				name = "Param_ST_Sensed"
+				name = "Param_ST_Sensed",
+				defaultValue = "PBT_Noop"
 			},
 			{
-				defaultValue = 50,
-				name = "patrolWeight"
+				name = "patrolWeight",
+				defaultValue = 50
 			},
 			{
-				defaultValue = 0,
-				name = "selfId"
+				name = "selfId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgt"
+				name = "distToTgt",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "distToTgtForSkill"
+				name = "distToTgtForSkill",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "jumpBackTimeline"
+				name = "jumpBackTimeline",
+				defaultValue = 0
 			},
 			{
-				defaultValue = false,
-				name = "canWalkLeftOrRight"
+				name = "canWalkLeftOrRight",
+				defaultValue = false
 			},
 			{
-				defaultValue = 0,
-				name = "leaderId"
+				name = "leaderId",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "followTarget"
+				name = "followTarget",
+				defaultValue = 0
 			},
 			{
-				defaultValue = 0,
-				name = "AI_IdleSpecialProb"
+				name = "AI_IdleSpecialProb",
+				defaultValue = 0
 			},
 			{
-				defaultValue = "",
-				name = "IdleMotionState"
+				name = "IdleMotionState",
+				defaultValue = ""
 			}
 		}
 	}

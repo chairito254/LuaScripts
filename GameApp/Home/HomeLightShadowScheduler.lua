@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeLightShadowScheduler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeLightShadowScheduler.lua
 
 local Class = require("Core.Framework.Class")
 local HomeObjectData = require("Data.home_object_data")
@@ -42,8 +42,8 @@ function HomeLightShadowScheduler:register(ornamentId, ent)
 	local pos = ent:getPosition()
 
 	self.lights[ornamentId] = {
-		band = 0,
 		sqrDist = 0,
+		band = 0,
 		ent = ent,
 		modelGo = modelGo,
 		minIntensity = minIntensity,

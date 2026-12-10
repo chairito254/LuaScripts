@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031TrickCrab.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031TrickCrab.lua
 
 local data = {
-	GroupBehavVisionArea = "visionAreaLow",
 	CDAfterEnd = 30,
 	minStartRoleNum = 2,
 	minHoldRoleNum = 2,
 	behavID = "BP_Wild_GroupBehav_10031TrickCrab",
+	GroupBehavVisionArea = "visionAreaLow",
 	roleList = {
 		{
 			roleType = "螳螂",

@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_GoHome.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_GoHome.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_GoHome = {
 	behavior = {
-		agenttype = "CombatAgent",
-		version = 5,
 		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/PBT_GoHome",
+		agenttype = "CombatAgent",
+		version = 5,
 		properties = {},
 		pars = {
 			{
+				name = "tBornPos",
 				type = "vector<float>",
 				value = "0:",
-				name = "tBornPos",
 				const = {}
 			}
 		},

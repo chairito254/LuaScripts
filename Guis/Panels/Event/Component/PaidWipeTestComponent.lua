@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PaidWipeTestComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PaidWipeTestComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PaidWipeTestComponent")
 local Class = require("Core.Framework.Class")
@@ -22,7 +22,7 @@ function PaidWipeTestComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.txtStag1 = objectReference:GetRefValue("txtStag1")
 	self.txtStag2 = objectReference:GetRefValue("txtStag2")

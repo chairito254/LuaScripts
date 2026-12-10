@@ -1,8 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestShared.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestShared.lua
 
 local Const = require("Common.Const.Const")
 local BatchRequestShared = {}
 local retryableErrorCodes = {
+	TEMPORARY_UNAVAILABLE = true,
+	UNAVAILABLE = true,
+	DISCONNECTED = true,
 	NETWORK_ERROR = true,
 	RATE_LIMITED = true,
 	SERVER_BUSY = true,
@@ -10,10 +13,7 @@ local retryableErrorCodes = {
 	testFailure = true,
 	sendFailed = true,
 	timeout = true,
-	[1027] = true,
-	TEMPORARY_UNAVAILABLE = true,
-	UNAVAILABLE = true,
-	DISCONNECTED = true
+	[1027] = true
 }
 
 function BatchRequestShared.shouldRetryError(errorCode)

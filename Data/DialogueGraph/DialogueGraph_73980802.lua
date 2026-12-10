@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73980802.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73980802.lua
 
 return {
+	dialogueId = 73980802,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 73980802,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -28,12 +28,12 @@ return {
 		{
 			kind = 13,
 			fields = {
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 2,
-				resetOrientation = true
+				cameraPreset = 2
 			},
 			flowIn = {
 				In = 0
@@ -69,14 +69,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 73980899
+				cameraId = 73980899,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -130,16 +130,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -199,16 +203,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 8,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -239,16 +247,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 10,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -279,16 +291,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -342,16 +358,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 3,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -382,16 +402,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -422,16 +446,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -528,16 +556,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 201320,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				portCount = 1
+				npcStaticId = -1,
+				npcId = 201320
 			},
 			flowIn = {
 				In = 0
@@ -589,14 +621,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 73982212
+				cameraId = 73982212,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -605,16 +637,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				staticIdVInput = 2,
 				playableStateVInput = "Emotion_Applaud_Start",
-				playStartLoopEndVInput = true,
-				staticIdVInput = 2
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				playAniType = 1,
-				isLooping = false,
 				entityType = 0,
 				templateId = 53,
 				processingTime = 0,
+				playAniType = 1,
+				isLooping = false,
 				aniStateList = {
 					"Emotion_Applaud_Start",
 					"Emotion_Applaud_Loop",
@@ -647,14 +679,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 73981050
+				cameraId = 73981050,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -665,12 +697,6 @@ return {
 			fields = {
 				shakeType = 0,
 				cameraShakeItem = {
-					random = false,
-					initPhase = 0,
-					shakeBias = 0,
-					shakeAmplitude = 0.5,
-					shakeFrequency = 6,
-					shakeDissipation = 28,
 					shakeRadius = -1,
 					decayTime = 2,
 					sustainTime = 0.1,
@@ -679,27 +705,33 @@ return {
 					playSpace = 0,
 					shakeType = 0,
 					flags = 0,
+					initPhase = 0,
+					shakeBias = 0,
+					shakeAmplitude = 0.5,
+					shakeFrequency = 6,
+					shakeDissipation = 28,
+					random = false,
 					shakeRadiusCurve = {
-						preWrapMode = 8,
 						postWrapMode = 8,
+						preWrapMode = 8,
 						keys = {
 							{
-								outTangent = 0,
-								inTangent = 0,
-								value = 1,
 								outWeight = 0,
-								weightedMode = 0,
 								time = 0,
-								inWeight = 0
+								weightedMode = 0,
+								value = 1,
+								inWeight = 0,
+								outTangent = 0,
+								inTangent = 0
 							},
 							{
-								outTangent = 0,
-								inTangent = 0,
-								value = 1,
 								outWeight = 0,
-								weightedMode = 0,
 								time = 1,
-								inWeight = 0
+								weightedMode = 0,
+								value = 1,
+								inWeight = 0,
+								outTangent = 0,
+								inTangent = 0
 							}
 						}
 					},
@@ -709,26 +741,26 @@ return {
 						0
 					},
 					shakeFrequencyCurve = {
-						preWrapMode = 8,
 						postWrapMode = 8,
+						preWrapMode = 8,
 						keys = {
 							{
-								outTangent = 0,
-								inTangent = 0,
-								value = 1,
 								outWeight = 0,
-								weightedMode = 0,
 								time = 0,
-								inWeight = 0
+								weightedMode = 0,
+								value = 1,
+								inWeight = 0,
+								outTangent = 0,
+								inTangent = 0
 							},
 							{
-								outTangent = 0,
-								inTangent = 0,
-								value = 1,
 								outWeight = 0,
-								weightedMode = 0,
 								time = 1,
-								inWeight = 0
+								weightedMode = 0,
+								value = 1,
+								inWeight = 0,
+								outTangent = 0,
+								inTangent = 0
 							}
 						}
 					},

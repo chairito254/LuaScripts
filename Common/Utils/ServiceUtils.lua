@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ServiceUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ServiceUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -14,6 +14,23 @@ else
 end
 
 local ServiceUtils = {}
+
+function ServiceUtils.callCallback(caller, serviceName, methodName, cid, payload)
+	if type(cid) ~= "string" or cid == "" then
+		logger:error("callCallback invalid cid, service=%s, method=%s", serviceName, methodName)
+
+		return
+	end
+
+	local originId = string.match(cid, "^([%w_-]+):%d+$")
+
+	return caller:callService(serviceName, methodName, {
+		cid,
+		payload
+	}, nil, {
+		serviceId = originId
+	})
+end
 
 function ServiceUtils.callService(serviceName, methodName, args, callback, options)
 	if not _G_IsDebugMode then

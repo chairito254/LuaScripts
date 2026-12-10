@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91062333.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91062333.lua
 
 return {
 	schema = 1,
@@ -47,9 +47,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -61,10 +58,10 @@ return {
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					toplogoComList = {
-						combat = true,
-						chat = true,
-						callFriends = true,
 						bubble = true,
 						alert = true,
 						actionState = true,
@@ -76,7 +73,10 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true
 					}
 				}
 			},
@@ -136,17 +136,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				loopDurationVInput = 999,
-				staticIdVInput = 91061311,
 				playableStateVInput = "Behav_SleepEnd",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				loopDurationVInput = 999,
+				staticIdVInput = 91061311
 			},
 			fields = {
-				templateId = 5120151,
 				processingTime = 4.567,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 5120151,
 				aniStateList = {
 					"Behav_SleepEnd",
 					"Idle",
@@ -173,29 +173,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							time = 0,
+							outTangent = 1,
 							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							value = 0,
+							inTangent = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							time = 1,
+							outTangent = 0,
 							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							value = 1,
+							inTangent = 1
 						}
 					}
 				}
@@ -220,29 +219,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							time = 0,
+							outTangent = 1,
 							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							value = 0,
+							inTangent = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							time = 1,
+							outTangent = 0,
 							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							value = 1,
+							inTangent = 1
 						}
 					}
 				}
@@ -421,17 +419,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				playableStateVInput = "EnvBehav_Blame",
 				animationLayerVInput = 4,
 				speedVInput = 1.1,
-				playableStateVInput = "EnvBehav_Blame",
 				staticIdVInput = 91061311
 			},
 			fields = {
-				templateId = 5120151,
 				processingTime = 8.1,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2
+				entityType = 2,
+				templateId = 5120151
 			},
 			flowIn = {
 				In = 0
@@ -442,9 +440,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -456,10 +451,10 @@ return {
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					toplogoComList = {
-						combat = true,
-						chat = true,
-						callFriends = true,
 						bubble = true,
 						alert = true,
 						actionState = true,
@@ -471,7 +466,10 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true
+						multiPlayer = true,
+						combat = true,
+						chat = true,
+						callFriends = true
 					}
 				}
 			},
@@ -533,16 +531,20 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = -1,
 				matchAudioDuration = true,
 				duration = 4.75,
 				disableCamera = false,
 				chatType = 2,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = -1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -605,16 +607,20 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 5120150,
 				matchAudioDuration = true,
 				duration = 2.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5120150
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -661,6 +667,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -779,17 +788,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				loopDurationVInput = 999,
-				staticIdVInput = 91061304,
 				playableStateVInput = "Story_Sleep02_End",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				loopDurationVInput = 999,
+				staticIdVInput = 91061304
 			},
 			fields = {
-				templateId = 5120150,
 				processingTime = 4.567,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 5120150,
 				aniStateList = {
 					"Story_Sleep02_End",
 					"Idle",
@@ -811,16 +820,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				loopDurationVInput = 999,
+				playableStateVInput = "Idle",
 				staticIdVInput = 91061304,
-				playableStateVInput = "Idle"
+				loopDurationVInput = 999
 			},
 			fields = {
-				templateId = 5120150,
 				processingTime = 4.567,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2
+				entityType = 2,
+				templateId = 5120150
 			},
 			flowIn = {
 				In = 0

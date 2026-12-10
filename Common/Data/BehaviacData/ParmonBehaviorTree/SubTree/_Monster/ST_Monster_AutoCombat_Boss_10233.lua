@@ -1,92 +1,92 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10233.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10233.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10233 = {
 	behavior = {
+		version = 229,
 		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10233",
-		version = 229,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "float",
 				value = "0",
-				name = "disToTgtForSkillMon"
+				name = "disToTgtForSkillMon",
+				type = "float"
 			},
 			{
 				const = 0,
-				type = "float",
 				value = "0",
-				name = "goBackDist"
+				name = "goBackDist",
+				type = "float"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "tPlayer"
+				name = "tPlayer",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "Attack"
+				name = "Attack",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1300_LFXJ"
+				name = "1300_LFXJ",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1400_MMGB"
+				name = "1400_MMGB",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1500_CMZZ"
+				name = "1500_CMZZ",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1600_ZZLJ"
+				name = "1600_ZZLJ",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1700_XLFD"
+				name = "1700_XLFD",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1800_MMJF"
+				name = "1800_MMJF",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "1900_xiaosan"
+				name = "1900_xiaosan",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "Relax"
+				name = "Relax",
+				type = "int"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
-				name = "Speak"
+				name = "Speak",
+				type = "int"
 			}
 		},
 		attachments = {},
@@ -678,11 +678,11 @@ local ST_Monster_AutoCombat_Boss_10233 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				precondition = true,
-																				id = "2483",
-																				class = "Precondition",
-																				transition = false,
 																				effector = false,
+																				transition = false,
+																				id = "2483",
+																				precondition = true,
+																				class = "Precondition",
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -795,11 +795,11 @@ local ST_Monster_AutoCombat_Boss_10233 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				precondition = true,
-																				id = "2230",
-																				class = "Precondition",
-																				transition = false,
 																				effector = false,
+																				transition = false,
+																				id = "2230",
+																				precondition = true,
+																				class = "Precondition",
 																				properties = {
 																					{
 																						BinaryOperator = "And"

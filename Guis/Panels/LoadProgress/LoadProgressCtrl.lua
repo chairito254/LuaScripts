@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LoadProgress\\LoadProgressCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LoadProgress\\LoadProgressCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -521,7 +521,7 @@ function LoadProgressCtrl:renderTeamMemberItem(button, index, data)
 	end
 
 	ClientTextUtils.setText(textLvUSDFText, playerInfo and playerInfo.level or "")
-	self:renderTeamMemberName(button, data.uid, playerInfo)
+	self:renderTeamMemberName(objectReference:GetRefValue("playerNameUSDFText"), data.uid, playerInfo)
 
 	if playerHeadUContainer then
 		playerHeadUContainer:SetActive(playerInfo ~= nil)
@@ -532,15 +532,7 @@ function LoadProgressCtrl:renderTeamMemberItem(button, index, data)
 	end
 end
 
-function LoadProgressCtrl:renderTeamMemberName(button, uid, playerInfo)
-	local textTransform = button.transform:Find("Text")
-
-	if not textTransform then
-		return
-	end
-
-	local nameText = textTransform:GetComponent("USDFText")
-
+function LoadProgressCtrl:renderTeamMemberName(nameText, uid, playerInfo)
 	if not nameText then
 		return
 	end

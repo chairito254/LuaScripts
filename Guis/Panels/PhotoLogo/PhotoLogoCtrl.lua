@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLogo\\PhotoLogoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLogo\\PhotoLogoCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoLogoCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ClientConst = require("Const.ClientConst")
+local Utils = require("Common.Utils.Utils")
 local PhotoLogoCtrl = Class.LightClass("PhotoLogoCtrl", UICtrl)
 
 PhotoLogoCtrl.messages = {}
@@ -13,24 +14,16 @@ function PhotoLogoCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 end
 
-function PhotoLogoCtrl:showLogo(onReady)
-	local logoUImage
+function PhotoLogoCtrl:showLogo(onReady, isPortraitMode)
+	self.view.widget:TryChangePage("SceneState", isPortraitMode and 1 or 0)
 
-	if (pg.languageType or 0) == ClientConst.LANGUAGE_TYPE_MAP.zh_CN then
-		self.view.zhUWidget:SetActiveQuickly(true)
-
-		logoUImage = self.view.zhLogoUImage
-	elseif (pg.languageType or 0) == ClientConst.LANGUAGE_TYPE_MAP.en then
-		self.view.enUWidget:SetActiveQuickly(true)
-
-		logoUImage = self.view.enLogoUImage
-	else
-		if onReady then
-			onReady(false)
-		end
-
-		return
+	if isPortraitMode then
+		Utils.updatePhotoPortraitArea(self.view.portraitAreaRectTransform)
 	end
+
+	self.view.zhUWidget:SetActiveQuickly(true)
+
+	local logoUImage = self.view.zhLogoUImage
 
 	if onReady then
 		logoUImage:SetUrlWithCallback(logoUImage.defaultImageUrl, function()
@@ -44,6 +37,7 @@ end
 function PhotoLogoCtrl:hideLogo()
 	self.view.zhUWidget:SetActiveQuickly(false)
 	self.view.enUWidget:SetActiveQuickly(false)
+	self.view.widget:TryChangePage("SceneState", 0)
 end
 
 function PhotoLogoCtrl:addListener()
@@ -59,6 +53,10 @@ function PhotoLogoCtrl:onOpen(info)
 	self.view.zhUWidget:SetActive(true)
 	self.view.enUWidget:SetActive(true)
 	self:hideLogo()
+
+	local portraitLogo = self.view.portraitLogoUImage
+
+	portraitLogo:SetUrlWithCallback(portraitLogo.defaultImageUrl, nil)
 end
 
 function PhotoLogoCtrl:onShow()

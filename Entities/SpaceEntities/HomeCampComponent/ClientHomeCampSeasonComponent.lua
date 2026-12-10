@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCampComponent\\ClientHomeCampSeasonComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCampComponent\\ClientHomeCampSeasonComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -9,6 +9,9 @@ local SceneUtils = require("Common.Utils.SceneUtils")
 local Utils = require("Common.Utils.Utils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local HomeCampData = require("Data.home_camp_data")
+local HomeSeasonConfigData = require("Data.home_season_config_data")
+local HomeSeasonPumpkinPosData = require("Data.home_season_pumpkin_pos_data")
+local DECORATION_MODULE_ID = Const.HOMELAND_SEASON_MODULE_ID.CHRISTMAS_TREE_DECORATION
 local ClientHomeCampSeasonComponent = Class.Component("ClientHomeCampSeasonComponent")
 
 function ClientHomeCampSeasonComponent:start()
@@ -16,8 +19,18 @@ function ClientHomeCampSeasonComponent:start()
 end
 
 function ClientHomeCampSeasonComponent:destroy()
-	self:destroyHomeSeasonStationPumpkinNpc()
+	self:destroyHomeSeasonStationNpc()
 	self:setHomeSeasonStationBuildingVisible(true)
+end
+
+function ClientHomeCampSeasonComponent:refreshHomeSeasonGiftNames()
+	for staticId in pairs(HomeSeasonPumpkinPosData) do
+		local npc = self:getEntityByStaticId(staticId)
+
+		if npc and npc.giftConfig then
+			npc:refreshCampGiftName()
+		end
+	end
 end
 
 function ClientHomeCampSeasonComponent:setHomeSeasonStationBuildingVisible(visible)
@@ -42,15 +55,15 @@ function ClientHomeCampSeasonComponent:setHomeSeasonStationBuildingVisible(visib
 	end
 end
 
-function ClientHomeCampSeasonComponent:destroyHomeSeasonStationPumpkinNpc()
-	if self.homeSeasonStationPumpkinNpc then
-		ClientUtils.safeDestroy(self.homeSeasonStationPumpkinNpc)
+function ClientHomeCampSeasonComponent:destroyHomeSeasonStationNpc()
+	if self.homeSeasonStationNpc then
+		ClientUtils.safeDestroy(self.homeSeasonStationNpc)
 
-		self.homeSeasonStationPumpkinNpc = nil
+		self.homeSeasonStationNpc = nil
 	end
 end
 
-function ClientHomeCampSeasonComponent:getHomeSeasonStationPumpkinTransform(campConfig)
+function ClientHomeCampSeasonComponent:getHomeSeasonStationCenterTransform(campConfig)
 	local centerCoordinate = campConfig and campConfig.centerCoordinate
 
 	if Utils.isTable(centerCoordinate) then
@@ -67,47 +80,91 @@ function ClientHomeCampSeasonComponent:getHomeSeasonStationPumpkinTransform(camp
 	end
 end
 
+function ClientHomeCampSeasonComponent:getStationPumpkinNpcData(seasonId, stageId)
+	if not HomeSeasonUtils.isHomeSeasonStationBuildStage(seasonId, stageId) then
+		return
+	end
+
+	local state = self.homeSeasonConstructionState
+	local stateSeasonId = state and tonumber(state.seasonId) or 0
+
+	if stateSeasonId ~= 0 and stateSeasonId ~= seasonId then
+		return
+	end
+
+	local constructionState = stateSeasonId == seasonId and state or nil
+	local config = HomeSeasonUtils.getHomeSeasonConstructionStage(constructionState, stageId)
+
+	if config then
+		return "ClientHomeSeasonStationPumpkinNpc", {
+			templateId = config.centerNpcId
+		}
+	end
+end
+
+function ClientHomeCampSeasonComponent:getStationChristmasTreeNpcData(seasonId)
+	if not HomeSeasonUtils.isModuleOpen(seasonId, DECORATION_MODULE_ID) then
+		return
+	end
+
+	local buildingId = self.homeSeasonVoteResultMap[Const.HOMELAND_SEASON_MODULE_ID.CHRISTMAS_TREE_VOTE]
+
+	if not buildingId then
+		return
+	end
+
+	return "ClientHomeSeasonStationChristmasTreeNpc", {
+		templateId = HomeSeasonConfigData.homeSeasonChristmasTreeNpcTemplateId,
+		buildingId = buildingId,
+		slots = self.seasonBuildingDecorationMap[buildingId]
+	}
+end
+
 function ClientHomeCampSeasonComponent:refreshHomeSeasonStationScene()
 	local player = pg.me
-	local state = self.homeSeasonConstructionState
-	local seasonId = player and player.homeSeasonId or 0
-	local stageId = player and player.homeSeasonStageId or 0
-	local stateSeasonId = state and tonumber(state.seasonId) or 0
-	local constructionState = stateSeasonId == seasonId and state or nil
-	local config = HomeSeasonUtils.isHomeSeasonStationBuildStage(seasonId, stageId) and (player.homeSeasonUnlockTs or 0) > 0 and (stateSeasonId == 0 or stateSeasonId == seasonId) and HomeSeasonUtils.getHomeSeasonConstructionStage(constructionState, stageId) or nil
-	local npcTemplateId = config and config.centerNpcId
+	local npcClass, npcData
+
+	if player and player.homeSeasonUnlockTs > 0 then
+		local seasonId = player.homeSeasonId
+
+		if seasonId == 2 then
+			npcClass, npcData = self:getStationPumpkinNpcData(seasonId, player.homeSeasonStageId)
+		elseif seasonId == 3 then
+			npcClass, npcData = self:getStationChristmasTreeNpcData(seasonId)
+		end
+	end
+
+	local npcTemplateId = npcData and npcData.templateId
 	local campConfig = HomeCampData[self.staticId]
 	local position, rotation
 
 	if npcTemplateId and npcTemplateId > 0 and campConfig then
-		position, rotation = self:getHomeSeasonStationPumpkinTransform(campConfig)
+		position, rotation = self:getHomeSeasonStationCenterTransform(campConfig)
 	end
 
 	if not position or not rotation then
-		self:destroyHomeSeasonStationPumpkinNpc()
+		self:destroyHomeSeasonStationNpc()
 		self:setHomeSeasonStationBuildingVisible(true)
 
 		return
 	end
 
-	if self.homeSeasonStationPumpkinNpc and not self.homeSeasonStationPumpkinNpc.destroyed and self.homeSeasonStationPumpkinNpc.templateId == npcTemplateId and self.homeSeasonStationPumpkinNpc.seasonId == seasonId and self.homeSeasonStationPumpkinNpc.stationId == self.staticId then
-		self.homeSeasonStationPumpkinNpc:refreshInteractTrigger()
+	if self.homeSeasonStationNpc and not self.homeSeasonStationNpc.destroyed and self.homeSeasonStationNpc.templateId == npcTemplateId and self.homeSeasonStationNpc.buildingId == npcData.buildingId and self.homeSeasonStationNpc.seasonId == player.homeSeasonId and self.homeSeasonStationNpc.stationId == self.staticId then
+		self.homeSeasonStationNpc:refreshInteractTrigger()
 		self:setHomeSeasonStationBuildingVisible(false)
 
 		return
 	end
 
-	self:destroyHomeSeasonStationPumpkinNpc()
+	self:destroyHomeSeasonStationNpc()
 
-	self.homeSeasonStationPumpkinNpc = ClientUtils.createClientEntity("ClientHomeSeasonStationPumpkinNpc", VirtualEntUtils.getNewVirtualEntityId(), {
-		templateId = npcTemplateId,
-		position = position,
-		rotation = rotation,
-		seasonId = seasonId,
-		stationId = self.staticId
-	})
+	npcData.position = position
+	npcData.rotation = rotation
+	npcData.seasonId = player.homeSeasonId
+	npcData.stationId = self.staticId
+	self.homeSeasonStationNpc = ClientUtils.createClientEntity(npcClass, VirtualEntUtils.getNewVirtualEntityId(), npcData)
 
-	if not self.homeSeasonStationPumpkinNpc then
+	if not self.homeSeasonStationNpc then
 		self:setHomeSeasonStationBuildingVisible(true)
 
 		return
@@ -133,6 +190,16 @@ function ClientHomeCampSeasonComponent:on_homeSeasonMemberConstructionMap_change
 		oldV = ov,
 		newV = nv
 	})
+end
+
+function ClientHomeCampSeasonComponent:onSeasonBuildingDecorationsChanged()
+	local npc = self.homeSeasonStationNpc
+
+	if npc and not npc.destroyed and npc.buildingId and npc.refreshDecorations then
+		npc:refreshDecorations(self.seasonBuildingDecorationMap[npc.buildingId])
+	end
+
+	facade:sendMsgToUI(MessageName.HOME_SEASON_BUILDING_DECORATIONS_CHANGED)
 end
 
 return ClientHomeCampSeasonComponent

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerComponent.lua
 
 local Class = require("Core.Framework.Class")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -28,7 +28,7 @@ local AppearancePointEnum = require("Data.appearance_point_enum")
 local AppearanceData = require("Data.appearance_data")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local HandheldAppearanceUtils = require("Utils.HandheldAppearanceUtils")
-local AnimationUtils = require("Utils.AnimationUtils")
+local AnimationUtils = require("Common.Utils.AnimationUtils")
 
 local function resolveShopAction(action)
 	if action == nil or action == false or action == "" or action == 0 or action == "0" then
@@ -138,7 +138,7 @@ function PlayerComponent:refreshSuitShopPose()
 		return
 	end
 
-	local suitId = self.suitWearComponent:getDisplayedFullSuitId()
+	local suitId = self.suitWearComponent:getShopPoseSuitId()
 	local suitData = suitId and AppearanceSuitData[suitId]
 
 	self.avatarScene:setAppearanceShopPose(entity, suitData and resolveShopAction(suitData.shopAction))
@@ -293,7 +293,7 @@ function PlayerComponent:addListener()
 		ClientTextUtils.setText(normalUText, tabText)
 		ClientTextUtils.setText(selectedUText, tabText)
 
-		local icon = button.transform:Find("ArkIcon"):GetComponent("UImage")
+		local icon = objectReference:GetRefValue("arkIconUImage")
 
 		icon.url = "$UI_AllCreation_Popup_Appearance_Language" .. index + 1 .. ".png"
 	end
@@ -439,16 +439,16 @@ function PlayerComponent:refreshTabList(tabName)
 	local tabList = {}
 
 	table.insert(tabList, {
-		tabName = "APPEARANCE_CLOTHES",
-		name = "clothes"
+		name = "clothes",
+		tabName = "APPEARANCE_CLOTHES"
 	})
 	table.insert(tabList, {
-		tabName = "APPEARANCE_ACCESSORY",
-		name = "accessory"
+		name = "accessory",
+		tabName = "APPEARANCE_ACCESSORY"
 	})
 	table.insert(tabList, {
-		tabName = "APPEARANCE_HAIR",
-		name = "hair"
+		name = "hair",
+		tabName = "APPEARANCE_HAIR"
 	})
 
 	if CommonSwitch.APPEARANCE_FACE then
@@ -460,8 +460,8 @@ function PlayerComponent:refreshTabList(tabName)
 
 	if CommonSwitch.APPEARANCE_KIT then
 		table.insert(tabList, {
-			tabName = "APPEARANCE_HANDHELD",
 			name = "handheld",
+			tabName = "APPEARANCE_HANDHELD",
 			tabNameText = pg.getGameString("APPEARANCE_KIT")
 		})
 	elseif tabName == "APPEARANCE_HANDHELD" then
@@ -695,7 +695,7 @@ function PlayerComponent:refreshSuitModels(entity, isPreview)
 
 	customization.formModelComponent:prune(AppearanceData)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local itemId = entity:getAppearanceConfigId(partId, true, true)
 		local config = AppearanceData[itemId]
 		local resource = config and customization.formModelComponent:resolveResource(itemId, config)

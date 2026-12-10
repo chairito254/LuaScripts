@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientSpaceSeamlessComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientSpaceSeamlessComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientSpaceSeamlessComponent = Class.Component("ClientSpaceSeamlessComponent")
@@ -11,6 +11,8 @@ local SceneUtils = require("Common.Utils.SceneUtils")
 local SceneData = require("Data.scene_data")
 local RegionSyncData = require("Data.region_sync_config_data")
 local Utils = require("Common.Utils.Utils")
+local AnimationUtils = require("Common.Utils.AnimationUtils")
+local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local NEAR_TIP_CD = 5
 local TICK_INTERVAL = 0.5
 local CHECK_IN_AREA_CD = 0.5
@@ -323,8 +325,22 @@ function ClientSpaceSeamlessComponent:RPC_SC_EnterPhase()
 		logger:info("bgf ClientSpaceSeamlessComponent:RPC_SC_EnterPhase")
 	end
 
-	if pg.pawn then
-		pg.pawn:cancelAbility()
+	local pawn = pg.pawn
+
+	if pawn then
+		pawn:cancelAbility()
+
+		if pawn:BURROW_ST() or pawn.characterState == CharacterStateConst.SNEAKIN then
+			pawn:stopBurrow(true)
+		end
+
+		if pawn:SPEED_BURST_ST() or pawn.characterState == CharacterStateConst.SPEEDBURST then
+			pawn:_cancel_SPEED_BURST_ST()
+		end
+
+		if pawn.characterState == CharacterStateConst.SPECIALDEFENSE then
+			AnimationUtils.forceChangeState(pawn, CharacterStateConst.IDLE)
+		end
 	end
 
 	pg.game.seamless:seam_sys_setSwitchState(true)

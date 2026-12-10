@@ -1,7 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10691_Jeglid_Reply.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10691_Jeglid_Reply.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 5
 
 function _M.executeMessageTrigger(flow, eventName)
 	if eventName == "Msg_10691_Jeglid_Request" then

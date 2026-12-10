@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\StickerFeature.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\StickerFeature.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local iFeature = require("Entities.SpaceEntities.DynamicFeature.iFeature")
 local Utils = require("Common.Utils.Utils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local EffectConst = require("Const.EffectConst")
 local StickerFeature = Class.LiteClass("StickerFeature", iFeature)

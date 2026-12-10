@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VehicleInteration\\VehicleInterationModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VehicleInteration\\VehicleInterationModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -12,11 +12,11 @@ local Utils = require("Common.Utils.Utils")
 
 function VehicleInterationModel:ctor()
 	self.SEAT_ENTITY_TYPE = {
+		EMPTY = 0,
 		OTHER_PET = 4,
 		OTHER = 3,
 		PET = 2,
-		PLAYER = 1,
-		EMPTY = 0
+		PLAYER = 1
 	}
 	self.SEAT_TYPE = {
 		PET = 2,
@@ -24,11 +24,11 @@ function VehicleInterationModel:ctor()
 		PLAYER = 1
 	}
 	self.SEAT_ACT_TYPE = {
+		ENTER = 0,
 		PET_ENTER = 4,
 		EXIT = 3,
 		TICK = 2,
-		EXCHANGE = 1,
-		ENTER = 0
+		EXCHANGE = 1
 	}
 end
 

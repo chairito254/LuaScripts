@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Stare_Loop.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Stare_Loop.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_Stare_Loop = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Stare_Loop",
 		version = 23,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
+				value = "0",
 				name = "tSensorTgtId",
 				const = 0,
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "float",
+				value = "0",
 				name = "tMaxTime",
 				const = 0,
-				value = "0"
+				type = "float"
 			},
 			{
-				type = "float",
+				value = "0",
 				name = "tRandomTime",
 				const = 0,
-				value = "0"
+				type = "float"
 			},
 			{
-				type = "int",
+				value = "0",
 				name = "tWeightPatrol",
 				const = 0,
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "int",
+				value = "0",
 				name = "tWeightStare",
 				const = 0,
-				value = "0"
+				type = "int"
 			}
 		},
 		attachments = {},
@@ -48,11 +48,11 @@ local PBT_Perception_Stare_Loop = {
 			properties = {},
 			attachments = {
 				{
-					id = "46",
-					transition = false,
-					class = "Effector",
 					effector = true,
 					precondition = false,
+					transition = false,
+					id = "46",
+					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"

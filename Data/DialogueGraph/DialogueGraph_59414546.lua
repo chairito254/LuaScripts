@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59414546.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59414546.lua
 
 return {
 	schema = 1,
@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -38,17 +38,17 @@ return {
 			kind = 13,
 			valueIn = {
 				npcIdVInput = {
-					nodeId = 17,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 17
 				}
 			},
 			fields = {
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -56,8 +56,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -67,12 +67,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -81,23 +75,29 @@ return {
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
+						petExchange = true,
+						petFertility = true,
+						photo = true,
+						quest = true,
+						teamSpeech = true,
+						vlog = true,
+						actionState = true,
+						battleRoom = true,
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = false,
 						callFriends = true,
 						bubble = false,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
+						alert = true
 					}
 				}
 			},
@@ -107,14 +107,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				},
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -131,13 +131,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 18,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 18
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -146,7 +144,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Cry"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Behav_Cry",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -154,8 +158,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -171,8 +175,6 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 2,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -181,7 +183,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Cry"
+				portCount = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Behav_Cry",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -189,14 +197,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 14,
-						portId = "In"
+						portId = "In",
+						nodeId = 14
 					}
 				}
 			}
@@ -212,8 +220,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -223,12 +231,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -237,23 +239,29 @@ return {
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
+						petExchange = true,
+						petFertility = true,
+						photo = true,
+						quest = true,
+						teamSpeech = true,
+						vlog = true,
+						actionState = true,
+						battleRoom = true,
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = false,
 						callFriends = true,
 						bubble = false,
-						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
+						alert = true
 					}
 				}
 			},
@@ -263,14 +271,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				},
 				Out = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				}
 			}
@@ -287,13 +295,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 19,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 19
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -302,7 +308,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "IdleSpecial",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -310,8 +322,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				}
 			}
@@ -328,13 +340,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 21,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 21
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -343,7 +353,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "IdleSpecial",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -351,8 +367,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 11,
-						portId = "In"
+						portId = "In",
+						nodeId = 11
 					}
 				}
 			}
@@ -369,13 +385,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 22,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 22
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -384,7 +398,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "IdleSpecial",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -392,8 +412,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 12,
-						portId = "In"
+						portId = "In",
+						nodeId = 12
 					}
 				}
 			}
@@ -410,13 +430,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 23,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 23
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -425,7 +443,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "IdleSpecial",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -433,8 +457,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				}
 			}
@@ -447,8 +471,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 1,
-						portId = "End"
+						portId = "End",
+						nodeId = 1
 					}
 				}
 			}
@@ -464,8 +488,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 15,
-						portId = "In"
+						portId = "In",
+						nodeId = 15
 					}
 				}
 			}
@@ -482,13 +506,11 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 20,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 20
 				}
 			},
 			fields = {
-				skipTime = 2,
-				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201350,
 				matchAudioDuration = true,
@@ -497,7 +519,13 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Cry"
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Behav_Cry",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -505,8 +533,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 16,
-						portId = "In"
+						portId = "In",
+						nodeId = 16
 					}
 				}
 			}
@@ -519,8 +547,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

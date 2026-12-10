@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMotionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMotionComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,6 +9,7 @@ local PlayableConst = require("Common.Const.PlayableConst")
 local Utils = require("Common.Utils.Utils")
 local AbilityConst = require("Common.Const.AbilityConst")
 local ClientConst = require("Const.ClientConst")
+local PetAttachFuncData = require("Data.pet_attach_func_data")
 local SysConfigData = require("Data.sys_config_data")
 local WaterCollideData = require("Data.water_collide_data")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
@@ -182,6 +183,7 @@ end
 
 function ClientMotionComponent:onFallenSpeedRatioChange()
 	self:onMotionAttrChange()
+	self:onEggModeSpeedRatioChange()
 end
 
 function ClientMotionComponent.initStatic()
@@ -400,18 +402,6 @@ function ClientMotionComponent:onAbilitySTChanged(value)
 end
 
 function ClientMotionComponent:onKCCMove(velocity)
-	local model = self.eModel
-
-	if model and self.refreshFootPrintVisible and not Utils.isVirtualEntity(self) then
-		local airborne = not model.Stick or not model.IsOnGround
-
-		if airborne or self._peripheralFootEffectAirborne then
-			self._peripheralFootEffectAirborne = airborne
-
-			self:refreshFootPrintVisible()
-		end
-	end
-
 	self.isMoving = velocity > 0
 
 	if self.inWater then
@@ -542,17 +532,16 @@ function ClientMotionComponent:stopFly()
 end
 
 function ClientMotionComponent:onEnterFly()
-	EModelUtils.clearAllVelocity(self)
 	pg.global.ui.hudV2:refreshFlyState()
 end
 
 function ClientMotionComponent:onExitFly()
+	self:setExitFloatInputCommand()
 	pg.me:updateStaminaMoveDirectionRate(0, 0)
 	pg.global.ui.hudV2:refreshFlyState()
 end
 
 function ClientMotionComponent:onEnterGlide()
-	EModelUtils.clearAllVelocity(self)
 	pg.global.ui.hudV2:refreshFlyState()
 end
 
@@ -561,7 +550,6 @@ function ClientMotionComponent:onExitGlide()
 end
 
 function ClientMotionComponent:onEnterFloat()
-	EModelUtils.clearAllVelocity(self)
 	pg.global.ui.hudV2:refreshFlyState()
 end
 
@@ -570,25 +558,139 @@ function ClientMotionComponent:onExitFloat()
 	self:setExitFloatInputCommand()
 end
 
+local function straightInputState(self)
+	if not self.ps5FlightVerticalInput then
+		self.ps5FlightVerticalInput = {
+			appliedPose = false,
+			appliedExplicit = false,
+			appliedAxis = 0,
+			appliedDown = false,
+			appliedUp = false,
+			waitingForNeutral = true,
+			motion = 0,
+			manualDown = false,
+			manualUp = false,
+			appliedPitch = 0,
+			appliedBank = 0
+		}
+	end
+
+	return self.ps5FlightVerticalInput
+end
+
+local function clampFlightAxis(value)
+	return math.max(-1, math.min(1, value))
+end
+
+local function syncStraightInput(self, state, forceUp, forceDown)
+	if not self.eModel then
+		return
+	end
+
+	local manual = (state.manualUp and 1 or 0) - (state.manualDown and 1 or 0)
+	local axis = clampFlightAxis(manual + state.motion)
+	local up, down = state.manualUp, state.manualDown
+
+	if state.motionEnabled then
+		up, down = axis > 0, axis < 0
+	end
+
+	local explicit = state.motionEnabled and (state.motion ~= 0 or state.manualUp and state.manualDown) or false
+	local pose = state.bank ~= nil and state.pitch ~= nil
+	local bank = state.bank or 0
+	local pitch = pose and (manual ~= 0 and axis or state.pitch) or 0
+	local nativeAxis = explicit and axis or 0
+
+	if state.appliedAxis ~= nativeAxis or state.appliedExplicit ~= explicit or state.appliedPose ~= pose or state.appliedBank ~= bank or state.appliedPitch ~= pitch then
+		self.eModel:SetPs5FlightAxes(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, nativeAxis, explicit, pose, bank, pitch)
+
+		state.appliedAxis, state.appliedExplicit, state.appliedPose = nativeAxis, explicit, pose
+		state.appliedBank, state.appliedPitch = bank, pitch
+	end
+
+	if forceUp or up ~= state.appliedUp then
+		self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightUp, up, 1)
+	end
+
+	if forceDown or down ~= state.appliedDown then
+		self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightDown, down, 1)
+	end
+
+	state.appliedUp, state.appliedDown = up, down
+end
+
+local function resetMotion(state)
+	state.motion, state.motionEnabled, state.waitingForNeutral = 0, false, true
+	state.bank, state.pitch = nil
+end
+
 function ClientMotionComponent:setExitFloatInputCommand()
-	self:endStraightUp()
-	self:endStraightDown()
+	local state = straightInputState(self)
+
+	state.manualUp, state.manualDown = false, false
+
+	resetMotion(state)
+	syncStraightInput(self, state, true, true)
+end
+
+local function setManualStraightInput(self, isUp, pressed)
+	local state = straightInputState(self)
+
+	if isUp then
+		state.manualUp = pressed
+	else
+		state.manualDown = pressed
+	end
+
+	syncStraightInput(self, state, isUp, not isUp)
 end
 
 function ClientMotionComponent:beginStraightUp()
-	self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightUp, true, 1)
+	setManualStraightInput(self, true, true)
 end
 
 function ClientMotionComponent:endStraightUp()
-	self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightUp, false)
+	setManualStraightInput(self, true, false)
 end
 
 function ClientMotionComponent:beginStraightDown()
-	self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightDown, true, 1)
+	setManualStraightInput(self, false, true)
 end
 
 function ClientMotionComponent:endStraightDown()
-	self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightDown, false)
+	setManualStraightInput(self, false, false)
+end
+
+function ClientMotionComponent:setPs5FlightMotionVertical(value, angleRecovered, bank, pitch)
+	local state = straightInputState(self)
+
+	if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+		self:clearPs5FlightMotionVertical()
+
+		return
+	end
+
+	if angleRecovered or math.abs(value) <= 0.05 then
+		state.waitingForNeutral = false
+	end
+
+	if not state.waitingForNeutral then
+		state.motionEnabled, state.motion = true, clampFlightAxis(value)
+		state.bank, state.pitch = bank, pitch
+	end
+
+	syncStraightInput(self, state, false, false)
+end
+
+function ClientMotionComponent:clearPs5FlightMotionVertical()
+	local state = self.ps5FlightVerticalInput
+
+	if not state then
+		return
+	end
+
+	resetMotion(state)
+	syncStraightInput(self, state, false, false)
 end
 
 function ClientMotionComponent:glideRise()
@@ -659,6 +761,14 @@ function ClientMotionComponent:canStopBurrow(abilityId)
 	end
 
 	return true
+end
+
+function ClientMotionComponent:showGlideSpaceInsufficientTip()
+	if self ~= pg.pawn then
+		return
+	end
+
+	pg.global.showBubbleMessageById(NoticeDef.CANNOT_SWITCH_BY_INSUFFICIENT_SPACE)
 end
 
 function ClientMotionComponent:stopBurrow(ignoreCheck)
@@ -862,10 +972,8 @@ function ClientMotionComponent:EVENT_BeControlled()
 end
 
 function ClientMotionComponent:EVENT_LoseControlled()
-	if self._peripheralFootEffectAirborne ~= nil then
-		self._peripheralFootEffectAirborne = nil
-
-		self:refreshFootPrintVisible()
+	if Utils.isPet(self) and (self.beAttachInPassenger or not string.isNilOrEmpty(self.passengerId)) then
+		self:cancelCarrierRequests(Const.DetachReason.Cancelled)
 	end
 
 	if self.eModel == nil then
@@ -876,6 +984,17 @@ function ClientMotionComponent:EVENT_LoseControlled()
 end
 
 function ClientMotionComponent:EVENT_OnCharacterStateChange(oldState, newState)
+	local pawn = pg.pawn
+
+	if pawn and self == pawn and pawn.eModel then
+		local attachedModel = pawn.eModel:GetAttachEntity(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
+		local attachedEntity = attachedModel and pg.getEntityByActorId(attachedModel.actorId)
+
+		if attachedEntity and attachedEntity.OnPlayerStateChange then
+			attachedEntity:OnPlayerStateChange(oldState, newState)
+		end
+	end
+
 	if oldState == CharacterStateConst.SNEAKOUTBYHIT or oldState == CharacterStateConst.SNEAKOUT then
 		self:onSneakOutEnd()
 		self:refreshPhysxData(newState)

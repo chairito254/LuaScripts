@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAreaHandlerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAreaHandlerComponent.lua
 
 local CommonConst = require("Common.Const.Const")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,9 +11,9 @@ local VolumeEffectConst = require("Const.VolumeEffectConst")
 local Utils = require("Common.Utils.Utils")
 local ClientAreaHandlerComponent = Class.Component("ClientAreaHandlerComponent")
 local StateCommand = {
+	Clear = 3,
 	Remove = 2,
-	Add = 1,
-	Clear = 3
+	Add = 1
 }
 
 local function isAreaActive(areas, id)
@@ -108,9 +108,13 @@ function ClientAreaHandlerComponent:shouldCheckInControl(id)
 end
 
 function ClientAreaHandlerComponent:enterArea(id)
+	if self.isMainPlayer and self == pg.me then
+		self:onEnterSplineTeleportArea(id)
+	end
+
 	local logic = self:getAreaLogic(id)
 
-	if logic then
+	if logic ~= nil then
 		self.areas[#self.areas + 1] = id
 
 		if self.isMainPlayer or self.isMainPet then
@@ -124,11 +128,11 @@ function ClientAreaHandlerComponent:enterArea(id)
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			self.logger:log2Tag("LuaVerbose", "enterArea", id)
 		end
+	end
 
-		if logic.states then
-			for i, state in ipairs(logic.states) do
-				self:addAreaState(state, id, i)
-			end
+	if logic and logic.states then
+		for i, state in ipairs(logic.states) do
+			self:addAreaState(state, id, i)
 		end
 	end
 
@@ -139,9 +143,13 @@ function ClientAreaHandlerComponent:enterArea(id)
 end
 
 function ClientAreaHandlerComponent:exitArea(id, isClear)
+	if self.isMainPlayer and self == pg.me then
+		self:onExitSplineTeleportArea(id)
+	end
+
 	local logic = self:getAreaLogic(id)
 
-	if logic then
+	if logic ~= nil then
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			self.logger:log2Tag("LuaVerbose", "exitArea", id)
 		end
@@ -153,11 +161,11 @@ function ClientAreaHandlerComponent:exitArea(id, isClear)
 				self:serverMsg("RPC_CS_UpdateAreaInfo", self.areas)
 			end
 		end
+	end
 
-		if logic.states then
-			for i, state in ipairs(logic.states) do
-				self:removeAreaState(state, id, i)
-			end
+	if logic and logic.states then
+		for i, state in ipairs(logic.states) do
+			self:removeAreaState(state, id, i)
 		end
 	end
 
@@ -178,11 +186,19 @@ function ClientAreaHandlerComponent:exitArea(id, isClear)
 end
 
 function ClientAreaHandlerComponent:disableAreaHandler()
+	if self.isMainPlayer and self == pg.me then
+		self:clearSplineTeleportAreaDetection(true)
+	end
+
 	for _, areaId in ipairs(self.areas) do
 		self:exitArea(areaId, true)
 	end
 
 	self.areas = {}
+
+	if self.isMainPlayer and self == pg.me and self.server ~= nil then
+		self:serverMsg("RPC_CS_UpdateAreaInfo", self.areas)
+	end
 end
 
 local function makeSourceKey(areaId, idx)
@@ -245,6 +261,18 @@ function ClientAreaHandlerComponent:removeAreaState(state, areaId, idx)
 	if refreshFunc then
 		refreshFunc(self, bucket.list, StateCommand.Remove, state)
 	end
+end
+
+function ClientAreaHandlerComponent:refreshState_Temperature(states, command)
+	if not self.isMainPlayer then
+		return
+	end
+
+	if command == StateCommand.Clear then
+		self.areaStateMap.Temperature = nil
+	end
+
+	clientLevelUtils.notifyEcsTemperature()
 end
 
 function ClientAreaHandlerComponent:refreshState_ConflictState(states)
@@ -471,9 +499,9 @@ function ClientAreaHandlerComponent:refreshState_AreaLimit(states)
 	if self.isInAreaLimit then
 		local _, duration, title, effectId, blackScreenId = unpack(states[1])
 		local progress = {
+			autoUpdate = true,
 			progress = 0,
 			state = 1,
-			autoUpdate = true,
 			duration = duration,
 			title = pg.getGameString(title),
 			startTime = Time.realSecondCache

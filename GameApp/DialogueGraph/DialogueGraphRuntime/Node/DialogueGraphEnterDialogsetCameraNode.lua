@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEnterDialogsetCameraNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEnterDialogsetCameraNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local DialogueGraphUtils = require("GameApp.DialogueGraph.DialogueGraphUtils")
@@ -77,7 +77,7 @@ function DialogueGraphEnterDialogsetCameraNode.run(ctx)
 		cameraId = cameraId,
 		cameraBlendInTime = ctx:getInput("blendInTimeVInput", -1),
 		cameraBlendOutTime = ctx:getInput("blendOutTimeVInput", -1),
-		cameraBlendFuction = enumValue(ctx:getInput("blendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2),
+		cameraBlendFunction = enumValue(ctx:getInput("blendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2),
 		cameraOpenDOF = ctx:getInput("openDOFVInput", true),
 		movementData = buildMovementData(ctx)
 	}

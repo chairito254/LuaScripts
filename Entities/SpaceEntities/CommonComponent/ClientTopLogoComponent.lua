@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTopLogoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTopLogoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -8,7 +8,7 @@ local Utils = require("Common.Utils.Utils")
 local Bitset = require("Common.Bitset")
 local ClientConst = require("Const.ClientConst")
 local DialogueConst = require("Const.DialogueConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local TopLogoItemTypeDefs = require("Guis.Panels.TopLogo.Node.TopLogoItemTypeDefs")
@@ -27,7 +27,10 @@ local GlobalData = require("Core.Client.GlobalData")
 local CatchRogueBuffData = require("Data.catch_rogue_buff_data")
 local LuaTopLogoUtils = require("Utils.LuaTopLogoUtils")
 local SysConfigData = require("Data.sys_config_data")
+local CollectItemData = require("Data.collect_item_data")
+local RobEggConst = require("Common.Const.RobEggConst")
 local TimerManager = require("Core.Timer.TimerManager")
+local DialogueUtils = require("Utils.DialogueUtils")
 local MaxDistance = 99999
 local Pvp2OwnerResolveMaxRetries = 10
 local SpecialInteract = require("Entities.SpaceEntities.CommonComponent.NpcInteract.SpecialInteract")
@@ -54,7 +57,7 @@ local function getDialogueTimelineDuration(dialogueId)
 	local index = 1
 
 	while dialogGraph[index] do
-		duration = duration + (tonumber(dialogGraph[index].duration) or 3)
+		duration = duration + DialogueUtils.getAudioDuration(dialogueId, index, nil, 3)
 		index = index + 1
 	end
 
@@ -160,6 +163,9 @@ function ClientTopLogoComponent:start()
 end
 
 function ClientTopLogoComponent:destroy()
+	self._pvp2OwnerPlayer = nil
+	self._isMasterPlayer = nil
+
 	if not self.topLogoInit then
 		return
 	end
@@ -285,7 +291,7 @@ function ClientTopLogoComponent:addListener()
 		end
 	end
 
-	function self.onDialogueMsg(isVisible, dialogueId, dialogueText, finishCallback, forceShowInCombat)
+	function self.onDialogueMsg(isVisible, dialogueId, dialogueText, finishCallback, forceShowInCombat, dialogueState, setting)
 		local previousDialogueMsg = self.topLogoData.DialogueMsg
 
 		if not isVisible and finishCallback == nil and previousDialogueMsg then
@@ -302,7 +308,14 @@ function ClientTopLogoComponent:addListener()
 
 		if isVisible then
 			dialogueMsg.startTime = Time.realSecondCache
-			dialogueMsg.expireAt = dialogueMsg.startTime + getDialogueTimelineDuration(dialogueId)
+
+			local showDuration = getDialogueTimelineDuration(dialogueId)
+
+			if Utils.isTable(setting) and type(setting.duration) == "number" and setting.duration > 0 then
+				showDuration = setting.duration
+			end
+
+			dialogueMsg.expireAt = dialogueMsg.startTime + showDuration
 		end
 
 		self.topLogoData.DialogueMsg = dialogueMsg
@@ -609,9 +622,19 @@ function ClientTopLogoComponent:isPvp2FriendlyLinkedPlayerTopLogoPass()
 	return #activeHideKeys == 1 and not Bitset.any(self.modelVisibleKeys)
 end
 
+function ClientTopLogoComponent:isFallenEggTopLogoPass()
+	if not self._isPlayer or not self.fallenEggMode then
+		return false
+	end
+
+	local eggKey = ClientConst.MODEL_VISIBLE_KEY.EGG_MODE
+
+	return self:checkOnlySwitchingHide(self.modelActiveKeys, eggKey) and self:checkOnlySwitchingHide(self.modelVisibleKeys, eggKey)
+end
+
 function ClientTopLogoComponent:refreshTopLogoAliveGate()
 	local linkedPlayerPass = self:isPvp2FriendlyLinkedPlayerTopLogoPass()
-	local isEntityStateAlive = self._isMainPlayer or (self.active ~= false or linkedPlayerPass) and not self._topLogoDeadState
+	local isEntityStateAlive = self._isMainPlayer or (self.active ~= false or linkedPlayerPass or self:isFallenEggTopLogoPass()) and not self._topLogoDeadState
 
 	self._topLogoAliveGate = self._topLogoHasEModel and self.enableTopLogo and isEntityStateAlive or false
 end
@@ -633,8 +656,9 @@ end
 function ClientTopLogoComponent:refreshTopLogoVisibleGate()
 	local oldVisibleGate = self._topLogoVisibleGate
 	local linkedPlayerPass = self:isPvp2FriendlyLinkedPlayerTopLogoPass()
-	local isEntityModelVisible = self:isCurrentPlayerHubHostPass() or self.active ~= false and self.visible ~= false or linkedPlayerPass
-	local visibleGate = isEntityModelVisible and not self.hideTopLogo and not self.isTransparent and not self._isControllingEgg and (not self.isCamouflage or not not self:isCurrentPlayerHubTopLogo())
+	local fallenEggPass = self:isFallenEggTopLogoPass()
+	local isEntityModelVisible = self:isCurrentPlayerHubHostPass() or fallenEggPass or self.active ~= false and self.visible ~= false or linkedPlayerPass
+	local visibleGate = isEntityModelVisible and not self.hideTopLogo and not self.isTransparent and (not self._isControllingEgg or not not fallenEggPass) and (not self.isCamouflage or not not self:isCurrentPlayerHubTopLogo())
 
 	self._topLogoVisibleGate = visibleGate
 
@@ -1190,6 +1214,11 @@ function ClientTopLogoComponent:refreshTopLogoHeight(entry)
 	self.topLogoData.height = self:getTopLogoHeight(self.topLogoData.strategy, entry)
 	self.topLogoData.heightToRoot = self:getTopLogoHeightToRoot()
 
+	if self._isPlayer and self.fallenEggMode then
+		self.topLogoData.height = CollectItemData[RobEggConst.FALLEN_EGG_TEMPLATE_ID].topLogoHeight
+		self.topLogoData.heightToRoot = self.topLogoData.height
+	end
+
 	if self.topLogoItem then
 		self.topLogoItem:setTopLogoAttachTrans(self.topLogoItem.partId)
 	end
@@ -1209,7 +1238,7 @@ function ClientTopLogoComponent:m_refreshMidExtraAnchor()
 		return
 	end
 
-	local eModel = self.eModel
+	local eModel = item.fallenEggFollowModel or self.eModel
 
 	if eModel == nil then
 		item.topLogoScript:DisableMidExtra()
@@ -1742,6 +1771,10 @@ function ClientTopLogoComponent:getTopLogoQuestInfo(distance, isReturnSimpleInfo
 			local questData = QuestUtils.getQuestData(questId)
 			local isBaseShow = QuestUtils.isQuestDataTracing(questData) or QuestUtils.isRootQuestTracing(questId) or QuestUtils.isQuestIconOtherStyleType(questId)
 
+			if isBaseShow and QuestUtils.isQuestOfClueQuestType(questId) and QuestUtils.isClueQuestMutexBlocked(questId) then
+				isBaseShow = false
+			end
+
 			if isBaseShow then
 				local priority = 1
 				local pageType = QuestUtils.getPageType(questId)
@@ -1807,8 +1840,8 @@ function ClientTopLogoComponent:m_appendTopLogoChatInfo(questInfoCache)
 	for _, chatInfo in ipairs(chatInfos) do
 		if self:m_isChatInteractActive(chatInfo) then
 			table.insert(questInfoCache.checkVisibleQuests, {
-				isChat = true,
 				questId = 0,
+				isChat = true,
 				interactId = chatInfo.interactId,
 				questInfo = {
 					0,

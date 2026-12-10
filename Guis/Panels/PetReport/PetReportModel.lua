@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetReportModel")
 local Class = require("Core.Framework.Class")
@@ -179,8 +179,8 @@ function PetReportModel:getRewardInitDataInPhase1()
 	local ret = {}
 
 	ret[1] = {
-		originCount = 0,
 		count = 0,
+		originCount = 0,
 		itemId = ItemConst.ITEM_SPECIAL_MONEY_COIN
 	}
 
@@ -195,8 +195,8 @@ function PetReportModel:getRewardInitDataInShinyTime()
 	local ret = {}
 
 	ret[1] = {
-		originCount = 0,
 		count = 0,
+		originCount = 0,
 		itemId = ItemConst.ITEM_SPECIAL_MONEY_COIN
 	}
 
@@ -230,16 +230,16 @@ function PetReportModel.getPetReleaseData()
 	local ret = {}
 
 	ret[1] = {
-		rating = 1,
-		icon = "$UI_Img_PetAccess_Green.png"
+		icon = "$UI_Img_PetAccess_Green.png",
+		rating = 1
 	}
 	ret[2] = {
-		rating = 2,
-		icon = "$UI_Img_PetAccess_Blue.png"
+		icon = "$UI_Img_PetAccess_Blue.png",
+		rating = 2
 	}
 	ret[3] = {
-		rating = 3,
-		icon = "$UI_Img_PetAccess_Purple.png"
+		icon = "$UI_Img_PetAccess_Purple.png",
+		rating = 3
 	}
 
 	return ret
@@ -309,8 +309,8 @@ function PetReportModel:_setItemRewardItemId(dropId, ret)
 			for idx, data in ipairs(displayReward) do
 				if PetReportModel.isCurrencyUnlocked(data[1]) then
 					ret[#ret + 1] = {
-						originCount = 0,
 						count = 0,
+						originCount = 0,
 						itemId = data[1]
 					}
 				end

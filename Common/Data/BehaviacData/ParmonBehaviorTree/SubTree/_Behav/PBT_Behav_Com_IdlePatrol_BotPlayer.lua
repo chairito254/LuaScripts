@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_IdlePatrol_BotPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_IdlePatrol_BotPlayer.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_IdlePatrol_BotPlayer = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_IdlePatrol_BotPlayer",
 		agenttype = "WxAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_IdlePatrol_BotPlayer",
 		version = 19,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				name = "tNoIdleSpProb",
-				value = "0",
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "SpeedRateType",
-				value = "Slow",
 				type = "SpeedRateType",
+				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
+				const = 0,
 				name = "Followplayer",
-				value = "0",
 				type = "int",
-				const = 0
+				value = "0"
 			}
 		},
 		attachments = {},

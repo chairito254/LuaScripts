@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\IDManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\IDManager.lua
 
 local bson = require("bson")
 local phonestcore = require("phonestcore")
@@ -31,22 +31,22 @@ function IDManager.bytesToStr(s)
 end
 
 local h2b = {
-	["4"] = 4,
-	["3"] = 3,
-	["2"] = 2,
-	["1"] = 1,
-	["0"] = 0,
 	a = 10,
-	b = 11,
-	c = 12,
-	e = 14,
 	f = 15,
+	["0"] = 0,
+	c = 12,
 	d = 13,
 	["9"] = 9,
 	["8"] = 8,
 	["7"] = 7,
 	["6"] = 6,
-	["5"] = 5
+	["5"] = 5,
+	["4"] = 4,
+	["3"] = 3,
+	["2"] = 2,
+	["1"] = 1,
+	e = 14,
+	b = 11
 }
 
 local function bin(h, l)

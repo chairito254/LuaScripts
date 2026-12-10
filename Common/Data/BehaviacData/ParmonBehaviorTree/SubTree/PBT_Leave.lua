@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Leave = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_Leave",
 		useForRoute = false,
+		agenttype = "CombatAgent",
 		version = 18,
+		name = "ParmonBehaviorTree/SubTree/PBT_Leave",
 		properties = {},
 		pars = {
 			{
 				value = "0",
-				const = 0,
 				type = "int",
+				const = 0,
 				name = "tSensorTgtId"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "41",
 			class = "Sequence",
+			id = "41",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "40",
 						class = "ReferencedBehavior",
+						id = "40",
 						properties = {
 							{
 								ReferenceBehavior = {

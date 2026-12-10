@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BaseQueueItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BaseQueueItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseAreaItem = require("Guis.Panels.Tips.Items.BaseAreaItem")
@@ -7,6 +7,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientConst = require("Const.ClientConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local UICtrl = require("Guis.UICtrl")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local BaseQueueItem = Class.LightClass("BaseQueueItem", BaseAreaItem)
 
 function BaseQueueItem:onCtor(info)
@@ -14,6 +15,7 @@ function BaseQueueItem:onCtor(info)
 	self.runList = {}
 	self.maxRunNum = 1
 	self.longPressProgressContainers = {}
+	self.longPressProgressLoads = {}
 
 	BaseAreaItem.onCtor(self, info)
 end
@@ -279,51 +281,117 @@ function BaseQueueItem:clearHotKeyBindByPath(obj, path)
 	end
 end
 
-function BaseQueueItem:bindGamepadLongPressWithProgress(data)
-	if not data or IsNil(data.progressContainer) then
+function BaseQueueItem:isGamepadLongPressBindingCurrent(data)
+	return self.longPressProgressContainers[data.progressContainer] == data and NotNil(data.object) and data.object.activeInHierarchy and NotNil(data.hotKeyBind) and data.hotKeyBind.enabled and data.hotKeyBind.luaTrigger == data.trigger
+end
+
+function BaseQueueItem.setGamepadLongPressProgress(data, value)
+	data.progressValue = value
+
+	local container = data.progressContainer
+
+	if data.item:isGamepadLongPressBindingCurrent(data) and NotNil(container) and NotNil(container.content) then
+		container.content:ProgressToValue(value, nil, 0)
+	end
+end
+
+function BaseQueueItem:resetGamepadLongPress(data)
+	local timerKey = data.path .. "press"
+
+	if data[timerKey] then
+		data:killTimer(data[timerKey])
+
+		data[timerKey] = nil
+	end
+
+	data:ProgressToValue(0, nil, 0)
+end
+
+function BaseQueueItem:loadGamepadLongPressProgress(container)
+	if IsNil(container) or NotNil(container.content) or self.longPressProgressLoads[container] then
 		return
 	end
 
-	data.progressContainer.forceSyncLoad = true
+	local request = {}
 
-	data.progressContainer:SetActive(true)
-	data.progressContainer:LoadDefaultUrlManually(function(progress)
-		if NotNil(data.progressContainer) then
-			data.progressContainer:SetActiveQuickly(pg.game.input:isUsingGamepad())
+	self.longPressProgressLoads[container] = request
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return self.longPressProgressLoads[container] == request
+	end, function(progress)
+		self.longPressProgressLoads[container] = nil
+
+		local data = self.longPressProgressContainers[container]
+		local value = 0
+
+		if data and self:isGamepadLongPressBindingCurrent(data) and pg.game.input:isUsingGamepad() then
+			value = data.progressValue
 		end
 
-		if IsNil(progress) or IsNil(data.object) then
-			return
-		end
-
-		progress:ProgressToValue(0, nil, 0)
-
-		local hotKeyBind = UICtrl.bindHotKeyWithProgress(self, data.path, function()
-			if data.func then
-				data.func()
-			end
-
-			progress:ProgressToValue(0, nil, 0)
-		end, data.object, progress, function()
-			progress:ProgressToValue(0, nil, 0)
-		end, {
-			gamepadOnly = true,
-			priority = data.priority or 100
-		})
-		local luaTrigger = hotKeyBind.luaTrigger
-
-		function hotKeyBind.luaTrigger(inputInfo)
-			if NotNil(data.progressContainer) then
-				data.progressContainer:SetActiveQuickly(pg.game.input:isUsingGamepad())
-			end
-
-			return luaTrigger(inputInfo)
-		end
-
-		if data.onBound then
-			data.onBound(hotKeyBind)
-		end
+		progress:ProgressToValue(value, nil, 0)
+	end, function()
+		self.longPressProgressLoads[container] = nil
 	end)
+end
+
+function BaseQueueItem:bindGamepadLongPressWithProgress(data)
+	local container = data.progressContainer
+
+	data.item = self
+	data.owner = self.owner
+	data.startTimer = BaseAreaItem.startTimer
+	data.killTimer = BaseAreaItem.killTimer
+	data.ProgressToValue = BaseQueueItem.setGamepadLongPressProgress
+	data.progressValue = 0
+	self.longPressProgressContainers[container] = data
+
+	container:SetActive(true)
+	container:SetActiveQuickly(pg.game.input:isUsingGamepad())
+
+	local hotKeyBind = UICtrl.bindHotKeyWithProgress(data, data.path, function()
+		if self:isGamepadLongPressBindingCurrent(data) then
+			data.func()
+		end
+
+		data:ProgressToValue(0, nil, 0)
+	end, data.object, data, nil, {
+		gamepadOnly = true,
+		priority = data.priority or 100
+	})
+
+	data.hotKeyBind = hotKeyBind
+
+	local luaTrigger = hotKeyBind.luaTrigger
+
+	function hotKeyBind.luaTrigger(inputInfo)
+		if not self:isGamepadLongPressBindingCurrent(data) then
+			return true
+		end
+
+		local isGamepad = pg.game.input:isUsingGamepad()
+
+		if NotNil(container) then
+			container:SetActiveQuickly(isGamepad)
+		end
+
+		local passThrough = luaTrigger(inputInfo)
+
+		if isGamepad and inputInfo.phase == "Performed" and self:isGamepadLongPressBindingCurrent(data) then
+			self:loadGamepadLongPressProgress(container)
+		end
+
+		return passThrough
+	end
+
+	data.trigger = hotKeyBind.luaTrigger
+
+	if data.onBound then
+		data.onBound(hotKeyBind)
+
+		data.trigger = hotKeyBind.luaTrigger
+	end
+
+	data:ProgressToValue(0, nil, 0)
 end
 
 function BaseQueueItem:bindHotKeyItemLongPress(objectReference, data)
@@ -337,11 +405,15 @@ function BaseQueueItem:bindHotKeyItemLongPress(objectReference, data)
 		return
 	end
 
+	local previous = self.longPressProgressContainers[progressContainer]
+
+	if previous then
+		self:resetGamepadLongPress(previous)
+
+		self.longPressProgressContainers[progressContainer] = nil
+	end
+
 	local enableLongPress = data.longPressFunc ~= nil and NotNil(data.hotKeyObject)
-
-	self.longPressProgressContainers[progressContainer] = enableLongPress
-
-	progressContainer:SetActive(enableLongPress)
 
 	if enableLongPress then
 		self:bindGamepadLongPressWithProgress({
@@ -352,19 +424,23 @@ function BaseQueueItem:bindHotKeyItemLongPress(objectReference, data)
 			priority = data.priority,
 			onBound = data.onBound
 		})
+	else
+		progressContainer:SetActive(false)
 	end
 end
 
 function BaseQueueItem:onInputDeviceChanged()
 	local isUsingGamepad = pg.game.input:isUsingGamepad()
 
-	for progressContainer, enableLongPress in pairs(self.longPressProgressContainers) do
-		if NotNil(progressContainer) then
-			progressContainer:SetActive(enableLongPress)
+	for container, data in pairs(self.longPressProgressContainers) do
+		if not isUsingGamepad or IsNil(container) then
+			self:resetGamepadLongPress(data)
+		end
 
-			if enableLongPress then
-				progressContainer:SetActiveQuickly(isUsingGamepad)
-			end
+		if IsNil(container) then
+			self.longPressProgressContainers[container] = nil
+		else
+			container:SetActiveQuickly(isUsingGamepad and self:isGamepadLongPressBindingCurrent(data))
 		end
 	end
 end
@@ -399,7 +475,17 @@ function BaseQueueItem:bindHotKeyPerform(path, func, obj, bindName, hotKeyConten
 end
 
 function BaseQueueItem:onDestroy()
+	for _, data in pairs(self.longPressProgressContainers) do
+		self:resetGamepadLongPress(data)
+	end
+
 	self.longPressProgressContainers = {}
+
+	for container in pairs(self.longPressProgressLoads) do
+		UIContainerAsyncUtils.hide(container)
+	end
+
+	self.longPressProgressLoads = {}
 
 	self:onClearDataQueue()
 	self:onClearRunningList(true)

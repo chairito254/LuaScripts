@@ -1,18 +1,18 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_MainQuest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_MainQuest.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Helgon_MainQuest = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Helgon_MainQuest",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Helgon_MainQuest",
 		version = 33,
 		properties = {},
 		pars = {
 			{
-				name = "bubbleCount",
 				type = "int",
+				name = "bubbleCount",
 				value = "0",
 				const = 0
 			}

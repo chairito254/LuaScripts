@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSwitchSkillPreset\\PetSwitchSkillPresetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSwitchSkillPreset\\PetSwitchSkillPresetCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -168,6 +168,7 @@ function PetSwitchSkillPresetCtrl:renderItem(button, index, data)
 			return
 		end, {
 			characterLimit = 14,
+			plainTextOnly = true,
 			text = self.model:getPresetName(self.curPetId, index + 1) or ""
 		})
 	end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_BonfireParty.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_BonfireParty.lua
 
 local data = {
 	minStartRoleNum = 8,
@@ -212,8 +212,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_Common",
 					func = "goToNextStage",
+					para = "GBPMsg_Common",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -236,8 +236,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_Common02",
 					func = "sendTrigger_Common",
+					para = "GBPMsg_Common02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -256,8 +256,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -408,8 +408,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetManagementTrainingScene2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetManagementTrainingScene2.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -65,6 +65,8 @@ local MULTI_M_LEAF_ENT = AddressDataConst.MULTI_M_LEAF_ENT
 local MULTI_L_LEAF_EFFECT = AddressDataConst.MULTI_L_LEAF_EFFECT
 local MULTI_M_LEAF_EFFECT = AddressDataConst.MULTI_M_LEAF_EFFECT
 local LEAF_LAYER_TYPE = {
+	L_FLOOR = 2,
+	RING = 1,
 	M_EFFECT = 11,
 	L_EFFECT = 10,
 	M_ENT = 9,
@@ -73,9 +75,7 @@ local LEAF_LAYER_TYPE = {
 	L_V_ENT = 6,
 	M_SHADOW = 5,
 	L_SHADOW = 4,
-	M_FLOOR = 3,
-	L_FLOOR = 2,
-	RING = 1
+	M_FLOOR = 3
 }
 local LAYER_TYPE_STR = {
 	[LEAF_LAYER_TYPE.RING] = "Ring",
@@ -143,10 +143,10 @@ local STARUP_VX_LOOP_RES = AddressDataConst.STARUP_VX_LOOP_RES
 local STARUP_VX_GRADE = 2
 
 PetManagementTrainingScene2.ActionCfg = {
-	SURVEY = "showAnimation",
 	EVOLUTION = "showAnimationEvolve",
 	ABILITY = "showAnimationAbility",
-	TOPIC = "showAnimationTask"
+	TOPIC = "showAnimationTask",
+	SURVEY = "showAnimation"
 }
 
 function PetManagementTrainingScene2:getActionCfg(pageId)
@@ -865,8 +865,8 @@ function PetManagementTrainingScene2:playPetPhaseAction(ent, cfg, cb)
 end
 
 local EaseType = {
-	EaseInOut = 2,
-	Linear = 1
+	Linear = 1,
+	EaseInOut = 2
 }
 local TranslationFlowersDuraionMS = 500
 

@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 	behavior = {
-		version = 81,
 		agenttype = "PuppetAgent",
+		version = 81,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001",
 		useForRoute = false,
 		properties = {},
@@ -25,15 +25,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 		},
 		attachments = {},
 		node = {
-			id = "239",
 			class = "IfElse",
+			id = "239",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "238",
 						class = "Condition",
+						id = "238",
 						properties = {
 							{
 								Operator = "Less"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 				},
 				{
 					node = {
-						id = "237",
 						class = "Sequence",
+						id = "237",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "229",
 									class = "Action",
+									id = "229",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 							},
 							{
 								node = {
-									id = "299",
 									class = "Assignment",
+									id = "299",
 									properties = {
 										{
 											CastRight = "false"
@@ -116,8 +116,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 							},
 							{
 								node = {
-									id = "326",
 									class = "Action",
+									id = "326",
 									properties = {
 										{
 											Method = {
@@ -145,8 +145,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 				},
 				{
 					node = {
-						id = "247",
 						class = "DecoratorLoop",
+						id = "247",
 						properties = {
 							{
 								Count = {
@@ -164,15 +164,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 						children = {
 							{
 								node = {
-									id = "230",
 									class = "Sequence",
+									id = "230",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "373",
 												class = "Assignment",
+												id = "373",
 												properties = {
 													{
 														CastRight = "false"
@@ -199,8 +199,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 										},
 										{
 											node = {
-												id = "244",
 												class = "Condition",
+												id = "244",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -222,8 +222,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 										},
 										{
 											node = {
-												id = "243",
 												class = "Assignment",
+												id = "243",
 												properties = {
 													{
 														CastRight = "false"
@@ -259,8 +259,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 										},
 										{
 											node = {
-												id = "242",
 												class = "Assignment",
+												id = "242",
 												properties = {
 													{
 														CastRight = "false"
@@ -296,15 +296,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 										},
 										{
 											node = {
-												id = "236",
 												class = "IfElse",
+												id = "236",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "249",
 															class = "Condition",
+															id = "249",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -331,15 +331,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 													},
 													{
 														node = {
-															id = "231",
 															class = "Sequence",
+															id = "231",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "248",
 																		class = "Action",
+																		id = "248",
 																		properties = {
 																			{
 																				Method = {
@@ -364,8 +364,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																},
 																{
 																	node = {
-																		id = "217",
 																		class = "Action",
+																		id = "217",
 																		properties = {
 																			{
 																				Method = {
@@ -393,8 +393,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 													},
 													{
 														node = {
-															id = "235",
 															class = "Action",
+															id = "235",
 															properties = {
 																{
 																	Method = {
@@ -422,15 +422,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 										},
 										{
 											node = {
-												id = "241",
 												class = "IfElse",
+												id = "241",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "289",
 															class = "Condition",
+															id = "289",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -452,15 +452,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 													},
 													{
 														node = {
-															id = "343",
 															class = "Sequence",
+															id = "343",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "291",
 																		class = "Action",
+																		id = "291",
 																		properties = {
 																			{
 																				Method = {
@@ -518,15 +518,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																},
 																{
 																	node = {
-																		id = "361",
 																		class = "Selector",
+																		id = "361",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "362",
 																					class = "Action",
+																					id = "362",
 																					properties = {
 																						{
 																							Method = {
@@ -566,15 +566,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																			},
 																			{
 																				node = {
-																					id = "367",
 																					class = "Sequence",
+																					id = "367",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "369",
 																								class = "Action",
+																								id = "369",
 																								properties = {
 																									{
 																										Method = {
@@ -614,8 +614,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																						},
 																						{
 																							node = {
-																								id = "370",
 																								class = "Action",
+																								id = "370",
 																								properties = {
 																									{
 																										Method = {
@@ -655,8 +655,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																						},
 																						{
 																							node = {
-																								id = "368",
 																								class = "Action",
+																								id = "368",
 																								properties = {
 																									{
 																										Method = {
@@ -705,15 +705,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 													},
 													{
 														node = {
-															id = "354",
 															class = "Selector",
+															id = "354",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "355",
 																		class = "Action",
+																		id = "355",
 																		properties = {
 																			{
 																				Method = {
@@ -753,15 +753,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																},
 																{
 																	node = {
-																		id = "358",
 																		class = "Sequence",
+																		id = "358",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "359",
 																					class = "Action",
+																					id = "359",
 																					properties = {
 																						{
 																							Method = {
@@ -801,8 +801,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																			},
 																			{
 																				node = {
-																					id = "357",
 																					class = "Action",
+																					id = "357",
 																					properties = {
 																						{
 																							Method = {
@@ -842,8 +842,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower001 = {
 																			},
 																			{
 																				node = {
-																					id = "360",
 																					class = "Action",
+																					id = "360",
 																					properties = {
 																						{
 																							Method = {

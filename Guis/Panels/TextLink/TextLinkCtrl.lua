@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TextLink\\TextLinkCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TextLink\\TextLinkCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -149,7 +149,9 @@ function TextLinkCtrl._getTopLineLinkCenter(textInfo, linkInfo)
 end
 
 function TextLinkCtrl:_offsetFocusedLinkArrow(button)
-	if not pg.game.input:isUsingGamepad() or IsNil(button) then
+	local navMgr = pg.global.navMgr
+
+	if not pg.game.input:isUsingGamepad() or IsNil(button) or IsNil(navMgr) then
 		return
 	end
 
@@ -162,10 +164,16 @@ function TextLinkCtrl:_offsetFocusedLinkArrow(button)
 		return
 	end
 
-	local triangleTransform = button.transform:Find("UI_Com_SelectedState_Arrow/SelectedState/Triangle")
-	local arrowTransform = triangleTransform and triangleTransform:Find("Arrow")
+	local arrowReference = navMgr:GetFocusedArrowReference(button)
 
-	if IsNil(triangleTransform) or IsNil(arrowTransform) or IsNil(triangleTransform.parent) then
+	if IsNil(arrowReference) then
+		return
+	end
+
+	local triangleRect = arrowReference:GetRefValue("triangleRectTransform")
+	local arrowRect = arrowReference:GetRefValue("arrowRectTransform")
+
+	if IsNil(triangleRect) or IsNil(arrowRect) or IsNil(triangleRect.parent) then
 		return
 	end
 
@@ -204,25 +212,18 @@ function TextLinkCtrl:_offsetFocusedLinkArrow(button)
 
 	local linkTop = Vector3(linkCenterX, linkTopY, 0)
 	local worldLinkTop = textPlus.transform:TransformPoint(linkTop)
-	local triangleParentRect = triangleTransform.parent:GetComponent("RectTransform")
+	local triangleParentRect = triangleRect.parent:GetComponent("RectTransform")
 
 	if IsNil(triangleParentRect) then
 		return
 	end
 
 	local targetLocalPosition = triangleParentRect:InverseTransformPoint(worldLinkTop)
-	local triangleRect = triangleTransform:GetComponent("RectTransform")
-	local arrowRect = arrowTransform:GetComponent("RectTransform")
-
-	if IsNil(triangleRect) or IsNil(arrowRect) then
-		return
-	end
-
 	local triangleAnchorY = ((triangleRect.anchorMin.y + triangleRect.anchorMax.y) * 0.5 - triangleParentRect.pivot.y) * triangleParentRect.rect.height
 	local arrowAnchorY = ((arrowRect.anchorMin.y + arrowRect.anchorMax.y) * 0.5 - triangleRect.pivot.y) * triangleRect.rect.height
 	local arrowPositionY = targetLocalPosition.y - triangleAnchorY - arrowAnchorY + arrowRect.rect.height * arrowRect.pivot.y
 
-	triangleTransform.anchoredPosition = Vector2(targetLocalPosition.x, arrowPositionY)
+	triangleRect.anchoredPosition = Vector2(targetLocalPosition.x, arrowPositionY)
 end
 
 function TextLinkCtrl:_stopLinkArrowRefresh()
@@ -375,8 +376,7 @@ function TextLinkCtrl:addListener()
 
 	ClientTextUtils.setText(self.view.textUSDFText, pg.getGameString("CONSOLE_BAR_TERM_DEFINITION"))
 
-	local txtTipsTransform = self.view.transform:Find("SafeBoxMobile/Windows/Tips/TxtTips")
-	local txtTips = txtTipsTransform and txtTipsTransform:GetComponent("USDFText")
+	local txtTips = self.view.txtTipsUSDFText
 
 	if txtTips then
 		ClientTextUtils.setText(txtTips, pg.getGameString("CONSOLE_BAR_VIEW_TEXT_DETAILS"))

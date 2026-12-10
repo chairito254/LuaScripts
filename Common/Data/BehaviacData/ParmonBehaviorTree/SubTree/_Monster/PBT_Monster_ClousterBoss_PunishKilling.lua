@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\PBT_Monster_ClousterBoss_PunishKilling.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\PBT_Monster_ClousterBoss_PunishKilling.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Monster_ClousterBoss_PunishKilling = {
 	behavior = {
-		version = 14,
-		agenttype = "PuppetAgent",
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Monster/PBT_Monster_ClousterBoss_PunishKilling",
+		version = 14,
 		properties = {},
 		pars = {},
 		attachments = {},

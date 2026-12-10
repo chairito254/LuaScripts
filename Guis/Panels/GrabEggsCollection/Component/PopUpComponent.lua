@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\PopUpComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\PopUpComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -177,6 +177,10 @@ function PopUpComponent:renderBagCollectionItem(itemView, index, data)
 		}
 
 		LuaUIUtils.renderRewardItem(rewardItem, rewardData)
+
+		local itemObjectReference = rewardItem:GetComponent("ObjectReference")
+
+		LuaUIUtils.bindGrabEggSelectEffect(rewardItem, itemObjectReference:GetRefValue("vXSelectUContainer"))
 		LuaUIUtils.refreshGrabEggAntiqueTags(rewardItem, rewardData)
 
 		function rewardItem.luaClick()
@@ -246,8 +250,8 @@ function PopUpComponent:openBagCollectionItemTip(target, data)
 	}
 
 	LuaUIUtils.popupPropTip({
-		durableText = "",
 		showGrabEgg = true,
+		durableText = "",
 		showLock = false,
 		fromParamCount = true,
 		id = data.itemId,
@@ -377,12 +381,17 @@ function PopUpComponent:onConfirmBtnClick()
 	local slotTransform = self.selectedSlotTransform
 	local slotData = self.selectedSlotData
 	local bagItemData = self.selectedBagItemData
+	local genId = bagItemData.genId or self:getItemGenId(bagItemData.item)
+
+	if not genId or not ctrl:checkCollectionItemUnlocked(genId) then
+		return
+	end
 
 	if self.mode == POP_UP_MODE_REPLACE then
 		if ctrl.onReplacePopUpConfirm then
 			pg.global.ui.commonUseConfirm:open({
-				type = 1,
 				hideCurrency = 1,
+				type = 1,
 				muteCheckEnough = true,
 				title = pg.getGameString("GRAB_EGG_Collection_Replace_popup_Title"),
 				tipTop = string.format(pg.getGameString("GRAB_EGG_Collection_Replace_popup_Text"), self:getItemName(bagItemData.itemId)),
@@ -409,8 +418,8 @@ function PopUpComponent:onConfirmBtnClick()
 	end
 
 	pg.global.ui.commonUseConfirm:open({
-		type = 1,
 		hideCurrency = 1,
+		type = 1,
 		muteCheckEnough = true,
 		title = pg.getGameString("GRAB_EGG_Collection_Unlock_popup_Title"),
 		tipTop = pg.getGameString("GRAB_EGG_Collection_Unlock_popup_Text"),

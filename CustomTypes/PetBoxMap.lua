@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\PetBoxMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\PetBoxMap.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -59,13 +59,27 @@ function PetBoxMap:getPetId(indexBox, indexSlot)
 	return nil
 end
 
+function PetBoxMap:getWarehouseBoxNumMax()
+	return SysConfigData.WAREHOUSE_SLOT_OF_BOX or Const.WAREHOUSE_SLOT_OF_BOX
+end
+
+function PetBoxMap:getWarehouseSlotCount()
+	return SysConfigData.WAREHOUSE_BOX_NUM_MAX or Const.WAREHOUSE_BOX_NUM_MAX
+end
+
+function PetBoxMap:getWarehousePetBoxExtraCount()
+	local result, count = ObjHelper.callObjFunc(self:getObj(), "getWarehousePetBoxExtraCount")
+
+	return result and count or 0
+end
+
 function PetBoxMap:getBoxNumMax()
 	if ObjHelper.validateObj(self:getObj(), ObjHelper.TYPE_HOMELANE) then
 		return 1
 	end
 
 	if self.boxType == Const.PetBoxType.WAREHOUSE_PET_BOX then
-		return SysConfigData.WAREHOUSE_SLOT_OF_BOX or Const.WAREHOUSE_SLOT_OF_BOX
+		return self:getWarehouseBoxNumMax()
 	end
 
 	return GmConst.getName("petBoxNumMax") or SysConfigData.BOX_NUM_MAX or 0
@@ -77,7 +91,7 @@ function PetBoxMap:getSlotCount()
 	end
 
 	if self.boxType == Const.PetBoxType.WAREHOUSE_PET_BOX then
-		return SysConfigData.WAREHOUSE_BOX_NUM_MAX or Const.WAREHOUSE_BOX_NUM_MAX
+		return self:getWarehouseSlotCount()
 	end
 
 	return GmConst.getName("petBoxSlotCount") or SysConfigData.SLOT_OF_BOX or 0
@@ -85,9 +99,7 @@ end
 
 function PetBoxMap:getPetBoxExtraCount()
 	if self.boxType == Const.PetBoxType.WAREHOUSE_PET_BOX then
-		local result, count = ObjHelper.callObjFunc(self:getObj(), "getWarehousePetBoxExtraCount")
-
-		return result and count or 0
+		return self:getWarehousePetBoxExtraCount()
 	end
 
 	local result, count = ObjHelper.callObjFunc(self:getObj(), "getPetBoxExtraCount")

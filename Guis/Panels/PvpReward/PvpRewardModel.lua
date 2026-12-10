@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpReward\\PvpRewardModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpReward\\PvpRewardModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local PvpRewardModel = Class.LightClass("PvpRewardModel", UIModel)
 
 PvpRewardModel.RE_BATTLE_STATE = {
-	AGAIN = 1,
 	BACK = 2,
-	NONE = 0
+	NONE = 0,
+	AGAIN = 1
 }
 
 function PvpRewardModel:ctor()

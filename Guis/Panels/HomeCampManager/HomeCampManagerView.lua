@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampManagerView")
 local Class = require("Core.Framework.Class")

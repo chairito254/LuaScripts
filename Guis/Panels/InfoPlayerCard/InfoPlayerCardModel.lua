@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardModel.lua
 
 local UIModel = require("Guis.UIModel")
 local Class = require("Core.Framework.Class")
@@ -156,14 +156,14 @@ end
 function InfoPlayerCardModel:getBtnListConfig(ids, openType, isFaceToFaceList)
 	local tempList = {}
 	local validKeys = {
-		name = true,
-		checkCommonSwitch = true,
+		checkFunc = true,
 		label = true,
 		responseFunc = true,
 		rank = true,
-		onlyFaceToFace = false,
+		checkCommonSwitch = true,
 		icon = true,
-		checkFunc = true
+		name = true,
+		onlyFaceToFace = false
 	}
 	local showFuncIds = string.toTable(ids) or {}
 

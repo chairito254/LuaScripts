@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRobEggComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRobEggComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientPlayerRobEggComponent = Class.Component("ClientPlayerRobEggComponent")
@@ -23,6 +23,21 @@ local ItemEffectData = require("Data.item_effect_data")
 local ItemData = require("Data.item_data")
 local AttributeGroupData = require("Data.attribute_group_data")
 local SysConfigData = require("Data.sys_config_data")
+local DiGongConfigData = require("Data.digong_config_data")
+local ClientUtils = require("Utils.ClientUtils")
+local EBB_TIDE_TIP_KEYS = {
+	showPlayerEnterTideSpace = {
+		title = "GRAB_EGG_TIDE_START_0",
+		desc = "GRAB_EGG_TIDE_START_1"
+	},
+	showTideWillDisappearTips = {
+		title = "GRAB_EGG_TIDE_BEFORE_END_0"
+	},
+	showTideDisappearTips = {
+		title = "GRAB_EGG_TIDE_END_0",
+		desc = "GRAB_EGG_TIDE_END_1"
+	}
+}
 local LIMIT_TIME_COUNTDOWN_ID = "RobEggLimitTimeChallenge"
 local LIMIT_TIME_BGM_REASON = "RobEggLimitTimeChallengeBgm"
 local LIMIT_TIME_BGM_LEVEL_PRIORITY = 1
@@ -40,7 +55,9 @@ function ClientPlayerRobEggComponent:ctor()
 end
 
 function ClientPlayerRobEggComponent:start()
-	return
+	if self.fallenEggMode then
+		self:onFallenEggModeChange(false, true)
+	end
 end
 
 function ClientPlayerRobEggComponent:onLeaveSpace()
@@ -49,6 +66,8 @@ function ClientPlayerRobEggComponent:onLeaveSpace()
 	end
 
 	pg.game:setModuleEnable("FallenAid", ClientConst.ModuleKey.Skill, true)
+	pg.game:setModuleEnable("FallenEgg", ClientConst.ModuleKey.PetLink, true)
+	self:clearFallenEggAidToast()
 end
 
 function ClientPlayerRobEggComponent:foreachEquipSlot(cb)
@@ -334,6 +353,10 @@ function ClientPlayerRobEggComponent:checkSelfRescueCntValid()
 end
 
 function ClientPlayerRobEggComponent:canShowSelfRescueToast()
+	if not RobEggConst.SELF_RESCUE_ENTRY_ENABLED or self.fallenEggMode then
+		return false
+	end
+
 	local canUseSelfRescue = ToBool(self.actorCombatAttribute:getRawAttribValue(AttributeConst.can_fallen_self_help))
 
 	if not canUseSelfRescue then
@@ -596,6 +619,42 @@ function ClientPlayerRobEggComponent:RPC_SC_RobEggLimitTimeEvent(eventName, para
 		self:stopLimitTimeChallengeBgm()
 		self:showLimitTimeChallengeFinish(params)
 	end
+end
+
+function ClientPlayerRobEggComponent:RPC_SC_RobEggEbbTideEvent(eventName, params)
+	local space = self.space
+
+	if not space or not Utils.isRobEggUnderGround(space.spaceType) then
+		return
+	end
+
+	local cfg = DiGongConfigData[space.sceneId]
+
+	if not cfg or cfg.tideOn ~= 1 then
+		return
+	end
+
+	if eventName == "showAddTideBeadNum" then
+		ClientUtils.showBubbleMessageRaw(pg.getGameString("GRAB_EGG_TIDE_FASTER"))
+
+		return
+	end
+
+	local keys = EBB_TIDE_TIP_KEYS[eventName]
+
+	if not keys then
+		return
+	end
+
+	if eventName == "showPlayerEnterTideSpace" and (space.tideBeginTime or 0) > 0 then
+		local endTime = space.tideBeginTime + SysConfigData.grabegg_tide_countdown - (space.tideBeadCurNum or 0) * SysConfigData.grabegg_tide_item_speed
+
+		if endTime <= Time.secondCache then
+			return
+		end
+	end
+
+	pg.global.ui.tips:showEggTransferTip(11, pg.getGameString(keys.title), keys.desc and pg.getGameString(keys.desc))
 end
 
 function ClientPlayerRobEggComponent:onLastFallenAidActorIdChange(ov, nv)

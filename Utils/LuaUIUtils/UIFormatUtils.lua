@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIFormatUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIFormatUtils.lua
 
 local ElementPropData = require("Data.element_prop_data")
 local PuppetData = require("Data.puppet_data")
@@ -11,6 +11,7 @@ local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
 local FormulaExplictData = require("Data.formula_explict_data")
 local GameStringConfig = require("Data.gamestring_config_data")
+local Time = require("Core.Common.Time")
 local PetAttributeCalcUtils = require("Common.Utils.PetAttributeCalcUtils")
 local CustomRichTextUtils = require("Utils.CustomRichTextUtils")
 local MAX_PET_ITEM_SOURCE_LINK_DEPTH = 8
@@ -347,7 +348,7 @@ return function(LuaUIUtils)
 		return t[1]
 	end
 
-	function LuaUIUtils.customSetText(uBaseText, txtCont, isEnableHyperLink, extraLinkFunc, tooltipAnchor)
+	function LuaUIUtils.customSetText(uBaseText, txtCont, isEnableHyperLink, extraLinkFunc, tooltipAnchor, chatEntrySource)
 		if not uBaseText then
 			return
 		end
@@ -356,7 +357,7 @@ return function(LuaUIUtils)
 
 		function uBaseText.luaOnHyperlinkClick(action, content, contentRect)
 			if NotNil(action) then
-				LuaUIUtils.clickHyperText(action, content, contentRect, tooltipAnchor)
+				LuaUIUtils.clickHyperText(action, content, contentRect, tooltipAnchor, chatEntrySource)
 
 				if extraLinkFunc then
 					extraLinkFunc(action, content, contentRect)
@@ -389,7 +390,7 @@ return function(LuaUIUtils)
 		return nil
 	end
 
-	function LuaUIUtils.clickHyperText(action, content, infoText, tooltipAnchor)
+	function LuaUIUtils.clickHyperText(action, content, infoText, tooltipAnchor, chatEntrySource)
 		if action == nil or action == "" then
 			return
 		end
@@ -402,7 +403,7 @@ return function(LuaUIUtils)
 			while t do
 				local popup = t:GetComponent("UPopupForm")
 
-				if popup then
+				if popup and popup.enabledConstrainToScreen then
 					anchorRect = popup
 
 					break
@@ -443,11 +444,27 @@ return function(LuaUIUtils)
 				})
 			end
 		elseif prefixType == UIConst.RICH_TEXT_LINK_TYPE.HELP then
+			local helpGroupId = tonumber(suffixStr)
+
+			if chatEntrySource then
+				local found, helpId = pg.global.ui.help.model.getHelpIdByGroupId(helpGroupId)
+
+				if found then
+					LuaUIUtils.sendCustomLog(Const.BILogName.TERM_LINK_KEYWORD_CLICK, {
+						entry_source = chatEntrySource,
+						click_time = os.date("%Y/%m/%d %H:%M:%S", math.floor(Time.getSecond())),
+						keyword = content,
+						help_id = tostring(helpId)
+					})
+				end
+			end
+
 			if pg.global.ui:checkUIShow(UIConst.UI_ID_HELP) then
 				pg.global.ui:close(UIConst.UI_ID_HELP)
 			else
 				pg.global.ui:open(UIConst.UI_ID_HELP, {
-					helpGroupId = tonumber(suffixStr)
+					helpGroupId = helpGroupId,
+					entrySource = chatEntrySource and "3" or "2"
 				})
 			end
 		elseif prefixType == UIConst.RICH_TEXT_LINK_TYPE.APPEAR_HELP then

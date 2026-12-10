@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Perception_Rampage.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Perception_Rampage.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10501_Perception_Rampage = {
 	behavior = {
-		version = 26,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/PBT_Wild_10501_Perception_Rampage",
+		version = 26,
 		useForRoute = false,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
+				name = "tSensorTgtId",
 				const = 0,
-				name = "tSensorTgtId"
+				type = "int",
+				value = "0"
 			},
 			{
-				type = "bool",
-				value = "false",
+				name = "",
 				const = false,
-				name = ""
+				type = "bool",
+				value = "false"
 			}
 		},
 		attachments = {},
@@ -30,11 +30,11 @@ local PBT_Wild_10501_Perception_Rampage = {
 			properties = {},
 			attachments = {
 				{
-					transition = false,
 					id = "51",
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					transition = false,
 					properties = {
 						{
 							Operator = "Invalid"

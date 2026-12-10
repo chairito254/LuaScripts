@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\Input\\keyboard_hotkey_config.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\Input\\keyboard_hotkey_config.lua
 
 local data = {
 	groupName = "Keyboard&Mouse",
@@ -81,6 +81,7 @@ local data = {
 		["Bind/HomelandStore"] = {},
 		["Bind/Snapshot"] = {},
 		["Bind/OpenEmotion"] = {},
+		["Bind/OpenMusic"] = {},
 		["Bind/HomelandFurnitureStore"] = {},
 		["Bind/HomelandPlantBook"] = {},
 		["Bind/HomelandMainPage"] = {},
@@ -113,16 +114,16 @@ local data = {
 			src = "Bind/MoveRight"
 		},
 		{
-			src = "Bind/Jump",
-			target = "Player/Jump"
+			target = "Player/Jump",
+			src = "Bind/Jump"
 		},
 		{
-			src = "Bind/Sprint",
-			target = "Player/StartSprint"
+			target = "Player/StartSprint",
+			src = "Bind/Sprint"
 		},
 		{
-			src = "Bind/ClimbJump",
-			target = "Player/ClimbJump"
+			target = "Player/ClimbJump",
+			src = "Bind/ClimbJump"
 		},
 		{
 			target = "Player/ClimbJump2",
@@ -130,296 +131,300 @@ local data = {
 			src = "Bind/Jump"
 		},
 		{
-			src = "Bind/ClimbJump",
-			target = "Player/SpecialAbility"
+			target = "Player/SpecialAbility",
+			src = "Bind/ClimbJump"
 		},
 		{
-			src = "Bind/Sprint",
-			target = "Player/FastClimb"
+			target = "Player/FastClimb",
+			src = "Bind/Sprint"
 		},
 		{
-			src = "Bind/Pet1",
-			target = "Hud/Pet1"
+			target = "Hud/Pet1",
+			src = "Bind/Pet1"
 		},
 		{
-			src = "Bind/Pet2",
-			target = "Hud/Pet2"
+			target = "Hud/Pet2",
+			src = "Bind/Pet2"
 		},
 		{
-			src = "Bind/Pet3",
-			target = "Hud/Pet3"
+			target = "Hud/Pet3",
+			src = "Bind/Pet3"
 		},
 		{
-			src = "Bind/Pet4",
-			target = "Hud/Pet4"
+			target = "Hud/Pet4",
+			src = "Bind/Pet4"
 		},
 		{
-			src = "Bind/SwitchPet",
-			target = "Hud/SwitchPet"
+			target = "Hud/SwitchPet",
+			src = "Bind/SwitchPet"
 		},
 		{
-			src = "Bind/NormalAttack",
-			target = "Hud/ExitDelayExplore"
+			target = "Hud/ExitDelayExplore",
+			src = "Bind/NormalAttack"
 		},
 		{
-			src = "Bind/Skill1",
-			target = "Hud/SkillQ"
+			target = "Hud/SkillQ",
+			src = "Bind/Skill1"
 		},
 		{
-			src = "Bind/Skill2",
-			target = "Hud/SkillE"
+			target = "Hud/SkillE",
+			src = "Bind/Skill2"
 		},
 		{
-			src = "Bind/Skill3",
-			target = "Hud/SkillR"
+			target = "Hud/SkillR",
+			src = "Bind/Skill3"
 		},
 		{
-			src = "Bind/ExploreSkill",
-			target = "Hud/ExploreSkill"
+			target = "Hud/ExploreSkill",
+			src = "Bind/ExploreSkill"
 		},
 		{
-			src = "Bind/Item1",
-			target = "Hud/Extra1"
+			target = "Hud/Extra1",
+			src = "Bind/Item1"
 		},
 		{
-			src = "Bind/Item2",
-			target = "Hud/Extra2"
+			target = "Hud/Extra2",
+			src = "Bind/Item2"
 		},
 		{
-			src = "Bind/Item3",
-			target = "Hud/Extra3"
+			target = "Hud/Extra3",
+			src = "Bind/Item3"
 		},
 		{
-			src = "Bind/Item4",
-			target = "Hud/Extra4"
+			target = "Hud/Extra4",
+			src = "Bind/Item4"
 		},
 		{
-			src = "Bind/NormalAttack",
-			target = "Hud/NormalAttack"
+			target = "Hud/NormalAttack",
+			src = "Bind/NormalAttack"
 		},
 		{
-			src = "Bind/Go",
-			target = "Hud/Go"
+			target = "Hud/Go",
+			src = "Bind/Go"
 		},
 		{
-			src = "Bind/Stop",
-			target = "Hud/Stop"
+			target = "Hud/Stop",
+			src = "Bind/Stop"
 		},
 		{
-			src = "Bind/ItemModifier",
-			target = "Hud/BallMenu"
+			target = "Hud/BallMenu",
+			src = "Bind/ItemModifier"
 		},
 		{
-			src = "Bind/Interact",
-			target = "Hud/Interact"
+			target = "Hud/Interact",
+			src = "Bind/Interact"
 		},
 		{
-			src = "Bind/Skill1",
-			target = "Hud/QteLeft"
+			target = "Hud/QteLeft",
+			src = "Bind/Skill1"
 		},
 		{
-			src = "Bind/Skill2",
-			target = "Hud/QteRight"
+			target = "Hud/QteRight",
+			src = "Bind/Skill2"
 		},
 		{
-			src = "Bind/QuickPhoto",
-			target = "Hud/QuickPhoto"
+			target = "Hud/QuickPhoto",
+			src = "Bind/QuickPhoto"
 		},
 		{
-			src = "Bind/OpenHandBook",
-			target = "Hud/OpenHandBook"
+			target = "Hud/OpenHandBook",
+			src = "Bind/OpenHandBook"
 		},
 		{
-			src = "Bind/OpenHandBook",
-			target = "Hud/PetFirstOpenPetHandBook"
+			target = "Hud/PetFirstOpenPetHandBook",
+			src = "Bind/OpenHandBook"
 		},
 		{
-			src = "Bind/OpenBag",
-			target = "Hud/OpenBag"
+			target = "Hud/OpenBag",
+			src = "Bind/OpenBag"
 		},
 		{
-			src = "Bind/OpenInformation",
-			target = "Hud/OpenInformation"
+			target = "Hud/OpenInformation",
+			src = "Bind/OpenInformation"
 		},
 		{
-			src = "Bind/OpenPet",
-			target = "Hud/OpenPet"
+			target = "Hud/OpenPet",
+			src = "Bind/OpenPet"
 		},
 		{
-			src = "Bind/OpenPet",
-			target = "Hud/GetSinglePet"
+			target = "Hud/GetSinglePet",
+			src = "Bind/OpenPet"
 		},
 		{
-			src = "Bind/OpenMap",
-			target = "Hud/OpenMap"
+			target = "Hud/OpenMap",
+			src = "Bind/OpenMap"
 		},
 		{
-			src = "Bind/OpenMap",
-			target = "Hud/AIAssistantOpenMap"
+			target = "Hud/AIAssistantOpenMap",
+			src = "Bind/OpenMap"
 		},
 		{
-			src = "Bind/OpenMission",
-			target = "Hud/OpenMission"
+			target = "Hud/OpenMission",
+			src = "Bind/OpenMission"
 		},
 		{
-			src = "Bind/OpenHelp",
-			target = "Hud/OpenHelp"
+			target = "Hud/OpenHelp",
+			src = "Bind/OpenHelp"
 		},
 		{
-			src = "Bind/battlePass",
-			target = "Hud/battlePass"
+			target = "Hud/battlePass",
+			src = "Bind/battlePass"
 		},
 		{
-			src = "Bind/SwitchPetTeam",
-			target = "Hud/SwitchPetTeam"
+			target = "Hud/SwitchPetTeam",
+			src = "Bind/SwitchPetTeam"
 		},
 		{
-			src = "Bind/SwitchPetMode",
-			target = "Hud/SwitchPetMode"
+			target = "Hud/SwitchPetMode",
+			src = "Bind/SwitchPetMode"
 		},
 		{
-			src = "Bind/OpenPVP",
-			target = "Hud/OpenPVP"
+			target = "Hud/OpenPVP",
+			src = "Bind/OpenPVP"
 		},
 		{
-			src = "Bind/OpenPetBall",
-			target = "Hud/OpenPetBall"
+			target = "Hud/OpenPetBall",
+			src = "Bind/OpenPetBall"
 		},
 		{
-			src = "Bind/SkillChainAttack",
-			target = "Hud/SkillChainAttack"
+			target = "Hud/SkillChainAttack",
+			src = "Bind/SkillChainAttack"
 		},
 		{
-			src = "Bind/ItemDetail",
-			target = "Hud/ItemDetail"
+			target = "Hud/ItemDetail",
+			src = "Bind/ItemDetail"
 		},
 		{
-			src = "Bind/ItemClose",
-			target = "Hud/ItemClose"
+			target = "Hud/ItemClose",
+			src = "Bind/ItemClose"
 		},
 		{
-			src = "Bind/VoiceChannel",
-			target = "Hud/TeamSpeech"
+			target = "Hud/TeamSpeech",
+			src = "Bind/VoiceChannel"
 		},
 		{
-			src = "Bind/VoiceChannel",
-			target = "Hud/PushTalk"
+			target = "Hud/PushTalk",
+			src = "Bind/VoiceChannel"
 		},
 		{
-			src = "Bind/OpenOrb",
-			target = "Hud/OpenOrb"
+			target = "Hud/OpenOrb",
+			src = "Bind/OpenOrb"
 		},
 		{
-			src = "Bind/OpenPetBall",
-			target = "Hud/OpenPetBall"
+			target = "Hud/OpenPetBall",
+			src = "Bind/OpenPetBall"
 		},
 		{
-			src = "Bind/TrackOpenSpecial",
-			target = "Hud/TrackOpenSpecial"
+			target = "Hud/TrackOpenSpecial",
+			src = "Bind/TrackOpenSpecial"
 		},
 		{
-			src = "Bind/OpenSpecialTrain",
-			target = "Hud/OpenSpecialTrain"
+			target = "Hud/OpenSpecialTrain",
+			src = "Bind/OpenSpecialTrain"
 		},
 		{
-			src = "Bind/SwitchPage",
-			target = "Hud/SwitchPage"
+			target = "Hud/SwitchPage",
+			src = "Bind/SwitchPage"
 		},
 		{
-			src = "Bind/Extra1",
-			target = "Hud/Extra1"
+			target = "Hud/Extra1",
+			src = "Bind/Extra1"
 		},
 		{
-			src = "Bind/Service",
-			target = "Hud/Service"
+			target = "Hud/Service",
+			src = "Bind/Service"
 		},
 		{
-			src = "Bind/OpenSchoolGuide",
-			target = "Hud/OpenSchoolGuide"
+			target = "Hud/OpenSchoolGuide",
+			src = "Bind/OpenSchoolGuide"
 		},
 		{
-			src = "Bind/HomelandLog",
-			target = "Hud/HomelandLog"
+			target = "Hud/HomelandLog",
+			src = "Bind/HomelandLog"
 		},
 		{
-			src = "Bind/HomelandPet",
-			target = "Hud/HomelandPet"
+			target = "Hud/HomelandPet",
+			src = "Bind/HomelandPet"
 		},
 		{
-			src = "Bind/HomelandBuild",
-			target = "Hud/HomelandBuild"
+			target = "Hud/HomelandBuild",
+			src = "Bind/HomelandBuild"
 		},
 		{
-			src = "Bind/HomelandStore",
-			target = "Hud/HomelandStore"
+			target = "Hud/HomelandStore",
+			src = "Bind/HomelandStore"
 		},
 		{
-			src = "Bind/HomelandManage",
-			target = "Hud/HomelandManage"
+			target = "Hud/HomelandManage",
+			src = "Bind/HomelandManage"
 		},
 		{
-			src = "Bind/QuickPhoto",
-			target = "Hud/DungeonPhoto"
+			target = "Hud/DungeonPhoto",
+			src = "Bind/QuickPhoto"
 		},
 		{
-			src = "Bind/Snapshot",
-			target = "Hud/Snapshot"
+			target = "Hud/Snapshot",
+			src = "Bind/Snapshot"
 		},
 		{
-			src = "Bind/OpenEmotion",
-			target = "Hud/OpenEmotion"
+			target = "Hud/OpenEmotion",
+			src = "Bind/OpenEmotion"
 		},
 		{
-			src = "Bind/HomelandFurnitureStore",
-			target = "Hud/HomelandFurnitureStore"
+			target = "Hud/OpenMusic",
+			src = "Bind/OpenMusic"
 		},
 		{
-			src = "Bind/HomelandPlantBook",
-			target = "Hud/HomelandPlantBook"
+			target = "Hud/HomelandFurnitureStore",
+			src = "Bind/HomelandFurnitureStore"
 		},
 		{
-			src = "Bind/HomelandMainPage",
-			target = "Hud/HomelandMainPage"
+			target = "Hud/HomelandPlantBook",
+			src = "Bind/HomelandPlantBook"
 		},
 		{
-			src = "Bind/HomelandDesign",
-			target = "Hud/HomelandDesign"
+			target = "Hud/HomelandMainPage",
+			src = "Bind/HomelandMainPage"
 		},
 		{
-			src = "Bind/HomelandSeason",
-			target = "Hud/HomelandSeason"
+			target = "Hud/HomelandDesign",
+			src = "Bind/HomelandDesign"
 		},
 		{
-			src = "Bind/Shop",
-			target = "Hud/Shop"
+			target = "Hud/HomelandSeason",
+			src = "Bind/HomelandSeason"
 		},
 		{
-			src = "Bind/Rule",
-			target = "Hud/Rule"
+			target = "Hud/Shop",
+			src = "Bind/Shop"
 		},
 		{
-			src = "Bind/SeasonLobby",
-			target = "Hud/SeasonLobby"
+			target = "Hud/Rule",
+			src = "Bind/Rule"
 		},
 		{
-			src = "Bind/ShowCursor",
-			target = "Camera/ShowCursor"
+			target = "Hud/SeasonLobby",
+			src = "Bind/SeasonLobby"
 		},
 		{
-			src = "Bind/CameraZoom",
-			target = "Camera/CameraZoom"
+			target = "Camera/ShowCursor",
+			src = "Bind/ShowCursor"
 		},
 		{
-			src = "Bind/Confirm",
-			target = "Common/Confirm"
+			target = "Camera/CameraZoom",
+			src = "Bind/CameraZoom"
 		},
 		{
-			src = "Bind/CancelBind",
-			target = "Common/Cancel"
+			target = "Common/Confirm",
+			src = "Bind/Confirm"
 		},
 		{
-			src = "Bind/Lock",
-			target = "Skill/LockTarget"
+			target = "Common/Cancel",
+			src = "Bind/CancelBind"
+		},
+		{
+			target = "Skill/LockTarget",
+			src = "Bind/Lock"
 		},
 		{
 			target = "Skill/SupportSkill1",
@@ -442,28 +447,28 @@ local data = {
 			src = "Bind/Pet4"
 		},
 		{
-			src = "Bind/NormalAttack",
-			target = "Skill/PutItem"
+			target = "Skill/PutItem",
+			src = "Bind/NormalAttack"
 		},
 		{
-			src = "Bind/SwitchTeamNegative",
-			target = "Pet/SwitchTeamNegative"
+			target = "Pet/SwitchTeamNegative",
+			src = "Bind/SwitchTeamNegative"
 		},
 		{
-			src = "Bind/SwitchTeamPositive",
-			target = "Pet/SwitchTeamPositive"
+			target = "Pet/SwitchTeamPositive",
+			src = "Bind/SwitchTeamPositive"
 		},
 		{
-			src = "Bind/NormalAttack",
-			target = "Catch/Throw"
+			target = "Catch/Throw",
+			src = "Bind/NormalAttack"
 		},
 		{
-			src = "Bind/SwitchCatchMode",
-			target = "Catch/SwitchCatchMode"
+			target = "Catch/SwitchCatchMode",
+			src = "Bind/SwitchCatchMode"
 		},
 		{
-			src = "Bind/Lock",
-			target = "Catch/Focus"
+			target = "Catch/Focus",
+			src = "Bind/Lock"
 		},
 		{
 			target = "BallDrive/Move",
@@ -486,8 +491,8 @@ local data = {
 			src = "Bind/MoveRight"
 		},
 		{
-			src = "Bind/Skill2",
-			target = "BallDrive/Cancel"
+			target = "BallDrive/Cancel",
+			src = "Bind/Skill2"
 		},
 		{
 			target = "Temp/SupportSkill1",

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78893851.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78893851.lua
 
 return {
+	dialogueId = 78893851,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 78893851,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,12 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
@@ -43,13 +37,13 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
 					toplogoComList = {
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
@@ -58,7 +52,13 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						actionState = true
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true
 					}
 				}
 			},
@@ -266,6 +266,9 @@ return {
 			inputs = {
 				blendTimeVInput = 0.8
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -291,14 +294,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 87634197,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -315,8 +318,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 50,
 				blendTimeVInput = 5,
+				fovVInput = 50,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -334,14 +337,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 87634446,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0

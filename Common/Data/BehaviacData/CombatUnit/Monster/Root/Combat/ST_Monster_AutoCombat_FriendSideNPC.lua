@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_FriendSideNPC.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_FriendSideNPC.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_FriendSideNPC = {
 	behavior = {
-		version = 52,
 		useForRoute = false,
+		version = 53,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_FriendSideNPC",
 		properties = {},
 		pars = {
 			{
-				type = "float",
+				name = "disToTgtForSkillMon",
 				const = 0,
-				value = "0",
-				name = "disToTgtForSkillMon"
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "float",
+				name = "goBackDist",
 				const = 0,
-				value = "0",
-				name = "goBackDist"
+				type = "float",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -356,6 +356,9 @@ local ST_Monster_AutoCombat_FriendSideNPC = {
 																							field = "tgt"
 																						},
 																						{
+																							field = "selfId"
+																						},
+																						{
 																							const = -22.5
 																						},
 																						{
@@ -417,6 +420,9 @@ local ST_Monster_AutoCombat_FriendSideNPC = {
 																								params = {
 																									{
 																										field = "tgt"
+																									},
+																									{
+																										field = "selfId"
 																									},
 																									{
 																										const = 0
@@ -535,6 +541,9 @@ local ST_Monster_AutoCombat_FriendSideNPC = {
 																								params = {
 																									{
 																										field = "tgt"
+																									},
+																									{
+																										field = "selfId"
 																									},
 																									{
 																										const = 180

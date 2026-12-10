@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlementRank\\GrabEggSettlementRankModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlementRank\\GrabEggSettlementRankModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggSettlementRankModel")
@@ -573,8 +573,8 @@ function GrabEggSettlementRankModel:buildForwardStep(info, bigRank, smallRank, e
 	end
 
 	return {
-		isBigLevelChange = false,
 		isSmallLevelChange = false,
+		isBigLevelChange = false,
 		bigRank = bigRank,
 		smallRank = smallRank,
 		fromScore = score,
@@ -698,8 +698,8 @@ function GrabEggSettlementRankModel:mergeTopRankSteps(steps)
 				local last = steps[j]
 
 				merged[#merged + 1] = {
-					isBigLevelChange = false,
 					isSmallLevelChange = false,
+					isBigLevelChange = false,
 					bigRank = step.bigRank,
 					smallRank = step.smallRank,
 					fromScore = step.fromScore,

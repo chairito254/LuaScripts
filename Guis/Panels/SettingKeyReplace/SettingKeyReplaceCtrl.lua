@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SettingKeyReplace\\SettingKeyReplaceCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SettingKeyReplace\\SettingKeyReplaceCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,7 +6,6 @@ local logger = LoggerManager.getLogger("SettingKeyReplaceCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
-local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local UIConst = require("Const.UIConst")
 local SettingKeyReplaceCtrl = Class.LightClass("SettingKeyReplaceCtrl", UICtrl)
@@ -28,8 +27,6 @@ function SettingKeyReplaceCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.curExpandedSelector = nil
-	self.originItem = nil
-	self.conflictItem = nil
 
 	LuaUIUtils.setUIViewVisible(self.view.planUSelector.gameObject, false)
 	self:initKeyList()
@@ -86,13 +83,16 @@ end
 function SettingKeyReplaceCtrl:initKeyboard()
 	function self.view.keyUList.luaRenderItem(button, index, data)
 		if data.tIndex == 1 then
-			local uList = button:GetChild("List"):GetComponent("UList")
+			local uList = button:GetComponent("ObjectReference"):GetRefValue("keyUList")
 
 			function uList.luaRenderItem(button2, index2, data2)
 				button2:TryChangePage("Type", 0)
-				ClientTextUtils.setText(button2:GetChild("TxtName"):GetComponent("UBaseText"), pg.getLocalizationText(data2.label))
 
-				local hotKeyContent = button2:GetChild("Key"):GetComponent("HotKeyContent")
+				local itemReference = button2:GetComponent("ObjectReference")
+
+				ClientTextUtils.setText(itemReference:GetRefValue("txtNameUSDFText"), pg.getLocalizationText(data2.label))
+
+				local hotKeyContent = itemReference:GetRefValue("keyHotKeyContent")
 
 				hotKeyContent:SetHotKeyPaths(data2.actionNames[1])
 
@@ -195,7 +195,7 @@ function SettingKeyReplaceCtrl.setKeyUListButtonKeyContent(btn, actionName)
 		return
 	end
 
-	local hotKeyContent = btn:GetChild("Key"):GetComponent("HotKeyContent")
+	local hotKeyContent = btn:GetComponent("ObjectReference"):GetRefValue("keyHotKeyContent")
 
 	hotKeyContent:SetHotKeyPaths(actionName)
 end
@@ -206,45 +206,26 @@ function SettingKeyReplaceCtrl:refreshKeyboardList()
 	self.view.keyUList:SetList(data)
 end
 
-function SettingKeyReplaceCtrl:setItemHighlight(ulist, subItems, conflictPaths)
-	for index, item in ipairs(subItems) do
-		if item.actionNames[1] == conflictPaths[0] then
-			local isExist, button = ulist:TryGetChildAt(index - 1)
-
-			if isExist then
-				button:TryChangePage("GamePadFocus", 1)
-
-				if self.conflictItem then
-					self.conflictItem:TryChangePage("GamePadFocus", 0)
-
-					self.conflictItem = button
-				end
-			end
-		end
-	end
-end
-
 function SettingKeyReplaceCtrl:initGamepad(info)
 	pg.game.input:rebindGamepadManualPlaceholders(pg.game.input:getCurDeviceType())
 
 	function self.view.keyUList.luaRenderItem(button, index, data)
 		if data.tIndex == 1 then
-			local uList = button:GetChild("List"):GetComponent("UList")
+			local uList = button:GetComponent("ObjectReference"):GetRefValue("keyUList")
 
 			function uList.luaRenderItem(button2, index2, data2)
-				ClientTextUtils.setText(button2:GetChild("TxtName"):GetComponent("UBaseText"), pg.getLocalizationText(data2.label))
+				local itemReference = button2:GetComponent("ObjectReference")
 
-				local text = pg.getLocalizationText(data2.label)
-
+				ClientTextUtils.setText(itemReference:GetRefValue("txtNameUSDFText"), pg.getLocalizationText(data2.label))
 				button2:TryChangePage("Type", 2)
 
-				local curKeyBinding = button2:GetChild("Key"):GetComponent("HotKeyContent")
+				local curKeyBinding = itemReference:GetRefValue("keyHotKeyContent")
 
 				curKeyBinding:SetHotKeyCompositePaths({})
 
-				local selector = button2:GetChild("Selector"):GetComponent("USelector")
+				local selector = itemReference:GetRefValue("selectorUSelector")
 
-				LuaUIUtils.setUIViewVisible(selector:GetChild("TxtName").gameObject, false)
+				LuaUIUtils.setUIViewVisible(itemReference:GetRefValue("selectorTxtNameUSDFText").gameObject, false)
 
 				function selector.luaRenderPopup(popup, uList)
 					self.curExpandedSelector = selector
@@ -263,7 +244,7 @@ function SettingKeyReplaceCtrl:initGamepad(info)
 							button3:TryChangePage("GamePadFocus", 2)
 						end
 
-						local hotKeyContent = button3:GetChild("Key"):GetComponent("HotKeyContent")
+						local hotKeyContent = button3:GetComponent("ObjectReference"):GetRefValue("keyHotKeyContent")
 
 						hotKeyContent.curGroup = pg.game.input.gamepadHotkeyManager.groupName
 						hotKeyContent.useRawBindingPath = true
@@ -331,7 +312,7 @@ function SettingKeyReplaceCtrl:initGamepad(info)
 					end
 				end
 
-				local hotKeyContent = selector:GetChild("Key"):GetComponent("HotKeyContent")
+				local hotKeyContent = itemReference:GetRefValue("selectorKeyHotKeyContent")
 
 				hotKeyContent.curGroup = pg.game.input.gamepadHotkeyManager.groupName
 

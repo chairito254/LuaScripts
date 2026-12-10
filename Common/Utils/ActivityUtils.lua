@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ActivityUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ActivityUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Time = require("Core.Common.Time")
@@ -181,6 +181,18 @@ function ActivityUtils.getOprActivityOpenCond(activityId, player)
 end
 
 function ActivityUtils.getForceOprActivityOpen(activityId, player)
+	if pg.component ~= "client" and player then
+		local gmStage = player.gmFishingCaptureStage
+		local gmActivityId = player.gmFishingCaptureActivityId
+		local gmEventData = gmActivityId and GameEventData[gmActivityId]
+		local gmActConfig = gmEventData and gmEventData.phase and FishingCaptureActivityData[gmEventData.phase]
+		local eventData = GameEventData[activityId]
+
+		if (gmStage == 1 or gmStage == 2) and gmEventData and gmEventData.eventType == ActivityConst.EventType.FishingCapture and gmActConfig and gmActConfig.activityId == gmActivityId and eventData and eventData.eventType == ActivityConst.EventType.FishingCapture then
+			return activityId == gmActivityId
+		end
+	end
+
 	local owner
 
 	if pg.component == "client" then

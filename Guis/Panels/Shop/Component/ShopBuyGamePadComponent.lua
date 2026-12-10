@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\Component\\ShopBuyGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\Component\\ShopBuyGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -82,9 +82,9 @@ end
 
 function ShopBuyGamePadComponent:initAreas()
 	self.navigation.AREAS = {
+		SHOP_PROP_DETAIL_AREA = 3,
 		SHOP_PROP_LIST_AREA = 2,
-		SHOP_TAG_LIST_AREA = 1,
-		SHOP_PROP_DETAIL_AREA = 3
+		SHOP_TAG_LIST_AREA = 1
 	}
 	self.navigation.SHOP_TAG_LIST_AREA = {
 		[self.navigation.MOVE_DIRECTION.UP] = self.navigation.AREAS.SHOP_TAG_LIST_AREA,
@@ -121,9 +121,9 @@ end
 
 function ShopBuyGamePadComponent:initRightStickMoveData()
 	return {
+		id = "rightStickMove",
 		actionPath = "Hud/RightStickMove",
 		isVirtual = true,
-		id = "rightStickMove",
 		parent = self.root.gameObject,
 		event = function(inputInfo)
 			TimerManager.removeTimer(self.navigation.longPressTimer)
@@ -143,8 +143,8 @@ end
 
 function ShopBuyGamePadComponent:initGamepadLTData()
 	return {
-		isVirtual = true,
 		id = "gamepadLT",
+		isVirtual = true,
 		parent = self.root.gameObject,
 		actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLT,
 		event = function(inputInfo)
@@ -180,8 +180,8 @@ end
 
 function ShopBuyGamePadComponent:initGamepadRTData()
 	return {
-		isVirtual = true,
 		id = "gamepadRT",
+		isVirtual = true,
 		parent = self.root.gameObject,
 		actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadRT,
 		event = function(inputInfo)

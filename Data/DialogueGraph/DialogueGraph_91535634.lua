@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535634.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535634.lua
 
 return {
+	dialogueId = 91535634,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 91535634,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -55,10 +55,10 @@ return {
 				audioEventVInput = "BGM_Scene_PowerfulLand_ConchSong"
 			},
 			fields = {
-				enableFadeIn = false,
-				fadeOutTime = 1,
 				fadeInTime = 0,
-				enableFadeOut = true
+				enableFadeOut = true,
+				enableFadeIn = false,
+				fadeOutTime = 1
 			},
 			flowIn = {
 				Play = 0
@@ -75,8 +75,9 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
-				portCount = 1,
 				npcId = 400062,
 				matchAudioDuration = true,
 				duration = 2.5,
@@ -84,7 +85,10 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -126,8 +130,9 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
-				portCount = 1,
 				npcId = 400062,
 				matchAudioDuration = true,
 				duration = 2.5,
@@ -135,7 +140,10 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -177,8 +185,9 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
-				portCount = 1,
 				npcId = 400062,
 				matchAudioDuration = true,
 				duration = 3.5,
@@ -186,7 +195,10 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0

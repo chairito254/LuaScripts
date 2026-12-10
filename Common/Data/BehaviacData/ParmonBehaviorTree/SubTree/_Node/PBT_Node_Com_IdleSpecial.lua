@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_IdleSpecial.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_IdleSpecial.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_IdleSpecial = {
 	behavior = {
-		useForRoute = true,
-		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_IdleSpecial",
-		agenttype = "CombatAgent",
 		version = 17,
+		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_IdleSpecial",
+		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "37",
 			class = "Selector",
+			id = "37",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
+						class = "Sequence",
 						id = "27",
-						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
+									class = "Condition",
 									id = "28",
-									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -54,8 +54,8 @@ local PBT_Node_Com_IdleSpecial = {
 							},
 							{
 								node = {
-									id = "19",
 									class = "Action",
+									id = "19",
 									properties = {
 										{
 											Method = {
@@ -101,15 +101,15 @@ local PBT_Node_Com_IdleSpecial = {
 				},
 				{
 					node = {
-						id = "31",
 						class = "Sequence",
+						id = "31",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "33",
 									class = "Condition",
+									id = "33",
 									properties = {
 										{
 											Operator = "Equal"
@@ -136,8 +136,8 @@ local PBT_Node_Com_IdleSpecial = {
 							},
 							{
 								node = {
-									id = "21",
 									class = "Action",
+									id = "21",
 									properties = {
 										{
 											Method = {
@@ -183,8 +183,8 @@ local PBT_Node_Com_IdleSpecial = {
 				},
 				{
 					node = {
-						id = "35",
 						class = "SelectorProbability",
+						id = "35",
 						properties = {
 							{
 								UntilSuccessOrEnd = false
@@ -194,8 +194,8 @@ local PBT_Node_Com_IdleSpecial = {
 						children = {
 							{
 								node = {
-									id = "36",
 									class = "DecoratorWeight",
+									id = "36",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -210,8 +210,8 @@ local PBT_Node_Com_IdleSpecial = {
 									children = {
 										{
 											node = {
-												id = "39",
 												class = "Action",
+												id = "39",
 												properties = {
 													{
 														Method = {
@@ -257,8 +257,8 @@ local PBT_Node_Com_IdleSpecial = {
 							},
 							{
 								node = {
-									id = "40",
 									class = "DecoratorWeight",
+									id = "40",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -273,8 +273,8 @@ local PBT_Node_Com_IdleSpecial = {
 									children = {
 										{
 											node = {
-												id = "38",
 												class = "Action",
+												id = "38",
 												properties = {
 													{
 														Method = {

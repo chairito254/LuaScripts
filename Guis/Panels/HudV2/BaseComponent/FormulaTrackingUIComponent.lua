@@ -1,7 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FormulaTrackingUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FormulaTrackingUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("FormulaTrackingUIComponent")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemData = require("Data.item_data")
@@ -48,14 +50,58 @@ function FormulaTrackingUIComponent:onCtor(info)
 end
 
 function FormulaTrackingUIComponent:initView()
-	self.uWidget:LoadDefaultUrlManually(function()
-		self:onContentLoaded()
-		self:addListener()
-		self:refreshPanel(self.formulaId)
+	if not self.extInfo or not self.extInfo.loadOnDemand then
+		self:loadContent()
+	end
+end
+
+function FormulaTrackingUIComponent:loadContent()
+	if self.contentLoading or self.contentReady then
+		return
+	end
+
+	if self.uWidget:CheckURLLoaded() then
+		self:onContentReady()
+
+		return
+	end
+
+	self.contentLoading = true
+
+	self.uWidget:LoadDefaultUrlManually(function(content)
+		self.contentLoading = false
+
+		if not self.view then
+			return
+		end
+
+		if IsNil(content) then
+			logger:error("Failed to load formula tracking content, formulaId, url: ", self.formulaId, self.uWidget.defaultUrl)
+
+			return
+		end
+
+		self:onContentReady()
 	end)
 end
 
+function FormulaTrackingUIComponent:onContentReady()
+	if not self:onContentLoaded() then
+		return
+	end
+
+	self:addListener()
+
+	self.contentReady = true
+
+	self:refreshPanel(self.formulaId)
+end
+
 function FormulaTrackingUIComponent:onDestroy()
+	if NotNil(self.petHeadUButton) then
+		self.petHeadUButton.luaTryChangePage = nil
+	end
+
 	FormulaTrackingUIComponent.super.onDestroy(self)
 end
 
@@ -81,8 +127,79 @@ function FormulaTrackingUIComponent:onContentLoaded()
 	self.orderULayoutBox = objectReference:GetRefValue("orderULayoutBox")
 	self.txtOrderUSDFText = objectReference:GetRefValue("txtOrderUSDFText")
 	self.keyCloseHotKeyContent = objectReference:GetRefValue("keyCloseHotKeyContent")
+	self.petSelectedStateUContainer = objectReference:GetRefValue("petSelectedStateUContainer")
+
+	if IsNil(self.petSelectedStateUContainer) then
+		logger:error("Missing petSelectedStateUContainer in formula tracking prefab, formulaId, url: ", self.formulaId, self.uWidget.defaultUrl)
+
+		return false
+	end
+
+	self.petHeadUButton.luaTryChangePage = CallbackHandler(self, "onPetHeadPageChanged")
 
 	self:initHotKeyBindings()
+	self:refreshPetSelectedState()
+
+	return true
+end
+
+function FormulaTrackingUIComponent:onPetHeadPageChanged(controllerName, pageIndex)
+	if controllerName == "GamePadFocus" then
+		self:refreshPetSelectedState()
+	end
+end
+
+function FormulaTrackingUIComponent:refreshPetSelectedState()
+	local container = self.petSelectedStateUContainer
+
+	if not container then
+		return
+	end
+
+	local _, pageIndex = self.petHeadUButton:TryGetCurrentPage("GamePadFocus")
+	local focused = pg.game.input:isUsingGamepad() and pageIndex == 1
+
+	if container:CheckURLLoaded() then
+		container.content:SetActive(focused)
+
+		return
+	end
+
+	if not focused or not container.gameObject.activeInHierarchy or self.petSelectedStateLoading then
+		return
+	end
+
+	self.petSelectedStateLoading = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self.petSelectedStateLoading = false
+
+		if not self.view or self.petSelectedStateUContainer ~= container then
+			return
+		end
+
+		if IsNil(content) then
+			logger:error("Failed to load formula tracking selection, formulaId, url: ", self.formulaId, container.defaultUrl)
+
+			return
+		end
+
+		self:refreshPetSelectedState()
+	end)
+end
+
+function FormulaTrackingUIComponent:onParentShow()
+	FormulaTrackingUIComponent.super.onParentShow(self)
+
+	if self.contentReady then
+		self:refreshPetSelectedState()
+	end
+end
+
+function FormulaTrackingUIComponent:onVisibleChange(visible)
+	if visible and self.contentReady then
+		self:refreshPetSelectedState()
+	end
 end
 
 function FormulaTrackingUIComponent:initHotKeyBindings()
@@ -111,6 +228,22 @@ function FormulaTrackingUIComponent:initHotKeyBindings()
 	end
 end
 
+function FormulaTrackingUIComponent:refreshCloseHotKeyHint()
+	if not self.keyCloseHotKeyContent then
+		return
+	end
+
+	local visible = not self.disableGamepadHotKey and pg.game.input:isUsingGamepad()
+
+	if visible then
+		local path = self.isFormulaTrackingLTHeld and "Raw/GamepadButtonWest" or "Raw/GamepadLeftTrigger"
+
+		self.keyCloseHotKeyContent:SetHotKeyPaths(path)
+	end
+
+	self.keyCloseHotKeyContent.gameObject:SetActiveEx(visible)
+end
+
 function FormulaTrackingUIComponent:initGamepadHotKeys()
 	self.isFormulaTrackingLTHeld = false
 
@@ -131,8 +264,7 @@ function FormulaTrackingUIComponent:initGamepadHotKeys()
 
 	self.gamepadCloseBinding = closeKB
 
-	self.keyCloseHotKeyContent:SetHotKeyPaths("Raw/GamepadButtonWest")
-	self.keyCloseHotKeyContent.gameObject:SetActiveEx(false)
+	self:refreshCloseHotKeyHint()
 
 	local ltBind = KeyBindingPro.GetOrAddKeyBindingByName(self.uWidget.content.gameObject, "formulaTrackingLTBind")
 
@@ -143,11 +275,11 @@ function FormulaTrackingUIComponent:initGamepadHotKeys()
 		if inputInfo.phase == "Performed" then
 			self.isFormulaTrackingLTHeld = true
 
-			self.keyCloseHotKeyContent.gameObject:SetActiveEx(true)
+			self:refreshCloseHotKeyHint()
 		elseif inputInfo.phase == "Canceled" then
 			self.isFormulaTrackingLTHeld = false
 
-			self.keyCloseHotKeyContent.gameObject:SetActiveEx(false)
+			self:refreshCloseHotKeyHint()
 		end
 
 		return true
@@ -173,7 +305,10 @@ function FormulaTrackingUIComponent:initKeyboardHotKeys()
 end
 
 function FormulaTrackingUIComponent:onInputDeviceChanged(deviceType)
-	self:initHotKeyBindings()
+	if self.contentReady then
+		self:initHotKeyBindings()
+		self:refreshPetSelectedState()
+	end
 end
 
 function FormulaTrackingUIComponent:addListener()
@@ -203,7 +338,7 @@ function FormulaTrackingUIComponent:refreshPanel(formulaId)
 
 	self.formulaId = formulaId
 
-	if not self.formulaId or not self.uWidget:CheckURLLoaded() then
+	if not self.formulaId then
 		self.uWidget:SetActive(false)
 
 		return
@@ -217,17 +352,24 @@ function FormulaTrackingUIComponent:refreshPanel(formulaId)
 		return
 	end
 
+	if not self.contentReady then
+		self.uWidget:SetActive(false)
+		self:loadContent()
+
+		return
+	end
+
 	self.uWidget:SetActive(true)
 
 	if not self.disableGamepadHotKey then
 		self.isFormulaTrackingLTHeld = false
 
-		if self.keyCloseHotKeyContent then
-			self.keyCloseHotKeyContent.gameObject:SetActiveEx(false)
-		end
+		self:refreshCloseHotKeyHint()
 	end
 
 	local facilityIds = HomelandFacilityDataReverse[formulaId]
+
+	self.facilityLevel = nil
 
 	for _, v in ipairs(facilityIds or EMPTY_TABLE) do
 		local homeObjectCfg = HomeObjectData[v]
@@ -236,16 +378,17 @@ function FormulaTrackingUIComponent:refreshPanel(formulaId)
 			self.iconPlotUImage.url = homeObjectCfg.plotIconId or ""
 
 			local revertInfo = RevertHomeUpgradeData[v]
-			local facilityLevel = revertInfo and revertInfo[2] or 1
 
-			ClientTextUtils.setText(self.txtTitleUSDFText, ClientTextUtils.formatShortLevel(facilityLevel))
+			self.facilityLevel = revertInfo and revertInfo[2] or 1
+
+			ClientTextUtils.setText(self.txtTitleUSDFText, ClientTextUtils.formatShortLevel(self.facilityLevel))
 
 			break
 		end
 	end
 
 	local resultInfo = {}
-	local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData)
+	local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData, self.facilityLevel)
 
 	for outputItemId, outputItemNum in pairs(outputMap) do
 		table.insert(resultInfo, {
@@ -311,6 +454,8 @@ function FormulaTrackingUIComponent:refreshPanel(formulaId)
 
 		ClientTextUtils.setText(self.txtTimeUSDFText, workNum)
 	end
+
+	self:refreshPetSelectedState()
 end
 
 function FormulaTrackingUIComponent:refreshConsumableList()
@@ -387,7 +532,7 @@ function FormulaTrackingUIComponent:refreshOrderNeedList()
 	end
 
 	local outputItemIds = {}
-	local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData)
+	local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData, self.facilityLevel)
 
 	for outputItemId, _ in pairs(outputMap) do
 		table.insert(outputItemIds, outputItemId)
@@ -495,7 +640,7 @@ function FormulaTrackingUIComponent:refreshOrderNeedList()
 		end
 
 		local resultInfo = {}
-		local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData)
+		local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData, self.facilityLevel)
 
 		for outputItemId, outputItemNum in pairs(outputMap) do
 			table.insert(resultInfo, {
@@ -509,7 +654,7 @@ function FormulaTrackingUIComponent:refreshOrderNeedList()
 end
 
 function FormulaTrackingUIComponent:onHomeOrderListChanged()
-	if not self.formulaId or not self.uWidget:CheckURLLoaded() then
+	if not self.formulaId or not self.contentReady then
 		return
 	end
 
@@ -523,7 +668,7 @@ function FormulaTrackingUIComponent:onHomeOrderListChanged()
 end
 
 function FormulaTrackingUIComponent:onItemCountChanged()
-	if not self.formulaId or not self.uWidget:CheckURLLoaded() then
+	if not self.formulaId or not self.contentReady then
 		return
 	end
 

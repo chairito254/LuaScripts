@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlayStationPlayerSessionService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlayStationPlayerSessionService.lua
 
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local Context = require("SDK.Platform.PlatformShellActivityContext")
@@ -15,12 +15,12 @@ PlayStationPlayerSessionService.REFRESH_INTERVAL = 30
 PlayStationPlayerSessionService.TOKEN_TYPE = ShellConst.TokenType.JoinGameByShell
 PlayStationPlayerSessionService.TARGET_KEY = "open"
 PlayStationPlayerSessionService.state = {
-	initialized = false,
 	activityInviteId = "",
 	published = false,
 	pendingPublish = false,
 	publishSeq = 0,
 	ownerUserId = "",
+	initialized = false,
 	waiters = {}
 }
 

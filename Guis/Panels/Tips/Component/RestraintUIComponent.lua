@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\RestraintUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\RestraintUIComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -35,6 +35,10 @@ function RestraintUIComponent:registerObjectInner()
 	self.boringUButton = self.objectReference:GetRefValue("boringUButton")
 	self.flightUButton = self.objectReference:GetRefValue("flightUButton")
 	self.earthquakeUButton = self.objectReference:GetRefValue("earthquakeUButton")
+	self.remoteUSDFText = self.objectReference:GetRefValue("remoteUSDFText")
+	self.flightUSDFText = self.objectReference:GetRefValue("flightUSDFText")
+	self.boringUSDFText = self.objectReference:GetRefValue("boringUSDFText")
+	self.earthquakeUSDFText = self.objectReference:GetRefValue("earthquakeUSDFText")
 	self.bgBlurUIBlurEffect = self.objectReference:GetRefValue("bgBlurUIBlurEffect")
 	self.attackComponentObjRef = self.attackUWidget:GetComponent("ObjectReference")
 	self.attackAdvantageElementsUList = self.attackComponentObjRef:GetRefValue("attackAdvantageElementsUList")
@@ -98,6 +102,11 @@ function RestraintUIComponent:registerObjectInner()
 		self:renderBtnToolTip(toolTip, ClientTextUtils.getGameStringTitle("HELP_EARTHQUAKE"), pg.getGameString("HELP_EARTHQUAKE"))
 	end
 
+	ClientTextUtils.setText(self.remoteUSDFText, ClientTextUtils.getGameStringTitle("HELP_RANGED"))
+	ClientTextUtils.setText(self.flightUSDFText, pg.getGameString("FLY"))
+	ClientTextUtils.setText(self.boringUSDFText, ClientTextUtils.getGameStringTitle("HELP_BURROW"))
+	ClientTextUtils.setText(self.earthquakeUSDFText, pg.getGameString("ELEMENT_HELP_EARTHQUAKE_TITLE"))
+
 	local closeBind = KeyBindingPro.GetOrAddKeyBindingByName(self.btnCloseUButton.gameObject, "closeBind")
 
 	closeBind.isVirtual = true
@@ -158,16 +167,57 @@ function RestraintUIComponent:onShow()
 	self.ctrl:componentSetIsModel("restraint", true)
 end
 
+function RestraintUIComponent:onParentHide()
+	self.pendingRestraint = nil
+
+	UIComponent.onParentHide(self)
+end
+
 function RestraintUIComponent:showRestraint(elementName, cb)
-	if not self.container:CheckURLLoaded() then
-		self.container:LoadDefaultUrlManually(function()
-			self:registerObjectInner()
-			self:initAllElementRelationPanel()
-			self:showRestraintInternal(elementName, cb)
-		end)
-	else
-		self:showRestraintInternal(elementName, cb)
+	local container = self.container
+
+	if container:CheckURLLoaded() then
+		self:showLoadedRestraint(container.content, elementName, cb)
+
+		return
 	end
+
+	self.pendingRestraint = {
+		elementName = elementName,
+		callback = cb
+	}
+
+	if self.restraintLoading then
+		return
+	end
+
+	local view = self.view
+
+	self.restraintLoading = true
+	container.forceSyncLoad = false
+
+	container:LoadDefaultUrlManually(function(content)
+		self.restraintLoading = false
+
+		local request = self.pendingRestraint
+
+		self.pendingRestraint = nil
+
+		if request and NotNil(content) and NotNil(container) and view and self.view == view and not view._destroyed and self.container == container and container.content == content and self.ctrl:checkCanPushItem() then
+			self:showLoadedRestraint(content, request.elementName, request.callback)
+		end
+	end)
+end
+
+function RestraintUIComponent:showLoadedRestraint(content, elementName, cb)
+	if self.restraintContent ~= content then
+		self:registerObjectInner()
+		self:initAllElementRelationPanel()
+
+		self.restraintContent = content
+	end
+
+	self:showRestraintInternal(elementName, cb)
 end
 
 function RestraintUIComponent:showRestraintInternal(elementName, cb)

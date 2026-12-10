@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughTip\\LevelBreakthroughTipView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughTip\\LevelBreakthroughTipView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -7,6 +7,7 @@ local LevelBreakthroughTipView = Class.LightClass("LevelBreakthroughTipView", UI
 
 function LevelBreakthroughTipView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
+	self.staticUIBlurEffect = self.objectReference:GetRefValue("staticUIBlurEffect")
 	self.btnCancelUButton = self.objectReference:GetRefValue("btnCancelUButton")
 	self.btnConfirmUButton = self.objectReference:GetRefValue("btnConfirmUButton")
 	self.btnCloseUButton = self.objectReference:GetRefValue("btnCloseUButton")

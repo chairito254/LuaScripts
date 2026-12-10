@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetPhotoService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetPhotoService.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local Utils = require("Common.Utils.Utils")
@@ -12,13 +12,13 @@ local activeCapture
 local publishByPhotoId = {}
 
 function AppearanceFacePresetPhotoService.getPhotoId(player, category, slotId)
-	if not player or not player.uid or type(slotId) ~= "number" or slotId < 1 or slotId % 1 ~= 0 then
+	if not player or not player.uid or type(player.body) ~= "number" or player.body <= 0 or type(slotId) ~= "number" or slotId < 1 or slotId % 1 ~= 0 then
 		return nil
 	end
 
 	local custom = category == "face" and "avatarConfigCustom" or category == "makeupCustom" and "makeUpCustom"
 
-	return custom and Utils.getAppearanceCustomPhotoId(player.uid, custom, slotId) or nil
+	return custom and Utils.getAppearanceCustomPhotoId(player.uid, custom, slotId, player.body) or nil
 end
 
 local function destroySprite(sprite)
@@ -44,7 +44,7 @@ local function clearTimer(handle, key)
 end
 
 local function captureIsCurrent(handle)
-	return not handle.cancelled and handle.ctrl.avatarScene == handle.scene and not handle.scene.expire and handle.scene:getCurEntity() == handle.entity and handle.isCurrent()
+	return not handle.cancelled and pg.me and handle.body == pg.me.body and handle.ctrl.avatarScene == handle.scene and not handle.scene.expire and handle.scene:getCurEntity() == handle.entity and handle.isCurrent()
 end
 
 local function restoreCapture(handle)
@@ -130,7 +130,8 @@ function AppearanceFacePresetPhotoService.capture(ctrl, isCurrent, callback)
 		isCurrent = isCurrent,
 		view = ctrl.view,
 		openData = ctrl.openData,
-		sourceSession = ctrl._appearancePresetSession
+		sourceSession = ctrl._appearancePresetSession,
+		body = pg.me and pg.me.body
 	}
 
 	handle.cameraState = scene:getCameraState()
@@ -251,7 +252,7 @@ end
 function AppearanceFacePresetPhotoService.publish(handle, player, savedInfo, callback)
 	local photoId = savedInfo and AppearanceFacePresetPhotoService.getPhotoId(player, savedInfo.category, savedInfo.slotId)
 
-	if not handle or handle.cancelled or not NotNil(handle.sprite) or not photoId or player ~= pg.me then
+	if not handle or handle.cancelled or not NotNil(handle.sprite) or not photoId or player ~= pg.me or handle.body ~= player.body then
 		if handle then
 			AppearanceFacePresetPhotoService.cancel(handle)
 		end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\TriggerUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\TriggerUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Const = require("Common.Const.Const")
@@ -25,6 +25,7 @@ local PetPrototypeData = require("Data.pet_prototype_data")
 local PetSkillData = require("Data.pet_skill_data")
 local ItemData = require("Data.item_data")
 local MapAreaConfigData = require("Data.map_area_config_data")
+local MapBlockData = require("Data.map_block_config_data")
 local SceneData = require("Data.scene_data")
 local PetBasePropAttrNames = require("Data.pet_base_prop_attr_names")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
@@ -32,6 +33,7 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local HomeCampCarData = require("Data.home_camp_car_data")
 local HomeCampData = require("Data.home_camp_data")
+local HomeSeasonModuleData = require("Data.home_season_module_data")
 local PlayerBadgeData = require("Data.player_badge_data")
 local PlayerBadgeLayoutData = require("Data.player_badge_layout_data")
 local ItemConst = require("Common.Const.ItemConst")
@@ -780,9 +782,55 @@ function TriggerUtils._getServerValueSandBoxLeveItemFiledValue(playerEnt, arg, e
 	return sandbox.levelItems and sandbox.levelItems[levelItemId] and sandbox.levelItems[levelItemId][filed] or 0
 end
 
+function TriggerUtils._checkCombatActionNodeWindow(entity, windowField, extraArg, triggerParams)
+	local triggerId, duration, triggerCount = unpack(extraArg)
+
+	if not triggerId or not Utils.isTable(triggerParams) or triggerParams[1] ~= triggerId then
+		return 0
+	end
+
+	local windows = entity[windowField]
+
+	if not windows then
+		windows = {}
+		entity[windowField] = windows
+	end
+
+	local window = windows[triggerId]
+
+	if not window then
+		window = {
+			nextIndex = 1
+		}
+		windows[triggerId] = window
+	end
+
+	local now = Time.realSecondCache
+	local index = window.nextIndex
+
+	window[index] = now
+	window.nextIndex = triggerCount <= index and 1 or index + 1
+
+	local oldest = window[window.nextIndex]
+
+	return oldest ~= nil and duration >= now - oldest and 1 or 0
+end
+
 function TriggerUtils._checkCombatActionNodeDuration(playerEnt, petPrototypeId, extraArg, triggerParams)
 	if extraArg == nil then
 		return 0
+	end
+
+	local useTimeWindow = extraArg[4]
+
+	if useTimeWindow == 1 then
+		local result = TriggerUtils._checkCombatActionNodeWindow(playerEnt, "combatActionNodeWindows", extraArg, triggerParams)
+
+		if result == 1 then
+			playerEnt.combatActionNodeWindows[extraArg[1]] = nil
+		end
+
+		return result
 	end
 
 	local cfgId, cfgDuration, triggerCnt = unpack(extraArg)
@@ -826,6 +874,18 @@ end
 function TriggerUtils._checkCombatActionNodeDurationByFrom(playerEnt, baseFormPet, extraArg, triggerParams)
 	if extraArg == nil then
 		return 0
+	end
+
+	local useTimeWindow = extraArg[4]
+
+	if useTimeWindow == 1 then
+		local result = TriggerUtils._checkCombatActionNodeWindow(playerEnt, "formCombatActionNodeWindows", extraArg, triggerParams)
+
+		if result == 1 then
+			playerEnt.formCombatActionNodeWindows[extraArg[1]] = nil
+		end
+
+		return result
 	end
 
 	local cfgId, cfgDuration, triggerCnt = unpack(extraArg)
@@ -1642,6 +1702,18 @@ function TriggerUtils._checkPetCombatActionNode(petInfo, arg, extraArg, triggerI
 		return 0
 	end
 
+	local useTimeWindow = extraArg[4]
+
+	if useTimeWindow == 1 then
+		if not triggerInfo then
+			return 0
+		end
+
+		local result = TriggerUtils._checkCombatActionNodeWindow(triggerInfo[1], "combatActionNodeWindows", extraArg, triggerInfo[2])
+
+		return result
+	end
+
 	local cfgId, cfgDuration, triggerCount = unpack(extraArg)
 	local petEnt, triggerParams = unpack(triggerInfo)
 	local arg = Utils.isTable(triggerParams) and triggerParams[1] or 0
@@ -1791,6 +1863,20 @@ function TriggerUtils._checkPetLab(petInfo, arg, extraArg)
 	else
 		return 0
 	end
+end
+
+function TriggerUtils._checkPetMbDispatch(petInfo, arg, extraArg)
+	if not arg or type(arg) ~= "number" then
+		return 0
+	end
+
+	local mapBlockData = MapBlockData[arg]
+
+	if not mapBlockData then
+		return 0
+	end
+
+	return lume.findInList(mapBlockData.petList, petInfo.petPrototypeId) and 1 or 0
 end
 
 function TriggerUtils._checkPetKillStreak(extraArg, masterEntity)
@@ -2556,11 +2642,11 @@ function TriggerUtils._getSimulationTrainUnlockedMerits(playerEnt, arg, extraArg
 end
 
 local COLLECT_SET_FIELDS = {
-	appearanceList = true,
 	makeup = true,
 	kit = true,
 	jewelryList = true,
-	hair = true
+	hair = true,
+	appearanceList = true
 }
 
 function TriggerUtils._hasPermanentAppearance(playerEnt, configId)
@@ -3207,6 +3293,64 @@ function TriggerUtils._getCommonValueHomeItemNum(playerEnt, arg, extraArg)
 	return count
 end
 
+function TriggerUtils._getCommonValueHomeSeasonCampcenterIsDeco(playerEnt, arg, extraArg)
+	local space = playerEnt.space
+
+	if not space or not Utils.isHomeCamp(space.spaceType) then
+		return 0
+	end
+
+	local seasonId = arg or 0
+	local constructionState = space.homeSeasonConstructionState or EMPTY_TABLE
+	local spaceSeasonId = constructionState.seasonId or 0
+
+	if spaceSeasonId <= 0 or seasonId ~= 0 and seasonId ~= spaceSeasonId then
+		return 0
+	end
+
+	for _, slots in pairs(space.seasonBuildingDecorationMap or EMPTY_TABLE) do
+		if slots and next(slots) then
+			return 1
+		end
+	end
+
+	return 0
+end
+
+function TriggerUtils._getCommonValueHomeSeasonCampcenterDecoNum(playerEnt, arg, extraArg)
+	local seasonId = arg or 0
+	local decorationCountMap = playerEnt.seasonBuildingParticipateCountMap or EMPTY_TABLE
+	local count = 0
+
+	for moduleId, participateCount in pairs(decorationCountMap) do
+		local moduleData = HomeSeasonModuleData[moduleId]
+
+		if seasonId == 0 or moduleData and moduleData.seasonId == seasonId then
+			count = count + (tonumber(participateCount) or 0)
+		end
+	end
+
+	return count
+end
+
+function TriggerUtils._getCommonValueHomeSeasonCampVoteNum(playerEnt, arg, extraArg)
+	local seasonId = arg or 0
+	local voteMap = playerEnt.homeSeasonVoteCountMap or EMPTY_TABLE
+	local count = 0
+
+	for moduleId, categoryMap in pairs(voteMap) do
+		local moduleData = HomeSeasonModuleData[moduleId]
+
+		if seasonId == 0 or moduleData and moduleData.seasonId == seasonId then
+			for _, voteCount in pairs(categoryMap or EMPTY_TABLE) do
+				count = count + (tonumber(voteCount) or 0)
+			end
+		end
+	end
+
+	return count
+end
+
 function TriggerUtils._checkPlayerChannel(playerEnt, arg, extraArg)
 	local channels = extraArg or {}
 
@@ -3649,6 +3793,37 @@ function TriggerUtils._checkPetCountLevelup(extraArg, triggerParams)
 	return false
 end
 
+function TriggerUtils._checkExtraArgPetTemplateIndividualLevelsReachCount(extraArg, triggerParams)
+	for _, pair in ipairs(extraArg) do
+		local propIndex = pair[1]
+		local minLevel = pair[2]
+
+		if propIndex == nil or minLevel == nil then
+			return false
+		end
+
+		if propIndex == 0 then
+			local matched = false
+
+			for _, level in ipairs(triggerParams) do
+				if minLevel <= level then
+					matched = true
+
+					break
+				end
+			end
+
+			if not matched then
+				return false
+			end
+		elseif minLevel > (triggerParams[propIndex] or 0) then
+			return false
+		end
+	end
+
+	return true
+end
+
 function TriggerUtils._checkRobEggEvacuateHardLevel(extraArg, triggerParams)
 	if extraArg == nil then
 		return true
@@ -3799,21 +3974,34 @@ function TriggerUtils._checkSkillHitEnemy(extraArg, triggerParams)
 	return true
 end
 
-function TriggerUtils._getActivityGlobalProgress(playerEnt, arg, extraArg, triggerParams)
+local function getActivityGlobalProgress(arg)
 	local activityId = tonumber(arg) or 0
 
 	if activityId <= 0 or pg.component ~= "game" then
+		return nil
+	end
+
+	local activitySyncAgent = require("Globals").activitySyncAgent
+
+	return activitySyncAgent and activitySyncAgent:getActivityGlobalProgress(activityId)
+end
+
+function TriggerUtils._getActivityGlobalProgress(playerEnt, arg)
+	return getActivityGlobalProgress(arg) or 0
+end
+
+function TriggerUtils._checkActivityGlobalProgressByArea(playerEnt, arg, extraArg)
+	local areaNo = Utils.getServerArea()
+	local areaConfig = type(extraArg) == "table" and (extraArg[areaNo] or extraArg[tostring(areaNo)])
+	local targetProgress = type(areaConfig) == "table" and tonumber(areaConfig[1])
+
+	if not targetProgress then
 		return 0
 	end
 
-	local Globals = require("Globals")
-	local activitySyncAgent = Globals.activitySyncAgent
+	local progress = getActivityGlobalProgress(arg)
 
-	if not activitySyncAgent then
-		return 0
-	end
-
-	return activitySyncAgent:getActivityGlobalProgress(activityId)
+	return progress and targetProgress <= progress and 1 or 0
 end
 
 function TriggerUtils._getCommonValueHomePlaceFurniture(playerEnt, arg, extraArg)
@@ -4036,6 +4224,12 @@ function TriggerUtils._getPetCpCount(playerEnt, arg, extraArg)
 	return playerEnt:getPetCountByPrototypeIdAndCpValueMin(arg, extraArg or 0)
 end
 
+function TriggerUtils._getIsInSelfHomeCamp(playerEnt)
+	local space = playerEnt.space
+
+	return space and Utils.isHomeCamp(space.spaceType) and string.notNilOrEmpty(space.spaceKey) and Utils.getSelfHomeCampKey(playerEnt) == space.spaceKey and 1 or 0
+end
+
 TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_CHECK_CUSTOM_VARIABLE] = function(playerEnt, arg, extraArg)
 		return playerEnt.triggerMap:getCustomVariable(arg)
@@ -4207,6 +4401,7 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_IS_IN_HOME] = function(playerEnt, arg, extraArg)
 		return playerEnt:isInSelfHomeland() and 1 or 0
 	end,
+	[TriggerConst.TRIGGER_TARGET_IS_IN_SELF_HOME_CAMP] = TriggerUtils._getIsInSelfHomeCamp,
 	[TriggerConst.TRIGGER_TRAGET_ROGUE_EXCHANGE] = function(playerEnt, arg, extraArg)
 		return playerEnt:getRogueExchangeRewardMarkCount(arg)
 	end,
@@ -4399,6 +4594,9 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ACTIVITY_OPEN_DAYS] = TriggerUtils._checkActOpenDays,
 	[TriggerConst.TRIGGER_TARGET_COMPLETE_COMBAT_SIM_DIFFICULTY_TOTAL] = TriggerUtils._getCombatSimDifficultyTotal,
 	[TriggerConst.TRIGGER_TARGET_KILL_PET_BOSS_TYPE_TOTAL] = TriggerUtils._getKilledWildBossTypeTotal,
+	[TriggerConst.TRIGGER_TARGET_HOME_SEASON_CAMPCENTER_IS_DECO] = TriggerUtils._getCommonValueHomeSeasonCampcenterIsDeco,
+	[TriggerConst.TRIGGER_TARGET_HOME_SEASON_CAMPCENTER_DECO_NUM] = TriggerUtils._getCommonValueHomeSeasonCampcenterDecoNum,
+	[TriggerConst.TRIGGER_TARGET_HOME_SEASON_CAMP_VOTE_NUM] = TriggerUtils._getCommonValueHomeSeasonCampVoteNum,
 	[TriggerConst.PET_TRIGGER_TARGET_LEVEL] = function(petInfo)
 		return petInfo.level
 	end,
@@ -4426,6 +4624,9 @@ TriggerUtils.TRIGGER_CONDITION_FUNC = {
 	end,
 	[TriggerConst.PET_TRIGGER_TARGET_LAB] = function(petInfo, arg, extraArg)
 		return TriggerUtils._checkPetLab(petInfo, arg, extraArg)
+	end,
+	[TriggerConst.PET_TRIGGER_TARGET_MB_DISPTACH] = function(petInfo, arg, extraArg)
+		return TriggerUtils._checkPetMbDispatch(petInfo, arg, extraArg)
 	end,
 	[TriggerConst.TRIGGER_TARGET_RIFT_REWARD_CHECK] = TriggerUtils._checkRiftReward,
 	[TriggerConst.TRIGGER_TARGET_TIME_TOKEN] = function(playerEnt, arg, extraArg)
@@ -4493,6 +4694,7 @@ TriggerUtils.TRIGGER_CONDITION_FUNC_SERVER_ONLY = {
 	end,
 	[TriggerConst.TRIGGER_TARGET_PUPPET_HP_LE_PERCENT] = TriggerUtils._checkPuppetPercent,
 	[TriggerConst.TRIGGER_TARGET_GLOBAL_ACTIVITY_PROGRESS] = TriggerUtils._getActivityGlobalProgress,
+	[TriggerConst.TRIGGER_TARGET_GLOBAL_ACTIVITY_PROGRESS_BY_AREA] = TriggerUtils._checkActivityGlobalProgressByArea,
 	[TriggerConst.TRIGGER_TARGET_HOME_FORMULA_UNLOCK] = function(playerEnt, arg, extraArg, triggerParams)
 		return playerEnt:getHomelandFormulaUnlockNum(arg)
 	end,
@@ -4501,6 +4703,9 @@ TriggerUtils.TRIGGER_CONDITION_FUNC_SERVER_ONLY = {
 	end,
 	[TriggerConst.TRIGGER_TARGET_HOME_SEASON_CLEAN_SUNDRIES_NUM] = function(playerEnt, arg, extraArg, triggerParams)
 		return playerEnt:getSeasonOrnamentTrashRecycledCount(arg)
+	end,
+	[TriggerConst.TRIGGER_TARGET_SANDBOX_FINISHED] = function(playerEnt, arg, extraArg, triggerParams)
+		return playerEnt:isSandboxFinished(arg) and 1 or 0
 	end,
 	[TriggerConst.PET_TRIGGER_TARGET_COMBAT_ACTION_NODE] = function(petInfo, arg, extraArg, triggerInfo)
 		return TriggerUtils._checkPetCombatActionNode(petInfo, arg, extraArg, triggerInfo)
@@ -4548,6 +4753,22 @@ end
 
 local function checkGreaterEqual(extraArg, triggerParams)
 	return extraArg == nil or type(extraArg) == "number" and type(triggerParams) == "number" and extraArg <= triggerParams
+end
+
+function TriggerUtils._checkInList(extraArg, triggerParams)
+	if extraArg == nil then
+		return true
+	end
+
+	if next(extraArg) == nil then
+		return true
+	end
+
+	if lume.findInList(extraArg, triggerParams) then
+		return true
+	end
+
+	return false
 end
 
 function TriggerUtils._checkCatchInPosition(extraArg, triggerParams)
@@ -4737,6 +4958,7 @@ TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_GROUP_TOUR_ACTIVATE_TIMES_COUNT] = checkMatchOrZero,
 	[TriggerConst.TRIGGER_TARGET_ROGUE_EXCHANGE_BOX_COUNT] = checkMatchOrZero,
 	[TriggerConst.TRIGGER_TARGET_PET_UPGRADE_STAR_COUNT] = checkMatchOrZero,
+	[TriggerConst.TRIGGER_TARGET_PET_TEMPLATE_INDIVIDUAL_LEVELS_REACH_COUNT] = TriggerUtils._checkExtraArgPetTemplateIndividualLevelsReachCount,
 	[TriggerConst.TRIGGER_TARGET_TAKE_PHOTO_BY_SUBJECT_AREA_COUNT] = TriggerUtils._checkPhotoSubjectArea,
 	[TriggerConst.TRIGGER_TARGET_TAKE_PHOTO_BY_SUBJECT_STUDIO_COUNT] = TriggerUtils._checkPhotoStudioCoshoot,
 	[TriggerConst.TRIGGER_TARGET_TAKE_PHOTO_BY_POS_AND_OBJECT] = TriggerUtils._checkPhotoByPosAndObject,
@@ -4746,6 +4968,7 @@ TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_ADD_RUNE_COUNT] = TriggerUtils._checkQualityReach,
 	[TriggerConst.TRIGGER_TARGET_GET_ITEMS_BYCONDITION] = TriggerUtils._checkAllConditionsMet,
 	[TriggerConst.TRIGGER_TARGET_BOSS_REWARD_RECEIVE_COUNT] = TriggerUtils._checkExtraArgBossRewardReceive,
+	[TriggerConst.TRIGGER_TARGET_BOSS_REWARD_RECEIVE_COUNT_TOTAL] = TriggerUtils._checkExtraArgBossRewardReceive,
 	[TriggerConst.TRIGGER_TARGET_CATCH_COUNT] = TriggerUtils._checkIncludesLabel,
 	[TriggerConst.TRIGGER_TARGET_GET_PET_TEMPLATE] = TriggerUtils._checkIncludesLabel,
 	[TriggerConst.TRIGGER_TARGET_PET_COUNT_LEVELUP] = TriggerUtils._checkPetCountLevelup,
@@ -4764,7 +4987,10 @@ TriggerUtils.COUNT_TRIGGER_EXTARG_COMP_FUNC = {
 	[TriggerConst.TRIGGER_TARGET_TRACK_PET_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetFamilyCompleteRace,
 	[TriggerConst.TRIGGER_TARGET_TRACK_PET_ELEMENT_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetElementCompleteRace,
 	[TriggerConst.TRIGGER_TRACK_UNIQUE_PET_COMPLETE_RACE_COUNT] = TriggerUtils._checkTrackPetIdCompleteRace,
-	[TriggerConst.TRIGGER_TARGET_PHOTO_PET_SPEC_SHINY_STYLE] = TriggerUtils._checkExtraArgInclude
+	[TriggerConst.TRIGGER_TARGET_PHOTO_PET_SPEC_SHINY_STYLE] = TriggerUtils._checkExtraArgInclude,
+	[TriggerConst.TRIGGER_TARGET_CATCH_RAINBOW_PET_AREA_COUNT] = TriggerUtils._checkInList,
+	[TriggerConst.TRIGGER_TARGET_PET_SHINY_REROLL_COUNT] = TriggerUtils._checkInList,
+	[TriggerConst.TRIGGER_TARGET_GETITEMS] = TriggerUtils._checkExtraArgInclude
 }
 
 local TRIGGER_CONDITION_FUNC_CLIENT_ONLY = TriggerUtils.TRIGGER_CONDITION_FUNC_CLIENT_ONLY

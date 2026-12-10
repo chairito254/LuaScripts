@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79831015.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79831015.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 79831015,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
@@ -37,13 +43,13 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -53,13 +59,7 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true
+						battleRoom = true
 					}
 				}
 			},
@@ -136,9 +136,8 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = false,
-				setPosition = true
+				setPosition = true,
+				setRotation = false
 			},
 			flowIn = {
 				In = 0
@@ -225,14 +224,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
 				fStop = 4,
 				cameraId = 90875320,
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				squeezeFactor = 1,
-				visualizeDOF = false
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0

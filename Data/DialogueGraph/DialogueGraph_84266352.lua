@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84266352.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84266352.lua
 
 return {
 	schema = 1,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
@@ -43,11 +39,11 @@ return {
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
 					toplogoComList = {
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
 						callFriends = true,
 						bubble = true,
 						alert = true,
@@ -58,7 +54,11 @@ return {
 						photo = true,
 						petFertility = true,
 						petExchange = true,
-						petChat = true
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true
 					}
 				}
 			},
@@ -191,16 +191,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				portCount = 1,
+				skipTime = 2,
+				npcStaticId = -1,
+				npcId = -1,
+				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 5,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 2,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -271,16 +275,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				portCount = 1,
+				skipTime = 3,
+				npcStaticId = -1,
+				npcId = 0,
+				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 3,
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -343,14 +351,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 84818190
+				cameraId = 84818190,
+				visualizeDOF = false,
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -359,9 +367,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Alert",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 3
+				loopDurationVInput = 3,
+				playableStateVInput = "Behav_Alert"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -370,11 +378,11 @@ return {
 				}
 			},
 			fields = {
+				entityType = 1,
 				templateId = 1032100,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 1,
 				aniStateList = {
 					"Behav_Alert",
 					"Behav_Alert",
@@ -431,9 +439,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_SleepStart",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 5
+				loopDurationVInput = 5,
+				playableStateVInput = "Behav_SleepStart"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -442,11 +450,11 @@ return {
 				}
 			},
 			fields = {
+				entityType = 1,
 				templateId = 1032100,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 1,
 				aniStateList = {
 					"Behav_SleepStart",
 					"Behav_SleepLoop",
@@ -478,14 +486,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 84818189
+				cameraId = 84818189,
+				visualizeDOF = false,
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0

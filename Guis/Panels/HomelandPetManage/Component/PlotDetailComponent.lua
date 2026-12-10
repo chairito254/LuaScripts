@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlotDetailComponent")
 local Class = require("Core.Framework.Class")
@@ -133,31 +133,31 @@ function PlotDetailComponent:getTabListInfo()
 
 	if self.model:canHomeObjectEnvironment(self.ornamentInfo.homeId) then
 		table.insert(res, {
-			text = "QUEST_DELEGATION_DETAIL",
+			selectType = 3,
 			func = "onEnvironmentClick",
-			selectType = 3
+			text = "QUEST_DELEGATION_DETAIL"
 		})
 	end
 
 	if self.model:canHomeObjectSwitchFormula(self.ornamentInfo.homeId) then
 		table.insert(res, {
-			text = "HOME_FORMULA_LEVEL_PRODUCT",
+			selectType = 0,
 			func = "onRecipeClick",
-			selectType = 0
+			text = "HOME_FORMULA_LEVEL_PRODUCT"
 		})
 	end
 
 	table.insert(res, {
-		text = "HOMELAND_PLOT_MANAGE",
+		selectType = 1,
 		func = "onManageClick",
-		selectType = 1
+		text = "HOMELAND_PLOT_MANAGE"
 	})
 
 	if self.model:canHomeObjectUpgrade(self.ornamentInfo.homeId) then
 		table.insert(res, {
-			text = "UPGRADE",
+			selectType = 2,
 			func = "onUpgradeClick",
-			selectType = 2
+			text = "UPGRADE"
 		})
 	end
 
@@ -193,6 +193,15 @@ function PlotDetailComponent:refreshPlotDetailInfo(ornamentId, forceRefresh)
 		if self.selectType == 0 then
 			self.plotDetailRecipe:refreshPlotDetailRecipe(self.ornamentInfo, forceRefresh)
 		elseif self.selectType == 1 then
+			local facilityInfo = pg.me.space.facility[self.ornamentInfo.ornamentId]
+			local canPlacePet = self.model:canHomeObjectPlacePet(self.ornamentInfo.homeId, facilityInfo)
+
+			self.uWidget.content:TryChangePage("Empty", canPlacePet and 0 or 1)
+
+			if not canPlacePet and self.txtEmptyUSDFText then
+				ClientTextUtils.setText(self.txtEmptyUSDFText, pg.getGameString("WORK_NOT_REQUIRED"))
+			end
+
 			self.plotDetailManage:refreshPlotDetailManage(self.ornamentInfo)
 		elseif self.selectType == 2 then
 			self.plotDetailUpgrade:refreshPlotDetailUpgrade(self.ornamentInfo)
@@ -293,15 +302,6 @@ end
 
 function PlotDetailComponent:onManageClick()
 	self.uWidget.content:TryChangePage("Tab", 1)
-
-	local facilityInfo = pg.me.space.facility[self.ornamentInfo.ornamentId]
-	local canPlacePet = self.model:canHomeObjectPlacePet(self.ornamentInfo.homeId, facilityInfo)
-
-	self.uWidget.content:TryChangePage("Empty", canPlacePet and 0 or 1)
-
-	if not canPlacePet and self.txtEmptyUSDFText then
-		ClientTextUtils.setText(self.txtEmptyUSDFText, pg.getGameString("WORK_NOT_REQUIRED"))
-	end
 
 	self.selectType = 1
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceClean\\ResourceCleanCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceClean\\ResourceCleanCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -157,33 +157,16 @@ function ResourceCleanCtrl:refreshCheckButton(button, selected, refreshNextFrame
 end
 
 function ResourceCleanCtrl:setButtonText(button, textKey)
-	local text = self:findTextComponent(button and button.transform)
+	if not button then
+		return
+	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+	local text = objectReference:GetRefValue("txtNameUText")
 
 	if text then
 		ClientTextUtils.setText(text, pg.getGameString(textKey))
 	end
-end
-
-function ResourceCleanCtrl:findTextComponent(root)
-	if not root then
-		return nil
-	end
-
-	local text = root:GetComponent("USDFText") or root:GetComponent("UBaseText")
-
-	if text then
-		return text
-	end
-
-	for i = 0, root.childCount - 1 do
-		local childText = self:findTextComponent(root:GetChild(i))
-
-		if childText then
-			return childText
-		end
-	end
-
-	return nil
 end
 
 function ResourceCleanCtrl:getGroupTitleText(groupData)

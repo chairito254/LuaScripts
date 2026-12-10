@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceItemCardVisibilityOverride.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceItemCardVisibilityOverride.lua
 
 local AppearanceData = require("Data.appearance_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")

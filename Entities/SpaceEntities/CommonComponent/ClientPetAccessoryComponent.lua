@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPetAccessoryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPetAccessoryComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -17,15 +17,50 @@ function ClientPetAccessoryComponent:Event_BeforeRefreshModels(modelView)
 end
 
 function ClientPetAccessoryComponent:EVENT_IsInControlChange()
+	self:refreshMergedFormPeripherals()
 	self:refreshFootPrintVisible()
 end
 
 function ClientPetAccessoryComponent:EVENT_MergedFormPeripheralStateChange()
+	self:refreshMergedFormPeripherals()
 	self:refreshFootPrintVisible()
 end
 
 function ClientPetAccessoryComponent:Event_AfterRefreshModels(modelView)
+	self:refreshMergedFormPeripherals()
 	self:refreshFootPrintVisible()
+end
+
+function ClientPetAccessoryComponent:EVENT_OnAnimatorReady()
+	self:refreshMergedFormPeripherals()
+	self:refreshFootPrintVisible()
+end
+
+function ClientPetAccessoryComponent:refreshMergedFormPeripherals()
+	if not self.checkPetInControl then
+		return
+	end
+
+	local modelView = self.eModel and self.eModel.modelModelView
+
+	if not modelView then
+		return
+	end
+
+	if not self:checkPetInControl() then
+		modelView:ClearMergedFormPeripheralAttachments()
+
+		return
+	end
+
+	local master = self.getMasterEntity and self:getMasterEntity()
+
+	if not master or master.isInLinkAnim then
+		return
+	end
+
+	ClientModelUtils.addMergedFormPeripheralAttachments(self, modelView.modelInfo)
+	modelView:EnsureMergedFormPeripheralAttachments()
 end
 
 function ClientPetAccessoryComponent:reloadAccessory(forceRefreshModel)
@@ -65,7 +100,13 @@ function ClientPetAccessoryComponent:applyPetAccesses(modelView)
 
 	self.adjustHeight = height * 1.2
 
-	if self.tempJewelryInfo then
+	local config = self.isBot and self:getConfigData()
+
+	if config and config.accessory_config then
+		for _, accessory in ipairs(config.accessory_config) do
+			ClientModelUtils.addPetDefaultModelAttach(self, accessory[2], accessory[1])
+		end
+	elseif self.tempJewelryInfo then
 		ClientModelUtils.showPetTempAccesses(self)
 	else
 		ClientModelUtils.showPetAccesses(self)

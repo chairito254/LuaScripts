@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SendMsgToPartners.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SendMsgToPartners.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SendMsgToPartners = {
 	behavior = {
-		useForRoute = true,
-		name = "ParmonBehaviorTree/SubTree/PBT_SendMsgToPartners",
-		agenttype = "CombatAgent",
 		version = 5,
+		name = "ParmonBehaviorTree/SubTree/PBT_SendMsgToPartners",
+		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				name = "partnerIds",
-				value = "0:",
 				type = "vector<int>",
+				value = "0:",
 				const = {}
 			},
 			{
 				name = "tMessageName",
+				type = "string",
 				const = "",
-				value = "",
-				type = "string"
+				value = ""
 			}
 		},
 		attachments = {},

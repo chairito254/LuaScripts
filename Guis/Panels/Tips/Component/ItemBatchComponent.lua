@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\ItemBatchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\ItemBatchComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -7,6 +7,7 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local ItemBatchComponent = Class.LightClass("ItemBatchComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local Utils = require("Common.Utils.Utils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local Bitset = require("Common.Bitset")
@@ -24,6 +25,8 @@ local logger = LoggerManager.getLogger("ClientInventoryComponent")
 local TimerManager = require("Core.Timer.TimerManager")
 local PetData = require("Data.pet_data")
 local SourceData = require("Data.log_source_data")
+local ShopCommodityData = require("Data.shop_commodity_data")
+local ItemShopData = require("Data.item_shop_data")
 local ItemConstSourceData = require("Data.item_const_source_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ResLoader = require("GameApp.ResLoad.ResLoader")
@@ -49,8 +52,8 @@ local FILTER_TYPE_NON_BREAK = 5
 local ITEM_OBTAIN_ADVANCE_TIME = 1
 
 ItemBatchComponent.BatchType = {
-	Sub = 2,
-	Add = 1
+	Add = 1,
+	Sub = 2
 }
 
 function ItemBatchComponent:findObjects()
@@ -414,6 +417,7 @@ function ItemBatchComponent:handleOnItemBatchNotifyEnd(notifyList, type)
 
 	notifyList = visibleNotifyList
 
+	self:triggerShopCommodityBuyEvents(notifyList)
 	self:playHomelandRewardFly(notifyList)
 
 	local sideNotifyList = self:_extractQuickUseItems(notifyList)
@@ -444,6 +448,82 @@ function ItemBatchComponent:handleOnItemBatchNotifyEnd(notifyList, type)
 	elseif not normal then
 		self:_dispatchItemBatchNotify(notifyList, type, sideNotifyList)
 	end
+end
+
+function ItemBatchComponent:getShopCommodityRewardConfigs(notifyInfo)
+	local result = {}
+
+	if not Utils.isTable(notifyInfo) then
+		return result
+	end
+
+	local idNumDict, source = unpack(notifyInfo)
+
+	if not Utils.isTable(idNumDict) then
+		return result
+	end
+
+	for itemId, numInfo in pairs(idNumDict) do
+		if ItemUtils.getItemCountFromNumInfo(numInfo) > 0 then
+			local commodityIds = ItemShopData[itemId]
+
+			if Utils.isTable(commodityIds) then
+				for _, commodityId in ipairs(commodityIds) do
+					local commodityData = ShopCommodityData[commodityId]
+					local buylist = commodityData and commodityData.buylist
+
+					if commodityData and Utils.isTable(buylist) and #buylist > 0 and commodityData.showDelay ~= nil then
+						result[#result + 1] = {
+							commodityData = commodityData,
+							commodityId = commodityId,
+							itemId = itemId,
+							source = source
+						}
+					end
+				end
+			end
+		end
+	end
+
+	return result
+end
+
+function ItemBatchComponent:triggerShopCommodityBuyEvents(notifyList)
+	if not pg.me or not pg.me.doEvent then
+		return
+	end
+
+	local triggeredEventIds = {}
+
+	for _, notifyInfo in ipairs(notifyList) do
+		for _, configInfo in ipairs(self:getShopCommodityRewardConfigs(notifyInfo)) do
+			for _, eventId in ipairs(configInfo.commodityData.buylist) do
+				eventId = tonumber(eventId)
+
+				if eventId and eventId > 0 and not triggeredEventIds[eventId] then
+					triggeredEventIds[eventId] = true
+
+					pg.me:doEvent(eventId, {
+						itemSource = configInfo.source,
+						itemId = configInfo.itemId,
+						shopCommodityId = configInfo.commodityId
+					})
+				end
+			end
+		end
+	end
+end
+
+function ItemBatchComponent:getShopCommodityShowDelay(notifyList)
+	local showDelay = 0
+
+	for _, notifyInfo in ipairs(notifyList) do
+		for _, configInfo in ipairs(self:getShopCommodityRewardConfigs(notifyInfo)) do
+			showDelay = math.max(showDelay, tonumber(configInfo.commodityData.showDelay) or 0)
+		end
+	end
+
+	return showDelay
 end
 
 function ItemBatchComponent:_openBpUnlockThenShow(notifyList, type, sideNotifyList)
@@ -1124,6 +1204,8 @@ function ItemBatchComponent:getShowDelay(notifyList)
 			showBadge = true
 		end
 	end
+
+	showDelay = math.max(showDelay, self:getShopCommodityShowDelay(notifyList))
 
 	return showDelay, shouldWaitBackHud, shouldWaitRogueBuff, showBadge, shouldWaitNpcDuel
 end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSwitchSkillPreset\\PetSwitchSkillPresetModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSwitchSkillPreset\\PetSwitchSkillPresetModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -7,7 +7,7 @@ local AbilityUtils = require("Common.Utils.AbilityUtils")
 local ElementPropData = require("Data.element_prop_data")
 local SkillTagData = require("Data.skill_tag_data")
 local AbilityConst = require("Common.Const.AbilityConst")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetSwitchSkillPresetModel = Class.LightClass("PetSwitchSkillPresetModel", UIModel)
 local ATTACK_ABILITYS = {
@@ -24,7 +24,7 @@ function PetSwitchSkillPresetModel:getPresetName(petId, index)
 		else
 			local pvpPetSet = pg.global.ui.pvpPetSet
 			local serverData = pvpPetSet.model.petsMap[petId].serverData
-			local presetName = serverData.abilityPresetMap[index].name
+			local presetName = ClientTextUtils.removeRichText(serverData.abilityPresetMap[index].name)
 
 			if presetName and presetName ~= "" then
 				return presetName
@@ -39,7 +39,7 @@ function PetSwitchSkillPresetModel:getPresetName(petId, index)
 			return
 		end
 
-		local presetName = petInfo.abilityPresetMap[index].name
+		local presetName = ClientTextUtils.removeRichText(petInfo.abilityPresetMap[index].name)
 
 		if presetName and presetName ~= "" then
 			return presetName

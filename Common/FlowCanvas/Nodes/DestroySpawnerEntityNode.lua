@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\DestroySpawnerEntityNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\DestroySpawnerEntityNode.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")
 local FlowNode = require("Common.FlowCanvas.Nodes.FlowNode")
+local Const = require("Common.Const.Const")
 local DestroySpawnerEntityNode = Class.LiteClass("DestroySpawnerEntityNode", FlowNode)
 
 function DestroySpawnerEntityNode:ctor(nodeId, nodeData, graph)
@@ -45,8 +46,16 @@ function DestroySpawnerEntityNode:destroySpawner(context, spawnerId)
 
 	if spawner then
 		spawner:destroySpawnerEntity()
-	elseif LoggerManager.checkLogger(LoggerConst.WARN) then
-		self.logger:warn("DestroySpawnerEntityNode:spawnerId not found:", spawnerId)
+	else
+		local spawnerData = space.spawnGroupData and space.spawnGroupData[spawnerId]
+
+		if spawnerData and spawnerData.spawnType == Const.SPAWN_TYPE_INIT then
+			if LoggerManager.checkLogger(LoggerConst.INFO) then
+				self.logger:info("DestroySpawnerEntityNode:INIT spawnerId not found:", spawnerId)
+			end
+		elseif LoggerManager.checkLogger(LoggerConst.WARN) then
+			self.logger:warn("DestroySpawnerEntityNode:spawnerId not found:", spawnerId)
+		end
 	end
 end
 

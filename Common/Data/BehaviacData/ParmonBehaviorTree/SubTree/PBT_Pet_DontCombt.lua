@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_DontCombt.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_DontCombt.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_DontCombt = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Pet_DontCombt",
-		agenttype = "PetAgent",
-		version = 5,
 		useForRoute = false,
+		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Pet_DontCombt",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				name = "tTargetActorId",
-				value = "0",
 				type = "int",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "tTargetActorId"
 			}
 		},
 		attachments = {},
@@ -58,11 +58,11 @@ local PBT_Pet_DontCombt = {
 									},
 									attachments = {
 										{
+											transition = false,
+											effector = false,
 											precondition = true,
 											id = "15",
 											class = "Precondition",
-											transition = false,
-											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -133,11 +133,11 @@ local PBT_Pet_DontCombt = {
 									},
 									attachments = {
 										{
+											transition = false,
+											effector = false,
 											precondition = true,
 											id = "4",
 											class = "Precondition",
-											transition = false,
-											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -161,11 +161,11 @@ local PBT_Pet_DontCombt = {
 											}
 										},
 										{
+											transition = false,
+											effector = false,
 											precondition = true,
 											id = "3",
 											class = "Precondition",
-											transition = false,
-											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"

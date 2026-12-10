@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\Component\\TradeMarketAppearanceDisplayComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\Component\\TradeMarketAppearanceDisplayComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -10,6 +10,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
+local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AvatarHairSuitData = require("Data.avatar_hair_suit_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
@@ -136,6 +137,8 @@ function TradeMarketAppearanceDisplayComponent:onEnter(data)
 end
 
 function TradeMarketAppearanceDisplayComponent:onExit()
+	PetAccessoryConfigUtils.cancel(self)
+
 	if not self._entered then
 		return
 	end
@@ -146,6 +149,8 @@ function TradeMarketAppearanceDisplayComponent:onExit()
 end
 
 function TradeMarketAppearanceDisplayComponent:onDestroy()
+	PetAccessoryConfigUtils.cancel(self)
+
 	self._entered = false
 
 	self:_clearObjectListeners()
@@ -432,6 +437,14 @@ function TradeMarketAppearanceDisplayComponent:_showPetWithAccessory(itemId)
 	local avatarPreview = self.avatarPreview
 
 	if not itemId or not avatarPreview or not avatarPreview.avatarScene then
+		return
+	end
+
+	if PetAccessoryConfigUtils.defer(self, "petPreview", function()
+		self:_showPetWithAccessory(itemId)
+	end, function()
+		return self._entered and self.isPetAppearance and self.itemId == itemId and self.avatarPreview == avatarPreview and avatarPreview.avatarScene ~= nil
+	end) then
 		return
 	end
 

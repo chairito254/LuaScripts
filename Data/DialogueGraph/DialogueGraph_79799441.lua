@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79799441.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79799441.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,16 +36,20 @@ return {
 				}
 			},
 			fields = {
-				matchAudioDuration = true,
 				duration = 3,
 				disableCamera = false,
-				npcId = -1,
-				blackScreenIntervalTime = 2,
+				chatType = 10,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = -1,
-				chatType = 10
+				npcId = -1,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -53,8 +57,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -70,14 +74,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -85,17 +89,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				loopDurationVInput = 999,
 				staticIdVInput = 2,
-				playableStateVInput = "CheckGlove_Idle_Start"
+				playableStateVInput = "CheckGlove_Idle_Start",
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				isLooping = false,
 				entityType = 0,
 				templateId = 3,
 				processingTime = 0,
 				playAniType = 1,
+				isLooping = false,
 				aniStateList = {
 					"CheckGlove_Idle_Start",
 					"CheckGlove_Idle_Loop",
@@ -103,14 +107,14 @@ return {
 				}
 			},
 			flowIn = {
-				Stop = 1,
-				In = 0
+				In = 0,
+				Stop = 1
 			},
 			flowOut = {
 				Finish = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -123,8 +127,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -143,8 +147,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						portId = "Stop",
-						nodeId = 4
+						nodeId = 4,
+						portId = "Stop"
 					}
 				}
 			}

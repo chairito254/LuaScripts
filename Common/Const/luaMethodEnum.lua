@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\luaMethodEnum.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\luaMethodEnum.lua
 
 local ELuaMethod = {
 	"addBuff",
@@ -295,12 +295,12 @@ local ELuaMethod = {
 	"clearOverrideCanSwim",
 	nil,
 	"setOverrideCanSwim",
-	nil,
+	"moveToPosByLinkLine",
 	"switchToClimbWaterfallOff",
 	"switchToClimbWaterfallOn",
-	nil,
-	nil,
-	nil,
+	"tryAttachPassenger",
+	"tryDetachPassenger",
+	"getPetActorIdByResistExcludeHpPercent",
 	nil,
 	nil,
 	nil,
@@ -1082,8 +1082,11 @@ local ELuaMethod = {
 	[1079] = "turnToYaw__resetState",
 	[1075] = "turnToPos__resetState",
 	[1081] = "walkBack__resetState",
+	[1295] = "moveToPosByLinkLine__resetState",
 	[1296] = "switchToClimbWaterfallOff__resetState",
-	[1297] = "switchToClimbWaterfallOn__resetState"
+	[1297] = "switchToClimbWaterfallOn__resetState",
+	[1298] = "tryAttachPassenger__resetState",
+	[1299] = "tryDetachPassenger__resetState"
 }
 
 return ELuaMethod

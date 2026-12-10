@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91029934.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91029934.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -51,13 +51,13 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				maxLockTimeVInput = 99,
-				fovBlendFuncVInput = "Linear"
+				fovBlendFuncVInput = "Linear",
+				maxLockTimeVInput = 99
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					nodeId = 8,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 8
 				}
 			},
 			flowIn = {
@@ -76,17 +76,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_Point_Start",
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5120102,
-				matchAudioDuration = true,
 				duration = 2.88,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcId = 5120102,
+				animInName = "UI_Ani_Dialogue_Show",
 				portCount = 1,
+				skipTime = 0,
+				npcStaticId = -1,
+				anim = "EnvBehav_Point_Start",
+				activePanelAnim = false,
 				animCfg = {
 					"EnvBehav_Point_Start",
 					"EnvBehav_Point_Loop",
@@ -103,8 +107,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -121,16 +125,20 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5120100,
-				matchAudioDuration = true,
 				duration = 4.62,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1
+				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				skipTime = 0,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				npcStaticId = -1,
+				npcId = 5120100,
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -138,8 +146,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -152,8 +160,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -161,12 +169,12 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				cancelModifyPitchSpeedRatioVInput = true,
 				cancelFocusToTargetVInput = true,
 				cancelBlendFovVInput = true,
 				fovBlendOutFuncVInput = "Linear",
 				cancelSetPlayerCamShoulderVInput = true,
-				cancelModifyYawSpeedRatioVInput = true,
-				cancelModifyPitchSpeedRatioVInput = true
+				cancelModifyYawSpeedRatioVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -174,8 +182,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

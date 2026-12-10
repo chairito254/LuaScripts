@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_SwitchToHideMimicryIn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_SwitchToHideMimicryIn.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_SwitchToHideMimicryIn = {
 	behavior = {
-		version = 5,
-		useForRoute = false,
 		agenttype = "CombatAgent",
+		version = 5,
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_SwitchToHideMimicryIn",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0:",
 				name = "tTargetPos",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Action",
 			id = "1",
+			class = "Action",
 			properties = {
 				{
 					Method = {

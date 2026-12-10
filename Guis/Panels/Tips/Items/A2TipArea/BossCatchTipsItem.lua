@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossCatchTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossCatchTipsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local BossCatchTipsItem = Class.LightClass("BossCatchTipsItem", BaseQueueItem)
 
@@ -46,8 +47,11 @@ function BossCatchTipsItem:onClearRunningList(force)
 end
 
 function BossCatchTipsItem:initUContainer(data)
-	if not self.uContainer:CheckURLLoaded() then
-		self.uContainer:LoadDefaultUrlManually(self:guardRunCallback(data, function(loadedItem)
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase()
+	local url = ClientActivityUtils.getFishingCapturePrefabResId("$UI_Node_BossCatch_Tips", phase)
+
+	if not self.uContainer:CheckURLLoaded(url) then
+		self.uContainer:SetUrlWithCallback(url, self:guardRunCallback(data, function(loadedItem)
 			if IsNil(loadedItem) or self.uContainer.content ~= loadedItem then
 				return
 			end

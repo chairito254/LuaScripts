@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91246783.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91246783.lua
 
 return {
 	schema = 1,
@@ -36,7 +36,7 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -127,16 +127,20 @@ return {
 				}
 			},
 			fields = {
+				duration = 8.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 1,
 				npcStaticId = 91283145,
 				npcId = -1,
-				matchAudioDuration = true,
-				duration = 8.25
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -184,9 +188,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				defaultTransStateVInput = "Behav_Cry",
 				staticIdVInput = 91283145,
-				playableStateVInput = "Behav_Cry",
-				defaultTransStateVInput = "Behav_Cry"
+				playableStateVInput = "Behav_Cry"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -195,11 +199,11 @@ return {
 				}
 			},
 			fields = {
+				processingTime = 4.85,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 201852,
-				processingTime = 4.85
+				templateId = 201852
 			},
 			flowIn = {
 				In = 0

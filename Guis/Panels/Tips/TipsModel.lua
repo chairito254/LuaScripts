@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsModel.lua
 
 local UIModel = require("Guis.UIModel")
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
 local TipsModel = Class.LightClass("TipsModel", UIModel)
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local SysConfigData = require("Data.sys_config_data")
 local UIConst = require("Const.UIConst")
 
@@ -37,6 +38,10 @@ function TipsModel:ctor()
 	self.bossMechanismIconMap = {}
 end
 
+function TipsModel:getWeeklyBossCompletionPromptTitle(eventId)
+	return ClientActivityUtils.getEventTitle(eventId)
+end
+
 function TipsModel:getBossMechanismIconMap()
 	return self.bossMechanismIconMap
 end
@@ -52,8 +57,8 @@ local function getOrCreate(self, actorId)
 		local entity = pg.getEntityByActorId(actorId)
 
 		data = {
-			stage = false,
 			pendingFlash = false,
+			stage = false,
 			actorId = actorId,
 			max = entity.bossMechanismIconMax or -1,
 			cur = entity.bossMechanismIconProgress or -1

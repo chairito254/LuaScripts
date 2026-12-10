@@ -1,45 +1,45 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_LookAtEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_LookAtEntity.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_LookAtEntity = {
 	behavior = {
+		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_LookAtEntity",
 		version = 9,
 		useForRoute = true,
-		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
+				const = 0,
+				type = "int",
 				name = "tTargetStaticId",
-				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				value = "0",
+				const = 0,
+				type = "int",
 				name = "tTargetActorId",
-				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				value = "false",
-				name = "tForce",
 				const = false,
-				type = "bool"
+				type = "bool",
+				name = "tForce",
+				value = "false"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "10",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "8",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -66,8 +66,8 @@ local PBT_Node_Com_LookAtEntity = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "9",
+						class = "Action",
 						properties = {
 							{
 								Method = {

@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10503_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10503_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10503_BossRush",
 		version = 312,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
@@ -1642,11 +1642,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																															properties = {},
 																																																															attachments = {
 																																																																{
+																																																																	id = "628",
+																																																																	transition = false,
 																																																																	effector = false,
 																																																																	precondition = true,
 																																																																	class = "Precondition",
-																																																																	id = "628",
-																																																																	transition = false,
 																																																																	properties = {
 																																																																		{
 																																																																			BinaryOperator = "And"
@@ -1978,11 +1978,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																															properties = {},
 																																																															attachments = {
 																																																																{
+																																																																	id = "628",
+																																																																	transition = false,
 																																																																	effector = false,
 																																																																	precondition = true,
 																																																																	class = "Precondition",
-																																																																	id = "628",
-																																																																	transition = false,
 																																																																	properties = {
 																																																																		{
 																																																																			BinaryOperator = "And"
@@ -2385,11 +2385,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																															properties = {},
 																																																															attachments = {
 																																																																{
+																																																																	id = "628",
+																																																																	transition = false,
 																																																																	effector = false,
 																																																																	precondition = true,
 																																																																	class = "Precondition",
-																																																																	id = "628",
-																																																																	transition = false,
 																																																																	properties = {
 																																																																		{
 																																																																			BinaryOperator = "And"
@@ -3069,11 +3069,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																													properties = {},
 																																													attachments = {
 																																														{
+																																															id = "810",
+																																															transition = false,
 																																															effector = false,
 																																															precondition = true,
 																																															class = "Precondition",
-																																															id = "810",
-																																															transition = false,
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"
@@ -3282,11 +3282,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																										},
 																																										attachments = {
 																																											{
+																																												id = "807",
+																																												transition = false,
 																																												effector = false,
 																																												precondition = true,
 																																												class = "Precondition",
-																																												id = "807",
-																																												transition = false,
 																																												properties = {
 																																													{
 																																														BinaryOperator = "And"
@@ -3607,11 +3607,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																												properties = {},
 																																																												attachments = {
 																																																													{
+																																																														id = "628",
+																																																														transition = false,
 																																																														effector = false,
 																																																														precondition = true,
 																																																														class = "Precondition",
-																																																														id = "628",
-																																																														transition = false,
 																																																														properties = {
 																																																															{
 																																																																BinaryOperator = "And"
@@ -3943,11 +3943,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																												properties = {},
 																																																												attachments = {
 																																																													{
+																																																														id = "628",
+																																																														transition = false,
 																																																														effector = false,
 																																																														precondition = true,
 																																																														class = "Precondition",
-																																																														id = "628",
-																																																														transition = false,
 																																																														properties = {
 																																																															{
 																																																																BinaryOperator = "And"
@@ -4378,11 +4378,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																																												properties = {},
 																																																												attachments = {
 																																																													{
+																																																														id = "628",
+																																																														transition = false,
 																																																														effector = false,
 																																																														precondition = true,
 																																																														class = "Precondition",
-																																																														id = "628",
-																																																														transition = false,
 																																																														properties = {
 																																																															{
 																																																																BinaryOperator = "And"
@@ -5003,11 +5003,11 @@ local ST_Monster_AutoCombat_Boss_10503_BossRush = {
 																																	},
 																																	attachments = {
 																																		{
+																																			id = "809",
+																																			transition = false,
 																																			effector = false,
 																																			precondition = true,
 																																			class = "Precondition",
-																																			id = "809",
-																																			transition = false,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"

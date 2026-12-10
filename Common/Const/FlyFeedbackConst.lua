@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\FlyFeedbackConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\FlyFeedbackConst.lua
 
 local FlyFeedbackConst = {}
 
@@ -9,8 +9,8 @@ FlyFeedbackConst.HARVEST = {
 	ICON_COUNT_RATIO = 5,
 	MAX_ICON_COUNT = 20,
 	FALLBACK_SCREEN_ANCHOR = {
-		y = 0.12,
-		x = 0.5
+		x = 0.5,
+		y = 0.12
 	}
 }
 FlyFeedbackConst.ORDER = {
@@ -21,12 +21,12 @@ FlyFeedbackConst.WISH_STAR = {
 	ICON_COUNT_RATIO = 100,
 	MAX_ICON_COUNT = 5,
 	FALLBACK_SOURCE_SCREEN_ANCHOR = {
-		y = 0.5,
-		x = 0.5
+		x = 0.5,
+		y = 0.5
 	},
 	FALLBACK_TARGET_SCREEN_ANCHOR = {
-		y = 0.9,
-		x = 0.85
+		x = 0.85,
+		y = 0.9
 	}
 }
 

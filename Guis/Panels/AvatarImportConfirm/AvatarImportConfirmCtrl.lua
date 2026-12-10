@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarImportConfirm\\AvatarImportConfirmCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarImportConfirm\\AvatarImportConfirmCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("AvatarImportConfirmCtrl")
 local MessageName = require("Const.MessageName")
@@ -38,13 +38,68 @@ function AvatarImportConfirmCtrl:onCreate(info)
 end
 
 function AvatarImportConfirmCtrl:closePanel()
+	self:clearConfirmRequest()
 	print("[ClothesShare] AvatarImportConfirmCtrl.closePanel cancelCb=" .. tostring(self.cancelCb ~= nil))
 
-	if self.cancelCb then
-		self:cancelCb()
+	local cancelCb = self.cancelCb
+
+	self.cancelCb = nil
+
+	if cancelCb then
+		cancelCb()
 	end
 
 	UICtrl.closePanel(self)
+end
+
+function AvatarImportConfirmCtrl:clearConfirmRequest()
+	local request = self._confirmRequest
+
+	self._confirmRequest = nil
+
+	if request and request.cleanup then
+		request.cleanup()
+	end
+end
+
+function AvatarImportConfirmCtrl:confirmImport()
+	if self._confirmRequest or not self.confirmCb then
+		return
+	end
+
+	local request = {
+		view = self.view
+	}
+
+	self._confirmRequest = request
+
+	local function isCurrent()
+		return self._confirmRequest == request and self.view == request.view and self:checkUIOpen() and (not self.view.widget or not self.view.widget.isClosing)
+	end
+
+	local cleanup = self.confirmCb(function(success)
+		if not isCurrent() then
+			return
+		end
+
+		self:clearConfirmRequest()
+
+		if success then
+			self.cancelCb = nil
+
+			self:dismiss()
+		end
+	end, function()
+		if isCurrent() then
+			self:closePanel()
+		end
+	end, isCurrent)
+
+	if self._confirmRequest == request then
+		request.cleanup = cleanup
+	elseif cleanup then
+		cleanup()
+	end
 end
 
 function AvatarImportConfirmCtrl:addListener()
@@ -53,17 +108,12 @@ function AvatarImportConfirmCtrl:addListener()
 	end
 
 	function self.view.confirmUButton.luaClick()
-		if self.confirmCb then
-			self.confirmCb()
-		end
-
-		self.cancelCb = nil
-
-		self:dismiss()
+		self:confirmImport()
 	end
 end
 
 function AvatarImportConfirmCtrl:onDestroy()
+	self:clearConfirmRequest()
 	UICtrl.onDestroy(self)
 end
 

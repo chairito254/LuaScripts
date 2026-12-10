@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpDist.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpDist.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_JumpDist = {
 	behavior = {
-		name = "PatrolTree/PatrolSubTree/ST_JumpDist",
-		agenttype = "CombatAgent",
-		version = 5,
 		useForRoute = true,
+		agenttype = "CombatAgent",
+		name = "PatrolTree/PatrolSubTree/ST_JumpDist",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "tTimeout"
+				name = "tTimeout",
+				value = "0",
+				const = 0
 			},
 			{
-				const = 5,
+				type = "float",
+				name = "tDist",
 				value = "5",
-				type = "float",
-				name = "tDist"
+				const = 5
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "tDegree"
+				name = "tDegree",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

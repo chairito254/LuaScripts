@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlement\\GrabEggSettlementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggSettlement\\GrabEggSettlementCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggSettlementCtrl")
 local MessageName = require("Const.MessageName")
@@ -127,6 +127,9 @@ function GrabEggSettlementCtrl:registerComponent()
 		})
 
 		local objectReference = button:GetComponent("ObjectReference")
+
+		LuaUIUtils.bindGrabEggSelectEffect(button, objectReference:GetRefValue("vXSelectUContainer"))
+
 		local getEggShareUWidget = objectReference:GetRefValue("getEggShareUWidget")
 
 		getEggShareUWidget:SetActive(data.isShare == true)
@@ -146,6 +149,9 @@ function GrabEggSettlementCtrl:registerComponent()
 		LuaUIUtils.renderRewardItem(button, data)
 
 		local objectReference = button:GetComponent("ObjectReference")
+
+		LuaUIUtils.bindGrabEggSelectEffect(button, objectReference:GetRefValue("vXSelectUContainer"))
+
 		local getEggShareUWidget = objectReference:GetRefValue("getEggShareUWidget")
 
 		getEggShareUWidget:SetActive(false)

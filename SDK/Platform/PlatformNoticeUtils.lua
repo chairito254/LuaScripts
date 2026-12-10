@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformNoticeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformNoticeUtils.lua
 
 local NoticeDef = require("Common.NoticeDef")
 local SysNoticeData = require("Data.sys_notice_data")
 local PlatformNoticeUtils = {}
 
 PlatformNoticeUtils.NOTICE_KEY_ALIAS = {
-	PLATFORM_SOCIAL_VOICE_PRIVILEGE_DENIED = "PRIVACY_SETTING_MISSMATCH",
-	PLATFORM_SOCIAL_PUBLIC_CHAT_PRIVILEGE_DENIED = "PRIVACY_SETTING_MISSMATCH"
+	PLATFORM_SOCIAL_PUBLIC_CHAT_PRIVILEGE_DENIED = "PRIVACY_SETTING_MISSMATCH",
+	PLATFORM_SOCIAL_VOICE_PRIVILEGE_DENIED = "PRIVACY_SETTING_MISSMATCH"
 }
 
 function PlatformNoticeUtils.getNoticeId(keyOrId)

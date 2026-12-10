@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\HelpConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\HelpConst.lua
 
 local HelpConst = {
 	EntryState = {
-		ENTRY_NONE = 0,
 		ENTRY_UNLOCKED = 2,
-		ENTRY_LOCKED = 1
+		ENTRY_LOCKED = 1,
+		ENTRY_NONE = 0
 	},
 	EntryType = {
 		ENTRY_EXPLORE = 4,

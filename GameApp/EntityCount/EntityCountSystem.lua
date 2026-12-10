@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -14,6 +14,7 @@ local PuppetData = require("Data.puppet_data")
 local QuestEntityData = require("Data.Quest.quest_entity_data")
 local EntityCountScore = require("GameApp.EntityCount.EntityCountScore")
 local EntityCountScheduler = require("GameApp.EntityCount.EntityCountScheduler")
+local SceneUtils = require("Common.Utils.SceneUtils")
 local EntityCountSystem = Class.LightClass("EntityCountSystem", SystemBase)
 local Config = require("GameApp.EntityCount.Config.EntityCountConfig")
 local InfoIndex = Config.InfoIndex
@@ -21,6 +22,8 @@ local STATIC_ID, POSITION, STATE = InfoIndex.STATIC_ID, InfoIndex.POSITION, Info
 local DISPLAY_LEVEL, TEMPLATE_ID = InfoIndex.DISPLAY_LEVEL, InfoIndex.TEMPLATE_ID
 local EXEMPT_ACTIVE, CULLED_X, CULLED_Z = InfoIndex.EXEMPT_ACTIVE, InfoIndex.CULLED_X, InfoIndex.CULLED_Z
 local RECOVERY_REVISION, LIFECYCLE_SERIAL, NO_MODEL = InfoIndex.RECOVERY_REVISION, InfoIndex.LIFECYCLE_SERIAL, InfoIndex.NO_MODEL
+local NPC_TIER, DISTANCE_LIMITED = InfoIndex.NPC_TIER, InfoIndex.DISTANCE_LIMITED
+local LANDMARK_DISTANCE = InfoIndex.LANDMARK_DISTANCE
 local NEGATIVE_INFINITY = -math.huge
 local STATIC_ID_OPTIONAL_ENTITY_TYPES = {
 	ClientPlayer = true,
@@ -105,6 +108,8 @@ function EntityCountSystem:_clearGroupMap(groups, keepOther, recycleInfo)
 end
 
 function EntityCountSystem:onClear()
+	self.npcTierSceneId, self.npcTierSpaceId, self.npcTierS, self.npcTierA, self.npcTierB = nil
+
 	if self.npcSchedule then
 		EntityCountScheduler.clear(self.npcSchedule)
 	end
@@ -227,6 +232,9 @@ end
 
 function EntityCountSystem:refreshEntityCountConfig()
 	local config = Config
+	local space = pg.space
+
+	self:refreshNpcTierData(space and space.sceneId, space and space.id)
 
 	self.noModelInteractionDistanceLimitEnabled = config.noModelInteractionDistanceLimitEnabled
 	self.entityInfoPool = self.entityInfoPool or {}
@@ -235,12 +243,6 @@ function EntityCountSystem:refreshEntityCountConfig()
 
 	for entityType in pairs(self.entityCountLimit) do
 		self.pendingDestroyMap[entityType] = self.pendingDestroyMap[entityType] or {}
-	end
-
-	for entityType, entities in pairs(self.entityInfo or {}) do
-		for _, info in pairs(entities) do
-			self:_refreshNoModelFlag(entityType, info)
-		end
 	end
 
 	self.infoPoolCapacity = EntityCountScheduler._readCapacity(config.infoPoolCapacity, 0, "info pool")
@@ -268,6 +270,15 @@ function EntityCountSystem:refreshEntityCountConfig()
 	self.replaceScoreMargin = config.replaceScoreMargin
 	self.npcLoadWeightConfig = EntityCountScore.createConfig(self, config, self.npcLoadWeightConfig)
 
+	local distances = config.displayLevelDistanceLimits
+
+	assert(distances.enterMeters >= 0 and distances.exitMeters >= distances.enterMeters and distances.exitMeters < math.huge and distances.landmarkEnterMeters >= 0 and distances.landmarkExitMeters >= distances.landmarkEnterMeters and distances.landmarkExitMeters < math.huge, "Invalid displayLevel exemption distances")
+
+	self.displayLevelEnterDistanceSqr = distances.enterMeters^2
+	self.displayLevelExitDistanceSqr = distances.exitMeters^2
+	self.displayLevelLandmarkEnterDistanceSqr = distances.landmarkEnterMeters^2
+	self.displayLevelLandmarkExitDistanceSqr = distances.landmarkExitMeters^2
+
 	self:refreshNoModelInteractionDistance()
 
 	if self.npcSchedule then
@@ -289,6 +300,51 @@ function EntityCountSystem:onSceneLoaded(sceneId, sceneName)
 	return
 end
 
+function EntityCountSystem:refreshNpcTierData(sceneId, spaceId)
+	assert(Config.defaultNpcTier == 0 or Config.defaultNpcTier == 1 or Config.defaultNpcTier == 2, "EntityCountConfig.defaultNpcTier must be 0 (S), 1 (A), or 2 (B)")
+
+	self.npcTierSceneId, self.npcTierSpaceId = sceneId, spaceId
+	self.npcTierS = sceneId and SceneUtils.getSceneData(sceneId, "scene_npc_tier_0_data", spaceId) or nil
+	self.npcTierA = sceneId and SceneUtils.getSceneData(sceneId, "scene_npc_tier_1_data", spaceId) or nil
+	self.npcTierB = sceneId and SceneUtils.getSceneData(sceneId, "scene_npc_tier_2_data", spaceId) or nil
+
+	for entityType, entities in pairs(self.entityInfo or {}) do
+		for _, info in pairs(entities) do
+			info[NPC_TIER] = self:getNpcTier(entityType, info[STATIC_ID])
+
+			self:_refreshDistanceExemptionFlags(entityType, info)
+		end
+	end
+
+	if self.npcSchedule then
+		EntityCountScheduler.invalidate(self.npcSchedule, nil, true)
+	end
+end
+
+function EntityCountSystem:getNpcTier(entityType, staticId)
+	if entityType == "NPC" or entityType == "ClientPuppet" then
+		if self.npcTierS and self.npcTierS[staticId] ~= nil then
+			return 0
+		end
+
+		if self.npcTierA and self.npcTierA[staticId] ~= nil then
+			return 1
+		end
+
+		if self.npcTierB and self.npcTierB[staticId] ~= nil then
+			return 2
+		end
+
+		return Config.defaultNpcTier
+	end
+
+	return 0
+end
+
+function EntityCountSystem:onSpaceCreated(space)
+	self:refreshNpcTierData(space.sceneId, space.id)
+end
+
 function EntityCountSystem:_recoverTrackedNpc(info, staticId)
 	if self.recoverTrackedNpc and info[RECOVERY_REVISION] ~= self.npcRecoveryRevision then
 		if self:hasTracingQuest(staticId) then
@@ -297,6 +353,32 @@ function EntityCountSystem:_recoverTrackedNpc(info, staticId)
 
 		info[RECOVERY_REVISION] = self.npcRecoveryRevision
 	end
+end
+
+function EntityCountSystem:shouldLimitDisplayLevelDistance(entityType, templateId, displayLevel)
+	if not Config.displayLevelDistanceLimits.enabled or not IS_MOBILE or self.npcTierSceneId ~= 3000 or displayLevel ~= 1 then
+		return false, false
+	end
+
+	local puppetData = PuppetData[templateId]
+
+	if not puppetData then
+		return false, false
+	end
+
+	if entityType == "NPC" then
+		if templateId == 200000 or templateId >= 200004 and templateId <= 200025 and puppetData.refDungeonSceneId then
+			return true, true
+		end
+
+		if templateId >= 200300 and templateId <= 200314 and puppetData.appearanceToPrefabResID == nil and puppetData.prefabResID == nil then
+			return true, false
+		end
+	elseif entityType == "ClientPuppet" and (Utils.isLabelBoss(puppetData.label) or Utils.isLabelElite(puppetData.label)) then
+		return true, false
+	end
+
+	return false, false
 end
 
 function EntityCountSystem:isCullingExempt(entityType, staticId, displayLevel, entityId, entityPos, playerPos, info)
@@ -313,7 +395,8 @@ function EntityCountSystem:isCullingExempt(entityType, staticId, displayLevel, e
 		end
 	end
 
-	local unlimited = (staticId == nil or staticId == 0) and not STATIC_ID_OPTIONAL_ENTITY_TYPES[entityType] or self.ignoreCountLimitStaticIdMap[staticId] ~= nil or displayLevel >= 1 or self:hasTracingQuest(staticId)
+	local distanceLimited = info and info[DISTANCE_LIMITED]
+	local unlimited = (staticId == nil or staticId == 0) and not STATIC_ID_OPTIONAL_ENTITY_TYPES[entityType] or self.ignoreCountLimitStaticIdMap[staticId] ~= nil or displayLevel >= 1 and not distanceLimited or self:hasTracingQuest(staticId)
 
 	if unlimited then
 		if info then
@@ -325,7 +408,7 @@ function EntityCountSystem:isCullingExempt(entityType, staticId, displayLevel, e
 
 	local noModel = puppetType and info and info[NO_MODEL]
 
-	if not noModel then
+	if not noModel and not distanceLimited then
 		if info then
 			info[EXEMPT_ACTIVE] = false
 		end
@@ -333,7 +416,7 @@ function EntityCountSystem:isCullingExempt(entityType, staticId, displayLevel, e
 		return false, nil, cachedX, cachedZ
 	end
 
-	if not self.noModelInteractionDistanceLimitEnabled then
+	if not distanceLimited and not self.noModelInteractionDistanceLimitEnabled then
 		return true
 	end
 
@@ -356,6 +439,17 @@ function EntityCountSystem:isCullingExempt(entityType, staticId, displayLevel, e
 	local offsetX = (cachedX or entityPos[1]) - playerPos[1]
 	local offsetZ = (cachedZ or entityPos[3]) - playerPos[3]
 	local threshold = info[EXEMPT_ACTIVE] and self.noModelInteractionDistanceSqr or self.noModelInteractionEnterDistanceSqr
+
+	if distanceLimited then
+		local retained = info[EXEMPT_ACTIVE] or info[STATE] == ClientConst.EntityCount.CREATED
+
+		if info[LANDMARK_DISTANCE] then
+			threshold = retained and self.displayLevelLandmarkExitDistanceSqr or self.displayLevelLandmarkEnterDistanceSqr
+		else
+			threshold = retained and self.displayLevelExitDistanceSqr or self.displayLevelEnterDistanceSqr
+		end
+	end
+
 	local ignored = threshold >= offsetX * offsetX + offsetZ * offsetZ
 
 	info[EXEMPT_ACTIVE] = ignored
@@ -426,7 +520,7 @@ function EntityCountSystem:isCreationCandidate(entityType, entityId, info)
 	return state == ClientConst.EntityCount.NOT_CREATED or state == ClientConst.EntityCount.BILLBOARD
 end
 
-function EntityCountSystem:getNoModelInteractionDecision(entityType, entityId, info, playerPos)
+function EntityCountSystem:getDistanceExemptionDecision(entityType, entityId, info, playerPos)
 	if not self:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], entityId, info[POSITION], playerPos, info) then
 		return NEGATIVE_INFINITY
 	end
@@ -435,7 +529,7 @@ function EntityCountSystem:getNoModelInteractionDecision(entityType, entityId, i
 end
 
 function EntityCountSystem:selectCreationCandidate(entityType, entities, id, weight, bestId, bestWeight)
-	if bestWeight < weight then
+	if bestId == nil and bestWeight < weight or bestId ~= nil and EntityCountScore.isHigherPriority(weight, bestWeight) then
 		if bestWeight ~= math.huge then
 			self:showCulledEntity(entityType, bestId, entities[bestId])
 		end
@@ -450,15 +544,18 @@ function EntityCountSystem:selectCreationCandidate(entityType, entities, id, wei
 	return bestId, bestWeight
 end
 
-function EntityCountSystem:_refreshNoModelFlag(entityType, info)
+function EntityCountSystem:_refreshDistanceExemptionFlags(entityType, info)
 	local puppetData = (entityType == "NPC" or entityType == "ClientPuppet") and PuppetData[info[TEMPLATE_ID]]
 	local noModel = puppetData and puppetData.appearanceToPrefabResID == nil and puppetData.prefabResID == nil or false
+	local distanceLimited, landmarkDistance = self:shouldLimitDisplayLevelDistance(entityType, info[TEMPLATE_ID], info[DISPLAY_LEVEL])
 
-	if info[NO_MODEL] ~= noModel then
+	if info[NO_MODEL] ~= noModel or info[DISTANCE_LIMITED] ~= distanceLimited or info[LANDMARK_DISTANCE] ~= landmarkDistance then
 		info[EXEMPT_ACTIVE] = false
 	end
 
 	info[NO_MODEL] = noModel
+	info[DISTANCE_LIMITED] = distanceLimited
+	info[LANDMARK_DISTANCE] = landmarkDistance
 end
 
 function EntityCountSystem:_acquireEntityInfo(staticId, pos, state, displayLevel, templateId)
@@ -484,6 +581,9 @@ function EntityCountSystem:_acquireEntityInfo(staticId, pos, state, displayLevel
 			false,
 			0,
 			0,
+			false,
+			0,
+			false,
 			false
 		}
 	end
@@ -496,6 +596,9 @@ function EntityCountSystem:_acquireEntityInfo(staticId, pos, state, displayLevel
 	info[STATIC_ID], info[STATE], info[DISPLAY_LEVEL], info[TEMPLATE_ID] = staticId, state, displayLevel, templateId
 	info[EXEMPT_ACTIVE], info[CULLED_X], info[CULLED_Z], info[RECOVERY_REVISION], info[LIFECYCLE_SERIAL] = false, false, false, self.npcRecoveryRevision, self.entityInfoSerial
 	info[NO_MODEL] = false
+	info[NPC_TIER] = 0
+	info[DISTANCE_LIMITED] = false
+	info[LANDMARK_DISTANCE] = false
 
 	return info
 end
@@ -524,6 +627,12 @@ function EntityCountSystem:addEntityInfo(entityId, entityType, staticId, pos, di
 	entityType = self:_normalizeType(entityType)
 
 	if self.entityInfo[entityType] ~= nil then
+		local space = pg.space
+
+		if space and (self.npcTierSceneId ~= space.sceneId or self.npcTierSpaceId ~= space.id) then
+			self:refreshNpcTierData(space.sceneId, space.id)
+		end
+
 		local state = self:getEntitySummaryState(entityType, entityId, isFullSync)
 		local oldInfo = self.entityInfo[entityType][entityId]
 
@@ -531,9 +640,11 @@ function EntityCountSystem:addEntityInfo(entityId, entityType, staticId, pos, di
 
 		local info = self:_acquireEntityInfo(staticId, pos, state, displayLevel, templateId)
 
-		self:_refreshNoModelFlag(entityType, info)
+		info[NPC_TIER] = self:getNpcTier(entityType, staticId)
 
-		if (entityType == "NPC" or entityType == "ClientPuppet") and oldInfo and oldInfo[STATIC_ID] == staticId and oldInfo[TEMPLATE_ID] == templateId and oldInfo[POSITION][1] == pos[1] and oldInfo[POSITION][3] == pos[3] then
+		self:_refreshDistanceExemptionFlags(entityType, info)
+
+		if (entityType == "NPC" or entityType == "ClientPuppet") and oldInfo and oldInfo[STATIC_ID] == staticId and oldInfo[TEMPLATE_ID] == templateId and oldInfo[DISTANCE_LIMITED] == info[DISTANCE_LIMITED] and oldInfo[POSITION][1] == pos[1] and oldInfo[POSITION][3] == pos[3] then
 			info[EXEMPT_ACTIVE], info[CULLED_X], info[CULLED_Z], info[RECOVERY_REVISION] = oldInfo[EXEMPT_ACTIVE], oldInfo[CULLED_X], oldInfo[CULLED_Z], oldInfo[RECOVERY_REVISION]
 		end
 
@@ -652,6 +763,12 @@ function EntityCountSystem:requestEntityToCreate(entityId, entityType, force)
 		entityType = "other"
 	end
 
+	local info = self.entityInfo[entityType] and self.entityInfo[entityType][entityId]
+
+	if info and info[DISTANCE_LIMITED] and not self:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], entityId, info[POSITION], nil, info) then
+		return
+	end
+
 	local isFound = false
 
 	if not force then
@@ -709,8 +826,10 @@ function EntityCountSystem:findNearestEntityId(entityType, entities)
 
 			if exempt then
 				dist = NEGATIVE_INFINITY
-			elseif info[NO_MODEL] then
+			elseif info[NO_MODEL] or info[DISTANCE_LIMITED] or dist >= self.nearestSearchDistanceSqr then
 				dist = math.huge
+			elseif entityType == "NPC" or entityType == "ClientPuppet" then
+				dist = dist - EntityCountScore.getNpcTierBonus(info, self.npcLoadWeightConfig)
 			end
 
 			minEntityId, dist = self:selectCreationCandidate(entityType, entities, id, -dist, minEntityId, -minDist)
@@ -729,7 +848,7 @@ function EntityCountSystem:findFarthestEntityId(entityType, entities)
 
 	for id, info in pairs(entities) do
 		if info[STATE] == ClientConst.EntityCount.CREATED and not self:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], id, info[POSITION], playerPos) then
-			dist = Utils.squareDistNoYAxis(playerPos, info[POSITION])
+			dist = info[DISTANCE_LIMITED] and math.huge or Utils.squareDistNoYAxis(playerPos, info[POSITION])
 
 			if maxDist < dist then
 				maxDist = dist
@@ -757,16 +876,18 @@ function EntityCountSystem:findNearestAndFarthestEntityId(entityType, entities)
 
 			if exempt then
 				dist = NEGATIVE_INFINITY
-			elseif info[NO_MODEL] then
+			elseif info[NO_MODEL] or info[DISTANCE_LIMITED] or dist >= self.nearestSearchDistanceSqr then
 				dist = math.huge
+			elseif entityType == "NPC" or entityType == "ClientPuppet" then
+				dist = dist - EntityCountScore.getNpcTierBonus(info, self.npcLoadWeightConfig)
 			end
 
 			minEntityId, dist = self:selectCreationCandidate(entityType, entities, id, -dist, minEntityId, -minDist)
 			minDist = -dist
 		elseif info[STATE] == ClientConst.EntityCount.CREATED and not exempt then
-			dist = info[NO_MODEL] and math.huge or Utils.squareDistNoYAxis(playerPos, info[POSITION])
+			dist = (info[NO_MODEL] or info[DISTANCE_LIMITED]) and math.huge or (entityType == "NPC" or entityType == "ClientPuppet") and self:_getNpcDistanceSqr(info, playerPos) - EntityCountScore.getNpcTierBonus(info, self.npcLoadWeightConfig) or Utils.squareDistNoYAxis(playerPos, info[POSITION])
 
-			if maxDist < dist then
+			if maxEntityId == nil and (maxDist < dist or entityType == "NPC" or entityType == "ClientPuppet") or maxEntityId ~= nil and EntityCountScore.isHigherPriority(-maxDist, -dist) then
 				maxDist = dist
 				maxEntityId = id
 			end
@@ -870,7 +991,7 @@ function EntityCountSystem:sortEntityDistAndCreateForType(k, v)
 			newBalance = true
 		end
 	elseif curCount == limit then
-		if minDist < maxDist and destroyEntityId ~= nil and self:destroyEntity(destroyEntityId, k) then
+		if createEntityId ~= nil and destroyEntityId ~= nil and EntityCountScore.isHigherPriority(-minDist, -maxDist, (k == "NPC" or k == "ClientPuppet") and self.replaceScoreMargin or 0) and self:destroyEntity(destroyEntityId, k) then
 			self:requestEntityToCreate(createEntityId, k, false)
 
 			newBalance = true
@@ -927,7 +1048,7 @@ function EntityCountSystem:sortWeightAndCreateForType(entityType, entities)
 
 	local createEntityId, createWeight, destroyEntityId, destroyWeight = EntityCountScore.findCandidates(self, entityType, entities, playerPos, forwardX, forwardZ, forwardLengthSqr, cameraX, cameraZ)
 
-	if destroyWeight == NEGATIVE_INFINITY and destroyEntityId and entities[destroyEntityId][NO_MODEL] then
+	if destroyWeight == NEGATIVE_INFINITY and destroyEntityId and (entities[destroyEntityId][NO_MODEL] or entities[destroyEntityId][DISTANCE_LIMITED]) then
 		self:destroyEntity(destroyEntityId, entityType)
 
 		self.inBalancing[entityType] = true
@@ -958,7 +1079,7 @@ function EntityCountSystem:sortWeightAndCreateForType(entityType, entities)
 			newBalance = true
 		end
 	elseif curCount == limit then
-		if createWeight > destroyWeight + self.replaceScoreMargin then
+		if EntityCountScore.isHigherPriority(createWeight, destroyWeight, self.replaceScoreMargin) then
 			newBalance = self:replaceCountedEntity(createEntityId, destroyEntityId, entityType)
 		end
 	elseif destroyEntityId ~= nil then
@@ -1002,13 +1123,20 @@ function EntityCountSystem:checkEntityCreate(allowRetry)
 
 			self.requestCreateStartTime[id] = startTime
 
+			local info = self.entityInfo[k] and self.entityInfo[k][id]
+			local outOfRange = info and info[DISTANCE_LIMITED] and not self:isCullingExempt(k, info[STATIC_ID], info[DISPLAY_LEVEL], id, info[POSITION], nil, info)
+
 			if current - startTime >= self.pendingCreateTimeout then
-				self:removeEntityInfo(id)
+				if outOfRange then
+					self:markEntityNotCreated(id)
+				else
+					self:removeEntityInfo(id)
+				end
 
 				if self.nextTickTime[k] ~= nil then
 					self.nextTickTime[k], self.inBalancing[k] = 0, true
 				end
-			elseif allowRetry ~= false and current > lastRequestTime + self.pendingRetryDelay then
+			elseif not outOfRange and allowRetry ~= false and current > lastRequestTime + self.pendingRetryDelay then
 				v[id] = current
 
 				self:sendRpc(id)
@@ -1173,6 +1301,24 @@ function EntityCountSystem:_addTracingQuestStaticId(questId)
 	end
 end
 
+function EntityCountSystem:_addTracingQuestGroupStaticIds(questId)
+	if questId == nil or questId <= 0 then
+		return
+	end
+
+	self:_addTracingQuestStaticId(questId)
+
+	local childIds = QuestUtils.getReceivedEntitySubQuestIds(questId)
+
+	if childIds == nil then
+		return
+	end
+
+	for i = 1, #childIds do
+		self:_addTracingQuestStaticId(childIds[i])
+	end
+end
+
 function EntityCountSystem:rebuildEntityTracingQuestInfo()
 	table.clear(self.entityTracingQuestInfo)
 
@@ -1180,10 +1326,10 @@ function EntityCountSystem:rebuildEntityTracingQuestInfo()
 		return
 	end
 
-	self:_addTracingQuestStaticId(pg.me.curTraceTempQuest)
-	self:_addTracingQuestStaticId(pg.me.curTraceQuest)
-	self:_addTracingQuestStaticId(pg.me.curTraceStoryQuest)
-	self:_addTracingQuestStaticId(pg.me.curTraceSecondQuest)
+	self:_addTracingQuestGroupStaticIds(pg.me.curTraceTempQuest)
+	self:_addTracingQuestGroupStaticIds(pg.me.curTraceQuest)
+	self:_addTracingQuestGroupStaticIds(pg.me.curTraceStoryQuest)
+	self:_addTracingQuestGroupStaticIds(pg.me.curTraceSecondQuest)
 
 	self.entityTracingQuestSetDirty = false
 end
@@ -1274,7 +1420,7 @@ function EntityCountSystem:showCulledEntity(entityType, entityId, info)
 		return
 	end
 
-	if info[NO_MODEL] and self.noModelInteractionDistanceLimitEnabled then
+	if info[DISTANCE_LIMITED] or info[NO_MODEL] and self.noModelInteractionDistanceLimitEnabled then
 		if self.billboardBridge then
 			self.billboardBridge:remove(entityId)
 		end
@@ -1303,14 +1449,19 @@ function EntityCountSystem:destroyEntity(entityId, entityType)
 		return false
 	end
 
+	if info[DISTANCE_LIMITED] and self:isCullingExempt(entityType, info[STATIC_ID], info[DISPLAY_LEVEL], entityId, info[POSITION], nil, info) then
+		return false
+	end
+
 	local serial = info[LIFECYCLE_SERIAL]
 	local entity = EntityManager.getEntity(entityId)
+	local releaseServerEntity = entity and entity.authorityId ~= nil and not entity._isDestroyingEntity
 	local lastX, lastZ
 	local summaryX, summaryZ = info[POSITION][1], info[POSITION][3]
 	local recoveryRevision = self.npcRecoveryRevision
-	local noModelPuppet = entityType == "ClientPuppet" and info[NO_MODEL]
+	local rememberPuppet = entityType == "ClientPuppet" and (info[NO_MODEL] or info[DISTANCE_LIMITED])
 
-	if self.rememberCulledPosition and (entityType == "NPC" or noModelPuppet) and entity then
+	if self.rememberCulledPosition and (entityType == "NPC" or rememberPuppet) and entity then
 		local position = entity:getPosition()
 
 		lastX, lastZ = position[1], position[3]
@@ -1318,7 +1469,7 @@ function EntityCountSystem:destroyEntity(entityId, entityType)
 
 	local bridge
 
-	if info[NO_MODEL] and self.noModelInteractionDistanceLimitEnabled then
+	if info[DISTANCE_LIMITED] or info[NO_MODEL] and self.noModelInteractionDistanceLimitEnabled then
 		if self.billboardBridge then
 			self.billboardBridge:remove(entityId)
 		end
@@ -1359,6 +1510,10 @@ function EntityCountSystem:destroyEntity(entityId, entityType)
 	end
 
 	self:markEntityNotCreated(entityId)
+
+	if releaseServerEntity then
+		pg.me:serverMsg("RPC_CS_ReleaseClientEntity", entityId)
+	end
 
 	return true
 end

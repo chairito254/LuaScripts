@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1ITipArea\\MapTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1ITipArea\\MapTipsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -11,7 +11,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local CultivateTipsComponent = require("Guis.Panels.Nourish.Component.CultivateTipsComponent")
 local LeylineFlowerPresentUtils = require("Utils.LeylineFlowerPresentUtils")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local SysConfigData = require("Data.sys_config_data")
 local MapTipsItem = Class.LightClass("MapTipsItem", BaseQueueItem)
 local DEFAULT_RAINBOW_PROGRESS_START_TIME = 0.3333333333333333
@@ -188,8 +188,8 @@ function MapTipsItem:showRainbowPetResultText(root, textAvisionUSDFText)
 		animation:Stop(LeylineFlowerConst.RAINBOW_HUD_VX_CLIP.PetResult)
 	end
 
-	local widgetAvisionTransform = root.transform:Find("Widget/WidgetAvision")
-	local widgetAvision = NotNil(widgetAvisionTransform) and widgetAvisionTransform:GetComponent("UWidget") or nil
+	local objectReference = root:GetComponent("ObjectReference")
+	local widgetAvision = objectReference:GetRefValue("widgetAvisionUWidget")
 
 	if NotNil(widgetAvision) then
 		widgetAvision.renderOpacity = 1
@@ -380,9 +380,9 @@ function MapTipsItem:renderCultivateItem(item, data)
 		end
 
 		local flowContext = {
+			normalProgressFinished = false,
 			entryClipFinished = false,
 			pendingRushDuration = 0,
-			normalProgressFinished = false,
 			entryContinuationStarted = false,
 			data = data,
 			root = root,

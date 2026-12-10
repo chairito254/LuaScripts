@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89515781.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89515781.lua
 
 return {
 	schema = 1,
@@ -189,16 +189,20 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 401082,
 				matchAudioDuration = true,
 				duration = 8,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 401082
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -246,16 +250,20 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 401082,
 				matchAudioDuration = true,
 				duration = 0,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 401082
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -303,16 +311,20 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 401082,
 				matchAudioDuration = true,
 				duration = 0,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 401082
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -420,10 +432,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 89296568,
-				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 89296568,
+				isResetValueInput = true
 			},
 			flowIn = {
 				In = 0
@@ -432,8 +444,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 4,
 				blendFuncVInput = "Linear",
+				blendTimeVInput = 4,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -451,14 +463,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
+				focalDistance = 89100.523,
 				fStop = 4,
 				cameraId = 90873817,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 89100.523
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -467,8 +479,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 4,
 				blendFuncVInput = "Linear",
+				blendTimeVInput = 4,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -486,14 +498,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
+				focalDistance = 89100.523,
 				fStop = 4,
 				cameraId = 90873812,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 89100.523
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -520,14 +532,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
+				focalDistance = 89100.523,
 				fStop = 4,
 				cameraId = 90873809,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 89100.523
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -544,8 +556,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 3,
 				blendFuncVInput = "Linear",
+				blendTimeVInput = 3,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -563,14 +575,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
+				focalDistance = 89100.523,
 				fStop = 4,
 				cameraId = 90873811,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 89100.523
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -716,9 +728,8 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = true,
-				setPosition = true
+				setPosition = true,
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -727,9 +738,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
+				durationVInput = 0,
 				staticIdVInput = 89296568,
-				isResetValueInput = true,
-				durationVInput = 0
+				isResetValueInput = true
 			},
 			flowIn = {
 				In = 0

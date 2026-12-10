@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIAppointedAreaFunc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIAppointedAreaFunc.lua
 
 local CalcUtils = require("Common.Utils.CalcUtils")
 local AiConst = require("Common.Const.AiConst")
@@ -153,7 +153,7 @@ AIAppointedAreaFunc.CheckStartFunc = {
 	end,
 	ignoreCharacterStateList = function(tgtEnt, ent, params)
 		local currentAnimationState = AIControllerUtils.getCurrentAnimationState(tgtEnt)
-		local allowMountFollow = VehicleUtils.isEntityOnSpecialRideWithoutPetSeat(tgtEnt)
+		local allowMountFollow = VehicleUtils.shouldPetFollowSpecialRide(ent, tgtEnt)
 
 		for i = 1, #params do
 			local stateName = params[i]

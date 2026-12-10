@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\PawnController.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\PawnController.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -31,7 +31,7 @@ function PawnController:ctor(pawn)
 	self.lastShowDashTipTime = 0
 end
 
-function PawnController:enter(oldController, inheritMotion, skipRebuildFSM)
+function PawnController:enter(oldController, inheritMotion, seamlessSource)
 	local newEnt = self.pawn
 
 	if newEnt and not newEnt.isDestroyed and newEnt.eModel then
@@ -51,11 +51,25 @@ function PawnController:enter(oldController, inheritMotion, skipRebuildFSM)
 
 	local oldEnt = oldController and oldController.pawn
 
+	if not seamlessSource and oldEnt and oldEnt ~= newEnt and not oldEnt.isDestroyed then
+		if oldController.onFlyDisabled then
+			oldController:onFlyDisabled()
+		end
+
+		if oldEnt.setExitFloatInputCommand then
+			oldEnt:setExitFloatInputCommand()
+		end
+	end
+
 	inheritMotion = inheritMotion or false
 
-	appFacade.entityManager:SwitchControl(oldEnt and oldEnt.eModel, newEnt and newEnt.eModel, inheritMotion)
+	if seamlessSource then
+		appFacade.entityManager:SwitchSeamlessControl(oldEnt and oldEnt.eModel, newEnt and newEnt.eModel, inheritMotion)
+	else
+		appFacade.entityManager:SwitchControl(oldEnt and oldEnt.eModel, newEnt and newEnt.eModel, inheritMotion)
+	end
 
-	if oldEnt and not oldEnt.isDestroyed then
+	if not seamlessSource and oldEnt and not oldEnt.isDestroyed then
 		oldEnt:refreshControllerType()
 		oldEnt:onLoseControlled()
 	end
@@ -74,7 +88,16 @@ function PawnController:enter(oldController, inheritMotion, skipRebuildFSM)
 		local blendTime = 0
 
 		pg.game.camera:setTargetPlayer(newEnt, blendTime)
-		newEnt:onBeControlled(oldEnt, skipRebuildFSM)
+		newEnt:onBeControlled(oldEnt, seamlessSource)
+	end
+
+	if seamlessSource and oldEnt and not oldEnt.isDestroyed then
+		if oldController.onFlyDisabled then
+			oldController:onFlyDisabled()
+		end
+
+		oldEnt:refreshControllerType()
+		oldEnt:onLoseControlled()
 	end
 end
 
@@ -166,11 +189,11 @@ function PawnController:onHandleJump(isPress)
 		local canFly = self.pawn:checkFly()
 		local isFlying = CharacterStateConst.isChildOfState(self.pawn.characterState, CharacterStateConst.FLYING)
 
-		if canFly and not isFlying then
+		if canFly and not isFlying and not Utils.isSupportPet(self.pawn, true) then
 			self.flyChargingTimer = TimerManager.addTimer(SysConfigData.enterFlyTimeAfterJump, function()
 				self.flyChargingTimer = nil
 
-				if self.pawn then
+				if self.pawn and self.pawn == pg.pawn and not Utils.isSupportPet(self.pawn, true) then
 					self.pawn.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.FlyCharging)
 
 					self.flyRiseActive = true
@@ -218,7 +241,7 @@ function PawnController:performJump(canJump, inFly)
 	end
 end
 
-function PawnController:showUseSkillFailedMsg(skillId, result, reason, abilityType)
+function PawnController:showUseSkillFailedMsg(skillId, result, reason, abilityType, showNotice)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:log2Tag("LuaVerbose", "@bgf checkSkill", skillId, result, AbilityConst.ABILITY_CAST_FAILED_REASONS[reason])
 	end
@@ -226,15 +249,20 @@ function PawnController:showUseSkillFailedMsg(skillId, result, reason, abilityTy
 	local noticeId = Utils.abilityReason2noticeId(reason, abilityType)
 
 	if NoticeDef.FAIL ~= noticeId then
+		local showNotice = showNotice or pg.global.showBubbleMessageById
+
 		if reason == AbilityConst.ABILITY_CAST_ABILITY_NOT_ENOUGH_ITEM then
 			local abilityParamData = pg.global.abilityMgr:getAbilityParamData(skillId)
-			local itemCostId = abilityParamData.costItemId
-			local itemInfo = LuaUIUtils.getItemClientInfoById(itemCostId)
-			local itemName = pg.getLocalizationText(itemInfo.name)
+			local itemCostId = abilityParamData and abilityParamData.costItemId
+			local itemInfo = itemCostId and LuaUIUtils.getItemClientInfoById(itemCostId)
 
-			pg.global.showBubbleMessageById(noticeId, itemName)
+			if itemInfo then
+				return showNotice(noticeId, pg.getLocalizationText(itemInfo.name))
+			end
+
+			return showNotice(noticeId)
 		else
-			pg.global.showBubbleMessageById(noticeId)
+			return showNotice(noticeId)
 		end
 	end
 end
@@ -254,7 +282,7 @@ function PawnController:useSkill(skillId, abilityType, hideMsg, extraInfo)
 		self:showUseSkillFailedMsg(skillId, result, reason, abilityType)
 	end
 
-	return result
+	return result, reason
 end
 
 function PawnController:innerUseSkill(skillId, abilityType, targetId, extraInfo)
@@ -291,9 +319,14 @@ function PawnController:innerUseSkill(skillId, abilityType, targetId, extraInfo)
 		return true, AbilityConst.ABILITY_CAST_AUTO_CAST
 	end
 
-	if useSkillEnt.rePressSkillSlotInfo and useSkillEnt.rePressSkillSlotInfo[oldSkillId] and useSkillEnt:getGameTime() < useSkillEnt.rePressSkillSlotInfo[oldSkillId].endTime then
-		useSkillEnt:serverMsg("RPC_CS_RePressSkillSlot", oldSkillId)
-		useSkillEnt.subject:notify(AbilityConst.COMBAT_EVENT_ON_RE_PRESS_SKILL_SLOT, oldSkillId)
+	local rePressSkillSlotInfo = useSkillEnt.rePressSkillSlotInfo and useSkillEnt.rePressSkillSlotInfo[oldSkillId]
+	local gameTime = useSkillEnt:getGameTime()
+
+	if rePressSkillSlotInfo and gameTime < rePressSkillSlotInfo.endTime then
+		if not rePressSkillSlotInfo.triggerStartTime or gameTime > rePressSkillSlotInfo.triggerStartTime then
+			useSkillEnt:serverMsg("RPC_CS_RePressSkillSlot", oldSkillId)
+			useSkillEnt.subject:notify(AbilityConst.COMBAT_EVENT_ON_RE_PRESS_SKILL_SLOT, oldSkillId)
+		end
 
 		return false, AbilityConst.ABILITY_CAST_IS_CASTING
 	end

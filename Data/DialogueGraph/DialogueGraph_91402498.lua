@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91402498.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91402498.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91402498,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,12 +30,13 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
+					blockCameraZoom = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = true,
@@ -43,8 +44,8 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
 					toplogoComList = {
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
@@ -59,8 +60,7 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true,
-						petChat = true
+						petExchange = true
 					}
 				}
 			},
@@ -125,12 +125,12 @@ return {
 				}
 			},
 			fields = {
-				cameraPreset = 0,
-				resetOrientation = true,
-				reactPreset = 0,
 				nodeMode = 1,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				enableDefaultLookAt = true,
+				cameraPreset = 0,
+				resetOrientation = true,
+				reactPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -176,8 +176,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 3714418,
 				lookAtIdVInput = 501051,
+				dialogueIdVInput = 3714418,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -185,16 +185,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 501052,
 				matchAudioDuration = true,
 				duration = 2.5,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -211,8 +215,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 37144181,
 				lookAtIdVInput = 501052,
+				dialogueIdVInput = 37144181,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -220,16 +224,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 501051,
 				matchAudioDuration = true,
 				duration = 6.75,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -246,8 +254,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 3714419,
 				lookAtIdVInput = 501052,
+				dialogueIdVInput = 3714419,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -255,16 +263,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 0,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 12,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 0,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -281,8 +293,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 371441901,
 				lookAtIdVInput = 501052,
+				dialogueIdVInput = 371441901,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -290,16 +302,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 501054,
 				matchAudioDuration = true,
 				duration = 5.12,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -316,17 +332,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				playableStateVInput = "Daily_HandWhistle_Start",
 				playStartLoopEndVInput = true,
 				loopDurationVInput = 99999,
-				staticIdVInput = 91382147,
-				playableStateVInput = "Daily_HandWhistle_Start"
+				staticIdVInput = 91382147
 			},
 			fields = {
-				isLooping = false,
-				entityType = 2,
 				templateId = 501051,
 				processingTime = 0,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"Daily_HandWhistle_Start",
 					"Daily_HandWhistle_Loop",
@@ -340,17 +356,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				playableStateVInput = "Daily_HandWhistle_Start",
 				playStartLoopEndVInput = true,
 				loopDurationVInput = 99999,
-				staticIdVInput = 91406308,
-				playableStateVInput = "Daily_HandWhistle_Start"
+				staticIdVInput = 91406308
 			},
 			fields = {
-				isLooping = false,
-				entityType = 2,
 				templateId = 501052,
 				processingTime = 0,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"Daily_HandWhistle_Start",
 					"Daily_HandWhistle_Loop",

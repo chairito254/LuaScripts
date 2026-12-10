@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91585568.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91585568.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91585568,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -51,9 +51,9 @@ return {
 		{
 			kind = 61,
 			inputs = {
-				targetEntityIdVInput = 91585571,
-				castEntityIdVInput = 91539819,
-				abilityIdVInput = 15410900
+				castEntityIdVInput = "91539819",
+				abilityIdVInput = 15410900,
+				targetEntityIdVInput = "91585571"
 			},
 			flowIn = {
 				In = 0

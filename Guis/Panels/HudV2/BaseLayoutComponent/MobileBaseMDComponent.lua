@@ -1,10 +1,18 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseMDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseMDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("MobileBaseMDComponent")
 local Class = require("Core.Framework.Class")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local MessageName = require("Const.MessageName")
 local MobileBaseMDComponent = Class.LightClass("MobileBaseMDComponent", HudBaseComponent)
+
+MobileBaseMDComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshRobEggSprite",
+		true
+	}
+}
 
 function MobileBaseMDComponent:findObjects()
 	return
@@ -12,6 +20,11 @@ end
 
 function MobileBaseMDComponent:initView()
 	self:tryRestoreNpcDuelInCombat()
+	self:refreshRobEggSprite()
+end
+
+function MobileBaseMDComponent:refreshRobEggSprite()
+	self.robEggSprite:refreshVisible()
 end
 
 function MobileBaseMDComponent:tryRestoreNpcDuelInCombat()
@@ -33,7 +46,7 @@ function MobileBaseMDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.mobileHpFuse
 	})
 	self.robEggSprite = self:getBaseComponentCls(HudSplicingCfg.componentName.robEggSprite).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.robEggSprite
 	})

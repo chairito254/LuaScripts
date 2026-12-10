@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90946898.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90946898.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 90946898,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
@@ -43,12 +38,12 @@ return {
 					resetAllActions = false,
 					blockEvent = false,
 					modeType = 1,
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = false,
+					hideInteractionSign = true,
+					showHud = true,
 					toplogoComList = {
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = false,
 						photo = true,
 						petFertility = true,
 						petExchange = true,
@@ -58,7 +53,12 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = false
 					}
 				}
 			},
@@ -139,9 +139,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
+				autoPathfindingVInput = true,
 				staticIdVInput = 69185470,
 				maxLimitTimeVInput = 20,
-				autoPathfindingVInput = true,
 				targetPositionVInput = {
 					-1661.659,
 					92.896,
@@ -149,28 +149,27 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
 							time = 0,
+							weightedMode = 0,
 							value = 0
 						},
 						{
-							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
 							time = 1,
+							weightedMode = 0,
 							value = 1
 						}
 					}
@@ -191,9 +190,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
+				autoPathfindingVInput = true,
 				staticIdVInput = 69185470,
 				maxLimitTimeVInput = 20,
-				autoPathfindingVInput = true,
 				targetPositionVInput = {
 					-1669.8,
 					92.896,
@@ -201,28 +200,27 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
 							time = 0,
+							weightedMode = 0,
 							value = 0
 						},
 						{
-							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
 							time = 1,
+							weightedMode = 0,
 							value = 1
 						}
 					}

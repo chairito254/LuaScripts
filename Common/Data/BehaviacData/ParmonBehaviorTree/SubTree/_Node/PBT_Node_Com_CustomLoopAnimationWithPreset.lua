@@ -1,98 +1,98 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_CustomLoopAnimationWithPreset.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_CustomLoopAnimationWithPreset.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_CustomLoopAnimationWithPreset = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_CustomLoopAnimationWithPreset",
+		agenttype = "CombatAgent",
 		version = 5,
 		useForRoute = true,
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_CustomLoopAnimationWithPreset",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "float",
 				name = "tWaitTime",
-				const = 0
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "",
-				type = "string",
 				name = "tEmojiBubbleKey",
-				const = ""
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				value = "5",
-				type = "float",
 				name = "tEmojiBubbleTimeout",
-				const = 5
-			},
-			{
-				value = "",
-				type = "string",
-				name = "tAnimationStartKey",
-				const = ""
-			},
-			{
-				value = "",
-				type = "string",
-				name = "tAnimationLoopKey",
-				const = ""
-			},
-			{
-				value = "",
-				type = "string",
-				name = "tAnimationEndKey",
-				const = ""
-			},
-			{
-				value = "5",
 				type = "float",
+				const = 5,
+				value = "5"
+			},
+			{
+				name = "tAnimationStartKey",
+				type = "string",
+				const = "",
+				value = ""
+			},
+			{
+				name = "tAnimationLoopKey",
+				type = "string",
+				const = "",
+				value = ""
+			},
+			{
+				name = "tAnimationEndKey",
+				type = "string",
+				const = "",
+				value = ""
+			},
+			{
 				name = "tAnimationTimeout",
-				const = 5
+				type = "float",
+				const = 5,
+				value = "5"
 			},
 			{
-				value = "",
-				type = "string",
 				name = "tTimelineTag",
-				const = ""
-			},
-			{
-				value = "false",
-				type = "bool",
-				name = "tNeedLoop",
-				const = false
-			},
-			{
-				value = "false",
-				type = "bool",
-				name = "tAnimationPlayOnce",
-				const = false
-			},
-			{
-				value = "",
 				type = "string",
+				const = "",
+				value = ""
+			},
+			{
+				name = "tNeedLoop",
+				type = "bool",
+				const = false,
+				value = "false"
+			},
+			{
+				name = "tAnimationPlayOnce",
+				type = "bool",
+				const = false,
+				value = "false"
+			},
+			{
 				name = "tPresetName",
-				const = ""
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "tLoopCount",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "0:",
-				type = "vector<string>",
 				name = "tRenderNameList",
+				type = "vector<string>",
+				value = "0:",
 				const = {}
 			},
 			{
-				value = "1",
-				type = "float",
 				name = "tPresetDuration",
-				const = 1
+				type = "float",
+				const = 1,
+				value = "1"
 			}
 		},
 		attachments = {},
@@ -246,9 +246,9 @@ local PBT_Node_Com_CustomLoopAnimationWithPreset = {
 						},
 						attachments = {
 							{
+								id = "7",
 								effector = true,
 								precondition = false,
-								id = "7",
 								class = "Effector",
 								transition = false,
 								properties = {

@@ -1,16 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Setting\\DeviceVideoOverride.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Setting\\DeviceVideoOverride.lua
 
 local DeviceVideoOverride = {
 	enabled = true,
 	defaults = {
-		postTaa5TapSharpen = true,
 		transparentInIndependentPass = false,
-		transparentInOnePass = false
+		transparentInOnePass = false,
+		postTaa5TapSharpen = true
 	},
 	valueTypes = {
-		postTaa5TapSharpen = "bool",
 		transparentInIndependentPass = "bool",
-		transparentInOnePass = "bool"
+		transparentInOnePass = "bool",
+		postTaa5TapSharpen = "bool"
 	},
 	rules = {
 		{

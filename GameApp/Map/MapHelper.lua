@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\MapHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\MapHelper.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SceneUtils = require("Common.Utils.SceneUtils")
+local RegionPolygons = require("Common.Utils.MapRegionPolygonUtils")
 local PuppetData = require("Data.puppet_data")
 local LeylineTreePuppetData = require("Data.leylinetree_puppet_data")
 local LevelInfoData = require("Data.level_reward_linked_data")
@@ -436,6 +437,20 @@ local function checkPointInAreaAABB(markPos, areaData)
 	return minX <= x and x <= maxX and minZ <= z and z <= maxZ
 end
 
+function MapHelper.getAreaMapLayerEvent(area)
+	local logic = area and area.logics and area.logics[1]
+
+	if not logic or not logic.enterEvents then
+		return
+	end
+
+	for _, event in ipairs(logic.enterEvents) do
+		if event[1] == "changeMapLayerData" then
+			return event
+		end
+	end
+end
+
 function MapHelper.pointInWhichArea(sceneId, markPos, spaceId)
 	if not markPos then
 		return nil
@@ -448,22 +463,10 @@ function MapHelper.pointInWhichArea(sceneId, markPos, spaceId)
 	end
 
 	for areaId, v in pairs(sceneAreaData) do
-		local logic = v.logics and v.logics[1]
+		local event = MapHelper.getAreaMapLayerEvent(v)
 
-		if logic and logic.enterEvents then
-			local mapLayerEvent
-
-			for _, eventData in ipairs(logic.enterEvents) do
-				if eventData[1] == "changeMapLayerData" then
-					mapLayerEvent = eventData
-
-					break
-				end
-			end
-
-			if mapLayerEvent and checkPointInAreaAABB(markPos, v) and Utils.checkInAreaRange(sceneId, areaId, markPos, spaceId) then
-				return areaId, mapLayerEvent
-			end
+		if event and checkPointInAreaAABB(markPos, v) and Utils.checkInAreaRange(sceneId, areaId, markPos, spaceId) then
+			return areaId, event
 		end
 	end
 
@@ -1463,25 +1466,14 @@ end
 local _cacheSceneBlockList = {}
 
 function MapHelper.GetBlockListBySceneId(mainSceneId)
-	local blockIdList = _cacheSceneBlockList[mainSceneId]
+	local ids = _cacheSceneBlockList[mainSceneId]
 
-	if blockIdList then
-		return blockIdList
+	if not ids then
+		ids = RegionPolygons.getBlockIds(mainSceneId, MapHelper.GetMapBlockConfigData(), MapAreaConfigData)
+		_cacheSceneBlockList[mainSceneId] = ids
 	end
 
-	blockIdList = {}
-
-	local configs = MapHelper.GetMapBlockConfigData()
-
-	for blockId, config in pairs(configs) do
-		local sceneId = LuaUIUtils.getSceneIdByCountryId(config.countryId)
-
-		if sceneId == mainSceneId then
-			blockIdList[#blockIdList + 1] = blockId
-		end
-	end
-
-	return blockIdList
+	return ids
 end
 
 local _cacheBlocks = {}
@@ -1609,88 +1601,9 @@ function MapHelper.GetMainSceneBlockIdList(mainSceneId, spaceId)
 end
 
 function MapHelper.GetMainSceneBlockInfoEx(mainSceneId, spaceId)
-	local blockInfos = {}
-	local blockList = {}
-	local sceneMarkPointData = MapHelper.combineAllSeamlessSceneData(mainSceneId, spaceId)
-	local relatedBlockId = MapHelper.GetBlockListBySceneId(mainSceneId)
-	local blockIndex = {}
-
-	for index, blockId in ipairs(relatedBlockId) do
-		local block = MapBlockConfigData[blockId]
-		local blockEntityIds = block.dividingLine
-		local posSameAreaGroup = {}
-		local minX = 99999999
-		local maxX = -99999999
-		local minY = 99999999
-		local maxY = -99999999
-
-		if blockEntityIds then
-			for _, id in ipairs(blockEntityIds) do
-				local specificMarkData = sceneMarkPointData[id]
-
-				if specificMarkData then
-					local mapX, mapY = MapHelper.convertPos(specificMarkData.markPosition[1], specificMarkData.markPosition[3], mainSceneId, true)
-
-					posSameAreaGroup[#posSameAreaGroup + 1] = mapX
-					posSameAreaGroup[#posSameAreaGroup + 1] = mapY
-					minX = math.min(mapX, minX)
-					maxX = math.max(mapX, maxX)
-					minY = math.min(mapY, minY)
-					maxY = math.max(mapY, maxY)
-				end
-			end
-		end
-
-		posSameAreaGroup.aabb = {
-			minX,
-			maxX,
-			minY,
-			maxY
-		}
-
-		local priority = block.priority
-
-		posSameAreaGroup.priority = priority
-
-		local func = block["function"]
-
-		posSameAreaGroup.functionTypeValue = func and func[1] or nil
-		posSameAreaGroup.blockId = blockId
-
-		local blockInfo = {}
-
-		blockInfo.priority = posSameAreaGroup.priority
-		blockInfo.functionTypeValue = posSameAreaGroup.functionTypeValue
-		blockInfos[blockId] = blockInfo
-		blockList[#blockList + 1] = posSameAreaGroup
-		blockIndex[blockId] = index
-	end
-
-	local function funcx(a, b)
-		if a.priority ~= b.priority then
-			return a.priority < b.priority
-		end
-
-		if MapSmallAreaIdToIndex[a.blockId] ~= nil ~= (MapSmallAreaIdToIndex[b.blockId] ~= nil) then
-			if MapSmallAreaIdToIndex[a.blockId] then
-				return true
-			else
-				return false
-			end
-		end
-
-		return a.blockId < b.blockId
-	end
-
-	table.sort(blockList, funcx)
-
-	local blockIdList = {}
-
-	for i, arr in ipairs(blockList) do
-		blockIdList[#blockIdList + 1] = arr.blockId
-	end
-
-	return blockInfos, blockList, blockIdList
+	return RegionPolygons.buildScene(mainSceneId, MapBlockConfigData, MapAreaConfigData, MapSmallAreaIdToIndex, RegionPolygons.loadScene, function(x, z)
+		return MapHelper.convertPos(x, z, mainSceneId, true)
+	end)
 end
 
 function MapHelper.GetMapBlockDebugInfoString(mainSceneId)
@@ -1701,32 +1614,20 @@ function MapHelper.GetMapBlockDebugInfoString(mainSceneId)
 end
 
 function MapHelper.GetMapBlockDebugInfo(mainSceneId, spaceId)
-	local blockInfo = {}
-	local sceneMarkPointData = MapHelper.combineAllSeamlessSceneData(mainSceneId, spaceId)
-	local relatedBlockId = MapHelper.GetBlockListBySceneId(mainSceneId)
+	local _, list = MapHelper.GetMainSceneBlockInfoEx(mainSceneId, spaceId)
+	local result = {}
 
-	for _, blockId in pairs(relatedBlockId) do
-		local block = MapBlockConfigData[blockId]
-		local blockEntityIds = block.dividingLine
-		local posSameAreaGroup = {}
+	for _, polygon in ipairs(list) do
+		local points = {}
 
-		if blockEntityIds then
-			for _, id in pairs(blockEntityIds) do
-				local specificMarkData = sceneMarkPointData[id]
-
-				if specificMarkData then
-					local mapX, mapY = MapHelper.convertPos(specificMarkData.markPosition[1], specificMarkData.markPosition[3], mainSceneId, true)
-
-					posSameAreaGroup[#posSameAreaGroup + 1] = mapX
-					posSameAreaGroup[#posSameAreaGroup + 1] = mapY
-				end
-			end
+		for i, coordinate in ipairs(polygon) do
+			points[i] = coordinate
 		end
 
-		blockInfo[blockId] = posSameAreaGroup
+		result[polygon.blockId] = points
 	end
 
-	return blockInfo
+	return result
 end
 
 function MapHelper.loadCustomAreaConfigData(sceneId)
@@ -1778,9 +1679,9 @@ function MapHelper.IsShowTeam(sceneId)
 end
 
 MapHelper.PLAYER_MARK_STYLE = {
-	TEAM = 1,
 	GREEN = 3,
-	RED = 2
+	RED = 2,
+	TEAM = 1
 }
 
 function MapHelper.IsPlayerDotStyle(style)
@@ -2029,11 +1930,19 @@ function MapHelper.getNationAreaUnlockList(nationId)
 	return allCountyList
 end
 
-function MapHelper.clearSceneDataCache()
+function MapHelper.clearSceneDataCache(reloadRegionData)
 	_sceneDataCachesNew = {}
 	_cacheSceneBlockList = {}
 	_cacheBlocks = {}
 	_cacheBlockList = {}
+	_cacheBlockIdList = {}
+
+	RegionPolygons.clearCache()
+
+	if reloadRegionData then
+		package.loaded["Data.scene_block_info"] = nil
+		scene_block_info = require("Data.scene_block_info")
+	end
 
 	if testDataCompare then
 		local scene_data = require("Data.scene_data")

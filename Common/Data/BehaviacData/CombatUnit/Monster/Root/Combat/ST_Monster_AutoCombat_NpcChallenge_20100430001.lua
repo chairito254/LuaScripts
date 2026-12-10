@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20100430001.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20100430001.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -12,81 +12,81 @@ local ST_Monster_AutoCombat_NpcChallenge_20100430001 = {
 		pars = {
 			{
 				name = "CurrentDistToTarget",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "CurrentBoxDistToTarget",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "goBackDist",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "skillStopDist",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "tWeight_Group_SideWalk",
-				value = "100",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
 				name = "tWeight_Group_Wait",
-				value = "100",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
 				name = "tWeight_Group_Angry",
-				value = "100",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
 				name = "tSkillRecoverCount",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
 				name = "CurrentHpPercent",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "tSkillBuffCount",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
 				name = "tSkillControlCount",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
 				name = "maxSkillDist",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "jumpback",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},

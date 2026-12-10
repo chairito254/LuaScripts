@@ -1,112 +1,112 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 	behavior = {
-		agenttype = "BotPlayerAgent",
-		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP",
 		version = 110,
+		agenttype = "BotPlayerAgent",
 		useForRoute = false,
+		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP",
 		properties = {},
 		pars = {
 			{
-				name = "tCurrentPet",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tCurrentPet"
 			},
 			{
-				name = "tCurrentPetHpPercent",
-				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				const = 0,
+				name = "tCurrentPetHpPercent"
 			},
 			{
-				name = "tSwitchPetId",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tSwitchPetId"
 			},
 			{
-				name = "tTargetSkillId",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tTargetSkillId"
 			},
 			{
-				name = "tCurrentEp",
-				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				const = 0,
+				name = "tCurrentEp"
 			},
 			{
-				name = "tTeammateId1",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tTeammateId1"
 			},
 			{
-				name = "tTeammateId2",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tTeammateId2"
 			},
 			{
-				name = "tTeammateId3",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tTeammateId3"
 			},
 			{
-				name = "tCurrentBreakPercent",
-				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				const = 0,
+				name = "tCurrentBreakPercent"
 			},
 			{
-				name = "tCurrentSp",
-				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				const = 0,
+				name = "tCurrentSp"
 			},
 			{
-				name = "IsNegative",
-				const = false,
+				type = "bool",
 				value = "false",
-				type = "bool"
+				const = false,
+				name = "IsNegative"
 			},
 			{
-				name = "tMaxSkillDist",
-				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				const = 0,
+				name = "tMaxSkillDist"
 			},
 			{
-				name = "tSupportSkillId",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0,
+				name = "tSupportSkillId"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "367",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Or",
 						id = "391",
+						class = "Or",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "383",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -136,8 +136,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "392",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -170,15 +170,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "388",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "384",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -208,22 +208,22 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "408",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "386",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "385",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -253,8 +253,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "389",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -281,8 +281,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "390",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -304,8 +304,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "382",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -341,15 +341,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "412",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "407",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -382,8 +382,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "410",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -410,8 +410,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "411",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -433,8 +433,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "409",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -476,8 +476,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "Condition",
 						id = "402",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -507,15 +507,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "413",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "404",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -554,8 +554,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "414",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -597,8 +597,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "403",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -620,15 +620,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "415",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "405",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -667,15 +667,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "427",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "416",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "Equal"
@@ -714,8 +714,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "428",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -743,15 +743,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 				},
 				{
 					node = {
-						class = "IfElse",
 						id = "429",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "430",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -773,22 +773,22 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "417",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "425",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "432",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -827,8 +827,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "423",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -855,16 +855,16 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "424",
+															class = "Sequence",
 															properties = {},
 															attachments = {
 																{
-																	class = "Precondition",
-																	transition = false,
 																	effector = false,
 																	precondition = true,
 																	id = "474",
+																	class = "Precondition",
+																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -905,8 +905,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "426",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -937,15 +937,15 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "434",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "433",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -981,8 +981,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "418",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -1016,8 +1016,8 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_SUP = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "381",
+									class = "Action",
 									properties = {
 										{
 											Method = {

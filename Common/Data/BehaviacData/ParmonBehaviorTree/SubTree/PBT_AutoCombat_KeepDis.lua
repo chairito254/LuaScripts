@@ -1,112 +1,271 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_KeepDis.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_KeepDis.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat_KeepDis = {
 	behavior = {
-		version = 33,
+		version = 84,
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat_KeepDis",
 		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat_KeepDis",
 		properties = {},
 		pars = {
 			{
-				name = "goBackDist",
 				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "goBackDist"
 			},
 			{
-				name = "CurrentDistToTarget",
 				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
 				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				name = "CurrentBoxDistToTarget"
+			},
+			{
+				type = "vector<float>",
+				value = "0:",
+				name = "posA",
+				const = {}
+			},
+			{
+				type = "vector<float>",
+				value = "0:",
+				name = "posB",
+				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "53",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "28",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
-									id = "30",
-									properties = {
-										{
-											Operator = "Equal"
-										},
-										{
-											Opl = {
-												func = "checkIsInRangeAndSectorTgt",
-												params = {
-													{
-														field = "masterId"
-													},
-													{
-														const = 120
-													},
-													{
-														const = 240
-													},
-													{
-														const = 15
-													},
-													{
-														const = 30
-													},
-													{
-														const = false
-													},
-													{
-														const = false
-													}
-												}
-											}
-										},
-										{
-											Opr = {
-												const = true
-											}
-										}
-									},
-									attachments = {},
-									children = {}
-								}
-							},
-							{
-								node = {
-									class = "Sequence",
-									id = "55",
+									id = "70",
+									class = "And",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Selector",
-												id = "63",
+												id = "69",
+												class = "Condition",
+												properties = {
+													{
+														Operator = "Equal"
+													},
+													{
+														Opl = {
+															func = "checkNormalAttackByTags",
+															params = {
+																{
+																	field = "selfId"
+																},
+																{
+																	const = 0
+																}
+															}
+														}
+													},
+													{
+														Opr = {
+															const = true
+														}
+													}
+												},
+												attachments = {},
+												children = {}
+											}
+										},
+										{
+											node = {
+												id = "71",
+												class = "Condition",
+												properties = {
+													{
+														Operator = "Equal"
+													},
+													{
+														Opl = {
+															func = "checkIsInRangeAndSectorTgt",
+															params = {
+																{
+																	field = "selfId"
+																},
+																{
+																	field = "masterId"
+																},
+																{
+																	const = 120
+																},
+																{
+																	const = 240
+																},
+																{
+																	const = 10
+																},
+																{
+																	const = 20
+																},
+																{
+																	const = false
+																},
+																{
+																	const = false
+																}
+															}
+														}
+													},
+													{
+														Opr = {
+															const = true
+														}
+													}
+												},
+												attachments = {},
+												children = {}
+											}
+										},
+										{
+											node = {
+												id = "127",
+												class = "And",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
+															id = "129",
 															class = "Condition",
+															properties = {
+																{
+																	Operator = "Equal"
+																},
+																{
+																	Opl = {
+																		func = "checkTargetLabel",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = 2
+																			}
+																		}
+																	}
+																},
+																{
+																	Opr = {
+																		const = false
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															id = "128",
+															class = "Condition",
+															properties = {
+																{
+																	Operator = "Equal"
+																},
+																{
+																	Opl = {
+																		func = "checkTargetLabel",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = 4
+																			}
+																		}
+																	}
+																},
+																{
+																	Opr = {
+																		const = false
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															id = "130",
+															class = "Condition",
+															properties = {
+																{
+																	Operator = "Equal"
+																},
+																{
+																	Opl = {
+																		func = "checkTargetLabel",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = 5
+																			}
+																		}
+																	}
+																},
+																{
+																	Opr = {
+																		const = false
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							},
+							{
+								node = {
+									id = "55",
+									class = "Sequence",
+									properties = {},
+									attachments = {},
+									children = {
+										{
+											node = {
+												id = "63",
+												class = "Selector",
+												properties = {},
+												attachments = {},
+												children = {
+													{
+														node = {
 															id = "61",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Less"
@@ -116,7 +275,7 @@ local PBT_AutoCombat_KeepDis = {
 																		func = "getTimerValue",
 																		params = {
 																			{
-																				const = "runBackTimer"
+																				const = "moveTargetBackTimer"
 																			}
 																		}
 																	}
@@ -133,8 +292,8 @@ local PBT_AutoCombat_KeepDis = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "62",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -144,7 +303,7 @@ local PBT_AutoCombat_KeepDis = {
 																		func = "getTimerValue",
 																		params = {
 																			{
-																				const = "runBackTimer"
+																				const = "moveTargetBackTimer"
 																			}
 																		}
 																	}
@@ -164,26 +323,24 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "Condition",
-												id = "60",
+												id = "64",
+												class = "Action",
 												properties = {
 													{
-														Operator = "LessEqual"
-													},
-													{
-														Opl = {
-															func = "getHpPercent",
+														Method = {
+															func = "startTimer",
 															params = {
 																{
-																	field = "selfId"
+																	const = "moveTargetBackTimer"
 																}
 															}
 														}
 													},
 													{
-														Opr = {
-															const = 0.5
-														}
+														ResultOption = "BT_INVALID"
+													},
+													{
+														ResultResumeOption = "BT_None"
 													}
 												},
 												attachments = {},
@@ -192,48 +349,30 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
+												id = "126",
 												class = "Action",
-												id = "59",
 												properties = {
 													{
 														Method = {
-															func = "moveToTarget",
+															func = "moveAroundTarget",
 															params = {
 																{
-																	field = "masterId"
+																	field = "tgt"
 																},
 																{
-																	const = 10
-																},
-																{
-																	const = 3
-																},
-																{
-																	const = false
-																},
-																{
-																	const = false
-																},
-																{
-																	const = false
+																	const = 1
 																},
 																{
 																	const = 0
-																},
-																{
-																	const = BaseEnum.MoveUpdateLevel.Once
-																},
-																{
-																	const = BaseEnum.PathFindType.Voxel
 																},
 																{
 																	const = BaseEnum.SpeedRateType.Fast
 																},
 																{
-																	const = 0
+																	const = true
 																},
 																{
-																	const = false
+																	const = 0.5
 																}
 															}
 														}
@@ -251,15 +390,137 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
+												id = "119",
+												class = "Sequence",
+												properties = {},
+												attachments = {},
+												children = {
+													{
+														node = {
+															id = "72",
+															class = "Assignment",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "posA"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getPosition",
+																		params = {
+																			{
+																				field = "masterId"
+																			}
+																		}
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															id = "73",
+															class = "Assignment",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "posB"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getPosition",
+																		params = {
+																			{
+																				field = "tgt"
+																			}
+																		}
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															id = "118",
+															class = "Action",
+															properties = {
+																{
+																	Method = {
+																		func = "moveToPosByLinkLine",
+																		params = {
+																			{
+																				field = "posA"
+																			},
+																			{
+																				field = "posB"
+																			},
+																			{
+																				const = 2
+																			},
+																			{
+																				const = 3
+																			},
+																			{
+																				const = 5
+																			},
+																			{
+																				const = true
+																			},
+																			{
+																				const = 0
+																			},
+																			{
+																				const = BaseEnum.SpeedRateType.Fast
+																			}
+																		}
+																	}
+																},
+																{
+																	ResultOption = "BT_INVALID"
+																},
+																{
+																	ResultResumeOption = "BT_ResumeSelf"
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													}
+												}
+											}
+										},
+										{
+											node = {
+												id = "75",
 												class = "Action",
-												id = "64",
 												properties = {
 													{
 														Method = {
-															func = "startTimer",
+															func = "turnToTarget",
 															params = {
 																{
-																	const = "runBackTimer"
+																	field = "tgt"
+																},
+																{
+																	const = false
+																},
+																{
+																	const = 5
+																},
+																{
+																	const = true
 																}
 															}
 														}
@@ -268,7 +529,7 @@ local PBT_AutoCombat_KeepDis = {
 														ResultOption = "BT_INVALID"
 													},
 													{
-														ResultResumeOption = "BT_None"
+														ResultResumeOption = "BT_ResumeSelf"
 													}
 												},
 												attachments = {},
@@ -283,15 +544,15 @@ local PBT_AutoCombat_KeepDis = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "25",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "26",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "LessEqual"
@@ -313,8 +574,8 @@ local PBT_AutoCombat_KeepDis = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "27",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -336,22 +597,22 @@ local PBT_AutoCombat_KeepDis = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "14",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Selector",
 												id = "39",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "37",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Less"
@@ -378,8 +639,8 @@ local PBT_AutoCombat_KeepDis = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "38",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -409,8 +670,8 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "35",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -440,15 +701,15 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "And",
 												id = "67",
+												class = "And",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "36",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -478,8 +739,8 @@ local PBT_AutoCombat_KeepDis = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "68",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -509,8 +770,8 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "Compute",
 												id = "15",
+												class = "Compute",
 												properties = {
 													{
 														Operator = "Sub"
@@ -537,22 +798,22 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "16",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "41",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "18",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Greater"
@@ -582,8 +843,8 @@ local PBT_AutoCombat_KeepDis = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "40",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -611,8 +872,8 @@ local PBT_AutoCombat_KeepDis = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "17",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -652,8 +913,8 @@ local PBT_AutoCombat_KeepDis = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "19",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -696,8 +957,8 @@ local PBT_AutoCombat_KeepDis = {
 										},
 										{
 											node = {
-												class = "ReferencedBehavior",
 												id = "65",
+												class = "ReferencedBehavior",
 												properties = {
 													{
 														ReferenceBehavior = {

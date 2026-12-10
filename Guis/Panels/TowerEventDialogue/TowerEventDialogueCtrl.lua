@@ -1,9 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerEventDialogue\\TowerEventDialogueCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerEventDialogue\\TowerEventDialogueCtrl.lua
 
-local logger = require("Core.Log.LoggerManager").getLogger("TowerEventDialogueCtrl")
+local LoggerManager = require("Core.Log.LoggerManager")
+local LoggerConst = require("Core.Log.LoggerConst")
+local logger = LoggerManager.getLogger("TowerEventDialogueCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local ClientUtils = require("Utils.ClientUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientConst = require("Const.ClientConst")
@@ -50,8 +53,28 @@ function TowerEventDialogueCtrl:onCreate(info)
 end
 
 function TowerEventDialogueCtrl:addListener()
+	local view = self.view
+	local adapter = self.adapter
+	local closeErrorLogged = false
+
 	function self.view.nextUButton.luaClick()
-		self:close()
+		if self.view ~= view or view._destroyed or not adapter.ctrlDict or adapter.ctrlDict[self.module] ~= self then
+			return
+		end
+
+		if type(self.close) == "function" then
+			self:close()
+		else
+			if not closeErrorLogged and LoggerManager.checkLogger(LoggerConst.ERROR) then
+				closeErrorLogged = true
+
+				pcall(logger.error, logger, "TowerEventDialogue close missing uid=", self.uid, " closeType=", type(self.close), " metaIsCtrlClass=", getmetatable(self) == TowerEventDialogueCtrl, " baseCloseType=", type(UICtrl.close), debug.traceback())
+			end
+
+			ClientUtils.tryWithLogError(function()
+				UICtrl.closeImmediately(self)
+			end)
+		end
 	end
 
 	function self.view.arrowUpUButton.luaClick()

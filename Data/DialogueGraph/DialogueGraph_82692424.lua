@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82692424.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82692424.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 82692424,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,12 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = false,
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -42,7 +36,13 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = false,
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true
 				}
 			},
 			flowIn = {
@@ -156,8 +156,10 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 5,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
 				npcStaticId = -1,
 				npcId = 880856,
 				matchAudioDuration = true,
@@ -165,7 +167,9 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -200,6 +204,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -253,8 +260,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 83239106
+				staticIdVInput = 83239106,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

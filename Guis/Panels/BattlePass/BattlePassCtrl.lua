@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BattlePass\\BattlePassCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BattlePass\\BattlePassCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BattlePassCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local BattlePassSeasonUI = require("Guis.Panels.BattlePass.BattlePassSeasonUI")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
@@ -11,6 +12,7 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
+local SDKLoginConfig = require("SDK.SDKLoginConfig")
 local RechargeConst = require("GameApp.Recharge.RechargeConst")
 local CashShopConst = require("Const.CashShopConst")
 local UIConst = require("Const.UIConst")
@@ -25,12 +27,16 @@ local CashShopRedDotUtils = require("Utils.CashShopRedDotUtils")
 local AvatarPreviewComponent = require("Guis.Panels.CashShop.Component.AvatarPreviewComponent")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local CommonSwitch = require("Common.CommonSwitch")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local PROGRESS_GROW_DURATION = 0.5
 local BattlePassCtrl = Class.LightClass("BattlePassCtrl", UICtrl)
+
+function BattlePassCtrl:prepareViewContent(mediator, complete)
+	BattlePassSeasonUI.prepareViewContent(self, mediator, complete)
+end
 
 BattlePassCtrl.messages = {
 	[MessageName.ITEM_CONDITION_CONVERT_CHANGED] = {
@@ -112,6 +118,8 @@ function BattlePassCtrl:checkCanOpen(showNotice, info)
 end
 
 function BattlePassCtrl:onCreate(info)
+	self.claimableRewardButtonsByRow = {}
+
 	UICtrl.onCreate(self, info)
 
 	self._hasEnteredOnce = false
@@ -232,6 +240,10 @@ function BattlePassCtrl:addListener()
 		function view.listUList.luaRenderItem(button, index, data)
 			self:renderItem(button, index, data)
 		end
+
+		function view.listUList.luaSetToPool(button)
+			self.claimableRewardButtonsByRow[button] = nil
+		end
 	end
 
 	if view.listTask then
@@ -327,11 +339,18 @@ function BattlePassCtrl:onDestroy()
 		self._focusTabTimer = nil
 	end
 
-	if view and view.listUList and self._onListScroll then
-		view.listUList:UnRegisterToScrollEvent(self._onListScroll)
+	if view and view.listUList then
+		view.listUList.luaRenderItem = nil
+		view.listUList.luaSetToPool = nil
 
-		self._onListScroll = nil
+		if self._onListScroll then
+			view.listUList:UnRegisterToScrollEvent(self._onListScroll)
+
+			self._onListScroll = nil
+		end
 	end
+
+	self.claimableRewardButtonsByRow = nil
 
 	if self.avatarComponent then
 		self.avatarComponent:onDestroy()
@@ -353,6 +372,14 @@ end
 
 function BattlePassCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+
+	if SDKLoginConfig.isEnabled() then
+		local products = RechargeUtils.getPayProductsTable()
+
+		if not products or next(products) == nil then
+			CS.FunPlus.WorldX.SDK.SDKManager:GetPayProductsInfo()
+		end
+	end
 
 	self._initialTopTab = info and info.tabId
 	self._hideTabBar = info and info.hideTabBar == true or false
@@ -567,6 +594,20 @@ function BattlePassCtrl:_setBPRotateConsoleBar(isShow)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("ConsoleBar_BP_Rotate", isShow == true)
 end
 
+function BattlePassCtrl:isRewardButtonInSubtree(button, root)
+	local current = button.transform
+
+	while NotNil(current) do
+		if current == root then
+			return true
+		end
+
+		current = current.parent
+	end
+
+	return false
+end
+
 function BattlePassCtrl:_isFocusOnClaimableReward()
 	if self._currentTopTab ~= CashShopConst.CardShopType.BattlePass or self._currentBPKind ~= 0 then
 		return false
@@ -579,11 +620,28 @@ function BattlePassCtrl:_isFocusOnClaimableReward()
 		return false
 	end
 
-	local components = focused.gameObject:GetComponentsInChildren(typeof(CS.XGUI.UComponent), false)
+	local focusedTransform = focused.transform
+	local rewardTab = self._bpTypeButtons and self._bpTypeButtons[1]
 
-	for i = 0, components.Length - 1 do
-		if components[i].name == "UI_Com_RedTag_Reward" then
+	if NotNil(rewardTab) and rewardTab.gameObject.activeInHierarchy and self:isRewardButtonInSubtree(rewardTab, focusedTransform) then
+		local data = rewardTab.dataFromUList
+
+		if data and data.isShowRedDot and rewardTab.templateKey == RedDotConst.RedDotStyle.REWARD then
 			return true
+		end
+	end
+
+	if not self.claimableRewardButtonsByRow or pg.global.scene:checkHideRedDot() then
+		return false
+	end
+
+	for row, buttons in pairs(self.claimableRewardButtonsByRow) do
+		if NotNil(row) then
+			for button in pairs(buttons) do
+				if NotNil(button) and button.gameObject.activeInHierarchy and button.templateKey == RedDotConst.RedDotStyle.REWARD and self:isRewardButtonInSubtree(button, row.transform) and self:isRewardButtonInSubtree(button, focusedTransform) then
+					return true
+				end
+			end
 		end
 	end
 
@@ -1385,7 +1443,13 @@ function BattlePassCtrl:_refreshCycleRewardChangeButtons()
 
 		view.buttonLeftUButton.interactable = canTurnLeft
 
-		pg.global.setRedDot(RedDotConst.RedDotPath.BATTLEPASS_AWARD_CYCLE_PREV_PAGE, view.buttonLeftUButton, canTurnLeft and self:_hasClaimableCycleRewardInGroup(groupIndex - 1), RedDotConst.RedDotStyle.REWARD)
+		local canClaim = canTurnLeft and self:_hasClaimableCycleRewardInGroup(groupIndex - 1)
+
+		pg.global.setRedDot(RedDotConst.RedDotPath.BATTLEPASS_AWARD_CYCLE_PREV_PAGE, view.buttonLeftUButton, canClaim, RedDotConst.RedDotStyle.REWARD)
+
+		self.claimableRewardButtonsByRow[view.buttonLeftUButton] = canClaim and {
+			[view.buttonLeftUButton] = true
+		} or nil
 	end
 
 	if view.buttonRightUButton then
@@ -1393,7 +1457,13 @@ function BattlePassCtrl:_refreshCycleRewardChangeButtons()
 
 		view.buttonRightUButton.interactable = canTurnRight
 
-		pg.global.setRedDot(RedDotConst.RedDotPath.BATTLEPASS_AWARD_CYCLE_NEXT_PAGE, view.buttonRightUButton, canTurnRight and self:_hasClaimableCycleRewardInGroup(groupIndex + 1), RedDotConst.RedDotStyle.REWARD)
+		local canClaim = canTurnRight and self:_hasClaimableCycleRewardInGroup(groupIndex + 1)
+
+		pg.global.setRedDot(RedDotConst.RedDotPath.BATTLEPASS_AWARD_CYCLE_NEXT_PAGE, view.buttonRightUButton, canClaim, RedDotConst.RedDotStyle.REWARD)
+
+		self.claimableRewardButtonsByRow[view.buttonRightUButton] = canClaim and {
+			[view.buttonRightUButton] = true
+		} or nil
 	end
 end
 
@@ -1590,13 +1660,13 @@ function BattlePassCtrl:_setupBPTypeTabs(view, bpData)
 	local icons = bpData and bpData.passRewardMissionIcon
 	local tabDefs = {
 		{
-			textKey = "BATTLEPASS_LEFTTAB_REWARDS",
 			kind = 0,
+			textKey = "BATTLEPASS_LEFTTAB_REWARDS",
 			icon = icons and icons[1]
 		},
 		{
-			textKey = "BATTLEPASS_LEFTTAB_MISSIONS",
 			kind = 1,
+			textKey = "BATTLEPASS_LEFTTAB_MISSIONS",
 			icon = icons and icons[2]
 		}
 	}
@@ -1866,6 +1936,9 @@ function BattlePassCtrl:renderItem(button, index, data)
 	local lockUWidget = objectReference:GetRefValue("lockUWidget")
 	local itemGetUComponent = objectReference:GetRefValue("itemGetUComponent")
 	local canReceiveReward = false
+	local claimableButtons = {}
+
+	self.claimableRewardButtonsByRow[button] = claimableButtons
 
 	if textUBaseText then
 		ClientTextUtils.setText(textUBaseText, tostring(data.level))
@@ -1896,6 +1969,8 @@ function BattlePassCtrl:renderItem(button, index, data)
 		local freePath = string.format(RedDotConst.RedDotPath.BATTLEPASS_AWARD_FREE_ITEM, rewardLevel)
 
 		pg.global.setRedDot(freePath, itemGetUComponent, freeState == 2, RedDotConst.RedDotStyle.REWARD)
+
+		claimableButtons[itemGetUComponent] = freeState == 2 or nil
 	end
 
 	if listUList and (data.payTask or data.payRewardId) then
@@ -1920,6 +1995,8 @@ function BattlePassCtrl:renderItem(button, index, data)
 
 			btn:TryChangePage("State", payState)
 			pg.global.setRedDot(payPath, btn, payState == 2, RedDotConst.RedDotStyle.REWARD)
+
+			claimableButtons[btn] = payState == 2 or nil
 		end
 
 		listUList:SetList(rewardList)

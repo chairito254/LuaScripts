@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\PetFertilityModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\PetFertilityModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -27,11 +27,11 @@ local PetFertilityModel = Class.LightClass("PetFertilityModel", UIModel)
 
 PetFertilityModel.MAX_EXPLORE_PETS_COUNT = 3
 PetFertilityModel.TASTE_LEVEL = {
+	HATE = 1,
+	NONE = 0,
 	FAVORITE = 4,
 	LIKE = 3,
-	NORMAL = 2,
-	HATE = 1,
-	NONE = 0
+	NORMAL = 2
 }
 PetFertilityModel.FOOD_TYPE = {
 	[0] = 0,
@@ -43,6 +43,10 @@ PetFertilityModel.FOOD_TYPE = {
 	4
 }
 PetFertilityModel.TIMELINE_INDEX = {
+	UnFold2 = 10,
+	Fold3 = 9,
+	UnFold3 = 8,
+	Fold4 = 7,
 	UnFold4 = 6,
 	FocusFHReverse = 5,
 	FocusGJReverse = 4,
@@ -66,11 +70,7 @@ PetFertilityModel.TIMELINE_INDEX = {
 	SlideLeft4Plus = 14,
 	Fold1 = 13,
 	UnFold1 = 12,
-	Fold2 = 11,
-	UnFold2 = 10,
-	Fold3 = 9,
-	UnFold3 = 8,
-	Fold4 = 7
+	Fold2 = 11
 }
 
 function PetFertilityModel:getActiveFormFilters(filterData)
@@ -805,6 +805,18 @@ end
 function PetFertilityModel:getFilter()
 	if self.filter == nil then
 		self.filter = {
+			isRating4 = false,
+			isFavoriteType10 = false,
+			isFavoriteType9 = false,
+			isFavoriteType8 = false,
+			isFavoriteType7 = false,
+			isFavoriteType6 = false,
+			isFavoriteType5 = false,
+			isNotRareFeature = false,
+			isRareFeature = false,
+			isInHomeland = false,
+			isInExplore = false,
+			isNotInBattle = false,
 			isInBattle = false,
 			isNone = false,
 			isSwim = false,
@@ -820,25 +832,13 @@ function PetFertilityModel:getFilter()
 			isShiny = false,
 			isNormal = false,
 			keyword = "",
-			isFavoriteType9 = false,
-			isFavoriteType8 = false,
-			isFavoriteType10 = false,
-			isRating4 = false,
-			isRating3 = false,
-			isRating2 = false,
-			isRating1 = false,
-			isFavoriteType7 = false,
-			isFavoriteType6 = false,
-			isFavoriteType5 = false,
 			isFavoriteType4 = false,
 			isFavoriteType3 = false,
 			isFavoriteType2 = false,
 			isFavoriteType1 = false,
-			isNotRareFeature = false,
-			isRareFeature = false,
-			isInHomeland = false,
-			isInExplore = false,
-			isNotInBattle = false,
+			isRating3 = false,
+			isRating2 = false,
+			isRating1 = false,
 			elements = {}
 		}
 	end

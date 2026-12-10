@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemPlayer.lua
 
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local Utils = require("Common.Utils.Utils")
 local TopLogoItem = require("Guis.Panels.TopLogo.Node.TopLogoItem")
@@ -32,6 +32,35 @@ end
 
 function TopLogoItemPlayer:findObjects()
 	return
+end
+
+function TopLogoItemPlayer:getFallenEggFollowModel()
+	local egg = self.entity.fallenEggMode and self.entity:getCurControllingEgg()
+
+	return egg and not egg.destroyed and egg.eModel or nil
+end
+
+function TopLogoItemPlayer:setTopLogoAttachTrans(partId)
+	TopLogoItemPlayer.super.setTopLogoAttachTrans(self, partId)
+
+	self.fallenEggFollowModel = self:getFallenEggFollowModel()
+
+	if NotNil(self.topLogoScript) then
+		if self.fallenEggFollowModel then
+			self.topLogoScript:AttachToEntity(self.fallenEggFollowModel, self.entity.topLogoData.strategy)
+		end
+
+		self.topLogoScript.compensateRigidbodyPivotDrift = self.fallenEggFollowModel ~= nil
+	end
+end
+
+function TopLogoItemPlayer:updateTopLogoItem(distance)
+	if self.fallenEggFollowModel ~= self:getFallenEggFollowModel() then
+		self:setTopLogoAttachTrans(self.partId)
+		self.entity:m_refreshMidExtraAnchor()
+	end
+
+	TopLogoItemPlayer.super.updateTopLogoItem(self, distance)
 end
 
 function TopLogoItemPlayer:getLogicComponentDefinition(componentName)

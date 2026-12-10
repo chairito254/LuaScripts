@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\External\\json.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\External\\json.lua
 
 local VERSION = "20170823.25"
 local AUTHOR_NOTE = "-[ JSON.lua package by Jeffrey Friedl (http://regex.info/blog/lua/json) version 20170823.25 ]-"
@@ -8,9 +8,9 @@ local OBJDEF = {
 }
 local default_pretty_indent = "  "
 local default_pretty_options = {
+	array_newline = false,
 	align_keys = false,
 	pretty = true,
-	array_newline = false,
 	indent = default_pretty_indent
 }
 local isArray = {

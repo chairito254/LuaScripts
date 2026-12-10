@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\NetHandler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\NetHandler.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -38,16 +38,16 @@ local BIND_SOUL_REASON_LOGIN_REBIND = 1
 local BIND_SOUL_REASON_PLAYER_ENTER_SPACE = 2
 local RECONNECT_DIAGNOSTICS_HISTORY_LIMIT = 8
 local SOUL_DISCONNECT_REASONS = {
-	HEARTBEAT_TIMEOUT = "heartbeat_timeout",
 	FORBIDDEN = "server_forbidden",
-	HANDSHAKE_FAILED = "handshake_failed",
+	BUSY = "server_busy",
 	MAX_CONNECTIONS = "max_connections",
+	HEARTBEAT_TIMEOUT = "heartbeat_timeout",
+	HANDSHAKE_FAILED = "handshake_failed",
 	NORECONNECT = "server_no_reconnect",
 	NORESPONSE = "no_response",
 	NORMALBROKEN = "normal_broken",
 	RECONNECTREFUSED = "reconnect_refused",
-	CONNECTREFUSED = "connect_refused",
-	BUSY = "server_busy"
+	CONNECTREFUSED = "connect_refused"
 }
 
 local function getSoulGateUrlKey(soulInfo)

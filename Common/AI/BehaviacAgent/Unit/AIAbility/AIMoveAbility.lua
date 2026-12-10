@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIMoveAbility.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIMoveAbility.lua
 
 local Class = require("Core.Framework.Class")
 local AIBaseAbility = require("Common.AI.BehaviacAgent.Unit.AIAbility.AIBaseAbility")
@@ -391,19 +391,19 @@ function AIMoveAbility:followTargetByRelativePos(targetActorId, maxTime, stopDis
 
 			self:_settingCustomTimeout("followTargetByRelativePos", 0.5)
 		elseif sprintDist < dist then
-			local velocity = targetEnt:getVelocity()
+			local targetSpeed = AIControllerUtils.getVelocity(targetEnt)
 
 			self.x_followTargetByRelativePos_speedRateType = BaseEnum.SpeedRateType.Fast
-			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getSprintSpeed(self.ent), velocity and velocity:Magnitude() or 0) * AiConst.FOLLOW_SPEED_MAX_RATE
+			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getSprintSpeed(self.ent), targetSpeed) * AiConst.FOLLOW_SPEED_MAX_RATE
 
 			local fastTimeout = math.max(dist / self.x_followTargetByRelativePos_speed - 0.5, 0.5)
 
 			self:_settingCustomTimeout("followTargetByRelativePos", fastTimeout)
 		else
-			local velocity = targetEnt:getVelocity()
+			local targetSpeed = AIControllerUtils.getVelocity(targetEnt)
 
 			self.x_followTargetByRelativePos_speedRateType = BaseEnum.SpeedRateType.Mid
-			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getRunSpeed(self.ent), velocity and velocity:Magnitude() or 0)
+			self.x_followTargetByRelativePos_speed = math.max(AIControllerUtils.getRunSpeed(self.ent), targetSpeed)
 
 			self:_settingCustomTimeout("followTargetByRelativePos", 1)
 		end

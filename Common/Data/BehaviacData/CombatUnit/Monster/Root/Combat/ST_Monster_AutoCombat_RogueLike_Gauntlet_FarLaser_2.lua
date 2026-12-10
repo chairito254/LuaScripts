@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2 = {
 	behavior = {
-		version = 84,
-		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2",
+		version = 84,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				value = "0",
+				type = "float",
 				name = "disToTgtForSkillMon",
 				const = 0
 			},
 			{
-				type = "float",
 				value = "0",
+				type = "float",
 				name = "goBackDist",
 				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "247",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -44,15 +44,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2 = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "377",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "379",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -74,8 +74,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2 = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "378",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -100,8 +100,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_2 = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "355",
+									class = "Action",
 									properties = {
 										{
 											Method = {

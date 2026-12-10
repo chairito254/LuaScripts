@@ -1,9 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpPurchase\\BpPurchaseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpPurchase\\BpPurchaseCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local BattlePassSeasonUI = require("Guis.Panels.BattlePass.BattlePassSeasonUI")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
+local SDKLoginConfig = require("SDK.SDKLoginConfig")
 local RechargeConst = require("GameApp.Recharge.RechargeConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
@@ -32,6 +34,10 @@ BpPurchaseCtrl.messages = {
 		true
 	}
 }
+
+function BpPurchaseCtrl:prepareViewContent(mediator, complete)
+	BattlePassSeasonUI.prepareViewContent(self, mediator, complete)
+end
 
 function BpPurchaseCtrl:_showBattlePassPet(actionType, appearanceData)
 	if not self.avatarComponent then
@@ -90,11 +96,28 @@ function BpPurchaseCtrl:onDestroy()
 	UICtrl.onDestroy(self)
 end
 
+function BpPurchaseCtrl:startOpen(info, cb, closeCb)
+	if not self._isOpen then
+		self._closeRequested = false
+		self._destroyRequested = false
+	end
+
+	UICtrl.startOpen(self, info, cb, closeCb)
+end
+
 function BpPurchaseCtrl:onOpen(info)
 	self._closeRequested = false
 	self._destroyRequested = false
 
 	UICtrl.onOpen(self, info)
+
+	if SDKLoginConfig.isEnabled() then
+		local products = RechargeUtils.getPayProductsTable()
+
+		if not products or next(products) == nil then
+			CS.FunPlus.WorldX.SDK.SDKManager:GetPayProductsInfo()
+		end
+	end
 end
 
 function BpPurchaseCtrl:close()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPlayerGhost.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPlayerGhost.lua
 
 local class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -11,6 +11,7 @@ local EntityManager = require("Core.Common.EntityManager")
 local Utils = require("Common.Utils.Utils")
 local ClientTopLogoComponent = require("Entities.SpaceEntities.CommonComponent.ClientTopLogoComponent")
 local ClientPlayerInteractComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerInteractComponent")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local SysConfigData = require("Data.sys_config_data")
 local PlayableConst = require("Common.Const.PlayableConst")
 local LuaTimeline = require("GameApp.Timeline.LuaTimeline")
@@ -33,6 +34,12 @@ class.AddComponents(ClientPlayerGhost, {
 
 function ClientPlayerGhost:init(dict)
 	local result = ClientPlayerGhost.super.init(self, dict)
+	local playerName = self.playerName
+	local strippedName = ClientTextUtils.stripPlayerNameTags(playerName)
+
+	if strippedName ~= playerName then
+		self.playerName = strippedName
+	end
 
 	self.playerGhostFlashElapsed = 0
 	self.isPlayerGhostSpecialMat = false

@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToTargetEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToTargetEntity.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveToTargetEntity = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "CombatAgent",
-		version = 11,
 		name = "ParmonBehaviorTree/SubTree/PBT_MoveToTargetEntity",
+		version = 11,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{

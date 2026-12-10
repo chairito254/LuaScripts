@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82579675.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82579675.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 82579675,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -51,9 +51,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AlertStart",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 999
+				loopDurationVInput = 999,
+				playableStateVInput = "Behav_AlertStart"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -62,11 +62,11 @@ return {
 				}
 			},
 			fields = {
-				isLooping = false,
-				entityType = 2,
 				templateId = 500125,
 				processingTime = 0.433,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"Behav_AlertStart",
 					"Behav_AlertLoop",
@@ -88,9 +88,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 999
+				loopDurationVInput = 999,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -99,11 +99,11 @@ return {
 				}
 			},
 			fields = {
-				isLooping = false,
-				entityType = 2,
 				templateId = 500126,
 				processingTime = 0.433,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"Behav_AngryStart",
 					"Behav_AngryLoop",

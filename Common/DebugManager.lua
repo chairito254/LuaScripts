@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\DebugManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\DebugManager.lua
 
 local EntityManager = require("Core.Common.EntityManager")
 local Class = require("Core.Framework.Class")
@@ -369,7 +369,6 @@ function DebugManager.rpcLog(open, excludeList)
 		"RPC_CS_Heartbeat",
 		"RPC_SC_Heartbeat",
 		"RPC_CS_SyncAIState",
-		"RPC_CS_CharacterStateChange",
 		"RPC_CS_RemoteSyncAIAction"
 	}
 

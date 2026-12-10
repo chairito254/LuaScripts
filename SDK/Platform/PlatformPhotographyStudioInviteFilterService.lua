@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPhotographyStudioInviteFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPhotographyStudioInviteFilterService.lua
 
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
@@ -7,8 +7,8 @@ local logger = require("SDK.Platform.PlatformLogger")
 local PlatformPhotographyStudioInviteFilterService = {}
 
 PlatformPhotographyStudioInviteFilterService.Decision = {
-	Pending = "pending",
 	Allow = "allow",
+	Pending = "pending",
 	Block = "block"
 }
 PlatformPhotographyStudioInviteFilterService.REASON_ALLOWED = "photography_studio_invite_allowed"

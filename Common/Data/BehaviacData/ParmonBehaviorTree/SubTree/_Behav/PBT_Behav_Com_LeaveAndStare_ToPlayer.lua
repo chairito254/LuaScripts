@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_LeaveAndStare_ToPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_LeaveAndStare_ToPlayer.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_LeaveAndStare_ToPlayer = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_LeaveAndStare_ToPlayer",
-		useForRoute = false,
 		version = 262,
+		useForRoute = false,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
+				const = 0,
+				type = "int",
 				name = "tTargetActorId",
-				type = "int",
-				value = "0",
-				const = 0
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "LeaveCount",
-				type = "int",
-				value = "0",
-				const = 0
+				value = "0"
 			},
 			{
-				name = "tStareCount",
+				const = 0,
 				type = "int",
-				value = "0",
-				const = 0
+				name = "tStareCount",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -323,10 +323,10 @@ local PBT_Behav_Com_LeaveAndStare_ToPlayer = {
 															attachments = {
 																{
 																	effector = false,
-																	transition = false,
-																	id = "316",
 																	precondition = true,
 																	class = "Precondition",
+																	id = "316",
+																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -365,10 +365,10 @@ local PBT_Behav_Com_LeaveAndStare_ToPlayer = {
 																},
 																{
 																	effector = true,
-																	transition = false,
-																	id = "288",
 																	precondition = false,
 																	class = "Effector",
+																	id = "288",
+																	transition = false,
 																	properties = {
 																		{
 																			Operator = "Invalid"

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioFuncSceneUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioFuncSceneUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -93,6 +93,7 @@ function StudioFuncSceneUIComponent:onClickBackground(button, data)
 
 	self.avatarScene:setBackground(data.res, data.id)
 	self.avatarScene:applyPhotographyStudioBackgroundLight(data.id)
+	self.ctrl.funcComps[self.ctrl.Funcs.Lighting]:setStudioBackground(data.id)
 
 	self.selectedBgId = data.id
 

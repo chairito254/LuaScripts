@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\MarqueeUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\MarqueeUIComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -31,6 +31,8 @@ function MarqueeUIComponent:initView()
 end
 
 function MarqueeUIComponent:clearMarquee()
+	self.pendingMarquee = nil
+
 	self:hide()
 
 	self.isRunningMarquee = false
@@ -40,6 +42,12 @@ function MarqueeUIComponent:clearMarquee()
 	Lume.clear(self.textSpeedQueue)
 
 	self.curRunningMarqueeId = nil
+end
+
+function MarqueeUIComponent:onDestroy()
+	self.pendingMarquee = nil
+
+	UIComponent.onDestroy(self)
 end
 
 function MarqueeUIComponent:clearMarqueeById(id)
@@ -54,6 +62,18 @@ function MarqueeUIComponent:clearMarqueeById(id)
 	end
 
 	if self.curRunningMarqueeId == id then
+		if self.pendingMarquee then
+			self.pendingMarquee = nil
+			self.isRunningMarquee = false
+			self.curRunningMarqueeId = nil
+
+			if #self.textQueue > 0 then
+				self:startRunMarqueeText(table.remove(self.textQueue, 1), table.remove(self.textIdQueue, 1), table.remove(self.textSpeedQueue, 1))
+			end
+
+			return
+		end
+
 		self:tryRunNextMarqueeText()
 	end
 end
@@ -76,17 +96,39 @@ function MarqueeUIComponent:addMarqueeText(text, id, speed)
 end
 
 function MarqueeUIComponent:startRunMarqueeText(text, id, speed)
-	if not self.container:CheckURLLoaded() then
-		self.container:LoadDefaultUrlManually(function()
-			self:registerObjectsInternal()
-			self:runMarqueeTextInternal(text, speed)
-		end)
-	else
-		self:runMarqueeTextInternal(text, speed)
-	end
-
 	self.isRunningMarquee = true
 	self.curRunningMarqueeId = id
+
+	if self.container:CheckURLLoaded() then
+		if not self.rootAnimation then
+			self:registerObjectsInternal()
+		end
+
+		self:runMarqueeTextInternal(text, speed)
+
+		return
+	end
+
+	local pending = {}
+
+	self.pendingMarquee = pending
+
+	self.container:LoadDefaultUrlManually(function(content)
+		if self.pendingMarquee ~= pending then
+			return
+		end
+
+		if not content then
+			self:clearMarqueeById(id)
+
+			return
+		end
+
+		self.pendingMarquee = nil
+
+		self:registerObjectsInternal()
+		self:runMarqueeTextInternal(text, speed)
+	end)
 end
 
 function MarqueeUIComponent:runMarqueeTextInternal(text, speed)
@@ -132,6 +174,10 @@ function MarqueeUIComponent:showMarquee(text, duration, speed)
 			self:showMarqueeInternal(text, duration, speed)
 		end)
 	else
+		if not self.rootAnimation then
+			self:registerObjectsInternal()
+		end
+
 		self:showMarqueeInternal(text, duration, speed)
 	end
 end

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10187_GDC_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10187_GDC_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10187_GDC_Rogue = {
 	behavior = {
 		version = 25,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10187_GDC_Rogue",
-		useForRoute = false,
 		agenttype = "PuppetAgent",
+		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10187_GDC_Rogue",
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
 				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "goBackDist",
 				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},
@@ -3249,10 +3249,10 @@ local ST_Monster_AutoCombat_Boss_10187_GDC_Rogue = {
 																																	properties = {},
 																																	attachments = {
 																																		{
-																																			effector = false,
 																																			id = "135",
-																																			transition = false,
 																																			class = "Precondition",
+																																			transition = false,
+																																			effector = false,
 																																			precondition = true,
 																																			properties = {
 																																				{
@@ -3347,10 +3347,10 @@ local ST_Monster_AutoCombat_Boss_10187_GDC_Rogue = {
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															effector = false,
 																																															id = "104",
-																																															transition = false,
 																																															class = "Precondition",
+																																															transition = false,
+																																															effector = false,
 																																															precondition = true,
 																																															properties = {
 																																																{
@@ -3457,10 +3457,10 @@ local ST_Monster_AutoCombat_Boss_10187_GDC_Rogue = {
 																																													properties = {},
 																																													attachments = {
 																																														{
-																																															effector = false,
 																																															id = "109",
-																																															transition = false,
 																																															class = "Precondition",
+																																															transition = false,
+																																															effector = false,
 																																															precondition = true,
 																																															properties = {
 																																																{

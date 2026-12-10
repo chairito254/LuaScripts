@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomelandHatchInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomelandHatchInfo.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -13,6 +13,7 @@ function HomelandHatchInfo:startHatch(nowTime, snapshot, envFactor, homeCarRatio
 	self.baseDuration = self:getBaseDuration()
 	self.startTime = nowTime
 	self.totalFixedReduction = 0
+	self.totalActualFixedReduction = 0
 	self.totalTimeReductionRate = 0
 	self.accumulatedProgress = 0
 	self.lastRateChangeTime = nowTime
@@ -84,7 +85,7 @@ function HomelandHatchInfo:addItemSpeedUpCount()
 	self.itemSpeedUpCount = self.itemSpeedUpCount + 1
 end
 
-function HomelandHatchInfo:applyReduction(nowTime, fixedSecond, percentReduction, reason)
+function HomelandHatchInfo:applyReduction(nowTime, fixedSecond, percentReduction, reason, actualFixedSecond)
 	if self.status ~= Const.PET_BALL.HATCH_STATUS_START then
 		return
 	end
@@ -98,8 +99,10 @@ function HomelandHatchInfo:applyReduction(nowTime, fixedSecond, percentReduction
 	end
 
 	self.totalFixedReduction = self.totalFixedReduction + (fixedSecond or 0)
+	self.totalActualFixedReduction = (self.totalActualFixedReduction or 0) + (actualFixedSecond or 0)
 	self.totalTimeReductionRate = self.totalTimeReductionRate + (percentReduction or 0)
 	self.fixedReductionMap[reason] = (self.fixedReductionMap[reason] or 0) + (fixedSecond or 0)
+	self.actualFixedReductionMap[reason] = (self.actualFixedReductionMap[reason] or 0) + (actualFixedSecond or 0)
 	self.timeReductionRateMap[reason] = (self.timeReductionRateMap[reason] or 0) + (percentReduction or 0)
 	self.lastRateChangeTime = nowTime
 	self.endTime = self:_calcEstimatedEndTime(nowTime)
@@ -198,8 +201,9 @@ function HomelandHatchInfo:_calcEstimatedEndTime(nowTime)
 	else
 		local remaining = targetWorkload - currentProgress
 		local rate = self:_getCurrentWorkRate()
+		local remainingTime = remaining / rate - (self.totalActualFixedReduction or 0)
 
-		return nowTime + math.ceil(remaining / rate)
+		return nowTime + math.ceil(math.max(0, remainingTime))
 	end
 end
 
@@ -283,7 +287,8 @@ function HomelandHatchInfo:getClientHatchInfo()
 		accumulatedProgress = self.accumulatedProgress,
 		lastRateChangeTime = self.lastRateChangeTime,
 		totalTimeReductionRate = self.totalTimeReductionRate,
-		totalFixedReduction = self.totalFixedReduction
+		totalFixedReduction = self.totalFixedReduction,
+		totalActualFixedReduction = self.totalActualFixedReduction
 	}
 end
 

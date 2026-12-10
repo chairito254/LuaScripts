@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FlyToTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FlyToTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_FlyToTarget = {
 	behavior = {
-		useForRoute = true,
 		name = "ParmonBehaviorTree/SubTree/PBT_FlyToTarget",
-		agenttype = "CombatAgent",
 		version = 10,
+		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				name = "tActorId",
 				const = 0,
-				type = "int",
-				value = "0"
+				value = "0",
+				type = "int"
 			},
 			{
 				name = "tStopDist",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
 				name = "tHeight",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
 				name = "tTimeout",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
 				name = "tNotFaceToPos",
 				const = false,
-				type = "bool",
-				value = "false"
+				value = "false",
+				type = "bool"
 			},
 			{
 				name = "tMinHoldTime",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
 				name = "tIgnoreVertical",
 				const = false,
-				type = "bool",
-				value = "false"
+				value = "false",
+				type = "bool"
 			},
 			{
 				name = "tIgnoreHorizontal",
 				const = false,
-				type = "bool",
-				value = "false"
+				value = "false",
+				type = "bool"
 			},
 			{
 				name = "tSpeed",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},

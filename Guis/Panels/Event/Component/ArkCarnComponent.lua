@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ArkCarnComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ArkCarnComponent.lua
 
 local LocalizedDateTimeUtils = require("Utils.LocalizedDateTimeUtils")
 local logger = require("Core.Log.LoggerManager").getLogger("ArkCarnComponent")
@@ -9,7 +9,6 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
-local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local GameEventData = require("Data.game_event_data")
 local UIConst = require("Const.UIConst")
@@ -29,7 +28,7 @@ function ArkCarnComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listRewardUList = objectReference:GetRefValue("listRewardUList")
 	self.tasklistUList = objectReference:GetRefValue("tasklistUList")
@@ -105,20 +104,6 @@ function ArkCarnComponent:addListener()
 		})
 	end
 
-	function self.listRewardUList.luaRenderItem(button, index, data)
-		if data.state == ClientConst.RewardState.ReadyToClaim then
-			function data.extraFunc()
-				self:onRewardClick(data)
-			end
-		end
-
-		self.view:onRenderRewardItem(button, index, data)
-
-		local txtName = button:Find("Text"):GetComponent("USDFText")
-
-		ClientTextUtils.setText(txtName, pg.getGameString("VITALITY_SCORE_" .. data.index))
-	end
-
 	function self.stagelistUList.luaSelectedChanged(list, isSelected)
 		if self.stagelistUList.selectedItem then
 			self:selectStageChange(self.stagelistUList.selectedItem.stageId)
@@ -127,11 +112,12 @@ function ArkCarnComponent:addListener()
 
 	function self.stagelistUList.luaRenderItem(button, index, data)
 		local curDate = TimeUtils.getAreaDateTable(data.startTime)
-		local txtTime = button:Find("Time"):GetComponent("USDFText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txtTime = objectReference:GetRefValue("timeUSDFText")
 
 		ClientTextUtils.setText(txtTime, LocalizedDateTimeUtils.format(curDate, "monthDay", nil, "."))
 
-		local txtTitle = button:Find("Title"):GetComponent("USDFText")
+		local txtTitle = objectReference:GetRefValue("titleUSDFText")
 
 		ClientTextUtils.setText(txtTitle, pg.getLocalizationText(data.title))
 
@@ -324,7 +310,7 @@ function ArkCarnComponent:selectStageChange(stageId)
 			local gotoValue = pg.global.prefsCacheUtils:getInt(key, 0)
 
 			if gotoValue ~= 0 then
-				local var_19_0 = false
+				local var_17_0 = false
 			else
 				local showRedDot = true
 			end

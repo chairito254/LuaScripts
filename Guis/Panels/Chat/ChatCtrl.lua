@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\ChatCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\ChatCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,6 +16,7 @@ local ClientConst = require("Const.ClientConst")
 local ChatComponent = require("Guis.Panels.Chat.Component.ChatComponent")
 
 require("Guis.Panels.Chat.Component.ChatComponentOfMessage")
+require("Guis.Panels.Chat.Component.ChatComponentOfAI")
 
 local MailNewComponent = require("Guis.Panels.Chat.Component.MailNewComponent")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
@@ -62,6 +63,10 @@ ChatCtrl.messages = {
 	},
 	[MessageName.CHAT_TIP_PLAYER_INFO_UPDATE] = {
 		"refreshPersistentTipMessages",
+		true
+	},
+	[MessageName.AI_CHAT_UPDATE] = {
+		"onAIChatUpdate",
 		true
 	},
 	[MessageName.CHAT_MESSAGE_UPDATE_ITEM] = {
@@ -166,6 +171,9 @@ function ChatCtrl:onCreate(info)
 	self:initializeChatContainerStates()
 
 	self.tabHideHandlers = {
+		[pg.game.chat.tabType.AI] = function()
+			self.chatComponent:hideAIChat()
+		end,
 		[pg.game.chat.tabType.Mail] = function()
 			if self.mailComponent then
 				self.mailComponent:onHide()
@@ -391,6 +399,8 @@ function ChatCtrl:selectInitialTab(shouldFocus)
 		targetButton = self.view.btnPublicUButton
 	elseif self.initTab == pg.game.chat.tabType.Mail then
 		targetButton = self.view.btnMailUButton
+	elseif self.initTab == pg.game.chat.tabType.AI then
+		targetButton = self.view.btnAIUButton
 	end
 
 	if targetButton == nil then
@@ -676,6 +686,29 @@ function ChatCtrl:resolveLegacyChannelSelection(legacyTab, legacyIndex)
 end
 
 function ChatCtrl:addListener()
+	function self.view.btnAIUButton.luaClick(navConfirm)
+		if navConfirm and self.view.btnAIUButton.isSelected then
+			return
+		end
+
+		self:notifyTabHide(pg.game.chat.tabType.AI)
+
+		self.curTabType = pg.game.chat.tabType.AI
+		self.initSelectionKey = nil
+		self.expend = false
+
+		self:hideExtensionFunc()
+		self.view.panelUComponent:TryChangePage("Tab", 6)
+		self.view.panelUComponent:TryChangePage("Expend", 0)
+		self.chatComponent:openAIChat()
+	end
+
+	function self.view.btnSendAIUButton.luaClick()
+		if self.chatComponent:isAIChat() then
+			self.chatComponent:sendAIInput()
+		end
+	end
+
 	function self.view.btnCloseUButton.luaClick()
 		if self.extensionVisible then
 			self.view.btnPrivateOtherUButton:OnClickSimulate()
@@ -1018,6 +1051,10 @@ function ChatCtrl:refreshNavFocus()
 
 	self:refreshConsoleBarState()
 
+	if self.chatComponent then
+		self.chatComponent:refreshAIHistoryState()
+	end
+
 	local btns = self.view.messageListUList:GetAllButtons()
 
 	for i = 0, btns.Length - 1 do
@@ -1071,13 +1108,13 @@ function ChatCtrl:getMessagePlayerElement(button, data)
 	local messageType = pg.game.chat.messageType
 
 	if data.tIndex == messageType.OtherPlayer or data.tIndex == messageType.SelfPlayer then
-		local playerInfo = button:GetChild("PlayerInfo")
+		local objectReference = button:GetComponent("ObjectReference")
 
-		if not playerInfo then
+		if not objectReference then
 			return
 		end
 
-		return playerInfo:GetComponent("UButton")
+		return objectReference:GetRefValue("playerInfoUButton")
 	end
 
 	if data.tIndex ~= messageType.Interact then
@@ -1157,11 +1194,13 @@ function ChatCtrl:hideExtensionFunc()
 end
 
 function ChatCtrl:getWhiteList()
-	local whiteList = {}
-
-	whiteList[UIConst.UI_ID_TEAM_ROOM] = true
-	whiteList[UIConst.UI_ID_LITTLE_FIRE_GARDEN_MANUAL] = true
-	whiteList[UIConst.UI_ID_LOTTERY] = true
+	local whiteList = {
+		[UIConst.UI_ID_TEAM_ROOM] = true,
+		[UIConst.UI_ID_LITTLE_FIRE_GARDEN_MANUAL] = true,
+		[UIConst.UI_ID_EVENT_ARK_STAR_CELEBRATION] = true,
+		[UIConst.UI_ID_LOTTERY] = true,
+		[UIConst.UI_ID_PET_EXCHANGE_WAIT] = true
+	}
 
 	if not pg.global.ui:checkUIOpen(UIConst.UI_ID_TEAM_ROOM) then
 		whiteList[UIConst.UI_ID_GAME_INSTANCE] = true
@@ -1378,10 +1417,67 @@ function ChatCtrl:onPlayerLevelChanged()
 	self:refreshChannelListInner(pg.game.chat.tabType.Public, selectionKey)
 end
 
+function ChatCtrl:onAIChatUpdate()
+	if self.chatComponent and not self.inClosing then
+		self.chatComponent:refreshAIChat()
+	end
+end
+
+function ChatCtrl:startAIChatVisit()
+	if self.inClosing then
+		return
+	end
+
+	local sessionId = pg.game.chat.aiChat.trackKey
+
+	if self.aiChatVisit then
+		if self.aiChatVisit.sessionId == sessionId then
+			return
+		end
+
+		self:reportAIChatVisit()
+	end
+
+	self.aiChatVisit = {
+		startTick = Time.getTickSecond(),
+		clickTime = os.date("%Y/%m/%d %H:%M:%S", math.floor(Time.getSecond())),
+		sessionId = sessionId
+	}
+end
+
+function ChatCtrl:reportAIChatVisit()
+	local visit = self.aiChatVisit
+
+	if not visit then
+		return
+	end
+
+	self.aiChatVisit = nil
+
+	LuaUIUtils.sendCustomLog(Const.BILogName.AI_BINI_QA_ENTRY_CLICK, {
+		entry_source = "1",
+		click_time = visit.clickTime,
+		dwell_time = math.max(0, math.floor(Time.getTickSecond() - visit.startTick)),
+		session_id = tostring(visit.sessionId)
+	})
+end
+
+function ChatCtrl:onVisibleChange(visible)
+	UICtrl.onVisibleChange(self, visible)
+
+	if not visible then
+		self:reportAIChatVisit()
+	elseif self.curTabType == pg.game.chat.tabType.AI then
+		self:startAIChatVisit()
+	end
+end
+
 function ChatCtrl:notifyTabHide(nextTabType)
 	if self.curTabType == nextTabType then
 		return
 	end
+
+	self.chatComponent:cancelSpeechRecording()
 
 	local handler = self.tabHideHandlers[self.curTabType]
 
@@ -1421,6 +1517,14 @@ end
 function ChatCtrl:refreshPlayerSpark(playerUid)
 	self.sparkAnimationPlayerUid = playerUid
 
+	local isPlayerPrivate = self.chatComponent.curSelectedChannelType == pg.game.chat.channelType.Player
+	local currentPlayerUid = isPlayerPrivate and self.chatComponent.curSelectedChannelId or nil
+	local shouldRefreshFlame = isPlayerPrivate and (playerUid == nil or tostring(playerUid) == tostring(currentPlayerUid))
+
+	if shouldRefreshFlame then
+		self:refreshPlayerSparkFlame(currentPlayerUid)
+	end
+
 	self.chatComponent:refreshPlayerSpark()
 
 	if self.friendTabComponent then
@@ -1432,6 +1536,28 @@ function ChatCtrl:refreshPlayerSpark(playerUid)
 	end
 
 	self.sparkAnimationPlayerUid = nil
+end
+
+function ChatCtrl:refreshPlayerSparkFlame(playerUid)
+	local flameUButton = self.view.flameUButton
+	local objectReference = self.view.flameUButton:GetComponent("ObjectReference")
+	local sparkUWidget = objectReference:GetRefValue("sparkUWidget")
+	local textUSDFText = objectReference:GetRefValue("textUSDFText")
+	local showSpark = LuaUIUtils.isPlayerSparkDisplayEnabled() and LuaUIUtils.getPlayerSparkInfo(playerUid) > 0
+
+	flameUButton:SetActive(showSpark)
+
+	if not showSpark then
+		return
+	end
+
+	function flameUButton.luaRenderTooltip(triggerButton, tooltip)
+		LuaUIUtils.renderPlayerSparkTooltip(triggerButton, tooltip, playerUid)
+	end
+
+	local streakDays = LuaUIUtils.renderPlayerSpark(sparkUWidget, playerUid, false, true)
+
+	ClientTextUtils.setText(textUSDFText, streakDays)
 end
 
 function ChatCtrl:refreshFriendChatGroup()
@@ -1582,7 +1708,7 @@ function ChatCtrl:getChatReportText(data)
 		return nil
 	end
 
-	return pg.getFormatText(pg.getGameString("CHAT_REPORT_MESSAGE_CONTENT"), textContent)
+	return pg.getFormatText(pg.getGameString("CHAT_REPORT_MESSAGE_CONTENT"), pg.game.chat:filterLockedHelpLinks(textContent))
 end
 
 function ChatCtrl:buildChatReportInfo(data)
@@ -1593,8 +1719,8 @@ function ChatCtrl:buildChatReportInfo(data)
 	local playerInfo = pg.game.chat:getPlayerInfo(data.playerId) or {}
 	local playerName = playerInfo.playerName or LuaUIUtils.getPlayerDisplayName(data.playerId)
 	local reportInfo = {
-		detailType = "private_chat",
 		reportType = "chat",
+		detailType = "private_chat",
 		uid = tostring(data.playerId or ""),
 		name = playerName or "",
 		content = data.textContent or playerName or "",
@@ -1733,6 +1859,7 @@ function ChatCtrl:onDestroy()
 		self.navFocusRefreshFrameId = nil
 	end
 
+	self:reportAIChatVisit()
 	self:invalidateChatContainerLoads()
 
 	self.chatContainerStates = nil
@@ -1742,6 +1869,7 @@ end
 
 function ChatCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
+	self:checkCommonSwitch()
 
 	self.initMailId = info and info.initMailId or nil
 	self.openAddFriend = info and info.openAddFriend == true
@@ -1755,6 +1883,12 @@ function ChatCtrl:onOpen(info)
 	end
 
 	self.initTab, self.initSelectionKey = self:resolveInitialChannelSelection(info)
+
+	if self.initTab == pg.game.chat.tabType.AI and not CommonSwitch.CHAT_AI then
+		self.initTab = pg.game.chat.tabType.Public
+		self.initSelectionKey = "base:" .. Const.CHAT_ATTR_WORLD.group_base
+	end
+
 	self.forceTeamChannelOnNextUpdate = info and info.forceTeamChannel == true and self.initTab == pg.game.chat.tabType.Notice or nil
 
 	if isFirstOpen then
@@ -1787,6 +1921,7 @@ function ChatCtrl:onChatRedDotMsg()
 end
 
 function ChatCtrl:checkCommonSwitch()
+	self.view.btnAIUButton:SetActive(CommonSwitch.CHAT and CommonSwitch.CHAT_AI)
 	self.view.btnMailUButton.gameObject:SetActiveEx(CommonSwitch.MAIL)
 	self.view.btnChatUButton.gameObject:SetActiveEx(CommonSwitch.CHAT)
 	self.view.btnPublicUButton.gameObject:SetActiveEx(CommonSwitch.CHAT)
@@ -1826,6 +1961,8 @@ function ChatCtrl:checkCanOpen(showNotice, data)
 end
 
 function ChatCtrl:onCommonSwitchStateChanged()
+	self:checkCommonSwitch()
+
 	if not CommonSwitch.CHAT or not CommonSwitch.MAIL then
 		self:onClose()
 		pg.global.showBubbleMessage(NoticeDef.COMMON_SWITCH_CLOSE_TIP)
@@ -1839,6 +1976,7 @@ function ChatCtrl:onClose()
 
 	self.inClosing = true
 
+	self:reportAIChatVisit()
 	self:invalidateChatContainerLoads()
 
 	if self.chatComponent then

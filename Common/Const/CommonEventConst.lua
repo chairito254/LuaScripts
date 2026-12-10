@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CommonEventConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CommonEventConst.lua
 
 local CommonEventConst = {}
 
 CommonEventConst.AutoReTriggerEventTag = {
-	playDialogueGraph = "playDialogueGraph",
 	dialogueGraphTeleport = "dialogueGraphTeleport",
 	teleportScenePosition = "teleportScenePosition",
 	appearHelp = "appearHelp",
-	startGuide = "startGuide"
+	startGuide = "startGuide",
+	playDialogueGraph = "playDialogueGraph"
 }
 CommonEventConst.MaxReTriggerCount = 10
 CommonEventConst.ReTriggerCountLimit = 500

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarBuffPanel\\HomeCarBuffPanelCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarBuffPanel\\HomeCarBuffPanelCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCarBuffPanelCtrl")
 local MessageName = require("Const.MessageName")
@@ -7,6 +7,7 @@ local UICtrl = require("Guis.UICtrl")
 local HomeCarBuffPanelCtrl = Class.LightClass("HomeCarBuffPanelCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local HomeCarBuffUIUtils = require("Utils.HomeCarBuffUIUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -85,45 +86,7 @@ function HomeCarBuffPanelCtrl:removeTooltipTimer()
 end
 
 function HomeCarBuffPanelCtrl:getMergedBuffList(addOnIdList)
-	local activeIdSet = {}
-
-	for _, id in ipairs(addOnIdList) do
-		activeIdSet[id] = true
-	end
-
-	local buffInfoByElement = {}
-
-	for index, info in ipairs(HomeAddonData) do
-		local buffInfo = buffInfoByElement[info.element]
-
-		if not buffInfo then
-			buffInfo = {
-				canGet = false,
-				num = 0,
-				index = index,
-				name = info.name,
-				element = info.element
-			}
-			buffInfoByElement[info.element] = buffInfo
-		end
-
-		if activeIdSet[index] then
-			buffInfo.num = buffInfo.num + info.num
-			buffInfo.canGet = true
-		end
-	end
-
-	local buffList = {}
-
-	for _, buffInfo in pairs(buffInfoByElement) do
-		table.insert(buffList, buffInfo)
-	end
-
-	table.sort(buffList, function(a, b)
-		return a.index < b.index
-	end)
-
-	return buffList
+	return HomeCarBuffUIUtils.getMergedBuffList(addOnIdList)
 end
 
 function HomeCarBuffPanelCtrl:getTooltipText()
@@ -132,7 +95,6 @@ function HomeCarBuffPanelCtrl:getTooltipText()
 	local curTime = Time.getSecond()
 	local endTime = pg.me.campAddOnEndTs
 	local buffIdList = pg.me.campAddOnIds or {}
-	local buffList = self:getMergedBuffList(buffIdList)
 
 	if endTime == 0 or endTime < curTime or #buffIdList == 0 then
 		-- block empty
@@ -140,13 +102,7 @@ function HomeCarBuffPanelCtrl:getTooltipText()
 		local time = ClientTextUtils.getLocalizationCountDown(math.floor(endTime - curTime))
 
 		text = text .. "\n" .. ClientTextUtils.concatByLanguage(pg.getGameString("HOMECAMP_GAIN_REMAINING_TIME"), time) .. "\n\n"
-		text = text .. pg.getFormatText(pg.getGameString("HOMECAMP_CURRENT_GAIN_EFFECT"), #buffIdList, #HomeAddonData) .. "\n"
-
-		for _, buffInfo in ipairs(buffList) do
-			if buffInfo.canGet then
-				text = text .. pg.getLocalizationText(buffInfo.name) .. " +" .. buffInfo.num .. "%\n"
-			end
-		end
+		text = text .. HomeCarBuffUIUtils.getCurrentGainEffectText()
 	end
 
 	return text

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityRule\\PetFertilityRuleCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityRule\\PetFertilityRuleCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -95,10 +95,11 @@ end
 function PetFertilityRuleCtrl:renderImgItem(button, index, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local scrollRectUScrollRect = objectReference:GetRefValue("scrollRectUScrollRect")
-	local picGroup = scrollRectUScrollRect.content.transform:Find("LayoutPic"):GetComponent("ULayoutBox")
-	local pic1 = picGroup.transform:Find("Pic1/ImgPic1"):GetComponent("UImage")
-	local pic2 = picGroup.transform:Find("Pic2/ImgPic2"):GetComponent("UImage")
-	local textContentList = scrollRectUScrollRect.content.transform:Find("List"):GetComponent("UList")
+	local contentObjectReference = scrollRectUScrollRect.content:GetComponent("ObjectReference")
+	local picGroup = contentObjectReference:GetRefValue("picGroupULayoutBox")
+	local pic1 = contentObjectReference:GetRefValue("pic1UImage")
+	local pic2 = contentObjectReference:GetRefValue("pic2UImage")
+	local textContentList = contentObjectReference:GetRefValue("textContentUList")
 
 	if #data.pictures <= 0 then
 		picGroup.gameObject:SetActiveEx(false)

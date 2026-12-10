@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\ST_Wild_10501_Gohome.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\ST_Wild_10501_Gohome.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Wild_10501_Gohome = {
 	behavior = {
-		agenttype = "CombatAgent",
+		version = 5,
 		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/ST_Wild_10501_Gohome",
-		version = 5,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				name = "tBornPos",
 				value = "0:",
+				name = "tBornPos",
 				type = "vector<float>",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Selector",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "9",
 						class = "Sequence",
+						id = "9",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "10",
 									class = "Action",
+									id = "10",
 									properties = {
 										{
 											Method = {
@@ -62,8 +62,8 @@ local ST_Wild_10501_Gohome = {
 							},
 							{
 								node = {
-									id = "2",
 									class = "Action",
+									id = "2",
 									properties = {
 										{
 											Method = {
@@ -88,8 +88,8 @@ local ST_Wild_10501_Gohome = {
 							},
 							{
 								node = {
-									id = "11",
 									class = "Action",
+									id = "11",
 									properties = {
 										{
 											Method = {
@@ -118,15 +118,15 @@ local ST_Wild_10501_Gohome = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Sequence",
+						id = "3",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "7",
 									class = "Assignment",
+									id = "7",
 									properties = {
 										{
 											CastRight = "false"
@@ -148,8 +148,8 @@ local ST_Wild_10501_Gohome = {
 							},
 							{
 								node = {
-									id = "8",
 									class = "Action",
+									id = "8",
 									properties = {
 										{
 											Method = {
@@ -177,8 +177,8 @@ local ST_Wild_10501_Gohome = {
 							},
 							{
 								node = {
-									id = "12",
 									class = "Action",
+									id = "12",
 									properties = {
 										{
 											Method = {
@@ -206,8 +206,8 @@ local ST_Wild_10501_Gohome = {
 							},
 							{
 								node = {
-									id = "13",
 									class = "Action",
+									id = "13",
 									properties = {
 										{
 											Method = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarMain\\AvatarMainModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarMain\\AvatarMainModel.lua
 
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
@@ -7,8 +7,8 @@ local AvatarPresetData = require("Data.avatar_preset_data")
 local AvatarMainModel = Class.LightClass("AvatarMainModel", UIModel)
 
 AvatarMainModel.GENDER = {
-	BOY = 21,
-	GIRL = 11
+	GIRL = 11,
+	BOY = 21
 }
 
 function AvatarMainModel:getPresetList(body)

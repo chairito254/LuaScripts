@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91521994.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91521994.lua
 
 return {
 	startNodeId = 1,
@@ -71,12 +71,12 @@ return {
 			fields = {
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91522009,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0
+				recombineQuality = 0,
+				fStop = 4,
+				cameraId = 91522009
 			},
 			flowIn = {
 				In = 0

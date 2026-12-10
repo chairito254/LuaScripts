@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Melee.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Melee.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Melee = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Melee",
+		useForRoute = false,
 		version = 20,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "disToTgtForSkillMon",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "goBackDist",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -1977,11 +1977,11 @@ local ST_Monster_AutoCombat_Melee = {
 																																				properties = {},
 																																				attachments = {
 																																					{
-																																						id = "135",
 																																						transition = false,
+																																						id = "135",
+																																						class = "Precondition",
 																																						effector = false,
 																																						precondition = true,
-																																						class = "Precondition",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -2406,11 +2406,11 @@ local ST_Monster_AutoCombat_Melee = {
 																														properties = {},
 																														attachments = {
 																															{
-																																id = "135",
 																																transition = false,
+																																id = "135",
+																																class = "Precondition",
 																																effector = false,
 																																precondition = true,
-																																class = "Precondition",
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -2504,11 +2504,11 @@ local ST_Monster_AutoCombat_Melee = {
 																																										properties = {},
 																																										attachments = {
 																																											{
-																																												id = "104",
 																																												transition = false,
+																																												id = "104",
+																																												class = "Precondition",
 																																												effector = false,
 																																												precondition = true,
-																																												class = "Precondition",
 																																												properties = {
 																																													{
 																																														BinaryOperator = "And"
@@ -2614,11 +2614,11 @@ local ST_Monster_AutoCombat_Melee = {
 																																										properties = {},
 																																										attachments = {
 																																											{
-																																												id = "109",
 																																												transition = false,
+																																												id = "109",
+																																												class = "Precondition",
 																																												effector = false,
 																																												precondition = true,
-																																												class = "Precondition",
 																																												properties = {
 																																													{
 																																														BinaryOperator = "And"

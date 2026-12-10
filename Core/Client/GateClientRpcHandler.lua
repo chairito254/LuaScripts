@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\GateClientRpcHandler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\GateClientRpcHandler.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -311,8 +311,8 @@ function GateClientRpcHandler:createChannelEntity(entityType, initData, entityId
 
 			owner.server = nil
 			self.serverProxy.owner = nil
-		elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("serverProxy has no owner")
+		else
+			logger:info("serverProxy has no owner")
 		end
 	else
 		self.serverProxy = ServerProxy(self)

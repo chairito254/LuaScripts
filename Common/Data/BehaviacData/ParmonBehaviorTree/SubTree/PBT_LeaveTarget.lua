@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LeaveTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LeaveTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_LeaveTarget = {
 	behavior = {
-		version = 10,
 		name = "ParmonBehaviorTree/SubTree/PBT_LeaveTarget",
 		useForRoute = false,
+		version = 10,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				name = "tTargetActorId",
+				type = "int",
 				const = 0,
 				value = "0",
-				type = "int"
+				name = "tTargetActorId"
 			},
 			{
-				name = "tLeaveDistance",
+				type = "float",
 				const = 5,
 				value = "5",
-				type = "float"
+				name = "tLeaveDistance"
 			},
 			{
-				name = "tSpeed",
+				type = "float",
 				const = 4,
 				value = "4",
-				type = "float"
+				name = "tSpeed"
 			},
 			{
-				name = "tSpeedRateType",
-				value = "Mid",
 				type = "SpeedRateType",
+				value = "Mid",
+				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				name = "tMaxTime",
+				type = "float",
 				const = 10,
 				value = "10",
-				type = "float"
+				name = "tMaxTime"
 			}
 		},
 		attachments = {},

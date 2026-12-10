@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientFishingCaptureDungeon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientFishingCaptureDungeon.lua
 
 local Class = require("Core.Framework.Class")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
@@ -6,12 +6,13 @@ local Time = require("Core.Common.Time")
 local ClientPveDungeon = require("Entities.SpaceEntities.ClientPveDungeon")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local BossTitleTrapInvisibleOwner = require("Utils.BossTitleTrapInvisibleOwner")
-local ActivityUtils = require("Common.Utils.ActivityUtils")
-local ActivityConst = require("Common.Const.ActivityConst")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local Phase = FishingCaptureConst.Phase
 local ClientFishingCaptureDungeon = Class.Class("ClientFishingCaptureDungeon", ClientPveDungeon)
 
 function ClientFishingCaptureDungeon:init(dict)
+	self.activityPhase = dict.activityPhase
+
 	ClientFishingCaptureDungeon.super.init(self, dict)
 	BossTitleTrapInvisibleOwner.forceReleaseAll()
 
@@ -68,14 +69,8 @@ function ClientFishingCaptureDungeon:_showPhaseCountDown(remainTime)
 		return
 	end
 
-	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
-	local phase = activityData and activityData:getCurPhase()
-
-	if not phase or phase <= 0 then
-		return
-	end
-
-	local activityInfo = FishingCaptureActivityData and FishingCaptureActivityData[phase]
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase()
+	local activityInfo = FishingCaptureActivityData[phase]
 	local warnDuration = activityInfo and activityInfo.battleWarnDuration or 0
 
 	pg.global.ui.tips:showCountDown(remainTime, "fishingCapture", {

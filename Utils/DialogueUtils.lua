@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DialogueUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DialogueUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -6,6 +6,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local DialogueConst = require("Const.DialogueConst")
+local DialogueCamera = require("GameApp.Communication.DialogueCamera")
 local UIConst = require("Const.UIConst")
 local lume = require("Core.Common.lume")
 local PuppetData = require("Data.puppet_data")
@@ -130,49 +131,6 @@ function DialogueUtils.getNpcEntityByTemplateId(templateId, priorityList)
 	return npcEntity
 end
 
-function DialogueUtils.calculateClosestInitialRotation(playerPos, npcPos)
-	Vector3.enableCreateFromCache()
-
-	local player2NpcDir = npcPos - playerPos
-
-	player2NpcDir.y = 0
-
-	player2NpcDir:SetNormalize()
-
-	local cameraPosX, cameraPosY, cameraPosZ = pg.global.cameraMgr:GetWorldCameraPositionEx()
-	local cameraPos = Vector3(cameraPosX, cameraPosY, cameraPosZ)
-	local player2CameraDir = cameraPos - playerPos
-
-	player2CameraDir.y = 0
-
-	player2CameraDir:SetNormalize()
-
-	local isRight = Vector3.Cross(player2NpcDir, player2CameraDir).y < 0
-	local angle = Vector3.Angle(player2NpcDir, player2CameraDir)
-	local resultDir
-	local xRotBiasSign = player2NpcDir.z > 0 and 1 or -1
-
-	if isRight then
-		if angle <= 90 then
-			resultDir = Quaternion.Euler(xRotBiasSign * -20, -20, 0):MulVec3(-player2NpcDir)
-		else
-			resultDir = Quaternion.Euler(xRotBiasSign * 20, 20, 0):MulVec3(player2NpcDir)
-		end
-	elseif angle <= 90 then
-		resultDir = Quaternion.Euler(xRotBiasSign * -20, 20, 0):MulVec3(-player2NpcDir)
-	else
-		resultDir = Quaternion.Euler(xRotBiasSign * 20, -20, 0):MulVec3(player2NpcDir)
-	end
-
-	Vector3.disableCreateFromCache()
-
-	if Vector3.SqrMagnitude(resultDir) < 0.001 then
-		return pg.pawn:getRotation()
-	end
-
-	return Quaternion.LookRotation(resultDir, Vector3.up)
-end
-
 function DialogueUtils.getPetBodySizeTypeCamAnimStr(ent)
 	local bodySizeType = ClientUtils.getPetBodySizeType(ent)
 
@@ -191,22 +149,36 @@ function DialogueUtils.enterGroupCameraMode(modeType, entityIds)
 	end
 
 	local playerPos = pg.pawn:getPosition()
-	local cameraLookAtPos = playerPos
+	local entities = {
+		pg.pawn
+	}
+	local getEntity = pg.getEntity
+	local cameraLookAtPos = playerPos:Clone()
 
 	for _, npcId in ipairs(entityIds) do
-		local npcEntity = pg.getEntity(npcId)
+		local npcEntity = getEntity(npcId)
 
-		if npcEntity then
+		if npcEntity ~= nil then
+			entities[#entities + 1] = npcEntity
 			cameraLookAtPos = cameraLookAtPos + npcEntity:getPosition()
 		end
 	end
 
-	cameraLookAtPos = cameraLookAtPos / (#entityIds + 1)
-	cameraLookAtPos.y = cameraLookAtPos.y + pg.pawn:getHeight()
+	if DialogueCamera.hasDialogueParticipants(pg.game.camera.npcDialogueCameraMode, entities) == true then
+		return
+	end
 
-	local initRot = DialogueUtils.calculateClosestInitialRotation(playerPos, cameraLookAtPos)
+	cameraLookAtPos = cameraLookAtPos / #entities
 
-	pg.game.camera.npcDialogueCameraMode:enableFreedomCamera(true, initRot, cameraLookAtPos, 3, 5, 4, 45)
+	local initRot = DialogueCamera.calculateClosestInitialRotation(playerPos, cameraLookAtPos)
+	local originalFocus = cameraLookAtPos + Vector3(0, pg.pawn:getHeight(), 0)
+
+	DialogueCamera.enterAdaptiveDialogueCamera(entities, initRot, 45, {
+		minDistance = 3,
+		distance = 4,
+		maxDistance = 5,
+		focusPosition = originalFocus
+	})
 	pg.game.camera:setDofEnable(CameraConst.DofStateKeys.Dialogue_AniimoSmall, true)
 
 	local targetDir = cameraLookAtPos - playerPos
@@ -342,7 +314,7 @@ function DialogueUtils.getDialogueDuration(chatType, dialogueId, curIndex)
 
 	chatType = chatType or curDialogue[curIndex or 1].chatType
 
-	if DialogueConst.ChatType.BLACK_SCREEN == chatType or DialogueConst.ChatType.WHITE_SCREEN == chatType then
+	if DialogueConst.ChatType.BLACK_SCREEN == chatType or DialogueConst.ChatType.WHITE_SCREEN == chatType or DialogueConst.ChatType.SANDBOX_SCREEN == chatType then
 		duration = 4
 
 		return duration
@@ -376,31 +348,39 @@ function DialogueUtils.getAudioName(dialogueId, index)
 		return nil
 	end
 
-	return curDialogueData[index or 1].audioName
+	local dialogueItem = curDialogueData[index or 1]
+
+	if dialogueItem then
+		return dialogueItem.audioName
+	else
+		return nil
+	end
 end
 
-function DialogueUtils.getAudioDuration(dialogueId, index, customAudioName)
+function DialogueUtils.getAudioDuration(dialogueId, index, customAudioName, defaultDuration)
 	local audioName = customAudioName
 
 	if audioName == nil then
 		if dialogueId == nil or dialogueId == 0 then
-			return -1
+			return defaultDuration or -1
 		end
 
 		audioName = DialogueUtils.getAudioName(dialogueId, index)
 	end
 
 	if audioName then
-		local audioDuration = pg.game.audio.mgrInst.soundFactory:GetDuration(audioName)
+		local audioDuration = pg.game.audio.mgrInst.soundFactory:GetDuration(audioName) or 0
 
-		if audioDuration < 0.01 then
-			audioDuration = DialogueUtils.getDialogueDuration(nil, dialogueId, index) or 2
+		if audioDuration >= 0.01 then
+			return audioDuration
 		end
 
-		return math.max(audioDuration, 2)
+		audioDuration = DialogueUtils.getDialogueDuration(nil, dialogueId, index) or defaultDuration or 2
+
+		return math.max(audioDuration, defaultDuration or 2)
 	end
 
-	return -1
+	return defaultDuration or -1
 end
 
 function DialogueUtils.isHuman(ent)

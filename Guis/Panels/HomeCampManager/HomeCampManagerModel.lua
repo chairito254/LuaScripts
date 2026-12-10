@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampManagerModel")
@@ -17,7 +17,7 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 
 function HomeCampManagerModel:getCampCarEnt()
 	local carUid = pg.me and pg.me.uid
@@ -56,7 +56,7 @@ function HomeCampManagerModel:m_setCacheCopyCampPetIds()
 
 	self.m_petIds = campCarEnt:getCampCopyPetIds() or {}
 
-	HomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
+	ClientHomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
 end
 
 function HomeCampManagerModel:getUICacheCampPetIds()
@@ -168,7 +168,7 @@ function HomeCampManagerModel:addCacheCampPetId(petId)
 	self.m_petIds = self.m_petIds or {}
 
 	table.insert(self.m_petIds, petId)
-	HomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
+	ClientHomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
 end
 
 function HomeCampManagerModel:removeCacheCampPetIds(petIds)
@@ -194,7 +194,7 @@ function HomeCampManagerModel:removeCacheCampPetIds(petIds)
 		table.remove(self.m_petIds, v)
 	end
 
-	HomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
+	ClientHomeCampUtils.setCacheHomeCampPetIds(self.m_petIds)
 end
 
 function HomeCampManagerModel:setCacheCampPet(sucCb, failCb)

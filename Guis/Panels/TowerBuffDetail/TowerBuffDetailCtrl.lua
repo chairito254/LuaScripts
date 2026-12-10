@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerBuffDetail\\TowerBuffDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerBuffDetail\\TowerBuffDetailCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -18,8 +18,8 @@ local ExtraRandomBuffCondition = require("Data.extra_random_buff_condition")
 local Const = require("Common.Const.Const")
 
 TowerBuffDetailCtrl.TitleTab = {
-	Buff = 0,
-	RogueSkill = 1
+	RogueSkill = 1,
+	Buff = 0
 }
 TowerBuffDetailCtrl.messages = {}
 

@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\stamina_config_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\stamina_config_data.lua
 
 local StaminaConst = {}
 
 StaminaConst.StaminaCostType = {
-	None = 0,
 	COST_BY_TIME = 3,
-	COST_ON_ENTER = 1
+	COST_ON_ENTER = 1,
+	None = 0
 }
 StaminaConst.StaminaCostConfig = {
 	Default = {
@@ -90,9 +90,9 @@ StaminaConst.StaminaCostConfig = {
 		},
 		Move = {
 			[StaminaConst.StaminaCostType.COST_BY_TIME] = {
+				cost_h = 15,
 				cost_v = 66,
-				CostRateNotInCombat = 0.3333333,
-				cost_h = 15
+				CostRateNotInCombat = 0.3333333
 			}
 		},
 		Dash = {
@@ -125,9 +125,9 @@ StaminaConst.StaminaCostConfig = {
 	},
 	Sneak = {
 		Move = {
+			CanRecover = true,
 			EnterWithoutCost = true,
 			CostRateNotInCombat = 0,
-			CanRecover = true,
 			[StaminaConst.StaminaCostType.COST_ON_ENTER] = {
 				cost = 30
 			},
@@ -136,9 +136,9 @@ StaminaConst.StaminaCostConfig = {
 			}
 		},
 		Default = {
+			CanRecover = true,
 			EnterWithoutCost = true,
 			CostRateNotInCombat = 0,
-			CanRecover = true,
 			[StaminaConst.StaminaCostType.COST_ON_ENTER] = {
 				cost = 30
 			},

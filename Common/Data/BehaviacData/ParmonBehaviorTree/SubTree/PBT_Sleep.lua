@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Sleep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Sleep.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Sleep = {
 	behavior = {
-		version = 6,
 		useForRoute = true,
+		version = 6,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Sleep",
 		properties = {},
@@ -13,20 +13,20 @@ local PBT_Sleep = {
 			{
 				value = "7",
 				type = "float",
-				name = "sleepTimeOut",
-				const = 7
+				const = 7,
+				name = "sleepTimeOut"
 			},
 			{
 				value = "true",
 				type = "bool",
-				name = "tShowEmojiBubble",
-				const = true
+				const = true,
+				name = "tShowEmojiBubble"
 			},
 			{
 				value = "false",
 				type = "bool",
-				name = "tisLoop",
-				const = false
+				const = false,
+				name = "tisLoop"
 			}
 		},
 		attachments = {},
@@ -36,11 +36,11 @@ local PBT_Sleep = {
 			properties = {},
 			attachments = {
 				{
-					precondition = false,
 					transition = false,
 					id = "8",
 					class = "Effector",
 					effector = true,
+					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"
@@ -64,11 +64,11 @@ local PBT_Sleep = {
 					}
 				},
 				{
-					precondition = false,
 					transition = false,
 					id = "10",
 					class = "Effector",
 					effector = true,
+					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"
@@ -264,11 +264,11 @@ local PBT_Sleep = {
 						},
 						attachments = {
 							{
-								precondition = false,
 								transition = false,
 								id = "10",
 								class = "Effector",
 								effector = true,
+								precondition = false,
 								properties = {
 									{
 										Operator = "Invalid"

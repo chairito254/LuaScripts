@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\Component\\HomelandViewCtrlComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\Component\\HomelandViewCtrlComponent.lua
 
+local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local HomeTypeData = require("Data.home_type_data")
@@ -12,9 +13,24 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HotKeyConst = require("Const.HotkeyConst")
 local ClientConst = require("Const.ClientConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
 local HomelandViewCtrlComponent = Class.LightClass("HomelandViewCtrlComponent", UIComponent)
+
+HomelandViewCtrlComponent.DECORATE_MODE_TEXT = {
+	[ClientConst.HomeDecorateMode.All] = {
+		tip = "HOMELAND_DECORATE_ALL_TIP"
+	},
+	[ClientConst.HomeDecorateMode.Furniture] = {
+		tip = "HOMELAND_DECORATE_FURNITURE_TIP",
+		label = "HOMELAND_DECORATE_FURNITURE"
+	},
+	[ClientConst.HomeDecorateMode.Material] = {
+		tip = "HOMELAND_DECORATE_MATERIAL_TIP",
+		label = "HOMELAND_DECORATE_MATERIAL"
+	}
+}
 
 function HomelandViewCtrlComponent:onCtor(info)
 	HomelandViewCtrlComponent.super.onCtor(self, info)
@@ -40,6 +56,14 @@ function HomelandViewCtrlComponent:onDestroy()
 	HomelandViewCtrlComponent.super.onDestroy(self)
 
 	self.isDestroyed = true
+
+	self:resetGamepadCameraInput()
+
+	if self.gamepadCameraTimer then
+		self.ctrl:killTimer(self.gamepadCameraTimer)
+
+		self.gamepadCameraTimer = nil
+	end
 
 	if self.gamepadZoomInTimer then
 		self.ctrl:killTimer(self.gamepadZoomInTimer)
@@ -70,6 +94,8 @@ function HomelandViewCtrlComponent:setEnable(enable)
 	self:refreshMobileControl()
 
 	if not enable then
+		self:resetGamepadCameraInput()
+
 		if self.gamepadZoomInTimer then
 			self.ctrl:killTimer(self.gamepadZoomInTimer)
 
@@ -101,6 +127,10 @@ function HomelandViewCtrlComponent:initView()
 	cameraMoveBinding.actionPath = HotKeyConst.INPUT_MAP_ACTION_KEY.Move
 
 	function cameraMoveBinding.luaTrigger(inputInfo)
+		if self.gamepadCameraControls and pg.game.input:isUsingGamepad() then
+			return true
+		end
+
 		if pg.global.inputMgr:GetVirtualMouseActiveSelf() then
 			return
 		end
@@ -223,7 +253,7 @@ function HomelandViewCtrlComponent:initView()
 		end
 
 		if self.onSelectEnt then
-			local selectEnt = self.editor:trySelectEntity(screenPos, self.selectType)
+			local selectEnt = self.editor:trySelectEntity(screenPos, self.selectType, self.isMultiSelect and self.editor.multiSelectEntities)
 
 			self.onSelectEnt(selectEnt)
 		end
@@ -286,22 +316,344 @@ function HomelandViewCtrlComponent:initView()
 		end
 	end
 
-	if self.moveJoyStick then
-		function self.moveJoyStick.luaValueChanged(x, y, z)
-			if not self.enable then
-				return
+	self:bindMoveJoystick(self.moveJoyStick)
+end
+
+function HomelandViewCtrlComponent:canUseGamepadCamera()
+	local nav = pg.global.navMgr
+	local group = nav and nav.CurrentFocusedGroupName
+
+	return self.gamepadCameraControls and not self.isDestroyed and self.enable and pg.game.input:isUsingGamepad() and (not self.ctrl.itemListComponent or not self.ctrl.itemListComponent.isExpand) and self.ctrl.sliderMode == nil and group ~= "LeftTop" and group ~= "CenterTop" and (not nav or not nav:IsInModalGroup())
+end
+
+function HomelandViewCtrlComponent:resetGamepadCameraInput()
+	if not self.gamepadCameraControls then
+		return
+	end
+
+	local wasModifier = self.gamepadCameraModifier
+
+	self.gamepadCameraModifier = false
+	self.gamepadCameraActive = false
+	self.gamepadLeftY = 0
+	self.gamepadRightX, self.gamepadRightY = 0, 0
+	self.gamepadDpadX, self.gamepadDpadY = 0, 0
+	self.gamepadHeightDirection, self.gamepadHeightElapsed = 0, 0
+
+	self.editor:handleMove(0, 0)
+	pg.game.input:setViewAxisByDeltaPixel(0, 0)
+
+	if wasModifier then
+		self.ctrl:refreshGamepadCameraCursor()
+	end
+end
+
+function HomelandViewCtrlComponent:tickGamepadCamera()
+	if not self:canUseGamepadCamera() then
+		if self.gamepadCameraActive or self.gamepadCameraModifier then
+			self:resetGamepadCameraInput()
+		end
+
+		return
+	end
+
+	self.gamepadCameraActive = true
+
+	local dt = Time.unscaledDeltaTime
+	local x, y = self.gamepadRightX or 0, self.gamepadRightY or 0
+
+	if self.gamepadCameraModifier then
+		pg.game.input:setViewAxisByDeltaPixel(0, 0)
+
+		if math.abs(y) > 0.15 then
+			self.editor:handleZoom(-y * 48 * dt)
+		end
+
+		self.editor:handleMove(self.gamepadDpadX or 0, self.gamepadDpadY or 0)
+
+		local leftY = self.gamepadLeftY or 0
+		local direction = math.abs(leftY) >= 0.5 and (leftY > 0 and 1 or -1) or 0
+
+		if direction ~= (self.gamepadHeightDirection or 0) then
+			self.gamepadHeightDirection, self.gamepadHeightElapsed = direction, 0
+
+			if direction ~= 0 then
+				self:changeCameraHeight(direction)
+			end
+		elseif direction ~= 0 then
+			self.gamepadHeightElapsed = (self.gamepadHeightElapsed or 0) + dt
+
+			if self.gamepadHeightElapsed >= 0.2 then
+				self.gamepadHeightElapsed = self.gamepadHeightElapsed % 0.2
+
+				self:changeCameraHeight(direction)
+			end
+		end
+	else
+		self.editor:handleMove(0, 0)
+
+		self.gamepadHeightDirection, self.gamepadHeightElapsed = 0, 0
+
+		pg.game.input:setViewAxisByDeltaPixel(x * 10, y * 10)
+	end
+end
+
+function HomelandViewCtrlComponent:initGamepadCameraControls()
+	if self.gamepadCameraControls then
+		return
+	end
+
+	self.gamepadCameraControls = true
+
+	self:resetGamepadCameraInput()
+
+	for _, name in ipairs({
+		"gamepadZoomInBinding",
+		"gamepadZoomOutBinding"
+	}) do
+		local binding = KeyBindingPro.GetOrAddKeyBindingByName(self.uWidget.gameObject, name)
+
+		binding.enabled = false
+		binding.luaTrigger = nil
+	end
+
+	local function bind(name, path, callback)
+		local binding = KeyBindingPro.GetOrAddKeyBindingByName(self.uWidget.gameObject, name)
+
+		binding.isVirtual = true
+		binding.priority = 1
+		binding.actionPath = path
+
+		function binding.luaTrigger(inputInfo)
+			if inputInfo.phase == "Checked" then
+				if not self:canUseGamepadCamera() then
+					return true
+				end
+
+				local needsModifier = path == "Raw/GamepadLeftStickMove" or path == "Raw/GamepadDPad"
+
+				return needsModifier and not self.gamepadCameraModifier or false
 			end
 
-			self.editor:handleMove(x, y)
+			if inputInfo.phase ~= "Performed" and inputInfo.phase ~= "Canceled" then
+				return true
+			end
+
+			if not self:canUseGamepadCamera() then
+				self:resetGamepadCameraInput()
+
+				return true
+			end
+
+			return callback(inputInfo)
 		end
+	end
+
+	bind("gamepadCameraModifier", "Raw/GamepadLeftTrigger", function(info)
+		self.gamepadCameraModifier = info.phase == "Performed" and info.isPressed == true
+
+		if not self.gamepadCameraModifier then
+			self.gamepadHeightDirection, self.gamepadHeightElapsed = 0, 0
+
+			self.editor:handleMove(0, 0)
+		end
+
+		pg.game.input:setViewAxisByDeltaPixel(0, 0)
+		self.ctrl:refreshGamepadCameraCursor()
+
+		return false
+	end)
+	bind("gamepadRotateBinding", "Raw/GamepadRightStickMove", function(info)
+		local value = info.valueVec2
+
+		self.gamepadRightX = info.phase == "Performed" and value.x or 0
+		self.gamepadRightY = info.phase == "Performed" and value.y or 0
+
+		if info.phase == "Canceled" then
+			pg.game.input:setViewAxisByDeltaPixel(0, 0)
+		end
+
+		return false
+	end)
+	bind("gamepadCameraHeight", "Raw/GamepadLeftStickMove", function(info)
+		self.gamepadLeftY = info.phase == "Performed" and info.valueVec2.y or 0
+
+		return not self.gamepadCameraModifier
+	end)
+	bind("gamepadCameraPan", "Raw/GamepadDPad", function(info)
+		local value = info.valueVec2
+
+		self.gamepadDpadX = info.phase == "Performed" and value.x or 0
+		self.gamepadDpadY = info.phase == "Performed" and value.y or 0
+
+		if info.phase == "Canceled" then
+			self.editor:handleMove(0, 0)
+		end
+
+		return not self.gamepadCameraModifier
+	end)
+
+	self.gamepadCameraTimer = self.ctrl:startTimer(function()
+		self:tickGamepadCamera()
+	end, 0, true)
+end
+
+function HomelandViewCtrlComponent:bindMoveJoystick(joystick)
+	local previousJoystick = self.moveJoyStick
+
+	if NotNil(previousJoystick) and previousJoystick ~= joystick then
+		previousJoystick.luaValueChanged = nil
+	end
+
+	if IsNil(joystick) then
+		self.moveJoyStick = nil
+
+		return
+	end
+
+	self.moveJoyStick = joystick
+
+	function joystick.luaValueChanged(x, y, z)
+		if self.isDestroyed or not self.enable then
+			return
+		end
+
+		self.editor:handleMove(x, y)
 	end
 end
 
 function HomelandViewCtrlComponent:initCameraHeight()
+	self:initGamepadCameraControls()
+
 	self.cameraHeightTimers = {}
 
-	self:initCameraHeightSelector()
-	self:initCameraHeightInput()
+	local height = math.max(0, math.min(self.ctrl.cameraHeight, Const.HOMELAND_EDITOR_CAMERA_HEIGHT_MAX_INDEX))
+
+	self.ctrl.cameraHeight = height
+
+	self.editor:setCameraHeightOffset(height)
+	self.editor:setCameraHeightLimit(height)
+end
+
+function HomelandViewCtrlComponent:switchWallDisplayMode()
+	local mode = (self.ctrl.displayMode + 1) % 3
+
+	self.ctrl.displayMode = mode
+
+	self.editor:setDisplayHideMode(mode)
+
+	if self.onWallDisplayModeChanged then
+		self.onWallDisplayModeChanged()
+	end
+
+	self.editor:refreshHeightHide()
+	self:refreshWallDisplayButton()
+
+	local key = mode == 0 and "HOMELAND_EDITOR_FULL_DISPLAY" or mode == 1 and "HOMELAND_EDITOR_SEMI_HIDDEN" or "HOMELAND_EDITOR_FULL_HIDDEN"
+
+	pg.global.ui.tips:showTextTip(pg.getGameString(key))
+end
+
+function HomelandViewCtrlComponent:refreshDecorateControls(syncModes, hide)
+	if not self.btnBuild then
+		return
+	end
+
+	local visible = not hide and not self.ctrl.carGroup and self.ctrl.areaId == Const.HOMELAND_AREA_TYPE.BUILD
+
+	self.btnBuild:SetActive(visible)
+	self.view.btnDisplayUButton:SetActive(visible)
+
+	if syncModes and not self.ctrl.carGroup then
+		self:refreshWallDisplayButton()
+		self:refreshDecorateModeButton()
+	end
+end
+
+function HomelandViewCtrlComponent:refreshWallDisplayButton()
+	local wallMode = self.editor.displayHideMode
+
+	self.view.btnDisplayUButton:TryChangePage("Dispaly", wallMode)
+
+	if wallMode == 1 then
+		ClientTextUtils.setText(self.txtWallMode, pg.getGameString("HOMELAND_WALL_SEMI_HIDDEN_LABEL"))
+	elseif wallMode == 2 then
+		ClientTextUtils.setText(self.txtWallMode, pg.getGameString("HOMELAND_WALL_FULL_HIDDEN_LABEL"))
+	end
+end
+
+function HomelandViewCtrlComponent:refreshDecorateModeButton()
+	local mode = self.editor.decorateMode
+
+	self.btnBuild:TryChangePage("Dispaly", mode)
+
+	local key = HomelandViewCtrlComponent.DECORATE_MODE_TEXT[mode].label
+
+	if key then
+		ClientTextUtils.setText(self.txtBuildMode, pg.getGameString(key))
+	end
+end
+
+function HomelandViewCtrlComponent:loadDecorateControls(refreshPageControls)
+	local ctrl = self.ctrl
+	local view = self.view
+	local container = view.boxDecorateUContainer
+
+	container:SetActive(true)
+	UIContainerAsyncUtils.load(container, nil, function()
+		return ctrl.viewCtrlComponent == self and not ctrl:checkUIClosing()
+	end, function(content)
+		local refs = content:GetComponent("ObjectReference")
+
+		view.btnDisplayUButton = refs:GetRefValue("btnDisplayUButton")
+		view.selectorMetreUSelector = refs:GetRefValue("selectorMetreUSelector")
+		view.txtCameraHeightUSDFText = refs:GetRefValue("txtNumUSDFText")
+		view.txtMUSDFText = refs:GetRefValue("txtMUSDFText")
+		view.txtMetreUSDFText = refs:GetRefValue("txtMetreUSDFText")
+		view.txtDisplayUSDFText = refs:GetRefValue("txtDisplayUSDFText")
+		self.btnBuild = refs:GetRefValue("btnBuildUButton")
+		self.txtBuildMode = refs:GetRefValue("txtBuildModeUSDFText")
+		self.txtWallMode = refs:GetRefValue("txtDisplayModeUSDFText")
+
+		ClientTextUtils.setText(refs:GetRefValue("txtBuildUSDFText"), pg.getGameString("HOMELAND_DECORATE_MODE"))
+		ClientTextUtils.setText(view.txtDisplayUSDFText, pg.getGameString("HOME_BUILD_WALL_DISPLAY_DESC"))
+		ClientTextUtils.setText(view.txtMetreUSDFText, pg.getGameString("HOME_BUILD_CAMERA_HEIGHT_DESC"))
+
+		if self.ctrl.carGroup then
+			view.btnDisplayUButton.luaClick = nil
+			self.btnBuild.luaClick = nil
+		else
+			function view.btnDisplayUButton.luaClick()
+				self:switchWallDisplayMode()
+			end
+
+			function self.btnBuild.luaClick()
+				if self.canSwitchDecorateMode and not self.canSwitchDecorateMode() then
+					return
+				end
+
+				if not self.editor:cycleDecorateMode() then
+					return
+				end
+
+				if self.onDecorateModeChanged then
+					self.onDecorateModeChanged()
+				end
+
+				self:refreshDecorateModeButton()
+				pg.global.ui.tips:showTextTip(pg.getGameString(HomelandViewCtrlComponent.DECORATE_MODE_TEXT[self.editor.decorateMode].tip))
+			end
+		end
+
+		self:initCameraHeightSelector()
+		self:initCameraHeightInput()
+
+		if refreshPageControls then
+			refreshPageControls(self.ctrl, true)
+		else
+			self:refreshDecorateControls(true)
+		end
+	end)
 end
 
 function HomelandViewCtrlComponent:initCameraHeightInput()
@@ -456,19 +808,17 @@ function HomelandViewCtrlComponent:initCameraHeightSelector()
 		end
 	end
 
-	local initIndex = math.max(0, math.min(self.ctrl.cameraHeight, Const.HOMELAND_EDITOR_CAMERA_HEIGHT_MAX_INDEX))
-
-	self.view.selectorMetreUSelector.selectedIndex = initIndex
-	self.ctrl.cameraHeight = initIndex
-
-	ClientTextUtils.setText(self.view.txtCameraHeightUSDFText, initIndex)
+	self:refreshCameraHeight()
 	ClientTextUtils.setText(self.view.txtMUSDFText, "M")
-	self.editor:setCameraHeightOffset(initIndex)
-	self.editor:setCameraHeightLimit(initIndex)
 end
 
 function HomelandViewCtrlComponent:changeCameraHeight(delta)
 	local selector = self.view.selectorMetreUSelector
+
+	if not selector then
+		return
+	end
+
 	local targetIndex = math.max(0, math.min(self.ctrl.cameraHeight + delta, Const.HOMELAND_EDITOR_CAMERA_HEIGHT_MAX_INDEX))
 
 	if selector.isPopup and self.cameraHeightPopupList then
@@ -488,16 +838,20 @@ function HomelandViewCtrlComponent:refreshCameraHeight()
 
 	local selector = self.view.selectorMetreUSelector
 
-	if selector.selectedIndex ~= self.ctrl.cameraHeight then
-		selector:ForceSelect(self.ctrl.cameraHeight)
-	else
-		ClientTextUtils.setText(self.view.txtCameraHeightUSDFText, self.ctrl.cameraHeight)
+	if not selector then
+		return
 	end
+
+	if selector.selectedIndex ~= self.ctrl.cameraHeight then
+		selector:ForceSelect(self.ctrl.cameraHeight, false)
+	end
+
+	ClientTextUtils.setText(self.view.txtCameraHeightUSDFText, self.ctrl.cameraHeight)
 end
 
 function HomelandViewCtrlComponent:selectScreenCenter()
 	local screenCenter = Vector2(Screen.width * 0.5, Screen.height * 0.5)
-	local selectEnt = self.editor:trySelectEntity(screenCenter, self.selectType)
+	local selectEnt = self.editor:trySelectEntity(screenCenter, self.selectType, self.isMultiSelect and self.editor.multiSelectEntities)
 
 	self.onSelectEnt(selectEnt)
 end

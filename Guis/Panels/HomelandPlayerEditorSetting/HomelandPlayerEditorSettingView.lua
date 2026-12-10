@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlayerEditorSetting\\HomelandPlayerEditorSettingView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlayerEditorSetting\\HomelandPlayerEditorSettingView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPlayerEditorSettingView")
 local Class = require("Core.Framework.Class")

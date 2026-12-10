@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Knowledge\\KnowledgeManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Knowledge\\KnowledgeManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -21,12 +21,12 @@ local instance
 local SHOW_CONTENT_KEY = "showContent"
 local MAX_READ_KNOWLEDGE_COUNT = 128
 local KNOWLEDGE_CATEGORY = {
+	HERO = 6,
 	AUDIO = 5,
 	VIDEO = 4,
 	COLLECTION = 3,
 	DRAWING = 2,
-	BOOKS = 1,
-	HERO = 6
+	BOOKS = 1
 }
 
 function KnowledgeManager:initAllData()

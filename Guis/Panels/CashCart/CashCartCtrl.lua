@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashCart\\CashCartCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashCart\\CashCartCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -15,6 +15,7 @@ local MessageName = require("Const.MessageName")
 local CashShopConst = require("Const.CashShopConst")
 local ShopmallTabGroupData = require("Data.shopmall_tab_group_data")
 local ItemData = require("Data.item_data")
+local SysConfigData = require("Data.sys_config_data")
 local CashCartCtrl = Class.LightClass("CashCartCtrl", UICtrl)
 
 CashCartCtrl.modelClz = CashCartModel
@@ -165,6 +166,16 @@ end
 
 function CashCartCtrl:requestModifyCommodityNum(commodityId, buyCount, callback)
 	if not pg.me then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
+	if buyCount > SysConfigData.SHOP_BUY_LIMIT then
+		pg.global.ui.tips:showTextTip(pg.getGameString("CASH_SHOP_REACH_LIMIT"))
+
 		if callback then
 			callback(false)
 		end
@@ -411,8 +422,8 @@ function CashCartCtrl:buySelectedCommodities()
 	self._buyConfirmation = confirmation
 
 	pg.global.ui.commonUseConfirm:open({
-		muteCheckEnough = true,
 		type = 1,
+		muteCheckEnough = true,
 		title = pg.getGameString("SHOP_BUY_READY"),
 		tipTop = description,
 		data = confirmation.items,
@@ -650,11 +661,7 @@ end
 function CashCartCtrl:_getMaxBuyCount(data)
 	local leftLimit = ClientCashShopUtils.getCommodityLeftLimit(data.commodityId)
 
-	if leftLimit == math.huge then
-		return 99
-	end
-
-	return math.max(1, leftLimit)
+	return math.max(1, math.min(leftLimit, SysConfigData.SHOP_BUY_LIMIT))
 end
 
 function CashCartCtrl:_getCommodityStatus(data)

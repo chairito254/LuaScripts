@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareEdit\\MarkShareEditCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareEdit\\MarkShareEditCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -42,14 +42,14 @@ MarkShareEditCtrl.messages = {
 	}
 }
 MarkShareEditCtrl.MAIN_PAGE_TYPE = {
-	chooseTemplate = 2,
-	addNewMark = 1,
-	history = 0,
-	editingAnimation = 7,
 	editingBubble = 6,
 	editingConj = 5,
 	editingSentenceWord = 4,
-	editingSentence = 3
+	editingSentence = 3,
+	chooseTemplate = 2,
+	addNewMark = 1,
+	history = 0,
+	editingAnimation = 7
 }
 MarkShareEditCtrl.REPLACE_ICON_ID = "<sprite=\"Message\" index=2 anim=\"2,3,2\">"
 MarkShareEditCtrl.REPLACE_SINGLE_ICON_ID = "<sprite=\"Message\" index=0 anim=\"0,1,2\">"

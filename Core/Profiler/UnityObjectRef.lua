@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\UnityObjectRef.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\UnityObjectRef.lua
 
 local config = {
-	m_bAllMemoryRefFileAddTime = false,
 	m_bComparedMemoryRefFileAddTime = false,
-	m_bSingleMemoryRefFileAddTime = false
+	m_bSingleMemoryRefFileAddTime = false,
+	m_bAllMemoryRefFileAddTime = false
 }
 
 local function FormatDateTimeNow()
@@ -858,6 +858,13 @@ end
 
 local function CreateDelegateStats()
 	return {
+		cacheHit = 0,
+		tablePairs = 0,
+		threads = 0,
+		userdatas = 0,
+		functions = 0,
+		tables = 0,
+		nodes = 0,
 		iterError = 0,
 		maxDepthHit = 0,
 		globalSkipped = 0,
@@ -870,14 +877,7 @@ local function CreateDelegateStats()
 		cacheUnsafe = 0,
 		cacheBusyHit = 0,
 		cacheBypassCycle = 0,
-		cacheMiss = 0,
-		cacheHit = 0,
-		tablePairs = 0,
-		threads = 0,
-		userdatas = 0,
-		functions = 0,
-		tables = 0,
-		nodes = 0
+		cacheMiss = 0
 	}
 end
 

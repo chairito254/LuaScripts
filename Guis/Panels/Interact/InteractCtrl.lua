@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\InteractCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\InteractCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -285,6 +285,13 @@ function InteractCtrl:onDestroy()
 	self.interactHomeFacilityPet = nil
 end
 
+function InteractCtrl:shouldPassGamepadDPadToHomeMenu()
+	local hud = pg.global.ui.hudV2
+	local homeFunc = hud and hud.MD and hud.MD.homeFunc
+
+	return homeFunc ~= nil and homeFunc:isGamepadHomeCaptureActive()
+end
+
 function InteractCtrl:addListener()
 	local scrollBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "interactScroll")
 
@@ -292,6 +299,10 @@ function InteractCtrl:addListener()
 	scrollBinding.isVirtual = true
 
 	function scrollBinding.luaTrigger(inputInfo)
+		if self:shouldPassGamepadDPadToHomeMenu() then
+			return true
+		end
+
 		if inputInfo.phase == "Performed" then
 			local deltaZoom = inputInfo.valueVec2.y
 
@@ -309,6 +320,10 @@ function InteractCtrl:addListener()
 	gamepadMoveUpBinding.actionPath = "Hud/DPadMoveUp"
 
 	function gamepadMoveUpBinding.luaTrigger(inputInfo)
+		if self:shouldPassGamepadDPadToHomeMenu() then
+			return true
+		end
+
 		if inputInfo.phase == "Performed" and self:triggerOnGamepadSwitchUp() then
 			return false
 		end
@@ -322,6 +337,10 @@ function InteractCtrl:addListener()
 	gamepadMoveDownBinding.actionPath = "Hud/DPadMoveDown"
 
 	function gamepadMoveDownBinding.luaTrigger(inputInfo)
+		if self:shouldPassGamepadDPadToHomeMenu() then
+			return true
+		end
+
 		if inputInfo.phase == "Performed" and self:triggerOnGamepadSwitchDown() then
 			return false
 		end

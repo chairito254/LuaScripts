@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10351_Dewy\\PBT_Wild_10351_CatchHoney.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10351_Dewy\\PBT_Wild_10351_CatchHoney.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10351_CatchHoney = {
 	behavior = {
-		version = 20,
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10351_Dewy/PBT_Wild_10351_CatchHoney",
+		agenttype = "CombatAgent",
+		version = 20,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				name = "tSensorTgtId",
-				type = "int"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				const = false,
-				value = "false",
 				name = "",
-				type = "bool"
+				value = "false",
+				type = "bool",
+				const = false
 			},
 			{
-				const = 5.1,
-				value = "5.1",
 				name = "eatTimeOut",
-				type = "float"
+				value = "5.1",
+				type = "float",
+				const = 5.1
 			}
 		},
 		attachments = {},
@@ -36,11 +36,11 @@ local PBT_Wild_10351_CatchHoney = {
 			properties = {},
 			attachments = {
 				{
-					precondition = false,
 					transition = false,
 					id = "51",
 					class = "Effector",
 					effector = true,
+					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"

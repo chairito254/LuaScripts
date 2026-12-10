@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductShopsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductShopsComponent.lua
 
 local Class = require("Core.Framework.Class")
 local PaymentShopsComponent = require("Guis.Panels.CashShop.Component.PaymentShopsComponent")
@@ -11,7 +11,7 @@ function PaymentDeductShopsComponent:findObjects()
 
 	PaymentShopsComponent.findObjects(self)
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.adaptationBackground = objectReference:GetRefValue("adaptationBackground")
 

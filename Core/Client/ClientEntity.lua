@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\ClientEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\ClientEntity.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -196,8 +196,8 @@ function ClientEntity:RPC_SC_OnServerMsgCallabck(callbackId, parameters)
 		self.callbacks[callbackId] = nil
 
 		callback(unpack(parameters))
-	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
-		self.logger:error("%s RPC_SC_OnServerMsgCallabck with unknown callbackId %s", self:repr(), callbackId)
+	else
+		self.logger:info("%s RPC_SC_OnServerMsgCallabck with unknown callbackId %s", self:repr(), callbackId)
 	end
 end
 

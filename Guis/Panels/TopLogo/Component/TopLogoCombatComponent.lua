@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoCombatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoCombatComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -7,8 +7,9 @@ local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local ECSConst = require("Common.Const.ECSConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
+local HpMaxLimitComp = require("Guis.Panels.HudV2.BaseComponent.HpMaxLimitComp")
 local TopLogoConst = require("Const.TopLogoConst")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -23,6 +24,7 @@ local SceneUtils = require("Common.Utils.SceneUtils")
 local MapBlockConfigData = require("Data.map_block_config_data")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local GenderTextUtils = require("Utils.GenderTextUtils")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
@@ -36,12 +38,12 @@ local UIUtils = UIUtils
 local TopLogoCombatComponent = Class.LightClass("TopLogoCombatComponent", TopLogoItemComponent)
 local UNLOCK_FX_DURATION = 0.4
 local LVTITLE_IN_SPACE = {
-	TOP = "top",
-	LEFT = "left"
+	LEFT = "left",
+	TOP = "top"
 }
 local BLOOD_TYPE = {
-	MINI = 2,
-	NORMAL = 1
+	NORMAL = 1,
+	MINI = 2
 }
 local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	[BLOOD_TYPE.NORMAL] = {
@@ -66,8 +68,8 @@ local BLOOD_TYPE_LAYOUTS_OFFSET = {
 	}
 }
 local COMBAT_INFO_MODE = {
-	SIMPLIFIED = 2,
-	FULL = 1
+	FULL = 1,
+	SIMPLIFIED = 2
 }
 local STATUS_EFFECT_WIDTH = {
 	[BLOOD_TYPE.NORMAL] = 372,
@@ -104,16 +106,16 @@ local function countTitleElementList(elementList)
 end
 
 local BLOOD_CB_FUNC = {
-	FREEZE_HP_HIT = "freezeHpHit",
 	REFRESH_BREAK_BAR = "refreshBreakBar",
-	FREEZE_HP = "freezeHp",
-	BUFF_CHANGE = "buffChange",
-	NAME_COLOR = "nameColor",
 	TPL_INFO = "tplInfo",
+	BUFF_CHANGE = "buffChange",
 	SHIELD_BREAK = "shieldBreak",
 	SHIELD_POINT = "shieldPoint",
 	HEALTH_POINT = "healthPoint",
-	FREEZE_HP_OUT = "freezeHpOut"
+	FREEZE_HP_OUT = "freezeHpOut",
+	FREEZE_HP_HIT = "freezeHpHit",
+	FREEZE_HP = "freezeHp",
+	NAME_COLOR = "nameColor"
 }
 
 function TopLogoCombatComponent:ctor(refUContainer, topLogoItem)
@@ -124,12 +126,16 @@ function TopLogoCombatComponent:ctor(refUContainer, topLogoItem)
 	self.isBloodActive = false
 	self.isBloodVisible = false
 	self.isBuffAppearing = false
+	self.hpMaxLimitComp = HpMaxLimitComp()
 
 	TopLogoCombatComponent.super.ctor(self, refUContainer, topLogoItem, topLogoItem:getCombatEntity())
 end
 
 function TopLogoCombatComponent:onCtor()
 	self.name = nil
+
+	self:m_clearLocalizedNameCache()
+
 	self.state = nil
 	self.bloodColor = nil
 	self.nameColor = nil
@@ -181,6 +187,12 @@ function TopLogoCombatComponent:m_initBloodCbFuncs()
 
 		if self:checkBloodVisibleAndResetDirty(EventConst.TOPLOGO_HEALTH_POINT) then
 			self:refreshHealthPoint(Utils.getEntityHealthInfo(self.entity))
+
+			return
+		end
+
+		if self:checkBloodVisibleAndResetDirty(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED) then
+			self.hpMaxLimitComp:refresh(self.entity, nil, true)
 
 			return
 		end
@@ -272,7 +284,6 @@ function TopLogoCombatComponent:m_initBloodCbFuncs()
 			self:refreshEcsAmount(self.entity)
 
 			if specialStateBuff and (self.isBloodBarVisible == true or self:isPawnOrMainPlayerPet()) then
-				self:safeSetActive(self.nameBarUWidget, true)
 				self:m_showStatusEffectBuff(specialStateBuff)
 			elseif cbInfo and cbInfo.isRemove and cbInfo.buffInsId == oldSpecialStateBuffInsId or not specialStateBuff and oldSpecialStateBuffInsId ~= nil then
 				self:m_hideStatusEffectBuffWithDelay()
@@ -300,6 +311,12 @@ function TopLogoCombatComponent:m_resetContentForReuse()
 end
 
 function TopLogoCombatComponent:resetRender()
+	if self.hpMaxLimitComp then
+		self.hpMaxLimitComp:onBind(nil)
+	end
+
+	self:m_clearLocalizedNameCache()
+
 	if TopLogoConst.ENABLE_COMBAT_CONTENT_REUSE == true then
 		self._renderVersion = (self._renderVersion or 0) + 1
 
@@ -419,6 +436,7 @@ function TopLogoCombatComponent:resetRender()
 	self.bloodContainer = nil
 	self.bloodBarUWidget = nil
 	self.nameBarUWidget = nil
+	self.m_nameBarVisible = nil
 	self.titleAddonUWidget = nil
 	self.teamUWidget = nil
 	self.controlUWidget = nil
@@ -468,6 +486,10 @@ function TopLogoCombatComponent:findObjects()
 	local bloodContainer = self.objectReference:GetRefValue("bloodContainer")
 
 	if TopLogoConst.ENABLE_COMBAT_CONTENT_REUSE == true and self.bloodContainer ~= bloodContainer then
+		if self.hpMaxLimitComp then
+			self.hpMaxLimitComp:onBind(nil)
+		end
+
 		self:m_invalidateBloodSubContainerLoad()
 
 		self.bloodContainerLoaded = nil
@@ -489,6 +511,7 @@ function TopLogoCombatComponent:findObjects()
 	self.buffUList = self.objectReference:GetRefValue("buffUList")
 	self.titleAddonUWidget = self.objectReference:GetRefValue("titleAddonUWidget")
 	self.nameBarUWidget = self.objectReference:GetRefValue("nameBarUWidget")
+	self.m_nameBarVisible = nil
 	self.bloodBarUWidget = self.objectReference:GetRefValue("bloodBarUWidget")
 	self.subTextUSDFText = self.objectReference:GetRefValue("subTextUSDFText")
 	self.onlineIDUContainer = self.objectReference:GetRefValue("onlineIDUContainer")
@@ -505,6 +528,8 @@ function TopLogoCombatComponent:findObjects()
 	self.listElementLocUWidget = self.objectReference:GetRefValue("listElementLocUWidget")
 	self.levelLocUWidget = self.objectReference:GetRefValue("levelLocUWidget")
 	self.teamLocUWidget = self.objectReference:GetRefValue("teamLocUWidget")
+
+	self.topLogoBuffUButton:SetActiveFastest(false)
 
 	if self.teamLocUWidget then
 		if not self.teamLocUWidgetOriginalParent then
@@ -569,6 +594,10 @@ function TopLogoCombatComponent:m_prefetchBloodContainer()
 end
 
 function TopLogoCombatComponent:onDestroy()
+	if self.hpMaxLimitComp then
+		self.hpMaxLimitComp:destroy()
+	end
+
 	if TopLogoConst.ENABLE_COMBAT_CONTENT_REUSE == true then
 		self:m_invalidateBloodSubContainerLoad()
 	end
@@ -630,6 +659,7 @@ function TopLogoCombatComponent:onDestroy()
 		self.entity.eventEmitter:removeEventListener(EventConst.TOPLOGO_SHIELD_BREAK, self.onShieldBreakMsg)
 		self.entity.eventEmitter:removeEventListener(EventConst.TOPLOGO_BREAK_POINT, self.onBreakPointMsg)
 		self.entity.eventEmitter:removeEventListener(EventConst.TOPLOGO_HEALTH_POINT, self.onHealthPointMsg)
+		self.entity.eventEmitter:removeEventListener(EventConst.HEALTH_BAR_VISIBILITY_CHANGED, self.onHealthBarVisibilityChanged)
 		self.entity.eventEmitter:removeEventListener(EventConst.ON_FREEZE_HP_CHANGED, self.onFreezeHpChangedMsg)
 		self.entity.eventEmitter:removeEventListener(EventConst.ON_FREEZE_HP_HIT, self.onFreezeHpHitMsg)
 		self.entity.eventEmitter:removeEventListener(EventConst.ON_FREEZE_HP_OUT_TIME, self.onFreezeHpOutTime)
@@ -640,6 +670,7 @@ function TopLogoCombatComponent:onDestroy()
 		self.entity.eventEmitter:removeEventListener(EventConst.BUFF_LAYER_CHANGE, self.onBuffLayerChange)
 		self.entity.eventEmitter:removeEventListener(EventConst.APPEAR_FROM_TOPLOGO_BUFF, self.onAppearFromTopLogoBuffChange)
 		self.entity.eventEmitter:removeEventListener(EventConst.ECS_MAX_AMOUNT_CHANGE, self.onEcsAmountChange)
+		self.entity.eventEmitter:removeEventListener(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED, self.onHpMaxLimitMsg)
 	end
 
 	if self.m_onBloodTypeChanged then
@@ -668,6 +699,15 @@ function TopLogoCombatComponent:onDestroy()
 end
 
 function TopLogoCombatComponent:addEntityListener()
+	function self.onHealthBarVisibilityChanged()
+		if not self.entity then
+			return
+		end
+
+		self:onTopLogoCompUpdate()
+		self:refreshVisible()
+	end
+
 	function self.onCatchLockMsg(visible)
 		return
 	end
@@ -705,6 +745,12 @@ function TopLogoCombatComponent:addEntityListener()
 			if ov == self.entity.actorCombatAttribute:getMaxHp() and nv < ov and self:canUpdateHealthBarImmediately() then
 				self:updateHealthBar()
 			end
+		end
+	end
+
+	function self.onHpMaxLimitMsg(data)
+		if self:checkBloodVisibleAndMarkDirty(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED) then
+			self.hpMaxLimitComp:onRatioChange(self.entity, data)
 		end
 	end
 
@@ -844,6 +890,8 @@ function TopLogoCombatComponent:addEntityListener()
 		self.entity.eventEmitter:addEventListener(EventConst.TOPLOGO_SHIELD_BREAK, self.onShieldBreakMsg)
 		self.entity.eventEmitter:addEventListener(EventConst.TOPLOGO_BREAK_POINT, self.onBreakPointMsg)
 		self.entity.eventEmitter:addEventListener(EventConst.TOPLOGO_HEALTH_POINT, self.onHealthPointMsg)
+		self.entity.eventEmitter:addEventListener(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED, self.onHpMaxLimitMsg)
+		self.entity.eventEmitter:addEventListener(EventConst.HEALTH_BAR_VISIBILITY_CHANGED, self.onHealthBarVisibilityChanged)
 		self.entity.eventEmitter:addEventListener(EventConst.ON_FREEZE_HP_CHANGED, self.onFreezeHpChangedMsg)
 		self.entity.eventEmitter:addEventListener(EventConst.ON_FREEZE_HP_HIT, self.onFreezeHpHitMsg)
 		self.entity.eventEmitter:addEventListener(EventConst.ON_FREEZE_HP_OUT_TIME, self.onFreezeHpOutTime)
@@ -1154,6 +1202,29 @@ function TopLogoCombatComponent:refreshLevelAndThreatState(forceVisible, isDelay
 	end
 end
 
+function TopLogoCombatComponent:m_clearLocalizedNameCache()
+	self.m_localizedNameSource = nil
+	self.m_localizedNameText = nil
+	self.m_localizedNameLanguage = nil
+	self.m_localizedNameGender = nil
+end
+
+function TopLogoCombatComponent:m_getLocalizedName(rawName, force)
+	local language = pg.languageType
+	local gender = GenderTextUtils.getPlayerGender()
+
+	if force or self.m_localizedNameText == nil or self.m_localizedNameSource ~= rawName or self.m_localizedNameLanguage ~= language or self.m_localizedNameGender ~= gender then
+		local text = pg.getLocalizationText(rawName)
+
+		self.m_localizedNameSource = rawName
+		self.m_localizedNameText = text
+		self.m_localizedNameLanguage = language
+		self.m_localizedNameGender = gender
+	end
+
+	return self.m_localizedNameText
+end
+
 function TopLogoCombatComponent:refreshName(force)
 	local name = self.entity:getAttachEntityName()
 
@@ -1163,18 +1234,19 @@ function TopLogoCombatComponent:refreshName(force)
 		if configData.banFirstEncounter then
 			self:m_setNewLabelActive(false)
 
-			name = pg.getLocalizationText(name)
+			name = self:m_getLocalizedName(name, force)
 		else
-			local isNew = not self:checkPuppetHasCached()
+			local isNpc = configData.isNpc == true or configData.isNpc == 1
+			local isNew = not isNpc and not self:checkPuppetHasCached()
 
 			self:m_setNewLabelActive(isNew)
 
-			name = ClientUtils.checkIsNewKnowPuppet(self.entity) and "???" or pg.getLocalizationText(name)
+			name = ClientUtils.checkIsNewKnowPuppet(self.entity) and "???" or self:m_getLocalizedName(name, force)
 		end
 	else
 		self:m_setNewLabelActive(false)
 
-		name = pg.getLocalizationText(name)
+		name = self:m_getLocalizedName(name, force)
 	end
 
 	if pg.game.setting:getShowDebugText() and debugShowActorId then
@@ -1205,6 +1277,8 @@ function TopLogoCombatComponent:refreshName(force)
 end
 
 function TopLogoCombatComponent:onLanguageChanged()
+	self:m_clearLocalizedNameCache()
+
 	if not self:checkContainerLoaded() then
 		return
 	end
@@ -1738,7 +1812,7 @@ end
 function TopLogoCombatComponent:onBloodContainerLoaded()
 	self.bloodContainerLoaded = true
 
-	self:refreshBloodContainerUI()
+	self:refreshBloodContainerUI(true)
 	self:updateHealthBar()
 end
 
@@ -1770,7 +1844,7 @@ function TopLogoCombatComponent:switchBloodContainerState()
 	self:m_switchBrokenVx()
 end
 
-function TopLogoCombatComponent:refreshBloodContainerUI()
+function TopLogoCombatComponent:refreshBloodContainerUI(isNewContent)
 	local bloodContainer = self.bloodContainer
 
 	if not bloodContainer.content then
@@ -1814,6 +1888,7 @@ function TopLogoCombatComponent:refreshBloodContainerUI()
 	self.onBreakPointMsg(0)
 	self:refreshEcsAmount(self.entity)
 	self:m_resetShieldBarUI()
+	self:bindHpMaxLimit(objectReference, isNewContent)
 end
 
 function TopLogoCombatComponent:checkBreakBarReady()
@@ -2081,7 +2156,10 @@ function TopLogoCombatComponent:m_refreshBreakBar(isAsync, info, deltaBp, isIgno
 	self.isCurInBreak = info and info.inBreakStatus
 
 	if self.isCurInBreak then
-		self.uIComBloodNewTinyAnimation:Stop()
+		if not self.isPreInBreak then
+			self.uIComBloodNewTinyAnimation:Stop()
+		end
+
 		self:safeSetActiveFastest(self.imgBgStateUWidget, true)
 		self.bloodUComponent:TryChangePage("Break", 1)
 
@@ -2103,17 +2181,16 @@ function TopLogoCombatComponent:m_refreshBreakBar(isAsync, info, deltaBp, isIgno
 
 		if info.breakBuffFreezeTime ~= 0 then
 			self:safeSetActiveFastest(self.breakingCountDownUCountDown, true)
-			self.breakingCountDownUCountDown:Play(math.min(info.breakEndTime - info.breakBuffFreezeTime))
-			self.breakingCountDownUCountDown:Stop()
+			BuffUIUtils.updateBreakCountDown(self.breakingCountDownUCountDown, info)
 
 			self.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
 			self.breakCountDownBarBreak.hp = 0
 		else
 			self:setBp(0, 0, info.maxBp)
 
-			local now = math.max(0, pg.me:getGameTime())
-
 			if ToBool(info.breakRecoverEndTime) then
+				local now = math.max(0, pg.me:getGameTime())
+
 				self:safeSetActiveFastest(self.breakingCountDownUCountDown, false)
 
 				if self.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER then
@@ -2141,13 +2218,8 @@ function TopLogoCombatComponent:m_refreshBreakBar(isAsync, info, deltaBp, isIgno
 				end
 			else
 				self:safeSetActiveFastest(self.breakingCountDownUCountDown, true)
-
-				if self.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK then
-					self.vxCountdownAnimation:Play("VX_Node_HUD_HP_BOSS_Break_Loop")
-				end
-
 				self:setBp(0, 0, info.breakTime)
-				self.breakingCountDownUCountDown:Play(math.min(info.breakTime, info.breakEndTime - now))
+				BuffUIUtils.updateBreakCountDown(self.breakingCountDownUCountDown, info)
 
 				self.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
 				self.breakCountDownBarBreak.hp = 0
@@ -2772,14 +2844,24 @@ function TopLogoCombatComponent:setCombatInfoState(state)
 	end
 end
 
-function TopLogoCombatComponent:m_applyCombatInfoTransientState()
-	if self.curSpecialStateBuffInsId == nil and self.delayHideStatuesEfxTimer == nil then
-		return
+function TopLogoCombatComponent:m_setNameBarVisible(visible)
+	if self.m_nameBarVisible ~= visible and self:safeSetActiveFastest(self.nameBarUWidget, visible) then
+		self.m_nameBarVisible = visible
 	end
+end
+
+function TopLogoCombatComponent:m_refreshNameBarVisible(simplified)
+	local visible = self.state == UIConst.HEALTH_STATE.TEAM_ONLY
 
 	if self.state == UIConst.HEALTH_STATE.NAME or self.state == UIConst.HEALTH_STATE.NAME_INFO or self.state == UIConst.HEALTH_STATE.NAME_BLOOD then
-		self:safeSetActive(self.nameBarUWidget, false)
+		visible = self.curSpecialStateBuffInsId == nil and self.delayHideStatuesEfxTimer == nil
 	end
+
+	if visible and simplified then
+		visible = self:shouldShowNameInSimplifiedMode() or false
+	end
+
+	self:m_setNameBarVisible(visible)
 end
 
 function TopLogoCombatComponent:updateHealthBar()
@@ -2819,14 +2901,12 @@ function TopLogoCombatComponent:updateHealthBar()
 
 	if self.state == UIConst.HEALTH_STATE.NONE then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, false)
 
 		isBloodBarVisible = false
 
 		self:refreshSubNameTextShow(false)
 	elseif self.state == UIConst.HEALTH_STATE.NAME then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, true)
 		self:m_setNameActive(true)
 
 		isBloodBarVisible = false
@@ -2845,7 +2925,6 @@ function TopLogoCombatComponent:updateHealthBar()
 		local showTitleAddon = ToBool(not self.forceHideTitleAddon)
 
 		self:safeSetActive(self.titleAddonUWidget, showTitleAddon)
-		self:safeSetActive(self.nameBarUWidget, true)
 		self:m_setNameActive(true)
 
 		isBloodBarVisible = false
@@ -2862,7 +2941,6 @@ function TopLogoCombatComponent:updateHealthBar()
 		self:setFriendShip()
 	elseif self.state == UIConst.HEALTH_STATE.NAME_BLOOD then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, true)
 		self:m_setNameActive(true)
 
 		isBloodBarVisible = true
@@ -2881,7 +2959,6 @@ function TopLogoCombatComponent:updateHealthBar()
 		self.bloodUComponent:TryChangePage("NoBreakBar", barBreakPageIndex)
 	elseif self.state == UIConst.HEALTH_STATE.BLOOD then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, false)
 
 		isBloodBarVisible = true
 
@@ -2892,7 +2969,6 @@ function TopLogoCombatComponent:updateHealthBar()
 		self.bloodUComponent:TryChangePage("NoBreakBar", "Normal")
 	elseif self.state == UIConst.HEALTH_STATE.PET_BLOOD then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, false)
 
 		isBloodBarVisible = true
 
@@ -2903,7 +2979,6 @@ function TopLogoCombatComponent:updateHealthBar()
 		self.bloodUComponent:TryChangePage("NoBreakBar", "NoBreakBar")
 	elseif self.state == UIConst.HEALTH_STATE.TEAM_ONLY then
 		self:safeSetActive(self.titleAddonUWidget, false)
-		self:safeSetActive(self.nameBarUWidget, true)
 
 		isBloodBarVisible = false
 
@@ -2924,18 +2999,20 @@ function TopLogoCombatComponent:updateHealthBar()
 	end
 
 	if self.combatInfoMode == COMBAT_INFO_MODE.SIMPLIFIED then
-		if self:shouldApplySimplifiedForFriendlyPet() then
+		if shouldApplySimplified then
 			self:m_applySimplifiedMode()
 		else
 			self:m_restoreTeamLocPosition()
 		end
 	end
 
-	self:m_applyCombatInfoTransientState()
+	self:m_refreshNameBarVisible(shouldApplySimplified)
 
 	if self.isBloodBarVisible ~= isBloodBarVisible then
 		if self.isBloodBarVisible == nil and not isBloodBarVisible then
 			self.bloodBarUWidget:SetActive(false)
+
+			self.titleAddonUWidget.renderOpacity = 1
 		else
 			self.bloodBarUWidget:SetActive(true)
 
@@ -3002,6 +3079,10 @@ function TopLogoCombatComponent:innerGetVisible()
 		return false
 	end
 
+	if self.entity.hideSmallHealthBar then
+		return false
+	end
+
 	if not self.entity.actorCombatAttribute then
 		return false
 	end
@@ -3065,7 +3146,6 @@ function TopLogoCombatComponent:doAppearFromTopLogoBuffInternal(info)
 	specialStateBuff = BuffUIUtils.updateSpecialStateBuff(specialStateBuff, info.buffData, self.entity)
 
 	if specialStateBuff and self.isBloodBarVisible == true then
-		self:safeSetActive(self.nameBarUWidget, true)
 		self:m_showStatusEffectBuff(specialStateBuff)
 	else
 		self:m_hideStatusEffectBuffWithDelay()
@@ -3205,6 +3285,8 @@ end
 
 function TopLogoCombatComponent:m_showStatusEffectBuff(specialStateBuff)
 	if IsNil(self.statusEffectUContainer) then
+		self:m_setNameBarVisible(true)
+
 		return
 	end
 
@@ -3236,15 +3318,15 @@ function TopLogoCombatComponent:m_showStatusEffectBuff(specialStateBuff)
 
 		local targetContent = content or container.content
 
+		self:m_setNameBarVisible(false)
+
 		if targetContent then
 			if interruptHide and NotNil(targetContent.anim) then
 				targetContent.anim:Play()
 			end
 
-			self:safeSetActive(self.nameBarUWidget, false)
 			BuffUIUtils.setStateEffectBuff(targetContent, specialStateBuff)
 		else
-			self:safeSetActive(self.nameBarUWidget, false)
 			self:safeSetActiveFastest(container, false)
 		end
 
@@ -3256,6 +3338,7 @@ function TopLogoCombatComponent:m_showStatusEffectBuff(specialStateBuff)
 	if container.content then
 		applyStateEffect(container.content)
 	else
+		self:m_setNameBarVisible(true)
 		container:LoadDefaultUrlManually(function(content)
 			applyStateEffect(content)
 		end)
@@ -3314,7 +3397,7 @@ function TopLogoCombatComponent:m_hideStatusEffectBuffWithDelay()
 		self.delayHideStatuesEfxTimer = nil
 
 		if (self.state == UIConst.HEALTH_STATE.NAME or self.state == UIConst.HEALTH_STATE.NAME_INFO or self.state == UIConst.HEALTH_STATE.NAME_BLOOD) and (not self:shouldApplySimplifiedForFriendlyPet() or self:shouldShowNameInSimplifiedMode()) then
-			self:safeSetActive(self.nameBarUWidget, true)
+			self:m_setNameBarVisible(true)
 		end
 
 		self.curSpecialStateBuffInsId = nil
@@ -3354,7 +3437,7 @@ function TopLogoCombatComponent:refreshEcsAmount(ent, cacheSpecailBuff)
 
 	local isInCombat = self.entity and self.entity.isInCombat and self.entity:isInCombat() or false
 
-	if isInCombat and self.entity and self.entity.ecsAmountCache and self.entity.ecsAmountCache.maxElementType and self.entity.ecsAmountCache.maxValue > 0 then
+	if isInCombat and BuffUIUtils.shouldRefreshElementBuff(ent, self) then
 		self:m_setElementToplogoContainerActive(true)
 		self:m_ensureElementToplogoContainerLoaded()
 	else
@@ -3459,7 +3542,6 @@ function TopLogoCombatComponent:m_onBuffAddIncremental(info)
 		self.curSpecialStateBuff = newSpecial
 		self.curSpecialStateBuffInsId = newSpecial.instanceId
 
-		self:safeSetActive(self.nameBarUWidget, true)
 		self:m_showStatusEffectBuff(newSpecial)
 	end
 
@@ -3489,7 +3571,6 @@ function TopLogoCombatComponent:m_onBuffRemoveIncremental(info)
 			self.curSpecialStateBuff = newSpecial
 			self.curSpecialStateBuffInsId = newSpecial.instanceId
 
-			self:safeSetActive(self.nameBarUWidget, true)
 			self:m_showStatusEffectBuff(newSpecial)
 		else
 			self.curSpecialStateBuff = nil
@@ -3634,15 +3715,8 @@ function TopLogoCombatComponent:refreshOnlineIDText(text)
 			return
 		end
 
-		local numTrans = content.transform:Find("Num")
-
-		if not numTrans then
-			self:hideOnlineIDText()
-
-			return
-		end
-
-		local numText = numTrans:GetComponent("USDFText")
+		local objectReference = content:GetComponent("ObjectReference")
+		local numText = objectReference:GetRefValue("numUSDFText")
 
 		if not numText then
 			self:hideOnlineIDText()
@@ -3725,8 +3799,6 @@ function TopLogoCombatComponent:m_applySimplifiedMode()
 		rectTransform.anchorMax = Vector2.New(1, 0.5)
 		rectTransform.localPosition = Vector3.New(-30, 2, 0)
 	end
-
-	self:safeSetActive(self.nameBarUWidget, self:shouldShowNameInSimplifiedMode())
 end
 
 function TopLogoCombatComponent:m_restoreTeamLocPosition()
@@ -3748,7 +3820,6 @@ function TopLogoCombatComponent:m_applyFullMode()
 	end
 
 	self:m_restoreTeamLocPosition()
-	self:safeSetActive(self.nameBarUWidget, true)
 end
 
 function TopLogoCombatComponent:needShowControlPet()
@@ -3807,6 +3878,13 @@ function TopLogoCombatComponent:isFriendCreation()
 	end
 
 	return false
+end
+
+function TopLogoCombatComponent:bindHpMaxLimit(objectReference, isNewContent)
+	if isNewContent and self.hpMaxLimitComp and self.hpMaxLimitComp:onBind(objectReference) then
+		self:checkAndResetDirty(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED)
+		self.hpMaxLimitComp:refresh(self.entity, nil, true)
+	end
 end
 
 return TopLogoCombatComponent

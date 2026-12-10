@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomelandHatchMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomelandHatchMap.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -70,7 +70,7 @@ function HomelandHatchMap:checkCanFondle(hatchOrnamentId, playerId)
 	return self[hatchOrnamentId]:checkCanFondle(playerId)
 end
 
-function HomelandHatchMap:fondle(hatchOrnamentId, playerId, fixedReduction, timeRateReduction)
+function HomelandHatchMap:fondle(hatchOrnamentId, playerId, actualFixedReduction, timeRateReduction)
 	if not self[hatchOrnamentId] then
 		return false
 	end
@@ -78,7 +78,7 @@ function HomelandHatchMap:fondle(hatchOrnamentId, playerId, fixedReduction, time
 	local nowTime = Time.getSecond()
 
 	self[hatchOrnamentId]:addFondleCount(playerId)
-	self[hatchOrnamentId]:applyReduction(nowTime, fixedReduction, timeRateReduction, Const.HatchSpeedUpReason.stroke)
+	self[hatchOrnamentId]:applyReduction(nowTime, 0, timeRateReduction, Const.HatchSpeedUpReason.stroke, actualFixedReduction)
 	self[hatchOrnamentId]:refreshHatchStatus(nowTime)
 
 	return true

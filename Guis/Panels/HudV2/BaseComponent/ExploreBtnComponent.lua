@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\ExploreBtnComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\ExploreBtnComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("ExploreBtnComponent")
 local Class = require("Core.Framework.Class")
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -16,6 +17,7 @@ local Utils = require("Common.Utils.Utils")
 local WorldRaceItemButtonUIComponent = require("Guis.Panels.HudV2.WorldRace.WorldRaceItemButtonUIComponent")
 local ExploreBtnComponent = Class.LightClass("ExploreBtnComponent", HudBaseComponent)
 local EXPLORE_TYPE = {
+	Surf = 10,
 	WaterfallClimb = 9,
 	Fly = 8,
 	InteractGesture = 7,
@@ -30,6 +32,10 @@ local EXPLORE_TYPE = {
 
 ExploreBtnComponent.EXPLORE_TYPE = EXPLORE_TYPE
 ExploreBtnComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshHudExplorePageState",
+		true
+	},
 	[MessageName.ON_CONTROL_EXPLORE_PET] = {
 		"onControlExplorePet",
 		true
@@ -87,7 +93,7 @@ ExploreBtnComponent.messages = {
 		true
 	},
 	[MessageName.PAWN_DEEP_WATER_STATE_CHANGED] = {
-		"onCharacterStateChanged",
+		"refreshHudExplorePageState",
 		true
 	},
 	[MessageName.INPUT_DEVICE_CHANGED] = {
@@ -103,6 +109,46 @@ ExploreBtnComponent.messages = {
 		true
 	}
 }
+
+function ExploreBtnComponent:onCtor(info)
+	self.checkExploreState = true
+	self.isInExploreMode = false
+	self.normalBtnVisible = false
+
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function ExploreBtnComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
 
 function ExploreBtnComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
@@ -136,12 +182,10 @@ function ExploreBtnComponent:initView()
 		})
 	end
 
-	self.checkExploreState = false
-	self.isInExploreMode = false
-	self.normalBtnVisible = false
+	self.normalBtnVisible = nil
 
 	LuaUIUtils.setUIViewVisible(self.btnNormalUButton, false)
-	self:_refreshWorldRaceItemButtons()
+	self:refreshHudExplorePageState()
 end
 
 function ExploreBtnComponent:getCurExploreState()
@@ -161,8 +205,8 @@ function ExploreBtnComponent:getCurExploreState()
 		return EXPLORE_TYPE.Glide
 	elseif CharacterStateConst.isChildOfState(ent.characterState, CharacterStateConst.FLYING) then
 		return EXPLORE_TYPE.Fly
-	elseif ent.isInDeepWater then
-		return EXPLORE_TYPE.Swim
+	elseif CharacterStateConst.isChildOfState(ent.characterState, CharacterStateConst.SURF) then
+		return EXPLORE_TYPE.Surf
 	elseif pg.game.controller:isInDelayExit() then
 		return EXPLORE_TYPE.DelayExit
 	elseif pg.me:isControllingExploreEnt() then
@@ -176,26 +220,20 @@ function ExploreBtnComponent:getCurExploreState()
 	return EXPLORE_TYPE.None
 end
 
-function ExploreBtnComponent:innerRefreshExploreState(exploreState)
-	local ent = pg.pawn
-
-	if not ent then
-		return false
+function ExploreBtnComponent:refreshExploreButtonState(exploreState)
+	if not self.transform then
+		return
 	end
 
-	local result = false
+	local ent = pg.pawn
 
 	self.btnNormalUButton.luaPress = nil
 	self.btnNormalUButton.luaRelease = nil
 	self.btnNormalUButton.luaClick = nil
 
-	if exploreState == EXPLORE_TYPE.Swim then
-		self:_setNormalBtnVisible(false, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.EMPTY)
+	if exploreState == EXPLORE_TYPE.Swim or exploreState == EXPLORE_TYPE.Surf and (ent.isInDeepWater or pg.me:isControllingExploreEnt()) then
 		self.btnNormalUButton:TryChangePage("PetChar", 3)
-
-		result = true
 	elseif exploreState == EXPLORE_TYPE.WaterfallClimb then
-		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
 		self.btnNormalUButton:TryChangePage("PetChar", 0)
 
 		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
@@ -211,10 +249,7 @@ function ExploreBtnComponent:innerRefreshExploreState(exploreState)
 		function self.btnNormalUButton.luaClick()
 			pg.pawn.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.ClimbJump)
 		end
-
-		result = true
 	elseif exploreState == EXPLORE_TYPE.Climb then
-		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
 		self.btnNormalUButton:TryChangePage("PetChar", 1)
 
 		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
@@ -225,6 +260,52 @@ function ExploreBtnComponent:innerRefreshExploreState(exploreState)
 		function self.btnNormalUButton.luaClick()
 			pg.pawn.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.ClimbJump)
 		end
+	elseif exploreState == EXPLORE_TYPE.SpaceFollow then
+		self.btnNormalUButton:TryChangePage("PetChar", 4)
+
+		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
+		local btnNormalKeyBindingPro = objectReference:GetRefValue("btnNormalKeyBindingPro")
+
+		btnNormalKeyBindingPro.actionPath = "Hud/QuitExploreState"
+
+		function self.btnNormalUButton.luaClick()
+			pg.me:exitSpaceFollow()
+		end
+	elseif exploreState == EXPLORE_TYPE.InteractGesture then
+		self.btnNormalUButton:TryChangePage("PetChar", 4)
+
+		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
+		local btnNormalKeyBindingPro = objectReference:GetRefValue("btnNormalKeyBindingPro")
+
+		btnNormalKeyBindingPro.actionPath = "Hud/QuitExploreState"
+
+		function self.btnNormalUButton.luaClick()
+			pg.game.social.interactGestureComponent:cancelCurInteraction()
+		end
+	end
+end
+
+function ExploreBtnComponent:innerRefreshExploreState(exploreState)
+	local ent = pg.pawn
+
+	if not ent then
+		return false
+	end
+
+	local result = false
+
+	self:refreshExploreButtonState(exploreState)
+
+	if exploreState == EXPLORE_TYPE.Swim or exploreState == EXPLORE_TYPE.Surf and (ent.isInDeepWater or pg.me:isControllingExploreEnt()) then
+		self:_setNormalBtnVisible(false, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.EMPTY)
+
+		result = true
+	elseif exploreState == EXPLORE_TYPE.WaterfallClimb then
+		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
+
+		result = true
+	elseif exploreState == EXPLORE_TYPE.Climb then
+		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
 
 		result = true
 	elseif exploreState == EXPLORE_TYPE.Glide or exploreState == EXPLORE_TYPE.Fly then
@@ -239,30 +320,10 @@ function ExploreBtnComponent:innerRefreshExploreState(exploreState)
 		result = true
 	elseif exploreState == EXPLORE_TYPE.SpaceFollow then
 		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
-		self.btnNormalUButton:TryChangePage("PetChar", 4)
-
-		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
-		local btnNormalKeyBindingPro = objectReference:GetRefValue("btnNormalKeyBindingPro")
-
-		btnNormalKeyBindingPro.actionPath = "Hud/QuitExploreState"
-
-		function self.btnNormalUButton.luaClick()
-			pg.me:exitSpaceFollow()
-		end
 
 		result = true
 	elseif exploreState == EXPLORE_TYPE.InteractGesture then
 		self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
-		self.btnNormalUButton:TryChangePage("PetChar", 4)
-
-		local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
-		local btnNormalKeyBindingPro = objectReference:GetRefValue("btnNormalKeyBindingPro")
-
-		btnNormalKeyBindingPro.actionPath = "Hud/QuitExploreState"
-
-		function self.btnNormalUButton.luaClick()
-			pg.game.social.interactGestureComponent:cancelCurInteraction()
-		end
 
 		result = true
 	else
@@ -273,8 +334,13 @@ function ExploreBtnComponent:innerRefreshExploreState(exploreState)
 end
 
 function ExploreBtnComponent:setExitExploreButton()
-	self.btnNormalUButton:TryChangePage("PetChar", 0)
 	self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
+
+	if not self.btnNormalUButton then
+		return
+	end
+
+	self.btnNormalUButton:TryChangePage("PetChar", 0)
 
 	local info = self.model:getExitExploreDelaySkillInfo()
 	local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
@@ -297,8 +363,13 @@ function ExploreBtnComponent:setExitExploreButton()
 end
 
 function ExploreBtnComponent:setGhostEyeExitButton()
-	self.btnNormalUButton:TryChangePage("PetChar", 0)
 	self:_setNormalBtnVisible(true, ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE)
+
+	if not self.btnNormalUButton then
+		return
+	end
+
+	self.btnNormalUButton:TryChangePage("PetChar", 0)
 
 	local info = self.model:getGhostEyeSwitchSkillInfo()
 	local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
@@ -327,8 +398,15 @@ function ExploreBtnComponent:setExplorePageNormalButton(info, clickCb)
 		visible = pg.game:checkModuleEnable(ClientConst.ModuleKey.PetLink)
 	end
 
-	self.btnNormalUButton:TryChangePage("PetChar", 0)
+	self.curExploreNormalBtnInfo = info
+
 	self:_setNormalBtnVisible(visible, visible and ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.HIDE or ClientConst.NORMAL_ATTACK_BTN_SHOW_MODE.NORMAL)
+
+	if not self.btnNormalUButton then
+		return
+	end
+
+	self.btnNormalUButton:TryChangePage("PetChar", 0)
 
 	local objectReference = self.btnNormalUButton:GetComponent("ObjectReference")
 	local txtName = objectReference:GetRefValue("txtNameUText")
@@ -347,7 +425,6 @@ function ExploreBtnComponent:setExplorePageNormalButton(info, clickCb)
 	btnKeyHotKeyContent:SetHotKeyPaths(info.actionPath)
 
 	self.btnNormalUButton.luaClick = clickCb
-	self.curExploreNormalBtnInfo = info
 end
 
 function ExploreBtnComponent:refreshExplorePageNormalButtonVisible()
@@ -372,9 +449,9 @@ function ExploreBtnComponent:_setExploreMode(inExplore, exploreState)
 	self.exploreModeEntId = exploreEntId
 
 	if self.ctrl and self.ctrl.onExploreModeChanged then
-		local exploreSkillOnly = exploreState == EXPLORE_TYPE.Swim and pg.pawn:getConfigData().canSurf and exploreEntId ~= pawnId
+		local exploreSkillOnly = inExplore and pg.pawn:getConfigData().canSurf and (exploreState == EXPLORE_TYPE.Swim or exploreState == EXPLORE_TYPE.Surf or exploreState == EXPLORE_TYPE.DelayExit)
 
-		self.ctrl:onExploreModeChanged(inExplore, exploreSkillOnly)
+		self.ctrl:onExploreModeChanged(inExplore, exploreSkillOnly, true)
 	end
 
 	self:_refreshWorldRaceItemButtons()
@@ -396,7 +473,13 @@ function ExploreBtnComponent:_setNormalBtnVisible(visible, normalAtkBtnState)
 	if self.normalBtnVisible ~= visible then
 		self.normalBtnVisible = visible
 
-		LuaUIUtils.setUIViewVisible(self.btnNormalUButton, visible)
+		if self.btnNormalUButton then
+			LuaUIUtils.setUIViewVisible(self.btnNormalUButton, visible)
+		end
+	end
+
+	if visible and not self.btnNormalUButton then
+		self:tryShowComponent()
 	end
 
 	if self.ctrl and self.ctrl.notifyNormalAtkBtnStateChanged then
@@ -407,15 +490,15 @@ function ExploreBtnComponent:_setNormalBtnVisible(visible, normalAtkBtnState)
 end
 
 function ExploreBtnComponent:refreshHudExplorePageState()
-	if not self.btnNormalUButton then
-		return
-	end
-
-	if not pg.me then
+	if not pg.me or not pg.pawn then
 		return
 	end
 
 	self.checkExploreState = true
+
+	if not self.transform and pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) then
+		self:tryShowComponent()
+	end
 
 	if pg.me.isHudInSkillExState then
 		self.checkExploreState = false
@@ -490,6 +573,12 @@ function ExploreBtnComponent:refreshHudExplorePageState()
 	else
 		self:_setExploreMode(false, exploreState)
 	end
+end
+
+function ExploreBtnComponent:refreshRelatedControls()
+	self.exploreModePawnId = nil
+
+	self:refreshHudExplorePageState()
 end
 
 function ExploreBtnComponent:refreshHudExploreStateIfChanged()

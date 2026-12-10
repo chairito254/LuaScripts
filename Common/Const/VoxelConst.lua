@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\VoxelConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\VoxelConst.lua
 
 local VoxelConst = {}
 local bit = bit
 
 VoxelConst.Perceptions = {
+	WATER = "WATER",
 	GRASS = "GRASS",
-	NONE = "NONE",
-	WATER = "WATER"
+	NONE = "NONE"
 }
 VoxelConst.VoxelMaterialDef = {
 	Ground = 1,
@@ -33,7 +33,8 @@ VoxelConst.VoxelMaterialDef = {
 	Ocean_1 = bit.lshift(1, 20),
 	Ocean_2 = bit.lshift(1, 21),
 	Ash = bit.lshift(1, 22),
-	Snow = bit.lshift(1, 23)
+	Snow = bit.lshift(1, 23),
+	WeatherCheck = bit.lshift(1, 27)
 }
 VoxelConst.FootStepMaterialVal = 0
 VoxelConst.FootStepMaterialVal = bit.bor(VoxelConst.VoxelMaterialDef.Sand, VoxelConst.FootStepMaterialVal)
@@ -56,17 +57,17 @@ VoxelConst.VoxelStateDef = {
 	PlantGrass = bit.lshift(1, 8)
 }
 VoxelConst.VoxelPathFindResultCode = {
-	PATHFIND_FAILED = 4,
-	PATHFIND_END_POS_INVALID = 3,
 	PATHFIND_START_POS_INVALID = 2,
 	PATHFIND_NO_VOXEL_SCENE = 1,
 	PATHFIND_SUCCESS = 0,
-	PATHFIND_PART_SUCCESS = 5
+	PATHFIND_PART_SUCCESS = 5,
+	PATHFIND_FAILED = 4,
+	PATHFIND_END_POS_INVALID = 3
 }
 VoxelConst.VoxelNavSwimType = {
+	VOXEL_NAV_WATER_BOTTOM = 2,
 	VOXEL_NAV_CAN_SWIM = 1,
-	VOXEL_NAV_CANT_SWIM = 0,
-	VOXEL_NAV_WATER_BOTTOM = 2
+	VOXEL_NAV_CANT_SWIM = 0
 }
 VoxelConst.CellSize = 0.5
 VoxelConst.InvCellSize = 2

@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileAimUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileAimUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("MobileAimUIComponent")
 local Class = require("Core.Framework.Class")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local Utils = require("Common.Utils.Utils")
@@ -8,7 +9,7 @@ local MessageName = require("Const.MessageName")
 local TimerManager = require("Core.Timer.TimerManager")
 local QuestConst = require("Common.Const.QuestConst")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MobileAimUIComponent = Class.LightClass("MobileAimUIComponent", HudBaseComponent)
 
 MobileAimUIComponent.messages = {
@@ -34,6 +35,42 @@ MobileAimUIComponent.messages = {
 	}
 }
 
+function MobileAimUIComponent:onCtor(info)
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function MobileAimUIComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
+
 function MobileAimUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
@@ -44,6 +81,8 @@ end
 
 function MobileAimUIComponent:initView()
 	self:refreshAimBtnState()
+	self:onCatchModeChange(pg.me and pg.me:isInCatchMode() or false)
+	self:onLockedTargetChange()
 
 	self.aimBtnForbid = false
 	self.haveForceLockTarget = false
@@ -89,7 +128,7 @@ function MobileAimUIComponent:initView()
 
 		local lockComponent = pg.global.ui.hudV2.LD and pg.global.ui.hudV2.LD.focus
 
-		if lockComponent then
+		if lockComponent and lockComponent.lockStrongUProgress then
 			if lockComponent.lockStrongUProgress.value == 1 then
 				return
 			end
@@ -146,10 +185,6 @@ function MobileAimUIComponent:onQuestStateChanged(info)
 end
 
 function MobileAimUIComponent:refreshAimBtnState()
-	if not self.aimBtn then
-		return
-	end
-
 	local isHomeland = pg.space and Utils.isHomeland(pg.space.spaceType)
 	local visible = true
 
@@ -165,6 +200,20 @@ function MobileAimUIComponent:refreshAimBtnState()
 		visible = false
 	end
 
+	if not self.transform then
+		local locked = pg.game.controller.lockHelper.forceLockActorId ~= 0
+
+		if not isHomeland and (not pg.me or not pg.me:isInCatchMode()) and (visible or locked) then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
+	if not self.aimBtn then
+		return
+	end
+
 	self.uWidget:SetActiveQuickly(not isHomeland)
 
 	self.aimBtn.renderOpacity = visible and 1 or 0
@@ -172,6 +221,8 @@ end
 
 function MobileAimUIComponent:onLockedTargetChange()
 	if not self.uWidget then
+		self:refreshAimBtnState()
+
 		return
 	end
 
@@ -192,6 +243,14 @@ function MobileAimUIComponent:onLockedTargetChange()
 end
 
 function MobileAimUIComponent:onCatchModeChange(enable)
+	if not self.uWidget then
+		if not enable then
+			self:refreshAimBtnState()
+		end
+
+		return
+	end
+
 	if self.uWidget then
 		local showAim = not enable
 

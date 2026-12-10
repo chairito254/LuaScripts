@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Elite_10023.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Elite_10023.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Elite_10023 = {
 	behavior = {
-		agenttype = "PuppetAgent",
+		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Elite_10023",
 		version = 114,
-		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
+				name = "disToTgtForSkillMon",
 				type = "float",
-				name = "disToTgtForSkillMon"
+				value = "0",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
+				name = "goBackDist",
 				type = "float",
-				name = "goBackDist"
+				value = "0",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
+				name = "SkillCd1",
 				type = "float",
-				name = "SkillCd1"
+				value = "0",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
+				name = "SkillCd2",
 				type = "float",
-				name = "SkillCd2"
+				value = "0",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
+				name = "SkillCd3",
 				type = "float",
-				name = "SkillCd3"
+				value = "0",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
+				name = "SkillCd4",
 				type = "float",
-				name = "SkillCd4"
+				value = "0",
+				const = 0
 			},
 			{
-				const = false,
-				value = "false",
+				name = "IsCastUPskill",
 				type = "bool",
-				name = "IsCastUPskill"
+				value = "false",
+				const = false
 			}
 		},
 		attachments = {},

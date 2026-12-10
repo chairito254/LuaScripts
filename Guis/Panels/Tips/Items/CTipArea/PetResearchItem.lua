@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\PetResearchItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\PetResearchItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -52,9 +52,9 @@ function PetResearchItem:bindItemHotKey(obj, path, func, priority)
 end
 
 PetResearchItem.ITEM_TYPE = {
-	EVOLUTION = 3,
 	TOPIC = 2,
-	HABIT = 1
+	HABIT = 1,
+	EVOLUTION = 3
 }
 
 local ICON_PAGE_BY_ITEM_TYPE = {
@@ -207,6 +207,8 @@ function PetResearchItem:RenderItem(item, data)
 		self:renderItem(item, data)
 		pg.game.audio:playPetEmotionSound(data.templateId, "Happy")
 	end
+
+	item.enableAutoTransition = self.notMobile or item.luaClick ~= nil
 
 	self:hideOtherBindKey()
 	item:InvokeCallback(CS.XGUI.EInvokeTime.User1)

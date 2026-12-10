@@ -1,99 +1,99 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Server_Egg_10581.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Server_Egg_10581.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Server_Egg_10581 = {
 	behavior = {
+		version = 106,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Server_Egg_10581",
-		version = 106,
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
 				const = 100,
+				type = "int",
 				value = "100",
-				type = "int"
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
 				const = 100,
+				type = "int",
 				value = "100",
-				type = "int"
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
 				const = 100,
+				type = "int",
 				value = "100",
-				type = "int"
+				name = "tWeight_Group_Angry"
 			},
 			{
-				name = "tSkillRecoverCount",
 				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				name = "tSkillRecoverCount"
 			},
 			{
-				name = "CurrentHpPercent",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "CurrentHpPercent"
 			},
 			{
-				name = "tSkillBuffCount",
 				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				name = "tSkillBuffCount"
 			},
 			{
-				name = "tSkillControlCount",
 				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				name = "tSkillControlCount"
 			},
 			{
-				name = "tSkillFar",
 				const = 0,
+				type = "float",
 				value = "0",
-				type = "float"
+				name = "tSkillFar"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "212",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -115,8 +115,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "217",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -138,8 +138,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "385",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -164,8 +164,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "425",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -190,8 +190,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -209,22 +209,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "171",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "355",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "8",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -246,8 +246,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "356",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -274,8 +274,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "406",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -300,15 +300,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "172",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "169",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -330,16 +330,16 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "416",
+															class = "Sequence",
 															properties = {},
 															attachments = {
 																{
-																	class = "Precondition",
 																	transition = false,
 																	effector = false,
 																	precondition = true,
 																	id = "417",
+																	class = "Precondition",
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -366,8 +366,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 															children = {
 																{
 																	node = {
-																		class = "DecoratorLoop",
 																		id = "424",
+																		class = "DecoratorLoop",
 																		properties = {
 																			{
 																				Count = {
@@ -385,8 +385,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "422",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -423,15 +423,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "167",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "165",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -453,8 +453,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "166",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -479,15 +479,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "313",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "314",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -515,8 +515,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "312",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -547,15 +547,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "317",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "318",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -583,8 +583,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "316",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -615,22 +615,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "216",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "4",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "6",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -666,8 +666,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																												},
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "188",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -706,15 +706,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																									},
 																									{
 																										node = {
-																											class = "IfElse",
 																											id = "229",
+																											class = "IfElse",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "234",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -744,15 +744,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																												},
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "297",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "296",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -798,8 +798,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "298",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -839,22 +839,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																												},
 																												{
 																													node = {
-																														class = "IfElse",
 																														id = "150",
+																														class = "IfElse",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "311",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "151",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -884,8 +884,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "310",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -924,15 +924,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "468",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "469",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -962,22 +962,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "IfElse",
 																																				id = "462",
+																																				class = "IfElse",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "And",
 																																							id = "470",
+																																							class = "And",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "465",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -1007,8 +1007,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "471",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -1041,15 +1041,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "463",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "474",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1107,8 +1107,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "472",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -1148,22 +1148,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "473",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "And",
 																																										id = "476",
+																																										class = "And",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "464",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "LessEqual"
@@ -1193,8 +1193,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "487",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -1227,15 +1227,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "IfElse",
 																																										id = "488",
+																																										class = "IfElse",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "475",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -1257,15 +1257,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "481",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "479",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1293,8 +1293,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "477",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1352,8 +1352,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "480",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1387,15 +1387,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "489",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "492",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "GreaterEqual"
@@ -1425,8 +1425,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "491",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1484,8 +1484,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "490",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1528,22 +1528,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "478",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "467",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "486",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1589,8 +1589,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "466",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1630,15 +1630,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "IfElse",
 																																													id = "482",
+																																													class = "IfElse",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "484",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Equal"
@@ -1668,8 +1668,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "483",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1727,8 +1727,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "485",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1780,15 +1780,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																															},
 																															{
 																																node = {
-																																	class = "IfElse",
 																																	id = "9",
+																																	class = "IfElse",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "10",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -1810,8 +1810,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "11",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1869,15 +1869,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "IfElse",
 																																				id = "194",
+																																				class = "IfElse",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "True",
 																																							id = "426",
+																																							class = "True",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -1885,15 +1885,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "12",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "SelectorProbability",
 																																										id = "13",
+																																										class = "SelectorProbability",
 																																										properties = {
 																																											{
 																																												UntilSuccessOrEnd = false
@@ -1903,8 +1903,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "15",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -1919,29 +1919,29 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Selector",
 																																																id = "289",
+																																																class = "Selector",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Sequence",
 																																																			id = "291",
+																																																			class = "Sequence",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "252",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Condition",
 																																																									id = "251",
+																																																									class = "Condition",
 																																																									properties = {
 																																																										{
 																																																											Operator = "Equal"
@@ -1971,22 +1971,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "IfElse",
 																																																									id = "260",
+																																																									class = "IfElse",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "And",
 																																																												id = "261",
+																																																												class = "And",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "257",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "GreaterEqual"
@@ -2016,8 +2016,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "262",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "LessEqual"
@@ -2050,15 +2050,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Sequence",
 																																																												id = "259",
+																																																												class = "Sequence",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "265",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -2116,8 +2116,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Action",
 																																																															id = "263",
+																																																															class = "Action",
 																																																															properties = {
 																																																																{
 																																																																	Method = {
@@ -2157,22 +2157,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "IfElse",
 																																																												id = "264",
+																																																												class = "IfElse",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "And",
 																																																															id = "267",
+																																																															class = "And",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Condition",
 																																																																		id = "258",
+																																																																		class = "Condition",
 																																																																		properties = {
 																																																																			{
 																																																																				Operator = "LessEqual"
@@ -2202,8 +2202,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Condition",
 																																																																		id = "283",
+																																																																		class = "Condition",
 																																																																		properties = {
 																																																																			{
 																																																																				Operator = "GreaterEqual"
@@ -2236,15 +2236,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "IfElse",
 																																																															id = "284",
+																																																															class = "IfElse",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Condition",
 																																																																		id = "266",
+																																																																		class = "Condition",
 																																																																		properties = {
 																																																																			{
 																																																																				Operator = "Equal"
@@ -2266,15 +2266,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "272",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "270",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2302,8 +2302,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "268",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2361,8 +2361,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "271",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2396,15 +2396,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "285",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "288",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "GreaterEqual"
@@ -2434,8 +2434,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "287",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2493,8 +2493,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "286",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2537,22 +2537,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Selector",
 																																																															id = "269",
+																																																															class = "Selector",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Sequence",
 																																																																		id = "255",
+																																																																		class = "Sequence",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "282",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2598,8 +2598,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "256",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2639,15 +2639,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "IfElse",
 																																																																		id = "273",
+																																																																		class = "IfElse",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "275",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Equal"
@@ -2677,8 +2677,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "274",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2736,8 +2736,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "276",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -2789,8 +2789,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "294",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -2812,8 +2812,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "293",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -2838,29 +2838,29 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Sequence",
 																																																			id = "24",
+																																																			class = "Sequence",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Selector",
 																																																						id = "505",
+																																																						class = "Selector",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "503",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "504",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "NotEqual"
@@ -2887,8 +2887,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Assignment",
 																																																												id = "502",
+																																																												class = "Assignment",
 																																																												properties = {
 																																																													{
 																																																														CastRight = "false"
@@ -2915,8 +2915,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "498",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -2974,8 +2974,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "557",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -3015,15 +3015,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "506",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "509",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "Equal"
@@ -3050,29 +3050,29 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Selector",
 																																																												id = "550",
+																																																												class = "Selector",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Sequence",
 																																																															id = "510",
+																																																															class = "Sequence",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "Selector",
 																																																																		id = "515",
+																																																																		class = "Selector",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "514",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Less"
@@ -3099,8 +3099,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "520",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "GreaterEqual"
@@ -3130,15 +3130,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "And",
 																																																																		id = "518",
+																																																																		class = "And",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "512",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "LessEqual"
@@ -3160,8 +3160,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "519",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "Less"
@@ -3186,22 +3186,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Selector",
 																																																																		id = "513",
+																																																																		class = "Selector",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Sequence",
 																																																																					id = "525",
+																																																																					class = "Sequence",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Assignment",
 																																																																								id = "511",
+																																																																								class = "Assignment",
 																																																																								properties = {
 																																																																									{
 																																																																										CastRight = "false"
@@ -3246,8 +3246,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "524",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "NotEqual"
@@ -3272,15 +3272,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Sequence",
 																																																																					id = "526",
+																																																																					class = "Sequence",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Assignment",
 																																																																								id = "516",
+																																																																								class = "Assignment",
 																																																																								properties = {
 																																																																									{
 																																																																										CastRight = "false"
@@ -3325,8 +3325,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "527",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "NotEqual"
@@ -3351,15 +3351,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Sequence",
 																																																																					id = "528",
+																																																																					class = "Sequence",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {
 																																																																						{
 																																																																							node = {
-																																																																								class = "Assignment",
 																																																																								id = "517",
+																																																																								class = "Assignment",
 																																																																								properties = {
 																																																																									{
 																																																																										CastRight = "false"
@@ -3404,8 +3404,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																						},
 																																																																						{
 																																																																							node = {
-																																																																								class = "Condition",
 																																																																								id = "529",
+																																																																								class = "Condition",
 																																																																								properties = {
 																																																																									{
 																																																																										Operator = "NotEqual"
@@ -3433,8 +3433,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "521",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -3474,8 +3474,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Assignment",
 																																																																		id = "522",
+																																																																		class = "Assignment",
 																																																																		properties = {
 																																																																			{
 																																																																				CastRight = "false"
@@ -3497,8 +3497,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "523",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -3526,22 +3526,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Sequence",
 																																																															id = "551",
+																																																															class = "Sequence",
 																																																															properties = {},
 																																																															attachments = {},
 																																																															children = {
 																																																																{
 																																																																	node = {
-																																																																		class = "IfElse",
 																																																																		id = "555",
+																																																																		class = "IfElse",
 																																																																		properties = {},
 																																																																		attachments = {},
 																																																																		children = {
 																																																																			{
 																																																																				node = {
-																																																																					class = "Condition",
 																																																																					id = "556",
+																																																																					class = "Condition",
 																																																																					properties = {
 																																																																						{
 																																																																							Operator = "LessEqual"
@@ -3568,8 +3568,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Action",
 																																																																					id = "554",
+																																																																					class = "Action",
 																																																																					properties = {
 																																																																						{
 																																																																							Method = {
@@ -3627,8 +3627,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																			},
 																																																																			{
 																																																																				node = {
-																																																																					class = "Noop",
 																																																																					id = "553",
+																																																																					class = "Noop",
 																																																																					properties = {},
 																																																																					attachments = {},
 																																																																					children = {}
@@ -3639,8 +3639,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																																},
 																																																																{
 																																																																	node = {
-																																																																		class = "Action",
 																																																																		id = "552",
+																																																																		class = "Action",
 																																																																		properties = {
 																																																																			{
 																																																																				Method = {
@@ -3692,15 +3692,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "46",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Compute",
 																																																									id = "49",
+																																																									class = "Compute",
 																																																									properties = {
 																																																										{
 																																																											Operator = "Add"
@@ -3727,8 +3727,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Assignment",
 																																																									id = "50",
+																																																									class = "Assignment",
 																																																									properties = {
 																																																										{
 																																																											CastRight = "false"
@@ -3762,8 +3762,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "17",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -3778,8 +3778,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "False",
 																																																id = "16",
+																																																class = "False",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {}
@@ -3793,22 +3793,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "53",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "59",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Compute",
 																																																id = "60",
+																																																class = "Compute",
 																																																properties = {
 																																																	{
 																																																		Operator = "Add"
@@ -3835,8 +3835,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Assignment",
 																																																id = "61",
+																																																class = "Assignment",
 																																																properties = {
 																																																	{
 																																																		CastRight = "false"
@@ -3861,22 +3861,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Selector",
 																																													id = "71",
+																																													class = "Selector",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "72",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "74",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "LessEqual"
@@ -3898,8 +3898,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "429",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "GreaterEqual"
@@ -3926,8 +3926,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Compute",
 																																																			id = "147",
+																																																			class = "Compute",
 																																																			properties = {
 																																																				{
 																																																					Operator = "Sub"
@@ -3954,22 +3954,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "76",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "IfElse",
 																																																						id = "326",
+																																																						class = "IfElse",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Condition",
 																																																									id = "323",
+																																																									class = "Condition",
 																																																									properties = {
 																																																										{
 																																																											Operator = "NotEqual"
@@ -3999,8 +3999,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "78",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -4040,8 +4040,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Noop",
 																																																									id = "331",
+																																																									class = "Noop",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {}
@@ -4052,8 +4052,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "80",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -4090,8 +4090,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "428",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -4119,15 +4119,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "124",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "101",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "Equal"
@@ -4149,8 +4149,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "105",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -4199,15 +4199,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "206",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "200",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -4229,8 +4229,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "195",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -4264,15 +4264,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "IfElse",
 																																										id = "213",
+																																										class = "IfElse",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "215",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -4299,8 +4299,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "209",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -4334,7 +4334,7 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																		const = 8
 																																																	},
 																																																	{
-																																																		const = BaseEnum.SpeedRateType.Slow
+																																																		const = BaseEnum.SpeedRateType.Mid
 																																																	},
 																																																	{
 																																																		const = BaseEnum.PathFindType.Auto
@@ -4361,8 +4361,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "SelectorProbability",
 																																													id = "218",
+																																													class = "SelectorProbability",
 																																													properties = {
 																																														{
 																																															UntilSuccessOrEnd = false
@@ -4372,8 +4372,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "DecoratorWeight",
 																																																id = "219",
+																																																class = "DecoratorWeight",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -4388,15 +4388,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Sequence",
 																																																			id = "239",
+																																																			class = "Sequence",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "240",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4418,8 +4418,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "241",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4441,8 +4441,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "242",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4464,8 +4464,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "204",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -4508,8 +4508,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "DecoratorWeight",
 																																																id = "220",
+																																																class = "DecoratorWeight",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -4524,15 +4524,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Sequence",
 																																																			id = "243",
+																																																			class = "Sequence",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "246",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4554,8 +4554,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "244",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4577,8 +4577,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "245",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4600,8 +4600,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "222",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -4632,8 +4632,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "DecoratorWeight",
 																																																id = "221",
+																																																class = "DecoratorWeight",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -4648,15 +4648,15 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Sequence",
 																																																			id = "247",
+																																																			class = "Sequence",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "248",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4678,8 +4678,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "249",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4701,8 +4701,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Assignment",
 																																																						id = "250",
+																																																						class = "Assignment",
 																																																						properties = {
 																																																							{
 																																																								CastRight = "false"
@@ -4724,8 +4724,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "302",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -4759,22 +4759,22 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Selector",
 																																																						id = "225",
+																																																						class = "Selector",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "224",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "226",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "Equal"
@@ -4801,8 +4801,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "227",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -4848,8 +4848,8 @@ local ST_Monster_AutoCombat_Server_Egg_10581 = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "223",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {

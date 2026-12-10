@@ -1,49 +1,49 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155004.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155004.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_155004 = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "BotPlayerAgent",
-		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_155004",
 		version = 139,
+		useForRoute = false,
+		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_155004",
+		agenttype = "BotPlayerAgent",
 		properties = {},
 		pars = {
 			{
+				type = "int",
+				const = 0,
 				name = "tCurrentPet",
-				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
+				type = "float",
+				const = 0,
 				name = "tCurrentPetHpPercent",
-				type = "float",
-				const = 0,
 				value = "0"
 			},
 			{
+				type = "int",
+				const = 0,
 				name = "tSwitchPetId",
-				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
+				type = "int",
+				const = 0,
 				name = "tTargetSkillId",
-				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
-				name = "tCurrentEp",
 				type = "float",
 				const = 0,
+				name = "tCurrentEp",
 				value = "0"
 			},
 			{
-				name = "suppet",
 				type = "int",
 				const = 0,
+				name = "suppet",
 				value = "0"
 			}
 		},
@@ -3370,11 +3370,11 @@ local PBT_BotPlayer_Combat_155004 = {
 																		properties = {},
 																		attachments = {
 																			{
+																				effector = false,
+																				precondition = true,
 																				id = "155",
 																				class = "Precondition",
 																				transition = false,
-																				effector = false,
-																				precondition = true,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -3443,11 +3443,11 @@ local PBT_BotPlayer_Combat_155004 = {
 															properties = {},
 															attachments = {
 																{
+																	effector = false,
+																	precondition = true,
 																	id = "155",
 																	class = "Precondition",
 																	transition = false,
-																	effector = false,
-																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"

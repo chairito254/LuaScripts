@@ -1,8 +1,5 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMarket\\HomelandMarketModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMarket\\HomelandMarketModel.lua
 
-local LoggerManager = require("Core.Log.LoggerManager")
-local LoggerConst = require("Core.Log.LoggerConst")
-local logger = LoggerManager.getLogger("HomelandMarketModel")
 local Class = require("Core.Framework.Class")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemConst = require("Common.Const.ItemConst")
@@ -175,40 +172,8 @@ function HomelandMarketModel:getShopItemInfo(shopId, itemId, itemCount, currency
 	end
 end
 
-function HomelandMarketModel:logInvalidInventoryItemCount(shopId, currencyItemFilter, invId, packSlot, packSlotCount, currentLogKeys)
-	if not LoggerManager.checkLogger(LoggerConst.ERROR) then
-		return
-	end
-
-	local itemId = packSlot.id
-	local genID = packSlot.genID
-	local countType = type(packSlotCount)
-	local countValue
-
-	if countType == "nil" or countType == "number" or countType == "string" or countType == "boolean" then
-		countValue = tostring(packSlotCount)
-	else
-		countValue = "<" .. countType .. ">"
-	end
-
-	local logKey = string.format("%s:%s:%s:%s:%s", tostring(invId), tostring(itemId), tostring(genID), countType, countValue)
-	local loggedInCurrentScan = currentLogKeys[logKey]
-
-	currentLogKeys[logKey] = true
-
-	if loggedInCurrentScan or self.invalidInventoryItemLogKeys and self.invalidInventoryItemLogKeys[logKey] then
-		return
-	end
-
-	local classType = packSlot.__ClassType
-	local className = type(classType) == "table" and classType.typeName
-
-	logger:error("HomelandMarketInvalidItemCount playerUid=%s shopId=%s currencyItemFilter=%s" .. " invId=%s itemId=%s genID=%s count=%s countType=%s" .. " slotType=%s className=%s propertyId=%s propertiesType=%s", tostring(pg.me and pg.me.uid), tostring(shopId), tostring(currencyItemFilter), tostring(invId), tostring(itemId), tostring(genID), countValue, countType, type(packSlot), tostring(className), tostring(packSlot._id), type(packSlot._properties))
-end
-
 function HomelandMarketModel:getInventoryList(shopId, currencyItemFilter, homeType)
 	local itemDic = {}
-	local invalidInventoryItemLogKeys = {}
 	local homelandInvIds = {
 		ItemConst.INV_TYPE_HOMELAND,
 		ItemConst.INV_TYPE_HOMELAND_FURNITURE
@@ -221,7 +186,7 @@ function HomelandMarketModel:getInventoryList(shopId, currencyItemFilter, homeTy
 			for _, packSlot in itemBag:items() do
 				local packSlotCount = packSlot.count
 
-				if type(packSlotCount) == "number" and packSlotCount > 0 then
+				if packSlotCount > 0 and not packSlot:isStatusLocked() then
 					local itemId = packSlot.id
 					local itemInfo = self:getShopItemInfo(shopId, itemId, packSlotCount, currencyItemFilter, homeType)
 
@@ -232,14 +197,10 @@ function HomelandMarketModel:getInventoryList(shopId, currencyItemFilter, homeTy
 							itemDic[itemId] = itemInfo
 						end
 					end
-				elseif type(packSlotCount) ~= "number" then
-					self:logInvalidInventoryItemCount(shopId, currencyItemFilter, invId, packSlot, packSlotCount, invalidInventoryItemLogKeys)
 				end
 			end
 		end
 	end
-
-	self.invalidInventoryItemLogKeys = invalidInventoryItemLogKeys
 
 	for itemId, itemCount in pairs(pg.me.space.itemMap) do
 		if itemCount > 0 then

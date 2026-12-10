@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandInventory\\HomelandInventoryCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandInventory\\HomelandInventoryCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandInventoryCtrl")
 local MessageName = require("Const.MessageName")
@@ -654,9 +654,9 @@ function HomelandInventoryCtrl:openItemTip(data, button, isStore)
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+		fromParamCount = true,
 		inHome = true,
 		autoHor = true,
-		fromParamCount = true,
 		id = data.id,
 		num = data.num,
 		itemCount = data.num,
@@ -798,33 +798,33 @@ function HomelandInventoryCtrl:initUI()
 	local itemTypeList = {}
 
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_3.png",
 		typeIndex = 0,
+		icon = "$UI_Img_WareHouse_TabIcon_3.png",
 		name = pg.getGameString("ENTRY_ALL")
 	})
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_5.png",
 		typeIndex = 1,
+		icon = "$UI_Img_WareHouse_TabIcon_5.png",
 		name = pg.getGameString("HOMELAND_WAREHOUSE_SEEDS")
 	})
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_4.png",
 		typeIndex = 2,
+		icon = "$UI_Img_WareHouse_TabIcon_4.png",
 		name = pg.getGameString("HOMELAND_RAW_MATERIALS")
 	})
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_1.png",
 		typeIndex = 3,
+		icon = "$UI_Img_WareHouse_TabIcon_1.png",
 		name = pg.getGameString("HOMELAND_WAREHOUSE_PROCESSED_PRODUCTS")
 	})
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_2.png",
 		typeIndex = 4,
+		icon = "$UI_Img_WareHouse_TabIcon_2.png",
 		name = pg.getGameString("HOMELAND_WAREHOUSE_MUTATED_CROPS")
 	})
 	table.insert(itemTypeList, {
-		icon = "$UI_Img_WareHouse_TabIcon_6.png",
 		typeIndex = 6,
+		icon = "$UI_Img_WareHouse_TabIcon_6.png",
 		name = pg.getGameString("PROP")
 	})
 	self.view.listTabUList:SetList(itemTypeList)

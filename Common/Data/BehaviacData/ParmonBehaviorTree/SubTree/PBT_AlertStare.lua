@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AlertStare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AlertStare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AlertStare = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_AlertStare",
 		version = 7,
+		agenttype = "CombatAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				name = "tSensorTgtId",
-				type = "int",
-				const = 0,
-				value = "0"
+				value = "0",
+				type = "int"
 			},
 			{
+				const = 0,
 				name = "tMaxTime",
-				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				type = "float"
 			},
 			{
-				name = "tRandomWaitTime",
-				type = "float",
 				const = 0,
-				value = "0"
+				name = "tRandomWaitTime",
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -36,11 +36,11 @@ local PBT_AlertStare = {
 			properties = {},
 			attachments = {
 				{
+					effector = true,
+					precondition = false,
 					transition = false,
 					id = "10",
 					class = "Effector",
-					effector = true,
-					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"

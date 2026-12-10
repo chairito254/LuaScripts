@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceEffectUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceEffectUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AppearanceData = require("Data.appearance_data")
@@ -62,7 +62,7 @@ function AppearanceEffectUtils.setPartAppearance(entity, appearanceId, isApply)
 	local config = AppearanceData[appearanceId]
 
 	for _, slotId in ipairs(config and config.points or EMPTY_TABLE) do
-		local isClothes = slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes
+		local isClothes = slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak
 		local isHair = slotId >= AppearancePointEnum.Fringe and slotId <= AppearancePointEnum.Plait
 
 		if isClothes or isHair then
@@ -117,7 +117,7 @@ function AppearanceEffectUtils.isModelAttached(ent, modelInfo, info, slotId)
 		return true
 	end
 
-	if slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes then
+	if slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak then
 		local config = AppearanceData[info.appearanceId]
 		local resource = config and config.res
 		local appearanceCustomization = ent.appearanceCustomization

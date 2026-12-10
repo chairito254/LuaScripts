@@ -13,7 +13,8 @@
         "trigger_map_data",
         "custom_default_register_map",
         "dye_config_data",
-        "world_racing_map_point_data"
+        "world_racing_map_point_data",
+        "AnimationData.AnimControllerData"
     ],
     "bddIgnoreFolders": [
         "BehaviacData.",

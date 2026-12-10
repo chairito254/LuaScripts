@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\SchoolGuideCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\SchoolGuideCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("SchoolGuideCtrl")
 local MessageName = require("Const.MessageName")
@@ -10,7 +10,7 @@ local Const = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local RedDotConst = require("Const.RedDotConst")
 local SchoolGuideConst = require("Common.Const.SchoolGuideConst")
 local GameGuideComponent = require("Guis.Panels.SchoolGuide.Component.GameGuideComponent")

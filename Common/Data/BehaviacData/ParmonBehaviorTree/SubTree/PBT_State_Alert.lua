@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_State_Alert.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_State_Alert.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_State_Alert = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_State_Alert",
-		agenttype = "PuppetAgent",
 		version = 19,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_State_Alert",
 		properties = {},
 		pars = {},
 		attachments = {},

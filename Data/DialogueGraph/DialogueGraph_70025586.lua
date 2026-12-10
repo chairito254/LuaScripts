@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_70025586.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_70025586.lua
 
 return {
+	dialogueId = 70025586,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 70025586,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -40,11 +44,12 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -54,12 +59,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						actionState = true
+						combat = true
 					}
 				}
 			},
@@ -121,14 +121,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				fStop = 4,
 				cameraId = 72098836,
-				focalDistance = 200,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				focalDistance = 200,
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -151,12 +151,12 @@ return {
 				}
 			},
 			fields = {
+				resetOrientation = true,
+				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true,
-				reactPreset = 0
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -188,6 +188,10 @@ return {
 			},
 			fields = {
 				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 3,
+				anim = "Behav_Angry",
+				activePanelAnim = false,
 				npcId = 91002201,
 				matchAudioDuration = true,
 				duration = 4.5,
@@ -195,9 +199,9 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Angry",
-				skipTime = 3,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				animCfg = {
 					[1] = "Behav_Angry",
 					[2] = {
@@ -220,6 +224,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},

@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Rogue_Fly_10185.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Rogue_Fly_10185.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Rogue_Fly_10185 = {
 	behavior = {
-		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Rogue_Fly_10185",
-		agenttype = "PuppetAgent",
+		useForRoute = false,
 		version = 113,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
-				type = "float",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
-				type = "float",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float",
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
-				type = "float",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float",
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
-				type = "float",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float",
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
+				value = "0",
+				const = 0,
 				type = "int",
-				const = 0,
-				value = "0"
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
-				type = "int",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "int",
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
-				type = "int",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "int",
+				name = "tWeight_Group_Angry"
 			}
 		},
 		attachments = {},

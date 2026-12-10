@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Partials\\MapCtrlPartialInputLockFallback.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Partials\\MapCtrlPartialInputLockFallback.lua
 
 local MAP_INPUT_FALLBACK_SECONDS = 7
 
@@ -35,7 +35,9 @@ return function(MapCtrl)
 	function MapCtrl:_armMapInputFallback()
 		self:_cancelMapInputFallback()
 
-		local timer = self:startTimer(function()
+		local timer
+
+		timer = self:startTimer(function()
 			if timer ~= self.mapInputFallbackTimer then
 				return
 			end
@@ -44,7 +46,6 @@ return function(MapCtrl)
 
 			self:_restoreMapInputIfLocked()
 		end, MAP_INPUT_FALLBACK_SECONDS, false)
-
 		self.mapInputFallbackTimer = timer
 
 		return timer
@@ -65,6 +66,10 @@ return function(MapCtrl)
 	end
 
 	function MapCtrl:_restoreMapInputIfLocked()
+		local resumePinch = self.pendingMapPinch
+
+		self.pendingMapPinch = nil
+
 		if not self.view or not self.view.mapScroll or not self.view.blockRayboxUWidget then
 			return
 		end
@@ -77,6 +82,10 @@ return function(MapCtrl)
 
 		if self.view.blockRayboxUWidget.gameObject.activeSelf then
 			self.view.blockRayboxUWidget.gameObject:SetActiveEx(false)
+		end
+
+		if resumePinch then
+			self:beginMapTouch(true)
 		end
 	end
 end

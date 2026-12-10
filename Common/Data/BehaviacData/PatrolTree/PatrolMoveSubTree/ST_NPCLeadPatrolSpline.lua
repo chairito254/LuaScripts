@@ -1,92 +1,92 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_NPCLeadPatrolSpline.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_NPCLeadPatrolSpline.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_NPCLeadPatrolSpline = {
 	behavior = {
 		useForRoute = false,
-		version = 16,
 		agenttype = "WxAgent",
 		name = "PatrolTree/PatrolMoveSubTree/ST_NPCLeadPatrolSpline",
+		version = 16,
 		properties = {},
 		pars = {
 			{
 				type = "vector<float>",
-				value = "0:",
 				name = "patrolStartPos",
+				value = "0:",
 				const = {}
 			},
 			{
 				type = "vector<float>",
-				value = "0:",
 				name = "patrolPosList",
+				value = "0:",
 				const = {}
 			},
 			{
 				type = "float",
+				name = "patrolMaxTime",
 				const = 0,
-				value = "0",
-				name = "patrolMaxTime"
+				value = "0"
 			},
 			{
 				type = "float",
+				name = "tPatrolSpeed",
 				const = 0,
-				value = "0",
-				name = "tPatrolSpeed"
+				value = "0"
 			},
 			{
 				type = "SpeedRateType",
-				value = "Mid",
 				name = "tBehaviorSpeedRateType",
+				value = "Mid",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
 				type = "bool",
+				name = "tUseAccurateArrive",
 				const = false,
-				value = "false",
-				name = "tUseAccurateArrive"
+				value = "false"
 			},
 			{
 				type = "bool",
+				name = "tIsFirstPoint",
 				const = false,
-				value = "false",
-				name = "tIsFirstPoint"
+				value = "false"
 			},
 			{
 				type = "int",
+				name = "tLeadTargetActorId",
 				const = 0,
-				value = "0",
-				name = "tLeadTargetActorId"
+				value = "0"
 			},
 			{
 				type = "vector<float>",
-				value = "0:",
 				name = "tNormalList",
+				value = "0:",
 				const = {}
 			},
 			{
 				type = "SpeedRateType",
-				value = "Slow",
 				name = "tJudgeSpeedRateType",
+				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
 				type = "vector<float>",
-				value = "0:",
 				name = "patrolPos",
+				value = "0:",
 				const = {}
 			},
 			{
 				type = "PathFindType",
-				value = "Auto",
 				name = "tPathFindType",
+				value = "Auto",
 				const = BaseEnum.PathFindType.Auto
 			}
 		},
 		attachments = {},
 		node = {
-			id = "29",
 			class = "Parallel",
+			id = "29",
 			properties = {
 				{
 					ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -105,8 +105,8 @@ local ST_NPCLeadPatrolSpline = {
 			children = {
 				{
 					node = {
-						id = "32",
 						class = "Assignment",
+						id = "32",
 						properties = {
 							{
 								CastRight = "false"
@@ -142,29 +142,29 @@ local ST_NPCLeadPatrolSpline = {
 				},
 				{
 					node = {
-						id = "27",
 						class = "Selector",
+						id = "27",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "1",
 									class = "Sequence",
+									id = "1",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "2",
 												class = "IfElse",
+												id = "2",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "4",
 															class = "Condition",
+															id = "4",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -186,15 +186,15 @@ local ST_NPCLeadPatrolSpline = {
 													},
 													{
 														node = {
-															id = "5",
 															class = "IfElse",
+															id = "5",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "7",
 																		class = "Condition",
+																		id = "7",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -221,15 +221,15 @@ local ST_NPCLeadPatrolSpline = {
 																},
 																{
 																	node = {
-																		id = "8",
 																		class = "Selector",
+																		id = "8",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "12",
 																					class = "Condition",
+																					id = "12",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -256,15 +256,15 @@ local ST_NPCLeadPatrolSpline = {
 																			},
 																			{
 																				node = {
-																					id = "39",
 																					class = "Sequence",
+																					id = "39",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "38",
 																								class = "Action",
+																								id = "38",
 																								properties = {
 																									{
 																										Method = {
@@ -313,8 +313,8 @@ local ST_NPCLeadPatrolSpline = {
 																						},
 																						{
 																							node = {
-																								id = "37",
 																								class = "Action",
+																								id = "37",
 																								properties = {
 																									{
 																										Method = {
@@ -351,15 +351,15 @@ local ST_NPCLeadPatrolSpline = {
 																},
 																{
 																	node = {
-																		id = "9",
 																		class = "Selector",
+																		id = "9",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "14",
 																					class = "Condition",
+																					id = "14",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -386,15 +386,15 @@ local ST_NPCLeadPatrolSpline = {
 																			},
 																			{
 																				node = {
-																					id = "42",
 																					class = "Sequence",
+																					id = "42",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "40",
 																								class = "Action",
+																								id = "40",
 																								properties = {
 																									{
 																										Method = {
@@ -425,8 +425,8 @@ local ST_NPCLeadPatrolSpline = {
 																						},
 																						{
 																							node = {
-																								id = "41",
 																								class = "Action",
+																								id = "41",
 																								properties = {
 																									{
 																										Method = {
@@ -484,8 +484,8 @@ local ST_NPCLeadPatrolSpline = {
 													},
 													{
 														node = {
-															id = "6",
 															class = "Noop",
+															id = "6",
 															properties = {},
 															attachments = {},
 															children = {}
@@ -496,15 +496,15 @@ local ST_NPCLeadPatrolSpline = {
 										},
 										{
 											node = {
-												id = "17",
 												class = "Selector",
+												id = "17",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "18",
 															class = "Condition",
+															id = "18",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -526,8 +526,8 @@ local ST_NPCLeadPatrolSpline = {
 													},
 													{
 														node = {
-															id = "15",
 															class = "Action",
+															id = "15",
 															properties = {
 																{
 																	Method = {
@@ -573,10 +573,10 @@ local ST_NPCLeadPatrolSpline = {
 															attachments = {
 																{
 																	precondition = true,
-																	id = "19",
-																	effector = false,
 																	class = "Precondition",
 																	transition = false,
+																	id = "19",
+																	effector = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -625,8 +625,8 @@ local ST_NPCLeadPatrolSpline = {
 										},
 										{
 											node = {
-												id = "10",
 												class = "Action",
+												id = "10",
 												properties = {
 													{
 														Method = {
@@ -669,10 +669,10 @@ local ST_NPCLeadPatrolSpline = {
 												attachments = {
 													{
 														precondition = true,
-														id = "21",
-														effector = false,
 														class = "Precondition",
 														transition = false,
+														id = "21",
+														effector = false,
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -721,8 +721,8 @@ local ST_NPCLeadPatrolSpline = {
 							},
 							{
 								node = {
-									id = "28",
 									class = "True",
+									id = "28",
 									properties = {},
 									attachments = {},
 									children = {}

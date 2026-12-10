@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NourishTribute\\NourishTributeView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NourishTribute\\NourishTributeView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -17,6 +17,7 @@ function NourishTributeView:findObjects()
 	self.titleUSDFText = self.objectReference:GetRefValue("titleUSDFText")
 	self.textAttractUSDFText = self.objectReference:GetRefValue("textAttractUSDFText")
 	self.textChooseUSDFText = self.objectReference:GetRefValue("textChooseUSDFText")
+	self.bgBlurUIBlurEffect = self.objectReference:GetRefValue("bgBlurUIBlurEffect")
 end
 
 return NourishTributeView

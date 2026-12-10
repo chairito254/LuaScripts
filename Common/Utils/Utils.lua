@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\Utils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\Utils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -343,7 +343,7 @@ function Utils.getEntNameBySpaceType(spaceType, sceneId)
 	local spaceClass = Const.SPACE_TYPE_TO_NAME[spaceType]
 
 	if not spaceClass then
-		local errorMsg = "spaceType: " .. spaceType
+		local errorMsg = "spaceType: " .. spaceType .. ", sceneId: " .. sceneId
 
 		assert(false, errorMsg)
 
@@ -595,6 +595,10 @@ function Utils.isWorldRacingDungeonMultiScene(sceneId)
 	local spaceType = Utils.getSpaceType(sceneId)
 
 	return spaceType == Const.SPACE_TYPE_WORLD_RACE_MULTI
+end
+
+function Utils.isRacingImpulseStone(sceneId, templateId)
+	return sceneId == 430004 and templateId == 1020026
 end
 
 function Utils.isPlayerDuelDungeonScene(sceneId)
@@ -1068,11 +1072,11 @@ function Utils.getEntityConfigData(entity)
 	if entity.getConfigData then
 		entityConfigData = entity:getConfigData()
 
-		if entityConfigData == nil and LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("not find actor data", entity.templateId, entity.actorType)
+		if entityConfigData == nil then
+			logger:debug("not find actor data", entity.templateId, entity.actorType)
 		end
-	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
-		logger:error("not support actor type", entity.templateId, entity.actorType)
+	else
+		logger:debug("not support actor type", entity.templateId, entity.actorType)
 	end
 
 	return entityConfigData or {}
@@ -1880,6 +1884,13 @@ function Utils.getEntityBreakInfo(entity, result)
 		result.breakEndTime = entity.breakEndTime
 		result.breakRecoverTime = entity.actorBuff:getBreakRecoverTime()
 		result.breakTime = entity.actorBuff:getBreakTime()
+
+		if entity:inBreak() then
+			local scale = entity.breakTimeScale
+
+			result.breakTime = entity.actorBuff:getBreakDisplayDuration() / (scale > 0 and scale or 1)
+		end
+
 		result.maxBp = entity.actorCombatAttribute:getMaxBp()
 		result.curBp = entity.actorCombatAttribute:getBp()
 
@@ -2620,8 +2631,8 @@ function Utils.getBasePropertySpeciesPoint(configData, propIndex)
 	end
 
 	if speciesPoint < Const.BASE_SPECIES_POINT_MIN or speciesPoint > Const.BASE_SPECIES_POINT_MAX then
-		if LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("speciesPoint out range", propName, speciesPoint, Const.BASE_SPECIES_POINT_MIN, Const.BASE_SPECIES_POINT_MAX)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("speciesPoint out range", propName, speciesPoint, Const.BASE_SPECIES_POINT_MIN, Const.BASE_SPECIES_POINT_MAX)
 		end
 
 		speciesPoint = lume.clamp(speciesPoint, Const.BASE_SPECIES_POINT_MIN, Const.BASE_SPECIES_POINT_MAX)
@@ -2745,7 +2756,7 @@ function Utils._getPropertyInitIndividualLevelInfo(objType, pdd, propIndex, forc
 
 	if not recommendAttr or #recommendAttr ~= 2 then
 		if _G_IsDebugMode and LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:warn("@property InitIndividualLevel no recommendAttr: objType=%s petPrototypeId=%s defaultPet=%s ", objType, pdd.petPrototypeId, pdd.defaultPet)
+			logger:info("@property InitIndividualLevel no recommendAttr: objType=%s petPrototypeId=%s defaultPet=%s ", objType, pdd.petPrototypeId, pdd.defaultPet)
 		end
 
 		recommendAttr = {
@@ -3173,17 +3184,45 @@ function Utils.InitcheckPositionMatchByClient(sceneId)
 	for id, tpdd in pairs(stpd) do
 		local tpos = tpdd.position
 
-		if tpos and tpdd.arriveType == Const.ARRIVE_TYPE_SPHERE then
-			local arriveParam = tpdd.arriveParam
-			local radius = arriveParam and arriveParam[1]
+		if tpos then
+			if tpdd.arriveType == Const.ARRIVE_TYPE_SPHERE then
+				local arriveParam = tpdd.arriveParam
+				local radius = arriveParam and arriveParam[1]
 
-			if radius ~= nil then
-				_targetPosData[id] = {
-					tpos[1],
-					tpos[2],
-					tpos[3],
-					(radius + Const.SERVER_POS_CHECK_TOLERANCE)^2
-				}
+				if radius ~= nil then
+					_targetPosData[id] = {
+						tpos[1],
+						tpos[2],
+						tpos[3],
+						(radius + Const.SERVER_POS_CHECK_TOLERANCE)^2
+					}
+				end
+			elseif tpdd.arriveType == Const.ARRIVE_TYPE_CUBE then
+				local arriveParam = tpdd.arriveParam
+
+				if arriveParam ~= nil then
+					local sizeX, sizeY, sizeZ
+
+					if #arriveParam == 1 then
+						sizeX, sizeY, sizeZ = 1, arriveParam[1] * 2, arriveParam[1] * 2
+					elseif #arriveParam == 3 then
+						sizeX, sizeY, sizeZ = arriveParam[1], arriveParam[2], arriveParam[3]
+					end
+
+					if sizeX ~= nil and sizeX > 0 and sizeY > 0 and sizeZ > 0 then
+						local tolerance = Const.SERVER_POS_CHECK_TOLERANCE
+
+						_targetPosData[id] = {
+							tpos[1],
+							tpos[2],
+							tpos[3],
+							sizeX * 0.5 + tolerance,
+							sizeY * 0.5 + tolerance,
+							sizeZ * 0.5 + tolerance,
+							arriveType = Const.ARRIVE_TYPE_CUBE
+						}
+					end
+				end
 			end
 		end
 	end
@@ -3224,6 +3263,52 @@ if pg.component ~= "client" then
 			local dx, dy, dz = pos[1] - tpos[1], pos[2] - tpos[2], pos[3] - tpos[3]
 
 			return dx * dx + dy * dy + dz * dz <= radius * radius
+		elseif tpdd.arriveType == Const.ARRIVE_TYPE_CUBE then
+			local arriveParam = tpdd.arriveParam
+
+			if arriveParam == nil then
+				return false
+			end
+
+			local sizeX, sizeY, sizeZ
+			local paramCount = #arriveParam
+
+			if paramCount == 1 then
+				sizeX, sizeY, sizeZ = 1, arriveParam[1] * 2, arriveParam[1] * 2
+			elseif paramCount == 3 then
+				sizeX, sizeY, sizeZ = arriveParam[1], arriveParam[2], arriveParam[3]
+			else
+				return false
+			end
+
+			if not (sizeX > 0) or not (sizeY > 0) or not (sizeZ > 0) then
+				return false
+			end
+
+			local tolerance = 0
+
+			if pg.component == "game" and enableServerTolerance then
+				tolerance = Const.SERVER_POS_CHECK_TOLERANCE
+			end
+
+			local halfX = sizeX * 0.5 + tolerance
+			local dx = pos[1] - tpos[1]
+
+			if not (dx >= -halfX) or not (dx <= halfX) then
+				return false
+			end
+
+			local halfY = sizeY * 0.5 + tolerance
+			local dy = pos[2] - tpos[2]
+
+			if not (dy >= -halfY) or not (dy <= halfY) then
+				return false
+			end
+
+			local halfZ = sizeZ * 0.5 + tolerance
+			local dz = pos[3] - tpos[3]
+
+			return dz >= -halfZ and dz <= halfZ
 		end
 
 		return false
@@ -3246,6 +3331,10 @@ else
 
 		local dx, dy, dz = pos[1] - tpos[1], pos[2] - tpos[2], pos[3] - tpos[3]
 
+		if tpos.arriveType == Const.ARRIVE_TYPE_CUBE then
+			return dx >= -tpos[4] and dx <= tpos[4] and dy >= -tpos[5] and dy <= tpos[5] and dz >= -tpos[6] and dz <= tpos[6]
+		end
+
 		return dx * dx + dy * dy + dz * dz <= tpos[4]
 	end
 
@@ -3264,6 +3353,10 @@ else
 
 		local pos = ent:getPosition()
 		local dx, dy, dz = pos[1] - tpos[1], pos[2] - tpos[2], pos[3] - tpos[3]
+
+		if tpos.arriveType == Const.ARRIVE_TYPE_CUBE then
+			return dx >= -tpos[4] and dx <= tpos[4] and dy >= -tpos[5] and dy <= tpos[5] and dz >= -tpos[6] and dz <= tpos[6]
+		end
 
 		return dx * dx + dy * dy + dz * dz <= tpos[4]
 	end
@@ -3291,8 +3384,8 @@ function Utils.formulaSafeCall(minNum, funcId, ...)
 	local fdd = FormulaData[funcId]
 
 	if fdd == nil then
-		if LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("formulaSafeCall no function, funcId=%s", tostring(funcId))
+		if LoggerManager.checkLogger(LoggerConst.DEBUG) then
+			logger:debug("formulaSafeCall no function, funcId=%s", tostring(funcId))
 		end
 
 		return minNum
@@ -3354,7 +3447,7 @@ end
 
 function Utils.updateTableByDefine(resultTable, updateTable, defineTable, errorPrompt, needSetMetatable)
 	if type(resultTable) ~= "table" or type(defineTable) ~= "table" then
-		logger:warn("updateTableByDefine invalid param, resultTable=%s, defineTable=%s", inspect(resultTable), inspect(defineTable))
+		logger:debug("updateTableByDefine invalid param, resultTable=%s, defineTable=%s", inspect(resultTable), inspect(defineTable))
 
 		return resultTable
 	end
@@ -3376,9 +3469,9 @@ function Utils.updateTableByDefine(resultTable, updateTable, defineTable, errorP
 			local def = defineTable[key]
 
 			if def == nil then
-				logger:warn("[%s]updateTableByDefine undefined key, key=%s, updateTable=%s", errorPrompt, key, inspect(updateTable))
+				logger:debug("[%s]updateTableByDefine undefined key, key=%s, updateTable=%s", errorPrompt, key, inspect(updateTable))
 			elseif def[DEF_INDEX_TYPE] ~= type(val) then
-				logger:warn("[%s]updateTableByDefine invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
+				logger:debug("[%s]updateTableByDefine invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
 			end
 
 			if isDefNil(val) then
@@ -3393,9 +3486,9 @@ function Utils.updateTableByDefine(resultTable, updateTable, defineTable, errorP
 		local def = defineTable[key]
 
 		if def == nil then
-			logger:warn("[%s]updateTableByDefine undefined key, key=%s, resultTable=%s", errorPrompt, key, inspect(resultTable))
+			logger:debug("[%s]updateTableByDefine undefined key, key=%s, resultTable=%s", errorPrompt, key, inspect(resultTable))
 		elseif def[DEF_INDEX_TYPE] ~= type(val) then
-			logger:warn("[%s]updateTableByDefine invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
+			logger:debug("[%s]updateTableByDefine invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
 		end
 	end
 
@@ -3410,9 +3503,9 @@ function Utils.updateTableByDefine(resultTable, updateTable, defineTable, errorP
 					local def = defineTable[key]
 
 					if def == nil then
-						logger:warn("[%s]__newindex undefined key, key=%s", errorPrompt, key)
+						logger:debug("[%s]__newindex undefined key, key=%s", errorPrompt, key)
 					elseif val ~= nil and def[DEF_INDEX_TYPE] ~= type(val) then
-						logger:warn("[%s]__newindex invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
+						logger:debug("[%s]__newindex invalid value type, key=%s, needtype=%s, realtype=%s", errorPrompt, key, def[DEF_INDEX_TYPE], type(val))
 					end
 
 					rawset(tbl, key, val)
@@ -3421,7 +3514,7 @@ function Utils.updateTableByDefine(resultTable, updateTable, defineTable, errorP
 
 			setmetatable(resultTable, mt)
 		elseif curMt.__defineTable ~= defineTable then
-			logger:warn("[%s]updateTableByDefine already has metatable", errorPrompt)
+			logger:debug("[%s]updateTableByDefine already has metatable", errorPrompt)
 		end
 	end
 
@@ -3792,6 +3885,94 @@ function Utils.needPetLearnTransfer(sourcePetInfo, targetPetInfo, mode)
 	end
 end
 
+function Utils.getPetRecommendEnhanceCount(petInfo)
+	return petInfo and petInfo.recommendEnhancedCount or 0
+end
+
+function Utils.removePetRecommendEnhance(petInfo)
+	local changed = Utils.getPetRecommendEnhanceCount(petInfo) > 0
+
+	for index = 1, Const.BASE_PROPERTY_CNT do
+		local prop = petInfo.basePropertyList and petInfo.basePropertyList[index]
+		local count = prop and prop.iLvMk or 0
+
+		if count > 0 then
+			prop.indLv = prop.indLv - count
+			prop.iLvMk = 0
+			changed = true
+		end
+	end
+
+	petInfo.recommendEnhancedCount = 0
+
+	return changed
+end
+
+function Utils.checkPetRecommendEnhance(petInfo)
+	if not petInfo then
+		return false, NoticeDef.ERROR_CLIENT_PARAM
+	end
+
+	if Utils.getPetRecommendEnhanceCount(petInfo) > 0 then
+		return false, NoticeDef.ERROR_ALREADY_ENHANCED
+	end
+
+	local configData = petInfo:getConfigData()
+	local recommendAttrs = configData and configData.recommend_attr
+
+	if not recommendAttrs or #recommendAttrs ~= 2 then
+		return false, NoticeDef.PET_CANNOT_USE_ITEM
+	end
+
+	local recommendMap = {}
+
+	for _, index in ipairs(recommendAttrs) do
+		recommendMap[index] = true
+	end
+
+	local maxBaseLevel = PetConfigData.individualPropEnhanceMax or 0
+	local recommendCandidates, otherCandidates = {}, {}
+	local candidateLevels = {}
+	local basePropertyList = petInfo.basePropertyList
+
+	for index = 1, Const.BASE_PROPERTY_CNT do
+		local baseProp = basePropertyList[index]
+		local baseLevel = baseProp:getBaseIndividualLevel()
+		local levelWithoutFruit = baseLevel - (baseProp.enhancedCount or 0)
+
+		if levelWithoutFruit < 9 and maxBaseLevel >= baseLevel + 1 then
+			local candidates = recommendMap[index] and recommendCandidates or otherCandidates
+
+			candidates[#candidates + 1] = index
+			candidateLevels[index] = levelWithoutFruit
+		end
+	end
+
+	if #recommendCandidates == 0 or #recommendCandidates + #otherCandidates < 2 then
+		return false, NoticeDef.ERROR_ALL_MAX_ENHANCED
+	end
+
+	table.sort(otherCandidates, function(left, right)
+		if candidateLevels[left] == candidateLevels[right] then
+			return left < right
+		end
+
+		return candidateLevels[left] < candidateLevels[right]
+	end)
+
+	return true, nil, recommendCandidates, otherCandidates
+end
+
+function Utils.needPetRecommendEnhanceTransfer(sourcePetInfo, targetPetInfo)
+	if Utils.getPetRecommendEnhanceCount(sourcePetInfo) == 0 then
+		return false
+	end
+
+	local canEnhance = Utils.checkPetRecommendEnhance(targetPetInfo)
+
+	return canEnhance
+end
+
 function Utils.getPetPropertyEnhancedCount(petInfo)
 	if not petInfo then
 		return 0
@@ -3996,14 +4177,15 @@ function Utils.needPetInheritanceTransfer(sourcePetInfo, targetPetInfo, setting,
 	local resonace = setting[Const.INHERITANCE_IDX_RESONANCE]
 	local learn = setting[Const.INHERITANCE_IDX_LEARN]
 	local level = setting[Const.INHERITANCE_IDX_LEVEL]
-	local qualityOver = Utils.checkPetInheritanceQuality(sourcePetInfo, targetPetInfo)
+	local needRecommendEnhance = Utils.needPetRecommendEnhanceTransfer(sourcePetInfo, targetPetInfo)
+	local qualityOver = Utils.checkPetInheritanceQuality(sourcePetInfo, targetPetInfo, needRecommendEnhance)
 	local resonanceMode = Utils.normalizeInheritanceMode(resonace)
 	local learnMode = Utils.normalizeInheritanceMode(learn)
 	local levelMode = Const.INHERITANCE_SWAP
 	local needLearn = Utils.needPetLearnTransfer(sourcePetInfo, targetPetInfo, learnMode)
 	local needTalentFruit = Utils.needPetTalentFruitTransfer(sourcePetInfo, targetPetInfo, fruitSetting)
 	local needResonance = Utils.needPetResonanceTransfer(sourcePetInfo, targetPetInfo, resonanceMode)
-	local hasTransfer = needLearn or needTalentFruit or needResonance
+	local hasTransfer = needLearn or needTalentFruit or needResonance or needRecommendEnhance
 
 	return {
 		qualityOver = qualityOver,
@@ -4012,11 +4194,12 @@ function Utils.needPetInheritanceTransfer(sourcePetInfo, targetPetInfo, setting,
 		learnMode = learnMode,
 		levelMode = levelMode,
 		resonanceMode = resonanceMode,
-		talentFruitMode = fruitSetting
+		talentFruitMode = fruitSetting,
+		needRecommendEnhance = needRecommendEnhance
 	}
 end
 
-function Utils.checkPetInheritanceQuality(sourcePetInfo, targetPetInfo)
+function Utils.checkPetInheritanceQuality(sourcePetInfo, targetPetInfo, allowEqualForRecommend)
 	local sourceResoance = sourcePetInfo.resonanceInfo
 	local targetResoance = targetPetInfo.resonanceInfo
 	local hasBetter = false
@@ -4053,7 +4236,7 @@ function Utils.checkPetInheritanceQuality(sourcePetInfo, targetPetInfo)
 		end
 	end
 
-	return hasBetter
+	return hasBetter or allowEqualForRecommend == true
 end
 
 function Utils.getPetFamilyEnhanceMainItemId(ethnicGroup)
@@ -4205,6 +4388,7 @@ function Utils.cleanExchangeBaseProperty(dict)
 		baseProperty.iLvEv = 0
 		baseProperty.iLvEx = 0
 		baseProperty.enhancedCount = 0
+		baseProperty.iLvMk = 0
 	end
 end
 
@@ -4568,8 +4752,8 @@ function Utils.genPreviewPetInfo(templateId, level, label, botTemplateId)
 	local previewPetInfo = PetInfo({
 		customName = "",
 		propertyEnhancedCount = 0,
-		countId = 0,
 		propertyCountByEvent = 0,
+		countId = 0,
 		id = IDManager.genB64ID(),
 		templateId = templateId,
 		time = Time.getMillisecondUTC(),
@@ -5099,13 +5283,13 @@ function Utils.getNearbyPortalInfo(playerEnt)
 	local nearPosition, nearYaw, nearMarkType
 	local minDistance = -1
 	local nearPointId = 0
-	local blackScreenId
+	local blackScreenId, nearSourceType
 	local sceneId = playerEnt.sceneId
 	local spaceId = playerEnt.space and playerEnt.space.id
 	local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 	local homelandSpace = Utils.isHomelandBySceneId(sceneId) and playerEnt.space
 
-	local function getNearPosition(pointData, pointId)
+	local function getNearPosition(pointData, pointId, sourceType)
 		if homelandSpace and not HomeLandUtils.canResetToPortal(homelandSpace, pointId) then
 			return
 		end
@@ -5118,11 +5302,13 @@ function Utils.getNearbyPortalInfo(playerEnt)
 			nearPosition, nearYaw, nearMarkType = position, yaw, pointData.markType
 			nearPointId = pointId
 			blackScreenId = pointData.blackScreenId
+			nearSourceType = sourceType
 		elseif distance < minDistance then
 			minDistance = distance
 			nearPosition, nearYaw, nearMarkType = position, yaw, pointData.markType
 			nearPointId = pointId
 			blackScreenId = pointData.blackScreenId
+			nearSourceType = sourceType
 		end
 	end
 
@@ -5130,11 +5316,11 @@ function Utils.getNearbyPortalInfo(playerEnt)
 
 	for pointId, pointData in pairs(scenePortalData) do
 		if pointData.revivedPointState then
-			getNearPosition(pointData, pointId)
+			getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.DEFAULT_REVIVE_POINT)
 		elseif playerEnt.savePortals[pointId] then
-			getNearPosition(pointData, pointId)
+			getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.PLAYER_SAVED_PORTAL)
 		elseif playerEnt:getSpaceOwnerMapMarkStatus(sceneId, pointData.markType, pointId) >= Const.MAP_MARK_STATUS_UNLOCKED then
-			getNearPosition(pointData, pointId)
+			getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.MAP_MARK_UNLOCKED)
 		end
 	end
 
@@ -5145,20 +5331,30 @@ function Utils.getNearbyPortalInfo(playerEnt)
 
 		for pointId, pointData in pairs(scenePortalData) do
 			if pointData.revivedPointState then
-				getNearPosition(pointData, pointId)
+				getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.DEFAULT_REVIVE_POINT)
 			elseif playerEnt.savePortals[pointId] then
-				getNearPosition(pointData, pointId)
+				getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.PLAYER_SAVED_PORTAL)
 			elseif playerEnt:getSpaceOwnerMapMarkStatus(sceneId, pointData.markType, pointId) >= Const.MAP_MARK_STATUS_UNLOCKED then
-				getNearPosition(pointData, pointId)
+				getNearPosition(pointData, pointId, Const.RESET_PORTAL_SOURCE_TYPE.MAP_MARK_UNLOCKED)
 			end
 		end
 	end
 
-	return nearPosition, nearYaw, nearMarkType, minDistance, nearPointId, blackScreenId
+	return nearPosition, nearYaw, nearMarkType, minDistance, nearPointId, blackScreenId, nearSourceType
 end
 
 function Utils.calcFallToGroundDamage(height)
 	return FormulaData[4001].formula(height, math_floor)
+end
+
+function Utils.getPetExploreAbilityList(templateId)
+	if templateId == nil then
+		return EMPTY_TABLE
+	end
+
+	local petData = PetData[templateId]
+
+	return petData and petData.exploreAbilityList or EMPTY_TABLE
 end
 
 function Utils.getPetPetPrototypeId(templateId)
@@ -6270,37 +6466,55 @@ function Utils.genDispatchPetEggInfo(player, parentPetInfo)
 	end
 
 	local childPrototypeId
+	local parentResearchData = PetResearchContentData[parentPrototypeId]
 
-	if lume_random() < (parentPrototypeData.geneticProb or 0) then
+	if parentResearchData and lume_random() < (parentPrototypeData.geneticProb or 0) then
 		childPrototypeId = parentPrototypeId
 	else
 		local prototypeIds = PetBasePrototypeToPrototypeMap[basePrototypeId] or {}
+		local researchPrototypeIds = {}
 		local randomWeights = {}
 		local totalWeight = 0
 
 		for _, prototypeId in ipairs(prototypeIds) do
-			local prototypeData = PetPrototypeData[prototypeId] or {}
-			local weight = prototypeData.breedRandomProb or 0
+			if PetResearchContentData[prototypeId] then
+				researchPrototypeIds[#researchPrototypeIds + 1] = prototypeId
 
-			if ToBool(prototypeData.isNeedOwn) and not player.petHandbookMap:isCatched(prototypeId, Const.GROUP_TYPE_SELF) then
-				weight = 0
+				local prototypeData = PetPrototypeData[prototypeId] or {}
+				local weight = prototypeData.breedRandomProb or 0
+
+				if ToBool(prototypeData.isNeedOwn) and not player.petHandbookMap:isCatched(prototypeId, Const.GROUP_TYPE_SELF) then
+					weight = 0
+				end
+
+				randomWeights[prototypeId] = weight
+				totalWeight = totalWeight + weight
 			end
-
-			randomWeights[prototypeId] = weight
-			totalWeight = totalWeight + weight
 		end
 
 		if totalWeight > 0 then
-			childPrototypeId = Utils.randomByExtractMode(Const.EXTRACT_MODE_PROPORTION, prototypeIds, function(prototypeId)
+			childPrototypeId = Utils.randomByExtractMode(Const.EXTRACT_MODE_PROPORTION, researchPrototypeIds, function(prototypeId)
 				return randomWeights[prototypeId] or 0
 			end)
 		end
 	end
 
-	childPrototypeId = childPrototypeId or parentPrototypeId
+	if not childPrototypeId then
+		if parentResearchData then
+			childPrototypeId = parentPrototypeId
+		elseif PetResearchContentData[basePrototypeId] then
+			childPrototypeId = basePrototypeId
+		else
+			return nil, "invalid_research_content"
+		end
+	end
 
 	local childPrototypeData = PetPrototypeData[childPrototypeId]
 	local childTemplateId = childPrototypeData and childPrototypeData.defaultPet
+
+	if not PetResearchContentData[childPrototypeId] then
+		return nil, "invalid_research_content"
+	end
 
 	if not childTemplateId or not PetData[childTemplateId] then
 		return nil, "invalid_child_template"
@@ -6704,8 +6918,8 @@ function Utils.getInfoByItem(item)
 		end)
 
 		ret = {
-			isNormalEgg = false,
 			isHatching = false,
+			isNormalEgg = false,
 			genId = item:getGenID(),
 			id = item.id,
 			count = item:getCount(),
@@ -6965,7 +7179,7 @@ function Utils.getClothesStainConsumeNum(configId)
 
 	local points = data.points
 
-	if type(points) ~= "table" or #points == 0 then
+	if not Utils.isTable(points) or #points == 0 then
 		if data.partId then
 			points = {
 				data.partId
@@ -7017,7 +7231,7 @@ function Utils.calculateWsStainConsume(unit, needDecompress, designList, configI
 	end
 
 	for k, v in pairs(stainMap) do
-		if type(v) == "table" and v.matAreas then
+		if Utils.isTable(v) and v.matAreas then
 			for _, area in pairs(v.matAreas) do
 				if area.colors or area.gradientColors then
 					consumeMap[1] = true
@@ -7032,7 +7246,6 @@ function Utils.calculateWsStainConsume(unit, needDecompress, designList, configI
 
 	local consumes = {}
 	local fashion = 0
-	local dyePartNum = Utils.getClothesStainConsumeNum(configId)
 
 	for i, v in pairs(consumeMap) do
 		local cData = WorkShopConsumeData[i]
@@ -7043,18 +7256,12 @@ function Utils.calculateWsStainConsume(unit, needDecompress, designList, configI
 
 		if v and cData and cData.consumes then
 			for _, consume in ipairs(cData.consumes) do
-				local addNum = consume[2]
-
-				if i == 1 and dyePartNum then
-					addNum = dyePartNum
-				end
-
 				local num = consumes[consume[1]]
 
 				if num == nil then
-					consumes[consume[1]] = addNum
+					consumes[consume[1]] = consume[2]
 				else
-					consumes[consume[1]] = num + addNum
+					consumes[consume[1]] = num + consume[2]
 				end
 			end
 		end
@@ -7089,8 +7296,10 @@ function Utils.calculateWsHairConsume(hairCustomInfo, hairCustom, defaultPreset)
 	return consumes, cData.fashion
 end
 
-function Utils.getAppearanceCustomPhotoId(uid, custom, index)
-	return "photo-" .. uid .. "-" .. custom .. index
+function Utils.getAppearanceCustomPhotoId(uid, custom, index, body)
+	local photoId = "photo-" .. uid .. "-" .. custom .. index
+
+	return body and photoId .. "-" .. body or photoId
 end
 
 function Utils.getAppearanceHairPhotoId(uid, hairSuitId, index)
@@ -7387,12 +7596,12 @@ function Utils.getMasterPlayer(ent)
 	return master and Utils.getMasterPlayer(master) or nil
 end
 
-function Utils.getPetTeamAvgLevel(player)
+function Utils.getPetTeamAvgLevel(player, petIds, forceDefault)
 	local sumLevel = 0
 	local petCount = 0
 
-	for _, petId in pairs(player.petPrepareList) do
-		local petInfo = player:getPetInfo(petId)
+	for _, petId in pairs(petIds or player.petPrepareList) do
+		local petInfo = player:getPetInfo(petId, forceDefault)
 
 		if petInfo then
 			sumLevel = sumLevel + petInfo.level
@@ -8690,16 +8899,18 @@ function Utils.getHomePetOperLevel(petTemplateId, operId)
 	return 0
 end
 
-function Utils.checkHasPetInTransport(allocation, ornamentId, checkPetId)
-	local count = 0
+function Utils.checkHasPetInTransport(space, ornamentId, checkPetId)
+	local allocatePets = space.facilityAllocationInfo[ornamentId]
 
-	for petId, allocationInfo in pairs(allocation) do
-		if petId ~= checkPetId and allocationInfo.ornamentId == ornamentId and (allocationInfo.opId == Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT or allocationInfo.opId == Const.HOMELAND_FACILITY_OP_TYPE.GOTO_TRANSPORT) then
-			count = count + 1
+	for _, petId in ipairs(allocatePets or EMPTY_TABLE) do
+		local allocationInfo = space.allocation[petId]
+
+		if petId ~= checkPetId and allocationInfo and allocationInfo.ornamentId == ornamentId and (allocationInfo.opId == Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT or allocationInfo.opId == Const.HOMELAND_FACILITY_OP_TYPE.GOTO_TRANSPORT) then
+			return true
 		end
 	end
 
-	return count >= 1
+	return false
 end
 
 function Utils.checkOverHomePetWorkMaxCount(allocation, ornamentId, homeTemplateId, checkPetId)
@@ -9026,6 +9237,10 @@ function Utils.calcDefaultHomePetTimeWorkload(operId)
 	end
 
 	return 60
+end
+
+function Utils.clampHomelandEnvLevels(temperature, light)
+	return math.clamp(temperature, -2, 2), math.clamp(light, 0, 1)
 end
 
 function Utils.calcTemperatureDiffWorkRatio(diffValue)
@@ -9540,14 +9755,39 @@ function Utils.isAIEntity(entity)
 	return false
 end
 
-function Utils.isSupportPet(petEntity)
+function Utils.getPetSummonRole(petEntity)
+	if not Utils.isPet(petEntity) then
+		return nil
+	end
+
+	local role = petEntity.summonRole or Const.PetSummonRole.Normal
+	local master = petEntity.master
+
+	if Utils.checkClient() and master and master.isMainPlayer then
+		if master.clientExploreEntId == petEntity.id then
+			return Const.PetSummonRole.Explore
+		end
+
+		if role == Const.PetSummonRole.Explore and (master.clientExploreCancelEntId or master.clientExploreEntId) then
+			return Const.PetSummonRole.Normal
+		end
+	end
+
+	return role
+end
+
+function Utils.isSupportPet(petEntity, checkSummonRole)
+	if checkSummonRole then
+		return Utils.getPetSummonRole(petEntity) == Const.PetSummonRole.Support
+	end
+
 	if not Utils.isPet(petEntity) then
 		return false
 	end
 
 	local space = petEntity.space
 
-	return space and space.supportPetMode > 0 and petEntity.partnerIndex > space.battleMode
+	return space ~= nil and space.supportPetMode > 0 and petEntity.partnerIndex > space.battleMode
 end
 
 function Utils.isRobEggSpaceEgg(entity)
@@ -9564,6 +9804,14 @@ end
 
 function Utils.isEggShip(entity)
 	return entity.isEggShip
+end
+
+function Utils.canBeTake(entity)
+	if entity == nil or entity.canTake == nil then
+		return false
+	end
+
+	return entity:canTake()
 end
 
 function Utils.isNotEnableTopLogo(entity)
@@ -9851,6 +10099,14 @@ end
 
 function Utils.getCombatPetMaxNum(combatMode)
 	return combatMode == Const.COMBAT_TYPE_DEFAULT and Const.PET_PREPARE_NUM_LIMIT or combatMode
+end
+
+function Utils.getMaxFormationCount()
+	return SysConfigData.MAX_FORMATION_COUNT or 16
+end
+
+function Utils.getDefaultFormationCount()
+	return SysConfigData.DEFAULT_FORMATION_COUNT or 8
 end
 
 function Utils.checkIsInTown(entity)
@@ -10499,8 +10755,70 @@ function Utils.captureAndCheckPhoto(sceneType, callback, needCheck, ...)
 	end, unpack(captureArgs))
 end
 
-function Utils.capturePhoto(callback, ...)
-	pg.global.mobileCameraMgr:CaptureScreenDelaySaveCopy(callback, ...)
+function Utils.updatePhotoPortraitArea(frame)
+	frame.anchorMin = Vector2(0.5, 0)
+	frame.anchorMax = Vector2(0.5, 1)
+	frame.anchoredPosition = Vector2.zero
+	frame.sizeDelta = Vector2(frame.parent.rect.height * 9 / 16, 0)
+end
+
+function Utils.getPhotoCaptureRect(frame)
+	Utils.updatePhotoPortraitArea(frame)
+
+	local rect = frame.rect
+	local bottomLeft = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMin, rect.yMin, 0))
+	local topRight = UIUtils.WorldToScreenPoint(frame:TransformPoint(rect.xMax, rect.yMax, 0))
+	local screen = CS.UnityEngine.Screen
+	local left = math.ceil(math.max(0, bottomLeft.x))
+	local right = math.floor(math.min(screen.width, topRight.x))
+
+	if not (left < right) or not (screen.height > 0) then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error("Invalid portrait capture area: left=%s right=%s screen=%sx%s", tostring(left), tostring(right), tostring(screen.width), tostring(screen.height))
+		end
+
+		return
+	end
+
+	return Vector2(left, 0), Vector2(right - left, screen.height)
+end
+
+function Utils.capturePhoto(callback, position, size)
+	local cameraMgr = pg.global.mobileCameraMgr
+
+	if not position or not size then
+		cameraMgr:CaptureScreenDelaySaveCopy(callback)
+
+		return
+	end
+
+	cameraMgr:CaptureScreenDelaySave(function(sprite)
+		if IsNil(sprite) then
+			callback(nil)
+
+			return
+		end
+
+		local ok, copy = pcall(function()
+			local texture = sprite.texture
+
+			return cameraMgr:GetSpriteCover(sprite, texture.width, texture.height)
+		end)
+
+		cameraMgr:DestroySpriteTexture(sprite)
+
+		if not ok then
+			if LoggerManager.checkLogger(LoggerConst.ERROR) then
+				logger:error("capturePhoto copy failed", copy)
+			end
+
+			callback(nil)
+
+			return
+		end
+
+		callback(copy)
+	end, position, size, 1, false)
 end
 
 function Utils.checkPhoto(sceneType, imgUrl, callback, imageCheckId)
@@ -11837,9 +12155,8 @@ function Utils.checkShopMallCommodityFree(commodityId)
 end
 
 function Utils.getRechargeCurrentSymboy()
-	local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 	local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
-	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	if allsdkProducts then
 		for _, info in pairs(allsdkProducts) do
@@ -12177,6 +12494,81 @@ function Utils.getAssociatedLanguageNo(areaNo, languageNo)
 	return languageConfig and languageConfig.mainLanguageId or languageNo
 end
 
+function Utils.getMainLanguageByUid(uid)
+	local areaNo, languageNo = Utils.parseClassId(uid)
+	local mainLanguageNo = Utils.getAssociatedLanguageNo(areaNo, languageNo)
+	local areaConfig = LanguageAssociateData[areaNo]
+	local mainLanguageConfig = areaConfig and areaConfig[mainLanguageNo]
+
+	return mainLanguageConfig and mainLanguageConfig.language or ""
+end
+
+function Utils.getTopCount(content, limit, priorityFunc)
+	limit = limit or Const.PUSH_PET_LIMIT
+
+	local heap = {}
+
+	local function siftUpHeap(index)
+		while index > 1 do
+			local parent = math.floor(index / 2)
+
+			if not priorityFunc(heap[index], heap[parent]) then
+				break
+			end
+
+			heap[index], heap[parent] = heap[parent], heap[index]
+			index = parent
+		end
+	end
+
+	local function siftDownHeap(index)
+		local size = #heap
+
+		while true do
+			local left = index * 2
+			local right = left + 1
+			local smallest = index
+
+			if left <= size and priorityFunc(heap[left], heap[smallest]) then
+				smallest = left
+			end
+
+			if right <= size and priorityFunc(heap[right], heap[smallest]) then
+				smallest = right
+			end
+
+			if smallest == index then
+				break
+			end
+
+			heap[index], heap[smallest] = heap[smallest], heap[index]
+			index = smallest
+		end
+	end
+
+	local function pushHeap(item)
+		if #heap < limit then
+			heap[#heap + 1] = item
+
+			siftUpHeap(#heap)
+
+			return
+		end
+
+		if priorityFunc(heap[1], item) then
+			heap[1] = item
+
+			siftDownHeap(1)
+		end
+	end
+
+	for k, v in pairs(content) do
+		pushHeap(v)
+	end
+
+	return heap
+end
+
 function Utils.getServerAppId()
 	local serverAreaNo = Utils.getServerArea()
 	local serverAreaCfg = ReviewRiskControlCallbackData[serverAreaNo]
@@ -12504,6 +12896,10 @@ function Utils.satifyDoubleCondition(player, itemsDict)
 
 		return true
 	end
+end
+
+function Utils.isFiniteNumber(value)
+	return type(value) == "number" and value > -math.huge and value < math.huge
 end
 
 return Utils

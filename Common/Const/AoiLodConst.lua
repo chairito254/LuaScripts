@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\AoiLodConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\AoiLodConst.lua
 
 local Const = require("Common.Const.Const")
 local AoiLodConst = {
+	default_aoi_range = 6000,
 	default_max_player_count_in_aoi = 30,
 	normal_aoi_max_level = 3,
 	default_aoi_leave_cache_range = 1000,
-	default_aoi_range = 6000,
 	lod_level_ranges = {
 		6000,
 		6000,
@@ -27,8 +27,8 @@ local AoiLodConst = {
 }
 
 AoiLodConst.aoiScaleRatioMap = {
-	PC = 1,
-	Phone = 1
+	Phone = 1,
+	PC = 1
 }
 AoiLodConst.Pet = 1
 AoiLodConst.Creation = 1

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeBookCtrl")
 local Class = require("Core.Framework.Class")
@@ -106,7 +106,27 @@ function HomeBookCtrl:RefreshEntryItem(entry, button)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
 
-	if not entry.isSeason then
+	if entry.isSeason then
+		local config = HomeBookDataUtil.getHandbookSeasonUiConfig(entry.seasonId)
+
+		if config then
+			if config.mainIcon and config.mainIcon ~= "" then
+				self.view.seasonIconUImage.url = config.mainIcon
+			end
+
+			if config.rightIcon and config.rightIcon ~= "" then
+				self.view.seasonRightUImage.url = config.rightIcon
+			end
+
+			if config.leftIcon1 and config.leftIcon1 ~= "" then
+				self.view.seasonLeft1UImage.url = config.leftIcon1
+			end
+
+			if config.leftIcon2 and config.leftIcon2 ~= "" then
+				self.view.seasonLeft2UImage.url = config.leftIcon2
+			end
+		end
+	else
 		local redDotStyle = RedDotConst.RedDotStyle.NONE
 
 		if entry.hasReward then

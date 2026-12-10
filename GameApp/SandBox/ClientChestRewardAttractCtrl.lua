@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\ClientChestRewardAttractCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\ClientChestRewardAttractCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -40,6 +40,10 @@ local DEFAULT_ABSORB_EFFECT_BY_QUALITY = {
 	"Eff_PVE_Boss_Multiple_Battle_Gain_Gold"
 }
 local DEFAULT = {
+	absorbDurationMin = 0.5,
+	stayDuration = 1,
+	fallGravity = 20,
+	fallDurationMax = 1,
 	fallDurationMin = 0.5,
 	radius = 1.5,
 	absorbEffectDefault = "Eff_PVE_Boss_Multiple_Battle_Gain_White",
@@ -51,11 +55,7 @@ local DEFAULT = {
 	absorbSideRandom = 0.25,
 	absorbEndUp = 0.4,
 	absorbStartUp = 0.8,
-	absorbDurationMax = 0.8,
-	absorbDurationMin = 0.5,
-	stayDuration = 1,
-	fallGravity = 20,
-	fallDurationMax = 1
+	absorbDurationMax = 0.8
 }
 local ClientChestRewardAttractCtrl = {}
 local Ctrl = ClientChestRewardAttractCtrl

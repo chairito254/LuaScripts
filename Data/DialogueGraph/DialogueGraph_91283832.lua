@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91283832.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91283832.lua
 
 return {
-	schema = 1,
 	startNodeId = 2,
 	dialogueId = 91283832,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -45,8 +45,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -62,44 +62,44 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 58
+						nodeId = 58,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 62
+						nodeId = 62,
+						portId = "In"
 					}
 				},
 				["5"] = {
 					{
-						portId = "In",
-						nodeId = 64
+						nodeId = 64,
+						portId = "In"
 					}
 				},
 				["6"] = {
 					{
-						portId = "In",
-						nodeId = 66
+						nodeId = 66,
+						portId = "In"
 					}
 				}
 			}
@@ -121,8 +121,8 @@ return {
 				}
 			},
 			fields = {
-				ignoreGravity = false,
-				entityId = -90284171
+				entityId = -90284171,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -130,8 +130,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -153,29 +153,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							time = 0,
+							value = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -201,8 +200,8 @@ return {
 				}
 			},
 			fields = {
-				ignoreGravity = false,
-				entityId = -212214613
+				entityId = -212214613,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -210,8 +209,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -233,29 +232,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							time = 0,
+							value = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -275,8 +273,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -286,6 +284,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
@@ -296,11 +298,11 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
 					toplogoComList = {
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true,
 						chat = true,
 						callFriends = true,
 						bubble = true,
@@ -312,11 +314,7 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true
+						petExchange = true
 					}
 				}
 			},
@@ -326,14 +324,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				}
 			}
@@ -349,8 +347,8 @@ return {
 			flowOut = {
 				DirectOut = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -366,8 +364,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				}
 			}
@@ -383,6 +381,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 2,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -392,7 +391,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -400,14 +402,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 57
+						nodeId = 57,
+						portId = "In"
 					}
 				}
 			}
@@ -423,8 +425,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				}
 			}
@@ -440,20 +442,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 56
+						nodeId = 56,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 55
+						nodeId = 55,
+						portId = "In"
 					}
 				}
 			}
@@ -469,6 +471,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -478,7 +481,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -486,8 +492,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 17
+						nodeId = 17,
+						portId = "In"
 					}
 				}
 			}
@@ -503,14 +509,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 18
+						nodeId = 18,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 50
+						nodeId = 50,
+						portId = "In"
 					}
 				}
 			}
@@ -526,6 +532,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -535,7 +542,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -543,8 +553,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 19
+						nodeId = 19,
+						portId = "In"
 					}
 				}
 			}
@@ -560,32 +570,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 20
+						nodeId = 20,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 48
+						nodeId = 48,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 38
+						nodeId = 38,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 45
+						nodeId = 45,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 47
+						nodeId = 47,
+						portId = "In"
 					}
 				}
 			}
@@ -601,6 +611,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -610,7 +621,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -618,8 +632,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 21
+						nodeId = 21,
+						portId = "In"
 					}
 				}
 			}
@@ -635,38 +649,38 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 22
+						nodeId = 22,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "closeUIFInput",
-						nodeId = 38
+						nodeId = 38,
+						portId = "closeUIFInput"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 43
+						nodeId = 43,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 35
+						nodeId = 35,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 39
+						nodeId = 39,
+						portId = "In"
 					}
 				},
 				["5"] = {
 					{
-						portId = "In",
-						nodeId = 41
+						nodeId = 41,
+						portId = "In"
 					}
 				}
 			}
@@ -682,6 +696,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -691,7 +706,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -699,8 +717,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 23
+						nodeId = 23,
+						portId = "In"
 					}
 				}
 			}
@@ -716,26 +734,26 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 24
+						nodeId = 24,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "closeUIFInput",
-						nodeId = 35
+						nodeId = 35,
+						portId = "closeUIFInput"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 36
+						nodeId = 36,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 37
+						nodeId = 37,
+						portId = "In"
 					}
 				}
 			}
@@ -751,6 +769,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -760,7 +779,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -768,8 +790,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 25
+						nodeId = 25,
+						portId = "In"
 					}
 				}
 			}
@@ -785,14 +807,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 26
+						nodeId = 26,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 33
+						nodeId = 33,
+						portId = "In"
 					}
 				}
 			}
@@ -808,6 +830,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -817,7 +840,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -825,8 +851,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 27
+						nodeId = 27,
+						portId = "In"
 					}
 				}
 			}
@@ -842,20 +868,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 28
+						nodeId = 28,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 30
+						nodeId = 30,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 32
+						nodeId = 32,
+						portId = "In"
 					}
 				}
 			}
@@ -871,6 +897,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -880,7 +907,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -888,8 +918,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 29
+						nodeId = 29,
+						portId = "In"
 					}
 				}
 			}
@@ -905,8 +935,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 1
+						nodeId = 1,
+						portId = "End"
 					}
 				}
 			}
@@ -921,17 +951,14 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "In",
-						nodeId = 31
+						nodeId = 31,
+						portId = "In"
 					}
 				}
 			}
@@ -939,16 +966,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				staticIdVInput = 91284484,
-				playableStateVInput = "PointTo_Start"
+				playableStateVInput = "PointTo_Start",
+				playStartLoopEndVInput = true
 			},
 			fields = {
+				entityType = 2,
+				templateId = 990010,
+				processingTime = 1,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				processingTime = 1,
-				templateId = 990010,
 				aniStateList = {
 					"PointTo_Start",
 					"PointTo_Loop",
@@ -981,14 +1008,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 250,
-				fStop = 20,
-				cameraId = 91309885,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 225,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 250,
+				fStop = 20,
+				cameraId = 91309885
 			},
 			flowIn = {
 				In = 0
@@ -1005,8 +1032,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 34
+						nodeId = 34,
+						portId = "In"
 					}
 				}
 			}
@@ -1018,11 +1045,11 @@ return {
 				playableStateVInput = "Emotion_ShakeHead"
 			},
 			fields = {
-				processingTime = 3.067,
-				isLooping = false,
 				entityType = 2,
+				templateId = 990010,
+				processingTime = 3.067,
 				playAniType = 1,
-				templateId = 990010
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -1044,8 +1071,8 @@ return {
 				}
 			},
 			flowIn = {
-				closeUIFInput = 1,
-				In = 0
+				In = 0,
+				closeUIFInput = 1
 			}
 		},
 		{
@@ -1070,14 +1097,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 225,
-				fStop = 20,
-				cameraId = 91308906,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 225,
+				fStop = 20,
+				cameraId = 91308906
 			},
 			flowIn = {
 				In = 0
@@ -1090,11 +1117,11 @@ return {
 				playableStateVInput = "Talk_Shrug"
 			},
 			fields = {
-				processingTime = 3.733,
-				isLooping = false,
 				entityType = 2,
+				templateId = 990010,
+				processingTime = 3.733,
 				playAniType = 1,
-				templateId = 990010
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -1116,8 +1143,8 @@ return {
 				}
 			},
 			flowIn = {
-				closeUIFInput = 1,
-				In = 0
+				In = 0,
+				closeUIFInput = 1
 			}
 		},
 		{
@@ -1141,14 +1168,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 190,
-				fStop = 20,
-				cameraId = 91308899,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 190,
+				fStop = 20,
+				cameraId = 91308899
 			},
 			flowIn = {
 				In = 0
@@ -1156,8 +1183,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 40
+						nodeId = 40,
+						portId = "In"
 					}
 				}
 			}
@@ -1184,14 +1211,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 190,
-				fStop = 20,
-				cameraId = 91445061,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 190,
+				fStop = 20,
+				cameraId = 91445061
 			},
 			flowIn = {
 				In = 0
@@ -1200,16 +1227,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				staticIdVInput = 91284552,
-				playableStateVInput = "Behav_HappyStart"
+				playableStateVInput = "Behav_HappyStart",
+				playStartLoopEndVInput = true
 			},
 			fields = {
+				entityType = 2,
+				templateId = 990083,
+				processingTime = 0.833,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				processingTime = 0.833,
-				templateId = 990083,
 				aniStateList = {
 					"Behav_HappyStart",
 					"Behav_HappyLoop",
@@ -1222,8 +1249,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 42
+						nodeId = 42,
+						portId = "In"
 					}
 				}
 			}
@@ -1248,17 +1275,14 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "In",
-						nodeId = 44
+						nodeId = 44,
+						portId = "In"
 					}
 				}
 			}
@@ -1270,11 +1294,11 @@ return {
 				playableStateVInput = "TalkCasual"
 			},
 			fields = {
-				processingTime = 3.833,
-				isLooping = false,
 				entityType = 0,
+				templateId = 403,
+				processingTime = 3.833,
 				playAniType = 1,
-				templateId = 403
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -1301,14 +1325,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 169,
-				fStop = 20,
-				cameraId = 91308385,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 169,
+				fStop = 20,
+				cameraId = 91308385
 			},
 			flowIn = {
 				In = 0
@@ -1316,8 +1340,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 46
+						nodeId = 46,
+						portId = "In"
 					}
 				}
 			}
@@ -1344,14 +1368,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 169,
-				fStop = 20,
-				cameraId = 91445062,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 169,
+				fStop = 20,
+				cameraId = 91445062
 			},
 			flowIn = {
 				In = 0
@@ -1360,16 +1384,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				staticIdVInput = 91284525,
-				playableStateVInput = "Behav_HappyStart"
+				playableStateVInput = "Behav_HappyStart",
+				playStartLoopEndVInput = true
 			},
 			fields = {
+				entityType = 2,
+				templateId = 990039,
+				processingTime = 1.333,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				processingTime = 1.333,
-				templateId = 990039,
 				aniStateList = {
 					"Behav_HappyStart",
 					"Behav_HappyLoop",
@@ -1390,17 +1414,14 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "In",
-						nodeId = 49
+						nodeId = 49,
+						portId = "In"
 					}
 				}
 			}
@@ -1412,11 +1433,11 @@ return {
 				playableStateVInput = "Story_Greet02"
 			},
 			fields = {
-				processingTime = 6,
-				isLooping = false,
 				entityType = 2,
+				templateId = 990016,
+				processingTime = 6,
 				playAniType = 1,
-				templateId = 990016
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -1434,8 +1455,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 51
+						nodeId = 51,
+						portId = "In"
 					}
 				}
 			}
@@ -1452,8 +1473,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 52
+						nodeId = 52,
+						portId = "In"
 					}
 				}
 			}
@@ -1469,8 +1490,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 53
+						nodeId = 53,
+						portId = "In"
 					}
 				}
 			}
@@ -1487,8 +1508,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 54
+						nodeId = 54,
+						portId = "In"
 					}
 				}
 			}
@@ -1510,11 +1531,11 @@ return {
 				playableStateVInput = "Talk_Righthand"
 			},
 			fields = {
-				processingTime = 2,
-				isLooping = false,
 				entityType = 2,
+				templateId = 990010,
+				processingTime = 2,
 				playAniType = 1,
-				templateId = 990010
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -1542,14 +1563,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 210,
-				fStop = 20,
-				cameraId = 91308503,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 210,
+				fStop = 20,
+				cameraId = 91308503
 			},
 			flowIn = {
 				In = 0
@@ -1566,8 +1587,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				}
 			}
@@ -1589,7 +1610,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -1598,8 +1618,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 59
+						nodeId = 59,
+						portId = "In"
 					}
 				}
 			}
@@ -1621,7 +1641,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -1630,8 +1649,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 60
+						nodeId = 60,
+						portId = "In"
 					}
 				}
 			}
@@ -1653,7 +1672,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -1662,8 +1680,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 61
+						nodeId = 61,
+						portId = "In"
 					}
 				}
 			}
@@ -1685,7 +1703,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -1713,14 +1730,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 220,
-				fStop = 20,
-				cameraId = 91308195,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 220,
+				fStop = 20,
+				cameraId = 91308195
 			},
 			flowIn = {
 				In = 0
@@ -1728,8 +1745,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 63
+						nodeId = 63,
+						portId = "In"
 					}
 				}
 			}
@@ -1756,14 +1773,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = true,
-				focalDistance = 220,
-				fStop = 20,
-				cameraId = 91308197,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 250,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = true,
+				focalDistance = 220,
+				fStop = 20,
+				cameraId = 91308197
 			},
 			flowIn = {
 				In = 0
@@ -1781,8 +1798,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 65
+						nodeId = 65,
+						portId = "In"
 					}
 				}
 			}
@@ -1814,7 +1831,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {
@@ -1823,8 +1839,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 67
+						nodeId = 67,
+						portId = "In"
 					}
 				}
 			}
@@ -1846,7 +1862,6 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				reset = false,
 				setPosition = true
 			},
 			flowIn = {

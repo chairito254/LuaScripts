@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Net\\Http\\HttpRequestTiktok.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Net\\Http\\HttpRequestTiktok.lua
 
 local class = require("Core.Framework.Class")
 local phonestcore = require("phonestcore")
@@ -32,15 +32,15 @@ HttpRequestTiktok.EventType = {
 	active = "active"
 }
 HttpRequestTiktok.Config = {
-	app_id = "772523",
-	game_type = 0,
 	os = "ios",
+	game_type = 0,
 	environment = 0,
 	open_game_url = "",
 	attribution_ex = "",
 	package_name = "cn.x.aniimos",
 	package_channel = "official",
-	is_official_package = 1
+	is_official_package = 1,
+	app_id = "772523"
 }
 
 function HttpRequestTiktok:ctor()
@@ -48,10 +48,10 @@ function HttpRequestTiktok:ctor()
 	self.method = HttpRequestTiktok.Method.POST
 	self.url = HttpRequestTiktok.PATH
 	self.header = {
-		Accept = "application/json",
-		["x-game-version"] = "V2",
 		["x-game-sign"] = "",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json",
+		["x-game-version"] = "V2"
 	}
 	self.body = ""
 	self.ssl = false
@@ -212,8 +212,8 @@ function HttpRequestTiktok:request_user_hash_mobile(accessToken, openId)
 	self.method = self.Method.GET
 	self.ssl = true
 	self.header = {
-		Accept = "application/json",
 		["Content-Type"] = "application/json",
+		Accept = "application/json",
 		["access-token"] = accessToken
 	}
 	self.body = ""
@@ -229,10 +229,10 @@ function HttpRequestTiktok:request_bind_player(username, uid, openId, alliedId)
 	self.method = self.Method.POST
 	self.ssl = true
 	self.header = {
-		Accept = "application/json",
-		["x-game-version"] = "V2",
 		["x-game-sign"] = "",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json",
+		["x-game-version"] = "V2"
 	}
 
 	local body = {

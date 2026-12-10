@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Love.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Love.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Love = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Love",
+		version = 28,
 		useForRoute = false,
 		agenttype = "CombatAgent",
-		version = 28,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Love",
 		properties = {},
 		pars = {
 			{
-				name = "tTargetActorId",
-				type = "int",
 				value = "0",
+				type = "int",
+				name = "tTargetActorId",
 				const = 0
 			}
 		},

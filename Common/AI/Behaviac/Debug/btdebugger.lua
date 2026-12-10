@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debug\\btdebugger.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debug\\btdebugger.lua
 
 local require = require
 local io = io or require("io")
 local table = table or require("table")
 local string = string or require("string")
 local unpack = table.unpack or unpack
-local utils = require("Utils.Utils")
+local utils = require("Common.Utils.Utils")
 local AiConst = require("Common.Const.AiConst")
 local AiUtils = require("Common.Utils.AIUtils")
 local bit = require("Common.Bitset")
@@ -101,21 +101,21 @@ local _M = {
 	m_actions_count = {}
 }
 local constCommand = {
+	kCloseConnection = "[closeconnection]",
 	kPlatform = "[platform] Windows \n",
-	kAppLogFilter = "[applogfilter]",
+	kContinue = "[continue]",
 	kWorkspace = "[workspace] lua \\\"\\\"\n",
-	kStart = "[start]",
+	kAppLogFilter = "[applogfilter]",
 	kDebugTargetInfo = "[DebugTargetInfo]",
+	kStart = "[start]",
 	kProfiling = "[profiling]",
 	kProperty = "[property]",
 	kBreakpoint = "[breakpoint]",
-	kHitNumber = "Hit=",
-	kCloseConnection = "[closeconnection]",
-	kContinue = "[continue]"
+	kHitNumber = "Hit="
 }
 local constCommandId = {
-	CMDID_INITIAL_SETTINGS = 1,
-	CMDID_TEXT = 2
+	CMDID_TEXT = 2,
+	CMDID_INITIAL_SETTINGS = 1
 }
 local constPlatform = {
 	WINDOWS = 0

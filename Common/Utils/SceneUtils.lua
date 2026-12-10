@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\SceneUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\SceneUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SceneData = require("Data.scene_data")
@@ -509,6 +509,7 @@ function SceneUtils.getVoxelPath(sceneConfig, space)
 	elseif Utils.isSpaceBossRushDungeon(space.spaceType) then
 		local voxelLevel = (BossRushGuankaData[space.dungeonId] or EMPTY_TABLE).levelId or "Level_Prepare"
 
+		voxelLevel = string.gsub(voxelLevel, "^Level_(%d+)$", "Level%1")
 		voxelPath = string.format("%s_%s", voxelPath, voxelLevel)
 	end
 

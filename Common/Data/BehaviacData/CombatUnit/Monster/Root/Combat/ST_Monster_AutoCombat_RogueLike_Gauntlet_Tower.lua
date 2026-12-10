@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 	behavior = {
-		version = 63,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower",
+		version = 63,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "float",
+				value = "0",
 				name = "disToTgtForSkillMon",
-				value = "0"
+				type = "float"
 			},
 			{
 				const = 0,
-				type = "float",
+				value = "0",
 				name = "goBackDist",
-				value = "0"
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "IfElse",
 			id = "239",
+			class = "IfElse",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Condition",
 						id = "238",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "LessEqual"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "237",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "229",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "299",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -116,8 +116,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "326",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -145,8 +145,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "247",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -164,15 +164,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "230",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "245",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -199,8 +199,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "244",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -222,8 +222,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "243",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -259,8 +259,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "242",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -296,15 +296,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "236",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "249",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -331,15 +331,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "231",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "248",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -364,8 +364,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "217",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -393,8 +393,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "235",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -422,15 +422,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "241",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "289",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -452,15 +452,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "327",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "291",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -518,8 +518,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "328",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -562,15 +562,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "225",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "290",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -597,15 +597,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "219",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "361",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -615,8 +615,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "362",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -631,8 +631,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "287",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -675,8 +675,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "363",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -691,15 +691,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "365",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "366",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -739,8 +739,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "364",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -780,8 +780,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "367",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -830,8 +830,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "223",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -856,8 +856,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "227",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -882,8 +882,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																			},
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "350",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -893,8 +893,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "349",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -909,8 +909,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "353",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -938,8 +938,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "351",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -954,8 +954,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "352",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -989,8 +989,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "329",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -1000,8 +1000,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "331",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1016,15 +1016,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "218",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "296",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1064,8 +1064,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "297",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1105,8 +1105,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "298",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1146,8 +1146,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "340",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1157,8 +1157,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "341",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1173,8 +1173,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "345",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1202,8 +1202,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "342",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1218,8 +1218,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "346",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1256,8 +1256,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "332",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1272,15 +1272,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "338",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "337",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1320,8 +1320,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "339",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1331,8 +1331,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "343",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1347,8 +1347,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "347",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1376,8 +1376,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "344",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1392,8 +1392,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "348",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {

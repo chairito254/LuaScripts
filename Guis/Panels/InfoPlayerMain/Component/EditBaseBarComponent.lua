@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditBaseBarComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditBaseBarComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -58,7 +58,7 @@ function EditBaseBarComponent:initView()
 		end
 
 		pg.global.ui:open(UIConst.UI_ID_CHANGE_NAME, {
-			initialInputText = self.playerInfo.playerName or ""
+			initialInputText = ClientTextUtils.removeRichText(self.playerInfo.playerName)
 		})
 	end
 
@@ -70,8 +70,9 @@ function EditBaseBarComponent:initView()
 		end
 
 		pg.global.ui:open(UIConst.UI_ID_COMMON_TEXT_INPUT, {
+			plainTextOnly = true,
 			title = pg.getGameString("EDIT_SHOW_SIGNATURE"),
-			initialInputText = self.playerInfo.showSignature or "",
+			initialInputText = ClientTextUtils.removeRichText(self.playerInfo.showSignature),
 			maxLen = SysConfigData.playerSignatureMaxLen or 20,
 			confirmCb = function(inputText)
 				if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.CHANGE_PLAYER_SIGNATURE) then
@@ -197,8 +198,11 @@ function EditBaseBarComponent:initView()
 end
 
 function EditBaseBarComponent:refreshEditBasicBarPanel()
-	ClientTextUtils.setText(self.txtNameEdit, self.playerInfo.playerName or "")
-	ClientTextUtils.setText(self.txtSignatureEdit, string.isNilOrEmpty(self.playerInfo.showSignature) and pg.getGameString("NO_PLAYER_SIGNATURE") or self.playerInfo.showSignature)
+	ClientTextUtils.setText(self.txtNameEdit, ClientTextUtils.removeRichText(self.playerInfo.playerName))
+
+	local signature = ClientTextUtils.removeRichText(self.playerInfo.showSignature)
+
+	ClientTextUtils.setText(self.txtSignatureEdit, signature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or signature)
 	self:refreshVoiceSignatureState()
 end
 

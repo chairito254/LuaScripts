@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankMain\\GrabEggsSeasonRankMainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankMain\\GrabEggsSeasonRankMainCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -10,6 +10,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local RedDotConst = require("Const.RedDotConst")
 local TimerManager = require("Core.Timer.TimerManager")
+local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local Object = CS.UnityEngine.Object
 local Vector2 = CS.UnityEngine.Vector2
@@ -25,6 +26,10 @@ GrabEggsSeasonRankMainCtrl.messages = {
 	},
 	[MessageName.GRAB_EGG_RANK_PROGRESS_CHANGED] = {
 		"refresh",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
 		true
 	}
 }
@@ -134,6 +139,14 @@ function GrabEggsSeasonRankMainCtrl:addListener()
 	if self.view.btnOverviewUButton then
 		function self.view.btnOverviewUButton.luaClick()
 			pg.global.ui:open(UIConst.UI_ID_GRAB_EGGS_SEASON_RANK_OVERVIEW)
+		end
+	end
+
+	if self.view.btnPastSeasonsUButton then
+		setText(self.view.btnPastSeasonsUButton.title, pg.getGameString("GRAB_EGG_SEASON_HISTORY_ENTRY"))
+
+		function self.view.btnPastSeasonsUButton.luaClick()
+			pg.global.ui:open(UIConst.UI_ID_GRAB_EGGS_PAST_SEASONS)
 		end
 	end
 
@@ -266,9 +279,51 @@ function GrabEggsSeasonRankMainCtrl:onOpen(info)
 end
 
 function GrabEggsSeasonRankMainCtrl:onShow()
+	UICtrl.onShow(self)
+
+	self.seasonDisplayState = nil
+
 	self:refresh()
 	self:setRewardPopupVisible(self.openInfo.showRewardOverview == true)
 	self:refreshSeasonInfo()
+	self:startSeasonInfoTimer()
+end
+
+function GrabEggsSeasonRankMainCtrl:onHide()
+	self:stopSeasonInfoTimer()
+
+	self.seasonDisplayState = nil
+
+	UICtrl.onHide(self)
+end
+
+function GrabEggsSeasonRankMainCtrl:startSeasonInfoTimer()
+	if self.seasonInfoTimer then
+		return
+	end
+
+	self.seasonInfoTimer = self:startTimer(function()
+		if self:checkUIShow() then
+			self:refreshSeasonInfo()
+		end
+	end, 1, true)
+end
+
+function GrabEggsSeasonRankMainCtrl:stopSeasonInfoTimer()
+	if self.seasonInfoTimer then
+		self:killTimer(self.seasonInfoTimer)
+
+		self.seasonInfoTimer = nil
+	end
+end
+
+function GrabEggsSeasonRankMainCtrl:onRobEggSeasonChanged()
+	if not self:checkUIShow() then
+		return
+	end
+
+	self:refreshSeasonInfo()
+	self:refresh()
 end
 
 function GrabEggsSeasonRankMainCtrl:refreshRankCutLines(smallRankCount, visible)
@@ -481,14 +536,14 @@ function GrabEggsSeasonRankMainCtrl:refreshRewardPopupTabs()
 
 	self.rewardPopupTabs = {
 		{
-			textKey = "GRAB_EGG_SEASON_RANK_REWARD_TAB",
 			tIndex = 0,
+			textKey = "GRAB_EGG_SEASON_RANK_REWARD_TAB",
 			tabType = REWARD_POPUP_TAB_RANK,
 			hasClaimableReward = claimableState[REWARD_POPUP_TAB_RANK]
 		},
 		{
-			textKey = "GRAB_EGG_SEASON_STAGE_REWARD_TAB",
 			tIndex = 1,
+			textKey = "GRAB_EGG_SEASON_STAGE_REWARD_TAB",
 			tabType = REWARD_POPUP_TAB_STAGE,
 			hasClaimableReward = claimableState[REWARD_POPUP_TAB_STAGE]
 		}
@@ -562,23 +617,51 @@ function GrabEggsSeasonRankMainCtrl:renderRewardOverviewItem(button, data)
 end
 
 function GrabEggsSeasonRankMainCtrl:refreshSeasonInfo()
-	if not self.view.seasonTimeUWidget then
-		return
-	end
-
 	local seasonInfo = self.model:getSeasonDisplayInfo()
+	local countdownVisible = seasonInfo ~= nil and seasonInfo.countdownVisible == true
+	local state = {
+		timePage = countdownVisible and 1 or 0,
+		logoUrl = seasonInfo and seasonInfo.logoUrl or "",
+		name = seasonInfo and seasonInfo.name or "",
+		timeText = seasonInfo and seasonInfo.timeText or "",
+		countdownText = countdownVisible and (seasonInfo.countdownText or "") or ""
+	}
+	local previous = self.seasonDisplayState or EMPTY_TABLE
+	local root = self.view.rootUComponent
 
-	self.view.seasonTimeUWidget:SetActive(seasonInfo ~= nil)
-
-	if not seasonInfo then
-		return
+	if root and previous.timePage ~= state.timePage then
+		root:TryChangePage("Time", state.timePage)
 	end
 
-	setText(self.view.seasonNameUSDFText, seasonInfo.name)
-	setText(self.view.seasonTimeUSDFText, seasonInfo.timeText)
+	setActive(self.view.seasonTimeUWidget, seasonInfo ~= nil)
+	setActive(self.view.seasonCountdownUWidget, countdownVisible)
+	GrabEggsRankUtils.refreshSeasonCountdownBackground(self.view.seasonCountdownBgUImage, seasonInfo)
+
+	if self.view.seasonIconUImage then
+		self.view.seasonIconUImage:SetActive(state.logoUrl ~= "")
+
+		if previous.logoUrl ~= state.logoUrl then
+			self.view.seasonIconUImage.url = state.logoUrl
+		end
+	end
+
+	if previous.name ~= state.name then
+		setText(self.view.seasonNameUSDFText, state.name)
+	end
+
+	if previous.timeText ~= state.timeText then
+		setText(self.view.seasonTimeUSDFText, state.timeText)
+	end
+
+	if previous.countdownText ~= state.countdownText then
+		setText(self.view.seasonCountdownUSDFText, state.countdownText)
+	end
+
+	self.seasonDisplayState = state
 end
 
 function GrabEggsSeasonRankMainCtrl:onDestroy()
+	self:stopSeasonInfoTimer()
 	self:clearRewardItemRedDots()
 	self:clearRewardPopupTabRedDots()
 

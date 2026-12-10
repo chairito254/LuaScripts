@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetResonaceStarComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetResonaceStarComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,14 +16,14 @@ local PetLevelData = require("Data.pet_level_data")
 local math_floor = math.floor
 local string_format = string.format
 local STAR_STATE = {
+	LOCKED = 0,
 	NO_CANUP = 3,
 	UPED = 2,
-	NORMAL = 1,
-	LOCKED = 0
+	NORMAL = 1
 }
 local STAR_PART_STATE = {
-	UNLIGHT = 0,
-	LIGHT = 1
+	LIGHT = 1,
+	UNLIGHT = 0
 }
 
 function PetResonaceStarComponent:ctor(starUComponent)
@@ -126,7 +126,7 @@ function PetResonaceStarComponent:updateAndRefresh(petId, data, forbidToolTip, p
 
 			starUComp:TryChangePage("Fill", isGreatherCur and STAR_PART_STATE.LIGHT or STAR_PART_STATE.UNLIGHT)
 
-			local lizUpTs = starUComp.transform:Find("Waiting/LizUp")
+			local lizUpTs = starUComp:GetComponent("ObjectReference"):GetRefValue("lizUpRectTransform")
 
 			if NotNil(lizUpTs) and NotNil(lizUpTs.gameObject) then
 				table.insert(lizUpGosList, lizUpTs.gameObject)

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91160551.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91160551.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91160551,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -47,12 +47,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
@@ -61,13 +55,13 @@ return {
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
 					toplogoComList = {
-						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
 						chat = true,
 						callFriends = true,
 						bubble = true,
@@ -76,7 +70,13 @@ return {
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
-						photo = true
+						photo = true,
+						petFertility = true,
+						petExchange = true,
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true
 					}
 				}
 			},
@@ -107,12 +107,12 @@ return {
 				}
 			},
 			fields = {
+				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0,
-				resetOrientation = true
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -137,9 +137,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "Talk_Righthand",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 3,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Talk_Righthand",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -148,6 +150,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Talk_Righthand",
 					[2] = {
@@ -214,9 +218,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "Talk_Lefthand",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Talk_Lefthand",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -225,6 +231,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Talk_Lefthand",
 					[2] = {
@@ -256,9 +264,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "Emotion_Smile_Start",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Emotion_Smile_Start",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -267,6 +277,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					"Emotion_Smile_Start",
 					"Emotion_Smile_Loop",
@@ -345,9 +357,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "TalkUpper_Cheeksupport_Start",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "TalkUpper_Cheeksupport_Start",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -356,6 +370,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					"TalkUpper_Cheeksupport_Start",
 					"TalkUpper_Cheeksupport_Loop",
@@ -381,17 +397,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playStartLoopEndVInput = true,
 				playOnEntityVInput = true,
 				staticIdVInput = 2,
-				playableStateVInput = "Emotion_Firm_Start"
+				playableStateVInput = "Emotion_Firm_Start",
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				processingTime = 0.833,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
 				templateId = 401,
+				processingTime = 0.833,
 				aniStateList = {
 					"",
 					"",
@@ -430,9 +446,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "Emotion_Nod",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Emotion_Nod",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -441,6 +459,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Emotion_Nod",
 					[2] = {
@@ -472,9 +492,11 @@ return {
 				}
 			},
 			fields = {
-				anim = "Talk_Righthand",
-				skipTime = 0,
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				anim = "Talk_Righthand",
+				activePanelAnim = false,
 				npcStaticId = -1,
 				npcId = 400079,
 				matchAudioDuration = true,
@@ -483,6 +505,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Talk_Righthand",
 					[2] = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\Component\\InteractClassicUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Interact\\Component\\InteractClassicUIComponent.lua
 
 local InteractionConst = require("Common.Const.InteractionConst")
 local Lume = require("Core.Common.lume")
@@ -13,7 +13,7 @@ local SafeCallback = require("Core.Framework.SafeCallback")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local InteractFocusUtils = require("Guis.Panels.Interact.InteractFocusUtils")
 local InteractContentUtils = require("Guis.Panels.Interact.InteractContentUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local pg = pg
 local CS_XGUI_EScrollType_Vertical = CS.XGUI.EScrollType.Vertical

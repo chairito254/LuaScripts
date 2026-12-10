@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPhotoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPhotoComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,6 +6,7 @@ local Class = require("Core.Framework.Class")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local Const = require("Common.Const.Const")
 local IDManager = require("Core.Common.IDManager")
 local PhotoOfficialPresetData = require("Data.photo_official_preset_data")
@@ -676,12 +677,18 @@ function ClientPhotoComponent:_queryPhotoPreset(presetId, callback)
 		local kvKey = Utils.genKVKey(Const.KV_KEY.PHOTO_PRESET, presetId)
 
 		ServiceUtils.kvServiceFind(kvKey, function(status, response)
-			local contentStr = status.status and response.value
+			local contentStr = status.status and response and response.value
 			local content = contentStr and Utils.decodeFromStr(contentStr)
 
-			if content == nil then
+			if not Utils.isTable(content) then
 				self.logger:error("photoPreset _queryPhotoPreset failed, presetId=%s", presetId)
+				callback(nil)
+
+				return
 			end
+
+			content.title = ClientTextUtils.removeRichText(content.title)
+			content.desc = ClientTextUtils.removeRichText(content.desc)
 
 			callback(content)
 		end)

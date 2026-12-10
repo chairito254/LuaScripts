@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_StopLipAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_StopLipAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_StopLipAnimation = {
 	behavior = {
-		version = 11,
-		useForRoute = true,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_StopLipAnimation",
+		version = 11,
+		useForRoute = true,
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "float",
 				value = "0",
-				name = "tFadeTime"
+				name = "tFadeTime",
+				type = "float"
 			}
 		},
 		attachments = {},

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77242332.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77242332.lua
 
 return {
-	dialogueId = 77242332,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 77242332,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,10 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = true,
+					resetAllActions = false,
 					blockEvent = false,
 					modeType = 1,
 					blockCameraZoom = false,
@@ -39,16 +43,16 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
-					pauseNearbyMonsterAI = false,
-					enhanceAmbientIntensity = false,
-					exitCatchMode = true,
-					resetAllActions = false,
 					hideUIWhiteList = {
 						[5] = true,
 						[306] = true,
 						[46] = true
 					},
 					toplogoComList = {
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = true,
 						callFriends = true,
 						bubble = true,
 						alert = true,
@@ -59,11 +63,7 @@ return {
 						photo = true,
 						petFertility = true,
 						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true
+						petChat = true
 					}
 				}
 			},
@@ -117,12 +117,12 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				blendToFovVInput = 60,
 				playerCamTransitionSpeedVInput = 0.5,
 				pitchSpeedRatioVInput = 0.5,
 				maxLockTimeVInput = 4,
 				fovBlendTimeVInput = 2,
 				fovBlendFuncVInput = "Linear",
-				blendToFovVInput = 60,
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -133,22 +133,22 @@ return {
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							value = 0,
-							outTangent = 0
+							weightedMode = 0
 						},
 						{
-							inTangent = 0,
 							time = 3,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							value = 1,
-							outTangent = 0
+							weightedMode = 0
 						}
 					}
 				},
@@ -211,16 +211,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 6,
-				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 2,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 3,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -274,16 +278,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 6,
-				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 77239040,
 				npcId = 0,
 				matchAudioDuration = true,
 				duration = 4.62,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -340,16 +348,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 6,
-				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 77239040,
 				npcId = 400130,
 				matchAudioDuration = false,
 				duration = 2.75,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -376,11 +388,11 @@ return {
 				playableStateVInput = "Talk_Lefthand"
 			},
 			fields = {
-				playAniType = 1,
-				isLooping = false,
 				entityType = 2,
 				templateId = 400100,
-				processingTime = 2
+				processingTime = 2,
+				playAniType = 1,
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -398,8 +410,8 @@ return {
 			kind = 19,
 			inputs = {
 				maxLimitTimeVInput = 20,
-				speedVInput = 1.2,
 				staticIdVInput = 77239040,
+				speedVInput = 1.2,
 				targetPositionVInput = {
 					47.37,
 					51.76,
@@ -407,29 +419,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1,
+							inTangent = 0,
 							value = 0,
-							outTangent = 1
+							weightedMode = 0
 						},
 						{
-							inTangent = 1,
 							time = 1,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 1,
 							value = 1,
-							outTangent = 0
+							weightedMode = 0
 						}
 					}
 				}
@@ -453,11 +464,11 @@ return {
 				playableStateVInput = "Story_Greet"
 			},
 			fields = {
-				playAniType = 1,
-				isLooping = false,
 				entityType = 2,
 				templateId = 400100,
-				processingTime = 4.9
+				processingTime = 4.9,
+				playAniType = 1,
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -508,9 +519,9 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				fovBlendOutFuncVInput = "Linear",
 				cancelFocusToTargetVInput = true,
-				fovBlendOutTimeVInput = 2
+				fovBlendOutTimeVInput = 2,
+				fovBlendOutFuncVInput = "Linear"
 			},
 			flowIn = {
 				In = 0
@@ -604,12 +615,12 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				blendToFovVInput = 60,
 				playerCamTransitionSpeedVInput = 0.5,
 				pitchSpeedRatioVInput = 0.5,
 				maxLockTimeVInput = 3,
 				fovBlendTimeVInput = 2,
 				fovBlendFuncVInput = "Linear",
-				blendToFovVInput = 60,
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -620,22 +631,22 @@ return {
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
 							time = 0,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							value = 0,
-							outTangent = 0
+							weightedMode = 0
 						},
 						{
-							inTangent = 0,
 							time = 3,
-							inWeight = 0,
-							weightedMode = 0,
 							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							value = 1,
-							outTangent = 0
+							weightedMode = 0
 						}
 					}
 				},
@@ -683,9 +694,9 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				fovBlendOutFuncVInput = "Linear",
 				cancelFocusToTargetVInput = true,
-				fovBlendOutTimeVInput = 2
+				fovBlendOutTimeVInput = 2,
+				fovBlendOutFuncVInput = "Linear"
 			},
 			flowIn = {
 				In = 0
@@ -749,8 +760,8 @@ return {
 		[40] = {
 			kind = 17,
 			inputs = {
-				staticIdVInput = 78796613,
-				boneNameVInput = "Bip001 Head"
+				boneNameVInput = "Bip001 Head",
+				staticIdVInput = 78796613
 			},
 			fields = {
 				entityType = 2

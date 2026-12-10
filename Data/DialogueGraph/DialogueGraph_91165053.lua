@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91165053.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91165053.lua
 
 return {
 	schema = 1,
@@ -30,8 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					modeType = 2,
+					resetAllActions = true,
 					blockCameraZoom = true,
+					blockEvent = true,
+					modeType = 2,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -42,9 +44,12 @@ return {
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
 					toplogoComList = {
+						combat = true,
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -54,12 +59,7 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						multiPlayer = true
 					}
 				}
 			},
@@ -90,12 +90,12 @@ return {
 				}
 			},
 			fields = {
-				enableDefaultLookAt = true,
-				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
-				enableGroupLookAt = true
+				enableGroupLookAt = true,
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -135,8 +135,8 @@ return {
 		{
 			kind = 16,
 			inputs = {
-				slotParamVInput = 5200020,
-				virtualEntityTypeVInput = 2
+				virtualEntityTypeVInput = 2,
+				slotParamVInput = 5200020
 			},
 			valueIn = {
 				positionVInput = {
@@ -149,8 +149,8 @@ return {
 				}
 			},
 			fields = {
-				entityId = -529102471,
-				ignoreGravity = false
+				ignoreGravity = false,
+				entityId = -529102471
 			},
 			flowIn = {
 				In = 0
@@ -167,8 +167,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 0,
-				isResetValueInput = true
+				isResetValueInput = true,
+				durationVInput = 0
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -183,8 +183,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 1,
-				isFadeInVInput = true
+				isFadeInVInput = true,
+				durationVInput = 1
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -215,9 +215,6 @@ return {
 					nodeId = 26,
 					portId = "BoneTransform"
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -439,6 +436,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 1.5,
 				npcStaticId = -1,
 				npcId = -1,
@@ -447,8 +449,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0

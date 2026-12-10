@@ -1,8 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetBoxUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetBoxUIProxy.lua
 
 local TimeUtils = require("Common.Utils.TimeUtils")
 local Const = require("Common.Const.Const")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
+local PetSlotAsyncUtils = require("Utils.PetSlotAsyncUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local Utils = require("Common.Utils.Utils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -11,10 +13,13 @@ local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local AddressDataConst = require("Const.AddressDataConst")
 local ClientConst = require("Const.ClientConst")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local UICtrl = require("Guis.UICtrl")
 local PetWarehouseConst = require("GameApp.PetManage.PetWarehouseConst")
+local petQualityRefreshVersions = setmetatable({}, {
+	__mode = "k"
+})
 
 return function(PetManagementUtils)
 	function PetManagementUtils._dealPreProcess()
@@ -82,19 +87,13 @@ return function(PetManagementUtils)
 		PetManagementUtils.btnCleanFilterUButton = PetManagementUtils.minPanelObjectReference:GetRefValue("btnCleanFilterUButton")
 		PetManagementUtils.btnLeftHotKeyContent = PetManagementUtils.minPanelObjectReference:GetRefValue("btnLeftHotKeyContent")
 		PetManagementUtils.btnRightHotKeyContent = PetManagementUtils.minPanelObjectReference:GetRefValue("btnRightHotKeyContent")
-
-		local boxPbFilter = midPanelTrans:Find("ListControl/PbFilter")
-
-		PetManagementUtils.boxPbFilter = boxPbFilter and boxPbFilter:GetComponent("UWidget") or nil
-
-		local boxPbFilter2 = midPanelTrans:Find("ListControl/PbFilter2")
-
-		PetManagementUtils.boxPbFilter2 = boxPbFilter2 and boxPbFilter2:GetComponent("UWidget") or nil
-		PetManagementUtils.boxPbFilter2Go = boxPbFilter2 and boxPbFilter2.gameObject or nil
+		PetManagementUtils.boxPbFilter = PetManagementUtils.minPanelObjectReference:GetRefValue("pbFilterUWidget")
+		PetManagementUtils.boxPbFilter2 = PetManagementUtils.minPanelObjectReference:GetRefValue("pbFilter2UComponent")
+		PetManagementUtils.boxPbFilter2Go = PetManagementUtils.boxPbFilter2 and PetManagementUtils.boxPbFilter2.gameObject or nil
 		PetManagementUtils.boxPetNewListContainers = {}
 
 		for i = 0, 23 do
-			PetManagementUtils.boxPetNewListContainers[i] = PetManagementUtils.boxPetNew.transform:GetChild(i).transform:GetComponent("UContainer")
+			PetManagementUtils.boxPetNewListContainers[i] = PetManagementUtils.minPanelObjectReference:GetRefValue("slot" .. i .. "UContainer")
 		end
 	end
 
@@ -235,8 +234,8 @@ return function(PetManagementUtils)
 
 		for i = count + 1, size do
 			ret[i] = {
-				isEmpty = true,
-				tIndex = 1
+				tIndex = 1,
+				isEmpty = true
 			}
 		end
 
@@ -347,6 +346,8 @@ return function(PetManagementUtils)
 		local isForbidUBtnDrag = ctrlConfig.isForbidUBtnDrag or false
 
 		if PetManagementUtils.inFilterMode then
+			PetManagementUtils.cancelNormalSlotLoads()
+
 			function PetManagementUtils.boxPetFilterList.luaFinishRender(_)
 				if PetManagementUtils.selectSlot then
 					PetManagementUtils._refreshPetSelectedStatus(PetManagementUtils.selectSlot)
@@ -359,41 +360,114 @@ return function(PetManagementUtils)
 
 			PetManagementUtils.boxPetFilterList:SetList(petInfos)
 		else
-			local isHome = PetManagementUtils.displayType == UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
+			PetManagementUtils.renderNormalSlots(petInfos, selectBoxId, isForbidUBtnDrag)
+		end
+	end
 
-			for i = 0, #PetManagementUtils.boxPetNewListContainers do
-				local data = petInfos[i + 1]
-				local isShowEmpty = PetManagementUtils._isShowHeadPetEmpty(data.id, data.isEmpty)
+	function PetManagementUtils.cancelNormalSlotLoads()
+		PetManagementUtils.normalSlotBatch = nil
 
-				if isShowEmpty then
-					PetManagementUtils.boxPetNewListContainers[i].url = AddressDataConst.PET_EMPTY_SLOT
-				elseif isHome then
-					PetManagementUtils.boxPetNewListContainers[i].url = AddressDataConst.PET_HOME_MANAGE_SLOT
-				else
-					PetManagementUtils.boxPetNewListContainers[i].url = AddressDataConst.PET_NORMAL_SLOT
-				end
+		PetSlotAsyncUtils.cancel(PetManagementUtils.boxPetNewListContainers)
+	end
 
-				local uBtn = PetManagementUtils.boxPetNewListContainers[i].content:GetComponent("UButton")
+	function PetManagementUtils.deferUntilNormalSlotsReady(callback)
+		local batch = PetManagementUtils.normalSlotBatch
 
-				if isHome then
-					PetManagementUtils._setHomeBoxPetListData(uBtn, i, data)
-				else
-					PetManagementUtils._setBoxPetListData(uBtn, i, data)
-				end
+		if PetManagementUtils.inFilterMode or not batch or batch.remaining == 0 then
+			return false
+		end
 
-				uBtn.dataFromUList = data
+		batch.onReady = callback
 
-				if isForbidUBtnDrag then
-					uBtn.draggable = false
-				end
+		return true
+	end
+
+	function PetManagementUtils.renderNormalSlots(petInfos, boxId, isForbidUBtnDrag)
+		local containers = PetManagementUtils.boxPetNewListContainers
+		local panel, param = PetManagementUtils.midPanelUComponent, PetManagementUtils.param
+		local isHome = PetManagementUtils.displayType == UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
+		local batch = {
+			remaining = #containers + 1
+		}
+
+		PetManagementUtils.normalSlotBatch = batch
+
+		local function isCurrent()
+			return PetManagementUtils.normalSlotBatch == batch and PetManagementUtils.param == param and PetManagementUtils.midPanelUComponent == panel and NotNil(panel) and not PetManagementUtils.inFilterMode and PetManagementDataHelper.getSelectBoxId() == boxId
+		end
+
+		local function finishSlot()
+			if not isCurrent() then
+				return
 			end
 
-			if PetManagementUtils.selectSlot then
+			batch.remaining = batch.remaining - 1
+
+			if batch.remaining > 0 then
+				return
+			end
+
+			local selection = batch.selection
+
+			if selection and selection.press then
+				PetManagementUtils._innerSelectSlot(selection.index)
+			elseif selection then
+				PetManagementUtils._refreshPetSelectedStatus(selection.index, selection.multi, selection.button, selection.data)
+			elseif PetManagementUtils.selectSlot then
 				PetManagementUtils._refreshPetSelectedStatus(PetManagementUtils.selectSlot)
 			end
 
-			if PetManagementUtils.onNormalListRenderFinished then
+			if isCurrent() and PetManagementUtils.onNormalListRenderFinished then
 				PetManagementUtils.onNormalListRenderFinished()
+			end
+
+			if isCurrent() and batch.onReady then
+				local onReady = batch.onReady
+
+				batch.onReady = nil
+
+				onReady()
+			end
+		end
+
+		for i = 0, #containers do
+			local container = containers[i]
+
+			if IsNil(container) then
+				finishSlot()
+			else
+				local data = petInfos[i + 1]
+				local empty = PetManagementUtils._isShowHeadPetEmpty(data.id, data.isEmpty)
+				local petSlotUrl = isHome and AddressDataConst.PET_HOME_MANAGE_SLOT or AddressDataConst.PET_NORMAL_SLOT
+				local url = empty and AddressDataConst.PET_EMPTY_SLOT or petSlotUrl
+
+				local function onSlotLoaded(content)
+					if not isCurrent() or container.content ~= content then
+						return
+					end
+
+					local button = content:GetComponent("UButton")
+
+					if isHome then
+						PetManagementUtils._setHomeBoxPetListData(button, i, data)
+					else
+						PetManagementUtils._setBoxPetListData(button, i, data)
+					end
+
+					if not isCurrent() or container.content ~= content then
+						return
+					end
+
+					button.dataFromUList = data
+
+					if isForbidUBtnDrag then
+						button.draggable = false
+					end
+
+					finishSlot()
+				end
+
+				PetSlotAsyncUtils.load(container, url, isCurrent, onSlotLoaded, finishSlot)
 			end
 		end
 	end
@@ -414,14 +488,30 @@ return function(PetManagementUtils)
 		return data
 	end
 
-	function PetManagementUtils.resolveSelectedPetDisplayData(sData, selectButton)
-		local liveData = PetManagementDataHelper.resolveLivePetDisplayData(sData)
+	function PetManagementUtils.resolveSelectedPetDisplayData(row, selectButton, pressData)
+		local currentRow = PetManagementUtils.getPetListPressData(selectButton, row)
 
-		if Utils.isTable(liveData) and Utils.isTable(selectButton) then
-			selectButton.dataFromUList = liveData
+		if pressData and currentRow == row then
+			return pressData
 		end
 
-		return liveData
+		return PetManagementDataHelper.resolveLivePetDisplayData(currentRow)
+	end
+
+	local function pressPetListItem(button, index, data)
+		local row = PetManagementUtils.getPetListPressData(button, data)
+		local onPress = PetManagementUtils.delegateTable and PetManagementUtils.delegateTable.luaPress
+		local pressData
+
+		if onPress then
+			pressData = PetManagementDataHelper.resolveLivePetDisplayData(row)
+
+			if onPress(button, index, pressData) == false then
+				return
+			end
+		end
+
+		PetManagementUtils._refreshPetSelectedStatus(index, nil, button, row, pressData)
 	end
 
 	function PetManagementUtils._setHomeBoxPetListData(button, index, data)
@@ -432,17 +522,7 @@ return function(PetManagementUtils)
 
 		function button.luaPress()
 			restoreContext()
-
-			local pressData = PetManagementUtils.getPetListPressData(button, data)
-			local needRefresh = true
-
-			if PetManagementUtils.delegateTable and PetManagementUtils.delegateTable.luaPress then
-				needRefresh = PetManagementUtils.delegateTable.luaPress(button, index, pressData) ~= false
-			end
-
-			if needRefresh then
-				PetManagementUtils._refreshPetSelectedStatus(index, nil, button, pressData)
-			end
+			pressPetListItem(button, index, data)
 		end
 
 		local isShowEmpty = PetManagementUtils._isShowHeadPetEmpty(data.id, data.isEmpty)
@@ -618,6 +698,48 @@ return function(PetManagementUtils)
 		end
 	end
 
+	function PetManagementUtils.getPetHeadAddonOptions(isValid)
+		local param, panel = PetManagementUtils.param, PetManagementUtils.midPanelUComponent
+		local boxId, sortId = PetManagementDataHelper.getSelectBoxId(), PetManagementDataHelper.getSelectSortId()
+		local showLabelInfo = PetManagementDataHelper.showLabelInfo
+
+		return {
+			deferPetHeadStats = true,
+			detachedPetHead = isValid ~= nil,
+			addonIsValid = function()
+				return PetManagementUtils.param == param and PetManagementUtils.midPanelUComponent == panel and NotNil(panel) and PetManagementDataHelper.getSelectBoxId() == boxId and PetManagementDataHelper.getSelectSortId() == sortId and PetManagementDataHelper.showLabelInfo == showLabelInfo and (not isValid or isValid())
+			end
+		}
+	end
+
+	function PetManagementUtils.refreshPetHeadStats(button, data, isValid)
+		local cp = button:GetComponent("ObjectReference"):GetRefValue("panelCPUContainer")
+		local options = PetManagementUtils.getPetHeadAddonOptions(isValid)
+
+		LuaUIUtils.renderPetHeadCP(button, data, cp.gameObject.activeSelf and cp.renderOpacity ~= 0, options)
+		LuaUIUtils.renderPetHeadElements(button, data, false, options)
+	end
+
+	function PetManagementUtils.refreshPetExploreSlots(button, data, container)
+		local param = PetManagementUtils.param
+		local panel = PetManagementUtils.midPanelUComponent
+		local boxId = PetManagementDataHelper.getSelectBoxId()
+		local exploreIndexes = {}
+
+		for k, v in pairs(PetManagementDataHelper.getExploreGroupInfo()) do
+			if v.id == data.id then
+				exploreIndexes[#exploreIndexes + 1] = {
+					index = k,
+					quality = data.exploreSkillIndexLevel[k]
+				}
+			end
+		end
+
+		PetCardAsyncUtils.renderExploreSkills(container, exploreIndexes, #exploreIndexes > 0, function()
+			return PetManagementUtils.param == param and PetManagementUtils.midPanelUComponent == panel and NotNil(panel) and PetManagementDataHelper.getSelectBoxId() == boxId and NotNil(button) and button.dataFromUList == data
+		end)
+	end
+
 	function PetManagementUtils._setBoxPetListData(button, index, data)
 		button.name = index + 1
 		button.dataFromUList = data
@@ -627,23 +749,20 @@ return function(PetManagementUtils)
 
 		function button.luaPress()
 			restoreContext()
-
-			local pressData = PetManagementUtils.getPetListPressData(button, data)
-			local needRefresh = true
-
-			if PetManagementUtils.delegateTable and PetManagementUtils.delegateTable.luaPress then
-				needRefresh = PetManagementUtils.delegateTable.luaPress(button, index, pressData) ~= false
-			end
-
-			if needRefresh then
-				PetManagementUtils._refreshPetSelectedStatus(index, nil, button, pressData)
-			end
+			pressPetListItem(button, index, data)
 		end
 
 		local isShowEmpty = PetManagementUtils._isShowHeadPetEmpty(data.id, data.isEmpty)
 
 		if isShowEmpty then
 			PetManagementUtils._refreshAppearanceManagementHome(button, data)
+			LuaUIUtils.hidePetHeadAddons(button)
+
+			local objectReference = button:GetComponent("ObjectReference")
+
+			if objectReference then
+				PetCardAsyncUtils.hideExploreSkills(objectReference:GetRefValue("listCharUContainer"))
+			end
 
 			button.draggable = false
 
@@ -653,10 +772,6 @@ return function(PetManagementUtils)
 		local objectReference = button:GetComponent("ObjectReference")
 		local battleNumUContainer = objectReference:GetRefValue("battleNumUContainer")
 		local listCharUContainer = objectReference:GetRefValue("listCharUContainer")
-
-		listCharUContainer:LoadDefaultUrlManually()
-
-		local exploreSkillEquipped = listCharUContainer.content:GetComponent("UList")
 
 		function button.luaClick()
 			restoreContext()
@@ -690,11 +805,11 @@ return function(PetManagementUtils)
 			end
 		end
 
-		local inAppearanceHome = PetManagementUtils.param and PetManagementUtils.param.showHomePets and PetManagementUtils.param.homePetMode == true
+		local options = PetManagementUtils.getPetHeadAddonOptions()
 
-		LuaUIUtils.renderPetHead(button, data, {
-			isHomePetMode = inAppearanceHome
-		})
+		options.isHomePetMode = PetManagementUtils.param and PetManagementUtils.param.showHomePets and PetManagementUtils.param.homePetMode == true
+
+		LuaUIUtils.renderPetHead(button, data, options)
 		listCharUContainer:SetActive(true)
 		PetManagementUtils._refreshAppearanceManagementHome(button, data)
 		button:TryChangePage("isBoss", 0)
@@ -762,29 +877,7 @@ return function(PetManagementUtils)
 			end
 		end
 
-		function exploreSkillEquipped.luaRenderItem(b, _, d)
-			b:TryChangePage("Char", d.index - 1)
-			b:TryChangePage("Quality", d.quality)
-		end
-
-		local explorePets = PetManagementDataHelper.getExploreGroupInfo()
-		local exploreIndexes = {}
-
-		for k, v in pairs(explorePets) do
-			if v.id == data.id then
-				exploreIndexes[#exploreIndexes + 1] = {
-					index = k,
-					quality = data.exploreSkillIndexLevel[k]
-				}
-			end
-		end
-
-		if #exploreIndexes <= 0 then
-			exploreSkillEquipped.gameObject:SetActiveEx(false)
-		else
-			exploreSkillEquipped.gameObject:SetActiveEx(true)
-			exploreSkillEquipped:SetList(exploreIndexes)
-		end
+		PetManagementUtils.refreshPetExploreSlots(button, data, listCharUContainer)
 
 		local battleNum = -1
 
@@ -826,13 +919,14 @@ return function(PetManagementUtils)
 		end
 
 		for i = 0, lastIndex do
-			local isEmpty = petInfos[i + 1].isEmpty
 			local uBtn = buttons[i]
 
-			uBtn.draggable = not isEmpty
-			uBtn.isSelected = false
+			if NotNil(uBtn) then
+				uBtn.draggable = not petInfos[i + 1].isEmpty
+				uBtn.isSelected = false
 
-			uBtn:TryChangePage("Batch", 0)
+				uBtn:TryChangePage("Batch", 0)
+			end
 		end
 	end
 
@@ -856,28 +950,44 @@ return function(PetManagementUtils)
 				return
 			end
 
+			local batch = PetManagementUtils.normalSlotBatch
+
+			if batch and batch.remaining > 0 then
+				return
+			end
+
 			buttons = {}
 
 			for i = 0, #PetManagementUtils.boxPetNewListContainers do
 				local container = PetManagementUtils.boxPetNewListContainers[i]
 
-				if not container or not container.content then
-					return
+				if NotNil(container) and NotNil(container.content) then
+					buttons[i] = container.content:GetComponent("UButton")
 				end
-
-				buttons[i] = container.content:GetComponent("UButton")
 			end
 
-			lastIndex = #buttons
+			lastIndex = #PetManagementUtils.boxPetNewListContainers
 		end
 
 		return buttons, lastIndex
 	end
 
-	function PetManagementUtils._refreshPetSelectedStatus(index, isMultiSelect, selectedButton, selectedData)
-		local findIndex, buttons, lastIndex
+	function PetManagementUtils._refreshPetSelectedStatus(index, isMultiSelect, selectedButton, selectedData, pressData)
+		local batch = PetManagementUtils.normalSlotBatch
 
-		buttons, lastIndex = PetManagementUtils._getPetListButtons()
+		if not PetManagementUtils.inFilterMode and batch and batch.remaining > 0 then
+			batch.selection = {
+				index = index,
+				multi = isMultiSelect,
+				button = selectedButton,
+				data = selectedData
+			}
+
+			return
+		end
+
+		local findIndex
+		local buttons, lastIndex = PetManagementUtils._getPetListButtons()
 
 		if not buttons then
 			return
@@ -916,22 +1026,26 @@ return function(PetManagementUtils)
 			end
 
 			for i = 0, lastIndex do
-				buttons[i]:TryChangePage("button", 0)
+				local button = buttons[i]
 
-				local isTarget
+				if NotNil(button) then
+					button:TryChangePage("button", 0)
 
-				if selectButton then
-					isTarget = buttons[i] == selectButton
-				elseif index ~= nil then
-					isTarget = i == index
-				end
+					local isTarget
 
-				if isTarget then
-					buttons[i].isSelected = true
-					PetManagementUtils.selectedBtn = buttons[i]
-					findIndex = i
-				else
-					buttons[i].isSelected = false
+					if selectButton then
+						isTarget = button == selectButton
+					elseif index ~= nil then
+						isTarget = i == index
+					end
+
+					if isTarget then
+						button.isSelected = true
+						PetManagementUtils.selectedBtn = button
+						findIndex = i
+					else
+						button.isSelected = false
+					end
 				end
 			end
 
@@ -947,7 +1061,7 @@ return function(PetManagementUtils)
 
 			local targetButton = selectButton or findIndex and buttons[findIndex]
 
-			sData = PetManagementUtils.resolveSelectedPetDisplayData(sData, targetButton)
+			sData = PetManagementUtils.resolveSelectedPetDisplayData(sData, targetButton, pressData)
 
 			if not sData then
 				return
@@ -1065,14 +1179,58 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._refreshSingleBoxSelectorItemName(index, newName)
-		local popupInst = PetManagementUtils.boxSelector:GetPopupInstance()
-		local objectReference = popupInst:GetComponent("ObjectReference")
-		local listUList = objectReference:GetRefValue("listUList")
-		local _, btn = listUList:TryGetChildAt(index - 1)
-		local objectReference1 = btn:GetComponent("ObjectReference")
-		local nameUText = objectReference1:GetRefValue("nameUText")
+		local displayName = newName
 
-		ClientTextUtils.setText(nameUText, newName)
+		if displayName == "" then
+			displayName = pg.getGameString("DEFAULT_PET_BOX_NAME") .. " " .. index
+		end
+
+		local popupInst = PetManagementUtils.boxSelector and PetManagementUtils.boxSelector:GetPopupInstance()
+
+		if IsNil(popupInst) then
+			return
+		end
+
+		local objectReference = popupInst:GetComponent("ObjectReference")
+
+		if IsNil(objectReference) then
+			return
+		end
+
+		local listUList = objectReference:GetRefValue("listUList")
+
+		if IsNil(listUList) then
+			return
+		end
+
+		local rows = listUList.itemData
+
+		for i = 0, rows.Count - 1 do
+			local row = rows[i]
+
+			if row.idx == index then
+				row.customName = newName
+
+				break
+			end
+		end
+
+		local buttons = listUList:GetAllButtons()
+
+		for i = 0, buttons.Length - 1 do
+			local button = buttons[i]
+			local data = button.dataFromUList
+
+			if data and data.idx == index then
+				local refs = button:GetComponent("ObjectReference")
+
+				if NotNil(refs) then
+					ClientTextUtils.setText(refs:GetRefValue("nameUText"), displayName)
+				end
+
+				break
+			end
+		end
 	end
 
 	function PetManagementUtils._boxLockBtnFunction(boxId, ignorePopup)
@@ -1267,18 +1425,18 @@ return function(PetManagementUtils)
 		end
 
 		for i = 0, lastIndex do
-			if not btns[i].dataFromUList.isEmpty then
-				local objectReference = btns[i]:GetComponent("ObjectReference")
-				local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
+			local btn = btns[i]
+
+			if NotNil(btn) and btn.dataFromUList and not btn.dataFromUList.isEmpty then
+				local objectReference = btn:GetComponent("ObjectReference")
 				local petIdDisplay = objectReference:GetRefValue("petIdDisplay")
 
 				if petIdDisplay.gameObject.name == petId then
-					if show then
-						iconFavUContainer.content.gameObject:SetActiveEx(true)
-						iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User2)
-					else
-						iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User1)
-					end
+					local options = PetManagementUtils.getPetHeadAddonOptions()
+
+					options.keepFavoriteExit = true
+
+					LuaUIUtils.renderPetHeadFavorite(btn, btn.dataFromUList, show, show and CS.XGUI.EInvokeTime.User2 or CS.XGUI.EInvokeTime.User1, nil, options)
 				end
 			end
 		end
@@ -1368,6 +1526,17 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._innerSelectSlot(index)
+		local batch = PetManagementUtils.normalSlotBatch
+
+		if not PetManagementUtils.inFilterMode and batch and batch.remaining > 0 then
+			batch.selection = {
+				press = true,
+				index = index
+			}
+
+			return
+		end
+
 		local btns = PetManagementUtils._getPetListButtons()
 
 		if not btns or not btns[index - 1] then
@@ -1393,6 +1562,14 @@ return function(PetManagementUtils)
 			return
 		end
 
+		if isValid and not isValid() then
+			return
+		end
+
+		local refreshVersion = (petQualityRefreshVersions[petQualityUContainer] or 0) + 1
+
+		petQualityRefreshVersions[petQualityUContainer] = refreshVersion
+
 		local isCatchReporting = false
 
 		if data ~= nil then
@@ -1405,11 +1582,12 @@ return function(PetManagementUtils)
 			return
 		end
 
-		petQualityUContainer:SetActive(true)
-		petQualityUContainer:LoadDefaultUrlManually()
+		if petQualityUContainer.forceSyncLoad then
+			if NotNil(petQualityUContainer.content) then
+				petQualityUContainer:DestroyContent()
+			end
 
-		if IsNil(petQualityUContainer.content) then
-			return
+			petQualityUContainer.forceSyncLoad = false
 		end
 
 		local ratingIndex = 0
@@ -1418,42 +1596,32 @@ return function(PetManagementUtils)
 			ratingIndex = data.rating
 		end
 
-		petQualityUContainer.content:TryChangePage("Quality", ratingIndex)
-
-		local function applyText()
-			if isValid ~= nil and not isValid() then
+		petQualityUContainer:LoadDefaultUrlManually(function(content)
+			if IsNil(petQualityUContainer) or IsNil(content) or petQualityUContainer.content ~= content or petQualityRefreshVersions[petQualityUContainer] ~= refreshVersion or isValid and not isValid() then
 				return
 			end
 
-			if IsNil(petQualityUContainer) or IsNil(petQualityUContainer.content) then
-				return
+			content:TryChangePage("Quality", ratingIndex)
+
+			local function applyText()
+				if IsNil(petQualityUContainer) or IsNil(content) or petQualityUContainer.content ~= content or petQualityRefreshVersions[petQualityUContainer] ~= refreshVersion or isValid and not isValid() then
+					return
+				end
+
+				local text = content:GetComponent("ObjectReference"):GetRefValue("ratingUSDFText")
+
+				if IsNil(text) then
+					return
+				end
+
+				local ratingStr = Const.STAGE_TO_RATING_STR[ratingIndex + 1] or ""
+
+				ClientTextUtils.setText(text, pg.getGameString(ratingStr))
 			end
 
-			local transform = petQualityUContainer.content.transform
-
-			if transform == nil then
-				return
-			end
-
-			local textT = transform:Find("Detail/Text")
-
-			if textT == nil then
-				return
-			end
-
-			local text = textT:GetComponent("USDFText")
-
-			if IsNil(text) then
-				return
-			end
-
-			local ratingStr = Const.STAGE_TO_RATING_STR[ratingIndex + 1] or ""
-
-			ClientTextUtils.setText(text, pg.getGameString(ratingStr))
-		end
-
-		applyText()
-		TimerManager.addNextFrameCb(applyText)
+			applyText()
+			TimerManager.addNextFrameCb(applyText)
+		end)
 	end
 
 	function PetManagementUtils._showFilterLabel(btn, data, isValid)
@@ -1476,6 +1644,7 @@ return function(PetManagementUtils)
 			petQualityUContainer:DestroyContent()
 			petRareUContainer:DestroyContent()
 			petRareNmlUContainer:DestroyContent()
+			PetManagementUtils.refreshPetHeadStats(btn, data, isValid)
 
 			return
 		end
@@ -1521,7 +1690,21 @@ return function(PetManagementUtils)
 			panelCharListUContainer.renderOpacity = 0
 			txtBoxUImage.renderOpacity = 0
 
-			PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, isValid)
+			local param = PetManagementUtils.param
+			local panel = PetManagementUtils.midPanelUComponent
+			local boxId = PetManagementDataHelper.getSelectBoxId()
+
+			PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, function()
+				if PetManagementUtils.param ~= param or PetManagementUtils.midPanelUComponent ~= panel or IsNil(panel) or IsNil(btn) or not PetManagementDataHelper.showLabelInfo or PetManagementDataHelper.getSelectSortId() ~= sortCondition or PetManagementDataHelper.getSelectBoxId() ~= boxId then
+					return false
+				end
+
+				if isValid then
+					return isValid()
+				end
+
+				return btn.dataFromUList == data
+			end)
 			petRareUContainer:DestroyContent()
 			petRareNmlUContainer:DestroyContent()
 		else
@@ -1542,6 +1725,8 @@ return function(PetManagementUtils)
 				petRareNmlUContainer:LoadDefaultUrlManually()
 			end
 		end
+
+		PetManagementUtils.refreshPetHeadStats(btn, data, isValid)
 	end
 
 	function PetManagementUtils.renderFightPetSupport(button, data)
@@ -1667,8 +1852,8 @@ return function(PetManagementUtils)
 			end
 
 			return {
-				needConfirm = true,
 				showTargetOnly = true,
+				needConfirm = true,
 				targetCount = targetEmpty,
 				overflowCount = math.min(petCount, totalEmpty)
 			}
@@ -1684,9 +1869,9 @@ return function(PetManagementUtils)
 		end
 
 		return {
-			needConfirm = true,
-			showTargetOnly = false,
 			targetCount = 0,
+			showTargetOnly = false,
+			needConfirm = true,
 			overflowCount = math.min(petCount, totalEmpty)
 		}
 	end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventReturn\\EventReturnCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventReturn\\EventReturnCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -192,7 +192,7 @@ function EventReturnCtrl:openTaskPage()
 			return
 		end
 
-		self.taskComponent = ReturnTaskComponent.new(self, container.transform:GetChild(0), {
+		self.taskComponent = ReturnTaskComponent.new(self, container.content.transform, {
 			eventId = self.eventId
 		})
 
@@ -236,6 +236,12 @@ function EventReturnCtrl:refreshConsoleBarState()
 end
 
 function EventReturnCtrl:isFocusedSignReward()
+	local component = self.signComponent
+
+	if self.page ~= EventReturnCtrl.PAGE.Sign or not component then
+		return false
+	end
+
 	local navMgr = pg.global.navMgr
 	local focused = navMgr and navMgr.CurrentFocusedUContent
 
@@ -243,44 +249,26 @@ function EventReturnCtrl:isFocusedSignReward()
 		return false
 	end
 
-	if self.page == EventReturnCtrl.PAGE.Sign then
-		local component = self.signComponent
+	local focusedTransform = focused.transform
 
-		if not component then
-			return false
+	while not IsNil(focusedTransform) and focusedTransform ~= self.view.signContainer.transform do
+		local task
+
+		if focusedTransform == component.itemUButton.transform then
+			local tasks = self.model:getReturnTasks(self.eventId, ClientActivityUtils.ReturnTaskGroup.Sign)
+
+			task = tasks[#tasks]
+		else
+			local button = focusedTransform:GetComponent("UButton")
+
+			task = button and component.listUList:GetData(button)
 		end
 
-		local focusedTransform = focused.transform
-
-		while not IsNil(focusedTransform) and focusedTransform ~= self.view.signContainer.transform do
-			local task
-
-			if focusedTransform == component.itemUButton.transform then
-				local tasks = self.model:getReturnTasks(self.eventId, ClientActivityUtils.ReturnTaskGroup.Sign)
-
-				task = tasks[#tasks]
-			else
-				local button = focusedTransform:GetComponent("UButton")
-
-				task = button and component.listUList:GetData(button)
-			end
-
-			if task then
-				return task.taskState == ActivityConst.TaskState.Finihed_CanRecv
-			end
-
-			focusedTransform = focusedTransform.parent
+		if task then
+			return task.taskState == ActivityConst.TaskState.Finihed_CanRecv
 		end
 
-		return false
-	end
-
-	local components = focused.gameObject:GetComponentsInChildren(typeof(CS.XGUI.UComponent), false)
-
-	for i = 0, components.Length - 1 do
-		if components[i].name == "UI_Com_RedTag_Reward" then
-			return true
-		end
+		focusedTransform = focusedTransform.parent
 	end
 
 	return false

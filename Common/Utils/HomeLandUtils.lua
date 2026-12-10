@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeLandUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeLandUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local lume = require("Core.Common.lume")
@@ -28,6 +28,7 @@ local HomeCarComponentData = require("Data.home_car_component_data")
 local HomeCarInternalModelData = require("Data.home_car_internal_model_data")
 local HomeSceneToCampIdData = require("Data.home_scene_to_camp_id_data")
 local TimerManager = require("Core.Timer.TimerManager")
+local FunctionEnum = require("Data.function_unlock_enum")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local HomelandOperateData = require("Data.homeland_operate_data")
@@ -64,6 +65,37 @@ HomeLandUtils.ORNAMENT_SCALE_INT_BASE = 1000
 HomeLandUtils.ORNAMENT_POSITION_INT_BASE = 100
 HomeLandUtils.ORNAMENT_ROTATION_INT_BASE = 100
 HomeLandUtils.DEFAULT_ORNAMENT_INTERACTION_STATE = 0
+HomeLandUtils.SNAPSHOT_BEAD_SUB_TYPE = 408
+HomeLandUtils.SNAPSHOT_MIN_BEADS = 11
+HomeLandUtils.SNAPSHOT_MIN_OTHER_FURNITURE = 4
+HomeLandUtils.SNAPSHOT_DOMESTIC_INTERVAL = 900
+HomeLandUtils.SNAPSHOT_OVERSEAS_INTERVAL = 1800
+
+function HomeLandUtils.getHomelandSnapshotInterval()
+	return Utils.isOverseas() and HomeLandUtils.SNAPSHOT_OVERSEAS_INTERVAL or HomeLandUtils.SNAPSHOT_DOMESTIC_INTERVAL
+end
+
+function HomeLandUtils.hasHomelandSnapshotElements(statHomelandOrnament)
+	local beads, otherFurniture = 0, 0
+
+	for homeId, count in pairs(statHomelandOrnament or EMPTY_TABLE) do
+		local furniture = homeId ~= 0 and HomeObjectData[homeId]
+
+		if furniture and count > 0 then
+			if furniture.subType == HomeLandUtils.SNAPSHOT_BEAD_SUB_TYPE then
+				beads = beads + count
+			else
+				otherFurniture = otherFurniture + count
+			end
+
+			if beads >= HomeLandUtils.SNAPSHOT_MIN_BEADS or otherFurniture >= HomeLandUtils.SNAPSHOT_MIN_OTHER_FURNITURE then
+				return true
+			end
+		end
+	end
+
+	return false
+end
 
 function HomeLandUtils.getOrnamentInteractionData(homeTemplateId, interactionId)
 	local interactionData = HomeInteractionData[homeTemplateId]
@@ -561,6 +593,93 @@ function HomeLandUtils.getHomeAbilityRequirement(space)
 	return requirement
 end
 
+function HomeLandUtils.updateFacilityPetWorkLockIndex(space, ornamentId, oldLocks, newLocks)
+	local index = space.petWorkLockIndex
+
+	if not index then
+		return
+	end
+
+	for posIndex, petId in pairs(oldLocks) do
+		if newLocks[posIndex] ~= petId then
+			local lock = index[petId]
+
+			if lock and lock.ornamentId == ornamentId and lock.posIndex == posIndex then
+				index[petId] = nil
+			end
+		end
+	end
+
+	for posIndex, petId in pairs(newLocks) do
+		if oldLocks[posIndex] ~= petId then
+			index[petId] = {
+				ornamentId = ornamentId,
+				posIndex = posIndex
+			}
+		end
+	end
+end
+
+function HomeLandUtils.getPetWorkLock(space, petId)
+	local index = space.petWorkLockIndex
+
+	if not index then
+		index = {}
+
+		for ornamentId, facilityInfo in pairs(space.facility) do
+			for posIndex, lockedPetId in pairs(facilityInfo.lockedPets) do
+				index[lockedPetId] = {
+					ornamentId = ornamentId,
+					posIndex = posIndex
+				}
+			end
+		end
+
+		space.petWorkLockIndex = index
+	end
+
+	return index[petId]
+end
+
+function HomeLandUtils.canLockPetWork(space, ornamentId, player)
+	local functionId = FunctionEnum.HOMELAND_PET_WORK_LOCK
+
+	player = player or Utils.checkClient() and pg.me or space.ownerPlayer
+
+	if not functionId or not player or player.functionUnlocks[functionId] == nil or not player:isFunctionAndSwitchEnable(functionId) then
+		return false
+	end
+
+	local facility = space.facility[ornamentId]
+	local ornament = space.ornament[ornamentId]
+	local facilityData = ornament and HomelandFacilityData[Utils.getHomeObjectFacilityId(ornament.homeId)]
+
+	if not facilityData or facilityData.allowPetWorkLock ~= 1 then
+		return false
+	end
+
+	local formula = facility and HomelandFormulaData[facility.formulaId]
+
+	if not formula or facility.disable or formula.preOperateList and #formula.preOperateList > 0 or not formula.postOperateList or #formula.postOperateList ~= 1 then
+		return false
+	end
+
+	local operation = HomelandOperateData[formula.postOperateList[1]]
+
+	return operation ~= nil and operation.type ~= Const.HOMELAND_OPERATE_TYPE.TIME
+end
+
+function HomeLandUtils.getLockedPetWorkOperation(space, ornamentId, petId)
+	local facility = space.facility[ornamentId]
+	local pet = space.pets[petId]
+
+	if not pet or not Utils.checkHomeFacilityStateValid(facility) or not HomeLandUtils.isHomelandFormulaTimeValid(facility.formulaId, space._homelandProduceTs or space._homelandProduceBuffTs) or not Utils.checkHomePetStateValid(pet, space) then
+		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
+	end
+
+	return HomeLandUtils.innerGetPetWorkOperId(pet.templateId, facility)
+end
+
 function HomeLandUtils.getHomePetOperIdAtFacility(space, ornamentId, petId, petPrototypeId)
 	if not ornamentId then
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
@@ -587,10 +706,20 @@ function HomeLandUtils.getHomePetOperIdAtFacility(space, ornamentId, petId, petP
 	end
 
 	local homeTemplateId = ornamentInfo.homeId
+	local workLock = HomeLandUtils.getPetWorkLock(space, petId)
+
+	if workLock then
+		if workLock.ornamentId == ornamentId then
+			return HomeLandUtils.getLockedPetWorkOperation(space, ornamentId, petId)
+		end
+
+		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
+	end
+
 	local allocation = space.allocation
 
 	if Utils.checkHomePetCanDoOperId(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT) and HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInfo) and Utils.checkHasStoreOrnament(space) then
-		if Utils.checkHasPetInTransport(allocation, ornamentId, petId) then
+		if Utils.checkHasPetInTransport(space, ornamentId, petId) then
 			return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 		end
 
@@ -602,6 +731,21 @@ function HomeLandUtils.getHomePetOperIdAtFacility(space, ornamentId, petId, petP
 	end
 
 	local isOverPetWorkMaxCount = Utils.checkOverHomePetWorkMaxCount(allocation, ornamentId, homeTemplateId, petId)
+
+	if not isOverPetWorkMaxCount and #facilityInfo.lockedPets > 0 then
+		local occupied = HomeLandUtils.tempAllocateInfo
+		local count, currentPos = Utils.getHomeFacilityPetAllocationInfo(space, petId, ornamentId, occupied)
+
+		if currentPos == 0 then
+			for posIndex in pairs(facilityInfo.lockedPets) do
+				if not occupied[posIndex] then
+					count = count + 1
+				end
+			end
+
+			isOverPetWorkMaxCount = count >= Utils.getFacilityMaxPetCount(homeTemplateId)
+		end
+	end
 
 	if not isOverPetWorkMaxCount then
 		for timerStateOp, _ in pairs(facilityInfo.timerStateMap) do
@@ -739,7 +883,7 @@ function HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInf
 	return false
 end
 
-function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, replaceableOrnamentId, skipOperation, petInfo, facilityInfo, petOperAbility)
+function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, replaceableOrnamentId, skipOperationId, petInfo, facilityInfo, petOperAbility, petPrototypeId, canTransport, petKnownUnlocked)
 	if not ornamentId then
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
@@ -764,15 +908,27 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 	end
 
-	local allocation = space.allocation
 	local homeTemplateId = ornamentInfo.homeId
 
 	petInfo = petInfo or space.pets[petId]
+	petPrototypeId = petPrototypeId or petInfo.templateId
 
-	local petPrototypeId = petInfo.templateId
+	local workLock = not petKnownUnlocked and HomeLandUtils.getPetWorkLock(space, petId)
 
-	if HomeLandUtils.checkPetOperAbility(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, petOperAbility) and HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInfo) and Utils.checkHasStoreOrnament(space) then
-		if Utils.checkHasPetInTransport(allocation, ornamentId, petId) then
+	if workLock then
+		if workLock.ornamentId == ornamentId then
+			return HomeLandUtils.getLockedPetWorkOperation(space, ornamentId, petId), workLock.posIndex, false
+		end
+
+		return Const.HOMELAND_FACILITY_OP_TYPE.NONE
+	end
+
+	if canTransport == nil then
+		canTransport = HomeLandUtils.checkPetOperAbility(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, petOperAbility)
+	end
+
+	if canTransport and HomeLandUtils.checkIsOverTransportThreshold(homeTemplateId, facilityInfo) and Utils.checkHasStoreOrnament(space) then
+		if Utils.checkHasPetInTransport(space, ornamentId, petId) then
 			return Const.HOMELAND_FACILITY_OP_TYPE.NONE
 		end
 
@@ -784,14 +940,18 @@ function HomeLandUtils.getHomePetOperIdAtFacilityPlus(space, ornamentId, petId, 
 	end
 
 	local petAllocationDict = HomeLandUtils.tempAllocateInfo
-
-	table.clear(petAllocationDict)
-
 	local targetWorkOperId = HomeLandUtils.innerGetPetWorkOperId(petPrototypeId, facilityInfo, petOperAbility)
 
-	if targetWorkOperId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE and (not skipOperation or not skipOperation(space, ornamentId, targetWorkOperId)) then
+	if targetWorkOperId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE and targetWorkOperId ~= skipOperationId then
 		local curWorkCount, curWorkPosIndex = Utils.getHomeFacilityPetAllocationInfo(space, petId, ornamentId, petAllocationDict)
 		local maxWorkCount = Utils.getFacilityMaxPetCount(homeTemplateId)
+
+		for reservedPos in pairs(facilityInfo.lockedPets) do
+			if not petAllocationDict[reservedPos] then
+				petAllocationDict[reservedPos] = true
+				curWorkCount = curWorkCount + 1
+			end
+		end
 
 		if curWorkPosIndex ~= 0 then
 			return targetWorkOperId, curWorkPosIndex, false, curWorkCount
@@ -835,7 +995,7 @@ function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, p
 	petInfo = petInfo or space.pets[petId]
 
 	local facilityId = Utils.getHomeObjectFacilityId(homeTemplateId)
-	local curWorkload = Utils.calcHomePetTimeWorkload(petInfo, targetWorkOperId, facilityId, space:checkHomePetHasFood())
+	local curWorkload
 	local allocatePets = space.facilityAllocationInfo[ornamentId]
 
 	if allocatePets then
@@ -843,7 +1003,7 @@ function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, p
 			local petAllocation = space.allocation[replacePetId]
 			local posIndex = petAllocation and petAllocation.posIndex
 
-			if petAllocation and posIndex and petAllocationDict[posIndex] == petAllocation and not petAllocation.manual then
+			if petAllocation and posIndex and petAllocationDict[posIndex] == petAllocation and not petAllocation.manual and not facilityInfo.lockedPets[posIndex] then
 				local replaceWorkload
 
 				if petAllocation.opId == targetWorkOperId then
@@ -856,9 +1016,15 @@ function HomeLandUtils.getBestFitReplacePosIndex(space, homeTemplateId, petId, p
 					end
 				end
 
-				if replaceWorkload and replaceWorkload < curWorkload and (replaceIndex == nil or replaceWorkload < replacePetWorkload) then
-					replaceIndex = posIndex
-					replacePetWorkload = replaceWorkload
+				if replaceWorkload then
+					if curWorkload == nil then
+						curWorkload = Utils.calcHomePetTimeWorkload(petInfo, targetWorkOperId, facilityId, space:checkHomePetHasFood())
+					end
+
+					if replaceWorkload < curWorkload and (replaceIndex == nil or replaceWorkload < replacePetWorkload) then
+						replaceIndex = posIndex
+						replacePetWorkload = replaceWorkload
+					end
 				end
 			end
 		end
@@ -1121,27 +1287,48 @@ function HomeLandUtils.getPetCurCount(space)
 	return curCount
 end
 
-function HomeLandUtils.getFormulaOutputMap(formulaData)
+function HomeLandUtils.getFormulaOutputMap(formulaData, facilityLevel, randomInfo)
 	local outputMap = {}
 
-	if formulaData.outputs and next(formulaData.outputs) then
-		for _, outputInfo in ipairs(formulaData.outputs) do
-			outputMap[outputInfo[1]] = outputInfo[2]
-		end
+	for _, outputInfo in ipairs(HomeLandUtils.getFormulaOutputList(formulaData, facilityLevel, randomInfo)) do
+		outputMap[outputInfo[1]] = outputInfo[2]
 	end
 
 	return outputMap
 end
 
-function HomeLandUtils.getFormulaOutputList(formulaData)
-	local outputList = {}
+function HomeLandUtils.getFormulaOutputList(formulaData, facilityLevel, randomInfo)
+	local outputs = formulaData.outputs or EMPTY_TABLE
 
-	if formulaData.outputs and next(formulaData.outputs) then
-		for _, outputInfo in ipairs(formulaData.outputs) do
-			table.insert(outputList, {
-				outputInfo[1],
-				outputInfo[2]
-			})
+	if randomInfo then
+		outputs = randomInfo.output and {
+			{
+				randomInfo.output,
+				randomInfo.outputNum
+			}
+		} or EMPTY_TABLE
+	end
+
+	local levelOutputs = formulaData.outputByLevel and formulaData.outputByLevel[facilityLevel] or EMPTY_TABLE
+	local outputList, outputIndex = {}, {}
+
+	for _, outputGroup in ipairs({
+		outputs,
+		levelOutputs
+	}) do
+		for _, outputInfo in ipairs(outputGroup) do
+			local itemId, count = outputInfo[1], outputInfo[2]
+			local index = outputIndex[itemId]
+
+			if index then
+				outputList[index][2] = outputList[index][2] + count
+			else
+				outputList[#outputList + 1] = {
+					itemId,
+					count
+				}
+				outputIndex[itemId] = #outputList
+			end
 		end
 	end
 
@@ -1324,6 +1511,7 @@ function HomeLandUtils.getLevelFormulaList(homeTemplateId, facilityId, upgradeIn
 					id = formulaData.previewItemId or defaultOutputItem,
 					itemId = defaultOutputItem,
 					formulaId = formulaId,
+					facilityLevel = nextFacilityData.level,
 					conditionLocked = conditionLocked,
 					drawingLocked = drawingLocked
 				})
@@ -1455,7 +1643,7 @@ function HomeLandUtils.getHomeInteractionEndConfig(homeTemplateId, state)
 end
 
 function HomeLandUtils.applyHomeInteractionEntry(ent, entry, atEnd)
-	if entry.interactType == Const.HOME_INTERACTION_TYPE.LOOP_ANIM then
+	if entry.animName and entry.animLoop == 1 then
 		if entry.toState == 1 then
 			ent:playAnimancerAnim(entry.animName, 0, false)
 		else
@@ -1471,7 +1659,15 @@ function HomeLandUtils.applyHomeInteractionEntry(ent, entry, atEnd)
 		end
 	end
 
-	if not atEnd and entry.soundName then
+	if entry.soundLoop == 1 then
+		if entry.soundName and Utils.isClientHomeOrnament(ent) then
+			if entry.toState == 1 then
+				ent:playSoundEvent(entry.soundName)
+			else
+				ent:stopSoundEvent(entry.soundName, 0)
+			end
+		end
+	elseif not atEnd and entry.soundName then
 		ent:playSoundEvent(entry.soundName)
 	end
 
@@ -1594,11 +1790,12 @@ function HomeLandUtils.getHatchBoxProgressRatio(hatchBoxInfo)
 	local lastRateChangeTime = hatchBoxInfo.lastRateChangeTime or 0
 	local totalTimeReductionRate = hatchBoxInfo.totalTimeReductionRate or 0
 	local totalFixedReduction = hatchBoxInfo.totalFixedReduction or 0
+	local totalActualFixedReduction = hatchBoxInfo.totalActualFixedReduction or 0
 	local itemId = hatchBoxInfo.item and hatchBoxInfo.item.id
 	local eggCfg = PetHatchEggData[itemId]
 	local baseDurSecond = (eggCfg and eggCfg.times or 0) * Const.SECONDS_ONE_MINUTE
 
-	return HomeLandUtils.m_caltHatchBoxProgressRatio(nowTime, currentEnvFactor, accumulatedProgress, lastRateChangeTime, totalTimeReductionRate, totalFixedReduction, baseDurSecond)
+	return HomeLandUtils.m_caltHatchBoxProgressRatio(nowTime, currentEnvFactor, accumulatedProgress, lastRateChangeTime, totalTimeReductionRate, totalFixedReduction, baseDurSecond, totalActualFixedReduction, homeCarSpeedUpFactor)
 end
 
 function HomeLandUtils.getHatchBoxRealWorkRatio(ornamentId)
@@ -1751,7 +1948,7 @@ function HomeLandUtils.getHatchBoxSpeedupInfo(hatchBoxInfo)
 	return ret
 end
 
-function HomeLandUtils.m_caltHatchBoxProgressRatio(nowTime, currentEnvFactor, accumulatedProgress, lastRateChangeTime, totalTimeReductionRate, totalFixedReduction, baseDurSecond)
+function HomeLandUtils.m_caltHatchBoxProgressRatio(nowTime, currentEnvFactor, accumulatedProgress, lastRateChangeTime, totalTimeReductionRate, totalFixedReduction, baseDurSecond, totalActualFixedReduction, homeCarSpeedUpFactor)
 	if baseDurSecond <= totalFixedReduction then
 		return 1
 	end
@@ -1767,8 +1964,9 @@ function HomeLandUtils.m_caltHatchBoxProgressRatio(nowTime, currentEnvFactor, ac
 		return 1
 	end
 
-	local currentWorkRate = (1 + currentEnvFactor) / denominator
-	local progress = accumulatedProgress + elapsedSeconds * currentWorkRate
+	local currentWorkRate = (1 + currentEnvFactor + (homeCarSpeedUpFactor or 0)) / denominator
+	local actualFixedProgress = (totalActualFixedReduction or 0) * currentWorkRate
+	local progress = accumulatedProgress + elapsedSeconds * currentWorkRate + actualFixedProgress
 	local target = math.max(1, baseDurSecond - totalFixedReduction)
 
 	return math.min(1, progress / target)
@@ -3318,8 +3516,8 @@ function HomeLandUtils.getHomeHandbookCategoryCollectStatus(playerEnt, categoryI
 	end
 
 	local status = {
-		missingCount = 0,
 		collectedCount = 0,
+		missingCount = 0,
 		categoryType = resolvedType,
 		categoryId = categoryId,
 		seasonId = actualSeasonId,

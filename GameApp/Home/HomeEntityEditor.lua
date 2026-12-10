@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeEntityEditor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeEntityEditor.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -26,7 +26,6 @@ local CommonSwitch = require("Common.CommonSwitch")
 local HomeBlueprintUtils = require("Common.Homeland.HomeBlueprintUtils")
 local WallHoleDataUtils = require("Common.Homeland.OrnamentBuild.WallHoleDataUtils")
 local WallHoleUtils = require("Common.Homeland.OrnamentBuild.WallHoleUtils")
-local BuildConst = require("Common.Homeland.OrnamentBuild.BuildConst")
 local HomeEntityEditor = Class.LiteClass("HomeEntityEditor", EntityEditorBase)
 local HomeEditorUtils = CS.FunPlus.WorldX.Home.HomeEditorUtils
 
@@ -35,6 +34,7 @@ HomeEntityEditor.CAMERA_AREA_EXPAND = 10
 function HomeEntityEditor:ctor()
 	HomeEntityEditor.super.ctor(self)
 
+	self.decorateMode = ClientConst.HomeDecorateMode.All
 	self.previewEntity = nil
 	self.tempHitEntities = {}
 	self.linkEffectInfo = {}
@@ -44,8 +44,55 @@ function HomeEntityEditor:ctor()
 	self.envEditor = HomeEnvSimulateEditor.new(self)
 end
 
+function HomeEntityEditor:cycleDecorateMode()
+	if not self.decorateMaterialSubTypeSet then
+		return false
+	end
+
+	local modes = ClientConst.HomeDecorateMode
+
+	if self.decorateMode == modes.Material then
+		self.decorateMode = modes.All
+	else
+		self.decorateMode = self.decorateMode + 1
+	end
+
+	return true
+end
+
+function HomeEntityEditor:matchesDecorateMode(ent)
+	if self.decorateMode == ClientConst.HomeDecorateMode.All then
+		return true
+	end
+
+	if not ent.ornamentId or not ent.homeTemplateId or ent.homeTemplateId == 0 then
+		return false
+	end
+
+	local subTypeId = HomeObjectData[ent.homeTemplateId].subType
+
+	if self.decorateMode == ClientConst.HomeDecorateMode.Material then
+		return self.decorateMaterialSubTypeSet[subTypeId] == true
+	end
+
+	return self.decorateFurnitureSubTypeSet[subTypeId] == true
+end
+
+function HomeEntityEditor:canPickDecorateEntity(ent, selectedEntities)
+	if self.decorateMode == ClientConst.HomeDecorateMode.All or selectedEntities and selectedEntities[ent.id] then
+		return true
+	end
+
+	return ent.areaId == self.areaId and ent.canEntEdit and ent:canEntEdit() and self:matchesDecorateMode(ent)
+end
+
 function HomeEntityEditor:setEditArea(areaId)
 	HomeEntityEditor.super.setEditArea(self, areaId)
+
+	if self.areaId == Const.HOMELAND_AREA_TYPE.PRODUCE then
+		self.decorateMode = ClientConst.HomeDecorateMode.All
+	end
+
 	self:setBaseTransMatrix(pg.game.home:getAreaBaseTransform(areaId))
 end
 
@@ -93,15 +140,18 @@ function HomeEntityEditor:getEditAreaRangeRange(homeTemplateId)
 	}
 end
 
-function HomeEntityEditor:clampNewObjectPosition(position, homeTemplateId)
-	local resultPosition = self:clampPosition(position, self:getEditAreaRangeRange(homeTemplateId), homeTemplateId)
-	local homeObjData = HomeObjectData[homeTemplateId]
+function HomeEntityEditor:clampNewObjectPosition(position, homeTemplateId, initInfo)
+	local boundRange = initInfo and initInfo.initBoundRange or self:getEditAreaRangeRange(homeTemplateId)
+	local resultPosition = self:clampPosition(position, boundRange, homeTemplateId)
 
-	if homeObjData.canEditYAxis then
+	if self.placeConfig.freeYAxis then
+		local homeObjData = HomeObjectData[homeTemplateId]
+		local initScale = initInfo and initInfo.initScale
+		local scaleY = initScale and initScale.y or homeObjData.prefabScale or 1
+		local height = (homeObjData.modelHeight or 1) * scaleY
+		local yAxisUnit = self.placeConfig.yAxisUnit or homeObjData.yAxisUnit or 0.25
 		local localPosition = self:getLocalPosition(position)
 		local resultLocalPosition = self:getLocalPosition(resultPosition)
-		local height = (homeObjData.modelHeight or 1) * (homeObjData.prefabScale or 1)
-		local yAxisUnit = homeObjData.yAxisUnit or 0.25
 		local minStep = math.ceil(self.yAxisRange[1] / yAxisUnit)
 		local maxStep = math.floor((self.yAxisRange[2] - height) / yAxisUnit)
 
@@ -285,7 +335,7 @@ function HomeEntityEditor:createTemplateObjectNew(templateId, entityData, initIn
 			startPosition = targetPosition
 		end
 
-		startPosition = self:clampNewObjectPosition(startPosition, homeTemplateId)
+		startPosition = self:clampNewObjectPosition(startPosition, homeTemplateId, initInfo)
 		startRotation = startRotation or self:getDefaultRotation()
 
 		local templateEntity
@@ -293,7 +343,7 @@ function HomeEntityEditor:createTemplateObjectNew(templateId, entityData, initIn
 		if self.placeConfig.isGroupPlace then
 			templateEntity = self:createTemplateGroupPlaceObject(self.entityType, homeTemplateId, startPosition, startRotation, homeObjData)
 		else
-			templateEntity = self:createTemplateObject(self.entityType, homeTemplateId, startPosition, startRotation, homeObjData)
+			templateEntity = self:createTemplateObject(self.entityType, homeTemplateId, startPosition, startRotation, homeObjData, initInfo)
 		end
 
 		return templateEntity
@@ -346,7 +396,7 @@ function HomeEntityEditor:startEditBlueprint(blueprintData, initInfo, placeConfi
 
 	if not startPosition then
 		local screenCenter = Vector2(Screen.width * 0.5, Screen.height * 0.5)
-		local _, targetPosition = self:getScreenCastPosition(screenCenter)
+		local _, targetPosition = self:getFurnitureScreenCastPosition(screenCenter)
 
 		startPosition = targetPosition
 	end
@@ -408,7 +458,7 @@ end
 
 function HomeEntityEditor:getFurnitureScreenCastPosition(screenPos, yBase)
 	if self.placeConfig.freeYAxis then
-		local valid, targetPosition = self:getRaycastSurfacePosition(screenPos, BuildConst.BuildType.Floor)
+		local valid, targetPosition = self:getRaycastSurfacePosition(screenPos)
 
 		if valid then
 			return true, targetPosition
@@ -545,9 +595,23 @@ function HomeEntityEditor:createBlueprintPreviewObject(blueprintData, screenPos)
 
 	self.entityData = blueprintData
 	self.entityType = Const.HomelandEntType.Ornament
+
+	for _, ornamentInfo in ipairs(self:getBlueprintOrnaments(blueprintData) or EMPTY_TABLE) do
+		local homeObjData = HomeObjectData[ornamentInfo and ornamentInfo.homeId] or EMPTY_TABLE
+
+		if not homeObjData.canEditYAxis then
+			self.placeConfig.freeYAxis = false
+
+			break
+		end
+
+		self.placeConfig.freeYAxis = true
+		self.placeConfig.yAxisUnit = homeObjData.yAxisUnit or 0.25
+	end
+
 	screenPos = screenPos or Vector2(Screen.width * 0.5, Screen.height * 0.5)
 
-	local _, targetPosition = self:getScreenCastPosition(screenPos)
+	local _, targetPosition = self:getFurnitureScreenCastPosition(screenPos)
 	local rotation = self:getDefaultRotation()
 	local previewEntity = self:createTemplateBlueprintObject(blueprintData, targetPosition, rotation, true)
 
@@ -587,7 +651,7 @@ function HomeEntityEditor:updatePreviewObjectPosition(screenPos)
 		valid, targetPosition = self:getFurnitureScreenCastPosition(screenPos, self.previewEntity:getPosition().y)
 		targetPosition = self:clampNewObjectPosition(targetPosition, self.previewEntity.homeTemplateId)
 	else
-		valid, targetPosition = self:getScreenCastPosition(screenPos, self.previewEntity:getPosition().y)
+		valid, targetPosition = self:getFurnitureScreenCastPosition(screenPos)
 		targetPosition = self:clampBlueprintGroupPosition(self.previewEntity, targetPosition)
 	end
 
@@ -640,6 +704,7 @@ function HomeEntityEditor:finishEdit()
 
 	self.previewEntity = nil
 	self.entityType = nil
+	self.saveOnDecorateExit = false
 
 	HomeEntityEditor.super.finishEdit(self)
 
@@ -650,7 +715,7 @@ function HomeEntityEditor:finishEdit()
 	end
 end
 
-function HomeEntityEditor:trySelectRaycastEntity(screenPos, selectType, withHitPoint, onlyEditingEntity)
+function HomeEntityEditor:trySelectRaycastEntity(screenPos, selectType, withHitPoint, onlyEditingEntity, selectedEntities)
 	selectType = selectType or ClientConst.HomeSelectType.All
 
 	local hitEntities = self.tempHitEntities
@@ -683,15 +748,15 @@ function HomeEntityEditor:trySelectRaycastEntity(screenPos, selectType, withHitP
 				selectable = true
 			end
 
-			if selectable and (not onlyEditingEntity or self.editingEntities[ent.id]) then
+			if selectable and (onlyEditingEntity and self.editingEntities[ent.id] or not onlyEditingEntity and self:canPickDecorateEntity(ent, selectedEntities)) then
 				return ent, hitPoints and hitPoints[i]
 			end
 		end
 	end
 end
 
-function HomeEntityEditor:trySelectEntity(screenPos, selectType)
-	local selectEnt = self:trySelectRaycastEntity(screenPos, selectType)
+function HomeEntityEditor:trySelectEntity(screenPos, selectType, selectedEntities)
+	local selectEnt = self:trySelectRaycastEntity(screenPos, selectType, false, false, selectedEntities)
 
 	if selectEnt then
 		return selectEnt
@@ -699,10 +764,20 @@ function HomeEntityEditor:trySelectEntity(screenPos, selectType)
 
 	local valid, placePos = HomeEditorUtils.GetRaycastPlacePosition(screenPos, 0)
 
-	return pg.game.home:getPositionOrnament(self.areaId, placePos)
+	if self.decorateMode == ClientConst.HomeDecorateMode.All then
+		return pg.game.home:getPositionOrnament(self.areaId, placePos)
+	end
+
+	if not valid or selectType == ClientConst.HomeSelectType.Pet then
+		return nil
+	end
+
+	return pg.game.home:getPositionOrnament(self.areaId, placePos, function(ent)
+		return not ent.destroyed and self:canPickDecorateEntity(ent, selectedEntities)
+	end)
 end
 
-function HomeEntityEditor:tryBoxSelectEntities(screenPosStart, screenPosEnd, selectType, entities)
+function HomeEntityEditor:tryBoxSelectEntities(screenPosStart, screenPosEnd, selectType, entities, selectedEntities)
 	selectType = selectType or ClientConst.HomeSelectType.All
 
 	table.clear(entities)
@@ -713,7 +788,7 @@ function HomeEntityEditor:tryBoxSelectEntities(screenPosStart, screenPosEnd, sel
 	HomeEditorUtils.GetSelectBoxHitEntities(screenPosStart, screenPosEnd, 150, self.tempHitEntities)
 
 	for _, ent in ipairs(self.tempHitEntities) do
-		if ent and not ent.destroyed and ent.visible ~= false then
+		if ent and not ent.destroyed and ent.visible ~= false and self:canPickDecorateEntity(ent, selectedEntities) then
 			if selectType ~= ClientConst.HomeSelectType.Pet and ent.ornamentId then
 				entities[ent.id] = ent
 			end
@@ -881,13 +956,17 @@ end
 function HomeEntityEditor:onEditOrnamentResult(isSucc, operationType)
 	if isSucc then
 		self.needFixOrnamentsFloorLift = true
-	end
+	elseif self.saveOnDecorateExit then
+		self.saveOnDecorateExit = false
 
-	if not self.confirmCallback then
+		self:cancelCallback()
+
 		return
 	end
 
-	self:onFinishCallback(isSucc, operationType)
+	if self.confirmCallback then
+		self:onFinishCallback(isSucc, operationType)
+	end
 end
 
 function HomeEntityEditor:checkBoundInArea(position, rotation, bounds)
@@ -901,11 +980,33 @@ function HomeEntityEditor:checkBoundInArea(position, rotation, bounds)
 end
 
 function HomeEntityEditor:onEditorBuildModeChanged()
+	pg.game.home:refreshHomePetCountVisible()
+
 	if self.isInBuildMode then
+		local materialSubTypes = HomelandConfigData.decorateMaterialTypes
+		local furnitureSubTypes = HomelandConfigData.decorateFurnitureTypes
+
+		if materialSubTypes ~= nil and furnitureSubTypes ~= nil then
+			local materialSet, furnitureSet = {}, {}
+
+			for _, subTypeId in pairs(materialSubTypes) do
+				materialSet[subTypeId] = true
+			end
+
+			for _, subTypeId in pairs(furnitureSubTypes) do
+				furnitureSet[subTypeId] = true
+			end
+
+			self.decorateMaterialSubTypeSet, self.decorateFurnitureSubTypeSet = materialSet, furnitureSet
+		end
+
 		pg.global.ui.homelandEditorTopLogo:open()
 		self:updateHomelandViewCenter()
 		pg.game.home:showAreaZoneLockEffects(self.areaId)
 	else
+		self.decorateMode = ClientConst.HomeDecorateMode.All
+		self.decorateMaterialSubTypeSet, self.decorateFurnitureSubTypeSet = nil
+
 		pg.global.ui.homelandEditorTopLogo:close()
 		pg.game.home:hideZoneLockEffects()
 		pg.game.home:markHeightFieldDirty()

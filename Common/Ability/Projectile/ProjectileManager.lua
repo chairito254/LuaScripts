@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\ProjectileManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\ProjectileManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -71,7 +71,13 @@ function ProjectileManager:newProjectile(projectileParams)
 	return newProj
 end
 
-function ProjectileManager:removeProjectile(instanceId)
+function ProjectileManager:recycleProjectile(projectile)
+	projectile:clear()
+
+	self.projFreeList[#self.projFreeList + 1] = projectile
+end
+
+function ProjectileManager:removeProjectile(instanceId, delayRecycle)
 	local projectile = self.projectileMap[instanceId]
 
 	if not projectile then
@@ -83,11 +89,13 @@ function ProjectileManager:removeProjectile(instanceId)
 	end
 
 	self.projectileMap[instanceId] = nil
-
-	projectile:clear()
-
 	self.curProjNum = self.curProjNum - 1
-	self.projFreeList[#self.projFreeList + 1] = projectile
+
+	if not delayRecycle then
+		self:recycleProjectile(projectile)
+	end
+
+	return projectile
 end
 
 function ProjectileManager:addProjectile(projectileParams, combatContext)
@@ -145,13 +153,14 @@ function ProjectileManager:addProjectile(projectileParams, combatContext)
 	end
 
 	self.curProjNum = self.curProjNum + 1
-	self.projectileMap[projectileParams.instanceId] = projectile
 
-	projectile:start()
+	local instanceId = projectileParams.instanceId
+
+	self.projectileMap[instanceId] = projectile
 
 	local srcEntity = pg.getEntityByActorId(projectileParams.srcActorId)
 
-	srcEntity.createdProjectileList[projectileParams.instanceId] = projectile
+	srcEntity.createdProjectileList[instanceId] = projectile
 
 	if pg.component == "client" then
 		local isFromDialogueGraph = combatContext and combatContext.constCasterInfo and combatContext.constCasterInfo.castSource == AbilityConst.CAST_SOURCE.DIALOGUE_GRAPH
@@ -169,7 +178,12 @@ function ProjectileManager:addProjectile(projectileParams, combatContext)
 		end
 	end
 
+	projectile:start(combatContext)
 	pg.global.abilityMgr.projectileParamsPool:returnObject(projectileParams)
+
+	if projectile.isDestroyed or self:getProjectile(instanceId) ~= projectile then
+		return nil
+	end
 
 	return projectile
 end

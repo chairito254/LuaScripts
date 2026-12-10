@@ -1,63 +1,63 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_RandomPerformance.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_RandomPerformance.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Leisure_RandomPerformance = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_RandomPerformance",
-		version = 16,
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_RandomPerformance",
 		agenttype = "CombatAgent",
+		version = 16,
 		properties = {},
 		pars = {
 			{
-				name = "tIsStartLoopEndAnim",
+				type = "bool",
 				const = false,
-				value = "false",
-				type = "bool"
+				name = "tIsStartLoopEndAnim",
+				value = "false"
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tAnimationStartKey",
-				const = "",
-				value = "",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tAnimationLoopKey",
-				const = "",
-				value = "",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tAnimationEndKey",
-				const = "",
-				value = "",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tEmojiKey",
-				const = "",
-				value = "",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "vector<float>",
 				name = "tBornPos",
 				value = "0:",
-				type = "vector<float>",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			id = "39",
 			class = "Sequence",
+			id = "39",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "52",
 						class = "Action",
+						id = "52",
 						properties = {
 							{
 								Method = {
@@ -82,15 +82,15 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 				},
 				{
 					node = {
-						id = "51",
 						class = "Selector",
+						id = "51",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "44",
 									class = "Action",
+									id = "44",
 									properties = {
 										{
 											Method = {
@@ -124,15 +124,15 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 							},
 							{
 								node = {
-									id = "49",
 									class = "Sequence",
+									id = "49",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "46",
 												class = "Action",
+												id = "46",
 												properties = {
 													{
 														Method = {
@@ -157,8 +157,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 										},
 										{
 											node = {
-												id = "50",
 												class = "Assignment",
+												id = "50",
 												properties = {
 													{
 														CastRight = "false"
@@ -180,8 +180,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 										},
 										{
 											node = {
-												id = "47",
 												class = "Action",
+												id = "47",
 												properties = {
 													{
 														Method = {
@@ -218,8 +218,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 							},
 							{
 								node = {
-									id = "48",
 									class = "Action",
+									id = "48",
 									properties = {
 										{
 											Method = {
@@ -250,8 +250,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 				},
 				{
 					node = {
-						id = "42",
 						class = "Action",
+						id = "42",
 						properties = {
 							{
 								Method = {
@@ -285,15 +285,15 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 				},
 				{
 					node = {
-						id = "41",
 						class = "IfElse",
+						id = "41",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "43",
 									class = "Condition",
+									id = "43",
 									properties = {
 										{
 											Operator = "Equal"
@@ -315,8 +315,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 							},
 							{
 								node = {
-									id = "40",
 									class = "Action",
+									id = "40",
 									properties = {
 										{
 											Method = {
@@ -359,8 +359,8 @@ local PBT_Behav_Home_Leisure_RandomPerformance = {
 							},
 							{
 								node = {
-									id = "45",
 									class = "Action",
+									id = "45",
 									properties = {
 										{
 											Method = {

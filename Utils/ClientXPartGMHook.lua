@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartGMHook.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartGMHook.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local UIConst = require("Const.UIConst")
 local ClientXPartGMHook = {}
@@ -32,9 +32,9 @@ end
 
 function ClientXPartGMHook.hookGMExecCmdList(selectData, cbFuncGM)
 	local tReturn = {
-		NeedTele = false,
 		TeleFunc = "",
-		ToScene = 0
+		ToScene = 0,
+		NeedTele = false
 	}
 	local needHook = ClientXPartGMHook._needHookExecCmdList(selectData, cbFuncGM, tReturn)
 

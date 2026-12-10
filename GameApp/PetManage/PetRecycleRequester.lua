@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetRecycleRequester.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetRecycleRequester.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
 local ItemConstSourceData = require("Data.item_const_source_data")
 local Const = require("Common.Const.Const")
+local NoticeDef = require("Common.NoticeDef")
 local Time = require("Core.Common.Time")
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("PetRecycleRequester")
@@ -218,6 +219,7 @@ function PetRecycleRequester:start(petIds, batchTimeout)
 	player:refreshRecyclingStatus(true)
 
 	local taskId, reason = context.batchRequest:start({
+		showProgress = true,
 		items = snapshot,
 		batchSize = Const.RECYCLE_PET_BATCH_SIZE,
 		batchTimeout = batchTimeout or Const.BATCH_REQUEST_DEFAULT_TIMEOUT_SECONDS,
@@ -467,6 +469,20 @@ function PetRecycleRequester:onFinished(context, summary)
 
 	if isCurrentPlayer and summary.reason ~= "logout" and summary.reason ~= "cleared" and summary.reason ~= "destroyed" and summary.reason ~= "playerDestroyed" then
 		self.owner:refreshRecyclePetList(player, summary.reason)
+
+		if summary.reason == "success" then
+			local releasedCount = 0
+
+			for _, batchResult in ipairs(summary.results) do
+				releasedCount = releasedCount + #(batchResult.result or {})
+			end
+
+			if releasedCount == #context.petIds then
+				local noticeId = next(summary.completedItemDict) and NoticeDef.SET_FREE_SUCCESS_GET_ITEM or NoticeDef.SET_FREE_SUCCESS
+
+				pg.global.showBubbleMessageById(noticeId)
+			end
+		end
 	else
 		self.visualContext = nil
 

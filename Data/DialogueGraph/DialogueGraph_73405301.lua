@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73405301.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73405301.lua
 
 return {
 	schema = 1,
@@ -29,21 +29,26 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					modeType = 2,
+					applyStateConflict = true,
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
-					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						battleRoom = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -54,12 +59,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						battleRoom = true
+						combat = true
 					}
 				}
 			},
@@ -115,16 +115,20 @@ return {
 				}
 			},
 			fields = {
-				duration = 13,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
-				matchAudioDuration = true
+				matchAudioDuration = true,
+				duration = 13
 			},
 			flowIn = {
 				In = 0
@@ -142,6 +146,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0
@@ -176,14 +183,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 0,
 				fStop = 4,
-				cameraId = 73807358
+				cameraId = 73807358,
+				visualizeDOF = false,
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -195,10 +202,10 @@ return {
 				audioEventVInput = "SFX_UI_Rouge_Buff_Highlight"
 			},
 			fields = {
-				enableFadeOut = false,
-				enableFadeIn = false,
 				fadeOutTime = 0,
-				fadeInTime = 0
+				fadeInTime = 0,
+				enableFadeOut = false,
+				enableFadeIn = false
 			},
 			flowIn = {
 				Play = 0

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10142_Perception_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10142_Perception_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10142_Perception_Leave = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		version = 10,
-		name = "ParmonBehaviorTree/SubTree/_Wild/10141_Lighten/PBT_Wild_10142_Perception_Leave",
 		useForRoute = false,
+		version = 10,
+		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10141_Lighten/PBT_Wild_10142_Perception_Leave",
 		properties = {},
 		pars = {
 			{
 				name = "tSensorTgtId",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tTgtId",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -236,11 +236,11 @@ local PBT_Wild_10142_Perception_Leave = {
 																								},
 																								attachments = {
 																									{
+																										transition = false,
 																										effector = true,
 																										precondition = false,
 																										id = "75",
 																										class = "Effector",
-																										transition = false,
 																										properties = {
 																											{
 																												Operator = "Invalid"
@@ -525,11 +525,11 @@ local PBT_Wild_10142_Perception_Leave = {
 																								},
 																								attachments = {
 																									{
+																										transition = false,
 																										effector = true,
 																										precondition = false,
 																										id = "75",
 																										class = "Effector",
-																										transition = false,
 																										properties = {
 																											{
 																												Operator = "Invalid"

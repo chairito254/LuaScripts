@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAnimationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAnimationComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,6 +9,7 @@ local RootMotionType = CS.FunPlus.WorldX.Animations.RootMotionType
 local PlayableComponent = CS.FunPlus.WorldX.Entities.Components.PlayableComponent
 local PlayableConst = require("Common.Const.PlayableConst")
 local Utils = require("Common.Utils.Utils")
+local VehicleUtils = require("Common.Utils.VehicleUtils")
 local Time = require("Core.Common.Time")
 local TagMask = CS.FunPlus.WorldX.Animations.TagMask
 local AnimationUtils = require("Common.Utils.AnimationUtils")
@@ -64,7 +65,6 @@ function ClientAnimationComponent:onAnimBaseLayerStateChanged(tagMasks, animKey)
 	self.animKey = animKey
 
 	if Utils.isPet(self) or Utils.isHomePet(self) then
-		self:refreshSwimDashRootMotion(animKey)
 		self:restoreVehicleBodyMountReport()
 	end
 
@@ -913,7 +913,7 @@ function ClientAnimationComponent:getSeatAttachData(seatId)
 		attachData = vehicle_seat_attach_data[seatData.petAttachId]
 	end
 
-	return attachData
+	return attachData and VehicleUtils.getGenderPresentation(attachData, self)
 end
 
 function ClientAnimationComponent:buildVehicleMountAttachInfo(vehicle, attachData)
@@ -928,7 +928,8 @@ function ClientAnimationComponent:buildVehicleMountAttachInfo(vehicle, attachDat
 		selfHP = passengerMountData and passengerMountData.bone or attachData.passengerHP,
 		selfHPOffset = passengerMountData and passengerMountData.position,
 		selfHPRotate = passengerMountData and passengerMountData.rotation,
-		freeRotation = vehicle:isFreeRotation()
+		freeRotation = vehicle:isFreeRotation(),
+		keepGrounder = attachData.keepGrounder == true
 	}
 end
 

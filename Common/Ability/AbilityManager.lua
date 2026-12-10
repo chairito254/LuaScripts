@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\AbilityManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\AbilityManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,8 +9,9 @@ local AbilityParamData = require("Data.ability_param_data")
 local TimelineTemplate = require("Common.Ability.Timeline.TimelineTemplate")
 local AbilityParamMapData = require("Common.Data.SkillBPData.abilityId2ParamId_BP")
 local BuffConfigData = require("Data.buff_config_data")
-local ECSConst = require("Const.ECSConst")
+local ECSConst = require("Common.Const.ECSConst")
 local ObjectPool = require("Common.Container.ObjectPool")
+local TablePool = require("Common.Container.TablePool")
 local ActionTimelineParams = require("Common.Ability.Timeline.ActionTimelineParams")
 local CombatHitTargetInfo = require("Common.Ability.CombatHitTargetInfo")
 local CombatCasterInfo = require("Common.Ability.CombatCasterInfo")
@@ -188,6 +189,108 @@ function AbilityManager:ctor()
 	end, nil, function(t)
 		Lume.clear(t)
 	end)
+end
+
+function AbilityManager:createSkillDamageCalcModifier(calcInfo, scope)
+	local modifier = TablePool.getTable()
+
+	modifier.refCnt = 0
+	modifier.entryIdSeed = 0
+	modifier.activeEntryCount = 0
+
+	if calcInfo then
+		self:addSkillDamageCalcModifierEntry(modifier, calcInfo, scope)
+	end
+
+	return modifier
+end
+
+function AbilityManager:addSkillDamageCalcModifierEntry(modifier, calcInfo, scope)
+	local entries = modifier.entries
+
+	if not entries then
+		entries = TablePool.getTable()
+		modifier.entries = entries
+	end
+
+	local entry = TablePool.getTable()
+
+	modifier.entryIdSeed = modifier.entryIdSeed + 1
+	entry.id = modifier.entryIdSeed
+	entry.calcInfo = calcInfo
+	entry.scope = scope or AbilityConst.SKILL_DAMAGE_CALC_MODIFIER_SCOPE.ALL_DAMAGE
+
+	local activeEntryCount = (modifier.activeEntryCount or #entries) + 1
+
+	modifier.activeEntryCount = activeEntryCount
+
+	table.insert(entries, activeEntryCount, entry)
+
+	return entry.id
+end
+
+function AbilityManager:deactivateSkillDamageCalcModifierEntry(modifier, entryIndex)
+	local entries = modifier.entries
+	local activeEntryCount = modifier.activeEntryCount or entries and #entries or 0
+
+	if not entries or entryIndex < 1 or activeEntryCount < entryIndex then
+		return
+	end
+
+	local entry = table.remove(entries, entryIndex)
+
+	entries[#entries + 1] = entry
+	modifier.activeEntryCount = activeEntryCount - 1
+end
+
+function AbilityManager:releaseSkillDamageCalcModifierEntry(entry)
+	if entry.calcInfo then
+		self.calcInfoTablePool:returnObject(entry.calcInfo)
+	end
+
+	TablePool.returnTable(entry)
+end
+
+function AbilityManager:retainSkillDamageCalcModifier(modifier)
+	if modifier then
+		modifier.refCnt = (modifier.refCnt or 0) + 1
+	end
+
+	return modifier
+end
+
+function AbilityManager:releaseSkillDamageCalcModifier(modifier)
+	if not modifier then
+		return
+	end
+
+	modifier.refCnt = (modifier.refCnt or 1) - 1
+
+	if modifier.refCnt > 0 then
+		return
+	end
+
+	if modifier.entries then
+		for _, entry in ipairs(modifier.entries) do
+			self:releaseSkillDamageCalcModifierEntry(entry)
+		end
+
+		TablePool.returnTable(modifier.entries)
+
+		modifier.entries = nil
+	end
+
+	if modifier.targetCalcInfoMap then
+		for _, calcInfo in pairs(modifier.targetCalcInfoMap) do
+			self.calcInfoTablePool:returnObject(calcInfo)
+		end
+
+		self.calcInfoTablePool:returnObject(modifier.targetCalcInfoMap)
+
+		modifier.targetCalcInfoMap = nil
+	end
+
+	TablePool.returnTable(modifier)
 end
 
 function AbilityManager:getCurve(abilityId, curveType, rawData)

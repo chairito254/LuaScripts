@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PhotoUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PhotoUIComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local bit = bit
 local lshift = bit.lshift
 local bor = bit.bor
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")

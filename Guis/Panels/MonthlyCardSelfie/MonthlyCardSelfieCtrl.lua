@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MonthlyCardSelfie\\MonthlyCardSelfieCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MonthlyCardSelfie\\MonthlyCardSelfieCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("MonthlyCardSelfieCtrl")
 local Class = require("Core.Framework.Class")
@@ -11,7 +11,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local MonthCardUtils = require("GameApp.MonthCard.MonthCardUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MonthlyCardSelfieCtrl = Class.LightClass("MonthlyCardSelfieCtrl", UICtrl)
 
 function MonthlyCardSelfieCtrl:onCreate(info)

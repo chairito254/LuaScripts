@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonParty\\HomelandSeasonPartyModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonParty\\HomelandSeasonPartyModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -58,7 +58,7 @@ function HomelandSeasonPartyModel:refreshData(moduleId)
 	local stageId = HomeSeasonUtils.getCurrentStageId(seasonId)
 	local moduleConfig = HomeSeasonModuleData[moduleId]
 
-	if not moduleConfig or moduleConfig.type ~= Const.HOMELAND_SEASON_MODULE_TYPE.PARTY or not HomeSeasonUtils.isModuleOpen(seasonId, moduleId) then
+	if not moduleConfig or moduleConfig.type ~= Const.HOMELAND_SEASON_MODULE_TYPE.PARTY and moduleConfig.type ~= Const.HOMELAND_SEASON_MODULE_TYPE.DECORATION or not HomeSeasonUtils.isModuleOpen(seasonId, moduleId) then
 		return nil
 	end
 

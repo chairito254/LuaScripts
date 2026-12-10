@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlacement\\HomelandPlacementView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlacement\\HomelandPlacementView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("InteractSecondView")
 local Class = require("Core.Framework.Class")
@@ -31,12 +31,7 @@ function HomelandPlacementView:findObjects()
 	self.stateWidget = self.objectReference:GetRefValue("stateWidget")
 	self.btnSaveUButton = self.objectReference:GetRefValue("btnSaveUButton")
 	self.txtSaveUSDFText = self.objectReference:GetRefValue("txtSaveUSDFText")
-	self.btnDisplayUButton = self.objectReference:GetRefValue("btnDisplayUButton")
-	self.selectorMetreUSelector = self.objectReference:GetRefValue("selectorMetreUSelector")
-	self.txtCameraHeightUSDFText = self.objectReference:GetRefValue("txtNumUSDFText")
-	self.txtMUSDFText = self.objectReference:GetRefValue("txtMUSDFText")
-	self.txtDisplayUSDFText = self.objectReference:GetRefValue("txtDisplayUSDFText")
-	self.txtMetreUSDFText = self.objectReference:GetRefValue("txtMetreUSDFText")
+	self.boxDecorateUContainer = self.objectReference:GetRefValue("boxDecorateUContainer")
 	self.itemObjectReference = self.objectEditRoot:GetComponent("ObjectReference")
 	self.btnWorldItem = self.itemObjectReference:GetRefValue("btnWorldItem")
 	self.btnWorldItemSimple = self.itemObjectReference:GetRefValue("btnWorldItemSimple")

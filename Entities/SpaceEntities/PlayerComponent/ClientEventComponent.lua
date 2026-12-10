@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEventComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEventComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local TriggerConst = require("Common.Const.TriggerConst")
 local SafeCallback = require("Core.Framework.SafeCallback")
 local SafeCallbackWithReturn = require("Core.Framework.SafeCallbackWithReturn")
@@ -30,8 +30,6 @@ local AutoPathFindUtils = require("Common.Utils.AutoPathFindUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local GlobalData = require("Core.Client.GlobalData")
-local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
-local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local CTRPool = require("Common.AICt.CTRPool")
 local ArkSlotMachineData = require("Data.ark_slotmachine_data")
 local Utils = require("Common.Utils.Utils")
@@ -44,7 +42,6 @@ local RogueUtils = require("Utils.RogueUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local FunctionUnlockUIIdData = require("Data.function_unlock_ui")
 local BossRushCycleData = require("Data.bossrush_cycle_data")
-local BossRushUtils = require("Utils.BossRushUtils")
 local ShopClassifyData = require("Data.shop_classify_data")
 local getBit = Bitset.getBit
 local ClientSwitch = require("Common.ClientSwitch")
@@ -56,6 +53,7 @@ local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLua
 local BlackScreenData = require("Data.black_screen_data")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
+local QuestConst = require("Common.Const.QuestConst")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeCampData = require("Data.home_camp_data")
@@ -66,6 +64,7 @@ local PlayerBadgeData = require("Data.player_badge_data")
 local PuppetData = require("Data.puppet_data")
 local PetFamilyData = require("Data.pet_family_data")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
 local BadgeUtils = require("Guis.Utils.BadgeUtils")
 local NavMeshServiceUtils = require("Common.Utils.NavMeshServiceUtils")
@@ -606,6 +605,10 @@ function ClientEventComponent:event_openUI(eventParam, eventContext)
 	end
 end
 
+function ClientEventComponent:event_openDescription(eventParam)
+	pg.global.ui.tips:openCommonPopUpTipById(eventParam[1])
+end
+
 function ClientEventComponent:event_openUISuper(eventParam)
 	local uiName = eventParam[1]
 	local uiParam = eventParam[2]
@@ -779,8 +782,7 @@ function ClientEventComponent:event_showRogueDungeonInfo(eventParam, npcParam)
 	end
 
 	local function handle()
-		local infoRoot = npc.eModel.modelSkeletonView.skeletonRoot:Find("Canvas/TowerEnterPanel")
-		local objectReference = infoRoot:GetComponent("ObjectReference")
+		local objectReference = npc.eModel.modelSkeletonView.skeletonRoot:GetComponent("ObjectReference"):GetRefValue("towerEnterPanelObjectReference")
 		local rootUComponent = objectReference:GetRefValue("rootUComponent")
 		local targetUList = objectReference:GetRefValue("targetUList")
 		local enemyUList = objectReference:GetRefValue("enemyUList")
@@ -962,6 +964,7 @@ function ClientEventComponent:event_showRogueExchangeReward(eventParam, npcParam
 		type = 2,
 		title = title,
 		tipTop = string.gsub(tipTop, "{0}", levelInfo.rogueStaminaRewardCost),
+		exchangeTipTemplate = tipTop,
 		dropId = rewardSet and rewardSet[dropIndex],
 		exchangeTotalCount = levelInfo.rogueStaminaExchangeCount,
 		exchangeCount = pg.me.rogueExchangeMap[pg.me.curRogueLayer] or 0,
@@ -1013,33 +1016,12 @@ end
 
 function ClientEventComponent:event_bossRushTeleport(eventParam, npcParam)
 	local target = eventParam[1]
-	local cycleData = BossRushCycleData[pg.me.curBossRushCycleId]
-	local isBattleLevel = table.contains(Const.BossRushBattlePlace, target)
 
-	if isBattleLevel then
-		local levelId = cycleData[target]
-
-		if pg.space.openLevelId ~= 0 and pg.space.openLevelId ~= levelId and pg.me:isInTeam() and not pg.me:isTeamLeader() then
-			local bossName = BossRushUtils.getBossNameByLevelId(pg.space.openLevelId)
-			local tip = string.gsub(pg.getGameString("BOSS_RUSH_OPEN_LEVEL_NOT_MATCH_LEADER"), "<bossName>", bossName)
-
-			pg.global.ui.tips:showTextTip(tip)
-
-			return
-		end
-
-		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_CHALLENGE, {
-			levelId = levelId,
-			levelIds = {
-				cycleData.bossLeft,
-				cycleData.bossMid,
-				cycleData.bossRight
-			},
-			target = target
-		})
-
+	if table.contains(Const.BossRushBattlePlace, target) then
 		return
 	end
+
+	local cycleData = BossRushCycleData[pg.me.curBossRushCycleId]
 
 	if cycleData[target] then
 		pg.me:goBossRushDungeon(cycleData[target])
@@ -1162,6 +1144,22 @@ function ClientEventComponent:event_playVideo(eventParam)
 	})
 end
 
+function ClientEventComponent:event_clientSwitchArkDayNight(eventParam, extraParam)
+	if pg.space then
+		local sceneData = SceneData[pg.space.sceneId]
+		local dayNightState = tonumber(eventParam[1])
+		local playSound = 0
+
+		if eventParam[2] then
+			playSound = tonumber(eventParam[2])
+		end
+
+		if sceneData and sceneData.arkDayNightMode == 2 then
+			pg.game.weather:switchArkDayNight(dayNightState, playSound)
+		end
+	end
+end
+
 function ClientEventComponent:event_goodbye(eventParam, extraParam)
 	if extraParam ~= nil then
 		local targetEntity = pg.getEntityByGlobalId(extraParam.globalId)
@@ -1192,34 +1190,8 @@ function ClientEventComponent:event_openPicEx(eventParam)
 end
 
 function ClientEventComponent:event_interactLeylineTree(eventParam)
-	if not eventParam then
-		pg.global.showBubbleMessageById(2205)
-
-		return
-	end
-
-	local leylineTreeId = eventParam[1]
-
-	if not leylineTreeId then
-		pg.global.showBubbleMessageById(2205)
-
-		return
-	end
-
-	if not pg.me.leylineTreeInfoMap[leylineTreeId] or pg.me.leylineTreeInfoMap[leylineTreeId].leylineTreeLevel < 0 then
-		pg.global.showBubbleMessageById(2205)
-
-		return
-	end
-
-	if pg.global.ui:checkUIOpen(UIConst.UI_ID_LEYLINE_TREE) then
-		pg.global.ui:show(UIConst.UI_ID_LEYLINE_TREE)
-
-		return
-	end
-
-	pg.global.ui:open(UIConst.UI_ID_LEYLINE_TREE, {
-		leylineTreeId = leylineTreeId
+	pg.game.leylineTree:openTreePanel({
+		leylineTreeId = eventParam and eventParam[1]
 	})
 end
 
@@ -1241,74 +1213,33 @@ function ClientEventComponent:event_activeLeylineTree(eventParam)
 	pg.me:serverMsg("RPC_CS_UpgradeLeylineTree", leylineTreeId, 0)
 end
 
-function ClientEventComponent:event_interactNourish(eventParam)
-	if not eventParam then
+function ClientEventComponent:openInteractTreeFeature(eventParam, tab)
+	if not eventParam or not eventParam[1] then
 		return
 	end
 
-	local leylineTreeId = eventParam[1]
+	local treeId = eventParam[1]
 
-	if not leylineTreeId then
-		return
-	end
+	if treeId == -1 then
+		treeId = pg.game.leylineTree:getEntryTreeIdByBlockId(0)
 
-	if leylineTreeId == -1 then
-		leylineTreeId = pg.game.leylineTree:getCurLeylineTreeId()
-
-		if not leylineTreeId or leylineTreeId == 0 then
-			leylineTreeId = DEFAULT_LEYLINE_TREE_ID
+		if not treeId or treeId == 0 then
+			treeId = DEFAULT_LEYLINE_TREE_ID
 		end
 	end
 
-	local leylineTreeInfoMapData = pg.me.leylineTreeInfoMap[leylineTreeId]
-
-	if not leylineTreeInfoMapData or leylineTreeInfoMapData.leylineTreeLevel < 0 then
-		return
-	end
-
-	if not LeylineFlowerUtils.isTreeFuncUnlocked(leylineTreeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.CreatePlenty, leylineTreeInfoMapData.leylineTreeLevel) then
-		return
-	end
-
-	pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, {
-		to = "Nourish",
-		leylineTreeId = leylineTreeId
+	pg.game.leylineTree:openTreePanel({
+		leylineTreeId = treeId,
+		to = tab
 	})
 end
 
+function ClientEventComponent:event_interactNourish(eventParam)
+	self:openInteractTreeFeature(eventParam, "Nourish")
+end
+
 function ClientEventComponent:event_interactWeather(eventParam)
-	if not eventParam then
-		return
-	end
-
-	local leylineTreeId = eventParam[1]
-
-	if not leylineTreeId then
-		return
-	end
-
-	if leylineTreeId == -1 then
-		leylineTreeId = pg.game.leylineTree:getCurLeylineTreeId()
-
-		if not leylineTreeId or leylineTreeId == 0 then
-			leylineTreeId = DEFAULT_LEYLINE_TREE_ID
-		end
-	end
-
-	local leylineTreeInfoMapData = pg.me.leylineTreeInfoMap[leylineTreeId]
-
-	if not leylineTreeInfoMapData or leylineTreeInfoMapData.leylineTreeLevel < 0 then
-		return
-	end
-
-	if not LeylineFlowerUtils.isTreeFuncUnlocked(leylineTreeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.ChangeMeteorology, leylineTreeInfoMapData.leylineTreeLevel) then
-		return
-	end
-
-	pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, {
-		to = "Weather",
-		leylineTreeId = leylineTreeId
-	})
+	self:openInteractTreeFeature(eventParam, "Weather")
 end
 
 function ClientEventComponent:event_trapEvent(eventParam, extraParam)
@@ -1617,6 +1548,12 @@ function ClientEventComponent:event_teleportSelfHomeLand(eventParam)
 		if res then
 			pg.global.ui:closeAllNormalPanel()
 		end
+	end)
+end
+
+function ClientEventComponent:event_teleportSelfHomeCamp()
+	ClientUtils.showConfirmRaw(pg.getGameString("CAMP_TELEPORT_TITLE"), pg.getGameString("CAMP_TELEPORT_DESC"), function()
+		self:enterSelfHomeCamp()
 	end)
 end
 
@@ -1980,7 +1917,7 @@ function ClientEventComponent:event_startGuideStep(eventParam)
 	pg.game.guide:startGuide(eventParam[1], eventParam[2])
 end
 
-function ClientEventComponent:event_sendAIEvent(eventParam)
+function ClientEventComponent:event_sendAIEvent(eventParam, eventContext)
 	local staticId = eventParam[1]
 	local params = eventParam[2]
 	local suffix = eventParam[3]
@@ -1993,7 +1930,13 @@ function ClientEventComponent:event_sendAIEvent(eventParam)
 		return
 	end
 
-	local ent = pg.me.space:getEntityByStaticId(staticId)
+	local ent
+
+	if staticId == 0 then
+		ent = eventContext and eventContext.globalId and pg.getEntityByGlobalId(eventContext.globalId)
+	else
+		ent = pg.me.space:getEntityByStaticId(staticId)
+	end
 
 	if ent == nil then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
@@ -2247,10 +2190,16 @@ function ClientEventComponent:event_applyPhotoPreset(eventParam, extraParam)
 
 	local sceneId = pg.space.sceneId
 	local key = eventParam[1]
-	local preset = pg.global.cameraMgr.vcManager:GetPhotoPreset(key, sceneId)
+	local preset = pg.global.ui.photo.model.readOfficialPreset(key, sceneId)
 
 	if preset and pg.me then
-		pg.me:pawnAutoPathFinding(preset.playerPos, function()
+		local pos = preset.playerPos
+
+		if type(pos) == "table" then
+			pos = Vector3(pos.x, pos.y, pos.z)
+		end
+
+		pg.me:pawnAutoPathFinding(pos, function()
 			self:applyPhotoPresetInner(preset)
 		end, AutoPathFindUtils.PathFindType.Voxel)
 	end
@@ -2261,7 +2210,9 @@ function ClientEventComponent:applyPhotoPresetInner(preset)
 		return
 	end
 
-	pg.me:faceToRotation(Quaternion.Euler(preset.playerRot))
+	local rot = preset.playerRot
+
+	pg.me:faceToRotation(Quaternion.Euler(rot.x, rot.y, rot.z))
 	pg.global.ui.hudV2:openPhotoPanel(preset)
 end
 
@@ -2651,33 +2602,42 @@ function ClientEventComponent:event_showFishingCaptureStartUI(eventParam, extraP
 		return
 	end
 
+	local entranceType = tonumber(eventParam and eventParam[1])
+	local phase = tonumber(eventParam and eventParam[2])
 	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
+	local currentPhase = activityData and activityData:getCurPhase()
+	local isFinal = entranceType == FishingCaptureConst.EntranceType.Final
 
-	if not activityData or not ActivityUtils.isOprActivityTabOpenByType(ActivityConst.EventType.FishingCapture, pg.me) then
+	if not phase or phase < 1 or phase % 1 ~= 0 or not currentPhase or currentPhase < phase or not ActivityUtils.isOprActivityOpen(activityData.activityBase.activityId, pg.me) or not isFinal and (entranceType ~= FishingCaptureConst.EntranceType.Weekly or phase ~= currentPhase) then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FUNC_NOT_AVAILABLE"), 3)
 
 		return
 	end
 
-	local entranceType = tonumber(eventParam and eventParam[1])
+	local returnPhase, craftedCount
 
-	if entranceType ~= FishingCaptureConst.EntranceType.Final then
-		entranceType = FishingCaptureConst.EntranceType.Weekly
+	if phase < currentPhase then
+		local open, eventId = ActivityUtils.isOprActivityTabOpenByType(ActivityConst.EventType.FishingCaptureReturn, pg.me)
+		local progress = open and ClientActivityUtils.getFishingCaptureReturnConfig(phase) and pg.me:getFishingCaptureReturnProgress(eventId, phase)
+
+		returnPhase = phase
+		craftedCount = progress and progress.craftedCount or 0
+	elseif isFinal then
+		local counts = activityData.cubeExchangeCountMap
+
+		craftedCount = counts and counts[FishingCaptureConst.CubeType.LEGEND] or 0
 	end
 
-	if entranceType == FishingCaptureConst.EntranceType.Final then
-		local cubeExchangeCountMap = activityData.cubeExchangeCountMap
-		local irisCubeExchangeCount = tonumber(cubeExchangeCountMap and cubeExchangeCountMap[FishingCaptureConst.CubeType.LEGEND]) or 0
+	if craftedCount and craftedCount <= 0 then
+		pg.global.showBubbleMessageRaw(pg.getGameString("FUNC_NOT_AVAILABLE"), 3)
 
-		if irisCubeExchangeCount <= 0 then
-			pg.global.showBubbleMessageRaw(pg.getGameString("FUNC_NOT_AVAILABLE"), 3)
-
-			return
-		end
+		return
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_FISHING_CAPTURE_MAIN, {
-		entranceType = entranceType
+		entranceType = entranceType,
+		returnPhase = returnPhase,
+		npcGlobalId = extraParam and extraParam.globalId
 	})
 end
 
@@ -2745,6 +2705,41 @@ function ClientEventComponent:event_playFlute(eventParam, eventContext)
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_PLAY_FLUTE)
+end
+
+function ClientEventComponent:event_playHorn(eventParam, eventContext)
+	if not pg.me then
+		return
+	end
+
+	local itemId = ClientConst.CALL_FOR_HELP_ITEM_ID
+	local invIdx = ItemUtils.getInvIdByItemId(itemId)
+	local items = ItemUtils.getItemsById(pg.me, itemId)
+	local genId
+
+	if items and items[1] then
+		genId = items[1].genID
+	end
+
+	if invIdx and genId then
+		if pg.me:isInTeam() or not ItemUtils.canUseHornInScene(pg.me.space.sceneId) then
+			pg.global.showBubbleMessageRaw(pg.getGameString("CANT_USE_HORN_TIPS"))
+		else
+			pg.global.showConfirmMsgRaw(pg.getGameString("HINT"), pg.getGameString("USE_HORN_TIPS"), function()
+				if pg.me:isControllingPet() then
+					pg.me:requestSwitchToPlayer(Const.CLIENT_SWITCH_REASON.Horn, nil, function()
+						pg.me.eModel.InSocialAnim = true
+
+						pg.me:reqSendHorn(invIdx, genId)
+					end)
+				else
+					pg.me.eModel.InSocialAnim = true
+
+					pg.me:reqSendHorn(invIdx, genId)
+				end
+			end, nil)
+		end
+	end
 end
 
 function ClientEventComponent:event_openChat(eventParam, eventContext)
@@ -2819,8 +2814,88 @@ function ClientEventComponent:event_showSource(eventParam)
 	if eventParam and eventParam[1] then
 		local sourceData = ItemSourceData[eventParam[1]]
 
-		LuaUIUtils.clueSeek(sourceData)
+		LuaUIUtils.clueSeek(sourceData, nil, nil, eventParam[1])
 	end
+end
+
+function ClientEventComponent:trackConditionQuestTarget(questId, objectiveId, pathfindingId, cb)
+	if questId == nil or objectiveId == nil then
+		return
+	end
+
+	local questData = QuestUtils.getQuestData(questId)
+
+	if not questData or questData.state ~= QuestConst.QUEST_STATE.RECEIVED or not QuestUtils.canShowQuestTracking(questId) then
+		return
+	end
+
+	local targetsInfo = QuestUtils.getQuestTargetInfo(questData)
+
+	if not targetsInfo then
+		return
+	end
+
+	local targetInfo
+
+	for _, info in ipairs(targetsInfo.posInfo) do
+		if info.objId == objectiveId and info.pathId == pathfindingId then
+			targetInfo = info
+
+			break
+		end
+	end
+
+	if not targetInfo then
+		return
+	end
+
+	local questSystem = pg.game.quest
+	local sceneId = questSystem:getQuestTargetSceneId(targetInfo)
+	local pos = targetInfo.pos
+
+	if sceneId == nil or pos[1] == nil or pos[2] == nil or pos[3] == nil then
+		return
+	end
+
+	if LuaUIUtils.checkTeleportLimit(sceneId) then
+		return
+	end
+
+	questSystem:addQuestMark(questData)
+
+	local markId = QuestUtils.getCombinedId(questId, objectiveId)
+
+	if not pg.game.map:getMarkInfo(markId) then
+		return
+	end
+
+	if cb then
+		cb()
+	end
+
+	pg.game.map:manualTraceQuestMark(Const.MAP_MARK_QUEST, markId, true)
+	questSystem:startQuestTargetNavigation(targetInfo, markId)
+end
+
+function ClientEventComponent:event_trackQuestByCondition(eventParam, eventContext)
+	if not self.space or not self.triggerMap then
+		return
+	end
+
+	local pathfindingId = QuestUtils.getConditionQuestPathfindingId(eventParam)
+
+	if not pathfindingId or pathfindingId == 0 then
+		return
+	end
+
+	local sourceId = eventContext and eventContext.sourceId
+	local questId, objectiveId = QuestUtils.getQuestSourceTarget(sourceId)
+
+	if not questId then
+		return
+	end
+
+	self:trackConditionQuestTarget(questId, objectiveId, pathfindingId, eventContext.uiOpenCb)
 end
 
 function ClientEventComponent:event_hintAnimeState(eventParam)
@@ -2828,6 +2903,14 @@ function ClientEventComponent:event_hintAnimeState(eventParam)
 end
 
 function ClientEventComponent:event_quickEnterControlMode(eventParam)
+	if not Utils.isTable(eventParam) then
+		if LoggerManager.checkLogger(LoggerConst.WARN) then
+			self.logger.getLogger("ClientEventComponent"):warn("[快速联结] : eventParam 必须为筛选参数表，请使用 pg.me:event_quickEnterControlMode({{templateId}})，参数类型: %s", type(eventParam))
+		end
+
+		return
+	end
+
 	local canSwitch = ClientUtils.computeFuseSwitchState({
 		"emptyPrepareList"
 	})
@@ -2897,45 +2980,17 @@ function ClientEventComponent:event_openSpecialTrainAndTraceType(eventParam)
 end
 
 function ClientEventComponent:event_openNourish(eventParam)
-	if not eventParam then
-		return
-	end
-
-	local leylineTreeId = pg.game.leylineTree:getCurLeylineTreeId()
-
-	if not leylineTreeId or leylineTreeId == 0 then
+	if not eventParam or not eventParam[1] then
 		return
 	end
 
 	local blockId = eventParam[1]
 
-	if not blockId then
-		return
-	end
-
-	local openMapAfterNourish = eventParam[2] == true
-
-	if not pg.me.leylineTreeInfoMap then
-		return
-	end
-
-	local leylineTreeInfoMapData = pg.me.leylineTreeInfoMap[leylineTreeId]
-
-	if not leylineTreeInfoMapData then
-		return
-	end
-
-	if not LeylineFlowerUtils.isTreeFuncUnlocked(leylineTreeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.CreatePlenty, leylineTreeInfoMapData.leylineTreeLevel) then
-		pg.global.showBubbleMessageRaw(pg.getGameString("LEYLINETREE_LEVEL_TOO_LOW"))
-
-		return
-	end
-
-	pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, {
+	pg.game.leylineTree:openTreePanel({
 		to = "Nourish",
-		leylineTreeId = leylineTreeId,
+		leylineTreeId = pg.game.leylineTree:getEntryTreeIdByBlockId(blockId),
 		blockId = blockId,
-		openMapAfterNourish = openMapAfterNourish
+		openMapAfterNourish = eventParam[2] == true
 	})
 end
 
@@ -3143,8 +3198,10 @@ function ClientEventComponent:event_triggerExplode(eventParam, eventContext)
 		targetEnt = eventContext.fromEntId and pg.getEntity(eventContext.fromEntId) or eventContext.globalId and pg.getEntityByGlobalId(eventContext.globalId)
 	end
 
-	if targetEnt and targetEnt.triggerExplode then
-		return targetEnt:triggerExplode()
+	if targetEnt and targetEnt.ecsId and pg.game.ecs:canSimulate(targetEnt.ecsId) then
+		self:serverMsg("RPC_CS_RequestEcsExplosion", targetEnt.id)
+
+		return true
 	end
 
 	return false
@@ -3256,7 +3313,14 @@ function ClientEventComponent:event_openOfficialWebsite()
 
 	if isOverseas then
 		local languageMap = pg.global.sdkManager.LANGUAGE_TYPE_MAP
-		local language = languageMap[pg.languageType or 0] or languageMap[ClientConst.LANGUAGE_TYPE_MAP.en]
+		local languageTypes = ClientConst.LANGUAGE_TYPE_MAP
+		local languageType = pg.languageType or languageTypes.zh_CN
+
+		if languageType == languageTypes.zh_CN then
+			languageType = languageTypes.zh_TW
+		end
+
+		local language = languageMap[languageType] or languageMap[languageTypes.en]
 
 		url = pg.getFormatText(url, language)
 	end
@@ -3382,6 +3446,43 @@ function ClientEventComponent:event_worldRaceTrackShowcaseFinished()
 
 	if space.racingDungeonRefreshSinglePresentation then
 		space:racingDungeonRefreshSinglePresentation()
+	end
+end
+
+function ClientEventComponent:event_rogueShop(eventParam, eventContext)
+	local shopId = RogueUtils.getCurRogueShopId()
+
+	if not shopId then
+		return
+	end
+
+	local rogueShopParam = Utils.deepCopyTable(eventParam or {})
+
+	rogueShopParam[1] = shopId
+
+	if LuaUIUtils.checkFuncTemporaryDisable(UIConst.UI_ID_SHOP_MAIN) then
+		return
+	end
+
+	local shopClassCfg = ShopClassifyData[rogueShopParam[1]]
+
+	if not shopClassCfg then
+		return
+	end
+
+	if shopClassCfg.type == 1 then
+		pg.global.ui:open(UIConst.UI_ID_SHOP_MAIN, {
+			shopTags = rogueShopParam,
+			npcGlobalId = eventContext and eventContext.globalId,
+			shopTag = rogueShopParam[2]
+		})
+	else
+		pg.global.ui:open(UIConst.UI_ID_SHOP_TRANS, {
+			shopTags = rogueShopParam,
+			npcGlobalId = eventContext and eventContext.globalId,
+			shopClassCfg = shopClassCfg,
+			shopTag = rogueShopParam[2]
+		})
 	end
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetInheritanceMainScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetInheritanceMainScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -17,8 +17,8 @@ local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
 local ClientEffectUtils = require("Utils.ClientEffectUtils")
 local ENABLE_CUT_PRESET = true
 local CUT_PRESET_NAME = {
-	right = "RTCutRight",
-	left = "RTCutLeft"
+	left = "RTCutLeft",
+	right = "RTCutRight"
 }
 
 function PetInheritanceMainScene:onStart(param)

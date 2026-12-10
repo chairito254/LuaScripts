@@ -1,8 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LotteryUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LotteryUtils.lua
 
 local CommonSwitch = require("Common.CommonSwitch")
 local Utils = require("Common.Utils.Utils")
 local GachaEntryData = require("Data.gacha_entry_data")
+local ShopMallRecommendationData = require("Data.shopmall_recommendation_data")
+local ShopMallCommodityData = require("Data.shopmall_commodity_data")
+local ItemData = require("Data.item_data")
 local GachaTimesData = require("Data.gacha_times_data")
 local Time = require("Core.Common.Time")
 local ItemEffectData = require("Data.item_effect_data")
@@ -10,6 +13,51 @@ local SysEventData = require("Data.sys_event_data")
 local PlayerHeadIconData = require("Data.player_head_icon_data")
 local PlayerHeadFrameData = require("Data.player_head_frame_data")
 local LotteryUtils = {}
+
+function LotteryUtils.canSwitchDisplay(entry)
+	return Utils.isTable(entry) and Utils.isPositiveInteger(entry.changeSuit) and type(entry.changeScene) == "string" and entry.changeScene ~= "" and entry.changeScene ~= "0"
+end
+
+function LotteryUtils.getRecommendedCommodityId(drawId)
+	if not drawId then
+		return nil
+	end
+
+	for _, recommendation in pairs(ShopMallRecommendationData) do
+		if recommendation.drawId == drawId and recommendation.commodityId then
+			return recommendation.commodityId
+		end
+	end
+end
+
+function LotteryUtils.getFeaturedSuitQuality(drawId)
+	drawId = tonumber(drawId)
+
+	if not drawId or not GachaEntryData[drawId] then
+		return nil
+	end
+
+	local commodityId = LotteryUtils.getRecommendedCommodityId(drawId)
+	local commodity = commodityId and ShopMallCommodityData[commodityId]
+	local item = commodity and ItemData[commodity.itemId]
+
+	return item and item.quality
+end
+
+function LotteryUtils.hasDrawnShopCommodity(drawId, commodityConfig, player)
+	local entry = drawId and GachaEntryData[drawId]
+	local shopTagId = entry and tonumber(entry.shopItemId)
+
+	if not shopTagId or not Utils.isTable(commodityConfig) or commodityConfig.tag ~= shopTagId or commodityConfig.limitNum ~= 1 then
+		return false
+	end
+
+	local gacha = player and player.gachaMap and player.gachaMap[drawId]
+	local records = gacha and gacha.itemRecords
+	local itemId = tonumber(commodityConfig.itemId)
+
+	return (tonumber(records and itemId and records[itemId]) or 0) > 0
+end
 
 function LotteryUtils.normalizeScheduleOverrides(data)
 	if not Utils.isTable(data) then

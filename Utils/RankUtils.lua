@@ -1,26 +1,46 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RankUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RankUtils.lua
 
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local LoggerManager = require("Core.Log.LoggerManager")
-local CommonSwitch = require("Common.CommonSwitch")
+local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local RankUtils = {}
 local EMPTY_LIST = {}
 local logger = LoggerManager.getLogger("RankUtils")
 
-local function callRankService(methodName, args, callback, options)
-	if not CommonSwitch.GLOBAL_RANK then
-		if callback then
-			callback({
-				errmsg = "global_rank_disabled",
-				status = false
-			}, nil)
-		end
-
+function RankUtils.normalizePetSnapshotNames(snapshot)
+	if not Utils.isTable(snapshot) then
 		return false
 	end
 
-	return ServiceUtils.callService("RankService", methodName, args, callback, options)
+	local changed = false
+
+	if snapshot.templateId ~= nil then
+		for _, field in ipairs({
+			"name",
+			"customName"
+		}) do
+			local name = snapshot[field]
+
+			if type(name) == "string" and string.find(name, "<", 1, true) then
+				local plainName = ClientTextUtils.removeRichText(name)
+
+				if plainName ~= name then
+					snapshot[field] = plainName
+					changed = true
+				end
+			end
+		end
+	end
+
+	for _, value in pairs(snapshot) do
+		if Utils.isTable(value) and RankUtils.normalizePetSnapshotNames(value) then
+			changed = true
+		end
+	end
+
+	return changed
 end
 
 local function getRankClusterId()
@@ -54,7 +74,7 @@ local function findMemberRankData(rankList, memberId)
 end
 
 function RankUtils.queryRankMembers(rankId, memberIds, callback)
-	callRankService("queryRankMembers", {
+	ServiceUtils.callService("RankService", "queryRankMembers", {
 		rankId,
 		memberIds
 	}, callback, {
@@ -62,19 +82,27 @@ function RankUtils.queryRankMembers(rankId, memberIds, callback)
 	})
 end
 
+function RankUtils.queryRankPercentileScores(rankIds, callback)
+	ServiceUtils.callService("RankService", "queryRankPercentileScores", {
+		rankIds
+	}, callback, {
+		hint = "rank_percentile_scores"
+	})
+end
+
 function RankUtils.queryRankMemberExtraInfo(rankId, memberIds, callback)
 	if memberIds == nil or #memberIds ~= 1 then
 		if callback then
 			callback({
-				errmsg = "memberIds must contain exactly one member id",
-				status = false
+				status = false,
+				errmsg = "memberIds must contain exactly one member id"
 			}, nil)
 		end
 
 		return
 	end
 
-	callRankService("queryRankMemberExtraInfo", {
+	ServiceUtils.callService("RankService", "queryRankMemberExtraInfo", {
 		rankId,
 		memberIds
 	}, callback, {
@@ -83,7 +111,7 @@ function RankUtils.queryRankMemberExtraInfo(rankId, memberIds, callback)
 end
 
 function RankUtils.rangeRankMembers(rankId, low, high, callback)
-	callRankService("rangeRankMembers", {
+	ServiceUtils.callService("RankService", "rangeRankMembers", {
 		rankId,
 		low,
 		high
@@ -93,7 +121,7 @@ function RankUtils.rangeRankMembers(rankId, low, high, callback)
 end
 
 function RankUtils.getRankTabMapping(rankId, tab1, tab2, callback)
-	callRankService("getRankTabMapping", {
+	ServiceUtils.callService("RankService", "getRankTabMapping", {
 		rankId,
 		tab1,
 		tab2,
@@ -104,7 +132,7 @@ function RankUtils.getRankTabMapping(rankId, tab1, tab2, callback)
 end
 
 function RankUtils.getRankTabMappingList(callback)
-	callRankService("getRankTabMappingList", {
+	ServiceUtils.callService("RankService", "getRankTabMappingList", {
 		getRankClusterId()
 	}, callback, {
 		hint = "rank_tab_mapping_list"

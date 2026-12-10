@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientHatchBoxComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientHatchBoxComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -14,7 +14,7 @@ local PetTalentData = require("Data.pet_talent_data")
 local ItemData = require("Data.item_data")
 local PetData = require("Data.pet_data")
 local Time = require("Core.Common.Time")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local PetBallConfigData = require("Data.pet_ball_config_data")
 local SysConfigData = require("Data.sys_config_data")

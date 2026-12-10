@@ -1,146 +1,146 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20104530002.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20104530002.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_20104530002 = {
 	behavior = {
 		useForRoute = false,
-		version = 319,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20104530002",
+		version = 319,
 		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
+				const = false,
 				type = "bool",
 				value = "false",
-				name = "tShow50PCBubble",
-				const = false
+				name = "tShow50PCBubble"
 			},
 			{
+				const = false,
 				type = "bool",
 				value = "false",
-				name = "tShow20PCBubble",
-				const = false
+				name = "tShow20PCBubble"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "CurrentDistToTarget",
-				const = 0
+				name = "CurrentDistToTarget"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "CurrentEP",
-				const = 0
+				name = "CurrentEP"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "CurrentHpPercent",
-				const = 0
+				name = "CurrentHpPercent"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "Weight_JumpBack",
-				const = 0
+				name = "Weight_JumpBack"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "Weight_RunBack",
-				const = 0
+				name = "Weight_RunBack"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "Weight_Skill",
-				const = 0
+				name = "Weight_Skill"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "Weight_CommonAttack",
-				const = 0
+				name = "Weight_CommonAttack"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "Weight_NothingToDo",
-				const = 0
+				name = "Weight_NothingToDo"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "maxSkillDist",
-				const = 0
+				name = "maxSkillDist"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "skillStopDist",
-				const = 0
+				name = "skillStopDist"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "goBackDist",
-				const = 0
+				name = "goBackDist"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "tNewTargetForCatchMode",
-				const = 0
+				name = "tNewTargetForCatchMode"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "CurrentBoxDistToTarget",
-				const = 0
+				name = "CurrentBoxDistToTarget"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "tAngryPrepare",
-				const = 0
+				name = "tAngryPrepare"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "tDrowningDepth",
-				const = 0
+				name = "tDrowningDepth"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "tFlyHeight",
-				const = 0
+				name = "tFlyHeight"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				name = "tVerticalDistToTgt",
-				const = 0
+				name = "tVerticalDistToTgt"
 			},
 			{
+				const = "0",
 				type = "string",
 				value = "0",
-				name = "tSkillPlan",
-				const = "0"
+				name = "tSkillPlan"
 			},
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "tSkillUsed",
-				const = 0
+				name = "tSkillUsed"
 			},
 			{
+				const = "0",
 				type = "string",
 				value = "0",
-				name = "tCurrentTactic",
-				const = "0"
+				name = "tCurrentTactic"
 			}
 		},
 		attachments = {},
@@ -1752,11 +1752,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20104530002 = {
 																														},
 																														attachments = {
 																															{
+																																transition = false,
 																																id = "356",
 																																class = "Precondition",
 																																effector = false,
 																																precondition = true,
-																																transition = false,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -2358,148 +2358,148 @@ local ST_Monster_AutoCombat_NpcChallenge_20104530002 = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Name = "tShow50PCBubble",
 																															Type = "Self",
+																															Name = "tShow50PCBubble",
 																															Value = {
 																																field = "tShow50PCBubble"
 																															}
 																														},
 																														{
-																															Name = "tShow20PCBubble",
 																															Type = "Self",
+																															Name = "tShow20PCBubble",
 																															Value = {
 																																field = "tShow20PCBubble"
 																															}
 																														},
 																														{
-																															Name = "CurrentDistToTarget",
 																															Type = "Self",
+																															Name = "CurrentDistToTarget",
 																															Value = {
 																																field = "CurrentDistToTarget"
 																															}
 																														},
 																														{
-																															Name = "CurrentEP",
 																															Type = "Self",
+																															Name = "CurrentEP",
 																															Value = {
 																																field = "CurrentEP"
 																															}
 																														},
 																														{
-																															Name = "CurrentHpPercent",
 																															Type = "Self",
+																															Name = "CurrentHpPercent",
 																															Value = {
 																																field = "CurrentHpPercent"
 																															}
 																														},
 																														{
-																															Name = "Weight_JumpBack",
 																															Type = "Self",
+																															Name = "Weight_JumpBack",
 																															Value = {
 																																field = "Weight_JumpBack"
 																															}
 																														},
 																														{
-																															Name = "Weight_RunBack",
 																															Type = "Self",
+																															Name = "Weight_RunBack",
 																															Value = {
 																																field = "Weight_RunBack"
 																															}
 																														},
 																														{
-																															Name = "Weight_Skill",
 																															Type = "Self",
+																															Name = "Weight_Skill",
 																															Value = {
 																																field = "Weight_Skill"
 																															}
 																														},
 																														{
-																															Name = "Weight_CommonAttack",
 																															Type = "Self",
+																															Name = "Weight_CommonAttack",
 																															Value = {
 																																field = "Weight_CommonAttack"
 																															}
 																														},
 																														{
-																															Name = "Weight_NothingToDo",
 																															Type = "Self",
+																															Name = "Weight_NothingToDo",
 																															Value = {
 																																field = "Weight_NothingToDo"
 																															}
 																														},
 																														{
-																															Name = "maxSkillDist",
 																															Type = "Self",
+																															Name = "maxSkillDist",
 																															Value = {
 																																field = "maxSkillDist"
 																															}
 																														},
 																														{
-																															Name = "skillStopDist",
 																															Type = "Self",
+																															Name = "skillStopDist",
 																															Value = {
 																																field = "skillStopDist"
 																															}
 																														},
 																														{
-																															Name = "goBackDist",
 																															Type = "Self",
+																															Name = "goBackDist",
 																															Value = {
 																																field = "goBackDist"
 																															}
 																														},
 																														{
-																															Name = "tNewTargetForCatchMode",
 																															Type = "Self",
+																															Name = "tNewTargetForCatchMode",
 																															Value = {
 																																field = "tNewTargetForCatchMode"
 																															}
 																														},
 																														{
-																															Name = "CurrentBoxDistToTarget",
 																															Type = "Self",
+																															Name = "CurrentBoxDistToTarget",
 																															Value = {
 																																field = "CurrentBoxDistToTarget"
 																															}
 																														},
 																														{
-																															Name = "tAngryPrepare",
 																															Type = "Self",
+																															Name = "tAngryPrepare",
 																															Value = {
 																																field = "tAngryPrepare"
 																															}
 																														},
 																														{
-																															Name = "tDrowningDepth",
 																															Type = "Self",
+																															Name = "tDrowningDepth",
 																															Value = {
 																																field = "tDrowningDepth"
 																															}
 																														},
 																														{
-																															Name = "tFlyHeight",
 																															Type = "Self",
+																															Name = "tFlyHeight",
 																															Value = {
 																																field = "tFlyHeight"
 																															}
 																														},
 																														{
-																															Name = "tVerticalDistToTgt",
 																															Type = "Self",
+																															Name = "tVerticalDistToTgt",
 																															Value = {
 																																field = "tVerticalDistToTgt"
 																															}
 																														},
 																														{
-																															Name = "tSkillPlan",
 																															Type = "Self",
+																															Name = "tSkillPlan",
 																															Value = {
 																																field = "tSkillPlan"
 																															}
 																														},
 																														{
-																															Name = "tSkillUsed",
 																															Type = "Self",
+																															Name = "tSkillUsed",
 																															Value = {
 																																field = "tSkillUsed"
 																															}
@@ -2726,11 +2726,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20104530002 = {
 																											},
 																											attachments = {
 																												{
+																													transition = false,
 																													id = "356",
 																													class = "Precondition",
 																													effector = false,
 																													precondition = true,
-																													transition = false,
 																													properties = {
 																														{
 																															BinaryOperator = "And"

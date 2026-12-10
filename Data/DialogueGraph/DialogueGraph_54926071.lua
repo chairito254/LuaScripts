@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_54926071.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_54926071.lua
 
 return {
+	dialogueId = 54926071,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 54926071,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,10 +29,11 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
 					hideTopLogo = true,
 					hideMarkShare = false,
 					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -41,10 +42,8 @@ return {
 					resetAllActions = false,
 					blockEvent = true,
 					modeType = 1,
-					showHud = false,
 					blockCameraZoom = false,
 					toplogoComList = {
-						alert = false,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -58,7 +57,8 @@ return {
 						combat = true,
 						chat = false,
 						callFriends = true,
-						bubble = false
+						bubble = false,
+						alert = false
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -85,14 +85,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -109,34 +109,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 9,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 9
 				}
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
-							outWeight = 0,
-							value = 0,
+							inWeight = 0,
 							weightedMode = 0,
-							time = 0
+							value = 0,
+							outWeight = 0,
+							time = 0,
+							outTangent = 1
 						},
 						{
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
-							outWeight = 0,
-							value = 1,
+							inWeight = 0,
 							weightedMode = 0,
-							time = 1
+							value = 1,
+							outWeight = 0,
+							time = 1,
+							outTangent = 0
 						}
 					}
 				}
@@ -148,9 +147,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 40,
 				blendTimeVInput = 4.5,
 				blendExponentVInput = 0,
+				fovVInput = 40,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -168,14 +167,14 @@ return {
 				}
 			},
 			fields = {
+				fStop = 4,
+				cameraId = 0,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0
@@ -183,8 +182,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -192,9 +191,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				blendFuncVInput = "Linear",
 				blendTimeVInput = 10,
 				blendExponentVInput = 0,
-				blendFuncVInput = "Linear",
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -212,14 +211,14 @@ return {
 				}
 			},
 			fields = {
+				fStop = 4,
+				cameraId = 0,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 0
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0
@@ -227,8 +226,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -238,14 +237,17 @@ return {
 			inputs = {
 				blendTimeVInput = 0.85
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -258,8 +260,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

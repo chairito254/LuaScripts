@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeWishingStarComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeWishingStarComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -13,13 +13,13 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local TopLogoHomeWishingStarComponent = Class.LightClass("TopLogoHomeWishingStarComponent", TopLogoItemComponent)
 
 TopLogoHomeWishingStarComponent.MAIN_STATE = {
-	COLLECTABLE = 2,
 	PRODUCING = 1,
-	STANDBY = 0
+	STANDBY = 0,
+	COLLECTABLE = 2
 }
 TopLogoHomeWishingStarComponent.DISTANCE_STATE = {
-	NEAR = 0,
-	CENTER = 1
+	CENTER = 1,
+	NEAR = 0
 }
 TopLogoHomeWishingStarComponent.MAX_DISTANCE_FALLBACK = 10
 TopLogoHomeWishingStarComponent.SNAPSHOT_REFRESH_INTERVAL_SECONDS = 1

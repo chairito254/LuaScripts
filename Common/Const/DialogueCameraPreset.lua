@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\DialogueCameraPreset.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\DialogueCameraPreset.lua
 
 local DialogCameraPreset = {
 	{
@@ -11,81 +11,81 @@ local DialogCameraPreset = {
 		distance = 1.35
 	},
 	{
-		bvScreenPosY = 0.043,
-		bvScreenPosX = 0.342,
 		fvScreenPosY = 0.415,
 		fvScreenPosX = 1,
 		dutch = 0,
 		yaw = -14.6,
 		pitch = 0,
 		fov = 6,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.043,
+		bvScreenPosX = 0.342
 	},
 	{
-		bvScreenPosY = 0.046,
-		bvScreenPosX = 0.41,
 		fvScreenPosY = -0.009,
 		fvScreenPosX = 1,
 		dutch = 0,
 		yaw = -16.5,
 		pitch = 0,
 		fov = 6,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.046,
+		bvScreenPosX = 0.41
 	},
 	{
-		bvScreenPosY = 0.242,
-		bvScreenPosX = 0.357,
 		fvScreenPosY = 0.239,
 		fvScreenPosX = 0.271,
 		dutch = 0,
 		yaw = -31.9,
 		pitch = 0,
 		fov = 24.5,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.242,
+		bvScreenPosX = 0.357
 	},
 	{
-		bvScreenPosY = 0.353,
-		bvScreenPosX = 0.336,
 		fvScreenPosY = 0.174,
 		fvScreenPosX = 0.309,
 		dutch = 0,
 		yaw = 31.3,
 		pitch = 0,
 		fov = 28.1,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.353,
+		bvScreenPosX = 0.336
 	},
 	{
-		bvScreenPosY = 0.184,
-		bvScreenPosX = 0.357,
 		fvScreenPosY = 0.265,
 		fvScreenPosX = 0.325,
 		dutch = 0,
 		yaw = -40,
 		pitch = 0,
 		fov = 33.3,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.184,
+		bvScreenPosX = 0.357
 	},
 	{
-		bvScreenPosY = 0.306,
-		bvScreenPosX = 0.351,
 		fvScreenPosY = 0.155,
 		fvScreenPosX = 0.351,
 		dutch = 0,
 		yaw = 35.2,
 		pitch = 0,
 		fov = 40,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.306,
+		bvScreenPosX = 0.351
 	},
 	{
-		bvScreenPosY = 0.009,
-		bvScreenPosX = 0.201,
 		fvScreenPosY = 0.13,
 		fvScreenPosX = 0.289,
 		dutch = 0,
 		yaw = 32.9,
 		pitch = 0,
 		fov = 46.5,
-		distance = 0
+		distance = 0,
+		bvScreenPosY = 0.009,
+		bvScreenPosX = 0.201
 	}
 }
 

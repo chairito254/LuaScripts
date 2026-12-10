@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\HomelandDemoCmdImplement.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\HomelandDemoCmdImplement.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -46,11 +46,11 @@ HomelandDemoCmdImplement.ABILITY_ID_TO_NAME = {
 }
 HomelandDemoCmdImplement.MINING_ABILITY_ID = 1003
 HomelandDemoCmdImplement.STATE = {
+	demoGreetTriggered = false,
+	nextEventSeq = 1,
 	demoCompletedTriggered = false,
 	demoMiningTipTriggered = false,
 	demoChatTriggered = false,
-	demoGreetTriggered = false,
-	nextEventSeq = 1,
 	enabled = false,
 	eventQueue = {},
 	subscribers = {},
@@ -58,119 +58,119 @@ HomelandDemoCmdImplement.STATE = {
 }
 HomelandDemoCmdImplement.CMD_META = {
 	isInHomeland = {
-		desc = "检测当前是否在家园场景，并返回当前家园归属、spaceType、spaceId 等基础信息",
-		category = "query"
+		category = "query",
+		desc = "检测当前是否在家园场景，并返回当前家园归属、spaceType、spaceId 等基础信息"
 	},
 	getPlayerInfo = {
-		desc = "获取当前玩家信息；包含 playerId / uid / actorId / 当前位置 / 当前朝向 / 当前家园工作状态等",
-		category = "query"
+		category = "query",
+		desc = "获取当前玩家信息；包含 playerId / uid / actorId / 当前位置 / 当前朝向 / 当前家园工作状态等"
 	},
 	getFacilities = {
-		desc = "获取当前家园设施列表；用于外部 AI 选择 facilityId 并给宠物派工",
-		category = "query"
+		category = "query",
+		desc = "获取当前家园设施列表；用于外部 AI 选择 facilityId 并给宠物派工"
 	},
 	getFacility = {
+		desc = "获取单个家园设施信息；用于按 ornamentId/facilityId 查询位置和当前工作状态",
 		params = "{ornamentId|facilityId}",
-		category = "query",
-		desc = "获取单个家园设施信息；用于按 ornamentId/facilityId 查询位置和当前工作状态"
+		category = "query"
 	},
 	getMiningFacilities = {
+		desc = "获取当前家园内可用于采矿的设施列表；默认排除 disable=true 的设施",
 		params = "{includeDisabled?:bool=false}",
-		category = "query",
-		desc = "获取当前家园内可用于采矿的设施列表；默认排除 disable=true 的设施"
+		category = "query"
 	},
 	getTransportFacilities = {
+		desc = "获取当前家园内有可搬运产出(需要搬运)的设施列表；默认排除 disable=true 的设施",
 		params = "{includeDisabled?:bool=false, onlyOverThreshold?:bool=false}",
-		category = "query",
-		desc = "获取当前家园内有可搬运产出(需要搬运)的设施列表；默认排除 disable=true 的设施"
+		category = "query"
 	},
 	getRuntimeSnapshot = {
-		desc = "一次性获取 homelandDemo 常用运行时聚合快照：家园状态 + 玩家信息 + 设施列表 + 家园宠物信息",
-		category = "query"
+		category = "query",
+		desc = "一次性获取 homelandDemo 常用运行时聚合快照：家园状态 + 玩家信息 + 设施列表 + 家园宠物信息"
 	},
 	getHomePets = {
-		desc = "获取当前家园内宠物列表；包含 id、名字、能力、所在设施、是否空闲等信息",
-		category = "query"
+		category = "query",
+		desc = "获取当前家园内宠物列表；包含 id、名字、能力、所在设施、是否空闲等信息"
 	},
 	getHomePetsInRange = {
+		desc = "获取离玩家一定距离内的家园宠物(带 distance 字段，近->远排序)；不传 range 返回全部",
 		params = "{range?:num}",
-		category = "query",
-		desc = "获取离玩家一定距离内的家园宠物(带 distance 字段，近->远排序)；不传 range 返回全部"
+		category = "query"
 	},
 	getCmdList = {
-		desc = "获取 homelandDemo 当前支持的查询 / 操作指令清单；命令名通过遍历模块公开函数自动枚举",
-		category = "query"
+		category = "query",
+		desc = "获取 homelandDemo 当前支持的查询 / 操作指令清单；命令名通过遍历模块公开函数自动枚举"
 	},
 	getState = {
-		desc = "获取 homelandDemo 当前开关、订阅者、事件队列、最近命令和最近事件等运行状态",
-		category = "query"
+		category = "query",
+		desc = "获取 homelandDemo 当前开关、订阅者、事件队列、最近命令和最近事件等运行状态"
 	},
 	pullEvents = {
+		desc = "拉取 homelandDemo 事件队列中 seq 大于 sinceSeq 的事件",
 		params = "{sinceSeq?:int=0, maxCount?:int=50}",
-		category = "query",
-		desc = "拉取 homelandDemo 事件队列中 seq 大于 sinceSeq 的事件"
+		category = "query"
 	},
 	setEnabled = {
+		desc = "开启 / 关闭 homelandDemo 事件推送模式；关闭后不再上报玩家工作事件",
 		params = "{enabled:bool}",
-		category = "action",
-		desc = "开启 / 关闭 homelandDemo 事件推送模式；关闭后不再上报玩家工作事件"
+		category = "action"
 	},
 	setPetCamera = {
+		desc = "开启 / 关闭家园宠物观察镜头；开启时跟随指定宠物，并在进入瞬间对准宠物正面",
 		params = "{enabled:bool, petId?:string, actorId?:int}",
-		category = "action",
-		desc = "开启 / 关闭家园宠物观察镜头；开启时跟随指定宠物，并在进入瞬间对准宠物正面"
+		category = "action"
 	},
 	assignPetWork = {
-		async = true,
+		desc = "把指定家园宠物派去指定设施工作；默认会强制打断当前工作并派发 MOVING",
 		category = "action",
-		params = "{petId, facilityId, interruptWork?:bool=true, force?:bool=true}",
-		desc = "把指定家园宠物派去指定设施工作；默认会强制打断当前工作并派发 MOVING"
+		async = true,
+		params = "{petId, facilityId, interruptWork?:bool=true, force?:bool=true}"
 	},
 	assignPetTransport = {
-		async = true,
+		desc = "把指定家园宠物派去搬运指定设施的产出；派发 GOTO_TRANSPORT 让宠物先移动到设施再搬，不会被满产设施中途打断。需家园内有存储箱、设施有可搬产出、宠物会 transport(1100)",
 		category = "action",
-		params = "{petId, facilityId, force?:bool=true}",
-		desc = "把指定家园宠物派去搬运指定设施的产出；派发 GOTO_TRANSPORT 让宠物先移动到设施再搬，不会被满产设施中途打断。需家园内有存储箱、设施有可搬产出、宠物会 transport(1100)"
+		async = true,
+		params = "{petId, facilityId, force?:bool=true}"
 	},
 	petAction = {
+		desc = "统一的宠物 AI 特殊动作指令；通过 doSpecialPetAction 触发 BC_Wild_Home_NvdiaReviewDemo，由表情/动画/移动参数驱动。可用 demoTrigger 在派发动作时顺带触发家园demo打招呼/聊天玩法阶段",
 		params = "{petId?|petIds?, actorId?:int, ornamentId?:int, toMaster?:bool, isFollow?:bool, targetPos?:number[3]|{x:num,y:num,z:num}, keepAway?:bool, stopDist?:num, emojiKey?:string, chatText?:string, chatDuration?:num, animationKey?:string, animationLoopKey?:string[3], speed?:num, speedRateType?:int, waitTime?:num, animationTime?:num, emojiTime?:num, interruptWork?:bool=true, demoTrigger?:enum(greet|chat)}",
-		category = "action",
-		desc = "统一的宠物 AI 特殊动作指令；通过 doSpecialPetAction 触发 BC_Wild_Home_NvdiaReviewDemo，由表情/动画/移动参数驱动。可用 demoTrigger 在派发动作时顺带触发家园demo打招呼/聊天玩法阶段"
+		category = "action"
 	},
 	showBubble = {
+		desc = "让指定家园宠物只冒表情气泡，不打断当前工作，不额外播放动作",
 		params = "{petId?|petIds?, emojiName?:string=Happy, duration?:num=5}",
-		category = "action",
-		desc = "让指定家园宠物只冒表情气泡，不打断当前工作，不额外播放动作"
+		category = "action"
 	},
 	showPetChat = {
+		desc = "让指定家园宠物显示自定义文字对话气泡，不打断当前工作，不额外播放动作",
 		params = "{petId?|petIds?, text:string, duration?:num=3}",
-		category = "action",
-		desc = "让指定家园宠物显示自定义文字对话气泡，不打断当前工作，不额外播放动作"
+		category = "action"
 	},
 	getLearnProgress = {
+		desc = "查询某宠物某个家园能力 abilityId 的学习进度；所有能力学习阈值统一为 100",
 		params = "{petId, abilityId}",
-		category = "query",
-		desc = "查询某宠物某个家园能力 abilityId 的学习进度；所有能力学习阈值统一为 100"
+		category = "query"
 	},
 	learnAbility = {
+		desc = "推进指定宠物对某个家园能力 abilityId 的学习进度(只记录进度，不派指令)；首次达到 100 时推送学习完成事件",
 		params = "{petId?|petIds?, abilityId:int, gain:num}",
-		category = "action",
-		desc = "推进指定宠物对某个家园能力 abilityId 的学习进度(只记录进度，不派指令)；首次达到 100 时推送学习完成事件"
+		category = "action"
 	},
 	resetLearnProgress = {
+		desc = "重置学习进度(调试用)；可按 petId / abilityId 精确清除，均不传则清空全部",
 		params = "{petId?, abilityId?}",
-		category = "action",
-		desc = "重置学习进度(调试用)；可按 petId / abilityId 精确清除，均不传则清空全部"
+		category = "action"
 	},
 	reset = {
-		desc = "重置 homelandDemo 运行时状态：开关、事件队列、订阅者、最近命令和最近事件",
-		category = "action"
+		category = "action",
+		desc = "重置 homelandDemo 运行时状态：开关、事件队列、订阅者、最近命令和最近事件"
 	}
 }
 HomelandDemoCmdImplement.CMD_META.debugPetEntity = {
+	desc = "debug homeland pet entity mapping",
 	params = "{petId:string, limit?:int=20}",
-	category = "query",
-	desc = "debug homeland pet entity mapping"
+	category = "query"
 }
 
 function HomelandDemoCmdImplement._err(code, msg)
@@ -192,8 +192,8 @@ end
 
 function HomelandDemoCmdImplement._asyncOk(extra)
 	local data = {
-		dispatched = true,
-		async = true
+		async = true,
+		dispatched = true
 	}
 
 	if extra then

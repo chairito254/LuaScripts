@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\SDKManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\SDKManager.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,10 +11,13 @@ local SDKLoginConfig = require("SDK.SDKLoginConfig")
 local DiscordSocialUtils = require("Utils.DiscordSocialUtils")
 local logger = LoggerManager.getLogger("SDKManager")
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
+local hasRoleUidSetter, setRoleUid = pcall(function()
+	return csSDKManager.SetLoadingRoleUid
+end)
 local ClientUtils = require("Utils.ClientUtils")
 local csXCloudPipeController = CS.FunPlus.WorldX.SDK.XCloudPipeController
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
@@ -25,9 +28,9 @@ local SOCIAL_TYPE_SUPPORT_RETRY_INTERVAL = 1
 local ACCOUNT_INFO_RETRY_INTERVAL = 1
 local DEVICE_DATA_RETRY_INTERVAL = 1
 local HELP_CENTER_DISABLED_PKG_CHANNELS = {
-	["PCBilibili.official.Anur8t"] = true,
 	["bilibili.official.A6skit"] = true,
-	["harmony.official.Ahclx6"] = true
+	["harmony.official.Ahclx6"] = true,
+	["PCBilibili.official.Anur8t"] = true
 }
 local DOUYIN_CLOUD_GAME_PKG_CHANNEL = "douyin-cloud-game.official.Aw6vf9"
 local SCREEN_RECORDING_COMPATIBILITY_KEY = "s_HasBuggyDepthOnlyPassWrongWithScreenRecording"
@@ -51,6 +54,14 @@ local function showSdkLoginFailedTip(textKey, showFailureConfirm)
 	end
 
 	pg.global.showBubbleMessageRaw(pg.getGameString(textKey), 3)
+end
+
+local function resetLoginClickThrottle()
+	local loginCtrl = pg and pg.global and pg.global.ui and pg.global.ui.login
+
+	if loginCtrl then
+		loginCtrl:resetLoginClickThrottle()
+	end
 end
 
 local function refreshLoginButtonInteractable()
@@ -197,12 +208,12 @@ SDKManager.ROLE_API_PATH = "/api/player/account-session/roles"
 SDKManager.ROLE_API_TIMEOUT_MS = 10000
 SDKManager.ROLE_API_HOSTS = {
 	stage = {
-		global = "worldx-office-api-stage.aniimo.com",
-		cn = "worldx-office-api-stage.yimo.com"
+		cn = "worldx-office-api-stage.yimo.com",
+		global = "worldx-office-api-stage.aniimo.com"
 	},
 	prod = {
-		global = "worldx-office-api.aniimo.com",
-		cn = "worldx-office-api.yimo.com"
+		cn = "worldx-office-api.yimo.com",
+		global = "worldx-office-api.aniimo.com"
 	}
 }
 
@@ -231,7 +242,14 @@ function SDKManager:ctor()
 	self:clear()
 end
 
-function SDKManager:clear()
+function SDKManager:clear(keepPrePatchRetry)
+	self:setLoadingRoleUid(nil)
+
+	self._waitingPrePatchLogin = nil
+	self._prePatchTicket = nil
+	self._prePatchRetryTicket = nil
+	self._prePatchRetryUsed = keepPrePatchRetry
+
 	if ClientConfigCloudEnable == "true" then
 		self:invalidateCloudSDKSessionCache()
 	end
@@ -353,8 +371,8 @@ function SDKManager:queryPlayerRoles(sessionKey, callback)
 	local region = ClientConfigAppCountry == "cn" and "cn" or "global"
 	local host = SDKManager.ROLE_API_HOSTS[environment][region]
 	local request = HttpRequest(host, nil, HttpRequest.Method.POST, SDKManager.ROLE_API_PATH, {
-		Accept = "application/json",
-		["Content-Type"] = "application/json"
+		["Content-Type"] = "application/json",
+		Accept = "application/json"
 	}, json.encode({
 		refresh_roles = true,
 		session_key = tostring(sessionKey)
@@ -453,6 +471,8 @@ function SDKManager:_clearLoginTimers()
 end
 
 function SDKManager:_finishLoginAttempt()
+	self._waitingPrePatchLogin = nil
+
 	self:_clearLoginTimers()
 
 	self._loginAttemptSeq = (self._loginAttemptSeq or 0) + 1
@@ -489,6 +509,9 @@ function SDKManager:_startLocalLoginCallbackTimeout(seq)
 		end
 
 		traceSDKInit("SDKManager:local login callback timeout seq=%d timeout=%ss", seq, LOCAL_LOGIN_CALLBACK_TIMEOUT_SEC)
+		self:reportLoadingStep("login_precheck", "timeout", {
+			reason = "callback_timeout"
+		})
 		self:_reportIdentification(2)
 
 		self.fnCallbackLogin = nil
@@ -504,6 +527,9 @@ function SDKManager:_failCloudLogin(seq, reason)
 		return
 	end
 
+	self:reportLoadingStep("login_precheck", reason == "CallbackTimeout" and "timeout" or "failed", {
+		reason = reason == "PipeNotConnected" and "pipe_not_connected" or reason == "CallbackTimeout" and "callback_timeout" or "cloud_request_failed"
+	})
 	traceSDKInit("SDKManager:loginFromMobile failed reason=%s", tostring(reason))
 	self:_reportIdentification(2)
 	self:_finishLoginAttempt()
@@ -586,12 +612,21 @@ function SDKManager:_scheduleCloudLoginRetry(seq)
 	end)
 end
 
-function SDKManager:login()
+function SDKManager:login(isAutoLogin)
+	if self._ticketLogoutWaitUntil and Time.getTickSecond() < self._ticketLogoutWaitUntil then
+		return false, "SDKLogoutPending"
+	end
+
 	if self:isCloudSDKMode() then
 		return self:loginFromMobile()
 	end
 
 	if self._loginInProgress then
+		self:reportLoadingStep("login_precheck", "blocked", {
+			reason = "LoginInProgress",
+			is_auto = isAutoLogin == true
+		})
+
 		return false, "LoginInProgress"
 	end
 
@@ -599,16 +634,76 @@ function SDKManager:login()
 		if (pg.global.platform:isXbox() or pg.global.platform:isXboxPC() or pg.global.platform:isPS()) and SDKLoginConfig.isEnabled() then
 			csSDKManager.reInitFromLua()
 			refreshLoginButtonInteractable()
+			self:reportLoadingStep("login_precheck", "blocked", {
+				reason = "SDKReinitializing",
+				is_auto = isAutoLogin == true
+			})
 
 			return false, "SDKReinitializing"
 		end
 
 		showSdkLoginFailedTip("LOGIN_SDK_INIT_FAILED")
+		self:reportLoadingStep("login_precheck", "blocked", {
+			reason = "SDKNotInitialized",
+			is_auto = isAutoLogin == true
+		})
 
 		return false, "SDKNotInitialized"
 	end
 
 	if SDKLoginConfig.isEnabled() then
+		if isAutoLogin and self._prePatchRetryUsed then
+			self:reportLoadingStep("login_precheck", "blocked", {
+				reason = "PrePatchRetryUsed",
+				is_auto = isAutoLogin == true
+			})
+
+			return false, "PrePatchRetryUsed"
+		end
+
+		if not self._checkedPrePatchLogin then
+			self._checkedPrePatchLogin = true
+
+			local ok, takeResult = pcall(function()
+				return csSDKManager.TakePrePatchLoginResult
+			end)
+			local cached = ok and takeResult and takeResult()
+
+			if cached then
+				if cached.pending then
+					self._waitingPrePatchLogin = true
+				elseif cached.code == 1 and not string.isNilOrEmpty(cached.accountId) and not string.isNilOrEmpty(cached.fpId) and not string.isNilOrEmpty(cached.ticket) then
+					self:reportLoadingStep("login_precheck", "skipped", {
+						reason = "pre_patch_cache_success",
+						cache_reused = 1
+					})
+					self:onSDKLoginCallback(1, cached.fpId, cached.ticket, cached.accountId, cached.sessionKey, cached.isNew, cached.bindInfos, true)
+
+					return true, "PrePatchLogin"
+				else
+					self:reportLoadingStep("login_precheck", "", {
+						reason = "pre_patch_cache_rejected",
+						error_code = cached.code
+					})
+
+					self._prePatchRetryUsed = true
+				end
+			end
+		end
+
+		if isAutoLogin and self._waitingPrePatchLogin then
+			return false, "PrePatchLoginPending"
+		end
+
+		local hooks = SDKManager._platformHooks
+		local blockReason = isAutoLogin and hooks and hooks.getAutoLoginBlockReason and hooks.getAutoLoginBlockReason()
+
+		if blockReason then
+			return false, blockReason
+		end
+
+		self._waitingPrePatchLogin = nil
+
 		self:_clearLoginTimers()
 
 		self._loginAttemptSeq = (self._loginAttemptSeq or 0) + 1
@@ -624,6 +719,44 @@ function SDKManager:login()
 	end
 
 	return false
+end
+
+function SDKManager:isPrePatchLoginTicket(ticket)
+	return ticket ~= nil and (ticket == self._prePatchTicket or ticket == self._prePatchRetryTicket)
+end
+
+function SDKManager:retryPrePatchTicket(ticket, onSuccess, onFailure)
+	self:reportLoadingStep("login_precheck", "", {
+		reason = "pre_patch_ticket_rejected"
+	})
+
+	if not ticket or ticket ~= self.ticket or self:isLoginInProgress() then
+		return false
+	end
+
+	if ticket == self._prePatchRetryTicket then
+		self:clear(true)
+
+		return false
+	end
+
+	if ticket ~= self._prePatchTicket then
+		return false
+	end
+
+	self:clear(true)
+
+	self.fnCallbackLogin = onSuccess
+	self.fnCallbackLoginFailed = onFailure
+
+	local started = self:login()
+
+	if not started then
+		self.fnCallbackLogin = nil
+		self.fnCallbackLoginFailed = nil
+	end
+
+	return started
 end
 
 function SDKManager:tryRefreshTicket(callback)
@@ -661,10 +794,20 @@ function SDKManager:tryRefreshTicket(callback)
 	self:login()
 end
 
-function SDKManager:logout()
+function SDKManager:logout(ticketInvalid)
+	self._ticketLogoutWaitUntil = nil
+
 	if SDKLoginConfig.isEnabled() then
+		if ticketInvalid then
+			self._ticketLogoutWaitUntil = Time.getTickSecond() + LOCAL_LOGIN_CALLBACK_TIMEOUT_SEC
+		end
+
 		csSDKManager.Logout()
 	end
+
+	local sdkDeepLinkManager = require("SDK.SDKDeepLinkManager")
+
+	sdkDeepLinkManager.destroy()
 end
 
 function SDKManager:setLanguage(langIndex)
@@ -742,6 +885,10 @@ function SDKManager:loginFromMobile()
 	end
 
 	if error == "PipeNotConnected" then
+		self:reportLoadingStep("login_precheck", "waiting", {
+			reason = "pipe_not_connected",
+			sdk_request_seq = seq
+		})
 		traceSDKInit("SDKManager:loginFromMobile waiting for pipe")
 		self:_scheduleCloudLoginRetry(seq)
 
@@ -778,6 +925,7 @@ function SDKManager:onSDKInitCallback(result)
 		self:setLanguage(langIndex)
 		self:enableUploadLog(true)
 		self:enableCustomLog(ClientSwitch.EnableCrashSightExceptionCustomLog)
+		self:initTrackingInfo()
 		logTrackingInfoSnapshot("onSDKInitCallback", self)
 		self:tryEnableDouyinCloudScreenRecordingCompatibility()
 
@@ -841,8 +989,34 @@ function SDKManager:invokeLoginFailedCallback()
 	end
 end
 
-function SDKManager:onSDKLoginCallback(result, fpId, ticket, accountId, sessionKey, isNew, bindInfos)
+function SDKManager:onSDKLoginCallback(result, fpId, ticket, accountId, sessionKey, isNew, bindInfos, fromPrePatch)
+	resetLoginClickThrottle()
+
+	local biResult = result == 1 and "success" or (UNITY_STANDALONE and result == 0 or (UNITY_IOS or UNITY_ANDROID) and result == 10101) and "cancel" or "failed"
+
+	if not fromPrePatch then
+		local pendingPrePatch = self._waitingPrePatchLogin == true and not self._refreshTicket
+
+		self:reportLoadingStep("login_sdk_callback", biResult, {
+			result_source = "lua_callback",
+			error_code = result,
+			reason = biResult == "cancel" and "user_cancel" or biResult == "failed" and "sdk_login_failed" or "",
+			request_purpose = self._refreshTicket and "ticket_refresh" or (self._loginInProgress or pendingPrePatch) and "account_login" or "unmatched_callback",
+			from_pre_patch = pendingPrePatch,
+			sdk_login_phase = pendingPrePatch and "pre_patch" or nil,
+			sdk_request_seq = self._loginInProgress and self._loginAttemptSeq or nil
+		})
+	end
+
 	self:_finishLoginAttempt()
+
+	local sameRefreshedTicket = self._refreshTicket and self.ticket == ticket and self.accountId == accountId
+
+	if result == 1 and not sameRefreshedTicket then
+		self._prePatchTicket = fromPrePatch and ticket or nil
+		self._prePatchRetryTicket = self._prePatchRetryUsed and ticket or nil
+		self._prePatchRetryUsed = nil
+	end
 
 	if self:refreshTicketCallBack(result, fpId, ticket, accountId, sessionKey) then
 		return
@@ -890,8 +1064,9 @@ function SDKManager:onSDKLoginCallback(result, fpId, ticket, accountId, sessionK
 			self:setCrashCustomKey(crashCustomData)
 		end
 
-		self.trackingInfo = self:getTrackingInfo()
-		self.vendorUid = extractVendorUid(self.trackingInfo)
+		self:initTrackingInfo()
+
+		self.vendorUid = extractVendorUid(self:getTrackingInfo())
 
 		logTrackingInfoSnapshot("onSDKLoginCallback", self)
 		self:tryEnableDouyinCloudScreenRecordingCompatibility()
@@ -922,16 +1097,16 @@ function SDKManager:onSDKLoginCallback(result, fpId, ticket, accountId, sessionK
 		facade:sendMsgToUI(MessageName.SDK_LOGIN)
 		self:reportAfFunnel("af_login")
 		self:reportAdFunnel("ad_login")
-	elseif UNITY_STANDALONE and result == 0 or UNITY_IOS and result == 10101 then
+	elseif UNITY_STANDALONE and result == 0 or (UNITY_IOS or UNITY_ANDROID) and result == 10101 then
 		traceSDKInit("SDKManager:onSDKLoginCallback cancelled by user")
 		self:invokeLoginFailedCallback()
-		self:clear()
+		self:clear(self._prePatchRetryUsed)
 	else
 		logger:warn("SDK login callback failed result=%s", tostring(result))
 		self:_reportIdentification(2, isNew)
 		showSdkLoginFailedTip("LOGIN_SDK_FAILED")
 		self:invokeLoginFailedCallback()
-		self:clear()
+		self:clear(self._prePatchRetryUsed)
 	end
 end
 
@@ -994,9 +1169,9 @@ function SDKManager:refreshTicketCallBack(result, fpId, ticket, accountId, sessi
 			self:setCrashCustomKey({
 				userId = accountId
 			})
+			self:initTrackingInfo()
 
-			self.trackingInfo = self:getTrackingInfo()
-			self.vendorUid = extractVendorUid(self.trackingInfo)
+			self.vendorUid = extractVendorUid(self:getTrackingInfo())
 
 			traceSDKInit("SDKManager:refreshTicket END newTicket{%s}", ticketFingerprint(self.ticket))
 		else
@@ -1021,7 +1196,17 @@ function SDKManager:refreshTicketCallBack(result, fpId, ticket, accountId, sessi
 end
 
 function SDKManager:onSDKLogoutCallback(result)
+	resetLoginClickThrottle()
+
+	if self._ticketLogoutWaitUntil then
+		self._ticketLogoutWaitUntil = nil
+
+		return
+	end
+
 	if result == 1 then
+		self:setLoadingRoleUid(nil)
+
 		if ClientConfigCloudEnable == "true" then
 			self:invalidateCloudSDKSessionCache()
 		end
@@ -1484,14 +1669,21 @@ function SDKManager:reportAdFunnel(eventName, extra)
 	end
 end
 
-function SDKManager:getTrackingInfo()
+function SDKManager:initTrackingInfo()
 	if SDKLoginConfig.isEnabled() then
-		return csSDKManager.GetTrackingInfo()
+		self.trackingInfo = csSDKManager.GetTrackingInfo()
 	else
 		TiktokData.launch_id = IDManager.genB64ID()
-
-		return json.encode(TiktokData)
+		self.trackingInfo = json.encode(TiktokData)
 	end
+end
+
+function SDKManager:getTrackingInfo()
+	if self.trackingInfo == nil then
+		self:initTrackingInfo()
+	end
+
+	return self.trackingInfo
 end
 
 function SDKManager:getDeviceData()
@@ -2330,13 +2522,13 @@ function SDKManager:getSocialBindInfo(socialType)
 				displayText = socialInfo.name
 			end
 
-			local var_166_0 = true
+			local var_172_0 = true
 
 			if string.isNilOrEmpty(displayText) then
 				-- block empty
 			end
 
-			return var_166_0, (tostring(displayText))
+			return var_172_0, (tostring(displayText))
 		end
 	end
 
@@ -2699,6 +2891,257 @@ end
 
 function SDKManager:getPushDeviceToken()
 	return self._pushDeviceToken
+end
+
+do
+	local pageSeq, attemptSeq, clickSeq = 0, 0, 0
+	local observing, pageOpen, background = true, false, false
+	local frameCallback
+	local requestSeq = 0
+
+	local function copy(fields)
+		local result = {}
+
+		for key, value in pairs(fields or {}) do
+			result[key] = value
+		end
+
+		return result
+	end
+
+	local function context()
+		return {
+			login_page_seq = pageSeq,
+			login_attempt_seq = attemptSeq,
+			login_click_seq = clickSeq,
+			is_background = background and 1 or 0
+		}
+	end
+
+	local function nowSeconds()
+		return Time.getTickSecond()
+	end
+
+	local function emit(name, phase, result, fields, identity, fromPatch)
+		local extra = copy(fields)
+
+		for key, value in pairs(identity or context()) do
+			extra[key] = value
+		end
+
+		extra.step_status = phase
+		extra.step_result = result or ""
+		extra.reason = tostring(extra.reason or "")
+		extra.error_code = tostring(extra.error_code or "")
+
+		if not fromPatch then
+			csSDKManager.PatchFlowSDKLog(name, json.encode(extra))
+
+			return
+		end
+
+		extra.loading_name = name
+		extra.loading_type = name
+		extra.loading_id = name
+		extra.launch_count = CS.FunPlus.WorldX.Utils.PrefsUtil.GetInt("BI_LoadingLaunchCount", 0)
+		extra.loading_time_ms = Time.getMillisecondUTC() - Time.getServerDelta()
+		extra.loading_time = math.floor(extra.loading_time_ms / 1000)
+		extra.is_force = 1
+
+		csSDKManager.CallJson("tracking", "track", json.encode({
+			event_tag = "core",
+			type = 1,
+			event_name = "loading",
+			extra = extra
+		}))
+	end
+
+	function SDKManager:reportPatchLoadingStep(name, result, fields)
+		if not observing then
+			return
+		end
+
+		local ok, err = pcall(function()
+			if ClientConfigCloudEnable == "true" then
+				if not self:isCloudSDKMode() then
+					return
+				end
+			elseif not SDKLoginConfig.isEnabled() then
+				return
+			end
+
+			emit(name, "reach", result, fields, nil, true)
+		end)
+
+		if not ok then
+			logger:warn("reportPatchLoadingStep failed, name=%s, err=%s", tostring(name), tostring(err))
+		end
+	end
+
+	function SDKManager:reportLoadingStep(name, result, fields, originToken)
+		if not observing and not originToken then
+			return
+		end
+
+		pcall(function()
+			local identity
+
+			if originToken then
+				identity = copy(originToken.identity)
+				identity.login_step_seq = nil
+				identity.is_background = background and 1 or 0
+				fields = copy(fields)
+				fields.query_step_seq = originToken.identity.login_step_seq
+			end
+
+			emit(name, "reach", result, fields, identity)
+		end)
+	end
+
+	function SDKManager:beginLoadingStep(name, fields)
+		if not observing then
+			return nil
+		end
+
+		local ok, token = pcall(function()
+			requestSeq = requestSeq + 1
+
+			local identity = context()
+
+			identity.login_step_seq = requestSeq
+
+			local result = {
+				name = name,
+				fields = copy(fields),
+				identity = identity,
+				startedAt = nowSeconds()
+			}
+
+			emit(name, "start", "", fields, identity)
+
+			return result
+		end)
+
+		return ok and token or nil
+	end
+
+	function SDKManager:finishLoadingStep(token, result, fields)
+		if not token or token.finished then
+			return
+		end
+
+		token.finished = true
+
+		pcall(function()
+			local extra = copy(token.fields)
+
+			for key, value in pairs(fields or {}) do
+				extra[key] = value
+			end
+
+			extra.duration = math.floor(math.max(0, nowSeconds() - token.startedAt) * 1000)
+			extra.completed_in_background = background and 1 or 0
+
+			emit(token.name, "end", result or "success", extra, token.identity)
+		end)
+	end
+
+	function SDKManager:beginLoadingAttempt()
+		attemptSeq = attemptSeq + 1
+	end
+
+	function SDKManager:recordLoadingClick(fields)
+		clickSeq = clickSeq + 1
+
+		self:reportLoadingStep("login_button_click", "", fields)
+	end
+
+	function SDKManager:setLoadingRoleUid(uid)
+		if hasRoleUidSetter and setRoleUid then
+			setRoleUid(uid and tostring(uid))
+		end
+	end
+
+	function SDKManager:openLoadingPage()
+		if not pageOpen then
+			pageSeq, attemptSeq, clickSeq = pageSeq + 1, 0, 0
+			pageOpen, observing = true, true
+		end
+	end
+
+	function SDKManager:observeLoadingPage(button)
+		pcall(function()
+			if not pageOpen or not observing then
+				return
+			end
+
+			if frameCallback then
+				TimerManager.delFrameCb(frameCallback)
+			end
+
+			local observedPage = pageSeq
+
+			frameCallback = TimerManager.addNextFrameCb(function()
+				pcall(function()
+					if not pageOpen or observedPage ~= pageSeq then
+						return
+					end
+
+					frameCallback = nil
+
+					self:reportLoadingStep("login_ui_ready", "", {
+						observation = "next_lua_tick",
+						button_active = button and button.gameObject.activeInHierarchy or false,
+						button_interactable = button and button.interactable or false
+					})
+				end)
+			end)
+		end)
+	end
+
+	function SDKManager:closeLoadingPage(reason)
+		pcall(function()
+			if frameCallback then
+				TimerManager.delFrameCb(frameCallback)
+
+				frameCallback = nil
+			end
+
+			if pageOpen then
+				self:reportLoadingStep("login_visibility", "", {
+					visible = 0,
+					reason = reason or "hidden"
+				})
+			end
+
+			pageOpen = false
+		end)
+	end
+
+	function SDKManager:finishLoadingFlow()
+		pcall(function()
+			if frameCallback then
+				TimerManager.delFrameCb(frameCallback)
+
+				frameCallback = nil
+			end
+
+			pageOpen, observing = false, false
+		end)
+	end
+
+	function SDKManager:observeLoadingFocus(isFocus, fromApplicationPause)
+		background = not isFocus
+
+		if not pageOpen then
+			return
+		end
+
+		self:reportLoadingStep("login_visibility", "", {
+			visible = isFocus and 1 or 0,
+			from_application_pause = fromApplicationPause == true
+		})
+	end
 end
 
 return SDKManager

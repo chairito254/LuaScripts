@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue",
-		version = 68,
 		useForRoute = false,
+		version = 68,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				value = "0",
 				type = "float",
+				value = "0",
 				const = 0
 			},
 			{
 				name = "goBackDist",
-				value = "0",
 				type = "float",
+				value = "0",
 				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "239",
 			class = "IfElse",
+			id = "239",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "238",
 						class = "Condition",
+						id = "238",
 						properties = {
 							{
 								Operator = "Less"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 				},
 				{
 					node = {
-						id = "237",
 						class = "Sequence",
+						id = "237",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "229",
 									class = "Action",
+									id = "229",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 							},
 							{
 								node = {
-									id = "299",
 									class = "Assignment",
+									id = "299",
 									properties = {
 										{
 											CastRight = "false"
@@ -116,8 +116,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 							},
 							{
 								node = {
-									id = "326",
 									class = "Action",
+									id = "326",
 									properties = {
 										{
 											Method = {
@@ -145,8 +145,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 				},
 				{
 					node = {
-						id = "247",
 						class = "DecoratorLoop",
+						id = "247",
 						properties = {
 							{
 								Count = {
@@ -164,15 +164,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 						children = {
 							{
 								node = {
-									id = "230",
 									class = "Sequence",
+									id = "230",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "245",
 												class = "Assignment",
+												id = "245",
 												properties = {
 													{
 														CastRight = "false"
@@ -194,8 +194,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 										},
 										{
 											node = {
-												id = "244",
 												class = "Condition",
+												id = "244",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -217,8 +217,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 										},
 										{
 											node = {
-												id = "243",
 												class = "Assignment",
+												id = "243",
 												properties = {
 													{
 														CastRight = "false"
@@ -254,8 +254,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 										},
 										{
 											node = {
-												id = "242",
 												class = "Assignment",
+												id = "242",
 												properties = {
 													{
 														CastRight = "false"
@@ -291,15 +291,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 										},
 										{
 											node = {
-												id = "236",
 												class = "IfElse",
+												id = "236",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "249",
 															class = "Condition",
+															id = "249",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -326,15 +326,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 													},
 													{
 														node = {
-															id = "231",
 															class = "Sequence",
+															id = "231",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "248",
 																		class = "Action",
+																		id = "248",
 																		properties = {
 																			{
 																				Method = {
@@ -359,8 +359,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																},
 																{
 																	node = {
-																		id = "217",
 																		class = "Action",
+																		id = "217",
 																		properties = {
 																			{
 																				Method = {
@@ -388,8 +388,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 													},
 													{
 														node = {
-															id = "235",
 															class = "Action",
+															id = "235",
 															properties = {
 																{
 																	Method = {
@@ -417,15 +417,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 										},
 										{
 											node = {
-												id = "241",
 												class = "IfElse",
+												id = "241",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "289",
 															class = "Condition",
+															id = "289",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -447,15 +447,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 													},
 													{
 														node = {
-															id = "343",
 															class = "Sequence",
+															id = "343",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "291",
 																		class = "Action",
+																		id = "291",
 																		properties = {
 																			{
 																				Method = {
@@ -513,15 +513,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																},
 																{
 																	node = {
-																		id = "351",
 																		class = "Sequence",
+																		id = "351",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "352",
 																					class = "Assignment",
+																					id = "352",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -557,8 +557,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																			},
 																			{
 																				node = {
-																					id = "353",
 																					class = "Assignment",
+																					id = "353",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -597,15 +597,15 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																},
 																{
 																	node = {
-																		id = "344",
 																		class = "IfElse",
+																		id = "344",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "346",
 																					class = "Condition",
+																					id = "346",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -627,8 +627,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																			},
 																			{
 																				node = {
-																					id = "350",
 																					class = "Action",
+																					id = "350",
 																					properties = {
 																						{
 																							Method = {
@@ -686,8 +686,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 																			},
 																			{
 																				node = {
-																					id = "347",
 																					class = "Action",
+																					id = "347",
 																					properties = {
 																						{
 																							Method = {
@@ -733,8 +733,8 @@ local ST_Monster_AutoCombat_RogueLike_Gauntlet_CloseSectorContinue = {
 													},
 													{
 														node = {
-															id = "342",
 															class = "Action",
+															id = "342",
 															properties = {
 																{
 																	Method = {

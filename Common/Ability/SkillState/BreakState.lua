@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\BreakState.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\BreakState.lua
 
 local Class = require("Core.Framework.Class")
 local SkillState = require("Common.Ability.SkillState.SkillState")
@@ -43,7 +43,9 @@ function BreakState:tick(deltaSeconds)
 		return
 	end
 
-	if self.owner.breakEndTime - self.owner:getGameTime() < self.aniStunEndLength and not ToBool(self.owner.breakBuffFreezeTime) and not self.isPlayEnd then
+	local behaviorScale = self.owner.authoritativeBehaviorTimeScale or 1
+
+	if behaviorScale > 0 and self.owner.actorBuff:getBreakTimeLeft() * behaviorScale < self.aniStunEndLength and not self.isPlayEnd then
 		self.isPlayEnd = true
 
 		self:playStunEndAnimation()
@@ -82,7 +84,7 @@ function BreakState:playStunStartAnimation()
 		else
 			self.owner:serverPlayAnimation(self.stunStartAni, false, PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
 
-			self.startStunLoopTimer = self.owner:addTimer(loopStartAnimLen, function()
+			self.startStunLoopTimer = self.owner:addTimeDilationTimer(loopStartAnimLen, function()
 				self.owner:serverPlayAnimation(self.stunLoopAni, true, PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
 			end)
 		end
@@ -110,7 +112,7 @@ function BreakState:stopAllStunAnimation()
 		end
 
 		if self.startStunLoopTimer then
-			self.owner:removeTimer(self.startStunLoopTimer)
+			self.owner:removeTimeDilationTimer(self.startStunLoopTimer)
 
 			self.startStunLoopTimer = nil
 		end

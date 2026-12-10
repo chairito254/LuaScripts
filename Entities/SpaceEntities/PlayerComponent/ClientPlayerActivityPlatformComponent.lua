@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerActivityPlatformComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerActivityPlatformComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -81,6 +81,7 @@ function ClientPlayerActivityPlatformComponent:RPC_SC_NotifyActivityDayUpdated()
 	facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
 	facade:sendMsgToSystem(MessageName.NOTIFY_ACTIVITY_DAY_UPDATED)
 	facade:sendMsgToUI(MessageName.NOTIFY_ACTIVITY_DAY_UPDATED)
+	ClientActivityUtils.refreshChristmasRedDots()
 end
 
 function ClientPlayerActivityPlatformComponent:RPC_SC_TapTapStoreEvaluate()
@@ -392,6 +393,35 @@ end
 
 function ClientPlayerActivityPlatformComponent:onEcoTraceFinishRewardFlagChange(old, new)
 	facade:SendMessageCommand(MessageName.EVENT_GET_VITALITY_REWARD)
+end
+
+function ClientPlayerActivityPlatformComponent:reqWeekCatchAcceptTasks(eventId, sceneId)
+	if not ClientActivityUtils.canAcceptWeekCatchArea(eventId, sceneId) then
+		return false
+	end
+
+	return self:serverActivityMsg(eventId, "RPC_CS_ReqWeekCatchAcceptTasks", sceneId, CallbackHandler(self, "onReqWeekCatchAcceptTasksCallback"))
+end
+
+function ClientPlayerActivityPlatformComponent:onReqWeekCatchAcceptTasksCallback(code)
+	if code ~= 0 then
+		pg.global.showBubbleMessageById(code)
+	end
+end
+
+function ClientPlayerActivityPlatformComponent:on_activityWeekCatch_changed(oldValue, newValue)
+	if self == pg.me then
+		pg.game.event:refreshWeekCatch()
+		facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+		facade:sendMsgToUI(MessageName.EVENT_REFRESH_REDDOT)
+	end
+end
+
+function ClientPlayerActivityPlatformComponent:onStarWishActivityChanged()
+	if self == pg.me then
+		facade:sendMsgToUI(MessageName.EVENT_STAR_WISH_CHANGED)
+		ClientActivityUtils.refreshChristmasRedDots()
+	end
 end
 
 function ClientPlayerActivityPlatformComponent:reqActReceiveGroupTaskReward(taskGroupId, eventId)
@@ -729,6 +759,28 @@ function ClientPlayerActivityPlatformComponent:reqGrowthGiftReceiveEgg(eventId, 
 	end)
 end
 
+function ClientPlayerActivityPlatformComponent:reqGrowthGiftWatchVideo(eventId, videoId, callback)
+	return self:serverActivityMsg(eventId, "RPC_CS_GrowthGiftWatchVideo", videoId, function(code)
+		if callback then
+			callback(code)
+		end
+
+		facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+		ClientActivityUtils.refreshGrowthGiftVideoRedDots(eventId)
+	end)
+end
+
+function ClientPlayerActivityPlatformComponent:reqGrowthGiftReceiveVideoReward(eventId, videoId, callback)
+	return self:serverActivityMsg(eventId, "RPC_CS_GrowthGiftReceiveVideoReward", videoId, function(code)
+		if callback then
+			callback(code)
+		end
+
+		facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+		ClientActivityUtils.refreshGrowthGiftVideoRedDots(eventId)
+	end)
+end
+
 function ClientPlayerActivityPlatformComponent:reqReturnChooseEgg(eventId, dropId, callback)
 	self:serverActivityMsg(eventId, "RPC_CS_ReturnChooseEgg", dropId, function(code)
 		if callback then
@@ -751,15 +803,17 @@ end
 
 function ClientPlayerActivityPlatformComponent:RPC_SC_NtfShopCidList(data)
 	local err = data[1]
-	local shopCidList = data[2]
+	local globalIds = data[2]
+	local personalIds = data[3]
 
 	if pg.logInfo() then
-		logger:info("@PlayerActivity RPC_SC_NtfShopCidList err:%s idList:%s", tostring(err), inspect(shopCidList))
+		logger:info("@PlayerActivity RPC_SC_NtfShopCidList err:%s globalIds:%s personalIds:%s", tostring(err), inspect(globalIds), inspect(personalIds))
 	end
 
 	facade:sendMsgToUI(MessageName.EVENT_MYSTERIOUS_MERCHANT_REFRESH, {
 		err = err,
-		idList = shopCidList
+		idList = globalIds,
+		personalIds = personalIds
 	})
 end
 

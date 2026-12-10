@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TimeSwitch\\TimeSwitchView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TimeSwitch\\TimeSwitchView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -17,6 +17,9 @@ function TimeSwitchView:findObjects()
 	self.btnNoon = objectReference:GetRefValue("btnNoon")
 	self.animTimeChange = objectReference:GetRefValue("animTimeChange")
 	self.txtClose = objectReference:GetRefValue("txtClose")
+	self.txtLeftTimeUBaseText = objectReference:GetRefValue("txtLeftTimeUBaseText")
+	self.time2UContainer = objectReference:GetRefValue("time2UContainer")
+	self.btnInfoUButton = objectReference:GetRefValue("btnInfoUButton")
 end
 
 function TimeSwitchView:registerObjects()

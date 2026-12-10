@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\inspect.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\inspect.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -31,9 +31,9 @@ local function smartQuote(str)
 end
 
 local controlCharsTranslation = {
-	["\n"] = "\\n",
 	["\r"] = "\\r",
 	["\f"] = "\\f",
+	["\n"] = "\\n",
 	["\v"] = "\\v",
 	["\b"] = "\\b",
 	["\t"] = "\\t",
@@ -61,12 +61,12 @@ local function isSequenceKey(k, length)
 end
 
 local defaultTypeOrders = {
-	boolean = 2,
 	["function"] = 5,
-	userdata = 6,
+	boolean = 2,
 	string = 3,
 	number = 1,
 	table = 4,
+	userdata = 6,
 	thread = 7
 }
 

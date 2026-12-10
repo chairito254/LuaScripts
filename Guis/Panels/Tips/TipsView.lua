@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsView.lua
 
 local UIView = require("Guis.UIView")
 local Class = require("Core.Framework.Class")
@@ -29,14 +29,9 @@ function TipsView:findObjects()
 	self.pvpTeamRankUContainer = self.objectReference:GetRefValue("pvPTeamRankUContainer")
 
 	if self.pvpTeamRankUContainer then
-		local parent = self.pvpTeamRankUContainer.transform.parent
+		self.pvpTeamRankPanelUWidget = self.objectReference:GetRefValue("pvPTeamRankPanelUWidget")
 
-		if parent and parent.name == "PanelPvPTeamRank" then
-			self.pvpTeamRankPanelUWidget = parent:GetComponent("UWidget")
-
-			self.pvpTeamRankPanelUWidget:SetActive(false)
-		end
-
+		self.pvpTeamRankPanelUWidget:SetActive(false)
 		self.pvpTeamRankUContainer:SetActive(false)
 	end
 
@@ -57,24 +52,6 @@ end
 
 function TipsView:showHelp()
 	self.closeHelpBtn:SetActiveFastest(true)
-end
-
-local questObjectiveItemsComs = {}
-
-function TipsView:getQuestObjectiveItemComs(btn)
-	if questObjectiveItemsComs[btn] == nil then
-		questObjectiveItemsComs[btn] = {}
-		questObjectiveItemsComs[btn].numlTxt = btn:Find("Widget/TxtNum"):GetComponent("UBaseText")
-		questObjectiveItemsComs[btn].detailTxt = btn:Find("Widget/TxtName"):GetComponent("UBaseText")
-	end
-
-	return questObjectiveItemsComs[btn]
-end
-
-function TipsView:onDestroy()
-	for k in next, questObjectiveItemsComs do
-		questObjectiveItemsComs[k] = nil
-	end
 end
 
 return TipsView

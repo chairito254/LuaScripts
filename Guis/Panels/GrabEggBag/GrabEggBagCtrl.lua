@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggBagCtrl")
 local MessageName = require("Const.MessageName")
@@ -9,11 +9,14 @@ local InventoryComp = require("Guis.Panels.GrabEggBag.Component.GrabEggInventory
 local MyBgComp = require("Guis.Panels.GrabEggBag.Component.GrabEggMyBagComponent")
 local SearchComp = require("Guis.Panels.GrabEggBag.Component.GrabEggSearchComponent")
 local UIConst = require("Const.UIConst")
+local Const = require("Common.Const.Const")
 local ItemConst = require("Common.Const.ItemConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
+local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientUtils = require("Utils.ClientUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 local LuaMsgUtils = require("Utils.LuaMsgUtils")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -22,6 +25,7 @@ local NoticeDef = require("Common.NoticeDef")
 local GRAB_EGG_SHOP_CLASSIFY_ID = 35
 local GOTO_STORE_TEXT_KEY = "GRAB_EGG_GOTO_STORE"
 local ROB_EGG_PVP_BAG_LOCKED_TIP_KEY = "GRAB_EGG_PVP_TXT_2"
+local RETURN_ROOM_TEAM_TIMEOUT = 10
 
 GrabEggBagCtrl.messages = {
 	[MessageName.ITEM_GEN_COUNT_CHANGE] = {
@@ -98,13 +102,14 @@ GrabEggBagCtrl.messages = {
 	}
 }
 GrabEggBagCtrl.CompName = {
-	Search = 2,
-	MyBag = 1
+	MyBag = 1,
+	Search = 2
 }
 
 function GrabEggBagCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
+	self.sceneViewReusable = true
 	self.dragEffectMap = {}
 	self.inventoryComp = InventoryComp.new(self, self.view.inventoryContainer)
 	self.myBagComp = MyBgComp.new(self, self.view.playerBagMineUWidget)
@@ -146,8 +151,10 @@ function GrabEggBagCtrl:checkCanOpen(showNotice, info)
 end
 
 function GrabEggBagCtrl:addListener()
+	self.view.rootUComponent.luaTryChangePage = CallbackHandler(self, "onRootControllerChanged")
+
 	function self.view.btnBack.luaClick()
-		self:dismiss()
+		self:onBtnClose()
 	end
 
 	function self.view.jumpUButton.luaClick()
@@ -208,25 +215,187 @@ function GrabEggBagCtrl:onNavFocusChange()
 
 	pg.global.navMgr:SetNavGroupForceNonInteractable("BagItem", inRecycle)
 	pg.global.navMgr:SetNavGroupForceNonInteractable("SafeBoxMain", inRecycle)
+	self:refreshConsoleBarState()
 end
 
-function GrabEggBagCtrl:onDestroy()
-	if self.closeFunc then
-		self.closeFunc()
+function GrabEggBagCtrl:refreshConsoleBarState()
+	local consoleBar = self.view and self.view.consoleBar
+
+	if not consoleBar then
+		return
+	end
+
+	local selling = self.model:isInOperationState(self.model.STATE_DECOMPOSE)
+	local canSelect = false
+	local inventory = self.inventoryComp
+	local navMgr = pg.global.navMgr
+	local focused = navMgr and navMgr.CurrentFocusedUContent
+
+	if selling and inventory and inventory.listProp and NotNil(focused) and focused.interactable then
+		local button = focused:GetComponent("UButton")
+
+		if NotNil(button) then
+			local index = inventory.listProp:GetChildIndex(button)
+			local items = inventory.listProp.itemData
+			local data = items and index >= 0 and index < items.Count and items[index] or nil
+			local decompose = inventory.decomposeComp
+
+			canSelect = data and data.itemId and data.index and decompose and (decompose.selectedGensCount < 100 or decompose.selectedGensTable[data.index] ~= nil) or false
+		end
+	end
+
+	consoleBar:SetState("canSwitchArea", not selling)
+	consoleBar:SetState("canSelectForSale", canSelect and true or false)
+end
+
+function GrabEggBagCtrl:startOpen(info, cb, closeCb)
+	if self.sceneViewSpace and (self.sceneViewSpace ~= pg.space or not self.model:isInGrabEggSpace()) then
+		self:releaseSceneView(self.sceneViewSpace)
+	end
+
+	if not self.sceneViewSpace and self.model:isInGrabEggSpace() then
+		self.sceneViewSpace = pg.space
+	end
+
+	local retainedView = self.retainedSceneView
+
+	if retainedView then
+		self.retainedSceneView = nil
+		self.view = retainedView
+		self._loadState = UIConst.LOAD_STATE.LOADED
+		self._visible = true
+		self.resumingSceneView = true
+
+		self.adapter:onUICreate(self.uid, self)
+		self:setComponentMessagesActive(self.uiComponents, true)
+		self:addNavFocusListener(CallbackHandler(self, "onNavFocusChange"))
+	end
+
+	UICtrl.startOpen(self, info, cb, closeCb)
+
+	if retainedView and self.view and not self:checkUIClosing() then
+		self:onGamePadEnabled()
+		self:initConsoleBarStateKeys()
+		self:tryToastVirtualMouseTips()
+	end
+
+	self.resumingSceneView = nil
+end
+
+function GrabEggBagCtrl:setComponentMessagesActive(components, active)
+	for _, component in ipairs(components) do
+		if active then
+			self.adapter:registerComponentMessages(component)
+		else
+			self.adapter:unRegisterComponentMessages(component)
+			component:killAllTimer()
+		end
+
+		self:setComponentMessagesActive(component.uiComponents, active)
+	end
+end
+
+function GrabEggBagCtrl:destroyUI()
+	local retainView = self.sceneViewSpace and self.sceneViewSpace == pg.space and self.sceneViewReusable and self.myBagComp.contentReady and self.model:isInGrabEggSpace()
+
+	if not retainView then
+		return UICtrl.destroyUI(self)
+	end
+
+	UICtrl.destroyUI(self, true)
+	self:setComponentMessagesActive(self.uiComponents, false)
+	self.myBagComp:closeSession()
+	self.searchComp:resetSession()
+	self.searchComp:showDragArea(false)
+	self.inventoryComp:closeSession()
+	self.view.recyclePanelContainer:SetActive(false)
+	self.view.dragDeleteUButton:TryChangePage("State", 0)
+	self:clearDragEquipPlaceState()
+	self:clearBottomBarGamepad()
+	self.model:setHoverData(nil)
+	self.model:setOperationState(self.model.STATE_NORMAL)
+
+	self.dragEffectMap = {}
+
+	self:closeSession()
+
+	self.retainedSceneView = self.view
+
+	self.view:setViewVisible(false)
+	self.searchComp:clearSearchLists()
+
+	self.view = nil
+	self._openInfo = nil
+
+	return true
+end
+
+function GrabEggBagCtrl:releaseSceneView(space)
+	if self.sceneViewSpace ~= space then
+		return
+	end
+
+	self.sceneViewSpace = nil
+
+	local retainedView = self.retainedSceneView
+
+	if retainedView then
+		self.retainedSceneView = nil
+		self.view = retainedView
+
+		self:destroyComponents()
+		self:onGamePadDestroy()
+		self:onDestroy()
+		self:clearComponets()
+		retainedView:destroy()
+
+		self.view = nil
+	else
+		self:closeImmediately()
+	end
+end
+
+function GrabEggBagCtrl:closeSession()
+	self.durableLoadSession = nil
+
+	self:cancelReturnToRoom()
+	self:cancelBottomBarLoads()
+
+	if self.nearbyRefreshFrameId then
+		TimerManager.delFrameCb(self.nearbyRefreshFrameId)
+
+		self.nearbyRefreshFrameId = nil
+	end
+
+	local closeFunc = self.closeFunc
+
+	self.closeFunc = nil
+
+	if closeFunc then
+		closeFunc()
 	end
 
 	self.model:setResourceData(nil, true)
 	self.model:setBoxEntityId(nil)
 	pg.global.ui:refreshLockCursor()
+end
+
+function GrabEggBagCtrl:onDestroy()
+	self.sceneViewSpace = nil
+
+	self:closeSession()
 	UICtrl.onDestroy(self)
 end
 
 function GrabEggBagCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
-	self.searchComp.startReqInFlight = false
+	self.durableLoadSession = self.durableLoadSession or {}
 
+	self.searchComp:beginSession(info)
 	self:initData(info)
+	self.view.searchPanelContainer:SetActive(false)
+	self.view.inventoryContainer:SetActive(false)
 
 	local isEmpty = false
 
@@ -246,19 +415,32 @@ function GrabEggBagCtrl:onOpen(info)
 		isEmpty = true
 	end
 
-	self.view.rootUComponent:TryChangePage("Empty", isEmpty and 1 or 0)
+	if self:checkUIClosing() then
+		return
+	end
+
+	if self.bagType ~= UIConst.GRAB_EGG_BAG_TYPE.NEARBY_ITEM then
+		self.view.rootUComponent:TryChangePage("Empty", isEmpty and 1 or 0)
+	end
 
 	local showStoreBtn = self.bagType == UIConst.GRAB_EGG_BAG_TYPE.INVENTORY and not self.model:isInGrabEggSpace()
 
 	self.view.btnJumpUWidget:SetActive(showStoreBtn)
 
-	if not info.reOpen then
+	if not info.reOpen or self.resumingSceneView or not self.myBagComp.contentReady then
 		self.myBagComp:showUI()
+
+		if self:checkUIClosing() then
+			return
+		end
+	end
+
+	if not info.reOpen or self.resumingSceneView then
 		self:refreshCurrencyView()
 	end
 
 	self.myBagComp:refreshRecycleTips()
-	self:refreshBottomBarPC()
+	self:refreshBottomBars()
 end
 
 function GrabEggBagCtrl:checkUIShowVirtualMouseCursor()
@@ -266,6 +448,8 @@ function GrabEggBagCtrl:checkUIShowVirtualMouseCursor()
 end
 
 function GrabEggBagCtrl:initData(info)
+	self:cancelReturnToRoom()
+
 	self.bagType = info.bagType
 	self.closeFunc = info.closeFunc
 
@@ -273,6 +457,7 @@ function GrabEggBagCtrl:initData(info)
 	self.model:setResourceData(info.items)
 
 	self.settlement = info.settlement
+	self.settlementDifficulty = info.settlementDifficulty
 	self.showRecycleTip = info.showRecycleTip == true
 
 	self.model:setBoxEntityId(info.id)
@@ -290,7 +475,19 @@ function GrabEggBagCtrl:refreshCurrencyView()
 end
 
 function GrabEggBagCtrl:refreshBottomBarPC()
-	if pg.game.input:isUsingGamepad() then
+	if pg.game.input:isUsingGamepad() or ClientUtils.getAdaptionPlatform() ~= UIConst.PLATFORM.Standalone then
+		return
+	end
+
+	self:bindHotKeyPerform("Common/ClosePanelCommon", CallbackHandler(self, "onBtnClose"), self.view.gameObject)
+
+	if self.model:isInGrabEggSpace() then
+		self:bindHotKeyPerform("Hud/ItemDiscard", CallbackHandler(self, "onQuickDiscard"), self.view.gameObject)
+	end
+
+	self:bindBottomBarPCInputs()
+
+	if not self.view.keyListUList then
 		return
 	end
 
@@ -300,32 +497,27 @@ function GrabEggBagCtrl:refreshBottomBarPC()
 		local keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
 
 		keyHotKeyContent:SetHotKeyPaths(data.path)
-		self:bindHotKeyPerform(data.path, data.func, self.view.gameObject)
 		ClientTextUtils.setText(btnTipsUText, pg.getGameString(data.name))
 	end
 
 	local hotKeys = {
 		{
 			name = "BACK_TO_PRE",
-			path = "Common/ClosePanelCommon",
-			func = function()
-				self:onBtnClose()
-			end
+			path = "Common/ClosePanelCommon"
 		}
 	}
 
 	if self.model:isInGrabEggSpace() then
 		table.insert(hotKeys, 1, {
 			name = "GRAB_EGG_DISCARD",
-			path = "Hud/ItemDiscard",
-			func = function()
-				self:onQuickDiscard()
-			end
+			path = "Hud/ItemDiscard"
 		})
 	end
 
 	self.view.keyListUList:SetList(hotKeys)
+end
 
+function GrabEggBagCtrl:bindBottomBarPCInputs()
 	local mouseRightBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "Raw/MouseRight")
 
 	mouseRightBind.isVirtual = true
@@ -342,6 +534,106 @@ function GrabEggBagCtrl:refreshBottomBarPC()
 	self:bindHotKeyPerform("Hud/QuickTransferItem", function()
 		self:quickTransferItem()
 	end, self.view.gameObject)
+end
+
+function GrabEggBagCtrl:onRootControllerChanged(controllerName)
+	if controllerName == "platform" and self.view and self:checkUIOpen() and not self:checkUIClosing() then
+		self:refreshBottomBars()
+	end
+end
+
+function GrabEggBagCtrl:refreshBottomBars()
+	local platform = ClientUtils.getAdaptionPlatform()
+
+	self:setBottomBarActive(self.view.consoleBarUContainer, platform == UIConst.PLATFORM.Console, "consoleBarLoading", "onConsoleBarLoaded")
+	self:setBottomBarActive(self.view.consoleBarPCUContainer, platform == UIConst.PLATFORM.Standalone, "consoleBarPCLoading", "onConsoleBarPCLoaded")
+
+	if platform == UIConst.PLATFORM.Standalone and self.consoleBarPCLoading then
+		self:refreshBottomBarPC()
+	end
+
+	self:setBottomBarActive(self.view.gamepadButtonsUContainer, pg.game.input:isUsingGamepad(), "gamepadButtonsLoading", "onGamepadButtonsLoaded")
+end
+
+function GrabEggBagCtrl:setBottomBarActive(container, active, loadingKey, callbackName)
+	container:SetActive(active)
+
+	if not active then
+		if self[loadingKey] then
+			self[loadingKey] = false
+
+			container:DestroyContent()
+		end
+	elseif container:CheckURLLoaded() then
+		self[callbackName](self, container.content)
+	elseif not self[loadingKey] then
+		self[loadingKey] = true
+
+		container:LoadDefaultUrlManually(CallbackHandler(self, callbackName))
+	end
+end
+
+function GrabEggBagCtrl:onConsoleBarLoaded(content)
+	if not self.view or self:checkUIClosing() then
+		return
+	end
+
+	self.view:bindConsoleBarContent(content)
+
+	self.consoleBarLoading = false
+
+	local decompose = self.inventoryComp.decomposeComp
+
+	if decompose then
+		decompose:refreshCtrlConsoleBar(decompose.consoleBarSelectorActive, self.view.consoleBar)
+	end
+
+	self:refreshConsoleBarState()
+	self:refreshBottomBarGamepad(self.bottomBarGamepadData)
+end
+
+function GrabEggBagCtrl:onConsoleBarPCLoaded(content)
+	if not self.view or self:checkUIClosing() then
+		return
+	end
+
+	self.view:bindConsoleBarPCContent(content)
+
+	self.consoleBarPCLoading = false
+
+	self:refreshBottomBarPC()
+end
+
+function GrabEggBagCtrl:onGamepadButtonsLoaded(content)
+	if not self.view or self:checkUIClosing() then
+		return
+	end
+
+	self.view:bindGamepadButtonsContent(content)
+
+	self.gamepadButtonsLoading = false
+
+	self:refreshBottomBarGamepad(self.bottomBarGamepadData)
+end
+
+function GrabEggBagCtrl:cancelBottomBarLoads()
+	if self.gamepadButtonsLoading then
+		self.gamepadButtonsLoading = false
+
+		self.view.gamepadButtonsUContainer:DestroyContent()
+	end
+
+	if self.consoleBarLoading then
+		self.consoleBarLoading = false
+
+		self.view.consoleBarUContainer:DestroyContent()
+	end
+
+	if self.consoleBarPCLoading then
+		self.consoleBarPCLoading = false
+
+		self.view.consoleBarPCUContainer:DestroyContent()
+	end
 end
 
 function GrabEggBagCtrl:showInventoryDragArea(active, data)
@@ -504,45 +796,188 @@ function GrabEggBagCtrl:checkNeedPlayDragEffect(compName, slot)
 end
 
 function GrabEggBagCtrl:onBtnClose()
+	if self:checkUIClosing() or self.returnRoomSession then
+		return
+	end
+
 	if self.model:isInOperationState(self.model.STATE_DECOMPOSE) then
 		self.inventoryComp.decomposeComp:onExitDecomposeSate()
 
 		return
 	end
 
-	if pg.game.input:isUsingGamepad() then
-		if pg.global.ui:checkUIVisible(UIConst.UI_ID_COMMON_ITEM_TIP) then
-			LuaUIUtils.popupPropTip()
-		else
-			self:dismiss()
-		end
+	if pg.game.input:isUsingGamepad() and pg.global.ui:checkUIVisible(UIConst.UI_ID_COMMON_ITEM_TIP) then
+		LuaUIUtils.popupPropTip()
+
+		return
+	end
+
+	if self.settlement then
+		self:returnToRoom()
 	else
 		self:dismiss()
 	end
 end
 
-function GrabEggBagCtrl:refreshOwnerTag(button, ownerUid, forceSelf)
-	if forceSelf then
-		button:TryChangePage("OwnState", 2)
+function GrabEggBagCtrl:cancelReturnToRoom()
+	self.returnRoomSession = nil
+
+	local timerId = self.returnRoomTimer
+
+	self.returnRoomTimer = nil
+
+	if timerId then
+		self:killTimer(timerId)
+	end
+end
+
+function GrabEggBagCtrl:returnToRoom()
+	self:cancelReturnToRoom()
+
+	local session = {}
+
+	self.returnRoomSession = session
+
+	local ui = pg.global.ui
+	local view, space = self.view, pg.space
+	local waitingForTeam = not pg.me:isInTeam()
+	local restoreTeam = waitingForTeam
+	local roomOpenRequested = false
+	local difficulty, dungeonId, teamDeadline
+
+	if waitingForTeam then
+		difficulty = tonumber(self.settlementDifficulty)
+
+		if not difficulty or difficulty % 1 ~= 0 or difficulty ~= Const.DungeonDifficultLevel.PVP and (difficulty < Const.DungeonDifficultLevel.NEWBIEGUIDE or difficulty > Const.DungeonDifficultLevel.CHAOS) then
+			self:cancelReturnToRoom()
+			pg.global.showBubbleMessageById(NoticeDef.ERROR_CLIENT_PARAM)
+
+			return
+		end
+
+		if pg.me:isInMatching() then
+			self:cancelReturnToRoom()
+			ui.tips:showTextTip(pg.getGameString("APPLY_TEAM_STATUS_ERROR"))
+
+			return
+		end
+
+		dungeonId = difficulty == Const.DungeonDifficultLevel.PVP and Const.ROB_EGG_SCENE_ID or Const.ROB_EGG_SCENE_CLIP_ID
+		teamDeadline = Time.secondCache + RETURN_ROOM_TEAM_TIMEOUT
+
+		pg.me:createSingleTeam(dungeonId, difficulty)
+	end
+
+	local function finishReturn()
+		if self.returnRoomSession ~= session or self.view ~= view or pg.space ~= space or self:checkUIClosing() then
+			return true
+		end
+
+		if waitingForTeam then
+			local teamInfo = pg.me:getCurTeamInfo()
+
+			if pg.me:isInTeam() then
+				if teamInfo.dungeonSceneId ~= dungeonId or teamInfo.hardLv ~= difficulty then
+					return true
+				end
+
+				waitingForTeam = false
+			elseif Time.secondCache >= teamDeadline then
+				pg.global.showBubbleMessageById(NoticeDef.ERROR_CALLBACK_TIMEOUT)
+
+				return true
+			else
+				return false
+			end
+		end
+
+		if not pg.me:isInTeam() then
+			return true
+		end
+
+		local target = ui:tryGetCtrlByUid(UIConst.UI_ID_TEAM_ROOM)
+
+		if not ui.waitLoadingUI[UIConst.UI_ID_TEAM_ROOM] and (not target or not target:checkUIOpen() or target:checkUIClosing()) then
+			if roomOpenRequested then
+				return true
+			end
+
+			roomOpenRequested = true
+
+			ui:open(UIConst.UI_ID_TEAM_ROOM)
+
+			target = ui:tryGetCtrlByUid(UIConst.UI_ID_TEAM_ROOM)
+		else
+			roomOpenRequested = true
+		end
+
+		if target and target:checkUIOpen() and not target:checkUIClosing() and target:checkUIAssetReady() then
+			if restoreTeam then
+				target:refreshTeamInfo()
+
+				restoreTeam = false
+			end
+
+			if not ui:checkUIOpen(UIConst.UI_ID_GRAB_EGGS_MODE) then
+				ui.grabEggsMode:open({
+					backgroundOpen = true
+				}, nil, nil, nil, nil, true)
+			end
+
+			if ui:getLastNormalFirstPanel() ~= UIConst.UI_ID_TEAM_ROOM then
+				if not ui.waitLoadingUI[UIConst.UI_ID_TEAM_ROOM] then
+					ui:open(UIConst.UI_ID_TEAM_ROOM, target._openInfo, nil, target._closeCb)
+				end
+
+				return not ui.waitLoadingUI[UIConst.UI_ID_TEAM_ROOM] and ui:getLastNormalFirstPanel() ~= UIConst.UI_ID_TEAM_ROOM
+			end
+
+			self:dismiss()
+
+			return true
+		end
+
+		return not ui.waitLoadingUI[UIConst.UI_ID_TEAM_ROOM] and (not target or not target:checkUIOpen() or target:checkUIClosing())
+	end
+
+	if finishReturn() then
+		if self.returnRoomSession == session then
+			self.returnRoomSession = nil
+		end
 
 		return
 	end
 
-	if ownerUid == pg.me.uid then
-		button:TryChangePage("OwnState", 2)
-	else
-		local teamOrder = pg.space and pg.space.getGrabEggTeamIndex and pg.space:getGrabEggTeamIndex(ownerUid) or 0
+	self.returnRoomTimer = self:startTimer(function()
+		if finishReturn() and self.returnRoomSession == session then
+			self:cancelReturnToRoom()
+		end
+	end, 0.1, true)
+end
 
-		if teamOrder and tonumber(teamOrder) > 0 then
-			local objectReference = button:GetComponent("ObjectReference")
-			local textPlayerNumUBaseText = objectReference:GetRefValue("textPlayerNumUBaseText")
+function GrabEggBagCtrl:refreshOwnerTag(button, ownerUid, forceSelf)
+	local teamOrder
 
-			ClientTextUtils.setText(textPlayerNumUBaseText, string.format("%sP", teamOrder))
-			button:TryChangePage("OwnState", 1)
-		else
-			button:TryChangePage("OwnState", 2)
+	if not forceSelf and ownerUid ~= pg.me.uid then
+		teamOrder = pg.space and pg.space.getGrabEggTeamIndex and pg.space:getGrabEggTeamIndex(ownerUid) or 0
+
+		if not teamOrder or not (tonumber(teamOrder) > 0) then
+			teamOrder = nil
 		end
 	end
+
+	local objectReference = button:GetComponent("ObjectReference")
+	local playerNumUContainer = objectReference and objectReference:GetRefValue("playerNumUContainer")
+
+	if playerNumUContainer then
+		LuaUIUtils.refreshGrabEggPlayerNum(playerNumUContainer, teamOrder)
+	elseif teamOrder then
+		local textPlayerNumUBaseText = objectReference:GetRefValue("textPlayerNumUBaseText")
+
+		ClientTextUtils.setText(textPlayerNumUBaseText, string.format("%sP", teamOrder))
+	end
+
+	button:TryChangePage("OwnState", teamOrder and 1 or 2)
 end
 
 function GrabEggBagCtrl:showDecomposeMask(show)
@@ -682,10 +1117,7 @@ function GrabEggBagCtrl:event_CollectionEnterTrigger(info)
 		local entity = pg.getEntityByGlobalId(data.globalId)
 
 		if Utils.isCollectItem(entity) then
-			TimerManager.addNextFrameCb(function()
-				self.model:setResourceData(pg.me:getNearbyCollectionList())
-				self.searchComp:onRefreshResourceData()
-			end)
+			self:scheduleNearbyRefresh()
 
 			break
 		end
@@ -717,22 +1149,34 @@ function GrabEggBagCtrl:event_CollectionLeaveTrigger(info)
 
 	for k, data in pairs(info) do
 		if map[data.globalId] then
-			TimerManager.addNextFrameCb(function()
-				self.model:setResourceData(pg.me:getNearbyCollectionList())
-				self.searchComp:onRefreshResourceData()
-			end)
+			self:scheduleNearbyRefresh()
 
 			break
 		end
 	end
 end
 
-function GrabEggBagCtrl:event_onInputDeviceChanged()
-	if pg.game.input:isUsingGamepad() then
-		-- block empty
-	else
-		self:refreshBottomBarPC()
+function GrabEggBagCtrl:scheduleNearbyRefresh()
+	if self.nearbyRefreshFrameId then
+		return
 	end
+
+	self.nearbyRefreshFrameId = TimerManager.addNextFrameCb(CallbackHandler(self, "refreshNearbyItems"))
+end
+
+function GrabEggBagCtrl:refreshNearbyItems()
+	self.nearbyRefreshFrameId = nil
+
+	if not self.view or self:checkUIClosing() or self.bagType ~= UIConst.GRAB_EGG_BAG_TYPE.NEARBY_ITEM then
+		return
+	end
+
+	self.model:setResourceData(pg.me:getNearbyCollectionList())
+	self.searchComp:onRefreshResourceData()
+end
+
+function GrabEggBagCtrl:event_onInputDeviceChanged()
+	self:refreshBottomBars()
 end
 
 function GrabEggBagCtrl:event_onHarvestChanged()
@@ -751,6 +1195,8 @@ function GrabEggBagCtrl:getVirtualBtns()
 end
 
 function GrabEggBagCtrl:clearBottomBarGamepad()
+	self.bottomBarGamepadData = nil
+
 	for _, btn in ipairs(self:getVirtualBtns()) do
 		btn:RemoveLuaGamepadHotkey()
 		btn:SetActive(false)
@@ -765,6 +1211,12 @@ function GrabEggBagCtrl:refreshBottomBarGamepad(btnDataList)
 	if self.settlement then
 		self:clearBottomBarGamepad()
 
+		return
+	end
+
+	self.bottomBarGamepadData = btnDataList
+
+	if not self.view.gamepadButtonsUContainer:CheckURLLoaded() then
 		return
 	end
 
@@ -797,7 +1249,7 @@ function GrabEggBagCtrl:refreshBottomBarGamepad(btnDataList)
 				btn:SetGamepadAction(data.path, nil, clickFunc)
 			end
 
-			btn:SetHotkeyConsoleBar(data.name, -index)
+			btn:SetHotkeyConsoleBar(data.name, -index, self.view.consoleBarUContainer.transform)
 		end
 	end
 
@@ -812,8 +1264,10 @@ function GrabEggBagCtrl:refreshBottomBarByFocus()
 		return
 	end
 
+	local searchSession = self.searchComp.searchSession
+
 	TimerManager.addNextFrameCb(function()
-		if not self.view or not pg.global.navMgr then
+		if not self.view or self.searchComp.searchSession ~= searchSession or not pg.global.navMgr then
 			return
 		end
 

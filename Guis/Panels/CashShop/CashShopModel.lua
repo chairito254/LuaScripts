@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -622,6 +622,7 @@ end
 function CashShopModel:getRecommendationLists()
 	local bannerList = {}
 	local displayRaw = {}
+	local atEnd = {}
 	local visibilityContext = ClientCashShopUtils.getRecommendationVisibilityContext()
 
 	for id, cfg in pairs(RecommendationData) do
@@ -649,6 +650,14 @@ function CashShopModel:getRecommendationLists()
 			if cfg.showType == 1 then
 				bannerList[#bannerList + 1] = entry
 			else
+				if entry.commodityId then
+					local state = ClientCashShopUtils.getCommodityState(entry)
+
+					if state == ClientCashShopUtils.COMMODITY_STATE.POSSESS or state == ClientCashShopUtils.COMMODITY_STATE.SOLDOUT then
+						atEnd[id] = true
+					end
+				end
+
 				displayRaw[#displayRaw + 1] = entry
 			end
 		end
@@ -658,7 +667,15 @@ function CashShopModel:getRecommendationLists()
 		return a.sort < b.sort
 	end)
 	table.sort(displayRaw, function(a, b)
-		return a.sort < b.sort
+		if atEnd[a.id] ~= atEnd[b.id] then
+			return not atEnd[a.id]
+		end
+
+		if a.sort ~= b.sort then
+			return a.sort < b.sort
+		end
+
+		return a.id < b.id
 	end)
 
 	local displayList = {}

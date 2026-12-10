@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ShowQuestionMark.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ShowQuestionMark.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ShowQuestionMark = {
 	behavior = {
-		agenttype = "CombatAgent",
 		useForRoute = false,
-		version = 5,
 		name = "ParmonBehaviorTree/SubTree/PBT_ShowQuestionMark",
+		agenttype = "CombatAgent",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				value = "",
-				const = "",
 				name = "tMarkType",
-				type = "string"
+				const = "",
+				type = "string",
+				value = ""
 			},
 			{
-				value = "0",
-				const = 0,
 				name = "tTimeout",
-				type = "float"
+				const = 0,
+				type = "float",
+				value = "0"
 			}
 		},
 		attachments = {},

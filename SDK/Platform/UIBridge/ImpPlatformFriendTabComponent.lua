@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformFriendTabComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformFriendTabComponent.lua
 
 local M = {}
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -22,15 +22,15 @@ M.ADD_FRIEND_CONFIG = PlatformDisplayNameConfig.UI_Node_ChatPanel_Friend_Add
 M.PLATFORM_CALLBACK_OWNER = "SDK.Platform.UIBridge.ImpPlatformFriendTabComponent"
 M._activePlatformCallbackOwner = nil
 M.ConsolePlatformType = {
-	None = 0,
 	PlayStation = 2,
-	Xbox = 1
+	Xbox = 1,
+	None = 0
 }
 M.FriendChannelType = {
-	AddFriend = 0,
-	Group = 3,
 	Apply = 2,
-	Friend = 1
+	Friend = 1,
+	AddFriend = 0,
+	Group = 3
 }
 
 function M.getPlatformSocialService()

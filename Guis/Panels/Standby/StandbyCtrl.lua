@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Standby\\StandbyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Standby\\StandbyCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -15,17 +15,17 @@ local WEEKDAY_TEXT_KEYS = {
 	"STANDBY_WEEKDAY_SAT"
 }
 local TIME_SPRITE_NAMES = {
-	["8"] = "UI_Icon_StandbyNum_08",
-	["1"] = "UI_Icon_StandbyNum_01",
-	["9"] = "UI_Icon_StandbyNum_09",
-	["0"] = "UI_Icon_StandbyNum_00",
-	[":"] = "UI_Icon_StandbyNum_Dot",
 	["7"] = "UI_Icon_StandbyNum_07",
+	["8"] = "UI_Icon_StandbyNum_08",
 	["6"] = "UI_Icon_StandbyNum_06",
+	["9"] = "UI_Icon_StandbyNum_09",
 	["5"] = "UI_Icon_StandbyNum_05",
+	[":"] = "UI_Icon_StandbyNum_Dot",
 	["4"] = "UI_Icon_StandbyNum_04",
 	["3"] = "UI_Icon_StandbyNum_03",
-	["2"] = "UI_Icon_StandbyNum_02"
+	["2"] = "UI_Icon_StandbyNum_02",
+	["1"] = "UI_Icon_StandbyNum_01",
+	["0"] = "UI_Icon_StandbyNum_00"
 }
 
 function StandbyCtrl:addListener()
@@ -39,12 +39,6 @@ function StandbyCtrl:prepareWorldBeforeCloseAnim()
 
 	if ui and ui.fullscreenUID == UIConst.UI_ID_STANDBY then
 		ui:enableMainCamera(true)
-	end
-
-	local powerSave = pg.game and pg.game.powerSave
-
-	if powerSave and powerSave.restoreScreenBrightness then
-		powerSave:restoreScreenBrightness()
 	end
 end
 
@@ -175,7 +169,8 @@ function StandbyCtrl:applySignalContainer(container, show, page, hideTrafficText
 		content:TryChangePage("SignalIntensity", page)
 
 		if hideTrafficText then
-			local textNode = content:GetChild("TxtTraffic")
+			local objectReference = content:GetComponent("ObjectReference")
+			local textNode = objectReference:GetRefValue("txtTrafficUSDFText")
 
 			if textNode then
 				textNode.gameObject:SetActiveEx(false)

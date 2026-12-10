@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AIUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -34,6 +34,7 @@ local EcologyEthnicInteractRuleData = require("Data.ecology_ethnic_interact_rule
 local EcologyEthnicInteractBehavData = require("Data.ecology_ethnic_interact_behav_data")
 local AbilityConst = require("Common.Const.AbilityConst")
 local SysConfigData = require("Data.sys_config_data")
+local CatchProbData = require("Data.catch_prob_data")
 local BehaviorXConst = require("Common.Const.BehaviorXConst")
 local AttributeConst = require("Common.Const.AttributeConst")
 local AttributeEntryData = require("Data.attribute_entry_data")
@@ -67,6 +68,14 @@ function AIUtils.getActorIdFromContext(actorId, context)
 	return actorId
 end
 
+function AIUtils.checkEntCanBeLocked(ent)
+	if ent.actorBuff and ent.actorBuff:hasTag(AbilityConst.BUFF_TAG_DISABLE_LOCKED) then
+		return false
+	end
+
+	return true
+end
+
 function AIUtils.checkEntCanBeEnemy(ent)
 	if ent == nil then
 		return false
@@ -77,6 +86,10 @@ function AIUtils.checkEntCanBeEnemy(ent)
 	end
 
 	if ent.isFakeDead and ent:isFakeDead() then
+		return false
+	end
+
+	if not AIUtils.checkEntCanBeLocked(ent) then
 		return false
 	end
 
@@ -1809,10 +1822,6 @@ function AIUtils.checkOpenCPP()
 	return AiConst.CPP and Utils.checkClient()
 end
 
-function AIUtils.checkOpenBCOptimize()
-	return AiConst.CT_V2
-end
-
 function AIUtils.initBehaviorXWorkSpace()
 	if AIUtils.checkOpenCPP() then
 		local isUnityEditor = false
@@ -1905,6 +1914,54 @@ function AIUtils.SearchEntitiesInRangeWithCache(entity, range, userType, outputL
 	end
 
 	return count - invalidCount
+end
+
+function AIUtils.checkPuppetLabelOverrideBehav(entity)
+	if not Utils.isPuppet(entity) then
+		return false
+	end
+
+	local space = entity.space
+
+	if not space or not Utils.isSpaceSingleWorld(space.spaceType) then
+		return false
+	end
+
+	local overrideData = SysConfigData.PET_Label_OVERRIDE_BEHAV
+
+	if not overrideData or not overrideData.label then
+		return false
+	end
+
+	local configData = entity:getConfigData()
+
+	if not configData then
+		return false
+	end
+
+	local spriteIdAfterCatch = configData.spriteIdAfterCatch
+
+	if spriteIdAfterCatch == nil then
+		return false
+	end
+
+	local catchProbData = CatchProbData[configData.catchProbGroup]
+
+	if not catchProbData or (catchProbData.baseProb or 0) == 0 then
+		return false
+	end
+
+	local label = entity.label or 0
+
+	for _, labelIndex in ipairs(overrideData.label) do
+		local labelMask = bit.lshift(1, labelIndex)
+
+		if bit_band(label, labelMask) ~= 0 then
+			return true
+		end
+	end
+
+	return false
 end
 
 function AIUtils.checkPuppetFriendly(puppet, actorId)

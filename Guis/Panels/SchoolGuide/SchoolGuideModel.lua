@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\SchoolGuideModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\SchoolGuideModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("SchoolGuideModel")
@@ -29,6 +29,7 @@ local ItemConst = require("Common.Const.ItemConst")
 local ItemCompoundData = require("Data.item_compound_data")
 local DropData = require("Data.drop_data")
 local SchoolGuideCraftData = require("Data.school_guide_craft_data")
+local SchoolGuideChallengeData = require("Data.school_guide_challenge_data")
 local ItemData = require("Data.item_data")
 local HomeObjectData = require("Data.home_object_data")
 local FunctionEnum = require("Data.function_unlock_enum")
@@ -38,12 +39,12 @@ local UIModel = require("Guis.UIModel")
 local SchoolGuideModel = Class.LightClass("SchoolGuideModel", UIModel)
 
 SchoolGuideModel.IMO_LIST_ITEM_TINDEX = {
-	IMO = 0,
-	MOCK_DIFF = 1
+	MOCK_DIFF = 1,
+	IMO = 0
 }
 SchoolGuideModel.ITEM_CRAFT_TITLE = {
-	Item2 = 2,
-	Item1 = 1
+	Item1 = 1,
+	Item2 = 2
 }
 
 function SchoolGuideModel:getFirstTabList()
@@ -185,9 +186,9 @@ function SchoolGuideModel:getGuideBookBossList(secondTabType)
 			local pointData = scenePointData[id]
 			local entityData = pointData and sceneEntityData[pointData.entityId]
 			local pData = entityData and PuppetData[entityData.idInType]
-			local linkedData = LevelRewardLinkedData[id]
+			local challengeData = SchoolGuideChallengeData[id]
 
-			if stageTypeGroup and (not linkedData or linkedData.stageTypeGroup ~= stageTypeGroup) then
+			if stageTypeGroup and (not challengeData or challengeData.stageTypeGroup ~= stageTypeGroup) then
 				-- block empty
 			else
 				local state = markMap:getStatus(sceneId, pointData.markType, id)
@@ -209,8 +210,8 @@ function SchoolGuideModel:getGuideBookBossList(secondTabType)
 							downDes = "",
 							tIndex = SchoolGuideModel.IMO_LIST_ITEM_TINDEX.IMO,
 							markStaticId = id,
-							traceId = linkedData.traceId,
-							stageBossTip = linkedData.stageBossTip,
+							traceId = challengeData and challengeData.traceId,
+							stageBossTip = challengeData and challengeData.stageBossTip,
 							markState = state,
 							markType = pointData.markType,
 							sceneId = sceneId,
@@ -249,10 +250,10 @@ function SchoolGuideModel:getGuideBookBossList(secondTabType)
 			return bPri < aPri
 		end
 
-		local aLinked = LevelRewardLinkedData[a.markStaticId]
-		local bLinked = LevelRewardLinkedData[b.markStaticId]
-		local aSort = aLinked and aLinked.stageSortPriority or math.huge
-		local bSort = bLinked and bLinked.stageSortPriority or math.huge
+		local aChallenge = SchoolGuideChallengeData[a.markStaticId]
+		local bChallenge = SchoolGuideChallengeData[b.markStaticId]
+		local aSort = aChallenge and aChallenge.stageSortPriority or math.huge
+		local bSort = bChallenge and bChallenge.stageSortPriority or math.huge
 
 		if aSort ~= bSort then
 			return aSort < bSort
@@ -286,8 +287,8 @@ function SchoolGuideModel:getMockBattleInfo()
 
 			key2ResIdx[key] = tempIdx
 			res[tempIdx] = {
-				totalStarNum = 1,
 				downDes = "",
+				totalStarNum = 1,
 				tIndex = SchoolGuideModel.IMO_LIST_ITEM_TINDEX.IMO,
 				levelId = levelId,
 				title = pg.getLocalizationText(info.levelName),
@@ -696,20 +697,20 @@ function SchoolGuideModel:getItemSynthesizeList()
 	local list = {
 		{
 			materialNeedCount = 1,
-			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_MAGIC_CUBE",
-			unlockCarLevel = 0,
-			icon = "",
 			materialItemId = 0,
 			resultItemId = 0,
+			icon = "",
+			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_MAGIC_CUBE",
+			unlockCarLevel = 0,
 			synthesizeType = SchoolGuideConst.SynthesizeType.MagicCube
 		},
 		{
 			materialNeedCount = 1,
-			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_EXP_GEM",
-			unlockCarLevel = 0,
-			icon = "",
 			materialItemId = 0,
 			resultItemId = 0,
+			icon = "",
+			titleKey = "SCHOOL_GUIDE_SYNTHESIZE_EXP_GEM",
+			unlockCarLevel = 0,
 			synthesizeType = SchoolGuideConst.SynthesizeType.ExpGem
 		}
 	}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellInviteService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellInviteService.lua
 
 local IDManager = require("Core.Common.IDManager")
 local logger = require("SDK.Platform.PlatformLogger")
@@ -16,9 +16,10 @@ local PlayStationSessionLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlayStationSe
 local XboxActivityLuaFacade = CS.FunPlus.WorldX.SDK.Platform.XboxActivityLuaFacade
 local PlatformShellInviteService = {}
 
+PlatformShellInviteService.MAX_PLATFORM_USER_ID = "18446744073709551615"
 PlatformShellInviteService.state = {
-	initialized = false,
 	ownerUserId = "",
+	initialized = false,
 	inFlightShellInvitesByTokenType = {}
 }
 
@@ -207,22 +208,33 @@ function PlatformShellInviteService:resetPendingState()
 	PlatformShellInviteService.resetPendingStateInternal()
 end
 
-function PlatformShellInviteService.isKnownPlatformFamily(family)
-	return not string.isNilOrEmpty(family) and family ~= PlatformIdentityUtils.UnknownFamily and family ~= (PlatformIdentityUtils.Family and PlatformIdentityUtils.Family.Other)
+function PlatformShellInviteService.isValidPlatformUserId(platformUserId)
+	if not platformUserId or not platformUserId:match("^[0-9]+$") then
+		return false
+	end
+
+	local digits = platformUserId:gsub("^0+", "")
+	local maxId = PlatformShellInviteService.MAX_PLATFORM_USER_ID
+
+	return #digits > 0 and (#digits < #maxId or #digits == #maxId and digits <= maxId)
 end
 
-function PlatformShellInviteService.isSamePlatformFamilyShellTarget(normalizedPlayerInfo)
-	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
-	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(normalizedPlayerInfo) or PlatformIdentityUtils.UnknownFamily
-	local targetPlatformUserId = PlatformIdentityUtils.resolvePlatformUserId(normalizedPlayerInfo)
-	local hasPlatformUserId = not string.isNilOrEmpty(targetPlatformUserId)
-	local sameFamily = PlatformShellInviteService.isKnownPlatformFamily(currentFamily) and PlatformShellInviteService.isKnownPlatformFamily(targetFamily) and currentFamily == targetFamily
+function PlatformShellInviteService.canHandleShellInvite(playerInfo)
+	if not PlatformShellInviteService:isSupported() or PlatformShellInviteService.isShellActivityInviteDisabledByGm() then
+		return false
+	end
 
-	return sameFamily == true, {
+	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
+	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo) or PlatformIdentityUtils.UnknownFamily
+	local targetPlatformUserId = PlatformIdentityUtils.resolvePlatformUserId(playerInfo)
+	local hasValidPlatformUserId = PlatformShellInviteService.isValidPlatformUserId(targetPlatformUserId)
+	local eligible = PlatformIdentityUtils.isConsoleFamily(currentFamily) and targetFamily == currentFamily and hasValidPlatformUserId
+
+	return eligible, {
 		currentFamily = currentFamily,
 		targetFamily = targetFamily,
 		targetPlatformUserId = targetPlatformUserId,
-		hasPlatformUserId = hasPlatformUserId
+		hasValidPlatformUserId = hasValidPlatformUserId
 	}
 end
 
@@ -275,6 +287,8 @@ function PlatformShellInviteService.sendShellActivityInviteWithToken(tokenType, 
 		return
 	end
 
+	local isPlayStation = PlatformBridgeLuaFacade.GetPlatformFamily() == PlatformIdentityUtils.Family.PlayStation
+
 	local function callback(success, result, message)
 		if inflight then
 			inflight[targetPlatformUserId] = nil
@@ -285,7 +299,7 @@ function PlatformShellInviteService.sendShellActivityInviteWithToken(tokenType, 
 		end
 
 		if not success then
-			logger:warn("Shell invite 发送失败 tokenType=%s result=%s message=%s", tostring(tokenType), tostring(result), tostring(message))
+			logger:error("Shell invite 发送失败 tokenType=%s result=%s message=%s", tostring(tokenType), tostring(result), tostring(message))
 
 			return
 		end
@@ -295,7 +309,7 @@ function PlatformShellInviteService.sendShellActivityInviteWithToken(tokenType, 
 		end
 	end
 
-	if PlatformBridgeLuaFacade.GetPlatformFamily() == PlatformIdentityUtils.Family.PlayStation then
+	if isPlayStation then
 		PlayStationSessionLuaFacade.SendInvitation(targetPlatformUserId, connectionString, 0, callback)
 	else
 		XboxActivityLuaFacade.SendMultiplayerActivityInvite(targetPlatformUserId, connectionString, true, tokenType, 0, callback)
@@ -310,7 +324,13 @@ function PlatformShellInviteService.dispatchShellActivityPublish(tokenType, targ
 	local owner = PlatformBridgeLuaFacade.GetSignedInUserId()
 
 	PlayStationPlayerSessionService:prepareForInvite(function(success)
-		if not success or owner ~= PlatformBridgeLuaFacade.GetSignedInUserId() then
+		local isSameOwner = owner == PlatformBridgeLuaFacade.GetSignedInUserId()
+
+		if not success or not isSameOwner then
+			if not success and isSameOwner then
+				logger:error("Shell invite prepare PlayerSession failed tokenType=%s", tokenType)
+			end
+
 			local inflight = PlatformShellInviteService.state.inFlightShellInvitesByTokenType[tokenType]
 
 			if inflight ~= nil then
@@ -343,12 +363,14 @@ function PlatformShellInviteService.dispatchShellActivityToken(tokenType, target
 end
 
 function PlatformShellInviteService:sendShellActivityInvite(tokenType, playerInfo, options)
-	if not PlatformShellInviteService.isPlatformSupported() or not PlatformShellInviteService.supportsShellInvites() then
+	local eligible, identity = PlatformShellInviteService.canHandleShellInvite(playerInfo)
+
+	if not identity then
 		return false
 	end
 
-	if PlatformShellInviteService.isShellActivityInviteDisabledByGm() then
-		logger:info("sendShellActivityInvite GM disabled, fallback to game invite tokenType=%s", tostring(tokenType))
+	if not eligible then
+		logger:info("Shell invite fallback: tokenType=%s currentFamily=%s targetFamily=%s hasValidPlatformUserId=%s", tostring(tokenType), tostring(identity.currentFamily), tostring(identity.targetFamily), tostring(identity.hasValidPlatformUserId))
 
 		return false
 	end
@@ -366,32 +388,13 @@ function PlatformShellInviteService:sendShellActivityInvite(tokenType, playerInf
 	end
 
 	local normalizedPlayerInfo = PlatformShellInviteService.buildNormalizedPlayerInfo(playerInfo)
-	local sameFamily, familyContext = PlatformShellInviteService.isSamePlatformFamilyShellTarget(normalizedPlayerInfo)
 	local targetKey = PlatformShellInviteService.resolveTargetKey(normalizedPlayerInfo)
 
 	if tokenType == PlatformShellConst.TokenType.InviteEnterPhotoWorld then
-		logger:info("[PHOTO_SHELL] sendShellActivityInvite sameFamily=%s currentFamily=%s targetFamily=%s hasPlatformUserId=%s targetKey=%s", tostring(sameFamily), tostring(familyContext.currentFamily), tostring(familyContext.targetFamily), tostring(familyContext.hasPlatformUserId == true), tostring(targetKey))
+		logger:info("[PHOTO_SHELL] sendShellActivityInvite currentFamily=%s targetFamily=%s targetKey=%s", tostring(identity.currentFamily), tostring(identity.targetFamily), tostring(targetKey))
 	end
 
-	if not sameFamily then
-		logger:info("Shell invite fallback: tokenType=%s samePlatformFamilyOnly currentFamily=%s targetFamily=%s hasPlatformUserId=%s", tostring(tokenType), tostring(familyContext.currentFamily), tostring(familyContext.targetFamily), tostring(familyContext.hasPlatformUserId == true))
-
-		return false
-	end
-
-	local targetPlatformUserId = PlatformIdentityUtils.resolvePlatformUserId(normalizedPlayerInfo)
-
-	if string.isNilOrEmpty(targetPlatformUserId) then
-		PlatformShellInviteService._logShellInviteIdentity("error", "Shell invite missing target platformUserId", tokenType, normalizedPlayerInfo, targetKey)
-
-		return true
-	end
-
-	if string.isNilOrEmpty(targetKey) then
-		PlatformShellInviteService._logShellInviteIdentity("error", "Shell invite missing targetKey", tokenType, normalizedPlayerInfo, targetKey)
-
-		return true
-	end
+	local targetPlatformUserId = identity.targetPlatformUserId
 
 	PlatformShellInviteService._logShellInviteIdentity("info", "Shell invite resolved target", tokenType, normalizedPlayerInfo, targetKey)
 

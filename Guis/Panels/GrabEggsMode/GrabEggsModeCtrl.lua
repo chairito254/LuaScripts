@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\GrabEggsModeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\GrabEggsModeCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsModeCtrl")
 local MessageName = require("Const.MessageName")
@@ -31,7 +31,7 @@ local MODE_PVP = 1
 local MODE_PVE = 2
 local TICKET_LACK_COLOR = CS.UnityEngine.Color(0.996, 0.463, 0.463, 1)
 local ROB_EGG_PVP_BAG_LOCKED_TIP_KEY = "GRAB_EGG_PVP_TXT_2"
-local PVP_MODE_LOCKED_TIP_KEY = "UP_COMING"
+local PVP_MODE_LOCKED_TIP_KEY = "GRAB_EGG_PVP_END_S2"
 local NOVICE_PROTECTION_MAIN_TEXT_KEY = "GRAB_EGG_NOVICEPROTECTION_MAIN"
 local NOVICE_PROTECTION_TIPS_TEXT_KEY = "GRAB_EGG_NOVICEPROTECTION_TIPS"
 local RANK_SCORE_DOUBLE_TIPS_TEXT_KEY = "GRAB_EGG_RANK_SCORE_DOUBLE_TIPS"
@@ -87,6 +87,10 @@ GrabEggsModeCtrl.messages = {
 	},
 	[MessageName.GRAB_EGG_RANK_CHANGED] = {
 		"onRankChanged",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
 		true
 	},
 	[MessageName.MONEY_COUNT_CHANGE] = {
@@ -146,7 +150,7 @@ function GrabEggsModeCtrl:addListener()
 		self:close()
 	end
 
-	self:bindCloseButton()
+	self:bindCloseButton(self.view.btnBackUButton)
 
 	function self.view.btnGoToUButton.luaClick()
 		self:onBtnConfirmClick()
@@ -433,11 +437,17 @@ function GrabEggsModeCtrl:tickTimeLimit()
 	end
 
 	local canEnter = self.model:checkRobEggCanEnter(self.modeData.sceneId, difData.difficultLv)
+	local seasonEntryClosedText = self.model:getSeasonEntryClosedText(self.modeData.sceneId)
+	local modeStateChanged = self._lastCanEnter == nil or self._lastCanEnter ~= canEnter
+	local seasonStateChanged = self._lastSeasonEntryClosedText ~= seasonEntryClosedText
 
-	if self._lastCanEnter == nil or self._lastCanEnter ~= canEnter then
-		self._lastCanEnter = canEnter
+	self._lastCanEnter = canEnter
+	self._lastSeasonEntryClosedText = seasonEntryClosedText
 
+	if modeStateChanged then
 		self:refreshSelectedMode()
+	elseif seasonStateChanged then
+		self:refreshEntryPresentation()
 	end
 end
 
@@ -449,6 +459,27 @@ function GrabEggsModeCtrl:onCommonSwitchStateChanged()
 	self._lastCanEnter = nil
 
 	self:refreshSelectedMode()
+end
+
+function GrabEggsModeCtrl:onRobEggSeasonChanged()
+	if not self:checkUIShow() then
+		return
+	end
+
+	if not self.modeData then
+		return
+	end
+
+	local difData = self:getSelectedDifficultData()
+
+	if not difData then
+		return
+	end
+
+	self._lastCanEnter = self.model:checkRobEggCanEnter(self.modeData.sceneId, difData.difficultLv)
+	self._lastSeasonEntryClosedText = self.model:getSeasonEntryClosedText(self.modeData.sceneId)
+
+	self:refreshEntryPresentation()
 end
 
 function GrabEggsModeCtrl:onEggGameSuccessTimesChanged()
@@ -717,7 +748,7 @@ function GrabEggsModeCtrl:isSelectedRankScoreLimited()
 end
 
 function GrabEggsModeCtrl:isSelectedRankScoreDoubleAvailable()
-	return GrabEggsRankUtils.isRankScoreDoubleAvailable() and not self:isSelectedRankScoreLimited()
+	return not self._isEntryClosedBannerVisible and GrabEggsRankUtils.isRankScoreDoubleAvailable() and not self:isSelectedRankScoreLimited()
 end
 
 function GrabEggsModeCtrl:refreshNoviceProtectionView()
@@ -1044,19 +1075,17 @@ function GrabEggsModeCtrl:refreshSelectedDifficult()
 	ClientTextUtils.setText(self.view.txtNameUSDFText, pg.getGameString("GRAB_EGG_MODE_FIRSTREWARD"))
 	self.view.rewardList:SetList(difData.rewards)
 
-	local modeCanEnter, modeResult, TimeLimit = self.model:getModeLockResult(self.modeData.sceneId, difData.difficultLv)
+	local modeCanEnter, _, timeLimit = self.model:getModeLockResult(self.modeData.sceneId, difData.difficultLv)
 
-	self.view.rootUWidget:TryChangePage("TimeLimit", TimeLimit)
-
-	if TimeLimit == 1 then
-		ClientTextUtils.setText(self.view.textTimeTips, self.model:getLockTipFinalText(modeResult, self.modeData.sceneId))
-	else
-		local canEnter, _ = self.model:checkRobEggCanEnter(self.modeData.sceneId, difData.difficultLv)
-
-		self.view.btnGoToUButton:TryChangePage("LockState", canEnter and 0 or 1)
+	if timeLimit ~= 1 then
+		self.view.btnGoToUButton:TryChangePage("LockState", modeCanEnter and 0 or 1)
 	end
 
 	self:refreshTicketView(modeCanEnter)
+	self:refreshEntryPresentation()
+end
+
+function GrabEggsModeCtrl:refreshEntryPresentation()
 	self:refreshGoToButtonState()
 	self:refreshNoviceProtectionView()
 	self:refreshRankScoreDoubleView(false)
@@ -1077,6 +1106,22 @@ function GrabEggsModeCtrl:getGoToDisabledText(difData)
 	if not canEnter and result.lackTime then
 		return result.requiredTimeRange or self.model:getLockTipFinalText(result, sceneId)
 	end
+
+	local seasonEntryClosedText = self.model:getSeasonEntryClosedText(sceneId)
+
+	if seasonEntryClosedText then
+		if not canEnter then
+			return self.model:getLockTipFinalText(result, sceneId)
+		end
+
+		local membersMatch, reason = self.model:checkMemberLvMatch(difData)
+
+		if not membersMatch then
+			return reason
+		end
+
+		return seasonEntryClosedText
+	end
 end
 
 function GrabEggsModeCtrl:refreshGoToButtonState()
@@ -1090,16 +1135,48 @@ function GrabEggsModeCtrl:refreshGoToButtonState()
 		return
 	end
 
+	local sceneId = self.modeData.sceneId
+	local _, modeResult, timeLimit = self.model:getModeLockResult(sceneId, difData.difficultLv)
+	local seasonEntryClosedText = self.model:getSeasonEntryClosedText(sceneId)
 	local disabledText = self:getGoToDisabledText(difData)
-	local canGoTo = disabledText == nil
+	local showClosedBanner = timeLimit == 1 or seasonEntryClosedText ~= nil
+
+	self._isEntryClosedBannerVisible = showClosedBanner
+
+	self.view.rootUWidget:TryChangePage("TimeLimit", showClosedBanner and 1 or 0)
+
+	if showClosedBanner then
+		local bannerText
+
+		if seasonEntryClosedText then
+			bannerText = disabledText
+
+			if not bannerText or bannerText == "" then
+				bannerText = seasonEntryClosedText
+			end
+		else
+			bannerText = self.model:getLockTipFinalText(modeResult, sceneId)
+		end
+
+		ClientTextUtils.setText(self.view.textTimeTips, bannerText or "")
+		self:hideRankScoreDoubleReminder(false)
+	else
+		ClientTextUtils.setText(self.view.textTimeTips, "")
+	end
+
+	local canGoTo = not showClosedBanner and disabledText == nil
 
 	self.view.btnGoToUButton.interactable = canGoTo
 	self.view.btnGoToUButton.visualInteractable = canGoTo
 
-	local warningText = disabledText
+	local warningText
 
-	if not warningText and self:isSelectedRankScoreLimited() then
-		warningText = pg.getGameString("GRAB_EGG_RANK_SCORE_LIMIT_MAIN")
+	if not showClosedBanner then
+		warningText = disabledText
+
+		if not warningText and self:isSelectedRankScoreLimited() then
+			warningText = pg.getGameString("GRAB_EGG_RANK_SCORE_LIMIT_MAIN")
+		end
 	end
 
 	local showWarning = warningText ~= nil
@@ -1165,8 +1242,8 @@ function GrabEggsModeCtrl:showRankScoreLimitConfirm(sceneId, difficulty)
 
 		self:onBtnConfirmClick(true)
 	end, false, clearConfirm, nil, nil, {
-		hint = true,
 		textLocalized = true,
+		hint = true,
 		hintDesc = pg.getGameString("SKIPDIALOGUE_TODAY"),
 		hintCb = function(isSelected)
 			hideToday = isSelected
@@ -1300,8 +1377,8 @@ function GrabEggsModeCtrl:renderTalentItem(button, index, data)
 		self.selectUButton = button
 
 		local openInfo = {
-			autoHor = true,
 			singleDisplay = true,
+			autoHor = true,
 			targetRect = button,
 			data = data,
 			onCallback = function(isLearn)

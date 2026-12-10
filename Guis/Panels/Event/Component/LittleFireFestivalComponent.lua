@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\LittleFireFestivalComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\LittleFireFestivalComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("LittleFireFestivalComponent")
 local Class = require("Core.Framework.Class")
@@ -12,6 +12,8 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
 local EventContainerComponent = require("Guis.Panels.Event.Component.EventContainerComponent")
 local LittleFireFestivalComponent = Class.LightClass("LittleFireFestivalComponent", EventContainerComponent)
+
+LittleFireFestivalComponent.pageBgm = "BGM_Christmas_Event"
 
 local function setTabHandsVisible(handLTransform, handRTransform)
 	if handLTransform then
@@ -28,7 +30,7 @@ function LittleFireFestivalComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.rootUComponent = self.objectReference:GetRefValue("rootUComponent")
 	self.eventTitleUContainer = self.objectReference:GetRefValue("eventTitleUContainer")
 	self.rewardUList = self.objectReference:GetRefValue("rewardUList")
@@ -36,16 +38,16 @@ function LittleFireFestivalComponent:findObjects()
 	self.tab2UButton = self.objectReference:GetRefValue("tab2UButton")
 	self.tab1Animation = self.tab1UButton and self.tab1UButton:GetComponent("Animation")
 	self.tab2Animation = self.tab2UButton and self.tab2UButton:GetComponent("Animation")
-	self.tab1HandLTransform = self.tab1UButton and self.tab1UButton.transform:Find("Widget/Icon/HandL")
-	self.tab1HandRTransform = self.tab1UButton and self.tab1UButton.transform:Find("Widget/Icon/HandR")
-	self.tab2HandLTransform = self.tab2UButton and self.tab2UButton.transform:Find("Widget/Icon/HandL")
-	self.tab2HandRTransform = self.tab2UButton and self.tab2UButton.transform:Find("Widget/Icon/HandR")
 
-	local tab1BgSelTransform = self.tab1UButton and self.tab1UButton.transform:Find("Widget/BgSel")
-	local tab2BgSelTransform = self.tab2UButton and self.tab2UButton.transform:Find("Widget/BgSel")
+	local tab1Refs = self.tab1UButton and self.tab1UButton:GetComponent("ObjectReference")
+	local tab2Refs = self.tab2UButton and self.tab2UButton:GetComponent("ObjectReference")
 
-	self.tab1BgSelUImage = tab1BgSelTransform and tab1BgSelTransform:GetComponent("UImage")
-	self.tab2BgSelUImage = tab2BgSelTransform and tab2BgSelTransform:GetComponent("UImage")
+	self.tab1HandLTransform = tab1Refs and tab1Refs:GetRefValue("handLTransform")
+	self.tab1HandRTransform = tab1Refs and tab1Refs:GetRefValue("handRTransform")
+	self.tab2HandLTransform = tab2Refs and tab2Refs:GetRefValue("handLTransform")
+	self.tab2HandRTransform = tab2Refs and tab2Refs:GetRefValue("handRTransform")
+	self.tab1BgSelUImage = tab1Refs and tab1Refs:GetRefValue("bgSelUImage")
+	self.tab2BgSelUImage = tab2Refs and tab2Refs:GetRefValue("bgSelUImage")
 	self.progressUProgress = self.objectReference:GetRefValue("progressUProgress")
 	self.totalNumTitleqUBaseText = self.objectReference:GetRefValue("totalNumTitleqUBaseText")
 	self.totalNumTxt = self.objectReference:GetRefValue("totalNumTxt")
@@ -95,15 +97,18 @@ function LittleFireFestivalComponent:refreshPage()
 
 	self:setEventTitle(self.eventTitleUContainer, eventEndDayTime)
 	self:refreshTxt()
-	self:refreshRewardList()
-	self:refreshProgress()
+
+	local currentNote = self.model:getLittleFireProgress(self.eventId, self.isPersonal) or 0
+
+	self:refreshRewardList(currentNote)
+	self:refreshProgress(currentNote)
 	self:refreshRedDot()
 end
 
 function LittleFireFestivalComponent:refreshRedDot()
 	local personalStyle = ClientActivityUtils.getLittleFirePersonProgressRedDotStyle(true)
 	local globalStyle = ClientActivityUtils.getLittleFirePersonProgressRedDotStyle(false)
-	local manualTaskStyle = ClientActivityUtils.getLittleFirePersonManualTaskRedDotStyle()
+	local manualTaskStyle = ClientActivityUtils.getLittleFirePersonManualTaskRedDotStyle(self.eventId)
 
 	pg.global.setRedDot(string.format(RedDotConst.RedDotPath.EVENT_LITTLE_FIRE_PERSON_PROGRESS_TAB, 1), self.tab1UButton, personalStyle ~= RedDotConst.RedDotStyle.NONE, personalStyle)
 	pg.global.setRedDot(string.format(RedDotConst.RedDotPath.EVENT_LITTLE_FIRE_PERSON_PROGRESS_TAB, 2), self.tab2UButton, globalStyle ~= RedDotConst.RedDotStyle.NONE, globalStyle)
@@ -169,11 +174,13 @@ function LittleFireFestivalComponent:refreshTxt()
 	end
 
 	if btn2Txt2 then
-		ClientTextUtils.setText(btn2Txt2, pg.getGameString("FIRE_TASK_REWARD"))
+		local received, total = ClientActivityUtils.getLittleFireDailyTaskRewardProgress(self.eventId)
+
+		ClientTextUtils.setText(btn2Txt2, pg.getFormatText(pg.getGameString("FIRE_TASK_REWARD"), received, total))
 	end
 end
 
-function LittleFireFestivalComponent:refreshProgress()
+function LittleFireFestivalComponent:refreshProgress(currentNote)
 	local activityData = self:_getActivityData()
 
 	if not activityData then
@@ -182,12 +189,10 @@ function LittleFireFestivalComponent:refreshProgress()
 		return
 	end
 
-	local currentNote = self.model:getLittleFireProgress(self.eventId, self.isPersonal) or 0
-	local totalNote = ClientActivityUtils.getCommonMaxProgress(self.eventId, self.isPersonal) or 0
-	local normalizedValue = totalNote > 0 and currentNote / totalNote or 0
+	if self.progressUProgress and not self.useSegmentProgress then
+		local totalNote = ClientActivityUtils.getCommonMaxProgress(self.eventId, self.isPersonal) or 0
 
-	if self.progressUProgress then
-		self.progressUProgress.normalizedValue = normalizedValue
+		self.progressUProgress.normalizedValue = totalNote > 0 and currentNote / totalNote or 0
 	end
 
 	if self.totalNumTxt then
@@ -195,14 +200,47 @@ function LittleFireFestivalComponent:refreshProgress()
 	end
 end
 
-function LittleFireFestivalComponent:refreshRewardList()
+function LittleFireFestivalComponent:refreshRewardList(currentNote)
 	if not self.rewardUList then
 		return
 	end
 
 	local rewardList = self.model:getLittleFireRewardTask(self.eventId, self.isPersonal)
+	local template = self.rewardUList:GetTemplateCount() > 0 and self.rewardUList:GetTemplateItem(0)
+	local refs = template and template:GetComponent("ObjectReference")
+
+	self.useSegmentProgress = refs and refs:GetRefValue("progressUProgress") ~= nil
+
+	if self.useSegmentProgress then
+		if self.progressUProgress then
+			self.progressUProgress:SetActive(false)
+		end
+
+		self:prepareProgressSegments(rewardList, currentNote)
+	end
 
 	self.rewardUList:SetList(rewardList)
+end
+
+function LittleFireFestivalComponent:prepareProgressSegments(rewards, currentNote)
+	if #rewards == 0 then
+		return
+	end
+
+	table.insert(rewards, 1, {
+		target = 0,
+		isProgressStart = true
+	})
+
+	for i, node in ipairs(rewards) do
+		local nextNode = rewards[i + 1]
+
+		if nextNode then
+			local span = nextNode.target - node.target
+
+			node.segmentFill = span > 0 and math.max(0, math.min(1, (currentNote - node.target) / span)) or 0
+		end
+	end
 end
 
 function LittleFireFestivalComponent:renderRewardItem(button, index, data)
@@ -214,21 +252,40 @@ function LittleFireFestivalComponent:renderRewardItem(button, index, data)
 	local taskState = data.taskState
 	local canReceive = taskState == ActivityConst.TaskState.Finihed_CanRecv
 	local hasReceived = taskState == ActivityConst.TaskState.Received or taskState == ActivityConst.TaskState.Received_SendMail
-	local rewards = LuaUIUtils.getRewardItemByDropId(award, hasReceived, canReceive)
 	local targetNum = data.target
 
 	pg.global.setRedDot(string.format(RedDotConst.RedDotPath.EVENT_LITTLE_FIRE_PERSON_PROGRESS_REWARD, index), button, canReceive, RedDotConst.RedDotStyle.REWARD)
-
-	iconUImage.url = LuaUIUtils.getIconByItemId(rewards and rewards[1] and rewards[1].id)
-
-	if rewardNumUBaseText then
-		ClientTextUtils.setText(rewardNumUBaseText, rewards and rewards[1] and rewards[1].num)
-	end
 
 	if self.isPersonal then
 		ClientTextUtils.setText(txtNameUBaseText, targetNum)
 	else
 		ClientTextUtils.setText(txtNameUBaseText, self:_formatProgressNumber(targetNum))
+	end
+
+	if self.useSegmentProgress then
+		local typeIndex = data.isProgressStart and 0 or data.segmentFill ~= nil and 1 or 2
+
+		button:TryChangePage("type", typeIndex)
+
+		local progress = objectReference:GetRefValue("progressUProgress")
+
+		progress.normalizedValue = data.segmentFill or 0
+
+		button:SetInteractableNoNavRefresh(not data.isProgressStart)
+
+		if data.isProgressStart then
+			button.luaClick = nil
+
+			return
+		end
+	end
+
+	local rewards = LuaUIUtils.getRewardItemByDropId(award, hasReceived, canReceive)
+
+	iconUImage.url = LuaUIUtils.getIconByItemId(rewards and rewards[1] and rewards[1].id)
+
+	if rewardNumUBaseText then
+		ClientTextUtils.setText(rewardNumUBaseText, rewards and rewards[1] and rewards[1].num)
 	end
 
 	local state = 0
@@ -239,11 +296,12 @@ function LittleFireFestivalComponent:renderRewardItem(button, index, data)
 		state = 2
 	end
 
+	button:TryChangePage("State", 0)
 	button:TryChangePage("State", state)
 
 	if canReceive then
 		function button.luaClick()
-			self:receiveAllProgressRewards()
+			self:receiveAllProgressRewards(data.taskGroupId)
 		end
 	else
 		function button.luaClick()
@@ -266,16 +324,12 @@ function LittleFireFestivalComponent:showRewardItemTip(button, rewards)
 	})
 end
 
-function LittleFireFestivalComponent:receiveAllProgressRewards()
-	local rewardList = self.model:getLittleFireRewardTask(self.eventId, self.isPersonal)
-
-	for _, taskInfo in ipairs(rewardList) do
-		if taskInfo.taskState == ActivityConst.TaskState.Finihed_CanRecv and taskInfo.taskGroupId then
-			pg.me:reqActReceiveGroupTaskReward(taskInfo.taskGroupId, self.eventId)
-
-			return
-		end
+function LittleFireFestivalComponent:receiveAllProgressRewards(taskGroupId)
+	if not taskGroupId or taskGroupId <= 0 then
+		return
 	end
+
+	pg.me:reqActReceiveGroupTaskReward(taskGroupId, self.eventId)
 end
 
 function LittleFireFestivalComponent:onClickTab(tabIndex)
@@ -337,7 +391,13 @@ function LittleFireFestivalComponent:onClickTab(tabIndex)
 end
 
 function LittleFireFestivalComponent:onClickManualEntry(tabIndex)
-	pg.global.ui:open(UIConst.UI_ID_LITTLE_FIRE_GARDEN_MANUAL, {
+	local manualId = UIConst.UI_ID_LITTLE_FIRE_GARDEN_MANUAL
+
+	if self.refUContainer == self.ctrl.view.starCelebrationUContainer then
+		manualId = UIConst.UI_ID_EVENT_ARK_STAR_CELEBRATION
+	end
+
+	pg.global.ui:open(manualId, {
 		eventId = self.eventId,
 		tab = tabIndex
 	})

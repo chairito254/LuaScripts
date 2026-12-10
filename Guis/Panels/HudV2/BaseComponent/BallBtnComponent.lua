@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\BallBtnComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\BallBtnComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("BallBtnComponent")
 local Class = require("Core.Framework.Class")
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -28,6 +29,10 @@ BallBtnComponent.CAPTURE_ENTRY_STATE = {
 BallBtnComponent.FAST_THROW_DRAG_THRESHOLD = 0.2
 BallBtnComponent.FAST_THROW_READY_TIMEOUT = 2
 BallBtnComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshBallVisible",
+		true
+	},
 	[MessageName.CATCH_MODE_CHANGE_UI] = {
 		"onCatchModeChange",
 		true
@@ -76,6 +81,40 @@ function BallBtnComponent:onCtor(info)
 	self._captureEntryHandoffFrameId = nil
 	self._captureEntryIgnoreNextClick = false
 	self.selectedItemId = 0
+
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function BallBtnComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
 end
 
 function BallBtnComponent:findObjects()
@@ -628,7 +667,7 @@ function BallBtnComponent:_cancelCaptureEntryGesture(exitCatchMode)
 	return true
 end
 
-function BallBtnComponent:refreshBallVisible()
+function BallBtnComponent:isBallSceneVisible()
 	local visible = true
 
 	if ClientUtils.isInDouYinOfflineScene() then
@@ -647,11 +686,25 @@ function BallBtnComponent:refreshBallVisible()
 		end
 	end
 
-	self.curBallBtn:SetActive(visible)
+	return visible
+end
+
+function BallBtnComponent:refreshBallVisible()
+	if not self.transform then
+		self:refreshUIVisible()
+
+		return
+	end
+
+	self.curBallBtn:SetActive(self:isBallSceneVisible())
 end
 
 function BallBtnComponent:setCancelMode(isInCancelMode)
 	self.isInCancelMode = isInCancelMode
+
+	if not self.panelBallUComponent then
+		return
+	end
 
 	local cancelState = 0
 
@@ -690,6 +743,14 @@ end
 
 function BallBtnComponent:refreshUIVisible()
 	local uiVisible = self:getUIVisible()
+
+	if not self.transform then
+		if uiVisible and self:isBallSceneVisible() then
+			self:tryShowComponent()
+		end
+
+		return
+	end
 
 	LuaUIUtils.setUIVisible(self.curBallBtn, uiVisible)
 end
@@ -755,6 +816,10 @@ end
 function BallBtnComponent:_renderSelectedItem(itemId)
 	self.selectedItemId = itemId or 0
 
+	if not self.transform then
+		return
+	end
+
 	if self.selectedItemId ~= 0 then
 		self.iconUImage.url = LuaUIUtils.getIconByItemId(self.selectedItemId)
 
@@ -798,7 +863,10 @@ function BallBtnComponent:refreshSelectedItem(itemId)
 	end
 
 	self:_renderSelectedItem(itemId)
-	pg.global.prefsCacheUtils:setInt(ClientConst.PrefKey.CatchSelectItemId, self.selectedItemId)
+
+	if self.selectedItemId ~= 0 then
+		pg.global.prefsCacheUtils:setInt(ClientConst.PrefKey.CatchSelectItemId, self.selectedItemId)
+	end
 
 	if pg.game.controller.onHandleSwitchProp then
 		pg.game.controller:onHandleSwitchProp()

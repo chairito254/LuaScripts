@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\Component\\WorkShopCostumeDesignComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\Component\\WorkShopCostumeDesignComponent.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -7,6 +7,7 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local UIConst = require("Const.UIConst")
 local AppearancePointEnum = require("Data.appearance_point_enum")
+local AppearancePointData = require("Data.appearance_point_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
 local AppearanceData = require("Data.appearance_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -208,13 +209,20 @@ end
 function WorkShopCostumeDesignComponent:refreshSlotList()
 	local entity = self.model.avatarScene:getCurEntity()
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
-		local clothesId = entity:getAppearanceConfigId(partId)
-		local index = partId - 11
+	for index = 0, self.ctrl.slotOptionComponent.slotUList.itemCount - 1 do
 		local data = self.ctrl.slotOptionComponent.slotUList:GetData(index)
+		local partId = data.slotId
+		local clothesId = entity:getAppearanceConfigId(partId, false)
 
-		if clothesId == 0 or not LuaUIUtils.isClothesBelongToSlot(clothesId, partId) then
-			data.state = LuaUIUtils.SLOT_STATE.EMPTY
+		data.state = LuaUIUtils.getClothesSlotState(partId, clothesId)
+
+		local pointData = AppearancePointData[partId]
+		local locked = data.state == LuaUIUtils.SLOT_STATE.LOCKED
+
+		data.costItemId = locked and pointData.costType or nil
+		data.costNum = locked and pointData.costNum or nil
+
+		if data.state ~= LuaUIUtils.SLOT_STATE.HAVE then
 			data.clothesId = 0
 			data.icon = nil
 			data.quality = nil
@@ -294,7 +302,7 @@ function WorkShopCostumeDesignComponent:refreshClothes(isPreview)
 	local entity = self.model.avatarScene:getCurEntity()
 	local modelView = entity.eModel.modelModelView
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = entity:getAppearanceConfigId(partId, isPreview)
 		local data = AppearanceData[clothesId]
 

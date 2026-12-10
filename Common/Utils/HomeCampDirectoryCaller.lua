@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampDirectoryCaller.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampDirectoryCaller.lua
 
 local CommonSwitch = require("Common.CommonSwitch")
 local CallbackHandler = require("Core.Common.CallbackHandler")

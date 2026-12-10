@@ -1,146 +1,146 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_GrassEnergy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_GrassEnergy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_GrassEnergy = {
 	behavior = {
 		agenttype = "PetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_GrassEnergy",
 		version = 324,
 		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_GrassEnergy",
 		properties = {},
 		pars = {
 			{
 				type = "bool",
+				name = "tShow50PCBubble",
 				value = "false",
-				const = false,
-				name = "tShow50PCBubble"
+				const = false
 			},
 			{
 				type = "bool",
+				name = "tShow20PCBubble",
 				value = "false",
-				const = false,
-				name = "tShow20PCBubble"
+				const = false
 			},
 			{
 				type = "float",
+				name = "CurrentDistToTarget",
 				value = "0",
-				const = 0,
-				name = "CurrentDistToTarget"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "CurrentEP",
 				value = "0",
-				const = 0,
-				name = "CurrentEP"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "CurrentHpPercent",
 				value = "0",
-				const = 0,
-				name = "CurrentHpPercent"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "Weight_JumpBack",
 				value = "0",
-				const = 0,
-				name = "Weight_JumpBack"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "Weight_RunBack",
 				value = "0",
-				const = 0,
-				name = "Weight_RunBack"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "Weight_Skill",
 				value = "0",
-				const = 0,
-				name = "Weight_Skill"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "Weight_CommonAttack",
 				value = "0",
-				const = 0,
-				name = "Weight_CommonAttack"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "Weight_NothingToDo",
 				value = "0",
-				const = 0,
-				name = "Weight_NothingToDo"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "maxSkillDist",
 				value = "0",
-				const = 0,
-				name = "maxSkillDist"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "skillStopDist",
 				value = "0",
-				const = 0,
-				name = "skillStopDist"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "goBackDist",
 				value = "0",
-				const = 0,
-				name = "goBackDist"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "tNewTargetForCatchMode",
 				value = "0",
-				const = 0,
-				name = "tNewTargetForCatchMode"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "CurrentBoxDistToTarget",
 				value = "0",
-				const = 0,
-				name = "CurrentBoxDistToTarget"
+				const = 0
 			},
 			{
 				type = "int",
+				name = "tAngryPrepare",
 				value = "0",
-				const = 0,
-				name = "tAngryPrepare"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "tDrowningDepth",
 				value = "0",
-				const = 0,
-				name = "tDrowningDepth"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "tFlyHeight",
 				value = "0",
-				const = 0,
-				name = "tFlyHeight"
+				const = 0
 			},
 			{
 				type = "float",
+				name = "tVerticalDistToTgt",
 				value = "0",
-				const = 0,
-				name = "tVerticalDistToTgt"
+				const = 0
 			},
 			{
 				type = "string",
+				name = "tSkillPlan",
 				value = "0",
-				const = "0",
-				name = "tSkillPlan"
+				const = "0"
 			},
 			{
 				type = "int",
+				name = "tSkillUsed",
 				value = "0",
-				const = 0,
-				name = "tSkillUsed"
+				const = 0
 			},
 			{
 				type = "string",
+				name = "tCurrentTactics",
 				value = "0",
-				const = "0",
-				name = "tCurrentTactics"
+				const = "0"
 			}
 		},
 		attachments = {},
@@ -2412,11 +2412,11 @@ local ST_Monster_AutoCombat_NpcChallenge_GrassEnergy = {
 																														},
 																														attachments = {
 																															{
-																																precondition = true,
 																																id = "356",
-																																class = "Precondition",
 																																transition = false,
 																																effector = false,
+																																precondition = true,
+																																class = "Precondition",
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"

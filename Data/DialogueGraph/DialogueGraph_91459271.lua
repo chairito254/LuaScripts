@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91459271.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91459271.lua
 
 return {
 	dialogueId = 91459271,
@@ -47,7 +47,7 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -97,12 +97,12 @@ return {
 				staticIdVInput = 91453210
 			},
 			fields = {
-				reactPreset = 0,
-				nodeMode = 0,
-				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
-				resetOrientation = true
+				resetOrientation = true,
+				reactPreset = 0,
+				nodeMode = 0,
+				enableGroupLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -150,6 +150,11 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120180,
@@ -158,8 +163,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -201,6 +205,11 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120180,
@@ -209,8 +218,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -235,6 +243,11 @@ return {
 				}
 			},
 			fields = {
+				portCount = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120180,
@@ -243,8 +256,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 2
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -315,6 +327,11 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120180,
@@ -323,8 +340,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -349,6 +365,11 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120180,
@@ -357,8 +378,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -392,16 +412,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 91453210,
 				playableStateVInput = "Behav_DoubtStart",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 91453210
 			},
 			fields = {
-				entityType = 2,
 				templateId = 5120180,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"Behav_DoubtStart",
 					"Behav_DoubtLoop",
@@ -432,16 +452,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 91453210,
 				playableStateVInput = "StunStart",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 91453210
 			},
 			fields = {
-				entityType = 2,
 				templateId = 5120180,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
+				entityType = 2,
 				aniStateList = {
 					"StunStart",
 					"StunLoop",

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerNpcDuelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerNpcDuelComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -14,6 +14,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local Const = require("Common.Const.Const")
 local NPC_DUEL_EXIT_COUNTDOWN_ID = "NpcDuelExit"
 local NpcDuelCountUtils = require("Common.Utils.NpcDuelCountUtils")
+local DungeonConst = require("Common.Const.DungeonConst")
 local RealAvatarRobotData = require("Data.real_avatar_robot_data")
 local logger = require("Core.Log.LoggerManager").getLogger("ClientPlayerNpcDuelComponent")
 local ClientPlayerNpcDuelComponent = Class.Component("ClientPlayerNpcDuelComponent")
@@ -74,6 +75,8 @@ function ClientPlayerNpcDuelComponent:startNpcDuel(successCb)
 				pg.global.ui.tips:showTextTip(pg.getGameString("NPCDUEL_PET_CANNOTCONTROL"))
 			elseif ret == NoticeDef.NpcDuel_PetFormationEmpty then
 				pg.global.ui.tips:showTextTip(pg.getGameString("NPCDUEL_PET_EMPTY"))
+			elseif ret == NoticeDef.NpcDuel_ClonePetCountNotEnough then
+				pg.global.ui.tips:showTextTip(pg.getGameString("NPCDUEL_BATTLE_GAMEPLAY_COUNTNOTENOUGH"))
 			end
 		end
 	end)
@@ -289,7 +292,10 @@ function ClientPlayerNpcDuelComponent:RPC_SC_OnNpcDuelAllPetDeath(isSuccess)
 	end
 end
 
-function ClientPlayerNpcDuelComponent:RPC_SC_NpcDuelEnd(result)
+function ClientPlayerNpcDuelComponent:RPC_SC_NpcDuelEnd(endInfo)
+	local result = endInfo and endInfo.result or false
+	local reason = endInfo and endInfo.reason or 0
+
 	if pg.game.npcDuel then
 		pg.game.npcDuel:setNpcDuelEndResult(result)
 	end
@@ -300,6 +306,8 @@ function ClientPlayerNpcDuelComponent:RPC_SC_NpcDuelEnd(result)
 	end
 
 	if result == false then
+		self.endReason = endInfo.reason
+
 		self:npcDuelPlayerDie()
 	elseif pg.game.npcDuel then
 		pg.game.npcDuel:prepareExitDialogue(self.curNpcDuelId, self.curNpcDuelVariantId, true)
@@ -331,6 +339,22 @@ function ClientPlayerNpcDuelComponent:npcDuelPlayerDie()
 	self:_Rpc_RPC_SC_OnPlayerDead(Const.LIFE_DEAD, petEnt and petEnt.actorId or 0, Const.LIFE_DEAD_BY_COMBAT)
 end
 
+function ClientPlayerNpcDuelComponent:getNpcDuelFailStr()
+	local title = ""
+	local npcDuelData = NpcDuelData[self.curNpcDuelId] and NpcDuelData[self.curNpcDuelId][self.curNpcDuelVariantId]
+	local tipKey = npcDuelData and npcDuelData.NPCDuelBattleFailure
+
+	if self.endReason == DungeonConst.NPC_DUEL_END_REASON.CHALLENGE_TIMEOUT then
+		title = pg.getGameString("NPCDUEL_BATTLE_TIMEOUT")
+		tipKey = tipKey or "NPCDUEL_BATTLE_TIMEOUT_DESC"
+	else
+		title = pg.getGameString("NPCDUEL_BATTLE_FAILURE")
+		tipKey = tipKey or "NPCDUEL_BATTLE_FAILURE_DESC"
+	end
+
+	return title, pg.getGameString(tipKey)
+end
+
 function ClientPlayerNpcDuelComponent:npcDuelGetPlayerAndBotPetDieState()
 	local function collectDieState(entity)
 		local dieState = {}
@@ -346,7 +370,8 @@ function ClientPlayerNpcDuelComponent:npcDuelGetPlayerAndBotPetDieState()
 			local petInfo = pets[petId]
 
 			dieState[index] = {
-				isDie = petInfo and (petInfo.hpRatio or 0) <= 0 or false
+				isDie = petInfo and (petInfo.hpRatio or 0) <= 0 or false,
+				petId = petId
 			}
 		end
 
@@ -542,6 +567,23 @@ function ClientPlayerNpcDuelComponent:getNpcDuelBgm()
 	local npcDuelData = NpcDuelData[self.curNpcDuelId] and NpcDuelData[self.curNpcDuelId][self.curNpcDuelVariantId]
 
 	return npcDuelData and npcDuelData.battleBGM
+end
+
+function ClientPlayerNpcDuelComponent:npcDuelIsDone(npcDuelId)
+	local statue = self.npcDuelState[npcDuelId]
+
+	if self:isInEndlessMode(npcDuelId) then
+		return false
+	end
+
+	return statue == DUEL_STATUS_ALL_PASS
+end
+
+function ClientPlayerNpcDuelComponent:isInEndlessMode(npcDuelId)
+	local npcDuelData = self:getCurNpcDuelData(npcDuelId)
+	local statue = self.npcDuelState[npcDuelId]
+
+	return npcDuelData and npcDuelData.endStateDialogue == nil and statue == DUEL_STATUS_ALL_PASS
 end
 
 return ClientPlayerNpcDuelComponent

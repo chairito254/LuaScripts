@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubate\\PetFertilityIncubateModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubate\\PetFertilityIncubateModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -19,10 +19,10 @@ local AddressDataConst = require("Const.AddressDataConst")
 local PetFertilityIncubateModel = Class.LightClass("PetFertilityIncubateModel", UIModel)
 
 PetFertilityIncubateModel.BubbleType = {
-	Element = 0,
-	Quality = 3,
 	Grow = 2,
-	Char = 1
+	Char = 1,
+	Element = 0,
+	Quality = 3
 }
 PetFertilityIncubateModel.index2BubbleType = {
 	PetFertilityIncubateModel.BubbleType.Char,

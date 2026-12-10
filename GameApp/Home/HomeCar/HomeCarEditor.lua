@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeCar\\HomeCarEditor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeCar\\HomeCarEditor.lua
 
 local Class = require("Core.Framework.Class")
 local EntityEditorHistory = require("GameApp.Home.EntityEditorHistory")
@@ -198,12 +198,14 @@ function HomeCarEditor:createTemplateObjectNew(templateId, entityData, initInfo)
 		startPosition = targetPosition
 	end
 
-	startPosition = self:clampPosition(startPosition, self:getEditAreaRangeRange(homeTemplateId))
+	local boundRange = initInfo and initInfo.initBoundRange or self:getEditAreaRangeRange(homeTemplateId)
+
+	startPosition = self:clampPosition(startPosition, boundRange)
 	startRotation = startRotation or self:getWorldRotation(Quaternion.identity)
 
 	local templateEntity
 
-	templateEntity = self:createTemplateObject(homeTemplateId, startPosition, startRotation, homeObjData)
+	templateEntity = self:createTemplateObject(homeTemplateId, startPosition, startRotation, homeObjData, initInfo)
 
 	return templateEntity
 end
@@ -304,11 +306,21 @@ function HomeCarEditor:clampBlueprintGroupPosition(templateEntity, position)
 end
 
 function HomeCarEditor:onStartEditEntity()
-	if self.templateEntity then
-		self.templateEntity:setHomeEditState(ClientConst.HomeEntEffectType.Edit)
+	local group = self.templateEntity
+
+	if group then
+		group:setHomeEditState(ClientConst.HomeEntEffectType.Edit)
 	end
 
 	self:updateEditEntityState()
+
+	if group and group.className == "ClientEditorMutiEditGroupEntity" and group.placementValid == Const.HomeEditorErrorType.CrossBoundary then
+		self:moveTo(true, group:getPosition())
+
+		self.posOper = nil
+
+		self:updateEditEntityState()
+	end
 end
 
 function HomeCarEditor:updateEditEntityState()

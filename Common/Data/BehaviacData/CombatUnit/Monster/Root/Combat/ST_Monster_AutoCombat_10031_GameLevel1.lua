@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10031_GameLevel1.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10031_GameLevel1.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10031_GameLevel1 = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		version = 64,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10031_GameLevel1",
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
-				type = "float",
 				value = "0",
-				const = 0
+				type = "float",
+				const = 0,
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
-				type = "float",
 				value = "0",
-				const = 0
+				type = "float",
+				const = 0,
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
-				type = "float",
 				value = "0",
-				const = 0
+				type = "float",
+				const = 0,
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
-				type = "float",
 				value = "0",
-				const = 0
+				type = "float",
+				const = 0,
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
-				type = "int",
 				value = "100",
-				const = 100
+				type = "int",
+				const = 100,
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
-				type = "int",
 				value = "100",
-				const = 100
+				type = "int",
+				const = 100,
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
-				type = "int",
 				value = "100",
-				const = 100
+				type = "int",
+				const = 100,
+				name = "tWeight_Group_Angry"
 			}
 		},
 		attachments = {},

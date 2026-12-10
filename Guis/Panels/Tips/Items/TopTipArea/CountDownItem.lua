@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\CountDownItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\CountDownItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -264,7 +264,7 @@ function CountDownItem:renderItem(item, data, playVx)
 			data.customFunc.luaFunc()
 		end, item)
 
-		ClientTextUtils.setText(funcBtn:Find("TxtName"):GetComponent("USDFText"), data.customFunc.desc)
+		ClientTextUtils.setText(funcBtn:GetComponent("ObjectReference"):GetRefValue("txtNameUSDFText"), data.customFunc.desc)
 
 		local keyBind = funcBtn:GetComponent("KeyBindingPro")
 
@@ -285,7 +285,7 @@ function CountDownItem:renderItem(item, data, playVx)
 
 		if keyCloseHotKeyContent then
 			keyCloseHotKeyContent:SetHotKeyPaths(setKey)
-			LuaUIUtils.waitHotKeyContentObjectReference(self, keyCloseHotKeyContent, self:guardRunCallback(data, function(objectReference)
+			LuaUIUtils.waitHotKeyContentObjectReference(self.owner.owner, keyCloseHotKeyContent, self:guardRunCallback(data, function(objectReference)
 				self.progressPressContainerUContainer = objectReference:GetRefValue("progressPressContainerUContainer")
 
 				if not self.progressPressContainerUContainer then

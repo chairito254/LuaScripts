@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\IllustratedGuideCScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\IllustratedGuideCScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -241,7 +241,7 @@ function IllustratedGuideCScene:applyDetailCommonMountEffects(entity)
 		return
 	end
 
-	if not RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId) then
+	if not RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId, entity) then
 		return
 	end
 

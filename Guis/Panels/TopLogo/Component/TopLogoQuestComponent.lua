@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoQuestComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoQuestComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("TopLogoQuestComponent")
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local SysConfigData = require("Data.sys_config_data")
@@ -328,6 +328,7 @@ function TopLogoQuestComponent:setQuestPanel(isShow, content, taskType, questSta
 	end
 
 	if not isShow then
+		self.panelUComponent:TryChangePage("mapgray", 1)
 		self.panelUComponent:ProgressActive(false)
 
 		return
@@ -456,6 +457,7 @@ function TopLogoQuestComponent:onQuestTabSwitch(questData)
 					self.panelUComponent:TryGetCurrentPage("Target")
 
 					if LuaUIUtils.isUIViewVisible(self.panelUComponent) and not QuestUtils.isQuestIconOtherStyleType(questId) then
+						self.panelUComponent:TryChangePage("mapgray", 0)
 						self.panelUComponent:InvokeCallback(CS.XGUI.EInvokeTime.User1)
 					end
 				end

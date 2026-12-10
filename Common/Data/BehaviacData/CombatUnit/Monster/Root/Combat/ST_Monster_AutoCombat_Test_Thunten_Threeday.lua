@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Thunten_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Thunten_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Thunten_Threeday",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Thunten_Threeday",
 		version = 70,
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				name = "bubbleCount",
-				value = "0",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "18",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -38,15 +38,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "19",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "103",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -68,8 +68,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "21",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -91,8 +91,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "28",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -128,8 +128,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "29",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -165,22 +165,22 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "30",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "130",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "133",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -207,8 +207,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "132",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -233,8 +233,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "131",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -259,8 +259,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "136",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -282,8 +282,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "SelectorProbability",
 															id = "140",
+															class = "SelectorProbability",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -293,8 +293,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 															children = {
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "138",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -309,8 +309,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "141",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -350,8 +350,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "135",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -366,8 +366,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "143",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -407,8 +407,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "134",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -423,8 +423,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "144",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -464,8 +464,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "139",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -480,8 +480,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "142",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -521,8 +521,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "137",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -537,8 +537,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "146",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -578,8 +578,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "145",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -594,8 +594,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "147",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -641,15 +641,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "31",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "33",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -671,8 +671,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "4",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -733,15 +733,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "32",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "37",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Less"
@@ -763,8 +763,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "38",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -786,22 +786,22 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "150",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Selector",
 																		id = "151",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "69",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -841,8 +841,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "152",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -870,8 +870,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "39",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -929,15 +929,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "153",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "159",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -977,8 +977,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "154",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -1012,15 +1012,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "2",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "5",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Less"
@@ -1042,8 +1042,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 													},
 													{
 														node = {
-															class = "SelectorProbability",
 															id = "6",
+															class = "SelectorProbability",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -1053,8 +1053,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 															children = {
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "90",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -1069,8 +1069,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "74",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -1113,8 +1113,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "76",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -1129,15 +1129,15 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "118",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "117",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1177,8 +1177,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "119",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1218,8 +1218,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "148",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1265,8 +1265,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "91",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -1281,8 +1281,8 @@ local ST_Monster_AutoCombat_Test_Thunten_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "92",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {

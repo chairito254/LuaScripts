@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientHomeCarPetComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientHomeCarPetComp.lua
 
 local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local InteractionConst = require("Common.Const.InteractionConst")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local ClientHomeCarPetComp = Class.Component("ClientHomeCarPetComp")
 
 function ClientHomeCarPetComp:EVENT_InitInteractionList()
@@ -55,7 +55,7 @@ function ClientHomeCarPetComp:isCanInteractiveCarPetFunc(interactType)
 			local carUid = pg.me and pg.me.uid
 			local carEnt = HomeLandUtils.getCampCarEntity(carUid)
 
-			dispatchState = HomeCampUtils.getPlayerCarPetsDispatchState(carEnt)
+			dispatchState = ClientHomeCampUtils.getPlayerCarPetsDispatchState(carEnt)
 		end
 	end
 

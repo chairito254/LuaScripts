@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\LoginAgent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\LoginAgent.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
@@ -35,6 +35,7 @@ local LoginAgent = class.Class("LoginAgent")
 
 function LoginAgent:ctor()
 	self.conf = {}
+	self.loginProbability = 0
 	self.queueNotifyCount = 0
 	self.pullServerInfoTimer = nil
 	self._authRefreshTimer = nil
@@ -79,6 +80,8 @@ function LoginAgent:_startAuthRefreshTimer()
 end
 
 function LoginAgent:startLoginAttempt()
+	pg.global.sdkManager:setLoadingRoleUid(nil)
+
 	local userName = GlobalData.UserName
 	local serverId = GlobalData.ServerId
 
@@ -96,6 +99,7 @@ function LoginAgent:startLoginAttempt()
 	self._loginAttemptStartedAt = now
 	self._loginStageStartedAt = now
 	self._loginDiagnostics = {
+		waiting_for_resource = false,
 		is_queueing = false,
 		bind_soul_received = false,
 		role_login_request_sent = false,
@@ -104,7 +108,6 @@ function LoginAgent:startLoginAttempt()
 		ms_gate_registration_received = false,
 		ms_gate_tcp_connected = false,
 		login_stage = "login_start",
-		waiting_for_resource = false,
 		login_attempt_seq = self._loginAttemptSeq
 	}
 
@@ -202,6 +205,15 @@ function LoginAgent:recordLoginFailure(reason, connType, extra)
 	end
 
 	reason = reason or "unknown"
+
+	if reason ~= "login_verify_callback_invalid" and reason ~= "login_verify_response_invalid" and reason ~= "login_global_gate_info_missing" and reason ~= "login_verify_failed" and reason ~= "login_verify_request_failed" then
+		pg.global.sdkManager:reportLoadingStep("login_connect", reason == "login_watchdog_timeout" and "timeout" or "failed", {
+			step = self._loginDiagnostics and self._loginDiagnostics.login_stage,
+			reason = reason,
+			conn_type = connType
+		})
+	end
+
 	self._loginFailureCount = self._loginFailureCount + 1
 	self._firstLoginFailureReason = self._firstLoginFailureReason or reason
 	self._lastLoginFailureReason = reason
@@ -248,9 +260,16 @@ function LoginAgent:recordLoginFailure(reason, connType, extra)
 end
 
 function LoginAgent:onLoginSuccess()
+	if self:isLoginAttemptActive() then
+		pg.global.sdkManager:reportLoadingStep("login_connect", "success", {
+			step = "game_login_success"
+		})
+	end
+
+	pg.global.sdkManager:finishLoadingFlow()
 	self:updateLoginDiagnostics("login_success", {
-		is_queueing = false,
-		waiting_for_resource = false
+		waiting_for_resource = false,
+		is_queueing = false
 	})
 	self:resetLoginFailureState()
 end
@@ -336,6 +355,23 @@ function LoginAgent:sdkLogin()
 	return
 end
 
+local function isStaleVerifyAttempt(agent, attemptSeq)
+	if attemptSeq ~= nil then
+		return not agent._loginAttemptActive or attemptSeq ~= agent._loginAttemptSeq
+	end
+end
+
+local function reportRoleRoute(agent, route)
+	local legacyKey = route == "enter_world" and "LoginLoadWorld" or "LoginCreateRole"
+	local attemptSeq = agent._loadingVerifyAttempt
+
+	csSDKManager.PatchFlowSDKLog(20008, legacyKey, "", json.encode({
+		role_route = route,
+		agent_attempt_seq = attemptSeq,
+		stale = isStaleVerifyAttempt(agent, attemptSeq)
+	}))
+end
+
 function LoginAgent:verifyCb(retStatus, response)
 	if retStatus == nil then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
@@ -365,6 +401,7 @@ function LoginAgent:verifyCb(retStatus, response)
 		end
 
 		self.token = response.Token
+		self.loginProbability = response.LoginProbability or 0
 
 		local offlinePlayer = GlobalData.Player
 
@@ -382,7 +419,7 @@ function LoginAgent:verifyCb(retStatus, response)
 			roleInfo = ClientRepo.protoCodec:decode(roleInfoData)
 
 			if roleInfo == nil or next(roleInfo) == nil then
-				csSDKManager.PatchFlowSDKLog(20008, "LoginCreateRole", "", "")
+				reportRoleRoute(self, "create_role")
 				ClientUtils.checkCreateUser()
 
 				return
@@ -395,30 +432,34 @@ function LoginAgent:verifyCb(retStatus, response)
 					logger:error("loginAgent verify roleInfo.players is empty")
 				end
 
-				csSDKManager.PatchFlowSDKLog(20008, "LoginCreateRole", "", "")
+				reportRoleRoute(self, "create_role")
 				ClientUtils.checkCreateUser()
 
 				return
+			end
+
+			if self._loadingVerifyAttempt == self._loginAttemptSeq and self._loginAttemptActive then
+				pg.global.sdkManager:setLoadingRoleUid(uid)
 			end
 
 			local playerInitFail = not playerRole.clientPlayerCreateInited
 			local isNewAccount = playerRole.avatarPresetKey
 
 			if playerInitFail and isNewAccount then
-				csSDKManager.PatchFlowSDKLog(20008, "LoginCreateRole", "", "")
+				reportRoleRoute(self, "resume_role")
 				ClientUtils.checkCreateUser(playerRole.avatarPresetKey)
 
 				return
 			end
 		else
-			csSDKManager.PatchFlowSDKLog(20008, "LoginCreateRole", "", "")
+			reportRoleRoute(self, "create_role")
 			ClientUtils.checkCreateUser()
 
 			return
 		end
 
 		print("@fjs verifyCb, roleInfo=", roleInfo.scene)
-		csSDKManager.PatchFlowSDKLog(20008, "LoginLoadWorld", "", "")
+		reportRoleRoute(self, "enter_world")
 
 		local sceneID = roleInfo.scene
 
@@ -431,6 +472,10 @@ function LoginAgent:verifyCb(retStatus, response)
 			ToScene = sceneID
 		}
 
+		pg.global.sdkManager:reportLoadingStep("login_connect", "", {
+			step = "role_resource_check",
+			source = arg.KeyFrom
+		})
 		self:loginImp(arg)
 	else
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
@@ -447,7 +492,9 @@ function LoginAgent:verifyCb(retStatus, response)
 			loginCtrl:resetLoginState()
 		end
 
-		ClientUtils.showBubbleMessageRaw(pg.getGameString("SERVER_LOGIN_FAIL"), 3)
+		local noticeKey = retStatus.errmsg == "LOGIN_CHANNEL_UNAVAILABLE_NOTICE" and retStatus.errmsg or "SERVER_LOGIN_FAIL"
+
+		ClientUtils.showBubbleMessageRaw(pg.getGameString(noticeKey), 3)
 	end
 end
 
@@ -552,6 +599,10 @@ function LoginAgent:_enrichSdkInfo(sdkInfoJson)
 end
 
 function LoginAgent:_doLoginImp()
+	pg.global.sdkManager:reportLoadingStep("login_connect", "", {
+		step = "role_login_prepare"
+	})
+
 	local defaultScene = SysConfigData.sceneInit
 
 	if EnableBotTest then
@@ -581,10 +632,16 @@ function LoginAgent:_doLoginImp()
 		userInfo.EnableBotServerTest = true
 	end
 
+	local deviceId
+
 	if sdkInfo ~= "" then
 		local ok, sdkInfoJson = pcall(json.decode, sdkInfo)
 
 		if ok and Utils.isTable(sdkInfoJson) then
+			local properties = sdkInfoJson.properties or {}
+
+			deviceId = properties.device_id
+
 			self:_enrichSdkInfo(sdkInfoJson)
 
 			local weGameDistributeId = pg.global.sdkManager:getWeGameDistributeId()
@@ -615,8 +672,13 @@ function LoginAgent:_doLoginImp()
 		templateId = GlobalData.TemplateId,
 		playerTags = GlobalData.PlayerTags,
 		language = GlobalData.Language,
-		platformFamily = tostring(PlatformIdentityUtils.getCurrentPlatformFamily() or PlatformIdentityUtils.Family.Other)
+		platformFamily = tostring(PlatformIdentityUtils.getCurrentPlatformFamily() or PlatformIdentityUtils.Family.Other),
+		deviceId = deviceId,
+		loginNeedKick = ClientRepo.loginNeedKick
 	}
+
+	ClientRepo.loginNeedKick = nil
+
 	local platformHooks = LoginAgent._platformHooks
 	local enrichLoginExtraInfoHook = platformHooks and platformHooks._enrichLoginExtraInfo
 
@@ -639,6 +701,9 @@ function LoginAgent:_doLoginImp()
 	end
 
 	self:updateLoginDiagnostics("role_login_wait")
+	pg.global.sdkManager:reportLoadingStep("login_connect", "", {
+		step = "role_login_dispatch"
+	})
 
 	local requestId = ServiceUtils.callService("RoleService", "CS_Login", {
 		GlobalData.UserName,
@@ -736,24 +801,84 @@ function LoginAgent:verifyWithoutSdk()
 	end
 end
 
+function LoginAgent:_retryRejectedPrePatchTicket(ticket, attemptSeq)
+	local sdkManager = pg.global.sdkManager
+	local loginCtrl = pg.global.ui.login
+	local accountId = self._loginAttemptUserName
+	local serverId = self._loginAttemptServerId
+
+	local function isCurrentAttempt()
+		return self._loginAttemptActive and self._loginAttemptSeq == attemptSeq and pg.global.ui.login == loginCtrl and loginCtrl and loginCtrl.isInLogin and loginCtrl:checkUIVisible() and GlobalData.UserName == accountId and GlobalData.ServerId == serverId
+	end
+
+	if not isCurrentAttempt() or sdkManager:getAccountId() ~= accountId then
+		return false
+	end
+
+	loginCtrl:stopLoginStateWatchdog()
+
+	return sdkManager:retryPrePatchTicket(ticket, function()
+		if not isCurrentAttempt() then
+			return
+		end
+
+		if sdkManager:getAccountId() == accountId then
+			loginCtrl:startLoginStateWatchdog()
+			self:verifySdk()
+		else
+			loginCtrl:resetLoginState()
+
+			if loginCtrl:isOverseasWithoutPS() then
+				loginCtrl.loginServerComponent:openSelectServerPanel()
+			end
+		end
+	end, function()
+		if isCurrentAttempt() then
+			loginCtrl:resetLoginState()
+		end
+	end)
+end
+
 function LoginAgent:_sendVerifyRequest(methodName, args)
 	local attemptSeq = self._loginAttemptSeq
+	local attemptWasActive = self._loginAttemptActive
 	local startedAt = Time.getTickSecond()
+	local prePatchTicket = methodName == "verifySdk" and pg.global.sdkManager:isPrePatchLoginTicket(args[1])
 
 	self:updateLoginDiagnostics("verify_wait", {
-		verify_error = "",
-		verify_success = false,
-		verify_request_id = 0,
 		verify_callback_received = false,
-		verify_request_sent = false,
+		verify_error = "",
 		verify_response_has_role_info = false,
 		verify_response_has_token = false,
 		verify_elapsed_ms = 0,
 		verify_callback_error = "",
+		verify_request_sent = false,
+		verify_success = false,
+		verify_request_id = 0,
 		verify_method = methodName
 	})
 
+	local biVerify = pg.global.sdkManager:beginLoadingStep("login_connect", {
+		step = "verify",
+		verify_method = methodName,
+		server_id = GlobalData.ServerId,
+		agent_attempt_seq = attemptSeq
+	})
 	local requestId = ServiceUtils.callService("LoginService", methodName, args, function(retStatus, response)
+		pcall(function()
+			local hasToken = response ~= nil and response.Token ~= nil and response.Token ~= ""
+			local hasGate = GlobalData.GlobalGateSessionId ~= nil and GlobalData.GlobalGateSessionId ~= "" and GlobalData.GlobalGateId ~= nil and GlobalData.GlobalGateId ~= ""
+			local stale = isStaleVerifyAttempt(self, attemptSeq)
+			local reason = stale and "stale_attempt" or not retStatus and "login_verify_callback_invalid" or not retStatus.status and (retStatus.errmsg == "TID_MS_TICKET_INVALID" and "ticket_invalid" or "login_verify_failed") or not hasToken and "login_verify_response_invalid" or not hasGate and "login_global_gate_info_missing" or ""
+			local result = stale and "skipped" or reason == "" and "success" or "failed"
+
+			pg.global.sdkManager:finishLoadingStep(biVerify, result, {
+				reason = reason,
+				error_code = response and response.ErrorCode or retStatus and retStatus.errmsg,
+				has_token = hasToken,
+				stale = stale
+			})
+		end)
 		self:updateLoginDiagnostics("verify_callback", {
 			verify_callback_received = true,
 			verify_elapsed_ms = math.floor(math.max(0, Time.getTickSecond() - startedAt) * 1000),
@@ -764,16 +889,45 @@ function LoginAgent:_sendVerifyRequest(methodName, args)
 		}, attemptSeq)
 
 		local ok, err = xpcall(function()
+			if methodName == "verifySdk" and retStatus and not retStatus.status and retStatus.errmsg == "TID_MS_TICKET_INVALID" then
+				local sdkManager = pg.global.sdkManager
+				local current = attemptWasActive == self._loginAttemptActive and attemptSeq == self._loginAttemptSeq and sdkManager:getTicket() == args[1]
+
+				if prePatchTicket and (attemptWasActive or not current) then
+					if not current or self:_retryRejectedPrePatchTicket(args[1], attemptSeq) then
+						return
+					end
+				elseif current and args[1] and args[1] ~= "" then
+					sdkManager:clear()
+					sdkManager:logout(true)
+				end
+			end
+
+			self._loadingVerifyAttempt = attemptSeq
+
 			self:verifyCb(retStatus, response)
 		end, debug.traceback)
 
+		self._loadingVerifyAttempt = nil
+
 		if not ok then
+			pg.global.sdkManager:reportLoadingStep("login_connect", "failed", {
+				step = "verify_callback_processing",
+				reason = "verify_callback_exception",
+				agent_attempt_seq = attemptSeq
+			})
 			self:updateLoginDiagnostics(nil, {
 				verify_callback_error = tostring(err)
 			}, attemptSeq)
 			error(err, 0)
 		end
 	end)
+
+	if requestId == nil then
+		pg.global.sdkManager:finishLoadingStep(biVerify, "failed", {
+			reason = "request_not_created"
+		})
+	end
 
 	self:updateLoginDiagnostics(nil, {
 		verify_request_sent = requestId ~= nil,
@@ -848,6 +1002,11 @@ function LoginAgent:getServerInfosByConfig(dirConf)
 end
 
 function LoginAgent:notifyQueueInfo(queueInfo)
+	pg.global.sdkManager:reportLoadingStep("login_connect", "waiting", {
+		step = "server_queue",
+		queue_sequence = queueInfo.sequence,
+		queue_total = queueInfo.total
+	})
 	self:updateLoginDiagnostics("role_login_queue", {
 		is_queueing = true,
 		queue_sequence = queueInfo.sequence,
@@ -909,6 +1068,10 @@ function LoginAgent:notifyQueueInfo(queueInfo)
 	end
 
 	ClientUtils.showConfirmRawTicking(pg.getGameString("LOGIN_WAITING_TITLE"), infoStr, function()
+		pg.global.sdkManager:reportLoadingStep("login_connect", "cancel", {
+			reason = "user_cancel",
+			step = "server_queue"
+		})
 		ClientUtils.backToHome()
 
 		if pg.global.ui.commonConfirm and pg.global.ui.commonConfirm.tickTimer then
@@ -942,6 +1105,12 @@ function LoginAgent:bindGlobalMsGate(uid, msAuth)
 end
 
 function LoginAgent:bindGlobalMsGateCb(uid, msAuth, retStatus, response)
+	pg.global.sdkManager:reportLoadingStep("login_connect", retStatus and retStatus.status and "success" or "failed", {
+		step = "bind_global_gate",
+		reason = retStatus and retStatus.status and "" or "bind_global_gate_failed",
+		error_code = retStatus and not retStatus.status and retStatus.errmsg
+	})
+
 	if retStatus.status then
 		GlobalData.LastBindMsUid = uid
 	else

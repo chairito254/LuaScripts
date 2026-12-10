@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSelectBox\\PetSelectBoxView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSelectBox\\PetSelectBoxView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetSelectBoxView")
 local Class = require("Core.Framework.Class")

@@ -1,6 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\RankBaseDisplayRegistry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\RankBaseDisplayRegistry.lua
 
-local RankConst = require("Const.RankConst")
+local ClientRankConst = require("Const.ClientRankConst")
 local RankDisplayValueData = require("Data.rank_display_value_data")
 local BuffDisplay = require("Guis.Panels.RankBase.Component.Display.RankBaseBuffDisplay")
 local MemberDisplay = require("Guis.Panels.RankBase.Component.Display.RankBaseMemberDisplay")
@@ -9,8 +9,8 @@ local PlayerDisplay = require("Guis.Panels.RankBase.Component.Display.RankBasePl
 local TextDisplay = require("Guis.Panels.RankBase.Component.Display.RankBaseTextDisplay")
 local RankBaseDisplayRegistry = {}
 local EMPTY_INFO = {}
-local DISPLAY_INFO_TYPE = RankConst.DisplayInfoType
-local TARGET_TYPE = RankConst.TargetType
+local DISPLAY_INFO_TYPE = ClientRankConst.DisplayInfoType
+local TARGET_TYPE = ClientRankConst.TargetType
 
 function RankBaseDisplayRegistry.getRenderPlayerName(rankData, playerInfo, rawName)
 	local hooks = RankBaseDisplayRegistry._platformHooks
@@ -55,7 +55,7 @@ local function createIconLayoutHandler(render)
 end
 
 local function renderEmptyText(objectReference)
-	TextDisplay.renderText(objectReference, RankConst.EMPTY_VALUE_TEXT)
+	TextDisplay.renderText(objectReference, ClientRankConst.EMPTY_VALUE_TEXT)
 
 	return true
 end

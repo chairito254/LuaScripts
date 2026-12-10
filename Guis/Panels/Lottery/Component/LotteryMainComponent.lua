@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\Component\\LotteryMainComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\Component\\LotteryMainComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("LotteryMainComponent")
 local Class = require("Core.Framework.Class")
@@ -22,6 +22,7 @@ LotteryMainComponent.TOP_REWARD_VISIBLE_COUNT = 6
 function LotteryMainComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
+	self.switchBtnUButton = objectReference:GetRefValue("switchBtnUButton")
 	self.listTopReward = objectReference:GetRefValue("listTopReward")
 	self.txtGachaNum = objectReference:GetRefValue("txtGachaNum")
 	self.txtGachaTitle = objectReference:GetRefValue("txtGachaTitle")
@@ -41,6 +42,9 @@ function LotteryMainComponent:findObjects()
 	self.txtGacha10Discount = objectReference:GetRefValue("txtGacha10Discount")
 	self.txtGacha10First = objectReference:GetRefValue("txtGacha10First")
 	self.txtName = objectReference:GetRefValue("txtName")
+	self.labelGlassUContainer = objectReference:GetRefValue("labelGlassUContainer")
+	self.btnUnderUButton = objectReference:GetRefValue("btnUnderUButton")
+	self.textTextPlus = objectReference:GetRefValue("textTextPlus")
 	self.timeCountDown = objectReference:GetRefValue("timeCountDown")
 	self.proGetNum = objectReference:GetRefValue("proGetNum")
 	self.txtGetNum = objectReference:GetRefValue("txtGetNum")
@@ -159,6 +163,12 @@ function LotteryMainComponent:registerObjects()
 		self.ctrl:openHistory()
 	end
 
+	if NotNil(self.btnUnderUButton) then
+		function self.btnUnderUButton.luaClick()
+			self.ctrl:openLotteryShop()
+		end
+	end
+
 	function self.btnGift.luaClick()
 		self.ctrl:openRewardShare()
 	end
@@ -232,6 +242,15 @@ function LotteryMainComponent:initView()
 	})
 
 	self:setButtonTitle(self.btnHistory, "LOTTERY_HISTORY")
+
+	if NotNil(self.textTextPlus) then
+		ClientTextUtils.setText(self.textTextPlus, pg.getGameString("LOTTERY_SHOP_GO"))
+	end
+
+	if NotNil(self.labelGlassUContainer) then
+		self.labelGlassUContainer:SetActive(false)
+	end
+
 	self:setButtonTitle(self.btnRewardShow, "LOTTERY_SHOW_REWARD")
 	self:setButtonTitle(self.btnSkipAnim, "LOTTERY_SKIP_ANIM")
 
@@ -355,6 +374,13 @@ function LotteryMainComponent:closeRewardContainer()
 end
 
 function LotteryMainComponent:onDestroy()
+	self.labelGlassUContainer = nil
+	self._glassLabelContent = nil
+
+	if NotNil(self.btnUnderUButton) then
+		self.btnUnderUButton.luaClick = nil
+	end
+
 	if NotNil(self.btnNextItem) then
 		self.btnNextItem.luaClick = nil
 	end
@@ -463,7 +489,7 @@ function LotteryMainComponent:refreshSceneSwitchButton()
 	end
 
 	local entry = self._info and self._info.entryConfig
-	local visible = entry ~= nil and not string.isNilOrEmpty(entry.changeScene)
+	local visible = LotteryUtils.canSwitchDisplay(entry)
 
 	self.switchBtnUButton:SetActive(visible)
 
@@ -538,7 +564,41 @@ function LotteryMainComponent:refreshSuitInfo(suitDisplayInfo, entryConfig)
 	local name = Utils.isTable(suitDisplayInfo) and suitDisplayInfo.name or entryConfig.name
 
 	ClientTextUtils.setText(self.txtName, self:getDisplayText(name))
+	self:refreshGlassLabel(Utils.isTable(suitDisplayInfo) and suitDisplayInfo.isGlassSuit == true)
 	self.btnMakeup:SetActive(Utils.isTable(suitDisplayInfo) and suitDisplayInfo.canSwitchMakeup == true)
+end
+
+function LotteryMainComponent:refreshGlassLabel(visible)
+	local container = self.labelGlassUContainer
+
+	if not NotNil(container) then
+		return
+	end
+
+	container:SetActive(visible)
+
+	if not visible or self._glassLabelLoading or NotNil(container.content) and container.content == self._glassLabelContent then
+		return
+	end
+
+	self._glassLabelLoading = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self._glassLabelLoading = false
+
+		if self.labelGlassUContainer ~= container or not NotNil(content) then
+			return
+		end
+
+		local refs = content:GetComponent("ObjectReference")
+		local text = LuaUIUtils.safeGetRefValue(refs, "textUSDFText")
+
+		if NotNil(text) then
+			ClientTextUtils.setText(text, pg.getGameString("LOTTERY_REWARD_RARITY_6"))
+
+			self._glassLabelContent = content
+		end
+	end)
 end
 
 function LotteryMainComponent:setMakeupSelected(selected)

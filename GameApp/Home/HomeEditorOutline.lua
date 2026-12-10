@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeEditorOutline.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeEditorOutline.lua
 
 local AddressDataConst = require("Const.AddressDataConst")
 local HomeEditorOutline = {}
@@ -22,7 +22,11 @@ HomeEditorOutline.curColorSlot = HomeEditorOutline.NO_COLOR_SLOT
 HomeEditorOutline.isMobileMode = nil
 
 function HomeEditorOutline.checkMobileMode()
-	return false
+	if HomeEditorOutline.isMobileMode == nil then
+		HomeEditorOutline.isMobileMode = pg.global.homelandMgr:IsMobileHomeOutline()
+	end
+
+	return HomeEditorOutline.isMobileMode
 end
 
 function HomeEditorOutline.setEntityOutlineColor(entity, materialId)
@@ -77,7 +81,11 @@ function HomeEditorOutline.refreshGlobalColor()
 end
 
 function HomeEditorOutline.onVolumeLoaded(effectItem)
-	return
+	if not effectItem or IsNil(effectItem.effectObj) then
+		return
+	end
+
+	pg.global.homelandMgr:BindHomeOutlineVolume(effectItem.effectObj)
 end
 
 function HomeEditorOutline.onVolumeReleased()

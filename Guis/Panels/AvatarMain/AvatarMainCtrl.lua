@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarMain\\AvatarMainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarMain\\AvatarMainCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -26,10 +26,31 @@ function AvatarMainCtrl:onCreate(info)
 	self.isFeedTrial = info and info.isFeedTrial == true
 	self.forcePresetKey = info and info.forcePresetKey
 	self.avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
-
-	self.avatarScene:setPlayerModelLod0Enabled(self.uid, true)
-
 	pg.game.avatar.createPlayerSceneBgId = nil
+end
+
+function AvatarMainCtrl:continueOpen(info, ...)
+	local report = info and info.reportGenderChoiceExecuted
+
+	if self.pendingGenderChoice and self.pendingGenderChoice ~= report then
+		self.pendingGenderChoice("cancel", "preset_open_superseded")
+	end
+
+	self.pendingGenderChoice = report
+
+	return UICtrl.continueOpen(self, info, ...)
+end
+
+function AvatarMainCtrl:closeImmediately()
+	if self.pendingGenderChoice then
+		local sceneFailed = self.uiScene and self.uiScene:checkLoaded() and not self.uiScene:checkLoadSucceed()
+
+		self.pendingGenderChoice("failed", sceneFailed and "preset_scene_load_failed" or "preset_closed_before_open")
+
+		self.pendingGenderChoice = nil
+	end
+
+	return UICtrl.closeImmediately(self)
 end
 
 function AvatarMainCtrl:closePanel()
@@ -146,6 +167,10 @@ function AvatarMainCtrl:addListener()
 		if presetKey and modelView and modelView.firstLoaded then
 			self.isOpenAvatarPanel = true
 
+			if not self.isFeedTrial and not pg.me then
+				pg.global.sdkManager:reportLoadingStep("finish_avatar_preset", "success")
+			end
+
 			pg.global.ui:open(UIConst.UI_ID_AVATAR, {
 				presetKey = presetKey,
 				isFeedTrial = self.isFeedTrial
@@ -171,9 +196,14 @@ function AvatarMainCtrl:addListener()
 
 				local fusionData = pg.game.avatar:getFusionData()
 
+				if not pg.me and not self.isFeedTrial then
+					pg.global.sdkManager:reportLoadingStep("open_avatar_fusion_request", "")
+				end
+
 				pg.global.ui:open(UIConst.UI_ID_AVATAR_FUSION, {
 					presetKey = presetKey,
 					fusionData = fusionData,
+					isFeedTrial = self.isFeedTrial,
 					backFunc = function()
 						fusionData = pg.game.avatar:getFusionData()
 
@@ -185,9 +215,14 @@ function AvatarMainCtrl:addListener()
 			local presetKey = self.avatarScene:getCurEntityId()
 			local fusionData = pg.game.avatar:getFusionData()
 
+			if not pg.me and not self.isFeedTrial then
+				pg.global.sdkManager:reportLoadingStep("open_avatar_fusion_request", "")
+			end
+
 			pg.global.ui:open(UIConst.UI_ID_AVATAR_FUSION, {
 				presetKey = presetKey,
 				fusionData = fusionData,
+				isFeedTrial = self.isFeedTrial,
 				backFunc = function()
 					fusionData = pg.game.avatar:getFusionData()
 
@@ -209,10 +244,6 @@ function AvatarMainCtrl:onDestroy()
 
 	self._returnToGenderSelection = nil
 
-	if self.avatarScene then
-		self.avatarScene:setPlayerModelLod0Enabled(self.uid, false)
-	end
-
 	self:stopFeedTrialTimer()
 	UICtrl.onDestroy(self)
 
@@ -221,11 +252,25 @@ function AvatarMainCtrl:onDestroy()
 	if returnToGenderSelection then
 		pg.game.avatar.jumpToCreateRoleTimelineEnd = true
 
+		if not self.isFeedTrial then
+			pg.global.sdkManager:reportLoadingStep("create_role_timeline_prepare", "", {
+				source = "return_to_selection"
+			})
+		end
+
 		pg.global.ui.createRoleTimeline:showPreparedTimeline(returnToGenderSelection.forcePresetKey)
 	end
 end
 
 function AvatarMainCtrl:onOpen(info)
+	if not pg.me and (not info or not info.isFeedTrial) then
+		local source = info and (info.fromCreateVideo and "gender_select" or info.loadingPresetSource) or "other"
+
+		pg.global.sdkManager:reportLoadingStep("avatar_preset_open_start", "", {
+			source = source
+		})
+	end
+
 	self._returnToGenderSelection = nil
 
 	UICtrl.onOpen(self, info)
@@ -301,8 +346,16 @@ function AvatarMainCtrl:onOpen(info)
 		end
 	end
 
-	if not self.isFeedTrial then
+	if not self.isFeedTrial and not pg.me then
 		csSDKManager.PatchFlowSDKLog(30024, "", "", "")
+
+		if info and info.reportGenderChoiceExecuted then
+			info.reportGenderChoiceExecuted("success", "preset_page_opened")
+
+			if self.pendingGenderChoice == info.reportGenderChoiceExecuted then
+				self.pendingGenderChoice = nil
+			end
+		end
 	end
 end
 

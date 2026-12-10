@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10021_Defense\\PBT_AutoCombat_10021.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10021_Defense\\PBT_AutoCombat_10021.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat_10021 = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "PetAgent",
 		version = 45,
+		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10021_Defense/PBT_AutoCombat_10021",
 		properties = {},
 		pars = {
 			{
-				type = "float",
-				const = 0,
 				name = "CurrentEP",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "maxSkillDist",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "skillStopDist",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "goBackDist",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "CurrentBoxDistToTarget",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tSkillUsed",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "skillId",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "CurrentDistToTarget",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "CurrentHpPercent",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "Weight_RunBack",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			}
 		},
 		attachments = {},
@@ -1582,10 +1582,10 @@ local PBT_AutoCombat_10021 = {
 																					attachments = {
 																						{
 																							effector = false,
-																							id = "356",
 																							transition = false,
-																							class = "Precondition",
+																							id = "356",
 																							precondition = true,
+																							class = "Precondition",
 																							properties = {
 																								{
 																									BinaryOperator = "And"

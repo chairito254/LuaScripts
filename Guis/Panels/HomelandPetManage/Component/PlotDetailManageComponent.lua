@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailManageComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailManageComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlotDetailManageComponent")
 local Class = require("Core.Framework.Class")
@@ -19,7 +19,6 @@ local ClientConst = require("Const.ClientConst")
 local GlobalData = require("Core.Client.GlobalData")
 local ClientUtils = require("Utils.ClientUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
-local HomeObjectData = require("Data.home_object_data")
 local HomelandOperateData = require("Data.homeland_operate_data")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local PetTalentData = require("Data.pet_talent_data")
@@ -30,8 +29,8 @@ local TimerManager = require("Core.Timer.TimerManager")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 
 PlotDetailManageComponent.PetWorkMode = {
-	Work = 2,
-	Rest = 1
+	Rest = 1,
+	Work = 2
 }
 
 function PlotDetailManageComponent:findObjects()
@@ -61,8 +60,6 @@ function PlotDetailManageComponent:onContentLoaded()
 	self.listPetUList = objectReference:GetRefValue("listPetUList")
 	self.elementGradeUButton = objectReference:GetRefValue("elementGradeUButton")
 	self.layoutBoxUWidget = objectReference:GetRefValue("layoutBoxUWidget")
-	self.iconUImage = objectReference:GetRefValue("iconUImage")
-	self.bgImagePro = objectReference:GetRefValue("bgImagePro")
 	self.txtGradeUSDFText = objectReference:GetRefValue("txtGradeUSDFText")
 	self.emptyUWidget = objectReference:GetRefValue("emptyUWidget")
 	self.txtEmptyUSDFText = objectReference:GetRefValue("txtEmptyUSDFText")
@@ -161,7 +158,7 @@ function PlotDetailManageComponent:_bindPetItemGamepadHotkeys(button)
 
 	function yBind.luaTrigger(inputInfo)
 		if inputInfo.phase == "Performed" then
-			self:onGamepadNorthPressed()
+			self:onGamepadNorthPressed(button)
 		end
 
 		return true
@@ -173,11 +170,11 @@ function PlotDetailManageComponent:_bindPetItemGamepadHotkeys(button)
 	xBind.isVirtual = true
 
 	function xBind.luaTrigger(inputInfo)
-		if inputInfo.phase == "Performed" then
-			self:onGamepadWestPressed()
+		if inputInfo.phase ~= "Performed" then
+			return true
 		end
 
-		return true
+		return not self:onGamepadWestPressed(button)
 	end
 end
 
@@ -214,25 +211,45 @@ function PlotDetailManageComponent:refreshPetListView(button, data)
 		end
 	end)
 
-	button.draggable = not data.currentWork
+	button.draggable = not data.currentWork and not data.workLocked
+
+	if data.currentWork then
+		CS.XGUI.EventSystems.DragEventListener.Remove(button.gameObject)
+	end
+
+	if not data.currentWork and data.workLocked then
+		local listener = CS.XGUI.EventSystems.DragEventListener.Get(button.gameObject)
+
+		listener.onInitDrag = nil
+		listener.onDrag = nil
+		listener.onEndDrag = nil
+
+		function listener.onBeginDrag()
+			if button.dataFromUList == data then
+				LuaUIUtils.showPetWorkLockTip(data.petId, true)
+			end
+		end
+	end
+
 	button.visualInteractable = not data.currentWork
 	button.enabledTooltip = false
 
 	local requireAbilityId, requireAbilityLevel = self:getRequireAbilityInfo()
 	local petData = PetData[petInfo.templateId]
-	local petAbilityLevel = petData.homeAbility[requireAbilityId]
+	local petAbilityLevel = requireAbilityId and petData.homeAbility and petData.homeAbility[requireAbilityId]
 	local facilityType = Utils.getHomeFacilityType(self.ornamentInfo.homeId)
 	local facilityInfo = pg.space.facility[self.ornamentInfo.ornamentId]
 
-	LuaUIUtils.renderHomeAbility(petCharUButton, requireAbilityId, petAbilityLevel)
+	petCharUButton:SetActive(petAbilityLevel ~= nil)
 
-	if requireAbilityLevel <= petAbilityLevel then
-		petCharUButton:TryChangePage("Condition", 1)
-	else
-		petCharUButton:TryChangePage("Condition", 0)
+	if petAbilityLevel then
+		LuaUIUtils.renderHomeAbility(petCharUButton, requireAbilityId, petAbilityLevel)
+		petCharUButton:TryChangePage("Condition", requireAbilityLevel <= petAbilityLevel and 1 or 0)
 	end
 
-	local workRate = Utils.calcWorkRate(facilityType, data.opId, data.workload, facilityInfo.formulaId)
+	local workRate = data.opId and Utils.calcWorkRate(facilityType, data.opId, data.workload, facilityInfo.formulaId)
+
+	panelHomeworkUButton:SetActive(data.opId ~= nil)
 
 	if workRate then
 		button:TryChangePage("Reason", 1)
@@ -250,15 +267,12 @@ function PlotDetailManageComponent:refreshPetListView(button, data)
 		petCharacterUWidget:SetActive(false)
 	end
 
-	iconWorkStateUImage:SetActive(data.isWork)
-	btnCancelWorkingUContainer:SetActive(data.currentWork)
-
-	function btnCancelWorkingUContainer.content.luaClick()
-		pg.me.space:deallocateHomePetWork(data.petId, nil, true)
-	end
+	iconWorkStateUImage:SetActive(data.isWork == true)
+	LuaUIUtils.setHomePetCancelButton(btnCancelWorkingUContainer, false)
+	LuaUIUtils.renderPetWorkLock(button, objectReference, data, data.currentWork and self.ornamentInfo.ornamentId)
 
 	function button.luaClick()
-		if data.currentWork or self.isMaxWork then
+		if data.currentWork or data.workLocked or self.isMaxWork then
 			return
 		end
 
@@ -274,59 +288,72 @@ function PlotDetailManageComponent:refreshPetListView(button, data)
 	end
 end
 
-function PlotDetailManageComponent:onGamepadNorthPressed()
+function PlotDetailManageComponent:onGamepadNorthPressed(button)
 	if not pg.game.input or not pg.game.input:isUsingGamepad() then
 		return
 	end
 
 	local navMgr = CS.XGUI.Navigation.NavManager.Instance
-	local navItem = navMgr and navMgr.CurrentFocusedUContent
 
-	if not navItem then
+	if not navMgr or navMgr.CurrentFocusedUContent ~= button then
 		return
 	end
 
-	local data = navItem.dataFromUList
+	local data = button.dataFromUList
 
-	if not data or data.tIndex == 1 or not data.petId then
+	if not data or data.tIndex == 1 or not data.petId or data.currentWork then
 		return
 	end
 
-	if data.currentWork then
-		pg.me.space:deallocateHomePetWork(data.petId, nil, true)
+	if data.workLocked then
+		LuaUIUtils.showPetWorkLockTip(data.petId, true)
 	elseif self.isMaxWork then
-		local evictSlot = self:_findFirstWorkSlot()
+		local slot = self:_findFirstWorkSlot()
 
-		if evictSlot and evictSlot.petId then
-			self:setWorkNewPet(data, function()
-				pg.me.space:deallocateHomePetWork(evictSlot.petId, nil, true)
-			end)
+		if slot then
+			self:setWorkNewPet(data, slot)
 		end
 	else
 		self:setWorkNewPet(data)
 	end
 end
 
-function PlotDetailManageComponent:onGamepadWestPressed()
+function PlotDetailManageComponent:onGamepadWestPressed(button)
 	if not pg.game.input or not pg.game.input:isUsingGamepad() then
-		return
+		return false
 	end
 
-	self:trySetDefaultFocus()
+	local navMgr = CS.XGUI.Navigation.NavManager.Instance
+
+	if not navMgr or navMgr.CurrentFocusedUContent ~= button then
+		return false
+	end
+
+	local data = button.dataFromUList
+
+	if data and data.currentWork and data.canToggleLock then
+		LuaUIUtils.togglePetWorkLock(self.ornamentInfo.ornamentId, data.posIndex, data.petId)
+	else
+		self:trySetDefaultFocus()
+	end
+
+	return true
 end
 
 function PlotDetailManageComponent:_findFirstWorkSlot()
-	if not self.petList then
-		return nil
-	end
+	local lockedSlot
 
 	for _, slot in ipairs(self.petList) do
-		if slot.tIndex == 0 and slot.petId then
-			return slot
+		if slot.petId then
+			if not slot.workLocked then
+				return slot
+			end
+
+			lockedSlot = lockedSlot or slot
 		end
 	end
 
-	return nil
+	return lockedSlot
 end
 
 function PlotDetailManageComponent:trySetDefaultFocus()
@@ -359,52 +386,51 @@ function PlotDetailManageComponent:trySetDefaultFocus()
 	end
 end
 
-function PlotDetailManageComponent:setWorkNewPet(data, func)
-	if data.isWork then
-		ClientUtils.showConfirmRaw(pg.getGameString("HOMELAND_PLOT_WORKPET_CONFIRM_TITLE"), pg.getGameString("HOMELAND_PLOT_WORKPET_CONFIRM_DESC"), function()
-			if func then
-				func()
-			end
+function PlotDetailManageComponent:setWorkNewPet(data, targetSlot)
+	local space = pg.space
+	local ornamentId = self.ornamentInfo.ornamentId
 
-			pg.space:allocateHomePetWork(data.petId, self.ornamentInfo.ornamentId, Const.HOMELAND_FACILITY_OP_TYPE.MOVING, true)
-		end)
-	else
-		if func then
-			func()
+	if HomeLandUtils.getPetWorkLock(space, data.petId) then
+		LuaUIUtils.showPetWorkLockTip(data.petId, true)
+
+		return
+	end
+
+	if targetSlot and targetSlot.workLocked then
+		LuaUIUtils.showPetWorkLockTip(targetSlot.petId, true)
+
+		return
+	end
+
+	local function allocate()
+		if pg.space ~= space then
+			return
 		end
 
-		pg.space:allocateHomePetWork(data.petId, self.ornamentInfo.ornamentId, Const.HOMELAND_FACILITY_OP_TYPE.MOVING, true)
+		if targetSlot then
+			space:replaceHomePetWork(data.petId, ornamentId, targetSlot.posIndex, targetSlot.petId or "")
+		else
+			space:allocateHomePetWork(data.petId, ornamentId, Const.HOMELAND_FACILITY_OP_TYPE.MOVING, true)
+		end
+	end
+
+	if data.isWork then
+		ClientUtils.showConfirmRaw(pg.getGameString("HOMELAND_PLOT_WORKPET_CONFIRM_TITLE"), pg.getGameString("HOMELAND_PLOT_WORKPET_CONFIRM_DESC"), allocate)
+	else
+		allocate()
 	end
 end
 
 function PlotDetailManageComponent:dragWorkOrRestPetEnd(petInfo, dropWidget)
-	local petId = petInfo.petId
-
-	if not petId or not dropWidget then
+	if not dropWidget then
 		return
 	end
 
-	local targetName = dropWidget.gameObject.name
-	local info = string.split(targetName, self.model.HOME_SPLIT) or {}
+	local info = string.split(dropWidget.gameObject.name, self.model.HOME_SPLIT)
+	local slot = self.petList[tonumber(info[2])]
 
-	if info[1] == self.model.WORKPET_TAG then
-		local index = tonumber(info[2])
-		local workPetData = self.petList[index]
-
-		if workPetData then
-			self:setWorkNewPet(petInfo, function()
-				if workPetData.tIndex == 0 and workPetData.petId then
-					pg.me.space:deallocateHomePetWork(workPetData.petId, nil, true)
-				end
-			end)
-		end
-	elseif info[1] == self.model.NULLPET_TAG then
-		local index = tonumber(info[2])
-		local workPetData = self.petList[index]
-
-		if workPetData and workPetData.tIndex == 1 then
-			self:setWorkNewPet(petInfo)
-		end
+	if slot and (info[1] == self.model.WORKPET_TAG and slot.petId or info[1] == self.model.NULLPET_TAG and not slot.petId) then
+		self:setWorkNewPet(petInfo, slot)
 	end
 end
 
@@ -424,6 +450,8 @@ function PlotDetailManageComponent:refreshPlotDetailManage(ornamentInfo)
 	local facilityInfo = pg.me.space.facility[ornamentInfo.ornamentId]
 
 	if not self.model:canHomeObjectPlacePet(ornamentInfo.homeId, facilityInfo) then
+		self.restPetList, self.workPetList = nil
+
 		return
 	end
 
@@ -433,15 +461,9 @@ function PlotDetailManageComponent:refreshPlotDetailManage(ornamentInfo)
 
 	local petListBoxInfo = self:getPetListBoxInfo()
 
-	self.emptyUWidget:SetActive(false)
-	self.listPetUList:SetActive(false)
-
-	if #petListBoxInfo > 0 then
-		self.listPetUList:SetActive(true)
-		self.listPetUList:SetList(petListBoxInfo)
-	else
-		self.emptyUWidget:SetActive(true)
-	end
+	self.emptyUWidget:SetActive(#petListBoxInfo == 0)
+	self.listPetUList:SetActive(#petListBoxInfo > 0)
+	self.listPetUList:SetList(petListBoxInfo)
 
 	if lastOrnamentId ~= ornamentInfo.ornamentId then
 		if self.focusTimer then
@@ -485,101 +507,231 @@ function PlotDetailManageComponent:refreshHomelandPetList()
 		return
 	end
 
-	local workPetList = {}
-	local restPetList = {}
+	local workPetList, restPetList, lockedPetList = {}, {}, {}
+	local space = pg.space
+	local ornamentId = self.ornamentInfo.ornamentId
+	local facility = space.facility[ornamentId]
+	local facilityId = Utils.getHomeObjectFacilityId(self.ornamentInfo.homeId)
+	local requireAbilityId = self:getRequireAbilityInfo()
 
-	for petId, pet in pairs(pg.space.pets) do
-		if pet and HomeLandUtils.isHomePetInProduceArea(pg.space, petId) then
-			local pdd = PetData[pet.templateId] or {}
-			local requireAbilityId, requireAbilityLevel = self:getRequireAbilityInfo()
-			local petAbilityLv = pdd.homeAbility[requireAbilityId] or 0
+	for petId, pet in pairs(space.pets) do
+		if HomeLandUtils.isHomePetInProduceArea(space, petId) then
+			local workLock = HomeLandUtils.getPetWorkLock(space, petId)
+			local lockedElsewhere = workLock and workLock.ornamentId ~= ornamentId
+			local petData = PetData[pet.templateId]
+			local ability = requireAbilityId and petData.homeAbility and petData.homeAbility[requireAbilityId] or 0
 
-			if petAbilityLv > 0 then
-				local facilityInfo = pg.space.facility[self.ornamentInfo.ornamentId]
-				local facilityId = Utils.getHomeObjectFacilityId(self.ornamentInfo.homeId)
-				local petByMe = pg.me.pets[petId]
-				local workload = Utils.calcHomePetTimeWorkload(petByMe, facilityInfo.facilityState, facilityId, pg.space:checkHomePetHasFood())
-				local fitPersonality = Utils.getHomePetFitPersonality(petByMe, facilityId)
-				local petInfo = {
-					petId = petId,
-					opId = facilityInfo.facilityState,
-					workload = workload,
-					fitPersonality = fitPersonality
-				}
-				local petStateValid = Utils.checkHomePetStateValid(pet, pg.space)
-				local allocationInfo = pg.space.allocation[petId]
-				local operInfo = HomelandOperateData[facilityInfo.facilityState]
+			if ability > 0 and (not workLock or lockedElsewhere) and Utils.checkHomePetStateValid(pet, space) and Utils.checkHomePetCanDoOperId(pet.templateId, facility.facilityState) then
+				local allocation = space.allocation[petId]
+				local working = allocation and not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId]
+				local list
 
-				if not petStateValid then
-					-- block empty
-				elseif allocationInfo and not Const.HOMELAND_IGNORE_WORK_TYPE[allocationInfo.opId] then
-					petInfo.isWork = true
+				if lockedElsewhere then
+					list = lockedPetList
+				elseif not working then
+					list = restPetList
+				elseif allocation.ornamentId ~= ornamentId then
+					list = workPetList
+				end
 
-					if allocationInfo.ornamentId ~= self.ornamentInfo.ornamentId and Utils.checkHomePetCanDoOperId(pet.templateId, facilityInfo.facilityState) then
-						table.insert(workPetList, petInfo)
-					end
-				else
-					petInfo.isWork = false
+				if list then
+					local petByMe = pg.me.pets[petId]
 
-					if Utils.checkHomePetCanDoOperId(pet.templateId, facilityInfo.facilityState) then
-						table.insert(restPetList, petInfo)
-					end
+					list[#list + 1] = {
+						tIndex = 0,
+						petId = petId,
+						opId = requireAbilityId and facility.facilityState,
+						workload = Utils.calcHomePetTimeWorkload(petByMe, facility.facilityState, facilityId, space:checkHomePetHasFood()),
+						fitPersonality = Utils.getHomePetFitPersonality(petByMe, facilityId),
+						isWork = working == true or lockedElsewhere == true,
+						workLocked = lockedElsewhere == true
+					}
 				end
 			end
 		end
+	end
+
+	for _, data in ipairs(lockedPetList) do
+		workPetList[#workPetList + 1] = data
 	end
 
 	self.workPetList = workPetList
 	self.restPetList = restPetList
 end
 
-function PlotDetailManageComponent:refreshPetWorkList()
+function PlotDetailManageComponent:refreshPetWorkList(onlyChanged)
 	if not self.ornamentInfo then
 		return
 	end
 
-	local relatedPets = pg.space.facilityAllocationInfo[self.ornamentInfo.ornamentId]
-	local facilityInfo = pg.space.facility[self.ornamentInfo.ornamentId]
-	local facilityId = Utils.getHomeObjectFacilityId(self.ornamentInfo.homeId)
+	local space = pg.space
+	local ornamentId = self.ornamentInfo.ornamentId
+	local facility = space.facility[ornamentId]
+	local slots = LuaUIUtils.getFacilityPetSlots(space, ornamentId)
+	local maxPetCount = Utils.getFacilityMaxPetCount(self.ornamentInfo.homeId)
+	local isOwner = space:isSelfHomeland(pg.me)
+	local canLock = isOwner and maxPetCount > 0 and HomeLandUtils.canLockPetWork(space, ornamentId)
 
-	table.clear(self.petList)
+	onlyChanged = onlyChanged and #self.petList == maxPetCount
 
-	if relatedPets then
-		for _, petId in ipairs(relatedPets) do
-			local allocation = pg.space.allocation[petId]
+	if not onlyChanged then
+		table.clear(self.petList)
+	end
 
-			if not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId] then
-				local petInfo = pg.space.pets[petId]
-				local petByMe = pg.me.pets[petId]
-				local workload = Utils.calcHomePetTimeWorkload(petByMe, facilityInfo.facilityState, facilityId, pg.space:checkHomePetHasFood())
-				local fitPersonality = Utils.getHomePetFitPersonality(petByMe, facilityId)
+	local occupantsChanged = not onlyChanged
 
-				table.insert(self.petList, {
-					isWork = true,
-					tIndex = 0,
-					currentWork = true,
-					petId = petId,
-					opId = allocation.opId,
-					workload = allocation.workload,
-					fitPersonality = allocation.fitTalent
-				})
+	self.isMaxWork = true
+
+	for posIndex = 1, maxPetCount do
+		local petId = slots[posIndex]
+		local slot = {
+			tIndex = 1,
+			posIndex = posIndex
+		}
+
+		if petId then
+			local allocation = space.allocation[petId]
+			local working = allocation and allocation.ornamentId == ornamentId and not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId]
+
+			slot.tIndex = 0
+			slot.petId = petId
+			slot.currentWork = true
+			slot.workLocked = facility.lockedPets and facility.lockedPets[posIndex] == petId
+			slot.canToggleLock = canLock or isOwner and slot.workLocked == true
+
+			if working then
+				slot.isWork = true
+				slot.opId = allocation.opId
+				slot.workload = allocation.workload
+				slot.fitPersonality = allocation.fitTalent
 			end
+		else
+			self.isMaxWork = false
+		end
+
+		local previous = self.petList[posIndex]
+
+		if onlyChanged and previous.petId == petId then
+			if previous.workLocked ~= slot.workLocked or previous.canToggleLock ~= slot.canToggleLock then
+				previous.workLocked = slot.workLocked
+				previous.canToggleLock = slot.canToggleLock
+
+				local visible, button = self.listPetRecommendUList:TryGetChildAt(posIndex - 1)
+
+				if visible then
+					if button.dataFromUList == previous then
+						LuaUIUtils.renderPetWorkLock(button, button:GetComponent("ObjectReference"), previous, ornamentId)
+					else
+						self.listPetRecommendUList:SetElement(posIndex - 1, previous)
+					end
+				end
+			end
+		else
+			self.petList[posIndex] = slot
+
+			if onlyChanged then
+				self.listPetRecommendUList:SetElement(posIndex - 1, slot)
+			end
+
+			occupantsChanged = true
 		end
 	end
 
-	local homeEntInfo = HomeObjectData[self.ornamentInfo.homeId] or {}
-	local maxPetCount = homeEntInfo.maxPetCount or 0
-	local curCount = #self.petList
-
-	self.isMaxWork = #self.petList == maxPetCount
-
-	for i = curCount + 1, maxPetCount do
-		table.insert(self.petList, {
-			tIndex = 1
-		})
+	if not onlyChanged then
+		self.listPetRecommendUList:SetList(self.petList)
 	end
 
-	self.listPetRecommendUList:SetList(self.petList)
+	return occupantsChanged
+end
+
+function PlotDetailManageComponent:updateCandidateLockItems(list, before, after)
+	local positions = {}
+
+	for i, pet in ipairs(after) do
+		positions[pet.petId] = i
+	end
+
+	local kept = {}
+	local nextKept = #after + 1
+
+	for i = #before, 1, -1 do
+		local pet = before[i]
+		local pos = positions[pet.petId]
+
+		if not pos or nextKept <= pos or pet.workLocked ~= after[pos].workLocked and i ~= pos then
+			list:RemoveElement(i - 1)
+		else
+			nextKept = pos
+			kept[pet.petId] = pet
+		end
+	end
+
+	for i, pet in ipairs(after) do
+		local previous = kept[pet.petId]
+
+		if not previous then
+			list:InsertElement(i - 1, pet)
+		elseif previous.workLocked ~= pet.workLocked then
+			list:SetElement(i - 1, pet)
+		else
+			after[i] = previous
+		end
+	end
+end
+
+function PlotDetailManageComponent:refreshPetWorkLocks(changedId, ornament)
+	if not self.ornamentInfo or self.ornamentInfo.ornamentId ~= ornament.ornamentId or not self.restPetList or not self.uWidget:CheckURLLoaded() then
+		return false
+	end
+
+	if not self.model:canHomeObjectPlacePet(ornament.homeId, pg.space.facility[ornament.ornamentId]) then
+		return false
+	end
+
+	if changedId == ornament.ornamentId and not self:refreshPetWorkList(true) then
+		return true
+	end
+
+	local oldRest, oldWork = self.restPetList, self.workPetList
+
+	self:refreshHomelandPetList()
+
+	local groups = self:getPetListBoxInfo()
+
+	if (#oldRest == 0 and #oldWork == 0) ~= (#groups == 0) then
+		self.emptyUWidget:SetActive(#groups == 0)
+		self.listPetUList:SetActive(#groups > 0)
+	end
+
+	local index = 0
+
+	for _, mode in ipairs({
+		self.PetWorkMode.Rest,
+		self.PetWorkMode.Work
+	}) do
+		local before = mode == self.PetWorkMode.Rest and oldRest or oldWork
+		local after = mode == self.PetWorkMode.Rest and self.restPetList or self.workPetList
+
+		if #after > 0 then
+			if #before == 0 then
+				self.listPetUList:InsertElement(index, groups[index + 1])
+			else
+				local visible, group = self.listPetUList:TryGetChildAt(index)
+
+				if visible then
+					local refs = group:GetComponent("ObjectReference")
+
+					self:updateCandidateLockItems(refs:GetRefValue("listPetInfoUList"), before, after)
+				end
+			end
+
+			index = index + 1
+		elseif #before > 0 then
+			self.listPetUList:RemoveElement(index)
+		end
+	end
+
+	return true
 end
 
 function PlotDetailManageComponent:refreshAccessAndAbility()
@@ -620,9 +772,8 @@ function PlotDetailManageComponent:refreshAccessAndAbility()
 
 			ClientTextUtils.setText(self.txtGradeUSDFText, "L" .. petAbilityLevel)
 
-			self.iconUImage.url = homeAbilityData.icon
-
-			self.bgImagePro:SetColorWithHtmlString(homeAbilityData.iconColor)
+			self.elementGradeUButton.icon.url = homeAbilityData.icon
+			self.elementGradeUButton.background.colorCode = homeAbilityData.iconColor
 		end
 	else
 		self.elementGradeUButton:SetActive(false)

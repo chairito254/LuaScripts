@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomGrabEggsEquipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomGrabEggsEquipComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -78,10 +78,12 @@ function TeamRoomGrabEggsEquipComponent:findObjects()
 end
 
 function TeamRoomGrabEggsEquipComponent:initNoticeAnimation(button)
+	local objectReference = button:GetComponent("ObjectReference")
+
 	for _, widget in ipairs({
 		button,
-		button:GetChild("Long"),
-		button:GetChild("Short")
+		objectReference:GetRefValue("longUWidget"),
+		objectReference:GetRefValue("shortUWidget")
 	}) do
 		if NotNil(widget.anim) then
 			widget.anim.playAutomatically = false
@@ -92,16 +94,19 @@ function TeamRoomGrabEggsEquipComponent:initNoticeAnimation(button)
 end
 
 function TeamRoomGrabEggsEquipComponent:setNoticePage(button, page)
+	local objectReference = button:GetComponent("ObjectReference")
+	local longWidget = objectReference:GetRefValue("longUWidget")
+	local shortWidget = objectReference:GetRefValue("shortUWidget")
 	local isLong = page == "Long"
 
 	button:TryChangePage("State", page, isLong, true, not isLong)
 
 	if isLong then
-		button:GetChild("Long"):RefreshActiveCtrl()
-		button:GetChild("Short"):RefreshActiveCtrl()
+		longWidget:RefreshActiveCtrl()
+		shortWidget:RefreshActiveCtrl()
 	end
 
-	local animation = button:GetChild(page).anim
+	local animation = (isLong and longWidget or shortWidget).anim
 
 	if NotNil(animation) then
 		animation:Stop()

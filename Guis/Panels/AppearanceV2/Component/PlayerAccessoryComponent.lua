@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerAccessoryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerAccessoryComponent.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
@@ -754,8 +754,8 @@ function PlayerAccessoryComponent:initOptionList(filterFunc)
 	local slotId = slotData.slotId
 	local entity = self.avatarScene:getCurEntity()
 	local forceFirstAccessoryId = entity:getAppearanceConfigId(slotId, true, true)
-	local presetData = pg.game.avatar:getAvatarPresetData(self.presetKey) or {}
-	local accessoryList = self.model:getAccessoryInfoList(presetData.body, forceFirstAccessoryId, filterFunc)
+	local body = self.ctrl.ctrl:getPreviewBody()
+	local accessoryList = self.model:getAccessoryInfoList(body, forceFirstAccessoryId, filterFunc)
 
 	self.slotOptionComponent.optionUList:SetList(accessoryList)
 	self.slotOptionComponent.optionUList:DeselectAll()

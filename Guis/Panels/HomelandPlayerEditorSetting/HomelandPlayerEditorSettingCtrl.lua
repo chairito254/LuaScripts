@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlayerEditorSetting\\HomelandPlayerEditorSettingCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlayerEditorSetting\\HomelandPlayerEditorSettingCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPlayerEditorSettingCtrl")
 local MessageName = require("Const.MessageName")
@@ -19,37 +19,37 @@ local CLEAR_ALL_ORNAMENTS_CONFIRM_DELAY = 3
 
 HomelandPlayerEditorSettingCtrl.FIRST_PASS_SETTINGS = {
 	{
-		titleKey = "HOMELAND_AUTO_ATTACH",
 		tIndex = 1,
 		defaultMode = true,
+		titleKey = "HOMELAND_AUTO_ATTACH",
 		mode = ClientConst.HomelandEditorSetting.AutoAttach
 	},
 	{
-		titleKey = "HOMELAND_EDIT_ROTATION_ANGLE",
 		tIndex = 0,
 		useRotationList = true,
+		titleKey = "HOMELAND_EDIT_ROTATION_ANGLE",
 		mode = ClientConst.HomelandEditorSetting.RotationAngle
 	},
 	{
-		titleKey = "HOMELAND_EDIT_THREE_AXIS_ROTATION",
 		tIndex = 1,
+		titleKey = "HOMELAND_EDIT_THREE_AXIS_ROTATION",
 		mode = ClientConst.HomelandEditorSetting.ThreeAxisRotation
 	},
 	{
-		titleKey = "HOMELAND_EDIT_THREE_AXIS_SCALE",
 		tIndex = 1,
+		titleKey = "HOMELAND_EDIT_THREE_AXIS_SCALE",
 		mode = ClientConst.HomelandEditorSetting.ThreeAxisScaling
 	},
 	{
-		titleKey = "HOMELAND_EDIT_CONTINUOUS_PURCHASE",
 		tIndex = 1,
 		tipsModeKey = "ContinuousPurchaseHelpId",
+		titleKey = "HOMELAND_EDIT_CONTINUOUS_PURCHASE",
 		mode = ClientConst.HomelandEditorSetting.ContinuousPurchase
 	},
 	{
+		tIndex = 1,
 		titleKey = "HOMELAND_EDIT_QUICK_PLACEMENT",
 		tipsModeKey = "QuickPlacementHelpId",
-		tIndex = 1,
 		defaultMode = true,
 		mode = ClientConst.HomelandEditorSetting.QuickPlacement
 	}
@@ -70,9 +70,9 @@ HomelandPlayerEditorSettingCtrl.SECOND_PASS_FILTERS = {
 }
 HomelandPlayerEditorSettingCtrl.THIRD_PASS_FILTERS = {
 	{
-		nameKey = "HOMELAND_COMPOSE_RESTORE_CURRENT_AREA",
 		tIndex = 2,
-		clickFunc = "clearAllOrnaments"
+		clickFunc = "clearAllOrnaments",
+		nameKey = "HOMELAND_COMPOSE_RESTORE_CURRENT_AREA"
 	}
 }
 
@@ -476,18 +476,18 @@ end
 function HomelandPlayerEditorSettingCtrl:initSettingList()
 	local settingList = {
 		{
-			listMode = 1,
 			tIndex = 0,
+			listMode = 1,
 			title = pg.getGameString("HOMELAND_EDIT_PLACEMENT_SETTING")
 		},
 		{
-			listMode = 2,
 			tIndex = 1,
+			listMode = 2,
 			title = pg.getGameString("HOMELAND_EDIT_RANGE_DISPLAY")
 		},
 		{
-			listMode = 3,
 			tIndex = 0,
+			listMode = 3,
 			title = pg.getGameString("HOMELAND_COMPOSE_HOME_OPERATION")
 		}
 	}

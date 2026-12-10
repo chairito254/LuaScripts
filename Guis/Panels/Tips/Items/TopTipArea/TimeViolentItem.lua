@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\TimeViolentItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\TimeViolentItem.lua
 
 local Class = require("Core.Framework.Class")
 local ok, CountDownItem = pcall(require, "Guis.Panels.Tips.Items.TOPTipArea.CountDownItem")
@@ -9,37 +9,33 @@ end
 
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Time = require("Core.Common.Time")
+local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
 local TimeViolentItem = Class.LightClass("TimeViolentItem", CountDownItem)
 
-function TimeViolentItem:onUpdate()
-	CountDownItem.onUpdate(self)
+function TimeViolentItem:onInit()
+	CountDownItem.onInit(self)
 
-	local data = self:firstRunItem()
-
-	if not data or data.removing or not data.countDown or data.positiveTiming or data._violentState == 1 or data._countDownPauseCache then
-		return
-	end
-
-	local now = data.useGameTime and pg.space:getGameTime() or Time.realSecondCache
-
-	if pg.game.camera.isUltimateUIOnly then
-		if not data._violentHideTime then
-			data._violentHideTime = now
-
-			data.countDown:Stop()
-		end
-	elseif data._violentHideTime then
-		local remainTime = math.max(0, data.countDown.currentSecond - (now - data._violentHideTime))
-
-		data._violentHideTime = nil
-
-		data.countDown:Play(remainTime, data.countDown.totalSecond, true)
-	end
+	self.timePauseTimer = self:startTimer(function()
+		self:updateTimePause()
+	end, TipAreaConst.TICK_INTERVAL, true)
 end
 
-local function runCountDown(data, countDown, startTime, duration, onFinish)
+function TimeViolentItem:onDestroy()
+	self:killTimer(self.timePauseTimer)
+	CountDownItem.onDestroy(self)
+end
+
+function TimeViolentItem:runCountDown(data, countDown, startTime, duration, onFinish)
 	local endTime = startTime + duration
 	local remainTime = endTime - Time.realSecondCache
+	local currentSecond = data.positiveTiming and 0 or remainTime
+	local pauseCache = data._countDownPauseCache
+
+	if pauseCache then
+		currentSecond, duration = pauseCache[1], pauseCache[2]
+		remainTime = data.positiveTiming and duration - currentSecond or currentSecond
+		endTime = Time.realSecondCache + remainTime
+	end
 
 	if remainTime <= 0 then
 		onFinish()
@@ -49,24 +45,89 @@ local function runCountDown(data, countDown, startTime, duration, onFinish)
 
 	data.endTime = endTime
 	data.countDown = countDown
-	data._violentHideTime = nil
 
 	if countDown then
 		countDown.useGameTime = data.useGameTime or false
 		countDown.positiveTiming = data.positiveTiming and true or false
 
-		if countDown.positiveTiming then
-			countDown:Play(0, duration)
-		else
-			countDown:Play(remainTime, duration)
-		end
+		countDown:Play(currentSecond, duration)
 
 		function countDown.luaFinished()
 			onFinish()
 		end
+
+		if pauseCache then
+			countDown:Stop()
+		end
+
+		self:refreshTimePause()
 	end
 
 	return true
+end
+
+function TimeViolentItem:onUpdate()
+	CountDownItem.onUpdate(self)
+	self:refreshTimePause()
+end
+
+function TimeViolentItem:hideArea(flags)
+	self:refreshTimePause()
+end
+
+function TimeViolentItem:showArea(flags)
+	self:refreshTimePause()
+end
+
+function TimeViolentItem:checkTimePause()
+	local data = self:firstRunItem()
+
+	if data and data.pauseOnTimeStop then
+		return pg.space and pg.space:isRogueEnv() and pg.space.isPausing
+	end
+
+	return CountDownItem.checkTimePause(self)
+end
+
+function TimeViolentItem:updateTimePause()
+	local data = self:firstRunItem()
+
+	if not data or data.removing or not data.pauseOnTimeStop or not data.countDown or not data.countDown.luaFinished then
+		return
+	end
+
+	if self:checkTimePause() then
+		if not data._countDownPauseCache then
+			self:pauseCountDown(data)
+		end
+	elseif data._countDownPauseCache then
+		self:resumeCountDown(data)
+	end
+end
+
+function TimeViolentItem:refreshTimePause()
+	local data = self:firstRunItem()
+
+	if not data or data.removing or not data.useGameTime or data._violentState == 1 or IsNil(data.countDown) then
+		return
+	end
+
+	CountDownItem.showArea(self)
+end
+
+function TimeViolentItem:resumeCountDown(data)
+	local currentSecond, totalSecond = data._countDownPauseCache[1], data._countDownPauseCache[2]
+	local remainTime = data.positiveTiming and totalSecond - currentSecond or currentSecond
+
+	data.endTime = Time.realSecondCache + remainTime
+
+	if data._violentLooping then
+		data._violentLoopStartTime = data.endTime - totalSecond
+	else
+		data.startTime = data.endTime - totalSecond
+	end
+
+	CountDownItem.resumeCountDown(self, data)
 end
 
 function TimeViolentItem:refreshInfoText(data, infoText)
@@ -115,7 +176,7 @@ function TimeViolentItem:renderItem(item, data, playVx)
 		data._violentState = 0
 
 		rootComponent:TryChangePage("Violent", 0)
-		runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
+		self:runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
 			self:recycleToast(data)
 
 			if data.finishCb then
@@ -135,7 +196,7 @@ function TimeViolentItem:renderItem(item, data, playVx)
 			data._violentState = 0
 
 			rootComponent:TryChangePage("Violent", 0)
-			runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
+			self:runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
 				data._violentState = 1
 
 				self:refreshInfoText(data, infoText)
@@ -159,7 +220,7 @@ function TimeViolentItem:renderItem(item, data, playVx)
 			rootComponent:TryChangePage("Violent", 2)
 			self:refreshInfoText(data, infoText)
 			item:InvokeCallback(CS.XGUI.EInvokeTime.User1)
-			runCountDown(data, countDown, Time.realSecondCache, loopDuration, loopRound)
+			self:runCountDown(data, countDown, Time.realSecondCache, loopDuration, loopRound)
 		end, item)
 
 		if data.isRecover then
@@ -169,14 +230,16 @@ function TimeViolentItem:renderItem(item, data, playVx)
 
 			local startTime = data._violentLoopStartTime or Time.realSecondCache
 
-			runCountDown(data, countDown, startTime, loopDuration, loopRound)
+			data.isRecover = nil
+
+			self:runCountDown(data, countDown, startTime, loopDuration, loopRound)
 		elseif data._violentLooping then
 			rootComponent:TryChangePage("Violent", 2)
 		else
 			data._violentState = 0
 
 			rootComponent:TryChangePage("Violent", 0)
-			runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
+			self:runCountDown(data, countDown, data.startTime, duration, self:guardRunCallback(data, function()
 				data._violentState = 2
 				data._violentLooping = true
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueGraphPresets.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueGraphPresets.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -87,7 +87,7 @@ end
 function M:__playLookAtAndTurnPreset(dialogueGraphId, npcEntity, param, callback)
 	npcEntity:playAnimation(PlayableConst.Idle, true, nil, false, 2)
 	self:__waitForPlayerLanded(function()
-		self:__faceToTargetNpc(npcEntity, callback, dialogueGraphId, param.cameraPreset, 0)
+		self:__faceToTargetNpc(npcEntity, callback, dialogueGraphId, param.nodeId, param.cameraPreset, 0)
 	end)
 
 	if DialogueUtils.isHuman(pg.pawn) and DialogueUtils.isHuman(npcEntity) then
@@ -161,7 +161,7 @@ end
 function M:__computeDurationIfNeeded(chatType, dialogueId, dialogueDataSet, index, extraInfo)
 	local duration = -1
 
-	if chatType == DialogueConst.ChatType.BLACK_SCREEN or chatType == DialogueConst.ChatType.WHITE_SCREEN then
+	if chatType == DialogueConst.ChatType.BLACK_SCREEN or chatType == DialogueConst.ChatType.WHITE_SCREEN or chatType == DialogueConst.ChatType.SANDBOX_SCREEN then
 		local dialogCount = dialogueDataSet ~= nil and table.getCount(dialogueDataSet) or 1
 
 		if dialogueDataSet ~= nil then

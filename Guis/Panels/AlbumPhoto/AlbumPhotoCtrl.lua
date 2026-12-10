@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AlbumPhoto\\AlbumPhotoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AlbumPhoto\\AlbumPhotoCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -40,6 +40,7 @@ function AlbumPhotoCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.needDestroySprite = {}
+	self.presetImgKey = nil
 end
 
 function AlbumPhotoCtrl:showPhotoAuditRejectedTip(isSave)
@@ -298,6 +299,12 @@ function AlbumPhotoCtrl:addListener()
 		end)
 	end
 
+	if pg.global.platform:isDomesticAndroidHardcoreChannel() then
+		self.view.listBtnUList:SetActive(false)
+
+		return
+	end
+
 	local function requestImagePath(callback)
 		self:requestShareImagePath(callback)
 	end
@@ -389,6 +396,14 @@ function AlbumPhotoCtrl:getShareImagePath()
 end
 
 function AlbumPhotoCtrl:onDestroy()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	local photoCtrl = pg.global.ui and pg.global.ui.photo
 	local photoInfo = self.photoInfo
 	local keepCaptureForPhoto = photoCtrl and photoCtrl:checkUIOpen() and photoInfo and photoInfo.sprite and photoCtrl.captureResultSprite == photoInfo.sprite
@@ -443,7 +458,10 @@ function AlbumPhotoCtrl:onOpen(info)
 	self:showPhotoDetail(info.photoInfo)
 	self:initCurPhotoIdx()
 	self:refreshPageBtn()
-	self.shareListComponent:refresh()
+
+	if self.shareListComponent then
+		self.shareListComponent:refresh()
+	end
 end
 
 function AlbumPhotoCtrl:onChatMessageUpdateItem(info)
@@ -610,6 +628,14 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 		return
 	end
 
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	self.photoInfo = photoInfo
 	self.view.photoUImage.url = nil
 	self.view.photoUImage.sprite = nil
@@ -684,7 +710,9 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 		if photoInfo.sprite then
 			self.view.photoUImage.sprite = photoInfo.sprite
 		elseif photoInfo.imgKey then
-			pg.global.ui.photo.model:queryPresetImg(photoInfo.imgKey, function(sprite)
+			self.presetImgKey = photoInfo.imgKey
+
+			photoModel:queryPresetImg(photoInfo.imgKey, function(sprite)
 				if not sprite or not self:checkUIOpen() or self.photoInfo ~= photoInfo then
 					return
 				end
@@ -692,7 +720,7 @@ function AlbumPhotoCtrl:showPhotoDetail(photoInfo)
 				self.view.photoUImage.sprite = sprite
 
 				onPhotoLoaded()
-			end)
+			end, nil, photoModel.PRESET_IMG_CACHE_POLICY.TRANSIENT)
 		else
 			self.view.photoUImage:SetUrlWithCallback(photoInfo.url, onPhotoLoaded)
 		end
@@ -868,7 +896,8 @@ function AlbumPhotoCtrl:updateAdaptation()
 	local anchorWidth = parentSize.x * anchorSpan.x
 	local anchorHeight = parentSize.y * anchorSpan.y
 	local frameSizeDelta = self.view.photoFrameSizeDelta
-	local maskSizeDelta = self.view.photoMaskRectTransform.sizeDelta
+	local mask = self.view.maskRectTransform
+	local maskSizeDelta = self.view.photoMaskSizeDelta
 	local maxWidth = anchorWidth + frameSizeDelta.x + maskSizeDelta.x
 	local maxHeight = anchorHeight + frameSizeDelta.y + maskSizeDelta.y
 
@@ -876,13 +905,31 @@ function AlbumPhotoCtrl:updateAdaptation()
 		return
 	end
 
-	local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+	local photoRatio = photoSize.x / photoSize.y
+	local isPortraitPhoto = photoSize.x < photoSize.y
+
+	self.view.rootComponent:TryChangePage("SceneState", isPortraitPhoto and 1 or 0)
+
 	local adaptation = self.view.adaptationBoxUXAdaptionRect
 
 	adaptation.useCustomResolution = true
 
 	adaptation:SetCustomResolutionEx(photoSize.x, photoSize.y)
-	frame:SetSizeDeltaEx(photoSize.x * scale - maskSizeDelta.x - anchorWidth, photoSize.y * scale - maskSizeDelta.y - anchorHeight)
+
+	if isPortraitPhoto then
+		frame:SetSizeDeltaEx(frameSizeDelta.x, frameSizeDelta.y)
+
+		local maskAnchorWidth = mask.parent.rect.width * (mask.anchorMax.x - mask.anchorMin.x)
+
+		mask:SetSizeDeltaEx(mask.rect.height * photoRatio - maskAnchorWidth, maskSizeDelta.y)
+	else
+		mask:SetSizeDeltaEx(maskSizeDelta.x, maskSizeDelta.y)
+
+		local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+
+		frame:SetSizeDeltaEx(photoSize.x * scale - maskSizeDelta.x - anchorWidth, photoSize.y * scale - maskSizeDelta.y - anchorHeight)
+	end
+
 	adaptation.rectTransform:SetAnchorMinEx(0.5, 0.5)
 	adaptation.rectTransform:SetAnchorMaxEx(0.5, 0.5)
 	adaptation.rectTransform:SetPivotEx(0.5, 0.5)

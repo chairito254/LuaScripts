@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFacilityInfoDetail\\HomelandFacilityInfoDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFacilityInfoDetail\\HomelandFacilityInfoDetailCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -15,10 +15,10 @@ local PetData = require("Data.pet_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomelandFacilityInfoDetailCtrl = Class.LightClass("HomelandFacilityInfoDetailCtrl", UICtrl)
 local WorkState = {
-	High = 3,
-	Low = 2,
 	Stop = 1,
-	Normal = 0
+	Normal = 0,
+	High = 3,
+	Low = 2
 }
 
 HomelandFacilityInfoDetailCtrl.messages = {

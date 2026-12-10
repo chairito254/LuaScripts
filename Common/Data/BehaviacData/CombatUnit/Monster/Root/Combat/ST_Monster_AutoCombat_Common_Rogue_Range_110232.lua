@@ -1,75 +1,75 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_Range_110232.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_Range_110232.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 	behavior = {
 		useForRoute = false,
+		version = 123,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common_Rogue_Range_110232",
-		version = 123,
 		properties = {},
 		pars = {
 			{
+				type = "float",
 				name = "CurrentDistToTarget",
-				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "float",
 				name = "CurrentBoxDistToTarget",
-				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "float",
 				name = "goBackDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "float",
 				name = "skillStopDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "int",
 				name = "tWeight_Group_SideWalk",
-				const = 0,
-				type = "int",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "int",
 				name = "tWeight_Group_Wait",
-				const = 0,
-				type = "int",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
+				type = "int",
 				name = "tWeight_Group_Angry",
-				const = 0,
-				type = "int",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
-				name = "skill_lock",
-				const = 0,
 				type = "int",
-				value = "0"
+				name = "skill_lock",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "442",
 			class = "IfElse",
+			id = "442",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "441",
 						class = "Condition",
+						id = "441",
 						properties = {
 							{
 								Operator = "Less"
@@ -96,15 +96,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 				},
 				{
 					node = {
-						id = "440",
 						class = "Sequence",
+						id = "440",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "454",
 									class = "Action",
+									id = "454",
 									properties = {
 										{
 											Method = {
@@ -129,8 +129,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 							},
 							{
 								node = {
-									id = "457",
 									class = "Assignment",
+									id = "457",
 									properties = {
 										{
 											CastRight = "false"
@@ -152,8 +152,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 							},
 							{
 								node = {
-									id = "460",
 									class = "Action",
+									id = "460",
 									properties = {
 										{
 											Method = {
@@ -181,8 +181,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 				},
 				{
 					node = {
-						id = "447",
 						class = "DecoratorLoop",
+						id = "447",
 						properties = {
 							{
 								Count = {
@@ -200,15 +200,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 						children = {
 							{
 								node = {
-									id = "455",
 									class = "Sequence",
+									id = "455",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "446",
 												class = "Assignment",
+												id = "446",
 												properties = {
 													{
 														CastRight = "false"
@@ -230,8 +230,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 										},
 										{
 											node = {
-												id = "448",
 												class = "Condition",
+												id = "448",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -253,8 +253,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 										},
 										{
 											node = {
-												id = "445",
 												class = "Assignment",
+												id = "445",
 												properties = {
 													{
 														CastRight = "false"
@@ -290,8 +290,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 										},
 										{
 											node = {
-												id = "444",
 												class = "Assignment",
+												id = "444",
 												properties = {
 													{
 														CastRight = "false"
@@ -327,15 +327,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 										},
 										{
 											node = {
-												id = "450",
 												class = "IfElse",
+												id = "450",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "473",
 															class = "Condition",
+															id = "473",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -357,8 +357,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 													},
 													{
 														node = {
-															id = "471",
 															class = "Action",
+															id = "471",
 															properties = {
 																{
 																	Method = {
@@ -416,22 +416,22 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 													},
 													{
 														node = {
-															id = "489",
 															class = "IfElse",
+															id = "489",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "493",
 																		class = "Sequence",
+																		id = "493",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "495",
 																					class = "Condition",
+																					id = "495",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -458,8 +458,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																			},
 																			{
 																				node = {
-																					id = "498",
 																					class = "Condition",
+																					id = "498",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -484,15 +484,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																},
 																{
 																	node = {
-																		id = "490",
 																		class = "Sequence",
+																		id = "490",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "475",
 																					class = "Action",
+																					id = "475",
 																					properties = {
 																						{
 																							Method = {
@@ -532,8 +532,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																			},
 																			{
 																				node = {
-																					id = "491",
 																					class = "Action",
+																					id = "491",
 																					properties = {
 																						{
 																							Method = {
@@ -558,8 +558,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																			},
 																			{
 																				node = {
-																					id = "499",
 																					class = "Assignment",
+																					id = "499",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -584,22 +584,22 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																},
 																{
 																	node = {
-																		id = "501",
 																		class = "IfElse",
+																		id = "501",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "503",
 																					class = "Sequence",
+																					id = "503",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "504",
 																								class = "Condition",
+																								id = "504",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -626,8 +626,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																						},
 																						{
 																							node = {
-																								id = "505",
 																								class = "Condition",
+																								id = "505",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -654,8 +654,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																						},
 																						{
 																							node = {
-																								id = "506",
 																								class = "Condition",
+																								id = "506",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -680,15 +680,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																			},
 																			{
 																				node = {
-																					id = "507",
 																					class = "Sequence",
+																					id = "507",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "502",
 																								class = "Action",
+																								id = "502",
 																								properties = {
 																									{
 																										Method = {
@@ -728,8 +728,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																						},
 																						{
 																							node = {
-																								id = "509",
 																								class = "Action",
+																								id = "509",
 																								properties = {
 																									{
 																										Method = {
@@ -754,8 +754,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																						},
 																						{
 																							node = {
-																								id = "508",
 																								class = "Assignment",
+																								id = "508",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -780,15 +780,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																			},
 																			{
 																				node = {
-																					id = "474",
 																					class = "Selector",
+																					id = "474",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "476",
 																								class = "Action",
+																								id = "476",
 																								properties = {
 																									{
 																										Method = {
@@ -828,15 +828,15 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																						},
 																						{
 																							node = {
-																								id = "480",
 																								class = "Sequence",
+																								id = "480",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "481",
 																											class = "Action",
+																											id = "481",
 																											properties = {
 																												{
 																													Method = {
@@ -876,8 +876,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																									},
 																									{
 																										node = {
-																											id = "482",
 																											class = "Action",
+																											id = "482",
 																											properties = {
 																												{
 																													Method = {
@@ -917,8 +917,8 @@ local ST_Monster_AutoCombat_Common_Rogue_Range_110232 = {
 																									},
 																									{
 																										node = {
-																											id = "483",
 																											class = "Action",
+																											id = "483",
 																											properties = {
 																												{
 																													Method = {

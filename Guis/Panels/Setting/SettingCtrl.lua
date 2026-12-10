@@ -1,16 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Setting\\SettingCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Setting\\SettingCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local HotkeyConst = require("Const.HotkeyConst")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
+local SettingItemUtils = require("Utils.SettingItemUtils")
 local ClientConst = require("Const.ClientConst")
+local SettingConst = require("Const.SettingConst")
 local SettingSelectorText = require("Data.setting_selector_text_data")
 local SettingCtrl = Class.LightClass("SettingCtrl", UICtrl)
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local InputDeviceType = CS.FunPlus.WorldX.Manager.InputDeviceType
+local UIUtils = CS.FunPlus.WorldX.Utils.UIUtils
 local UIConst = require("Const.UIConst")
 
 SettingCtrl.messages = {
@@ -19,7 +22,7 @@ SettingCtrl.messages = {
 		true
 	},
 	[MessageName.INPUT_GAMEPAD_CONNECTION_CHANGED] = {
-		"refreshSettingList",
+		"onGamepadConnectionChanged",
 		true
 	},
 	[MessageName.HOTKEY_UPDATE] = {
@@ -43,8 +46,8 @@ SettingCtrl.RESOURCE_DOWNLOAD_REFRESH_INTERVAL = 2
 SettingCtrl.NormalColor = "#3D3D50"
 SettingCtrl.ChangeColor = "#5b91e2"
 SettingCtrl.PACK_DOWNLOAD_STATE_TEXT_KEY = {
-	Wait = "RESOURCE_DOWNLOAD_WAIT",
 	NotDownloaded = "RESOURCE_DOWNLOAD_NOT_DOWNLOADED",
+	Wait = "RESOURCE_DOWNLOAD_WAIT",
 	Downloaded = "RESOURCE_DOWNLOAD_DOWNLOADED",
 	Pause = "RESOURCE_DOWNLOAD_PAUSE",
 	Downloading = "RESOURCE_DOWNLOAD_DOWNLOADING"
@@ -64,7 +67,7 @@ function SettingCtrl:onCreate(info)
 end
 
 function SettingCtrl:refreshAllData()
-	self.model:getSettingData(true)
+	self.model.settingDataDirty = true
 end
 
 function SettingCtrl:forceSetCloudGameVideoQuality(videoQuality)
@@ -279,52 +282,6 @@ function SettingCtrl:refreshSettingTabList(settingData)
 	self.view.choiceLabUList:SetList(settingData)
 end
 
-function SettingCtrl:initMainArea(data)
-	local t = {}
-
-	for i = 1, #data do
-		local x = math.floor((i - 1) / 1) + 1
-		local y = (i - 1) % 1 + 1
-
-		if y == 1 then
-			t[x] = {}
-		end
-
-		t[x][y] = {}
-		t[x][y].Focus = function(x1, y1)
-			self.gamePadComponent.navigation:baseFocus(t, x1, y1, self.view.consoleKeyUList)
-			self.gamePadComponent:deSelectAll()
-
-			local _, button = self.view.choiceLabUList:TryGetChildAt(i - 1)
-
-			button:TryChangePage("button", 5)
-
-			button.isSelected = true
-
-			local curTabIndex = self.view.choiceLabUList:GetChildIndex(button) + 1
-
-			if curTabIndex ~= self.curTabIndex then
-				self.curTabIndex = curTabIndex
-
-				self:refreshSettingList()
-			end
-
-			self.gamePadComponent.navigation:setLock(self.gamePadComponent.navigation.AREAS.MAIN_AREA, true, x1, y1)
-		end
-		t[x][y].Fun3 = function(x1, y1)
-			self.view.btnCloseUButton.luaClick()
-		end
-		t[x][y].Fun3Name = pg.getGameString("BACK_TO_PRE")
-		t[x][y].Fun4 = function(x1, y1)
-			self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.SUB_AREA, 1, 1)
-			self.gamePadComponent.navigation:reFocus()
-		end
-		t[x][y].Fun4Name = pg.getGameString("CHECK_OUT")
-	end
-
-	self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.MAIN_AREA, t)
-end
-
 function SettingCtrl:initSettingList()
 	function self.view.mainLabUList.luaRenderItem(button, index, data)
 		self:renderSettingItem(button, index, data)
@@ -342,7 +299,13 @@ function SettingCtrl:refreshSettingListNoData()
 			self:refreshResetButtonState(tabData.tab)
 		end
 
-		self.view.mainLabUList:RefreshList()
+		local visibility = SettingItemUtils.getVisibilityState()
+
+		if SettingItemUtils.hasVisibilityChanged(self.settingItemVisibility, visibility) then
+			self.view.mainLabUList:SetList(self:getSettingListData(visibility))
+		else
+			self.view.mainLabUList:RefreshList()
+		end
 	end
 end
 
@@ -352,6 +315,8 @@ function SettingCtrl:refreshResetButtonState(tab)
 	if tab == "video" then
 		showReset = pg.game.setting:hasVideoQualityChangeKey(pg.game.setting:getVideoQuality()) or pg.game.setting:isCloudGameFramePacingUserModified()
 	end
+
+	showReset = showReset or SettingItemUtils.hasChanges(tab)
 
 	LuaUIUtils.setUIViewVisible(self.view.btnReSetUButton.gameObject, showReset)
 end
@@ -473,178 +438,7 @@ function SettingCtrl:goToSelectedPackDownloadItem(downloadList, data)
 	end
 end
 
-function SettingCtrl:backToMain()
-	local area = self.gamePadComponent.navigation.MAIN_AREA
-
-	if area.Lock ~= nil and area.Lock.x ~= nil and area.Lock.y ~= nil then
-		self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.MAIN_AREA, area.Lock.x, area.Lock.y)
-		self.gamePadComponent.navigation:reFocus()
-	end
-end
-
-function SettingCtrl:initSubArea(data)
-	local t = {}
-	local countX = 1
-	local countY = 1
-
-	for i = 1, #data do
-		if data[i].tIndex ~= 0 and data[i].tIndex ~= self.model.keyReplaceIndex then
-			if countY == 1 then
-				t[countX] = {}
-			end
-
-			if data[i].tIndex == 1 then
-				t[countX][countY] = {}
-				t[countX][countY].Focus = function(x, y)
-					self.gamePadComponent.navigation:baseFocus(t, x, y, self.view.consoleKeyUList)
-					self.gamePadComponent:deSelectVisualAll()
-
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-
-					button:TryChangePage("GamePadFocus", 1)
-					self.view.mainLabUList:GoToItem(button)
-				end
-				t[countX][countY].Fun3 = function(x, y)
-					self:backToMain()
-				end
-				t[countX][countY].Fun3Name = pg.getGameString("BACK_TO_PRE")
-				t[countX][countY].Fun4 = function(x, y)
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-					local selector = button:GetChild("SelectorSort"):GetComponent("USelector")
-
-					self.curCommonSwitchSelector = selector
-
-					selector:InteractPopup()
-					self.gamePadComponent.navigation:recordCursor()
-
-					if data[i].info.funcType == "setScreenMode" then
-						self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.SCREEN_MODE_AREA, 1, 1)
-					elseif data[i].info.funcType == "setResolution" then
-						self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.SCREEN_RESOLUTION_AREA, 1, 1)
-					elseif data[i].info.funcType == "language" or data[i].info.funcType == "audioLanguage" then
-						self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.LANGUAGE_SELECTOR_AREA, 1, 1)
-					elseif data[i].info.funcType == "antialiasing" then
-						self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.SCREEN_AA_AREA, 1, 1)
-					else
-						self.gamePadComponent.navigation:specificSet(self.gamePadComponent.navigation.AREAS.COMMON_SWITCH_AREA, 1, 1)
-					end
-
-					self.gamePadComponent.navigation:delayFocus(nil, 0.1)
-				end
-				t[countX][countY].Fun4Name = pg.getGameString("GAMEPAD_CHOOSE")
-			elseif data[i].tIndex == 2 then
-				t[countX][countY] = {}
-				t[countX][countY].Focus = function(x, y)
-					self.gamePadComponent.navigation:baseFocus(t, x, y, self.view.consoleKeyUList)
-					self.gamePadComponent:deSelectVisualAll()
-
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-
-					button:TryChangePage("GamePadFocus", 1)
-
-					if data[i].info ~= nil and data[i].info.tab == "operate" then
-						self.view.mainLabUList:GoToItem(button)
-					end
-				end
-				t[countX][countY].Fun3 = function(x, y)
-					self:backToMain()
-				end
-				t[countX][countY].Fun3Name = pg.getGameString("BACK_TO_PRE")
-				t[countX][countY].Fun7 = function(x, y)
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-					local slider = button:GetChild("Slider"):GetComponent("USlider")
-
-					slider.value = slider.value - 1
-				end
-				t[countX][countY].Fun7Name = pg.getGameString("DEC")
-				t[countX][countY].Fun7IsImportant = true
-				t[countX][countY].Fun8 = function(x, y)
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-					local slider = button:GetChild("Slider"):GetComponent("USlider")
-
-					slider.value = slider.value + 1
-				end
-				t[countX][countY].Fun8Name = pg.getGameString("INC")
-				t[countX][countY].Fun8IsImportant = true
-
-				if data[i].info ~= nil and data[i].info.tab == "operate" then
-					t[countX][countY].Fun1 = function(x, y)
-						if self.btnEditor ~= nil and self.btnEditor.luaClick ~= nil then
-							self.btnEditor.luaClick()
-						end
-					end
-					t[countX][countY].Fun1Name = pg.getGameString("EDIT")
-					t[countX][countY].Fun1IsImportant = true
-				end
-			elseif data[i].tIndex == 3 then
-				for j = 1, #data[i].info.widgetParam do
-					t[countX][j] = {}
-					t[countX][j].Focus = function(x, y)
-						self.gamePadComponent.navigation:baseFocus(t, x, y, self.view.consoleKeyUList)
-						self.gamePadComponent:deSelectVisualAll()
-
-						local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-						local objRef = button.transform:GetComponent("ObjectReference")
-						local listUList = objRef:GetRefValue("listUList")
-						local _, button1 = listUList:TryGetChildAt(j - 1)
-
-						button1:TryChangePage("button", 5)
-						button1:TryChangePage("GamePadFocus", 1)
-						self.view.mainLabUList:GoToItem(button)
-					end
-					t[countX][j].Fun3 = function(x, y)
-						self:backToMain()
-					end
-					t[countX][j].Fun3Name = pg.getGameString("BACK_TO_PRE")
-					t[countX][j].Fun4 = function(x, y)
-						local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-						local uList = button:GetChild("List"):GetComponent("UList")
-						local _, btn = uList:TryGetChildAt(j - 1)
-
-						ClientSettingUtils["set_" .. data[i].info.funcType](btn.dataFromUList)
-					end
-					t[countX][j].Fun4Name = pg.getGameString("GAMEPAD_CHOOSE")
-
-					if self.curTabIndex and self.curTabIndex > 0 then
-						t[countX][j].Fun2 = function(x, y)
-							self.view.btnReSetUButton.luaClick()
-						end
-						t[countX][j].Fun2Name = pg.getGameString("RESTORE_TO_DEFAULT")
-						t[countX][j].Fun2IsImportant = true
-					end
-				end
-			elseif data[i].tIndex == 5 then
-				t[countX][countY] = {}
-				t[countX][countY].Focus = function(x, y)
-					self.gamePadComponent.navigation:baseFocus(t, x, y, self.view.consoleKeyUList)
-					self.gamePadComponent:deSelectVisualAll()
-
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-
-					button:TryChangePage("GamePadFocus", 1)
-					self.view.mainLabUList:GoToItem(button)
-				end
-				t[countX][countY].Fun3 = function(x, y)
-					self:backToMain()
-				end
-				t[countX][countY].Fun3Name = pg.getGameString("BACK_TO_PRE")
-				t[countX][countY].Fun4 = function(x, y)
-					local _, button = self.view.mainLabUList:TryGetChildAt(i - 1)
-					local confirmButton = button:GetChild("BtnConfirm")
-
-					confirmButton.luaClick()
-				end
-				t[countX][countY].Fun4Name = pg.getGameString("GAMEPAD_CHOOSE")
-			end
-
-			countX = countX + 1
-		end
-	end
-
-	self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.SUB_AREA, t)
-end
-
-function SettingCtrl:getSettingListData()
+function SettingCtrl:getSettingListData(visibility)
 	local settingItemData = {}
 	local settingData = self.model:getSettingData()
 	local tabData = settingData[self.curTabIndex]
@@ -655,12 +449,16 @@ function SettingCtrl:getSettingListData()
 
 	self.view.root:TryChangePage("HaveBtn", haveBtn and 1 or 0)
 
+	self.settingItemVisibility = visibility or SettingItemUtils.getVisibilityState()
+
 	for index2, cate in ipairs(tabData.items) do
 		if cate.cate and cate.cate ~= "null" then
 			settingItemData[#settingItemData + 1] = cate
 		end
 
-		for index3, settingItem in ipairs(cate.settingList) do
+		local visibleItems = SettingItemUtils.getVisibleItems(cate.settingList, self.settingItemVisibility, self.model.settingInfo2Id)
+
+		for _, settingItem in ipairs(visibleItems) do
 			settingItemData[#settingItemData + 1] = settingItem
 		end
 	end
@@ -669,6 +467,12 @@ function SettingCtrl:getSettingListData()
 end
 
 function SettingCtrl:isSettingVisibleForCurrentInputDevice(funcType)
+	if funcType == ClientConst.SettingFuncType.GamepadRumbleMode then
+		return pg.game.setting:isGamepadRumbleModeAvailable()
+	elseif funcType == "rumbleRatio" then
+		return pg.game.setting:isDualSenseRumbleGamepad()
+	end
+
 	local isUsingGamepad = pg.game.input:isUsingGamepad()
 
 	if UIConst.GAMEPAD_ONLY_SETTING_FUNC_TYPES[funcType] then
@@ -753,13 +557,20 @@ function SettingCtrl:renderSettingItem(button, index, data)
 	end
 
 	if data.tIndex == 1 or data.tIndex == 8 then
-		local selector = button:GetChild("SelectorSort"):GetComponent("USelector")
-		local selectorText = selector:GetChild("TxtName"):GetComponent("USDFText")
+		local selector = selectorSortSelector
+		local selectorText = objectReference:GetRefValue("selectorTxtNameUSDFText")
 
 		selectorText.colorCode = hasChangeKey and SettingCtrl.ChangeColor or SettingCtrl.NormalColor
 		selector.selectedIndex = -1
 
+		local rumbleModeKey = funcType == ClientConst.SettingFuncType.GamepadRumbleMode and pg.game.setting.gamepadRumbleModeKey
+
 		function selector.luaRenderPopup(popup, uList)
+			self.rumbleModePopup = rumbleModeKey and {
+				selector = selector,
+				modeKey = rumbleModeKey
+			} or nil
+
 			function uList.luaRenderItem(button2, index2, data2)
 				button2:TryChangePage("Check", data2.selected and 2 or 1)
 			end
@@ -821,6 +632,10 @@ function SettingCtrl:renderSettingItem(button, index, data)
 		end
 
 		function selector.luaOptionClick(optionButton, optionData)
+			if rumbleModeKey and rumbleModeKey ~= pg.game.setting.gamepadRumbleModeKey then
+				return
+			end
+
 			local previousVideoQuality = pg.game.setting.curVideoQuality
 
 			if ClientConfigCloudEnable == "true" and funcType == ClientConst.SettingFuncType.VideoQuality then
@@ -842,11 +657,16 @@ function SettingCtrl:renderSettingItem(button, index, data)
 			ClientSettingUtils.setLog(logKey, optionData.value)
 		end
 	elseif data.tIndex == 2 or data.tIndex == 7 then
-		local slider = button:GetChild("Slider"):GetComponent("USlider")
+		local slider = objectReference:GetRefValue("sliderUSlider")
 
 		slider.luaValueChanged = nil
 
-		local sliderText = button:GetChild("Text"):GetComponent("USDFText")
+		local rumbleDisabled = funcType == "rumbleRatio" and pg.game.setting:getGamepadRumbleMode() == SettingConst.GAMEPAD_RUMBLE_MODE.OFF
+
+		button.interactable = not rumbleDisabled
+		slider.interactable = not rumbleDisabled
+
+		local sliderText = objectReference:GetRefValue("sliderTextUSDFText")
 
 		sliderText.colorCode = hasChangeKey and SettingCtrl.ChangeColor or SettingCtrl.NormalColor
 
@@ -874,7 +694,6 @@ function SettingCtrl:renderSettingItem(button, index, data)
 
 		slider.minValue = minValue
 		slider.maxValue = maxValue
-		slider.value = curValue
 
 		local sliderStep = 0.1
 		local setupMethod = "sliderStep_" .. funcType
@@ -886,13 +705,14 @@ function SettingCtrl:renderSettingItem(button, index, data)
 		end
 
 		slider.stepSize = sliderStep
+		slider.value = curValue
 
-		ClientTextUtils.setText(sliderText, tostring(curValue))
+		ClientTextUtils.setText(sliderText, SettingItemUtils.formatValue(funcType, curValue))
 
 		function slider.luaValueChanged(value)
 			ClientSettingUtils.applyPlayerSettingValue(funcType, value, data.info.funcParam)
 			ClientSettingUtils.setLog(funcType, value)
-			ClientTextUtils.setText(sliderText, tostring(value))
+			ClientTextUtils.setText(sliderText, SettingItemUtils.formatValue(funcType, value))
 		end
 	elseif data.tIndex == 3 then
 		local getter = funcType and ClientSettingUtils["get_" .. funcType]
@@ -914,10 +734,10 @@ function SettingCtrl:renderSettingItem(button, index, data)
 
 		optionData[curValue].selected = true
 
-		local uList = button:GetChild("List"):GetComponent("UList")
+		local uList = objectReference:GetRefValue("listUList")
 
 		function uList.luaRenderItem(button2, index2, data2)
-			local icon = button2:GetChild("Bg"):GetComponent("UImage")
+			local icon = button2:GetComponent("ObjectReference"):GetRefValue("bgUImage")
 
 			if data2.img then
 				icon.url = data2.img
@@ -933,7 +753,6 @@ function SettingCtrl:renderSettingItem(button, index, data)
 	elseif data.tIndex == 4 then
 		local objectReference = button:GetComponent("ObjectReference")
 		local btnEditorUButton = objectReference:GetRefValue("btnEditorUButton")
-		local consoleWidgetTransform = objectReference:GetRefValue("consoleWidgetTransform")
 		local instructionUButton = objectReference:GetRefValue("instructionUButton")
 		local pcWidgetTransform = objectReference:GetRefValue("pcWidgetTransform")
 		local layoutBoxAnimation = objectReference:GetRefValue("layoutBoxAnimation")
@@ -949,8 +768,8 @@ function SettingCtrl:renderSettingItem(button, index, data)
 				instructionUButton:TryChangePage("Controller_Platform", 2)
 			end
 
-			local gamepadKeyRoot = consoleWidgetTransform:Find("KeyText")
-			local gamepadTextMap = ClientSettingUtils.getGamepadTextList(gamepadKeyRoot)
+			local keyTextObjectReference = objectReference:GetRefValue("keyTextObjectReference")
+			local gamepadTextMap = ClientSettingUtils.getGamepadTextList(keyTextObjectReference)
 
 			for path, keyText in pairs(gamepadTextMap) do
 				local textKey = ClientSettingUtils.gamepadFixedTextMap[path]
@@ -1148,15 +967,17 @@ function SettingCtrl:renderAccountBindItem(button, data)
 	button.luaClick = bindButton.luaClick
 end
 
-local function renderKeyListItem(button, index, data)
+function SettingCtrl.renderKeyListItem(button, index, data)
 	button:TryChangePage("IsEmpty", data.isEmpty and 1 or 0)
 
 	if not data.isEmpty then
 		button:TryChangePage("Color", data.color)
 
 		local keyText = string.gsub(data.key, "^%l", string.upper)
+		local objectReference = button:GetComponent("ObjectReference")
+		local keyTextComponent = objectReference:GetRefValue("keyText")
 
-		ClientTextUtils.setText(button.transform:Find("Widget/Text"):GetComponent("UBaseText"), keyText)
+		ClientTextUtils.setText(keyTextComponent, keyText)
 	end
 end
 
@@ -1172,12 +993,12 @@ function SettingCtrl:renderKeyboardItem(pcWidgetTransform, data)
 	local leftTextUText = objectReference:GetRefValue("leftTextUText")
 	local rightTextUText = objectReference:GetRefValue("rightTextUText")
 
-	list1UList.luaRenderItem = renderKeyListItem
-	list2UList.luaRenderItem = renderKeyListItem
-	list3UList.luaRenderItem = renderKeyListItem
-	list4UList.luaRenderItem = renderKeyListItem
-	list5UList.luaRenderItem = renderKeyListItem
-	list6UList.luaRenderItem = renderKeyListItem
+	list1UList.luaRenderItem = SettingCtrl.renderKeyListItem
+	list2UList.luaRenderItem = SettingCtrl.renderKeyListItem
+	list3UList.luaRenderItem = SettingCtrl.renderKeyListItem
+	list4UList.luaRenderItem = SettingCtrl.renderKeyListItem
+	list5UList.luaRenderItem = SettingCtrl.renderKeyListItem
+	list6UList.luaRenderItem = SettingCtrl.renderKeyListItem
 
 	local keyList, allKeys = ClientSettingUtils.getKeyboardKeyList()
 
@@ -1194,7 +1015,7 @@ function SettingCtrl:renderKeyboardItem(pcWidgetTransform, data)
 		local objectReference = button:GetComponent("ObjectReference")
 		local keyUText = objectReference:GetRefValue("keyUText")
 		local keyNameUText = objectReference:GetRefValue("keyNameUText")
-		local keyText = string.gsub(data.key, "^%l", string.upper)
+		local keyText = string.gsub(data.keyText or data.key, "^%l", string.upper)
 
 		ClientTextUtils.setText(keyUText, keyText)
 		ClientTextUtils.setText(keyNameUText, pg.getLocalizationText(data.desc))
@@ -1203,55 +1024,6 @@ function SettingCtrl:renderKeyboardItem(pcWidgetTransform, data)
 	list7UList:SetList(allKeys)
 	ClientTextUtils.setText(leftTextUText, pg.getLocalizationText(keyList[7][1].desc))
 	ClientTextUtils.setText(rightTextUText, pg.getLocalizationText(keyList[7][2].desc))
-end
-
-function SettingCtrl:initSelectorArea(data, selector, optionData, funcType)
-	local t = {}
-
-	for i = 1, #data do
-		local x = math.floor((i - 1) / 1) + 1
-		local y = (i - 1) % 1 + 1
-
-		if y == 1 then
-			t[x] = {}
-		end
-
-		t[x][y] = {}
-		t[x][y].Focus = function(x1, y1)
-			self.gamePadComponent.navigation:baseFocus(t, x1, y1, self.view.consoleKeyUList)
-			self.gamePadComponent:deSelectVisualAll()
-
-			local btn = self.curCommonSwitchSelector.transform:GetChild(4):GetChild(1):Find("View/Content"):GetChild(i - 1):GetComponent("UButton")
-
-			btn:TryChangePage("button", 2)
-		end
-		t[x][y].Fun3 = function(x1, y1)
-			self.curCommonSwitchSelector:InteractPopup()
-			self.gamePadComponent.navigation:resumeCursor()
-			self.gamePadComponent.navigation:reFocus()
-		end
-		t[x][y].Fun3Name = pg.getGameString("BACK_TO_PRE")
-		t[x][y].Fun4 = function(x1, y1)
-			local btn = self.curCommonSwitchSelector.transform:GetChild(4):GetChild(1):Find("View/Content"):GetChild(i - 1):GetComponent("UButton")
-
-			btn:OnClickSimulate()
-			self.gamePadComponent.navigation:resumeCursor()
-			self.gamePadComponent.navigation:delayFocus(nil, 0.1)
-		end
-		t[x][y].Fun4Name = pg.getGameString("GAMEPAD_CHOOSE")
-	end
-
-	if funcType == "setScreenMode" then
-		self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.SCREEN_MODE_AREA, t)
-	elseif funcType == "setResolution" then
-		self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.SCREEN_RESOLUTION_AREA, t)
-	elseif funcType == "language" or funcType == "audioLanguage" then
-		self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.LANGUAGE_SELECTOR_AREA, t)
-	elseif funcType == "antialiasing" then
-		self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.SCREEN_AA_AREA, t)
-	else
-		self.gamePadComponent.navigation:initAreaTableSlots(self.gamePadComponent.navigation.COMMON_SWITCH_AREA, t)
-	end
 end
 
 function SettingCtrl:onDestroy()
@@ -1317,7 +1089,23 @@ function SettingCtrl:onShow()
 end
 
 function SettingCtrl:onHide()
+	self.rumbleModePopup = nil
+
 	self:stopResourceDownloadRefreshTimer()
+end
+
+function SettingCtrl:onGamepadConnectionChanged()
+	local popup = self.rumbleModePopup
+
+	if popup and popup.modeKey ~= pg.game.setting.gamepadRumbleModeKey then
+		self.rumbleModePopup = nil
+
+		if not UIUtils.IsNull(popup.selector) and popup.selector.isPopup then
+			popup.selector:ClosePopup(true)
+		end
+	end
+
+	self:refreshSettingList()
 end
 
 function SettingCtrl:onInputDeviceChanged(deviceType)

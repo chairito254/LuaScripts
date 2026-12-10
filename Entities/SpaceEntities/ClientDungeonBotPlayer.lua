@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientDungeonBotPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientDungeonBotPlayer.lua
 
 local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
 local AvatarData = require("Data.avatar_data")
 local Const = require("Common.Const.Const")
 local AttributeConst = require("Common.Const.AttributeConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientPlayer = require("Entities.SpaceEntities.ClientPlayer")
 local ClientDungeonBotPlayer = class.Class("ClientDungeonBotPlayer", ClientPlayer)
 local AIComponent = require("Common.Components.AIComponent")
@@ -157,6 +157,14 @@ function ClientDungeonBotPlayer:refreshAppearance(forceRefreshPlayable)
 	modelInfo.physiqueModelInfo.modelScale = configData.modelScale or 1
 	modelInfo.physiqueModelInfo.modelNeedBones = false
 	modelInfo.physiqueModelInfo.isAlwaysAnimate = true
+
+	local extraInfo = ClientModelUtils.getModelExtraInfo(configData, 0, configData.gender or 0, true)
+
+	if #extraInfo.attachEffects > 0 then
+		modelInfo.physiqueModelInfo.modelNeedBones = true
+
+		self:attachBaseEffects(extraInfo.attachEffects)
+	end
 
 	self.eModel:AddShadowComp(ClientConst.ShadowPriority.Appearance)
 	self:setRendererLod(0)

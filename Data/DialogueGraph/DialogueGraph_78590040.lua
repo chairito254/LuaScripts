@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78590040.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78590040.lua
 
 return {
 	schema = 1,
@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
@@ -40,11 +44,11 @@ return {
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
 					toplogoComList = {
+						photo = true,
+						petFertility = true,
+						petExchange = true,
+						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
@@ -55,11 +59,7 @@ return {
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true
+						quest = true
 					}
 				}
 			},
@@ -114,9 +114,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -146,9 +145,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -171,12 +169,12 @@ return {
 				}
 			},
 			fields = {
-				cameraPreset = 2,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				enableDefaultLookAt = true,
+				cameraPreset = 2
 			},
 			flowIn = {
 				In = 0
@@ -214,10 +212,10 @@ return {
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				sensorWidth = 360,
+				cameraId = 78599372,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				cameraId = 78599372
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -248,17 +246,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_ScreenShowStart",
+				blackScreenIntervalTime = 2,
 				skipTime = 0.75,
-				portCount = 1,
-				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcId = 401050,
-				matchAudioDuration = true,
-				duration = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				disableCamera = false,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				npcStaticId = -1,
+				portCount = 1,
+				duration = 3,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -296,17 +298,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_ScreenShowStart",
+				blackScreenIntervalTime = 2,
 				skipTime = 0.75,
-				portCount = 1,
-				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcId = 401050,
-				matchAudioDuration = true,
-				duration = 5,
+				animInName = "UI_Ani_Dialogue_Show",
 				disableCamera = false,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				npcStaticId = -1,
+				portCount = 1,
+				duration = 5,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -344,17 +350,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_ScreenShowStart",
+				blackScreenIntervalTime = 2,
 				skipTime = 0.75,
-				portCount = 1,
-				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcId = 401050,
-				matchAudioDuration = true,
-				duration = 7,
+				animInName = "UI_Ani_Dialogue_Show",
 				disableCamera = false,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				npcStaticId = -1,
+				portCount = 1,
+				duration = 7,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -392,17 +402,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_ScreenShowStart",
+				blackScreenIntervalTime = 2,
 				skipTime = 0.75,
-				portCount = 1,
-				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcId = 401050,
-				matchAudioDuration = true,
-				duration = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				disableCamera = false,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				npcStaticId = -1,
+				portCount = 1,
+				duration = 3,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -440,17 +454,21 @@ return {
 				}
 			},
 			fields = {
-				anim = "EnvBehav_ScreenShowStart",
+				blackScreenIntervalTime = 2,
 				skipTime = 0.75,
-				portCount = 1,
-				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcId = 401050,
-				matchAudioDuration = true,
-				duration = 5,
+				animInName = "UI_Ani_Dialogue_Show",
 				disableCamera = false,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				matchAudioDuration = true,
+				npcStaticId = -1,
+				portCount = 1,
+				duration = 5,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -473,6 +491,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -488,8 +509,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 77919408
+				staticIdVInput = 77919408,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

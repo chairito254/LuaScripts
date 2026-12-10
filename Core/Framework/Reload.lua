@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Reload.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Reload.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local installerModules = require("Core.Framework.ReloadInstallerModules")
@@ -787,9 +787,9 @@ function reload.list()
 end
 
 local accept_key_type = {
-	string = true,
 	number = true,
-	boolean = true
+	boolean = true,
+	string = true
 }
 
 local function enum_object(value)

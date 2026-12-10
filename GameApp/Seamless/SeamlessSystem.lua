@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Seamless\\SeamlessSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Seamless\\SeamlessSystem.lua
 
 local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
@@ -1145,9 +1145,9 @@ function SeamlessSystem:createTempPlayer(ent)
 
 	local function initFun()
 		player:init({
+			yaw = 0,
 			teleportPortalId = 0,
 			buffTag = 0,
-			yaw = 0,
 			__Properties__ = {
 				actorId = VirtualEntUtils.getNewVirtualEntActorId(),
 				templateId = id
@@ -1158,7 +1158,7 @@ function SeamlessSystem:createTempPlayer(ent)
 
 		local sourceController = ent:getEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
 
-		player.eModel:RebuildFromContext(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, sourceController)
+		player.eModel:RebuildTempPlayerState(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, sourceController)
 		player:start()
 		player:setInScene(true)
 	end
@@ -1194,12 +1194,12 @@ function SeamlessSystem:isLastPawn(ent)
 	return self.tempPlayer ~= nil and self.tempPlayer.lastPawnId == ent.id
 end
 
-function SeamlessSystem:seizeTempPlayerModel(pawn)
+function SeamlessSystem:seizeTempPlayerModel(pawn, restoreAnimation)
 	if self.tempPlayer ~= nil and self.tempPlayer:hasEModelComponent(Const.COMPONENT_INDEX_MODEL) then
 		local modelComponent = self.tempPlayer:getEModelComponent(Const.COMPONENT_INDEX_MODEL)
 
 		if NotNil(modelComponent) then
-			pawn.eModel:SeizeModel(Const.COMPONENT_INDEX_MODEL, modelComponent)
+			pawn.eModel:SeizeModel(Const.COMPONENT_INDEX_MODEL, modelComponent, restoreAnimation ~= false)
 		end
 
 		pawn.eModel:EnableModelViewLoad(Const.COMPONENT_INDEX_MODEL, true)
@@ -1278,69 +1278,46 @@ function SeamlessSystem:afterClientReady()
 	end
 
 	local entity = pg.getEntity(lastPawnId)
+	local target = player
+
+	if player:isControllingPet() then
+		target = player.curCombatPetId == lastPawnId and entity or player:getCurPetEntity()
+	end
+
+	local canRestore = target and target == entity and target.eModel and tempPlayer.lastPawnWasPet == Utils.isPet(target) and tempPlayer.eModel.HasValidCharacterStateMachine
 
 	if entity ~= nil and tempPlayerPosition ~= nil then
 		EModelUtils.setAgentPositionAndRotation(entity, tempPlayerPosition, tempPlayerRotation, true, Const.AgentTransformReasonConst.TeleportFromLua)
-		self:seizeTempPlayerModel(entity)
+		self:seizeTempPlayerModel(entity, not canRestore)
 	end
 
+	local seamlessSource = canRestore and tempPlayer:getEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER) or nil
+
 	if player:isControllingPet() then
-		local copyTarget
-
 		if player.curCombatPetId == lastPawnId then
-			copyTarget = entity
-
-			local skipRebuildFSM = self:prepareTargetFSM(tempPlayer, copyTarget)
-
-			player:onPetReady(entity, skipRebuildFSM)
+			player:onPetReady(entity, seamlessSource)
 		else
 			local curPetEnt = player:getCurPetEntity()
 
 			if curPetEnt then
-				copyTarget = curPetEnt
-
-				local skipRebuildFSM = self:prepareTargetFSM(tempPlayer, copyTarget)
-
-				player:switchToPet(Const.EVENT_ENTER_SCENE, nil, nil, skipRebuildFSM)
+				player:switchToPet(Const.EVENT_ENTER_SCENE, nil, nil, seamlessSource)
 			else
 				player:requestSwitchToPlayer(Const.CLIENT_SWITCH_REASON.ManualSwitch)
 			end
 		end
 	else
-		local skipRebuildFSM = self:prepareTargetFSM(tempPlayer, player)
-
-		pg.game.controller:setPlayer(player, true, skipRebuildFSM)
+		pg.game.controller:setPlayer(player, true, seamlessSource)
 		player:switchToPlayer(Const.EVENT_ENTER_SCENE)
+
+		if seamlessSource then
+			pg.game.controller:resetControllerState()
+		end
 	end
 
 	self:destroyTempPlayer()
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		logger:info("bgf SeamlessSystem:startCheckClientReady end")
-	end
-end
-
-function SeamlessSystem:prepareTargetFSM(source, target)
-	if not target or not target.eModel then
-		return false
-	end
-
-	local isSameFSMType = source.lastPawnWasPet == Utils.isPet(target)
-
-	if isSameFSMType then
-		self:RebuildContext(source, target)
-	end
-
-	return target.eModel.HasValidCharacterStateMachine
-end
-
-function SeamlessSystem:RebuildContext(source, target)
-	local copyTarget = target
-	local sourceController = source:getEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
-	local targetController = copyTarget and copyTarget.eModel and copyTarget:getEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
-
-	if sourceController ~= nil and targetController ~= nil and copyTarget.eModel ~= nil then
-		copyTarget.eModel:RebuildFromContext(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, sourceController)
 	end
 end
 

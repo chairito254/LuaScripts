@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomeFoodSlotList.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\HomeFoodSlotList.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CustomList = require("Core.PropertySync.CustomList")
@@ -79,7 +79,7 @@ function HomeFoodSlotList:opAddItem(home, itemId, itemNum)
 			})
 		end
 
-		home.logger:info("homeFood addItem, itemId=%d, itemNum=%d, insertInfos=%s", itemId, itemNum, inspect(insertInfos), home:repr())
+		home.logger:info("homecamp addFood uid=%s itemId=%d itemNum=%d slotCount=%d", tostring(home.ownerPlayer and home.ownerPlayer.uid or 0), itemId, itemNum, #insertInfos)
 	end
 
 	return NoticeDef.SUCCESS
@@ -139,7 +139,7 @@ function HomeFoodSlotList:opClearSlot(home, slotIndex)
 		})
 	end
 
-	home.logger:info("homeFood clearSlot, slotIndex=%d", slotIndex, home:repr())
+	home.logger:info("homecamp clearFoodSlot uid=%s slotIndex=%s", tostring(home.ownerPlayer and home.ownerPlayer.uid or 0), tostring(slotIndex))
 
 	return NoticeDef.SUCCESS
 end
@@ -191,8 +191,9 @@ function HomeFoodSlotList:payBackSlotItems(home, slotInfo)
 	end
 
 	local addOk = home:addWarehouseItems(toAddItems, false, true)
+	local returnedItemId, returnedItemNum = next(toAddItems)
 
-	home.logger:info("homeFood payBackSlotItems, toAddItems=%s, hasLoss=%s, addOK=%s", inspect(toAddItems), tostring(hasLoss), tostring(addOk), home:repr())
+	home.logger:info("homecamp payBackFood uid=%s itemId=%s itemNum=%s hasLoss=%s result=%s", tostring(home.ownerPlayer and home.ownerPlayer.uid or 0), tostring(returnedItemId), tostring(returnedItemNum), tostring(hasLoss), tostring(addOk))
 
 	return toAddItems
 end
@@ -448,7 +449,7 @@ function HomeFoodSlotList:refreshWorking(home, offlineFromTs)
 					home.foodSlotCurSpeed = 0
 					home.foodSlotNextRefreshTs = 0
 
-					home.logger:error("homeFood refreshWorking consumeItem failed, no item to consume, %s", self:repr(home))
+					home.logger:error("homecamp refreshWorking uid=%s phase=consume_failed reason=item_missing %s", tostring(home.ownerPlayer and home.ownerPlayer.uid or 0), self:repr(home))
 
 					break
 				end

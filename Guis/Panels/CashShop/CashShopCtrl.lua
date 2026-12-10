@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CashShopCtrl")
@@ -117,6 +117,10 @@ CashShopCtrl.messages = {
 		"onCashShopRewardChanged",
 		true
 	},
+	[MessageName.PAY_DELIVERY_COMPLETE] = {
+		"onCashShopRewardChanged",
+		true
+	},
 	[MessageName.CASH_GIFT_PANEL_CLOSED] = {
 		"onCashGiftPanelClosed",
 		true
@@ -190,7 +194,7 @@ function CashShopCtrl:onCreate(info)
 	self:_startMonthCardExpireTimer()
 
 	if SDKLoginConfig.isEnabled() then
-		local products = csSDKManager:GetPayProductsTable()
+		local products = RechargeUtils.getPayProductsTable()
 
 		if not products or next(products) == nil then
 			csSDKManager:GetPayProductsInfo()
@@ -536,6 +540,8 @@ function CashShopCtrl:_closeSecondaryPopups()
 end
 
 function CashShopCtrl:onDestroy()
+	self:stopRecommendationVideo()
+
 	self._adjustOpenRequest = nil
 	self._adjustLoadingContainer = nil
 	self.avatarEditComponent = nil
@@ -544,7 +550,6 @@ function CashShopCtrl:onDestroy()
 	self._friendLoadingContainer = nil
 	self.friendComponent = nil
 
-	self:stopRecommendationVideo()
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("giftPackInfo", false)
 
 	self._cashCartRequestToken = (self._cashCartRequestToken or 0) + 1
@@ -648,7 +653,7 @@ function CashShopCtrl:_normalizeCashShopExSceneRes(exScene)
 	return exScene
 end
 
-function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible, loadingUI, sceneRes)
+function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible, loadingUI, sceneRes, onHideStarted)
 	visible = visible == true
 
 	local nextLoadingUI = loadingUI or self._cashShopExSceneLoadingUI or "blackUContainer"
@@ -658,7 +663,7 @@ function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible, loadingUI, 
 	self._cashShopExSceneLoadingUI = nextLoadingUI
 	self._cashShopExSceneLoadingRes = nextSceneRes
 
-	if self._cashShopExSceneBlackScreenVisible == visible and (not visible or not loadingChanged) then
+	if self._cashShopExSceneBlackScreenVisible == visible and (not visible or not loadingChanged) and not onHideStarted then
 		if visible then
 			self:_setLotteryRecommendationMaskBlackScreenVisible(true)
 		end
@@ -679,12 +684,16 @@ function CashShopCtrl:_setCashShopExSceneBlackScreenVisible(visible, loadingUI, 
 				end
 
 				self:_setLotteryRecommendationMaskBlackScreenVisible(false)
-			end)
+			end, nil, nil, onHideStarted)
 		end
 	elseif visible then
 		self:_setLotteryRecommendationMaskBlackScreenVisible(true)
 	else
 		self:_setLotteryRecommendationMaskBlackScreenVisible(false)
+
+		if onHideStarted then
+			onHideStarted()
+		end
 	end
 end
 
@@ -810,9 +819,11 @@ function CashShopCtrl:_onCashShopExSceneTimelineCreated(cutscene, requestToken, 
 	end
 
 	self._cashShopExSceneTimelineCameraReady = true
+
+	pgUtils.SetAllEffLodCamera(cutscene.cutscene.rootObject.transform, exScene.camera)
 end
 
-function CashShopCtrl:_onCashShopExSceneTimelinePlayed(cutscene, requestToken, timelineSerial)
+function CashShopCtrl:_waitForCashShopExSceneTimelineStart(cutscene, requestToken, timelineSerial, start)
 	if requestToken ~= self._cashShopExSceneToken or timelineSerial ~= self._cashShopExSceneActiveTimelineSerial or self._cashShopExSceneTimeline and self._cashShopExSceneTimeline ~= cutscene or not self._cashShopExSceneTimelineCameraReady then
 		pg.game.cutscene:stopCutscene(cutscene.id)
 
@@ -823,7 +834,11 @@ function CashShopCtrl:_onCashShopExSceneTimelinePlayed(cutscene, requestToken, t
 		return
 	end
 
-	self:_setCashShopExSceneBlackScreenVisible(false)
+	self:_setCashShopExSceneBlackScreenVisible(false, nil, nil, function()
+		if self._isVisible and requestToken == self._cashShopExSceneToken and timelineSerial == self._cashShopExSceneActiveTimelineSerial and self._cashShopExSceneTimeline == cutscene then
+			start()
+		end
+	end)
 end
 
 function CashShopCtrl:_onCashShopExSceneTimelineEnd(requestToken, timelineSerial, timelineContext)
@@ -928,14 +943,14 @@ function CashShopCtrl:_playCashShopExSceneTimeline()
 		bindEntity = entity,
 		createCallback = function(createdCutscene)
 			self:_onCashShopExSceneTimelineCreated(createdCutscene, requestToken, timelineSerial, timelineContext)
-			pgUtils.SetAllEffLodCamera(createdCutscene.cutscene.rootObject.transform, self._cashShopExScene.camera)
+		end,
+		waitForStart = function(createdCutscene, start)
+			self:_waitForCashShopExSceneTimelineStart(createdCutscene, requestToken, timelineSerial, start)
 		end,
 		endCallback = function()
 			self:_onCashShopExSceneTimelineEnd(requestToken, timelineSerial, timelineContext)
 		end
-	}, nil, function(playingCutscene)
-		self:_onCashShopExSceneTimelinePlayed(playingCutscene, requestToken, timelineSerial)
-	end)
+	})
 
 	if not cutscene then
 		self._cashShopExSceneTimelinePlayed = false
@@ -1030,14 +1045,24 @@ function CashShopCtrl:_activateCashShopExScene()
 
 	if not exScene:checkSceneValid() or not self:_setCashShopExSceneActive(true) then
 		logger:error("商城特殊推荐 UI 场景初始化失败, res=%s", tostring(self._cashShopExSceneRes))
-		self:_destroyCashShopExScene()
-		self:refreshUISceneVisible()
+		self:_onCashShopExSceneFailed()
 
 		return
 	end
 
 	pg.game.uiScene:switchToScene(self._cashShopExSceneName, false, false, false, self.module)
 	self:_setCashShopExSceneBlackScreenVisible(false)
+end
+
+function CashShopCtrl:_onCashShopExSceneFailed()
+	local failedRes = self._cashShopExSceneRes
+
+	self:_destroyCashShopExScene()
+	self:refreshUISceneVisible()
+
+	if self.curComponent and self.curComponent == self.recommendationUContainer then
+		self.curComponent:restoreLotteryDisplayOnFailure(failedRes)
+	end
 end
 
 function CashShopCtrl:_deactivateCashShopExScene()
@@ -1130,8 +1155,7 @@ function CashShopCtrl:switchCashShopExScene(exScene, sceneTimeLine)
 
 		if not succeed then
 			logger:error("商城特殊推荐 UI 场景加载失败, res=%s", tostring(exSceneRes))
-			self:_destroyCashShopExScene()
-			self:refreshUISceneVisible()
+			self:_onCashShopExSceneFailed()
 
 			return
 		end
@@ -1333,6 +1357,16 @@ end
 
 function CashShopCtrl:_requestModifyCashCartCommodityNum(commodityId, buyCount, callback)
 	if not pg.me then
+		if callback then
+			callback(false)
+		end
+
+		return
+	end
+
+	if buyCount > SysConfigData.SHOP_BUY_LIMIT then
+		pg.global.ui.tips:showTextTip(pg.getGameString("CASH_SHOP_REACH_LIMIT"))
+
 		if callback then
 			callback(false)
 		end

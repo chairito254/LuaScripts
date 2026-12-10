@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\YiDunUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\YiDunUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,8 +10,8 @@ local YiDunUtils = {}
 
 YiDunUtils.sdkEnableDecision = nil
 YiDunUtils.sdkConfig = {
-	businessIdIOS = "661541461f9e0ef41f734394689e860e",
 	gameKey = "7s9k2p5z8q4x6r1t3g7b9n2m5d1f8h3j",
+	businessIdIOS = "661541461f9e0ef41f734394689e860e",
 	businessIdWindows = "22dec3feaa4cfe2af5efe70faac4fe1a",
 	businessIdAndroid = "543d24b6b13cfdc7859e647261f87adf",
 	productId = "YD00650763029250"
@@ -85,13 +85,13 @@ function YiDunUtils.getDefaultRoleInfo()
 	local channel = YiDunUtils.getChannelName()
 	local version = YiDunUtils.getVersion()
 	local defaultRoleInfo = {
+		roleAccount = "funplus",
+		roleName = "WorldX",
+		roleId = "888888",
 		state = 0,
 		roleLevel = 1,
 		serverId = 1,
 		roleServer = "default_server",
-		roleAccount = "funplus",
-		roleName = "WorldX",
-		roleId = "888888",
 		gameVersion = version,
 		assetVersion = version,
 		gameId = YiDunUtils.getGameId(),

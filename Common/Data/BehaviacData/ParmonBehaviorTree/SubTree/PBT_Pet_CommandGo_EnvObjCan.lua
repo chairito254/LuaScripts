@@ -1,43 +1,43 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_EnvObjCan.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_EnvObjCan.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_CommandGo_EnvObjCan = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_EnvObjCan",
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_EnvObjCan",
 		version = 7,
 		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				name = "tTargetId",
 				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
+				const = 0,
 				name = "tSkillId",
 				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
+				const = 0,
 				name = "tTargetEnvPartId",
 				type = "int",
-				const = 0,
 				value = "0"
 			},
 			{
+				const = 2,
 				name = "tSpeedMulti",
 				type = "float",
-				const = 2,
 				value = "2"
 			},
 			{
+				const = 0,
 				name = "tSkillStopDist",
 				type = "float",
-				const = 0,
 				value = "0"
 			}
 		},

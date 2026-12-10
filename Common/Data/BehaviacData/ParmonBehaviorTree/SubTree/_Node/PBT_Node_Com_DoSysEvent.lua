@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_DoSysEvent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_DoSysEvent.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_DoSysEvent = {
 	behavior = {
 		useForRoute = true,
-		version = 16,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_DoSysEvent",
+		version = 16,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				value = "0",
+				const = 0,
+				type = "int",
 				name = "tEventId"
 			}
 		},

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79509747.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79509747.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 79509747,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -45,11 +45,11 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				targetZoomVInput = 0.15,
 				maxLockTimeVInput = 999,
 				fovBlendTimeVInput = 2,
 				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 60,
+				targetZoomVInput = 0.15,
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,

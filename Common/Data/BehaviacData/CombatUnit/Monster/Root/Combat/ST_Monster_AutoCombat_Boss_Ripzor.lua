@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Ripzor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Ripzor.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,135 +6,135 @@ local ST_Monster_AutoCombat_Boss_Ripzor = {
 	behavior = {
 		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Ripzor",
-		version = 171,
 		agenttype = "PuppetAgent",
+		version = 171,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "creations"
-			},
-			{
 				const = 0,
-				value = "0",
-				type = "float",
-				name = "disToTgtForSkillMon"
+				name = "creations",
+				value = "0"
 			},
 			{
+				type = "float",
 				const = 0,
-				value = "0",
-				type = "float",
-				name = "selfhp"
+				name = "disToTgtForSkillMon",
+				value = "0"
 			},
 			{
-				const = false,
-				value = "false",
+				type = "float",
+				const = 0,
+				name = "selfhp",
+				value = "0"
+			},
+			{
 				type = "bool",
-				name = "hasUsedEx"
+				const = false,
+				name = "hasUsedEx",
+				value = "false"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "goBackDist"
+				const = 0,
+				name = "goBackDist",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalA1"
+				const = 0,
+				name = "NormalA1",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalA2"
+				const = 0,
+				name = "NormalA2",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalA3"
+				const = 0,
+				name = "NormalA3",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalA4"
+				const = 0,
+				name = "NormalA4",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalB1"
+				const = 0,
+				name = "NormalB1",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalB2"
+				const = 0,
+				name = "NormalB2",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalB3"
+				const = 0,
+				name = "NormalB3",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Hp7030"
+				const = 0,
+				name = "Hp7030",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Relax"
+				const = 0,
+				name = "Relax",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Relax1"
+				const = 0,
+				name = "Relax1",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalA5"
+				const = 0,
+				name = "NormalA5",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalC1"
+				const = 0,
+				name = "NormalC1",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "NormalC2"
+				const = 0,
+				name = "NormalC2",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Relax2"
+				const = 0,
+				name = "Relax2",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Relax3"
+				const = 0,
+				name = "Relax3",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "Relax4"
+				const = 0,
+				name = "Relax4",
+				value = "0"
 			}
 		},
 		attachments = {},

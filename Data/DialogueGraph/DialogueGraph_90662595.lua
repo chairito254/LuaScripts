@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662595.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662595.lua
 
 return {
 	schema = 1,
@@ -30,10 +30,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = false,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -44,6 +40,10 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = false,
 					toplogoComList = {
 						actionState = true,
 						vlog = true,
@@ -156,16 +156,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcId = 400102,
-				matchAudioDuration = true,
-				duration = 7.75,
-				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				npcStaticId = -1
+				npcStaticId = -1,
+				npcId = 400102,
+				matchAudioDuration = true,
+				duration = 7.75,
+				disableCamera = false
 			},
 			flowIn = {
 				In = 0
@@ -276,6 +280,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -283,8 +290,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Story_ShakeHeadOpposition",
-				fadeDurationVInput = 0
+				fadeDurationVInput = 0,
+				playableStateVInput = "Story_ShakeHeadOpposition"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -293,11 +300,11 @@ return {
 				}
 			},
 			fields = {
-				isLooping = false,
-				entityType = 2,
 				templateId = 400079,
 				processingTime = 6,
-				playAniType = 1
+				playAniType = 1,
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -324,14 +331,14 @@ return {
 				}
 			},
 			fields = {
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 255,
-				fStop = 10.18
+				fStop = 10.18,
+				cameraId = 0,
+				visualizeDOF = false,
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -367,14 +374,14 @@ return {
 				}
 			},
 			fields = {
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 338,
-				fStop = 10.18
+				fStop = 10.18,
+				cameraId = 0,
+				visualizeDOF = false,
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -401,7 +408,6 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
 				setPosition = true
 			},

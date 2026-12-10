@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\Homeland\\MobileHomelandRDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\Homeland\\MobileHomelandRDComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
@@ -11,7 +11,7 @@ function MobileHomelandRDComponent:findObjects()
 end
 
 function MobileHomelandRDComponent:initView()
-	return
+	self.exploreBtn:refreshHudExplorePageState()
 end
 
 function MobileHomelandRDComponent:bindComponent()
@@ -30,7 +30,7 @@ function MobileHomelandRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.interactGesture
 	})
 	self.exploreBtn = ExploreBtnComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.exploreBtn
 	})

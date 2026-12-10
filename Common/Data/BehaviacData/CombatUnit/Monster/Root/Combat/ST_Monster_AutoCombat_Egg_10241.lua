@@ -1,69 +1,69 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10241.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10241.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10241 = {
 	behavior = {
 		useForRoute = false,
-		version = 57,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10241",
+		agenttype = "PuppetAgent",
+		version = 57,
 		properties = {},
 		pars = {
 			{
 				type = "float",
-				const = 0,
 				value = "0",
+				const = 0,
 				name = "CurrentDistToTarget"
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
+				const = 0,
 				name = "CurrentBoxDistToTarget"
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
+				const = 0,
 				name = "goBackDist"
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
+				const = 0,
 				name = "skillStopDist"
 			},
 			{
 				type = "int",
-				const = 100,
 				value = "100",
+				const = 100,
 				name = "tWeight_Group_SideWalk"
 			},
 			{
 				type = "int",
-				const = 100,
 				value = "100",
+				const = 100,
 				name = "tWeight_Group_Wait"
 			},
 			{
 				type = "int",
-				const = 100,
 				value = "100",
+				const = 100,
 				name = "tWeight_Group_Angry"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "344",
 			class = "Sequence",
+			id = "344",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "347",
 						class = "Assignment",
+						id = "347",
 						properties = {
 							{
 								CastRight = "false"
@@ -85,8 +85,8 @@ local ST_Monster_AutoCombat_Egg_10241 = {
 				},
 				{
 					node = {
-						id = "346",
 						class = "Condition",
+						id = "346",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -108,8 +108,8 @@ local ST_Monster_AutoCombat_Egg_10241 = {
 				},
 				{
 					node = {
-						id = "345",
 						class = "Assignment",
+						id = "345",
 						properties = {
 							{
 								CastRight = "false"
@@ -145,8 +145,8 @@ local ST_Monster_AutoCombat_Egg_10241 = {
 				},
 				{
 					node = {
-						id = "351",
 						class = "Assignment",
+						id = "351",
 						properties = {
 							{
 								CastRight = "false"
@@ -168,8 +168,8 @@ local ST_Monster_AutoCombat_Egg_10241 = {
 				},
 				{
 					node = {
-						id = "352",
 						class = "Assignment",
+						id = "352",
 						properties = {
 							{
 								CastRight = "false"
@@ -191,8 +191,8 @@ local ST_Monster_AutoCombat_Egg_10241 = {
 				},
 				{
 					node = {
-						id = "394",
 						class = "Action",
+						id = "394",
 						properties = {
 							{
 								Method = {

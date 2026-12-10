@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10201_StoneBreaker.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10201_StoneBreaker.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10201_StoneBreaker = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10201_StoneBreaker",
-		version = 44,
 		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10201_StoneBreaker",
+		agenttype = "PuppetAgent",
+		version = 44,
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				const = 0,
+				value = "0",
 				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
 				name = "goBackDist",
-				const = 0,
+				value = "0",
 				type = "float",
-				value = "0"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "239",
 			class = "IfElse",
+			id = "239",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "238",
 						class = "Condition",
+						id = "238",
 						properties = {
 							{
 								Operator = "LessEqual"
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 				},
 				{
 					node = {
-						id = "237",
 						class = "Sequence",
+						id = "237",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "229",
 									class = "Action",
+									id = "229",
 									properties = {
 										{
 											Method = {
@@ -93,8 +93,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 							},
 							{
 								node = {
-									id = "299",
 									class = "Assignment",
+									id = "299",
 									properties = {
 										{
 											CastRight = "false"
@@ -116,8 +116,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 							},
 							{
 								node = {
-									id = "326",
 									class = "Action",
+									id = "326",
 									properties = {
 										{
 											Method = {
@@ -142,8 +142,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 							},
 							{
 								node = {
-									id = "271",
 									class = "SelectorProbability",
+									id = "271",
 									properties = {
 										{
 											UntilSuccessOrEnd = false
@@ -153,8 +153,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 									children = {
 										{
 											node = {
-												id = "269",
 												class = "DecoratorWeight",
+												id = "269",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -169,8 +169,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "272",
 															class = "Action",
+															id = "272",
 															properties = {
 																{
 																	Method = {
@@ -210,8 +210,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "240",
 												class = "DecoratorWeight",
+												id = "240",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -226,8 +226,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "274",
 															class = "Action",
+															id = "274",
 															properties = {
 																{
 																	Method = {
@@ -267,8 +267,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "268",
 												class = "DecoratorWeight",
+												id = "268",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -283,8 +283,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "275",
 															class = "Action",
+															id = "275",
 															properties = {
 																{
 																	Method = {
@@ -324,8 +324,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "270",
 												class = "DecoratorWeight",
+												id = "270",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -340,8 +340,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "273",
 															class = "Action",
+															id = "273",
 															properties = {
 																{
 																	Method = {
@@ -381,8 +381,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "228",
 												class = "DecoratorWeight",
+												id = "228",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -397,8 +397,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "277",
 															class = "Action",
+															id = "277",
 															properties = {
 																{
 																	Method = {
@@ -438,8 +438,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "276",
 												class = "DecoratorWeight",
+												id = "276",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -454,8 +454,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 												children = {
 													{
 														node = {
-															id = "278",
 															class = "Action",
+															id = "278",
 															properties = {
 																{
 																	Method = {
@@ -501,8 +501,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 				},
 				{
 					node = {
-						id = "247",
 						class = "DecoratorLoop",
+						id = "247",
 						properties = {
 							{
 								Count = {
@@ -520,15 +520,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 						children = {
 							{
 								node = {
-									id = "230",
 									class = "Sequence",
+									id = "230",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "245",
 												class = "Assignment",
+												id = "245",
 												properties = {
 													{
 														CastRight = "false"
@@ -550,8 +550,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "244",
 												class = "Condition",
+												id = "244",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -573,8 +573,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "243",
 												class = "Assignment",
+												id = "243",
 												properties = {
 													{
 														CastRight = "false"
@@ -610,8 +610,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "242",
 												class = "Assignment",
+												id = "242",
 												properties = {
 													{
 														CastRight = "false"
@@ -647,15 +647,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "236",
 												class = "IfElse",
+												id = "236",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "249",
 															class = "Condition",
+															id = "249",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -682,15 +682,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 													},
 													{
 														node = {
-															id = "231",
 															class = "Sequence",
+															id = "231",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "248",
 																		class = "Action",
+																		id = "248",
 																		properties = {
 																			{
 																				Method = {
@@ -715,8 +715,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																},
 																{
 																	node = {
-																		id = "217",
 																		class = "Action",
+																		id = "217",
 																		properties = {
 																			{
 																				Method = {
@@ -744,8 +744,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 													},
 													{
 														node = {
-															id = "235",
 															class = "Action",
+															id = "235",
 															properties = {
 																{
 																	Method = {
@@ -773,15 +773,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 										},
 										{
 											node = {
-												id = "241",
 												class = "IfElse",
+												id = "241",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "289",
 															class = "Condition",
+															id = "289",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -803,8 +803,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 													},
 													{
 														node = {
-															id = "301",
 															class = "SelectorProbability",
+															id = "301",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -814,8 +814,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 															children = {
 																{
 																	node = {
-																		id = "302",
 																		class = "DecoratorWeight",
+																		id = "302",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -830,8 +830,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																		children = {
 																			{
 																				node = {
-																					id = "291",
 																					class = "Action",
+																					id = "291",
 																					properties = {
 																						{
 																							Method = {
@@ -892,8 +892,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																},
 																{
 																	node = {
-																		id = "300",
 																		class = "DecoratorWeight",
+																		id = "300",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -908,8 +908,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																		children = {
 																			{
 																				node = {
-																					id = "315",
 																					class = "SelectorProbability",
+																					id = "315",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -919,8 +919,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																					children = {
 																						{
 																							node = {
-																								id = "314",
 																								class = "DecoratorWeight",
+																								id = "314",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -935,8 +935,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "317",
 																											class = "Action",
+																											id = "317",
 																											properties = {
 																												{
 																													Method = {
@@ -976,8 +976,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "313",
 																								class = "DecoratorWeight",
+																								id = "313",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -992,8 +992,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "316",
 																											class = "Action",
+																											id = "316",
 																											properties = {
 																												{
 																													Method = {
@@ -1033,8 +1033,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "312",
 																								class = "DecoratorWeight",
+																								id = "312",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1049,8 +1049,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "318",
 																											class = "Action",
+																											id = "318",
 																											properties = {
 																												{
 																													Method = {
@@ -1090,8 +1090,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "309",
 																								class = "DecoratorWeight",
+																								id = "309",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1106,8 +1106,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "321",
 																											class = "Action",
+																											id = "321",
 																											properties = {
 																												{
 																													Method = {
@@ -1147,8 +1147,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "311",
 																								class = "DecoratorWeight",
+																								id = "311",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1163,8 +1163,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "319",
 																											class = "Action",
+																											id = "319",
 																											properties = {
 																												{
 																													Method = {
@@ -1204,8 +1204,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "310",
 																								class = "DecoratorWeight",
+																								id = "310",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1220,8 +1220,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "320",
 																											class = "Action",
+																											id = "320",
 																											properties = {
 																												{
 																													Method = {
@@ -1270,15 +1270,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 													},
 													{
 														node = {
-															id = "226",
 															class = "IfElse",
+															id = "226",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "292",
 																		class = "Condition",
+																		id = "292",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -1305,15 +1305,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																},
 																{
 																	node = {
-																		id = "225",
 																		class = "IfElse",
+																		id = "225",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "290",
 																					class = "Condition",
+																					id = "290",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -1340,15 +1340,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																			},
 																			{
 																				node = {
-																					id = "219",
 																					class = "Sequence",
+																					id = "219",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "287",
 																								class = "Action",
+																								id = "287",
 																								properties = {
 																									{
 																										Method = {
@@ -1388,8 +1388,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "223",
 																								class = "Action",
+																								id = "223",
 																								properties = {
 																									{
 																										Method = {
@@ -1414,8 +1414,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "227",
 																								class = "Action",
+																								id = "227",
 																								properties = {
 																									{
 																										Method = {
@@ -1443,15 +1443,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																			},
 																			{
 																				node = {
-																					id = "218",
 																					class = "Sequence",
+																					id = "218",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
+																								class = "Action",
 																								id = "296",
-																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1491,8 +1491,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
+																								class = "Action",
 																								id = "297",
-																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1532,8 +1532,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
+																								class = "Action",
 																								id = "298",
-																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1573,8 +1573,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "216",
 																								class = "Action",
+																								id = "216",
 																								properties = {
 																									{
 																										Method = {
@@ -1605,15 +1605,15 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																},
 																{
 																	node = {
-																		id = "222",
 																		class = "Sequence",
+																		id = "222",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "322",
 																					class = "SelectorProbability",
+																					id = "322",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -1623,8 +1623,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																					children = {
 																						{
 																							node = {
-																								id = "323",
 																								class = "DecoratorWeight",
+																								id = "323",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1639,8 +1639,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "252",
 																											class = "SelectorProbability",
+																											id = "252",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1650,8 +1650,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																											children = {
 																												{
 																													node = {
-																														id = "253",
 																														class = "DecoratorWeight",
+																														id = "253",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1666,8 +1666,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "304",
 																																	class = "Action",
+																																	id = "304",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1707,8 +1707,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																												},
 																												{
 																													node = {
-																														id = "254",
 																														class = "DecoratorWeight",
+																														id = "254",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1723,8 +1723,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "303",
 																																	class = "Action",
+																																	id = "303",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1764,8 +1764,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																												},
 																												{
 																													node = {
-																														id = "255",
 																														class = "DecoratorWeight",
+																														id = "255",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1780,8 +1780,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "305",
 																																	class = "Action",
+																																	id = "305",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1821,8 +1821,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																												},
 																												{
 																													node = {
-																														id = "256",
 																														class = "DecoratorWeight",
+																														id = "256",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1837,8 +1837,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "308",
 																																	class = "Action",
+																																	id = "308",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1878,8 +1878,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																												},
 																												{
 																													node = {
-																														id = "283",
 																														class = "DecoratorWeight",
+																														id = "283",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1894,8 +1894,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "306",
 																																	class = "Action",
+																																	id = "306",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1935,8 +1935,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																												},
 																												{
 																													node = {
-																														id = "284",
 																														class = "DecoratorWeight",
+																														id = "284",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1951,8 +1951,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																														children = {
 																															{
 																																node = {
-																																	id = "307",
 																																	class = "Action",
+																																	id = "307",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1998,8 +1998,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																						},
 																						{
 																							node = {
-																								id = "324",
 																								class = "DecoratorWeight",
+																								id = "324",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -2014,8 +2014,8 @@ local ST_Monster_AutoCombat_10201_StoneBreaker = {
 																								children = {
 																									{
 																										node = {
-																											id = "325",
 																											class = "Action",
+																											id = "325",
 																											properties = {
 																												{
 																													Method = {

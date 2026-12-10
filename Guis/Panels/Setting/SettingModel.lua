@@ -1,8 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Setting\\SettingModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Setting\\SettingModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
 local ClientUtils = require("Utils.ClientUtils")
+local ClientSettingUtils = require("Utils.ClientSettingUtils")
+local SettingItemUtils = require("Utils.SettingItemUtils")
 local Lume = require("Core.Common.lume")
 local SettingTypeData = require("Data.setting_type_data")
 local SettingFuncListData = require("Data.setting_func_list_data")
@@ -19,42 +21,42 @@ local ClientLogUploadUtils = require("Utils.ClientLogUploadUtils")
 
 SettingModel.testData = {
 	{
-		label = "游戏设置",
 		tab = "game",
+		label = "游戏设置",
 		items = {
 			{
+				tab = "game",
+				label = "界面设置",
 				tIndex = 0,
 				cate = "ui",
-				label = "界面设置",
-				tab = "game",
 				settingList = {
 					{
-						label = "界面帮助说明",
 						tIndex = 2,
+						label = "界面帮助说明",
 						info = {
-							funcType = "showUI",
-							funcParam = "help"
+							funcParam = "help",
+							funcType = "showUI"
 						}
 					},
 					{
-						label = "显示罗盘",
 						tIndex = 2,
+						label = "显示罗盘",
 						info = {
-							funcType = "showUI",
-							funcParam = "compass"
+							funcParam = "compass",
+							funcType = "showUI"
 						}
 					}
 				}
 			},
 			{
+				tab = "game",
+				label = "功能设置",
 				tIndex = 0,
 				cate = "function",
-				label = "功能设置",
-				tab = "game",
 				settingList = {
 					{
-						label = "攻击时自动锁定目标",
 						tIndex = 2,
+						label = "攻击时自动锁定目标",
 						info = {
 							funcType = "autoLock"
 						}
@@ -64,18 +66,18 @@ SettingModel.testData = {
 		}
 	},
 	{
-		label = "显示设置",
 		tab = "video",
+		label = "显示设置",
 		items = {
 			{
+				tab = "video",
+				label = "显示设置",
 				tIndex = 0,
 				cate = "video",
-				label = "显示设置",
-				tab = "video",
 				settingList = {
 					{
-						label = "亮度",
 						tIndex = 7,
+						label = "亮度",
 						info = {
 							buttonFunc = {
 								"setLightLv"
@@ -90,18 +92,18 @@ SettingModel.testData = {
 		}
 	},
 	{
-		label = "音频",
 		tab = "audio",
+		label = "音频",
 		items = {
 			{
+				tab = "audio",
+				label = "主音量",
 				tIndex = 0,
 				cate = "mainVol",
-				label = "主音量",
-				tab = "audio",
 				settingList = {
 					{
-						label = "主音量",
 						tIndex = 6,
+						label = "主音量",
 						info = {
 							funcType = "mainVol",
 							widgetParam = {
@@ -113,14 +115,14 @@ SettingModel.testData = {
 				}
 			},
 			{
+				tab = "audio",
+				label = "音量平衡",
 				tIndex = 0,
 				cate = "volBalance",
-				label = "音量平衡",
-				tab = "audio",
 				settingList = {
 					{
-						label = "音乐",
 						tIndex = 6,
+						label = "音乐",
 						info = {
 							funcType = "musicVol",
 							widgetParam = {
@@ -130,8 +132,8 @@ SettingModel.testData = {
 						}
 					},
 					{
-						label = "音效",
 						tIndex = 6,
+						label = "音效",
 						info = {
 							funcType = "soundVol",
 							widgetParam = {
@@ -141,8 +143,8 @@ SettingModel.testData = {
 						}
 					},
 					{
-						label = "语音",
 						tIndex = 6,
+						label = "语音",
 						info = {
 							funcType = "voiceVol",
 							widgetParam = {
@@ -156,21 +158,21 @@ SettingModel.testData = {
 		}
 	},
 	{
-		label = "语言",
 		tab = "language",
+		label = "语言",
 		items = {
 			{
+				tab = "language",
+				label = "语言",
 				tIndex = 0,
 				cate = "language",
-				label = "语言",
-				tab = "language",
 				settingList = {
 					{
-						label = "选择语言",
 						tIndex = 4,
+						label = "选择语言",
 						info = {
-							funcType = "language",
 							widgetDefaultValue = "zh_CN",
+							funcType = "language",
 							widgetParam = {
 								"zh_CN",
 								"en"
@@ -189,14 +191,14 @@ SettingModel.testData = {
 
 function SettingModel:addTestData()
 	self.settingData[#self.settingData + 1] = {
-		label = "按键设置",
 		tab = "key",
+		label = "按键设置",
 		items = {
 			{
+				tab = "key",
+				label = "按键替换",
 				tIndex = 0,
 				cate = "keyReplace",
-				label = "按键替换",
-				tab = "key",
 				settingList = {
 					{
 						tIndex = 6,
@@ -225,8 +227,8 @@ function SettingModel:addTestData()
 end
 
 SettingModel.PlatformType = {
-	Mobile = 1,
-	PC = 2
+	PC = 2,
+	Mobile = 1
 }
 SettingModel.OPEN_SOURCE = {
 	Login = 1
@@ -236,6 +238,10 @@ SettingModel.keyReplaceIndex = 4
 function SettingModel:setOpenSource(openInfo)
 	local source = openInfo and openInfo.openSource or nil
 
+	if self.openSource ~= source then
+		self.settingDataDirty = true
+	end
+
 	self.openSource = source
 end
 
@@ -244,6 +250,19 @@ function SettingModel:clearSettingData()
 end
 
 function SettingModel:getSettingData(forceUpdate)
+	forceUpdate = forceUpdate or self.settingDataDirty
+
+	local deviceType = pg.game.input:getCurDeviceType()
+	local inputPlatform = pg.global.ui.uiMgr:CheckPlatform()
+	local hasGamepad = pg.global.inputMgr:HasConnectedGamepadLikeDevice()
+	local rumbleModeKey = pg.game.setting.gamepadRumbleModeKey
+	local deviceState = self.settingDataDeviceState
+
+	if self.settingData and not forceUpdate and deviceState and deviceState.deviceType == deviceType and deviceState.inputPlatform == inputPlatform and deviceState.hasGamepad == hasGamepad and deviceState.rumbleModeKey == rumbleModeKey then
+		return self.settingData
+	end
+
+	self.settingDataDirty = true
 	self.settingTab2settingList = {}
 	self.settingInfo2Id = {}
 
@@ -272,6 +291,7 @@ function SettingModel:getSettingData(forceUpdate)
 
 	curTabItems.items = {}
 
+	local videoSetting = self:addVideoSetting()
 	local settingDataCfg = self:_getSettingTypeData()
 
 	for _, val in ipairs(settingDataCfg) do
@@ -320,16 +340,39 @@ function SettingModel:getSettingData(forceUpdate)
 
 			for _, settingInfo in ipairs(settingListInfos) do
 				if self:checkSettingPlatformOpen(settingInfo) and self:checkSettingCanOpen(settingInfo) then
-					local data = {
-						tIndex = settingInfo.widgetType,
-						label = pg.getLocalizationText(settingInfo.name),
-						desc = pg.getLocalizationText(settingInfo.desc),
-						info = settingInfo
-					}
+					local isRumbleStrength = settingInfo.funcType == "rumbleRatio"
 
-					self:refreshWithRelation(data)
+					if isRumbleStrength then
+						local modeSetting = self:createGamepadRumbleModeSetting(settingInfo)
 
-					subItem.settingList[#subItem.settingList + 1] = data
+						self.settingInfo2Id[modeSetting.info] = self.settingInfo2Id[settingInfo] - 0.5
+						subItem.settingList[#subItem.settingList + 1] = modeSetting
+					end
+
+					if not isRumbleStrength or pg.game.setting:isDualSenseRumbleGamepad() then
+						local data = {
+							tIndex = settingInfo.widgetType,
+							label = pg.getLocalizationText(settingInfo.name),
+							desc = pg.getLocalizationText(settingInfo.desc),
+							info = settingInfo
+						}
+
+						self:refreshWithRelation(data)
+
+						subItem.settingList[#subItem.settingList + 1] = data
+					end
+				end
+			end
+
+			if tab == "video" then
+				for index, setting in ipairs(videoSetting) do
+					if setting.info.cate == subItem.cate then
+						if index == 1 then
+							table.insert(subItem.settingList, 1, setting)
+						else
+							table.insert(subItem.settingList, setting)
+						end
+					end
 				end
 			end
 
@@ -343,18 +386,8 @@ function SettingModel:getSettingData(forceUpdate)
 		self.settingData[#self.settingData + 1] = curTabItems
 	end
 
-	local videoSetting = self:addVideoSetting()
-
 	for _, value in ipairs(self.settingData) do
-		if value.tab == "video" then
-			for index, setting in ipairs(videoSetting) do
-				if index == 1 then
-					table.insert(value.items[1].settingList, 1, setting)
-				else
-					table.insert(value.items[1].settingList, setting)
-				end
-			end
-		elseif value.tab == "resource" then
+		if value.tab == "resource" then
 			local items = self:addPackDownloadItems()
 
 			for _, item in ipairs(items) do
@@ -414,7 +447,30 @@ function SettingModel:getSettingData(forceUpdate)
 		self.settingData = _h.handlePlatformSettingData(self, self.settingData) or self.settingData
 	end
 
+	self.settingDataDeviceState = {
+		deviceType = deviceType,
+		inputPlatform = inputPlatform,
+		hasGamepad = hasGamepad,
+		rumbleModeKey = rumbleModeKey
+	}
+	self.settingDataDirty = false
+
 	return self.settingData
+end
+
+function SettingModel:createGamepadRumbleModeSetting(rumbleSettingInfo)
+	return {
+		tIndex = 1,
+		label = pg.getGameString("SETTING_GAMEPAD_RUMBLE_MODE"),
+		info = {
+			widgetType = 1,
+			tab = rumbleSettingInfo.tab,
+			cate = rumbleSettingInfo.cate,
+			order = rumbleSettingInfo.order,
+			funcType = ClientConst.SettingFuncType.GamepadRumbleMode,
+			widgetDefaultValue = pg.game.setting:getDefaultGamepadRumbleMode()
+		}
+	}
 end
 
 function SettingModel:_getSettingTypeData()
@@ -490,6 +546,14 @@ end
 
 function SettingModel:addVideoSetting()
 	local settingList = {}
+	local videoCates = {}
+
+	for _, typeData in pairs(SettingTypeData) do
+		if typeData.tab == "video" then
+			videoCates[typeData.cate] = true
+		end
+	end
+
 	local configIds = {}
 
 	for id in pairs(VideoSettingData) do
@@ -503,13 +567,21 @@ function SettingModel:addVideoSetting()
 		local hideOnConsole = config.key == "videoQuality" and pg.game.setting:isConsolePlatform()
 
 		if not hideOnConsole and config.isShow == 1 and config.valueType ~= "enum" and pg.game.setting:checkPlatform(config) and self:checkShowLogin(config) then
+			local cate = config.cate or "video"
+
+			if cate == "" then
+				cate = "video"
+			end
+
+			assert(videoCates[cate], string.format("Unknown video setting cate '%s' for key '%s'", cate, config.key))
+
 			local setting = {
 				tIndex = 1,
 				label = pg.getLocalizationText(config.name),
 				desc = pg.getLocalizationText(config.desc),
 				info = {
-					cate = "video",
 					tab = "video",
+					cate = cate,
 					order = config.order,
 					funcParam = {
 						config.key
@@ -578,8 +650,8 @@ function SettingModel:getSettingInfosByFuncType(funcType)
 
 		self.funcType2SettingInfos.setVideoQuality = {
 			{
-				cate = "video",
-				tab = "video"
+				tab = "video",
+				cate = "video"
 			}
 		}
 	end
@@ -617,12 +689,13 @@ function SettingModel:refreshWithRelation(data)
 	end
 
 	local cfg = SettingSubToMainData[settingInfo.funcType]
+	local displayParent = SettingItemUtils.getParentFuncType(settingInfo.funcType)
 
-	if not cfg then
+	if not cfg and not displayParent then
 		return
 	end
 
-	local mainKey = next(cfg)
+	local mainKey = displayParent or next(cfg)
 	local mainInfos = self:getSettingInfosByFuncType(mainKey)
 
 	if not self:hasSameCateSettingInfo(settingInfo, mainInfos) then
@@ -660,11 +733,6 @@ function SettingModel:checkSettingCanOpen(settingInfo)
 
 	if settingInfo.funcType == ClientConst.SettingFuncType.AccountUnbind then
 		local unbindType = settingInfo.funcParam and settingInfo.funcParam[1]
-		local platform = pg.global.platform
-
-		if unbindType == "psn" and platform:isPS() or unbindType == "xbox" and (platform:isXbox() or platform:isXboxPC()) then
-			return false
-		end
 
 		if not pg.global.sdkManager:isAccountUnbindTypeSupported(unbindType) then
 			return false
@@ -689,6 +757,8 @@ function SettingModel:checkSettingCanOpen(settingInfo)
 		return CS.FunPlus.WorldX.Setting.VideoSetting.IsDlssAvailable()
 	elseif settingInfo.funcType == ClientConst.SettingFuncType.IsVietnamRealName then
 		return ClientConfigGameChannelName == "vietnam" and pg.global.sdkManager:isClientIPCountry("VN")
+	elseif settingInfo.funcType == "rumbleRatio" then
+		return pg.game.setting:isGamepadRumbleModeAvailable()
 	elseif settingInfo.funcType == ClientConst.SettingFuncType.MobileGamepadLayout then
 		return pg.global.inputMgr:HasConnectedGamepadLikeDevice()
 	elseif settingInfo.funcType == ClientConst.SettingFuncType.MobileAccountBind then
@@ -711,6 +781,22 @@ function SettingModel:checkSettingCanOpen(settingInfo)
 end
 
 function SettingModel:checkSettingPlatformOpen(settingInfo)
+	if ClientSettingUtils.isPS5FlightGyroSetting(settingInfo) then
+		if not ClientSettingUtils.isPS5FlightGyroPlatformOpen(settingInfo) then
+			return false
+		end
+
+		if CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.WindowsEditor then
+			return pg.game and pg.game.input and pg.game.input:isPs5FlightMotionPlatformAvailable() or false
+		end
+
+		return true
+	end
+
+	if settingInfo.funcType == "antialiasing" and pg.global.platform ~= nil and pg.global.platform:isPS() then
+		return false
+	end
+
 	if settingInfo.funcType == "openHudDistanceSetting" then
 		return pg.global.ui:runPlatformByMobile()
 	end

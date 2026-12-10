@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\DittoEntry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\DittoEntry.lua
 
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
@@ -198,6 +198,9 @@ function DittoEntry:playStartDittoEffect()
 	end
 
 	self.startingDitto = true
+
+	self:serverMsg("RPC_CS_PrepareStartDitto")
+
 	pg.me.dittoEnter = true
 
 	if pg.me.updateStateCache then

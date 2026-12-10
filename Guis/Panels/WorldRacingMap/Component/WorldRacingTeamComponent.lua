@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorldRacingMap\\Component\\WorldRacingTeamComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorldRacingMap\\Component\\WorldRacingTeamComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("WorldRacingTeamComponent")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -147,8 +147,8 @@ function WorldRacingTeamComponent:getTeamMemberData()
 
 	for index = 1, showCount do
 		data[index] = {
-			empty = true,
-			tIndex = 0
+			tIndex = 0,
+			empty = true
 		}
 	end
 

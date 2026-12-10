@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InviteFriend\\InviteFriendCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InviteFriend\\InviteFriendCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -74,7 +74,9 @@ function InviteFriendCtrl:renderFriendItem(button, index, data)
 	end
 
 	if data.tIndex == 0 then
-		ClientTextUtils.setText(button:GetChild("TxtName"):GetComponent("UBaseText"), pg.getGameString(data.label))
+		local objectReference = button:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(objectReference:GetRefValue("txtNameUSDFText"), pg.getGameString(data.label))
 
 		function button.luaClick()
 			pg.game.chat.friendList[2].state = 1 - pg.game.chat.friendList[2].state

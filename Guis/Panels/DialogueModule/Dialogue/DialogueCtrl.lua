@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\Dialogue\\DialogueCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\Dialogue\\DialogueCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -69,7 +69,7 @@ function DialogueCtrl:onCreate(info)
 	self.pausedNpcIds = {}
 	self.speakerAnimationInfo = {}
 	self.view.panelObj.renderOpacity = 0
-	self.reviewLogHotKey = self.view.reviewLogBtn.transform:GetChild("Key"):GetComponent("HotKeyContent")
+	self.reviewLogHotKey = self.view.reviewLogHotKeyContent
 
 	self.reviewLogHotKey:SetHotKeyPaths("Hud/DialogueReviewLogGamepad")
 	self.reviewLogHotKey.gameObject:SetActiveEx(pg.game.input:isUsingGamepad())
@@ -136,8 +136,6 @@ function DialogueCtrl:onCreate(info)
 	self.view.listCurrencyUList:SetActive(true)
 	self:hide()
 
-	self.hideAnimTime = self.view.panelAnim:GetClip("UI_Ani_Dialogue_Hide").length
-
 	if self.view.btnTipsUSDFText then
 		ClientTextUtils.setText(self.view.btnTipsUSDFText, pg.getGameString("UI_Pb_Dialogue_ContinueTips"))
 	end
@@ -176,7 +174,7 @@ function DialogueCtrl:addListener()
 			return
 		end
 
-		pg.game.input.cameraProcessor:handleDialogueViewAxisAction(inputInfo)
+		pg.game.input.cameraProcessor:handleDialogueViewAxisAction(inputInfo, HotkeyConst.INPUT_PHASE_ID[inputInfo.phase], inputInfo:GetValueVec2Ex())
 		pg.game.camera.npcDialogueCameraMode:enableFreedomCameraAutoRotation(false)
 	end
 
@@ -187,7 +185,7 @@ function DialogueCtrl:addListener()
 	viewAxisGamepadBind.actionPath = "Camera/ViewAxisGamepad"
 
 	function viewAxisGamepadBind.luaTrigger(inputInfo)
-		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo)
+		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo, HotkeyConst.INPUT_PHASE_ID[inputInfo.phase], inputInfo:GetValueVec2Ex())
 	end
 
 	self:bindHotKeyPerform("Common/Cancel", self.onPerformCommonCancel, self.view.gameObject)
@@ -333,6 +331,14 @@ function DialogueCtrl:showDialog(id, index, npcEntityId, extraInfo, callback, cu
 
 	LuaUIUtils.setUIVisible(self.view.reviewLogBtn, not self.isDialogueGraph)
 
+	self.panelAnimParam = {}
+
+	if extraInfo then
+		self.panelAnimParam.animInName = extraInfo.animInName
+		self.panelAnimParam.animOutName = extraInfo.animOutName
+		self.panelAnimParam.animLoopEInvoke = extraInfo.animLoopEInvoke
+	end
+
 	local curNpcDialogueData = NpcDialogueData[self.dialogId]
 	local curDialogInfo = curNpcDialogueData[self.dialogIndex]
 
@@ -424,7 +430,12 @@ function DialogueCtrl:showDialog(id, index, npcEntityId, extraInfo, callback, cu
 		end
 
 		self:show()
-		self.view.panelAnim:Play("UI_Ani_Dialogue_Show")
+
+		if string.isNilOrEmpty(self.panelAnimParam.animInName) then
+			self.view.panelAnim:Play("UI_Ani_Dialogue_Show")
+		else
+			self.view.panelAnim:Play(self.panelAnimParam.animInName)
+		end
 	end
 
 	if not me.isInDialogue then
@@ -432,6 +443,12 @@ function DialogueCtrl:showDialog(id, index, npcEntityId, extraInfo, callback, cu
 
 		pg.pawn:checkDialogue(true)
 		pg.game.controller.nextSkillAction:clearNextSkillCache()
+	end
+
+	if self.panelAnimParam.animLoopEInvoke then
+		self.view.panelUWidget:InvokeCallback(CS.XGUI.EInvokeTime[self.panelAnimParam.animLoopEInvoke])
+	else
+		self.view.dialogueAnim:Stop()
 	end
 end
 
@@ -923,14 +940,30 @@ function DialogueCtrl:clearDialogueInfo()
 
 	self.view.panelAnim:Stop()
 	LuaUIUtils.setUIViewVisible(self.view.btnLayout, false)
-	self.view.panelAnim:Play("UI_Ani_Dialogue_Hide")
+
+	local animOutName
+
+	animOutName = string.isNilOrEmpty(self.panelAnimParam.animOutName) and "UI_Ani_Dialogue_Hide" or self.panelAnimParam.animOutName
+
+	local clip = self.view.panelAnim:GetClip(animOutName)
+
+	if clip == nil then
+		self:closeImmediately()
+
+		return
+	end
+
+	local hideAnimTime = clip.length
+
+	self.view.panelAnim:Stop()
+	self.view.panelAnim:Play(animOutName)
 
 	self.hideAnimTimer = self:startScaleTimer(function()
 		self:hide()
 		self:killScaleTimer(self.hideAnimTimer)
 
 		self.hideAnimTimer = nil
-	end, self.hideAnimTime, false)
+	end, hideAnimTime, false)
 end
 
 function DialogueCtrl:showCurrentDialogueInfo(extraInfo)
@@ -1266,6 +1299,54 @@ function DialogueCtrl:onAudioEventFinish(eventName)
 	end
 
 	self:stopLipMotionAnim()
+end
+
+function DialogueCtrl:close()
+	if string.isNilOrEmpty(self.panelAnimParam.animOutName) then
+		DialogueBaseCtrl.close(self)
+	else
+		if self:cancelBlurOpenGate() then
+			return
+		end
+
+		self:_refreshGameTimeStatusOnClose()
+
+		self.adapter.waitLoadingUI[self.uid] = nil
+
+		local view = self.view
+
+		if view then
+			self:TryDestroyWithAnim(self.panelAnimParam.animOutName)
+		else
+			self:closeImmediately()
+		end
+	end
+end
+
+function DialogueCtrl:TryDestroyWithAnim(animOutName)
+	self.view.panelAnim:Stop()
+
+	local clip = self.view.panelAnim:GetClip(animOutName)
+
+	if clip == nil then
+		self:closeImmediately()
+
+		return
+	end
+
+	self.view.panelAnim:Play(animOutName)
+
+	local length = clip.length
+	local view = self.view
+	local delayTimer
+
+	delayTimer = self:startTimer(function()
+		self:killTimer(delayTimer)
+
+		if self.view == view and NotNil(view.widget) then
+			self:closeImmediately()
+		end
+	end, length, false)
 end
 
 return DialogueCtrl

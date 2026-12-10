@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\RpcDataVerifyCodec.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\RpcDataVerifyCodec.lua
 
 local CompactPropertySchema = require("Core.PropertySync.CompactPropertySchema")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -21,9 +21,9 @@ local UNFIXED_FIELDS = "_u_"
 local META_CUSTOM_TYPE = "__ct__"
 local META_CUSTOM_VALUE = "__v__"
 local SKIP_KEYS = {
-	__class__ = true,
 	__scope__ = true,
-	__cid__ = true
+	__cid__ = true,
+	__class__ = true
 }
 
 local function isCustomObject(value)

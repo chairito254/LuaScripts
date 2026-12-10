@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditCtrl.lua
 
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -53,6 +53,7 @@ local STUDIO_ENTITY_SPAWN_FALLBACK_DISTANCE = 5
 local STUDIO_ENTITY_SPAWN_SPACING = 0.5
 local LOCAL_LENS_FIELDS = {
 	"photoCameraMode",
+	"isPortraitMode",
 	"fov",
 	"dof",
 	"dofRange",
@@ -70,6 +71,7 @@ local COMMON_HISTORY_FIELDS = {
 	"lightValue",
 	"customLightSlot",
 	"customLightScheme",
+	"backgroundLightDisabled",
 	"filterId",
 	"filterValue",
 	"backgroundId",
@@ -937,18 +939,26 @@ function PhotographyStudioEditCtrl:onStudioContentChanged(data)
 
 	local changedContent = data.changedContent
 
-	if type(changedContent) == "table" and changedContent.coverVersion ~= nil then
-		local coverOnly = true
+	if type(changedContent) == "table" and (changedContent.coverVersion ~= nil or changedContent.profileDisplay ~= nil) then
+		local metadataOnly = true
 
 		for key in pairs(changedContent) do
-			if key ~= "coverImageId" and key ~= "coverVersion" then
-				coverOnly = false
+			if key ~= "coverImageId" and key ~= "coverVersion" and key ~= "profileDisplay" and key ~= "masterUid" then
+				metadataOnly = false
 
 				break
 			end
 		end
 
-		if coverOnly then
+		if metadataOnly then
+			if changedContent.profileDisplay and not self.isMaster then
+				local scene = self:getAvatarScene()
+
+				if scene then
+					scene:refreshStudioOwnerDisplay(data.content)
+				end
+			end
+
 			return
 		end
 	end
@@ -1174,10 +1184,13 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 		end
 	end
 
-	scene:syncStudioPlayers(studioPlayers, function(entity)
+	scene:syncStudioPlayers(studioPlayers, function(entity, appearanceOnly)
 		if scene.studioFreeCameraMode and getUidKey(entity.studioPlayerUid) == masterUidKey and entity.eModel then
 			scene.studioFreeCameraMode:initPhotoCamera(scene.camera, entity.eModel.transform)
-			scene:applyStudioCameraCommon(common)
+
+			if not appearanceOnly then
+				scene:applyStudioCameraCommon(common)
+			end
 		end
 
 		self:refreshPlaceHotspots()
@@ -1185,7 +1198,7 @@ function PhotographyStudioEditCtrl:applySyncedStudioContent(content, preserveLoc
 		if self.funcMenu and self.funcMenu.refreshStudioPlayerList then
 			self.funcMenu:refreshStudioPlayerList()
 		end
-	end, refreshUidSet)
+	end, refreshUidSet, not self.isMaster and content)
 
 	if self.funcMenu and self.funcMenu.refreshStudioPlayerList then
 		self.funcMenu:refreshStudioPlayerList()
@@ -2800,6 +2813,14 @@ function PhotographyStudioEditCtrl:onClickSave()
 	end
 end
 
+function PhotographyStudioEditCtrl:getPhotoCaptureRect()
+	if not self.model.isPortraitMode then
+		return
+	end
+
+	return Utils.getPhotoCaptureRect(self.view.portraitAreaRectTransform)
+end
+
 function PhotographyStudioEditCtrl:beginStudioCapture(showLogo)
 	if self.restoreCaptureUI then
 		self.restoreCaptureUI()
@@ -2820,7 +2841,7 @@ function PhotographyStudioEditCtrl:beginStudioCapture(showLogo)
 
 	if photoLogoReady then
 		if showLogo and not GmToolUtils.closePhotoMark then
-			photoLogo:showLogo()
+			photoLogo:showLogo(nil, self.model.isPortraitMode)
 		else
 			photoLogo:hideLogo()
 		end
@@ -2874,6 +2895,14 @@ function PhotographyStudioEditCtrl:captureStudioCover(task, onAudit)
 	end
 
 	if not task.coverImageId then
+		failCapture("VERIFY_PIC_UPLOAD_FAIL")
+
+		return
+	end
+
+	local capturePosition, captureSize = self:getPhotoCaptureRect()
+
+	if self.model.isPortraitMode and not captureSize then
 		failCapture("VERIFY_PIC_UPLOAD_FAIL")
 
 		return
@@ -2940,7 +2969,7 @@ function PhotographyStudioEditCtrl:captureStudioCover(task, onAudit)
 				failCapture("PHOTO_AUDIT_SAVE_REJECTED")
 			end
 		end)
-	end)
+	end, capturePosition, captureSize)
 end
 
 function PhotographyStudioEditCtrl:tryQueueStudioCoverUpload(task)
@@ -3040,6 +3069,12 @@ function PhotographyStudioEditCtrl:takePhoto()
 	self.lastTakePhotoTime = Time.realSecondCache
 
 	local captureTime = os.time()
+	local capturePosition, captureSize = self:getPhotoCaptureRect()
+
+	if self.model.isPortraitMode and not captureSize then
+		return
+	end
+
 	local restorePhotoUI = self:beginStudioCapture(true)
 
 	Utils.capturePhoto(function(sprite)
@@ -3151,7 +3186,7 @@ function PhotographyStudioEditCtrl:takePhoto()
 		if hooks and hooks.takePhoto then
 			hooks.takePhoto(self, achievementPayload)
 		end
-	end)
+	end, capturePosition, captureSize)
 end
 
 function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayers)
@@ -3205,7 +3240,7 @@ function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayer
 			local outfit = curEntity.previewOutfitId and pg.me.appearanceCustom[curEntity.previewOutfitId]
 			local hasPreview = curEntity.customShowPreview and next(curEntity.customShowPreview) ~= nil
 
-			for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+			for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 				local configId = appearanceMap[slotId]
 
 				if not configId then
@@ -3247,6 +3282,10 @@ function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayer
 
 		selfSeg.curShow = PhotographyStudioUtils.serializeJsonSafeTable(curShow)
 		selfSeg.jewelryLastInfos = PhotographyStudioUtils.serializeJsonSafeTable(source.jewelryLastInfos or source.copyEntity and source.copyEntity.jewelryLastInfos)
+	end
+
+	if not self.isMaster then
+		selfSeg.model = nil
 	end
 
 	selfSeg.playerPoseId = preset.playerPoseId
@@ -3291,8 +3330,8 @@ function PhotographyStudioEditCtrl:gatherPlayerSegment(scene, preset, basePlayer
 
 		if ry ~= nil then
 			selfSeg.playerRot = {
-				z = 0,
 				x = 0,
+				z = 0,
 				y = ry
 			}
 		end
@@ -3366,8 +3405,8 @@ function PhotographyStudioEditCtrl:refreshOtherPlayerSegments(scene, players)
 
 				if rotY ~= nil then
 					playerData.playerRot = {
-						z = 0,
 						x = 0,
+						z = 0,
 						y = rotY
 					}
 				end

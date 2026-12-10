@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LittleFireGardenManual\\LittleFireGardenManualCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LittleFireGardenManual\\LittleFireGardenManualCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -87,7 +87,7 @@ function LittleFireGardenManualCtrl:onOpen(info)
 	local selectedIndex = info.tab == 2 and 1 or 0
 
 	self.view.leftTabUList:SetList(LittleFireGardenManualCtrl.LEFT_TAB_LIST)
-	self:switchPage(LittleFireGardenManualCtrl.LEFT_TAB_LIST[selectedIndex + 1].page)
+	self:switchPage(selectedIndex)
 end
 
 function LittleFireGardenManualCtrl:onShow()
@@ -319,9 +319,10 @@ function LittleFireGardenManualCtrl:refreshRankHeadButton(button, rankData)
 	end
 end
 
-function LittleFireGardenManualCtrl:switchPage(page)
-	self.currentPage = page
+function LittleFireGardenManualCtrl:switchPage(index)
+	self.currentPage = LittleFireGardenManualCtrl.LEFT_TAB_LIST[index + 1].page
 
+	self.view.leftTabUList:SetUListSwitchCurrentIndex(index)
 	self:refreshUI()
 end
 
@@ -333,13 +334,13 @@ function LittleFireGardenManualCtrl:renderLeftTabItem(button, index, data)
 
 	ClientTextUtils.setText(titleUBaseText, data.page == LittleFireGardenManualCtrl.PAGE_TASK and pg.getGameString("FIRE_TASK") or pg.getGameString("FIRE_PLAY"))
 
-	local taskRedDotStyle = ClientActivityUtils.getLittleFirePersonManualTaskRedDotStyle()
+	local taskRedDotStyle = ClientActivityUtils.getLittleFirePersonManualTaskRedDotStyle(self.eventId)
 	local showTaskRedDot = data.page == LittleFireGardenManualCtrl.PAGE_TASK and taskRedDotStyle ~= RedDotConst.RedDotStyle.NONE
 
 	pg.global.setRedDot(string.format(RedDotConst.RedDotPath.EVENT_LITTLE_FIRE_PERSON_MANUAL_TAB, index), button, showTaskRedDot, taskRedDotStyle)
 
 	function button.luaClick()
-		self:switchPage(data.page)
+		self:switchPage(index)
 	end
 end
 
@@ -446,8 +447,10 @@ function LittleFireGardenManualCtrl:onClickGo(taskInfo)
 end
 
 function LittleFireGardenManualCtrl:onClickReceive(taskInfo)
-	if taskInfo and taskInfo.taskId and taskInfo.taskId > 0 then
-		pg.me:reqActReceiveTaskReward(taskInfo.taskId, self.eventId)
+	local taskGroupId = taskInfo and taskInfo.taskGroupId
+
+	if taskGroupId and taskGroupId > 0 then
+		pg.me:reqActReceiveGroupTaskReward(taskGroupId, self.eventId)
 	end
 end
 

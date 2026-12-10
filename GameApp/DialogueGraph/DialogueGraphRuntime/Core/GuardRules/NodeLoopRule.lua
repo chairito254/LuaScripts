@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\GuardRules\\NodeLoopRule.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\GuardRules\\NodeLoopRule.lua
 
 local Time = require("Core.Common.Time")
 local NodeLoopRule = {
@@ -103,9 +103,9 @@ function NodeLoopRule.check(ctx, state, actions)
 
 	if nodeState == nil then
 		nodeState = {
-			noProgressRuns = 0,
 			burstCount = 0,
 			burstIndex = 0,
+			noProgressRuns = 0,
 			burstTimes = {},
 			progressVersion = progressVersion,
 			noProgressStartedAt = now

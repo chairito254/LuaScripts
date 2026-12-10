@@ -1,24 +1,24 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10401_shimp\\PBT_Wild_10401_Combat_underwater.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10401_shimp\\PBT_Wild_10401_Combat_underwater.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10401_Combat_underwater = {
 	behavior = {
-		version = 28,
+		name = "ParmonBehaviorTree/SubTree/_Wild/10401_shimp/PBT_Wild_10401_Combat_underwater",
 		useForRoute = false,
 		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/_Wild/10401_shimp/PBT_Wild_10401_Combat_underwater",
+		version = 28,
 		properties = {},
 		pars = {
 			{
-				name = "tSensorTgtId",
 				type = "int",
+				name = "tSensorTgtId",
 				value = "0",
 				const = 0
 			},
 			{
-				name = "tBornPos",
 				type = "vector<float>",
+				name = "tBornPos",
 				value = "0:",
 				const = {}
 			}

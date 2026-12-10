@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcSendValidator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcSendValidator.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,9 +9,9 @@ local RpcSendValidator = {}
 local registry = {}
 local inited = false
 local SEND_BUILD_OPTS = {
-	deepCustom = true,
 	allowUnknownField = false,
-	checkRequired = true
+	checkRequired = true,
+	deepCustom = true
 }
 
 function RpcSendValidator.init()

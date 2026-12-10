@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SpreadAnnularSectorData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SpreadAnnularSectorData.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -33,9 +33,7 @@ function SpreadAnnularSectorData:ctor(owner, actionData, targetData, combatConte
 	for k, v in pairs(actionData) do
 		if k == "target" then
 			targetData.shapeKind = "AnnularSector3D"
-			self.actionData[k] = {
-				Utils.deepCopyTable(targetData)
-			}
+			self.actionData[k] = Utils.deepCopyTable(targetData)
 		else
 			self.actionData[k] = v
 		end
@@ -54,7 +52,7 @@ end
 
 function SpreadAnnularSectorData:activate(deltaSecond)
 	if self.needUpdateCenter then
-		self:updateCenterPosAndRot(self.owner, self.actionData, self.actionData.target[1], self.combatContext)
+		self:updateCenterPosAndRot(self.owner, self.actionData, self.actionData.target, self.combatContext)
 	end
 
 	self.time = self.time + deltaSecond
@@ -79,7 +77,7 @@ function SpreadAnnularSectorData:activate(deltaSecond)
 		self.lxAnnularSector.outerRadius = self.startOuterRadius + offset
 	end
 
-	self.actionData.target[1].shapeArgs = self.lxAnnularSector:getArgs()
+	self.actionData.target.shapeArgs = self.lxAnnularSector:getArgs()
 
 	pg.global.abilityMgr.combatAction:actOnTargets(self.actionData, self.combatContext, self.overridePos, self.overrideRot)
 

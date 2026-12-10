@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDialogueComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDialogueComponent.lua
 
 local class = require("Core.Framework.Class")
 local DialogueGraphConst = require("Const.DialogueGraphConst")
@@ -59,6 +59,22 @@ function ClientDialogueComponent:RPC_SC_GmCloseCurDialogueGraph(dialogueGraphId)
 	else
 		pg.game.dialogue:stopDialogueGraph(dialogueGraphId)
 	end
+end
+
+function ClientDialogueComponent:ReqSetDialogueGraphPosition(dialogueGraphId, positionNodeId)
+	if not ToBool(dialogueGraphId) or positionNodeId == nil then
+		return
+	end
+
+	self:serverMsg("RPC_CS_SetDialogueGraphPosition", dialogueGraphId, positionNodeId)
+end
+
+function ClientDialogueComponent:ReqSetDialoguePresetPosition(dialogueGraphId, nodeId, entityId, position)
+	if not ToBool(dialogueGraphId) or not ToBool(nodeId) or string.isNilOrEmpty(entityId) or position == nil then
+		return
+	end
+
+	self:serverMsg("RPC_CS_SetDialoguePresetPosition", dialogueGraphId, nodeId, entityId, position)
 end
 
 return ClientDialogueComponent

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantResult\\PetVariantResultView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantResult\\PetVariantResultView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -107,7 +107,10 @@ function PetVariantResultView:_createVariantName()
 	local variantNameRect = item.transform:GetComponent("RectTransform")
 
 	self.variantNameUBaseText = item.gameObject:GetComponent("USDFText")
-	self.variantNameCoverUBaseText = item.transform:Find("NameCover"):GetComponent("USDFText")
+
+	local objectReference = item.gameObject:GetComponent("ObjectReference")
+
+	self.variantNameCoverUBaseText = objectReference:GetRefValue("nameCoverUSDFText")
 	variantNameRect.anchorMin = titleRect.anchorMin
 	variantNameRect.anchorMax = titleRect.anchorMax
 	variantNameRect.anchoredPosition = titleRect.anchoredPosition

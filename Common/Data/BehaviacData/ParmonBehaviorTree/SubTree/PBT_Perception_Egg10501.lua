@@ -1,52 +1,52 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Egg10501.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Egg10501.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_Egg10501 = {
 	behavior = {
-		version = 68,
-		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Egg10501",
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Egg10501",
 		agenttype = "CombatAgent",
+		version = 68,
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				const = 0,
+				value = "0",
 				name = "tSensorTgtId",
-				value = "0"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				value = "0",
 				name = "tLeaveTimeOut",
-				value = "0"
+				const = 0
 			},
 			{
 				type = "SpeedRateType",
-				name = "tSpeedRateType",
 				value = "Mid",
+				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
 				type = "float",
-				const = 3.5,
+				value = "3.5",
 				name = "tSpeed",
-				value = "3.5"
+				const = 3.5
 			}
 		},
 		attachments = {},
 		node = {
-			id = "83",
 			class = "Sequence",
+			id = "83",
 			properties = {},
 			attachments = {
 				{
-					transition = false,
-					id = "5",
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					transition = false,
+					id = "5",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -73,8 +73,8 @@ local PBT_Perception_Egg10501 = {
 			children = {
 				{
 					node = {
-						id = "87",
 						class = "Assignment",
+						id = "87",
 						properties = {
 							{
 								CastRight = "false"
@@ -96,8 +96,8 @@ local PBT_Perception_Egg10501 = {
 				},
 				{
 					node = {
-						id = "86",
 						class = "Condition",
+						id = "86",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -119,8 +119,8 @@ local PBT_Perception_Egg10501 = {
 				},
 				{
 					node = {
-						id = "88",
 						class = "Assignment",
+						id = "88",
 						properties = {
 							{
 								CastRight = "false"
@@ -156,8 +156,8 @@ local PBT_Perception_Egg10501 = {
 				},
 				{
 					node = {
-						id = "101",
 						class = "DecoratorLoop",
+						id = "101",
 						properties = {
 							{
 								Count = {
@@ -175,16 +175,16 @@ local PBT_Perception_Egg10501 = {
 						children = {
 							{
 								node = {
-									id = "103",
 									class = "Sequence",
+									id = "103",
 									properties = {},
 									attachments = {
 										{
-											transition = false,
-											id = "161",
 											class = "Effector",
 											effector = true,
 											precondition = false,
+											transition = false,
+											id = "161",
 											properties = {
 												{
 													Operator = "Invalid"
@@ -211,8 +211,8 @@ local PBT_Perception_Egg10501 = {
 									children = {
 										{
 											node = {
-												id = "102",
 												class = "Assignment",
+												id = "102",
 												properties = {
 													{
 														CastRight = "false"
@@ -248,8 +248,8 @@ local PBT_Perception_Egg10501 = {
 										},
 										{
 											node = {
-												id = "159",
 												class = "Action",
+												id = "159",
 												properties = {
 													{
 														Method = {
@@ -277,8 +277,8 @@ local PBT_Perception_Egg10501 = {
 										},
 										{
 											node = {
-												id = "148",
 												class = "Action",
+												id = "148",
 												properties = {
 													{
 														Method = {
@@ -306,15 +306,15 @@ local PBT_Perception_Egg10501 = {
 										},
 										{
 											node = {
-												id = "150",
 												class = "IfElse",
+												id = "150",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "91",
 															class = "Condition",
+															id = "91",
 															properties = {
 																{
 																	Operator = "Greater"
@@ -336,22 +336,22 @@ local PBT_Perception_Egg10501 = {
 													},
 													{
 														node = {
-															id = "153",
 															class = "Selector",
+															id = "153",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "154",
 																		class = "Sequence",
+																		id = "154",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "157",
 																					class = "Condition",
+																					id = "157",
 																					properties = {
 																						{
 																							Operator = "Greater"
@@ -373,8 +373,8 @@ local PBT_Perception_Egg10501 = {
 																			},
 																			{
 																				node = {
-																					id = "156",
 																					class = "Action",
+																					id = "156",
 																					properties = {
 																						{
 																							Method = {
@@ -408,8 +408,8 @@ local PBT_Perception_Egg10501 = {
 																},
 																{
 																	node = {
-																		id = "152",
 																		class = "Action",
+																		id = "152",
 																		properties = {
 																			{
 																				Method = {
@@ -470,8 +470,8 @@ local PBT_Perception_Egg10501 = {
 													},
 													{
 														node = {
-															id = "158",
 															class = "Noop",
+															id = "158",
 															properties = {},
 															attachments = {},
 															children = {}

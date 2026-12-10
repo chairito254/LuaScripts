@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_BotPlayer_Root.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_BotPlayer_Root.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local SM_BotPlayer_Root = {
 	behavior = {
-		name = "RootTree/SM_BotPlayer_Root",
-		useForRoute = false,
 		version = 15,
+		useForRoute = false,
+		name = "RootTree/SM_BotPlayer_Root",
 		agenttype = "BotPlayerAgent",
 		properties = {},
 		pars = {
 			{
+				type = "string",
 				const = "",
-				value = "",
 				name = "tCurrentPlan",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "string",
 				const = "",
-				value = "",
 				name = "tSubTreePath",
-				type = "string"
+				value = ""
 			},
 			{
+				type = "bool",
 				const = false,
-				value = "false",
 				name = "tRunPlan",
-				type = "bool"
+				value = "false"
 			},
 			{
+				type = "string",
 				const = "",
-				value = "",
 				name = "tCurrentPlanId",
-				type = "string"
+				value = ""
 			}
 		},
 		attachments = {},
@@ -49,11 +49,11 @@ local SM_BotPlayer_Root = {
 						properties = {},
 						attachments = {
 							{
+								precondition = true,
 								class = "Precondition",
 								effector = false,
 								transition = false,
 								id = "13",
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -154,11 +154,11 @@ local SM_BotPlayer_Root = {
 									properties = {},
 									attachments = {
 										{
+											precondition = true,
 											class = "Precondition",
 											effector = false,
 											transition = false,
 											id = "6",
-											precondition = true,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -322,11 +322,11 @@ local SM_BotPlayer_Root = {
 						},
 						attachments = {
 							{
+								precondition = true,
 								class = "Precondition",
 								effector = false,
 								transition = false,
 								id = "14",
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -350,11 +350,11 @@ local SM_BotPlayer_Root = {
 								}
 							},
 							{
+								precondition = true,
 								class = "Precondition",
 								effector = false,
 								transition = false,
 								id = "15",
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -394,11 +394,11 @@ local SM_BotPlayer_Root = {
 						},
 						attachments = {
 							{
+								precondition = true,
 								class = "Precondition",
 								effector = false,
 								transition = false,
 								id = "15",
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -422,11 +422,11 @@ local SM_BotPlayer_Root = {
 								}
 							},
 							{
+								precondition = true,
 								class = "Precondition",
 								effector = false,
 								transition = false,
 								id = "16",
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"

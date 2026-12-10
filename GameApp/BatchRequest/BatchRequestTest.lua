@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestTest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestTest.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local ItemEffectData = require("Data.item_effect_data")
@@ -16,9 +16,9 @@ BatchRequestTest.__index = BatchRequestTest
 
 local armedCase, recoveryOwner, serverBatchRecoveryOwner
 local modes = {
-	failure = true,
 	disconnect = true,
-	timeout = true
+	timeout = true,
+	failure = true
 }
 local DISCONNECT_SECONDS = 3
 local weakValueMeta = {

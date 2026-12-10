@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureFailResult\\FishingCaptureFailResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureFailResult\\FishingCaptureFailResultCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -34,8 +34,8 @@ function FishingCaptureFailResultCtrl:addListener()
 
 		function button.luaClick()
 			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				checkTouchBegin = false,
 				addSibling = 1,
+				checkTouchBegin = false,
 				id = data.itemId,
 				num = data.num,
 				targetRect = button,

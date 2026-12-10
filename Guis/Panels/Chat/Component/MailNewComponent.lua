@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\MailNewComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\MailNewComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -562,8 +562,8 @@ function MailNewComponent:getMailGiftItems(mailData)
 			local num = ItemUtils.getItemCountFromNumInfo(numInfo)
 
 			table.insert(items, {
-				tIndex = 0,
 				type = 0,
+				tIndex = 0,
 				id = itemId,
 				num = num,
 				hasGet = mailData.Params.giftReceived
@@ -575,9 +575,9 @@ function MailNewComponent:getMailGiftItems(mailData)
 		for _, info in pairs(petCreateInfo) do
 			if Utils.isTable(info) then
 				table.insert(items, {
-					tIndex = 0,
 					num = 1,
 					type = 1,
+					tIndex = 0,
 					petId = info.templateId,
 					level = info.level,
 					label = info.label,
@@ -591,8 +591,8 @@ function MailNewComponent:getMailGiftItems(mailData)
 		for _, data in ipairs(customData) do
 			if Utils.isTable(data) then
 				table.insert(items, {
-					tIndex = 0,
 					type = 0,
+					tIndex = 0,
 					id = data.itemId,
 					num = data.count,
 					hasGet = mailData.Params.giftReceived

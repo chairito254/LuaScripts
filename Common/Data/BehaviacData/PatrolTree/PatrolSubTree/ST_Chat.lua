@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Chat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Chat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,8 +6,8 @@ local ST_Chat = {
 	behavior = {
 		useForRoute = true,
 		agenttype = "CombatAgent",
-		version = 6,
 		name = "PatrolTree/PatrolSubTree/ST_Chat",
+		version = 6,
 		properties = {},
 		pars = {},
 		attachments = {},
@@ -17,11 +17,11 @@ local ST_Chat = {
 			properties = {},
 			attachments = {
 				{
+					precondition = false,
 					transition = false,
 					id = "5",
 					class = "Effector",
 					effector = true,
-					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82331437.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_82331437.lua
 
 return {
+	dialogueId = 82331437,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 82331437,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -59,16 +59,20 @@ return {
 				}
 			},
 			fields = {
+				npcId = 0,
+				matchAudioDuration = true,
+				duration = 3,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 3
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -76,8 +80,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -93,8 +97,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -132,8 +136,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -141,10 +145,10 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				cancelFocusToTargetVInput = true,
 				cancelBlendFovVInput = true,
 				fovBlendOutTimeVInput = 2,
-				fovBlendOutFuncVInput = "Linear"
+				fovBlendOutFuncVInput = "Linear",
+				cancelFocusToTargetVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -152,8 +156,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -161,12 +165,12 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				blendToFovVInput = 32,
-				transitionSpeedVInput = 0.1,
-				resetOnFinishVInput = true,
 				maxLockTimeVInput = 5,
 				fovBlendTimeVInput = 3,
 				fovBlendFuncVInput = "Linear",
+				blendToFovVInput = 32,
+				transitionSpeedVInput = 0.1,
+				resetOnFinishVInput = true,
 				rotSpeedCurveVInput = {
 					postWrapMode = 8,
 					preWrapMode = 8,
@@ -174,20 +178,20 @@ return {
 						{
 							value = 0,
 							outTangent = 0,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
+							inTangent = 0,
 							time = 0,
-							inTangent = 0
+							inWeight = 0,
+							weightedMode = 0,
+							outWeight = 0
 						},
 						{
 							value = 1,
 							outTangent = 0,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
+							inTangent = 0,
 							time = 1,
-							inTangent = 0
+							inWeight = 0,
+							weightedMode = 0,
+							outWeight = 0
 						}
 					}
 				},
@@ -199,8 +203,8 @@ return {
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					nodeId = 10,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 10
 				}
 			},
 			flowIn = {

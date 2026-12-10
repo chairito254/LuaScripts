@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientMmoItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientMmoItem.lua
 
 local class = require("Core.Framework.Class")
 local ClientModelEntity = require("Entities.ClientModelEntity")
@@ -28,11 +28,19 @@ function ClientMmoItem:init(bdict)
 	self.rotation = bdict.rotation
 	self.scale = bdict.scale
 	self.levelItemConfig = bdict.levelItemConfig
-	self.sceneSandboxData = SceneUtils.getSceneEntityData(pg.space.sceneId, pg.space.id)[self.staticId]
+
+	local space = pg.space
+	local sceneData = SceneUtils.getSceneEntityData(space.sceneId, space.id)[self.staticId]
+	local spawnInfo = sceneData and sceneData.levelItem
+
+	if not spawnInfo then
+		error(string.format("missing MmoItem %s, sceneId=%s spaceId=%s staticId=%s", sceneData and "levelItem" or "scene entity", tostring(space.sceneId), tostring(space.id), tostring(self.staticId)))
+	end
+
 	self.shell = appFacade.sandboxManager.globalSandbox
 	self.isMain = false
 
-	self:addItem(self.levelItemConfig)
+	self:addItem(self.levelItemConfig, spawnInfo)
 
 	self.entityCanMove = false
 
@@ -57,9 +65,15 @@ function ClientMmoItem:serverMsgSb(levelItemId, name, ignoreAuthority, args)
 	})
 end
 
-function ClientMmoItem:addItem(syncInfo)
-	local spawnInfo = self.sceneSandboxData.levelItem
+function ClientMmoItem:addItem(syncInfo, spawnInfo)
 	local itemCfg = level_item_config_data[spawnInfo.configId]
+
+	if not itemCfg then
+		local space = pg.space
+
+		error(string.format("missing MmoItem level_item_config_data, configId=%s staticId=%s sceneId=%s spaceId=%s", tostring(spawnInfo.configId), tostring(self.staticId), tostring(space.sceneId), tostring(space.id)))
+	end
+
 	local levelItemType = require("GameApp.Sandbox." .. itemCfg.subType)
 
 	self.levelItem = levelItemType.new(self, spawnInfo, syncInfo)

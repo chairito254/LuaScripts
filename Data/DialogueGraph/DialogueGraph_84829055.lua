@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84829055.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84829055.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 84829055,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,7 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = true,
@@ -43,8 +42,8 @@ return {
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
+					disableSpaceFollow = true,
 					toplogoComList = {
-						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -58,7 +57,8 @@ return {
 						vlog = true,
 						teamSpeech = true,
 						quest = false,
-						photo = true
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -85,8 +85,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -102,8 +102,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -119,20 +119,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -148,7 +148,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -157,7 +156,12 @@ return {
 				disableCamera = false,
 				chatType = 2,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -165,8 +169,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -194,14 +198,14 @@ return {
 			flowOut = {
 				False = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				},
 				True = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				}
 			}
@@ -215,26 +219,26 @@ return {
 				maxLockTimeVInput = 4,
 				fovBlendTimeVInput = 4,
 				rotSpeedCurveVInput = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
+							outTangent = 0,
 							inTangent = 0,
-							outWeight = 0,
 							value = 0,
-							weightedMode = 0,
 							time = 0,
-							inWeight = 0,
-							outTangent = 0
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0
 						},
 						{
+							outTangent = 0,
 							inTangent = 0,
-							outWeight = 0,
 							value = 1,
-							weightedMode = 0,
 							time = 1,
-							inWeight = 0,
-							outTangent = 0
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0
 						}
 					}
 				},
@@ -246,8 +250,8 @@ return {
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					portId = "BoneTransform",
-					nodeId = 22
+					nodeId = 22,
+					portId = "BoneTransform"
 				}
 			},
 			flowIn = {
@@ -256,8 +260,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -274,32 +278,32 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				fovBlendFuncVInput = "Cubic",
 				resetOnFinishVInput = true,
+				fovBlendFuncVInput = "Cubic",
+				targetZoomVInput = 0.5,
 				transitionSpeedVInput = 5,
 				maxLockTimeVInput = 5,
-				targetZoomVInput = 0.5,
 				rotSpeedCurveVInput = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
+							outTangent = 0,
 							inTangent = 0,
-							outWeight = 0,
 							value = 0,
-							weightedMode = 0,
 							time = 0,
-							inWeight = 0,
-							outTangent = 0
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0
 						},
 						{
+							outTangent = 0,
 							inTangent = 0,
-							outWeight = 0,
 							value = 1,
-							weightedMode = 0,
 							time = 1,
-							inWeight = 0,
-							outTangent = 0
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0
 						}
 					}
 				},
@@ -311,8 +315,8 @@ return {
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					portId = "BoneTransform",
-					nodeId = 23
+					nodeId = 23,
+					portId = "BoneTransform"
 				}
 			},
 			flowIn = {
@@ -321,8 +325,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -338,8 +342,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				}
 			}
@@ -355,8 +359,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				}
 			}
@@ -372,8 +376,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				}
 			}
@@ -381,11 +385,11 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				cancelFocusToTargetVInput = true,
 				cancelBlendFovVInput = true,
 				fovBlendOutTimeVInput = 2,
 				fovBlendOutFuncVInput = "Linear",
-				cancelSetPlayerCamShoulderVInput = true,
-				cancelFocusToTargetVInput = true
+				cancelSetPlayerCamShoulderVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -393,8 +397,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				}
 			}
@@ -410,8 +414,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

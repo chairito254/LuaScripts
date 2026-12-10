@@ -1,86 +1,86 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_BREAK.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_BREAK.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Assist_Combat_BACKSTAGE_BREAK = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "BotPlayerAgent",
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Assist_Combat_BACKSTAGE_BREAK",
+		agenttype = "BotPlayerAgent",
 		version = 114,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tCurrentPet"
+				value = "0",
+				name = "tCurrentPet",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "float",
-				name = "tCurrentPetHpPercent"
+				value = "0",
+				name = "tCurrentPetHpPercent",
+				type = "float"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tSwitchPetId"
+				value = "0",
+				name = "tSwitchPetId",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tTargetSkillId"
+				value = "0",
+				name = "tTargetSkillId",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "float",
-				name = "tCurrentEp"
+				value = "0",
+				name = "tCurrentEp",
+				type = "float"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tTeammateId1"
+				value = "0",
+				name = "tTeammateId1",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tTeammateId2"
+				value = "0",
+				name = "tTeammateId2",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tTeammateId3"
+				value = "0",
+				name = "tTeammateId3",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "float",
-				name = "tCurrentBreakPercent"
+				value = "0",
+				name = "tCurrentBreakPercent",
+				type = "float"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "float",
-				name = "tCurrentSp"
+				value = "0",
+				name = "tCurrentSp",
+				type = "float"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "int",
-				name = "tSupportSkillId"
+				value = "0",
+				name = "tSupportSkillId",
+				type = "int"
 			},
 			{
-				value = "0",
 				const = 0,
-				type = "float",
-				name = "tMaxSkillDist"
+				value = "0",
+				name = "tMaxSkillDist",
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -370,10 +370,10 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_BREAK = {
 												properties = {},
 												attachments = {
 													{
-														effector = false,
+														class = "Precondition",
 														id = "474",
 														transition = false,
-														class = "Precondition",
+														effector = false,
 														precondition = true,
 														properties = {
 															{

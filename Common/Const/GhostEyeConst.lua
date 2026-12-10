@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GhostEyeConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GhostEyeConst.lua
 
 local GhostEyeConst = {}
 
@@ -23,10 +23,10 @@ GhostEyeConst.DETECT_SPREAD_EFFECT_SLOW = "Eff_Parmon_Detect_SceneScan"
 GhostEyeConst.DETECT_SPREAD_EFFECT_FAST = "Eff_Parmon_Detect_SceneScan_01"
 GhostEyeConst.DETECT_MASK_EFFECT = "$Level_FB_HelmonBox_VolumeProfile_01.asset"
 GhostEyeConst.DETECT_ENTITY_EFFECT_TYPE = {
-	NONE = 0,
 	CONGENER = 3,
 	CAMOUFLAGE = 2,
-	CHEST = 1
+	CHEST = 1,
+	NONE = 0
 }
 GhostEyeConst.COMMON_BLINK_EFFECT_SLOW = "Eff_Parmon_Blink_First"
 GhostEyeConst.COMMON_BLINK_EFFECT_FAST = "Eff_Parmon_Blink"

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91107319.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91107319.lua
 
 return {
+	dialogueId = 91107319,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 91107319,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					modeType = 1,
-					blockCameraZoom = false,
-					hideTopLogo = true,
-					hideMarkShare = false,
-					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -43,22 +38,27 @@ return {
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
+					modeType = 1,
+					blockCameraZoom = false,
+					hideTopLogo = true,
+					hideMarkShare = false,
+					hideInteractionSign = true,
 					toplogoComList = {
-						callFriends = true,
-						bubble = true,
-						alert = true,
+						quest = false,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						petExchange = true,
-						petFertility = true,
-						photo = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
-						teamSpeech = true,
-						quest = false
+						teamSpeech = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -107,8 +107,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -121,8 +121,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

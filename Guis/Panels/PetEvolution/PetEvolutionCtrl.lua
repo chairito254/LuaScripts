@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolution\\PetEvolutionCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolution\\PetEvolutionCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -61,6 +61,10 @@ PetEvolutionCtrl.messages = {
 function PetEvolutionCtrl:onCreate(info)
 	self.selectPetList = info and info.selectPetList or {}
 
+	if info and info.displayPetList then
+		self.displayPetList = self:copyDisplayPetList(info.displayPetList)
+	end
+
 	self:setPetInfo(info)
 
 	self.model.IS_PVP_FAIL_MODE = info.pvpFailMode
@@ -115,8 +119,18 @@ function PetEvolutionCtrl:refreshSelectPet()
 		inCombat = table.contains(self.selectPetList, self.petId)
 	end
 
+	local hasDisplayPetList = self.displayPetList and #self.displayPetList > 0
+
+	if hasDisplayPetList then
+		inCombat = table.contains(self.displayPetList, self.petId)
+	end
+
 	if inCombat then
 		local dataList = pg.global.ui.petManagement.model:getCurrentGroupInfo()
+
+		if hasDisplayPetList then
+			dataList = self:getDisplayPetListInfo(self.displayPetList)
+		end
 
 		self.view.tabPetList:SetList(dataList)
 		self.view.tabLeft:TryChangePage("TeamIn", 1)
@@ -133,11 +147,19 @@ function PetEvolutionCtrl:refreshSelectPet()
 
 		self.singlePet = self.model:getSinglePetInfo(self.petId)
 
+		if hasDisplayPetList and not self.singlePet then
+			return
+		end
+
 		self:onRenderTabPetItem(self.view.petManage, self.singlePet, true)
 		self:refreshEntModel()
 	end
 
-	self.view.tabLeft:SetActive(false)
+	if hasDisplayPetList then
+		self.view.tabLeft:SetActive(true)
+	else
+		self.view.tabLeft:SetActive(false)
+	end
 end
 
 function PetEvolutionCtrl:onSelectSingle()
@@ -538,6 +560,32 @@ function PetEvolutionCtrl:refreshConsoleBarState()
 
 		pg.global.navMgr:SetConsoleBarState("Cultivate_EvolutionChoose", focusDetail)
 	end
+end
+
+function PetEvolutionCtrl:getDisplayPetListInfo(petIds)
+	local dataList = {}
+
+	for index, petId in ipairs(petIds or EMPTY_TABLE) do
+		local petInfo = self.model:setUpPetInfo(petId)
+
+		if not petInfo.isEmpty then
+			petInfo.index = index
+			petInfo.empty = false
+			dataList[#dataList + 1] = petInfo
+		end
+	end
+
+	return dataList
+end
+
+function PetEvolutionCtrl:copyDisplayPetList(petIds)
+	local displayPetList = {}
+
+	for index, petId in ipairs(petIds or EMPTY_TABLE) do
+		displayPetList[index] = petId
+	end
+
+	return displayPetList
 end
 
 return PetEvolutionCtrl

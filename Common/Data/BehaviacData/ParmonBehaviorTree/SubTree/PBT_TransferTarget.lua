@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TransferTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TransferTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_TransferTarget = {
 	behavior = {
-		useForRoute = false,
-		version = 27,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_TransferTarget",
+		useForRoute = false,
+		version = 27,
 		properties = {},
 		pars = {
 			{
 				type = "float",
-				const = 0,
+				name = "CurrentDistToTarget",
 				value = "0",
-				name = "CurrentDistToTarget"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "tActorId",
 				value = "0",
-				name = "tActorId"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "tSkillID",
 				value = "0",
-				name = "tSkillID"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "maxSkillDist",
 				value = "0",
-				name = "maxSkillDist"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "skillStopDist",
 				value = "0",
-				name = "skillStopDist"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "CurrentBoxDistToTarget",
 				value = "0",
-				name = "CurrentBoxDistToTarget"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "tMaxAttackDist",
 				value = "0",
-				name = "tMaxAttackDist"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "46",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -74,22 +74,22 @@ local PBT_TransferTarget = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "3",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "27",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "44",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -125,8 +125,8 @@ local PBT_TransferTarget = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "45",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -165,8 +165,8 @@ local PBT_TransferTarget = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "29",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -211,15 +211,15 @@ local PBT_TransferTarget = {
 							},
 							{
 								node = {
-									class = "IfElse",
 									id = "30",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "31",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -241,15 +241,15 @@ local PBT_TransferTarget = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "32",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "40",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -276,8 +276,8 @@ local PBT_TransferTarget = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "41",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -304,15 +304,15 @@ local PBT_TransferTarget = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "34",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "42",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -334,15 +334,15 @@ local PBT_TransferTarget = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "38",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "37",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -400,8 +400,8 @@ local PBT_TransferTarget = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "39",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -444,8 +444,8 @@ local PBT_TransferTarget = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "36",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -491,15 +491,15 @@ local PBT_TransferTarget = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "59",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Compute",
 															id = "60",
+															class = "Compute",
 															properties = {
 																{
 																	Operator = "Add"
@@ -526,22 +526,22 @@ local PBT_TransferTarget = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "49",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Or",
 																		id = "48",
+																		class = "Or",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "58",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Less"
@@ -563,8 +563,8 @@ local PBT_TransferTarget = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "54",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Greater"
@@ -589,15 +589,15 @@ local PBT_TransferTarget = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "50",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "51",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -655,8 +655,8 @@ local PBT_TransferTarget = {
 																			},
 																			{
 																				node = {
-																					class = "Parallel",
 																					id = "55",
+																					class = "Parallel",
 																					properties = {
 																						{
 																							ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -675,8 +675,8 @@ local PBT_TransferTarget = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "53",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -712,11 +712,11 @@ local PBT_TransferTarget = {
 																								},
 																								attachments = {
 																									{
+																										effector = false,
 																										precondition = true,
+																										id = "356",
 																										class = "Precondition",
 																										transition = false,
-																										id = "356",
-																										effector = false,
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -745,8 +745,8 @@ local PBT_TransferTarget = {
 																						},
 																						{
 																							node = {
-																								class = "Assignment",
 																								id = "47",
+																								class = "Assignment",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -788,8 +788,8 @@ local PBT_TransferTarget = {
 																},
 																{
 																	node = {
-																		class = "Parallel",
 																		id = "57",
+																		class = "Parallel",
 																		properties = {
 																			{
 																				ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -808,8 +808,8 @@ local PBT_TransferTarget = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "52",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -845,11 +845,11 @@ local PBT_TransferTarget = {
 																					},
 																					attachments = {
 																						{
+																							effector = false,
 																							precondition = true,
+																							id = "356",
 																							class = "Precondition",
 																							transition = false,
-																							id = "356",
-																							effector = false,
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -878,8 +878,8 @@ local PBT_TransferTarget = {
 																			},
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "56",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"

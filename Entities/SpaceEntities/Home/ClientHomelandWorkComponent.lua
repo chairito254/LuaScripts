@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomelandWorkComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomelandWorkComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HomeObjectData = require("Data.home_object_data")
@@ -10,7 +10,7 @@ local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local GlobalData = require("Core.Client.GlobalData")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local AIUtils = require("Common.Utils.AIUtils")
 local AiConst = require("Common.Const.AiConst")
 local HomelandConfigData = require("Data.homeland_config_data")

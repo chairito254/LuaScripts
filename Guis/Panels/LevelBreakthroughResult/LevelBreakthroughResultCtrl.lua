@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughResult\\LevelBreakthroughResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughResult\\LevelBreakthroughResultCtrl.lua
 
 local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
@@ -7,7 +7,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetData = require("Data.pet_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LevelBreakthroughResultCtrl = Class.LightClass("LevelBreakthroughResultCtrl", UICtrl)
 
 LevelBreakthroughResultCtrl.messages = {}

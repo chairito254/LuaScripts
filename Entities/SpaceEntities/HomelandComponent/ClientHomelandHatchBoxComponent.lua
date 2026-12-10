@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandHatchBoxComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandHatchBoxComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -214,20 +214,23 @@ function ClientHomelandHatchBoxComponent:reqGetHatchPetEgg(hatchOrnamentId)
 		onConfirm = function(cubeItemId)
 			local chooseEpoch = pg.game.soulEggEvolution and pg.game.soulEggEvolution:getChooseEpoch() or 0
 
-			pg.me:serverMsg("RPC_CS_HomelandGetHatchPetEgg", hatchOrnamentId, cubeItemId, function(noticeId)
-				if noticeId == NoticeDef.SUCCESS then
+			return pg.me:serverMsg("RPC_CS_HomelandGetHatchPetEgg", hatchOrnamentId, cubeItemId, function(noticeId, petId)
+				local evolution = pg.game and pg.game.soulEggEvolution
+
+				if not evolution or not evolution._waitingHatchRPC or evolution:getChooseEpoch() ~= chooseEpoch then
 					return
 				end
 
-				if pg.game.soulEggEvolution then
-					pg.game.soulEggEvolution:discardPendingHatchRequest(chooseEpoch)
+				if noticeId == NoticeDef.SUCCESS then
+					evolution:onHatchClaimSucceeded(petId)
+
+					return
 				end
+
+				evolution._cubeChooseInfo.callbackId = nil
 
 				pg.global.showBubbleMessage(noticeId)
-
-				if pg.game.soulEggEvolution and pg.game.soulEggEvolution:getChooseEpoch() == chooseEpoch then
-					pg.game.soulEggEvolution:cancelChooseCube()
-				end
+				evolution:cancelChooseCube()
 			end)
 		end,
 		onCancel = function()

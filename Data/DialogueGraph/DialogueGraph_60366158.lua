@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60366158.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60366158.lua
 
 return {
 	schema = 1,
@@ -47,29 +47,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							value = 0,
 							inWeight = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							time = 0,
 							outTangent = 1,
 							inTangent = 0,
-							time = 0,
-							outWeight = 0
+							value = 0
 						},
 						{
-							weightedMode = 0,
-							value = 1,
 							inWeight = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							time = 1,
 							outTangent = 0,
 							inTangent = 1,
-							time = 1,
-							outWeight = 0
+							value = 1
 						}
 					}
 				}
@@ -183,6 +182,10 @@ return {
 				chatType = 2,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				portCount = 1
 			},
 			flowIn = {

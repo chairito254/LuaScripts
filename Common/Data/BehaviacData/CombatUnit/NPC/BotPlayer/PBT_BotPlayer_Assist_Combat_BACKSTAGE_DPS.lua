@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_DPS.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat_BACKSTAGE_DPS.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,75 +11,75 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_DPS = {
 		properties = {},
 		pars = {
 			{
-				const = 0,
+				type = "int",
 				name = "tCurrentPet",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "float",
 				name = "tCurrentPetHpPercent",
-				type = "float",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "int",
 				name = "tSwitchPetId",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "int",
 				name = "tTargetSkillId",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "float",
 				name = "tCurrentEp",
-				type = "float",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "int",
 				name = "tTeammateId1",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "int",
 				name = "tTeammateId2",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "int",
 				name = "tTeammateId3",
-				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "float",
 				name = "tCurrentBreakPercent",
-				type = "float",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
+				type = "float",
 				name = "tCurrentSp",
-				type = "float",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				name = "tSupportSkillId",
 				type = "int",
+				name = "tSupportSkillId",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				name = "tMaxSkillDist",
 				type = "float",
+				name = "tMaxSkillDist",
+				const = 0,
 				value = "0"
 			}
 		},
@@ -370,10 +370,10 @@ local PBT_BotPlayer_Assist_Combat_BACKSTAGE_DPS = {
 												properties = {},
 												attachments = {
 													{
-														effector = false,
+														class = "Precondition",
 														id = "474",
 														transition = false,
-														class = "Precondition",
+														effector = false,
 														precondition = true,
 														properties = {
 															{

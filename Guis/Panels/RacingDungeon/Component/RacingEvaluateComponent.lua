@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RacingDungeon\\Component\\RacingEvaluateComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RacingDungeon\\Component\\RacingEvaluateComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -37,17 +37,35 @@ function RacingEvaluateComponent:initView()
 	return
 end
 
+function RacingEvaluateComponent:bindView(widget)
+	self:setTransform(widget.transform)
+
+	self._visible = self:checkActive(true)
+
+	self:findObjects()
+	self:registerObjects()
+	self:initView()
+	pg.global.ui:registerComponentMessages(self)
+
+	if self.evaluateVisible ~= nil then
+		LuaUIUtils.setUIVisible(self.uWidget, self.evaluateVisible)
+	end
+end
+
 function RacingEvaluateComponent:updateRacingEvaluate()
 	if self.ctrl.refRacingPlay then
 		local valid, sampleTime, samplePercent = self.ctrl.refRacingPlay:getRacingSampleInfo()
+
+		self.evaluateVisible = not not valid
 
 		if valid then
 			local score, scorePercent = self.ctrl.refRacingPlay:calcScoreAndRatio(sampleTime, samplePercent)
 
 			self:setEvaluateInfo(score, scorePercent)
-			LuaUIUtils.setUIVisible(self.uWidget, true)
-		else
-			LuaUIUtils.setUIVisible(self.uWidget, false)
+		end
+
+		if self.uWidget then
+			LuaUIUtils.setUIVisible(self.uWidget, self.evaluateVisible)
 		end
 	end
 end
@@ -71,21 +89,36 @@ function RacingEvaluateComponent:setEvaluateInfo(raceScore, percent)
 		end
 	end
 
+	if raceScore == SandboxConst.RaceScore.S then
+		self.ctrl.hasReachS = true
+	elseif raceScore == SandboxConst.RaceScore.B then
+		self.ctrl.hasReachB = true
+	end
+
+	self.scorePercent = percent
+
+	self:refreshView()
+	self:checkAndPlayKeepAnim()
+end
+
+function RacingEvaluateComponent:refreshView()
+	if not self.uWidget then
+		return
+	end
+
 	local curScoreRoot
 
-	if raceScore == SandboxConst.RaceScore.S then
+	if self.curScore == SandboxConst.RaceScore.S then
 		self.uWidget:TryChangePage("Evaluate", "S")
 
-		self.ctrl.hasReachS = true
 		curScoreRoot = self.evaluateS
-	elseif raceScore == SandboxConst.RaceScore.A then
+	elseif self.curScore == SandboxConst.RaceScore.A then
 		self.uWidget:TryChangePage("Evaluate", "A")
 
 		curScoreRoot = self.evaluateA
-	elseif raceScore == SandboxConst.RaceScore.B then
+	elseif self.curScore == SandboxConst.RaceScore.B then
 		self.uWidget:TryChangePage("Evaluate", "B")
 
-		self.ctrl.hasReachB = true
 		curScoreRoot = self.evaluateB
 	end
 
@@ -94,10 +127,30 @@ function RacingEvaluateComponent:setEvaluateInfo(raceScore, percent)
 
 		progress.minValue = 0
 		progress.maxValue = 1
-		progress.value = percent
+		progress.value = self.scorePercent
 	end
 
-	self:checkAndPlayKeepAnim()
+	self:applyGradeText()
+end
+
+function RacingEvaluateComponent:setGradeText(page, text)
+	self.pendingGradePage = page
+	self.pendingGradeText = text
+
+	self:applyGradeText()
+end
+
+function RacingEvaluateComponent:applyGradeText()
+	if not self.uWidget or not self.pendingGradePage then
+		return
+	end
+
+	self.uWidget:TryChangePage("Grade", "Normal")
+	self.uWidget:TryChangePage("Grade", self.pendingGradePage)
+	ClientTextUtils.setText(self.infoText, self.pendingGradeText)
+
+	self.pendingGradePage = nil
+	self.pendingGradeText = nil
 end
 
 function RacingEvaluateComponent:checkAndPlayTextAnim(oldScore, newScore)
@@ -108,15 +161,11 @@ function RacingEvaluateComponent:checkAndPlayTextAnim(oldScore, newScore)
 	self.lastPlayTextTime = Time.realSecondCache
 
 	if newScore < oldScore then
-		self.uWidget:TryChangePage("Grade", "Normal")
-		self.uWidget:TryChangePage("Grade", "Break")
 		pg.game.audio:playEvent("SFX_UI_TempleRacingGame_ImproveRating")
-		ClientTextUtils.setText(self.infoText, pg.getLocalizationText(self.configData.RACE_EVALUATE_BREAK))
+		self:setGradeText("Break", pg.getLocalizationText(self.configData.RACE_EVALUATE_BREAK))
 	elseif oldScore < newScore then
-		self.uWidget:TryChangePage("Grade", "Normal")
-		self.uWidget:TryChangePage("Grade", "Demote")
 		pg.game.audio:playEvent("SFX_UI_TempleRacingGame_ReduceRating")
-		ClientTextUtils.setText(self.infoText, pg.getLocalizationText(self.configData.RACE_EVALUATE_DEMOTE))
+		self:setGradeText("Demote", pg.getLocalizationText(self.configData.RACE_EVALUATE_DEMOTE))
 	end
 end
 
@@ -127,10 +176,8 @@ function RacingEvaluateComponent:checkAndPlayKeepAnim()
 		if keepMark < 2 and Time.realSecondCache > self.stateChangeTime + 20 then
 			self.keepMark = 2
 
-			self.uWidget:TryChangePage("Grade", "Normal")
-			self.uWidget:TryChangePage("Grade", "Break")
 			pg.game.audio:playEvent("SFX_UI_TempleRacingGame_TextPopUp")
-			ClientTextUtils.setText(self.infoText, pg.getLocalizationText(self.configData.RACE_EVALUATE_S_KEEP_2))
+			self:setGradeText("Break", pg.getLocalizationText(self.configData.RACE_EVALUATE_S_KEEP_2))
 
 			return
 		end
@@ -138,10 +185,8 @@ function RacingEvaluateComponent:checkAndPlayKeepAnim()
 		if keepMark < 1 and Time.realSecondCache > self.stateChangeTime + 10 then
 			self.keepMark = 1
 
-			self.uWidget:TryChangePage("Grade", "Normal")
-			self.uWidget:TryChangePage("Grade", "Break")
 			pg.game.audio:playEvent("SFX_UI_TempleRacingGame_TextPopUp")
-			ClientTextUtils.setText(self.infoText, pg.getLocalizationText(self.configData.RACE_EVALUATE_S_KEEP_1))
+			self:setGradeText("Break", pg.getLocalizationText(self.configData.RACE_EVALUATE_S_KEEP_1))
 
 			return
 		end

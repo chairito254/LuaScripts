@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\SceneUIPreloadConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\SceneUIPreloadConst.lua
 
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
@@ -43,8 +43,8 @@ end
 
 SceneUIPreloadConst.PET_MANAGEMENT = {
 	normalPrewarmDelay = 0.3,
-	normalPrewarmCount = 10,
 	module = "SceneUI/PetManagement",
+	normalPrewarmCount = 10,
 	prefabs = {
 		"$UI_Node_PetHead_Manage160.prefab",
 		"$UI_PanelCP.prefab",
@@ -52,10 +52,10 @@ SceneUIPreloadConst.PET_MANAGEMENT = {
 		"$UI_Com_RedTag_New.prefab"
 	},
 	filterCreation = {
+		budgetMs = 5,
 		maxCreatesPerFrame = 12,
 		prewarmCount = 10,
-		placeholderIndex = 2,
-		budgetMs = 5
+		placeholderIndex = 2
 	}
 }
 SceneUIPreloadConst.GRAB_EGG = {
@@ -66,7 +66,8 @@ SceneUIPreloadConst.GRAB_EGG = {
 	prefabs = {
 		SceneUIPreloadConst.getHudPrefab(HudSplicingCfg.componentName.robEggSprite),
 		"$UI_Node_GrabEggs_PlayerBagWidget.prefab",
-		"$UI_Node_GarbEggs_Robot.prefab"
+		"$UI_Node_GarbEggs_Robot.prefab",
+		"$UI_Node_GrabEggs_PlayerBagWidget_Search.prefab"
 	}
 }
 SceneUIPreloadConst.RACING_TEMPLE = {
@@ -76,6 +77,7 @@ SceneUIPreloadConst.RACING_TEMPLE = {
 	},
 	prefabs = {
 		"$UI_Node_CountDown_Single.prefab",
+		"$UI_Node_RacingDungeon_CountDown.prefab",
 		"$UI_Node_RacingDungeon_Begin.prefab",
 		"$UI_Node_RacingDungeon_Finish.prefab"
 	}

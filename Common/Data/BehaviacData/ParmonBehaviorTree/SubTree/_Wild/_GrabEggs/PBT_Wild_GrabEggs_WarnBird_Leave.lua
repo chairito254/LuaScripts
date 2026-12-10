@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_WarnBird_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_WarnBird_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_GrabEggs_WarnBird_Leave = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_WarnBird_Leave",
-		version = 12,
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		version = 12,
+		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_WarnBird_Leave",
 		properties = {},
 		pars = {
 			{
 				type = "int",
+				value = "0",
 				name = "tSensorTgtId",
-				const = 0,
-				value = "0"
+				const = 0
 			}
 		},
 		attachments = {},

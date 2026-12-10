@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeSelect\\Component\\PetExchangeVariantComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeSelect\\Component\\PetExchangeVariantComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")

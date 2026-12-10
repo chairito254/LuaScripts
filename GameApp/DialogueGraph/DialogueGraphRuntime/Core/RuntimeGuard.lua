@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\RuntimeGuard.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Core\\RuntimeGuard.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,9 +9,9 @@ local RuntimeGuard = {}
 
 RuntimeGuard.__index = RuntimeGuard
 RuntimeGuard.Action = {
+	LOG_ONLY = 1,
 	ABORT_GRAPH = 3,
-	NODE_FAILURE = 2,
-	LOG_ONLY = 1
+	NODE_FAILURE = 2
 }
 
 function RuntimeGuard.new(runtime)

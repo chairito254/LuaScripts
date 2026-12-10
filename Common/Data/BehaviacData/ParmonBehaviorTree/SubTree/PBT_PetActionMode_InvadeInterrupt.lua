@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PetActionMode_InvadeInterrupt.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PetActionMode_InvadeInterrupt.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_PetActionMode_InvadeInterrupt = {
 	behavior = {
 		agenttype = "PetAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_PetActionMode_InvadeInterrupt",
 		version = 12,
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_PetActionMode_InvadeInterrupt",
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				type = "int",
 				value = "0",
-				name = "tTargetID",
-				const = 0
+				name = "tTargetID"
 			}
 		},
 		attachments = {},

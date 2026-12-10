@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\DailyPuppetResearchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\DailyPuppetResearchComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("DailyPuppetResearchComponent")
 local Class = require("Core.Framework.Class")
@@ -22,7 +22,7 @@ function DailyPuppetResearchComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.rootWidget = self.objectReference:GetRefValue("rootWidget")
 	self.eventTitleUContainer = self.objectReference:GetRefValue("eventTitleUContainer")
 	self.listLuckyPetUList = self.objectReference:GetRefValue("listLuckyPetUList")

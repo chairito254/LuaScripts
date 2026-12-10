@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91049499.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91049499.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91049499,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -36,8 +36,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcStaticId = -1,
 				npcId = 501004,
 				matchAudioDuration = true,
 				duration = 2,
@@ -45,7 +43,13 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -93,8 +97,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcStaticId = -1,
 				npcId = 501006,
 				matchAudioDuration = true,
 				duration = 2,
@@ -102,7 +104,13 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -156,8 +164,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				npcStaticId = -1,
 				npcId = 501004,
 				matchAudioDuration = true,
 				duration = 3.5,
@@ -165,7 +171,13 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -216,28 +228,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 0,
-							value = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							value = 0
 						},
 						{
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 1,
-							value = 1,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							value = 1
 						}
 					}
 				}
@@ -335,28 +346,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 0,
-							value = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							inTangent = 0,
+							value = 0
 						},
 						{
-							inWeight = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 1,
-							value = 1,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							inTangent = 1,
+							value = 1
 						}
 					}
 				}
@@ -423,8 +433,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 91051097,
-				playableStateVInput = "Idle"
+				playableStateVInput = "Idle",
+				staticIdVInput = 91051097
 			},
 			fields = {
 				templateId = 501006,

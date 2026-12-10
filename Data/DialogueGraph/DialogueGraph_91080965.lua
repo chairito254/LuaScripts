@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91080965.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91080965.lua
 
 return {
+	dialogueId = 91080965,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 91080965,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -57,10 +57,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				maxLockTimeVInput = 5,
-				heightDeltaVInput = 1,
 				fovBlendFuncVInput = "Linear",
 				transitionSpeedVInput = 8,
+				maxLockTimeVInput = 5,
+				heightDeltaVInput = 1,
 				shoulderVInput = {
 					0,
 					1,
@@ -96,6 +96,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = 80341883,
@@ -168,8 +172,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 3304042,
 				disablePresetLookAtVInput = true,
+				dialogueIdVInput = 3304042,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -177,6 +181,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = 80341883,

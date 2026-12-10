@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\InfoPlayerMainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\InfoPlayerMainCtrl.lua
 
 local ClientUtils = require("Utils.ClientUtils")
+local EntityManager = require("Core.Common.EntityManager")
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
 local InfoPlayerMainCtrl = Class.LightClass("InfoPlayerMainCtrl", UICtrl)
@@ -19,6 +20,7 @@ local PlayerCollectData = require("Data.player_collect_data")
 local UIConst = require("Const.UIConst")
 local PlayerBadgeData = require("Data.player_badge_data")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
+local PhotographyStudioSettingService = require("Guis.Panels.PhotographyStudioSetting.PhotographyStudioSettingService")
 local ShowTitleUtils = require("Utils.ShowTitleUtils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local InfoPlayerShowTitlesUIComponent = require("Guis.Panels.InfoPlayerMain.Component.InfoPlayerShowTitlesUIComponent")
@@ -101,6 +103,7 @@ function InfoPlayerMainCtrl:onCreate(info)
 		self.playerInfo.silverCrownPetNum = pg.me.silverCrownPetNum
 		self.playerInfo.goldCrownPetNum = pg.me.goldCrownPetNum
 		self.playerInfo.profilePhotographyStudioUid = pg.me.profilePhotographyStudioUid
+		self.playerInfo.jewelryLastInfos = pg.me.jewelryLastInfos
 
 		self.view.rootUComponent:TryChangePage("Type", 1)
 	else
@@ -406,14 +409,53 @@ function InfoPlayerMainCtrl:buildProfilePhotographyStudioContent(content)
 		previewContent.players[playerUid] = mainData
 	end
 
-	mainData.templateId = self.playerInfo.templateId
-	mainData.avatarPresetKey = self.playerInfo.avatarPresetKey
-	mainData.avatarConfig = self.playerInfo.avatarConfig
+	local isSelf = self:isSelfProfileEditMode()
+	local hasSavedOutfit = type(mainData.appearance) == "table" or type(mainData.curShow) == "table"
+	local masterUid = self.profilePhotographyStudioInfo and self.profilePhotographyStudioInfo.masterUid or previewContent.masterUid
+	local profileDisplay = previewContent.profileDisplay
+	local useOwnerSettings = tostring(masterUid) == playerUid and type(profileDisplay) == "table"
 
-	local curShow = Utils.deepCopyTable(PhotographyStudioUtils.toRawTable(self.playerInfo.curShow) or {})
+	if (not isSelf or masterUid and tostring(masterUid) ~= playerUid) and next(mainData) then
+		local model = mainData.model
+		local hasLegacyModel = type(model) == "table" and (model.avatarPresetKey or model.templateId)
 
-	mainData.curShow = curShow
-	mainData.appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow and curShow.customShow)
+		if not mainData.avatarPresetKey and not mainData.templateId and not hasLegacyModel then
+			mainData.avatarPresetKey = self.playerInfo.avatarPresetKey
+			mainData.templateId = self.playerInfo.templateId
+		end
+
+		if type(mainData.curShow) == "table" and (type(mainData.appearance) ~= "table" or next(mainData.appearance) == nil) then
+			local curShow = PhotographyStudioUtils.deserializeJsonSafeTable(mainData.curShow)
+
+			mainData.appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow.customShow)
+		end
+
+		if not useOwnerSettings then
+			return previewContent
+		end
+	end
+
+	if not isSelf and useOwnerSettings then
+		PhotographyStudioUtils.applyStudioOwnerDisplay(mainData, mainData, self.playerInfo, profileDisplay)
+
+		return previewContent
+	end
+
+	local settings = isSelf and PhotographyStudioSettingService.getProfileDisplay() or nil
+
+	if settings then
+		settings.applyAppearance = hasSavedOutfit and settings.applyAppearance
+	end
+
+	local useStudioData = settings and (settings.applyAppearance or settings.applyMakeup or settings.applyFace)
+	local outfit = PhotographyStudioUtils.buildStudioPreviewPlayerDataFromSegment(useStudioData and mainData or nil, self.playerInfo, settings)
+
+	mainData.templateId = outfit.templateId
+	mainData.avatarPresetKey = outfit.avatarPresetKey
+	mainData.avatarConfig = outfit.avatarConfig
+	mainData.curShow = outfit.curShow
+	mainData.appearance = outfit.appearance
+	mainData.jewelryLastInfos = outfit.jewelryLastInfos
 
 	return previewContent
 end
@@ -501,6 +543,7 @@ function InfoPlayerMainCtrl:applyPhotographyStudioPreviewContent(studioUid, cont
 	content = self:buildProfilePhotographyStudioContent(content)
 
 	local common, _, mainEntity = self.avatarScene:applyPhotographyStudioFullPreview(studioUid, content, {
+		applyStudioOwnerDisplay = true,
 		ignoreUnlock = true,
 		useMainPlayerAsCurrent = true,
 		mainPlayerUid = self.playerInfo.uid,
@@ -749,8 +792,9 @@ function InfoPlayerMainCtrl:setPlayerBaseInfo()
 	self.view.widget:TryChangePage("UIDState", string.isNilOrEmpty(self.playerInfo.uid) and 0 or 1)
 	ClientTextUtils.setText(self.view.panelInfoUidText, string.format("UID: %s", self.playerInfo.uid))
 
-	local playerSignText = self.playerInfo.showSignature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or self.playerInfo.showSignature
+	local playerSignText = ClientTextUtils.removeRichText(self.playerInfo.showSignature)
 
+	playerSignText = playerSignText == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or playerSignText
 	playerSignText = _h and _h.setPlayerBaseInfoSign and _h.setPlayerBaseInfoSign(self, playerSignText) or playerSignText
 
 	ClientTextUtils.setText(self.view.panelInfoPlayerSignText, playerSignText)
@@ -816,7 +860,10 @@ end
 function InfoPlayerMainCtrl:refreshShowSignature()
 	self.playerInfo.showSignature = pg.me.showSignature
 
-	local playerSignText = self.playerInfo.showSignature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or self.playerInfo.showSignature
+	local playerSignText = ClientTextUtils.removeRichText(self.playerInfo.showSignature)
+
+	playerSignText = playerSignText == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or playerSignText
+
 	local _h = InfoPlayerMainCtrl._platformHooks
 
 	playerSignText = _h and _h.setPlayerBaseInfoSign and _h.setPlayerBaseInfoSign(self, playerSignText) or playerSignText
@@ -840,9 +887,9 @@ end
 function InfoPlayerMainCtrl:refreshPlayHead()
 	local data = {
 		isEquip = false,
-		showAvatarFrame = true,
 		isLock = false,
 		showAvatar = true,
+		showAvatarFrame = true,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}
@@ -963,10 +1010,54 @@ function InfoPlayerMainCtrl:onEditButtonClick(defaultEditTabIndex)
 	end
 end
 
-function InfoPlayerMainCtrl:refreshPlayerName()
-	self.playerInfo.playerName = pg.me.playerName
+function InfoPlayerMainCtrl:refreshPlayerName(playerId)
+	local playerInfo = self.playerInfo
 
-	local playerName = self.playerInfo.playerName or ""
+	if playerInfo == nil or playerInfo.uid == nil or pg.me == nil then
+		return
+	end
+
+	if Utils.isTable(playerId) then
+		playerId = playerId.playerId or playerId.uid
+	end
+
+	local shownUid = playerInfo.uid
+	local isSelfPage = tostring(shownUid) == tostring(pg.me.uid)
+	local hasPlayerId = playerId ~= nil and playerId ~= ""
+
+	if hasPlayerId then
+		if tostring(playerId) ~= tostring(shownUid) then
+			return
+		end
+	elseif not isSelfPage then
+		return
+	end
+
+	local playerName
+
+	if isSelfPage then
+		playerName = pg.me.playerName
+	else
+		local player = EntityManager.getEntityByUid(shownUid)
+
+		if player ~= nil and player.playerName ~= nil then
+			playerName = player.playerName
+		else
+			local cachedPlayerInfo = pg.game.chat and pg.game.chat:getPlayerInfo(shownUid)
+
+			if cachedPlayerInfo ~= nil then
+				playerName = cachedPlayerInfo.playerName
+			end
+		end
+	end
+
+	if playerName == nil then
+		return
+	end
+
+	playerInfo.playerName = playerName
+	playerName = ClientTextUtils.removeRichText(playerName)
+
 	local _h = InfoPlayerMainCtrl._platformHooks
 
 	playerName = _h and _h.refreshPlayerName and _h.refreshPlayerName(self, playerName) or playerName

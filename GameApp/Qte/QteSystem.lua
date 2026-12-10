@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Qte\\QteSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Qte\\QteSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -33,6 +33,12 @@ function QteSystem:refreshUIState()
 
 	if pg.global.ui.hudV2 and pg.global.ui.hudV2.MD and pg.global.ui.hudV2.MD.hpFuse then
 		pg.global.ui.hudV2.MD.hpFuse:refreshStatusVisible()
+	end
+
+	local hud = pg.global.ui.hudV2
+
+	if hud and hud.RM and hud.RM.petList then
+		hud.RM.petList:onQuickSwitchPetTeamStateChanged()
 	end
 end
 

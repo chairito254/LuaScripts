@@ -1,214 +1,257 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsTalent\\GrabEggsTalentModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsTalent\\GrabEggsTalentModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
-local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsTalentModel")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
-local TalentTreeData = require("Data.rob_egg_talent_data")
+local TalentTreeData = require("Data.rob_egg_talent_new_data")
 local ItemConst = require("Common.Const.ItemConst")
-local SLOTS_PER_LINE = 3
-local LINE_COUNT = 3
-local NODE_STATE = {
-	UNLOCKED = "unlocked",
-	UNLOCKABLE = "unlockable",
-	DISABLED_BROADCAST = "disabled-broadcast",
-	LOCKED = "locked"
-}
-local FAIL_REASON = {
-	ITEM = "item",
-	STATE = "state",
-	COIN = "coin"
-}
+local ItemUtils = require("Common.Utils.ItemUtils")
+local GROUP_COUNT = 2
+local SLOTS_PER_GROUP = 5
 local GrabEggsTalentModel = Class.LightClass("GrabEggsTalentModel", UIModel)
-
-GrabEggsTalentModel.NODE_STATE = NODE_STATE
-GrabEggsTalentModel.FAIL_REASON = FAIL_REASON
-GrabEggsTalentModel.SLOTS_PER_LINE = SLOTS_PER_LINE
-GrabEggsTalentModel.LINE_COUNT = LINE_COUNT
+local configs
 
 function GrabEggsTalentModel:ctor()
-	self._redDotRead = {}
+	UIModel.ctor(self)
 
-	self:_buildIndex()
-end
-
-function GrabEggsTalentModel:_isUnlocked(id)
-	return pg.me ~= nil and pg.me:getTalentIsUnlockByTalentId(id)
-end
-
-function GrabEggsTalentModel:_buildIndex()
-	self._nodesByLine = {}
-	self._nodeByPos = {}
-	self._maxRow = 0
-
-	for id, cfg in pairs(TalentTreeData) do
-		local lineId = cfg.type
-		local row = cfg.position and cfg.position[1] or 1
-
-		self._nodesByLine[lineId] = self._nodesByLine[lineId] or {}
-
-		table.insert(self._nodesByLine[lineId], id)
-
-		if row > self._maxRow then
-			self._maxRow = row
-		end
-
-		local lineCol = (cfg.position[2] - 1) % SLOTS_PER_LINE + 1
-
-		self._nodeByPos[lineId] = self._nodeByPos[lineId] or {}
-		self._nodeByPos[lineId][row] = self._nodeByPos[lineId][row] or {}
-		self._nodeByPos[lineId][row][lineCol] = id
+	if not configs then
+		configs = self:_buildTalentConfigs()
 	end
 end
 
-function GrabEggsTalentModel:_isNodeAt(lineId, row, lineCol)
-	local byLine = self._nodeByPos[lineId]
+function GrabEggsTalentModel:_buildTalentConfigs()
+	local result = {}
 
-	if not byLine then
-		return false
-	end
+	for id, levels in pairs(TalentTreeData) do
+		local base = levels[1]
+		local inherited = {
+			__index = base
+		}
 
-	local byRow = byLine[row]
+		result[id] = {
+			base
+		}
 
-	if not byRow then
-		return false
-	end
+		for level, cfg in pairs(levels) do
+			if level > 1 then
+				local merged = {}
 
-	return byRow[lineCol] ~= nil
-end
+				for key, value in pairs(cfg) do
+					merged[key] = value
+				end
 
-function GrabEggsTalentModel:_routeStyle(lineId, pRow, pLineCol, nRow, nLineCol)
-	if nRow - pRow <= 1 then
-		return "A"
-	end
-
-	local nColClean, pColClean = true, true
-
-	for midRow = pRow + 1, nRow - 1 do
-		if self:_isNodeAt(lineId, midRow, nLineCol) then
-			nColClean = false
-		end
-
-		if self:_isNodeAt(lineId, midRow, pLineCol) then
-			pColClean = false
+				result[id][level] = setmetatable(merged, inherited)
+			end
 		end
 	end
 
-	if nColClean then
-		return "A"
+	return result
+end
+
+function GrabEggsTalentModel.getLevel(id)
+	if not pg.me:getTalentIsUnlockByTalentId(id) then
+		return 0
 	end
 
-	if pColClean then
-		return "B"
+	return pg.me.eggUnlockTalentLev[id] or 0
+end
+
+function GrabEggsTalentModel.getNodeState(id, level)
+	local levels = configs[id]
+
+	if level >= levels[1].maxLevel then
+		return "max"
 	end
 
-	return "A"
+	if level == 0 and pg.me:getTalentIsUnlockByTalentId(id) then
+		return "locked"
+	end
+
+	local cfg = levels[level + 1]
+
+	if not cfg then
+		return "locked"
+	end
+
+	for _, preId in ipairs(cfg.prerequisite or EMPTY_TABLE) do
+		if not pg.me:getTalentIsUnlockByTalentId(preId) then
+			return "locked"
+		end
+	end
+
+	if cfg.unlockNeedUseNum then
+		local count = 0
+
+		for _, unlocked in pairs(pg.me.eggUnlockTalent) do
+			if unlocked then
+				count = count + 1
+			end
+		end
+
+		if count < cfg.unlockNeedUseNum then
+			return "locked", "count", count
+		end
+	end
+
+	local rank = cfg.ranklevel
+
+	if rank and (pg.me.eggLv < rank[1] or pg.me.eggLv == rank[1] and pg.me.secEggLv < rank[2]) then
+		return "locked", "rank"
+	end
+
+	return level == 0 and "unlockable" or "upgradeable"
 end
 
-function GrabEggsTalentModel:getNodeConfig(id)
-	return TalentTreeData[id]
+function GrabEggsTalentModel.canAdvance(id)
+	local level = GrabEggsTalentModel.getLevel(id)
+	local state = GrabEggsTalentModel.getNodeState(id, level)
+
+	if state ~= "unlockable" and state ~= "upgradeable" then
+		return false, "state"
+	end
+
+	local cfg = configs[id][level + 1]
+
+	if (cfg.baseCost or 0) > pg.me:getMoneyNum(ItemConst.ITEM_SPECIAL_MONEY_ROBEGG) then
+		return false, "coin"
+	end
+
+	for _, pair in ipairs(cfg.itemCost or EMPTY_TABLE) do
+		if ItemUtils.getItemCountByIdCanUse(pg.me, pair[1]) < pair[2] then
+			return false, "item"
+		end
+	end
+
+	return true
 end
 
-function GrabEggsTalentModel:isLineOpen(lineId)
-	local ids = self._nodesByLine[lineId]
+function GrabEggsTalentModel:hasAvailableTalent()
+	for id in pairs(configs) do
+		if self.canAdvance(id) then
+			return true
+		end
+	end
 
-	return ids ~= nil and #ids > 0
+	return false
 end
 
-function GrabEggsTalentModel:getMaxRow()
-	return self._maxRow
+function GrabEggsTalentModel:tryAdvance(id, shownLevel)
+	if self.getLevel(id) ~= shownLevel then
+		return false, "state"
+	end
+
+	local ok, reason = self.canAdvance(id)
+
+	if not ok then
+		return false, reason
+	end
+
+	local rpc = shownLevel == 0 and "RPC_CS_UnlockRobEggTalent" or "RPC_CS_UpdateRobEggTalent"
+
+	pg.me:serverMsg(rpc, id)
+
+	return true
 end
 
 function GrabEggsTalentModel:getRowIndexByTalentId(id)
-	local cfg = TalentTreeData[id]
+	local levels = configs[id]
 
-	if not cfg or not cfg.position then
-		return nil
+	if not levels then
+		return
 	end
 
-	local row = cfg.position[1]
-	local lineId = cfg.type
-	local lineCol = (cfg.position[2] - 1) % SLOTS_PER_LINE + 1
-	local rowIdx = (row - 1) * LINE_COUNT + lineId
+	local cfg = levels[1]
+	local col, row = cfg.position[1], cfg.position[2]
 
-	return rowIdx, lineCol
+	return (row - 1) * GROUP_COUNT + cfg.type, col - (cfg.type - 1) * SLOTS_PER_GROUP
 end
 
 function GrabEggsTalentModel:getRows()
 	local rows = {}
+	local maxRow = 0
 
-	for r = 1, self._maxRow do
-		for l = 1, LINE_COUNT do
-			local slots = {}
+	for _, levels in pairs(configs) do
+		maxRow = math.max(maxRow, levels[1].position[2])
+	end
 
-			for s = 1, SLOTS_PER_LINE do
-				slots[s] = {
-					empty = true,
-					tIndex = 1
-				}
+	for index = 1, maxRow * GROUP_COUNT do
+		local slots = {}
+
+		for col = 1, SLOTS_PER_GROUP do
+			slots[col] = {
+				empty = true,
+				tIndex = 0
+			}
+		end
+
+		rows[index] = {
+			slots = slots,
+			lines = {}
+		}
+	end
+
+	for id, levels in pairs(configs) do
+		local index, col = self:getRowIndexByTalentId(id)
+		local level = self.getLevel(id)
+		local maxLevel = levels[1].maxLevel
+		local state, condition, learnedCount = self.getNodeState(id, level)
+
+		rows[index].slots[col] = {
+			id = id,
+			level = level,
+			maxLevel = maxLevel,
+			tIndex = levels[1].Rarity,
+			config = levels[math.min(level + 1, maxLevel)] or levels[1],
+			state = state,
+			condition = condition,
+			learnedCount = learnedCount
+		}
+	end
+
+	for id, levels in pairs(configs) do
+		local index, col = self:getRowIndexByTalentId(id)
+
+		for _, preId in ipairs(levels[1].prerequisite or EMPTY_TABLE) do
+			local preIndex, preCol = self:getRowIndexByTalentId(preId)
+			local lit = pg.me:getTalentIsUnlockByTalentId(preId)
+			local throughCol = col
+
+			for mid = preIndex + GROUP_COUNT, index - GROUP_COUNT, GROUP_COUNT do
+				if not rows[mid].slots[col].empty then
+					throughCol = preCol
+				end
 			end
 
-			rows[(r - 1) * LINE_COUNT + l] = {
-				lineId = l,
-				row = r,
-				slots = slots
-			}
-		end
-	end
+			for i = preIndex, index - GROUP_COUNT, GROUP_COUNT do
+				local from = i == preIndex and preCol or throughCol
+				local to = i == index - GROUP_COUNT and col or throughCol
+				local key = (from - 1) * SLOTS_PER_GROUP + to
+				local lines = rows[i].lines
 
-	for id, cfg in pairs(TalentTreeData) do
-		local pos = cfg.position
+				if not lines[key] then
+					lines[key] = {
+						from = from,
+						to = to
+					}
+				end
 
-		if pos then
-			local row, globalCol = pos[1], pos[2]
-			local lineId = cfg.type
-			local lineCol = (globalCol - 1) % SLOTS_PER_LINE + 1
-			local rowIdx = (row - 1) * LINE_COUNT + lineId
-			local prereq = cfg.prerequisite
+				lines[key].lit = lines[key].lit or lit
 
-			rows[rowIdx].slots[lineCol] = {
-				id = id,
-				row = row,
-				col = lineCol,
-				config = cfg,
-				state = self:getNodeState(id),
-				tIndex = cfg.Rarity or 1,
-				hasPrereq = prereq ~= nil and #prereq > 0,
-				prereqMet = self:_arePrerequisitesMet(cfg)
-			}
-		end
-	end
+				if preIndex < i then
+					local slot = rows[i].slots[from]
 
-	for id, cfg in pairs(TalentTreeData) do
-		local pos = cfg.position
-		local prereq = cfg.prerequisite
+					if slot.empty then
+						slot.showThroughLine = true
+						slot.throughLineLit = slot.throughLineLit or lit
+					else
+						local bridge = lines[-from] or {
+							through = true,
+							from = from,
+							to = from
+						}
 
-		if pos and prereq then
-			local nRow = pos[1]
-			local nLineCol = (pos[2] - 1) % SLOTS_PER_LINE + 1
-			local lineId = cfg.type
-
-			for _, preId in ipairs(prereq) do
-				local preCfg = TalentTreeData[preId]
-
-				if preCfg and preCfg.position then
-					local pRow = preCfg.position[1]
-					local pLineCol = (preCfg.position[2] - 1) % SLOTS_PER_LINE + 1
-
-					if nRow - pRow > 1 then
-						local style = self:_routeStyle(lineId, pRow, pLineCol, nRow, nLineCol)
-						local throughCol = style == "B" and pLineCol or nLineCol
-						local preUnlocked = self:_isUnlocked(preId)
-
-						for midRow = pRow + 1, nRow - 1 do
-							local midSlot = rows[(midRow - 1) * LINE_COUNT + lineId].slots[throughCol]
-
-							if midSlot.empty then
-								midSlot.tIndex = 0
-								midSlot.lineThrough = true
-								midSlot.lineThroughUnlocked = preUnlocked
-							end
-						end
+						bridge.lit = bridge.lit or lit
+						lines[-from] = bridge
 					end
 				end
 			end
@@ -218,212 +261,17 @@ function GrabEggsTalentModel:getRows()
 	return rows
 end
 
-function GrabEggsTalentModel:getNodeState(id)
-	local cfg = TalentTreeData[id]
-
-	if not cfg then
-		return NODE_STATE.LOCKED
-	end
-
-	if cfg.isBroadcast == 1 then
-		return NODE_STATE.DISABLED_BROADCAST
-	end
-
-	if self:_isUnlocked(id) then
-		return NODE_STATE.UNLOCKED
-	end
-
-	if self:_arePrerequisitesMet(cfg) then
-		return NODE_STATE.UNLOCKABLE
-	end
-
-	return NODE_STATE.LOCKED
-end
-
-function GrabEggsTalentModel:_arePrerequisitesMet(cfg)
-	local preList = cfg.prerequisite
-
-	if not preList or #preList == 0 then
-		return true
-	end
-
-	for _, preId in ipairs(preList) do
-		if not self:_isUnlocked(preId) then
-			return false
-		end
-	end
-
-	return true
-end
-
-function GrabEggsTalentModel:canUnlock(id)
-	local state = self:getNodeState(id)
-
-	if state ~= NODE_STATE.UNLOCKABLE then
-		return false, FAIL_REASON.STATE
-	end
-
-	local cfg = TalentTreeData[id]
-
-	if (cfg.baseCost or 0) > pg.me:getMoneyNum(ItemConst.ITEM_SPECIAL_MONEY_ROBEGG) then
-		return false, FAIL_REASON.COIN
-	end
-
-	for _, pair in ipairs(cfg.itemCost or EMPTY_TABLE) do
-		local itemId, count = pair[1], pair[2]
-
-		if count > pg.me:getItemCountById(itemId) then
-			return false, FAIL_REASON.ITEM
-		end
-	end
-
-	return true, nil
-end
-
-function GrabEggsTalentModel:tryUnlock(id)
-	local ok, reason = self:canUnlock(id)
-
-	if not ok then
-		return false, reason
-	end
-
-	pg.me:serverMsg("RPC_CS_UnlockRobEggTalent", id)
-
-	self._redDotRead[id] = nil
-
-	return true, nil
-end
-
-local LINE_KEY = {
-	{
-		[1] = "leftLine02",
-		[2] = "leftLine01"
-	},
-	{
-		"midLine01",
-		"midLine02",
-		"midLine03"
-	},
-	{
-		[2] = "rightLine01",
-		[3] = "rightLine02"
-	}
-}
-local LINE_KEYS = {
-	"leftLine01",
-	"leftLine02",
-	"midLine01",
-	"midLine02",
-	"midLine03",
-	"rightLine01",
-	"rightLine02"
-}
-
-GrabEggsTalentModel.LINE_KEYS = LINE_KEYS
-
-function GrabEggsTalentModel:getRowLines(lineId, row)
-	local result = {}
-
-	for _, key in ipairs(LINE_KEYS) do
-		result[key] = {
-			show = false
-		}
-	end
-
-	for id, cfg in pairs(TalentTreeData) do
-		if cfg.type == lineId and cfg.position and cfg.prerequisite then
-			local nRow = cfg.position[1]
-			local nLineCol = (cfg.position[2] - 1) % SLOTS_PER_LINE + 1
-
-			for _, preId in ipairs(cfg.prerequisite) do
-				local preCfg = TalentTreeData[preId]
-
-				if preCfg and preCfg.position then
-					local pRow = preCfg.position[1]
-					local pLineCol = (preCfg.position[2] - 1) % SLOTS_PER_LINE + 1
-					local preUnlocked = self:_isUnlocked(preId)
-					local style = self:_routeStyle(lineId, pRow, pLineCol, nRow, nLineCol)
-					local key
-
-					if pRow == row then
-						local childCol = style == "B" and nRow - pRow > 1 and pLineCol or nLineCol
-
-						key = LINE_KEY[pLineCol] and LINE_KEY[pLineCol][childCol]
-					elseif pRow < row and row < nRow then
-						if style == "B" then
-							local childCol = row == nRow - 1 and nLineCol or pLineCol
-
-							key = LINE_KEY[pLineCol] and LINE_KEY[pLineCol][childCol]
-						else
-							key = LINE_KEY[nLineCol] and LINE_KEY[nLineCol][nLineCol]
-						end
-					end
-
-					if key then
-						result[key] = {
-							show = true,
-							unlocked = preUnlocked
-						}
-					end
-				end
-			end
-		end
-	end
-
-	return result
-end
-
 function GrabEggsTalentModel:getLineProgress(lineId)
-	local ids = self._nodesByLine[lineId] or {}
-	local total = #ids
-	local unlocked = 0
+	local learned, total = 0, 0
 
-	for _, id in ipairs(ids) do
-		if self:_isUnlocked(id) then
-			unlocked = unlocked + 1
+	for id, levels in pairs(configs) do
+		if levels[1].type == lineId then
+			total = total + levels[1].maxLevel
+			learned = learned + self.getLevel(id)
 		end
 	end
 
-	return {
-		unlocked = unlocked,
-		total = total
-	}
-end
-
-function GrabEggsTalentModel:nodeShowRedDot(id)
-	if self._redDotRead[id] then
-		return false
-	end
-
-	local ok = self:canUnlock(id)
-
-	return ok
-end
-
-function GrabEggsTalentModel:lineHasRedDot(lineId)
-	if not self:isLineOpen(lineId) then
-		return false
-	end
-
-	for _, id in ipairs(self._nodesByLine[lineId] or EMPTY_TABLE) do
-		if self:nodeShowRedDot(id) then
-			return true
-		end
-	end
-
-	return false
-end
-
-function GrabEggsTalentModel:markNodeRedDotRead(id)
-	self._redDotRead[id] = true
-end
-
-function GrabEggsTalentModel:getCoinCount()
-	return pg.me:getMoneyNum(ItemConst.ITEM_SPECIAL_MONEY_ROBEGG)
-end
-
-function GrabEggsTalentModel:getItemCount(itemId)
-	return pg.me:getItemCountById(itemId)
+	return learned, total
 end
 
 return GrabEggsTalentModel

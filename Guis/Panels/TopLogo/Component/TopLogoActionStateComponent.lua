@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoActionStateComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoActionStateComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("TopLogoActionStateComponent")
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoItemComponent = require("Guis.Panels.TopLogo.Component.TopLogoItemComponent")
 local TopLogoActionStateComponent = Class.LightClass("TopLogoActionStateComponent", TopLogoItemComponent)

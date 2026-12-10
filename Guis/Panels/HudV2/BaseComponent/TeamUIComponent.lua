@@ -1,7 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\TeamUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\TeamUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("TeamUIComponent")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local UIConst = require("Const.UIConst")
 local RoguelikeData = require("Data.roguelike_data")
 local LevelConditionData = require("Data.level_condition_data")
@@ -94,9 +96,40 @@ function TeamUIComponent:onCtor(info)
 	self.extraTeamInfo = {}
 	self.teamListData = nil
 	self.teamReviveCountDowns = {}
+	self.contentReady = not info or not info.loadOnDemand
+
+	if not self.contentReady then
+		self.teamContainer = self.uWidget
+		self.messages = {}
+
+		for name, handler in pairs(TeamUIComponent.messages) do
+			self.messages[name] = handler
+		end
+
+		self.messages[MessageName.TEAM_MATCHED_STATUS_CHANGE] = {
+			"onTeamMatchedStatusChange",
+			true
+		}
+		self.messages[MessageName.EGG_MATCH_STATE_CHANGE] = {
+			"onTeamMatchedStatusChange",
+			true
+		}
+		self.messages[MessageName.FIRST_ENTER_TEAM] = {
+			"handleFirstEnterTeam",
+			true
+		}
+		self.messages[MessageName.LEAVE_TEAM] = {
+			"handleLeaveTeam",
+			true
+		}
+	end
 end
 
 function TeamUIComponent:findObjects()
+	if not self.contentReady then
+		return
+	end
+
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.btnTeam = objectReference:GetRefValue("btnTeam")
@@ -110,6 +143,12 @@ function TeamUIComponent:findObjects()
 end
 
 function TeamUIComponent:initView()
+	if not self.contentReady then
+		self:setShowView()
+
+		return
+	end
+
 	function self.teamList.luaRenderItem(button, index, data)
 		self:renderTeamItem(button, index, data)
 	end
@@ -127,7 +166,64 @@ function TeamUIComponent:initView()
 		self.btnTeam:OnClickSimulate()
 	end, self.btnTeam.gameObject)
 	self:onTeamMatchedStatusChange()
-	self:bindSpeechEvent()
+end
+
+function TeamUIComponent:loadContent()
+	if self.contentLoading or self.contentReady then
+		return
+	end
+
+	local ctrl, view, container = self.ctrl, self.view, self.teamContainer
+	local owner = ctrl
+
+	while owner and owner.ctrl do
+		owner = owner.ctrl
+	end
+
+	local function isCurrent()
+		return owner and owner._isOpen and owner.view == view and self.ctrl == ctrl and self.view == view and view and not view._destroyed and self.teamContainer == container
+	end
+
+	if not isCurrent() then
+		return
+	end
+
+	self.contentLoading = true
+
+	UIContainerAsyncUtils.load(container, nil, isCurrent, function(content)
+		self.contentLoading = false
+
+		if not self:shouldShowView() then
+			UIContainerAsyncUtils.hide(container)
+			self:setShowView()
+
+			return
+		end
+
+		self:onTeamContentLoaded(content)
+	end, function()
+		self:onTeamContentLoaded(nil)
+	end)
+end
+
+function TeamUIComponent:onTeamContentLoaded(content)
+	self.contentLoading = false
+
+	if IsNil(content) then
+		logger:error("Failed to load team panel content, component, url: ", self.compName, self.teamContainer.defaultUrl)
+
+		return
+	end
+
+	self.contentReady = true
+
+	self:setTransform(content.transform)
+	self:findObjects()
+	self:initView()
+
+	self._visible = self:checkActive(true)
+
+	self:onTeamInfoChanged()
 end
 
 function TeamUIComponent:getCancelLongPressProgress(pressTime)
@@ -163,6 +259,7 @@ function TeamUIComponent:initCancelLongPressKey(button)
 	local keyContent = cancelKeyUContainer.transform:GetComponent("HotKeyContent")
 
 	keyContent:SetHotKeyPaths(self.cancelKeyPath)
+	self:bindCancelLongPress()
 	LuaUIUtils.waitHotKeyContentObjectReference(self, keyContent, function(objectReference)
 		self:initCancelLongPressProgress(objectReference)
 	end)
@@ -175,62 +272,64 @@ function TeamUIComponent:initCancelLongPressProgress(objectReference)
 		return
 	end
 
-	self.cancelProgressContainer:SetActive(true)
-	self.cancelProgressContainer:LoadDefaultUrlManually(function()
-		self.cancelProgress = self.cancelProgressContainer.content
+	LuaUIUtils.loadGamepadProgress(self, self.cancelProgressContainer, function(content)
+		self.cancelProgress = content
 
-		if self.cancelProgress then
-			self.cancelProgress.gameObject:SetActiveEx(true)
-			self.cancelProgress:ProgressToValue(0, nil, 0)
-		end
-
-		local hotKeyBind = KeyBindingPro.GetOrAddKeyBindingByName(self.btnCancelUButton.gameObject, self.cancelKeyPath)
-
-		hotKeyBind.isVirtual = true
-		hotKeyBind.priority = -1
-		hotKeyBind.actionPath = self.cancelKeyPath
-
-		function hotKeyBind.luaTrigger(inputInfo)
-			if inputInfo.phase == "Performed" then
-				self:resetCancelLongPress()
-
-				self.cancelPressTimer = self:startTimer(function()
-					if self.cancelPressTime >= self.CANCEL_LONG_PRESS_DURATION then
-						return
-					end
-
-					self.cancelPressTime = self.cancelPressTime + Time.unscaledDeltaTime
-
-					if self.cancelProgress and self.cancelPressTime > self.CANCEL_LONG_PRESS_START_TIME then
-						self.cancelProgress:ProgressToValue(self:getCancelLongPressProgress(self.cancelPressTime), nil, 0)
-					end
-
-					if self.cancelPressTime >= self.CANCEL_LONG_PRESS_DURATION then
-						self:cancelTeamMatching()
-						self:resetCancelLongPress()
-					end
-				end, 0, true)
-			elseif inputInfo.phase == "Canceled" then
-				if self.cancelPressTimer and self.cancelPressTime <= self.CANCEL_LONG_PRESS_START_TIME then
-					pg.game.input:triggerWaitAction(inputInfo.inputControl, {
-						self.cancelKeyPath
-					})
-				end
-
-				self:resetCancelLongPress()
-			end
-		end
-	end)
+		self.cancelProgress:ProgressToValue(self:getCancelLongPressProgress(self.cancelPressTime or 0), nil, 0)
+	end, self.canLoadCancelProgress)
 end
 
-function TeamUIComponent:onInputDeviceChanged()
-	if self.cancelProgress then
-		self.cancelProgress:ProgressToValue(0, nil, 0)
+function TeamUIComponent:canLoadCancelProgress()
+	local matchState = pg.me and pg.me.matchState
+
+	return self.contentReady and self._visible and (matchState == Const.PLAYER_MATCH_STATUS.MATCH_TEAM or matchState == Const.PLAYER_MATCH_STATUS.MATCH_DUNGEON)
+end
+
+function TeamUIComponent:bindCancelLongPress()
+	local hotKeyBind = KeyBindingPro.GetOrAddKeyBindingByName(self.btnCancelUButton.gameObject, self.cancelKeyPath)
+
+	hotKeyBind.isVirtual = true
+	hotKeyBind.priority = -1
+	hotKeyBind.actionPath = self.cancelKeyPath
+
+	function hotKeyBind.luaTrigger(inputInfo)
+		if inputInfo.phase == "Performed" then
+			self:resetCancelLongPress()
+
+			self.cancelPressTimer = self:startTimer(function()
+				if self.cancelPressTime >= self.CANCEL_LONG_PRESS_DURATION then
+					return
+				end
+
+				self.cancelPressTime = self.cancelPressTime + Time.unscaledDeltaTime
+
+				if self.cancelProgress and self.cancelPressTime > self.CANCEL_LONG_PRESS_START_TIME then
+					self.cancelProgress:ProgressToValue(self:getCancelLongPressProgress(self.cancelPressTime), nil, 0)
+				end
+
+				if self.cancelPressTime >= self.CANCEL_LONG_PRESS_DURATION then
+					self:cancelTeamMatching()
+					self:resetCancelLongPress()
+				end
+			end, 0, true)
+		elseif inputInfo.phase == "Canceled" then
+			if self.cancelPressTimer and self.cancelPressTime <= self.CANCEL_LONG_PRESS_START_TIME then
+				pg.game.input:triggerWaitAction(inputInfo.inputControl, {
+					self.cancelKeyPath
+				})
+			end
+
+			self:resetCancelLongPress()
+		end
 	end
 end
 
-function TeamUIComponent:bindSpeechEvent()
-	pg.game.speech:bindJoinSpeech(self.transform.gameObject)
+function TeamUIComponent:onInputDeviceChanged()
+	LuaUIUtils.refreshGamepadProgress(self)
+
+	if self.cancelProgress then
+		self.cancelProgress:ProgressToValue(0, nil, 0)
+	end
 end
 
 function TeamUIComponent:onTeamInfoReady()
@@ -254,7 +353,7 @@ function TeamUIComponent:onTeamInfoChanged()
 end
 
 function TeamUIComponent:refreshTeamInfo()
-	if not self.transform then
+	if not self.contentReady or not self.transform then
 		return
 	end
 
@@ -314,26 +413,48 @@ function TeamUIComponent:setExtraTeamInfo(uid, key, value)
 	end
 end
 
-function TeamUIComponent:setShowView()
-	if pg.space and (pg.space:isNpcDuel() or pg.space:isPlayerDuel() or pg.space:isMultiRacingDungeon()) then
-		self:hide()
+function TeamUIComponent:shouldShowView()
+	local visible = pg.me ~= nil and (pg.me:isInTeam() or pg.me:isInMatching())
 
-		return false
-	elseif pg.me:isInTeam() or pg.me:isInMatching() then
-		self:show()
-	else
-		self:hide()
+	if pg.space and (pg.space:isNpcDuel() or pg.space:isPlayerDuel() or pg.space:isMultiRacingDungeon()) then
+		visible = false
+	end
+
+	return visible
+end
+
+function TeamUIComponent:setShowView()
+	local visible = self:shouldShowView()
+
+	if self.teamContainer then
+		self.teamContainer:SetActive(visible)
+	end
+
+	if not self.contentReady then
+		if visible then
+			self:loadContent()
+		elseif self.contentLoading then
+			UIContainerAsyncUtils.hide(self.teamContainer)
+
+			self.contentLoading = false
+		end
 
 		return false
 	end
 
-	return true
+	if visible then
+		self:show()
+	else
+		self:hide()
+	end
+
+	return visible
 end
 
 function TeamUIComponent:onTeamMatchedStatusChange()
 	self:setShowView()
 
-	if not self.transform then
+	if not self.contentReady or not self.transform then
 		return
 	end
 
@@ -364,9 +485,14 @@ function TeamUIComponent:onTeamMatchedStatusChange()
 	end
 
 	self:refreshTeamMatchStartTime()
+	LuaUIUtils.refreshGamepadProgress(self)
 end
 
 function TeamUIComponent:refreshTeamMatchStartTime()
+	if not self.contentReady then
+		return
+	end
+
 	if pg.me.matchStartTime == 0 then
 		self.matchUCountDown:Stop()
 
@@ -711,16 +837,20 @@ function TeamUIComponent:refreshTeamReviveCountDown(objectReference, state)
 	GrabEggsReviveUtils.play(countDown, countDownText, space)
 end
 
-function TeamUIComponent:refreshSpeechState()
+function TeamUIComponent:refreshSpeechState(changedUids)
 	if not self.teamListData then
 		return
 	end
 
-	for i, memberData in ipairs(self.teamListData) do
-		local isExist, button = self.teamList:TryGetChildAt(i - 1)
+	local refreshAll = not changedUids or not pg.me or table.contains(changedUids, pg.me.uid)
 
-		if isExist and button then
-			self:refreshTeamItemSpeechState(button, memberData.uid)
+	for i, memberData in ipairs(self.teamListData) do
+		if refreshAll or table.contains(changedUids, memberData.uid) then
+			local isExist, button = self.teamList:TryGetChildAt(i - 1)
+
+			if isExist and button then
+				self:refreshTeamItemSpeechState(button, memberData.uid)
+			end
 		end
 	end
 end
@@ -738,6 +868,10 @@ function TeamUIComponent:refreshTeamItemSpeechState(button, uid, voiceChatUWidge
 end
 
 function TeamUIComponent:handleFirstEnterTeam()
+	if self.teamContainer then
+		self:onTeamInfoChanged()
+	end
+
 	self:tryAutoJoinTeamSpeech()
 
 	if pg.global.ui.hudV2.RM and pg.global.ui.hudV2.RM.petList then
@@ -757,6 +891,10 @@ function TeamUIComponent:tryAutoJoinTeamSpeech()
 end
 
 function TeamUIComponent:handleLeaveTeam()
+	if self.teamContainer then
+		self:setShowView()
+	end
+
 	self:clearTeamReviveCountDowns()
 
 	if pg.global.ui.hudV2.RM and pg.global.ui.hudV2.RM.petList then

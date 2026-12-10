@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ShopAvatarStainExport.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ShopAvatarStainExport.lua
 
 local json = require("json")
 local AppearanceData = require("Data.appearance_data")
@@ -44,7 +44,7 @@ function ShopAvatarStainExport.buildPartData(model)
 	local config = AppearanceData[clothId]
 	local primarySlot = config and (config.partId or (config.points or {})[1])
 
-	if not config or not slotId or slotId ~= primarySlot or slotId < AppearancePointEnum.Coat or slotId > AppearancePointEnum.Shoes then
+	if not config or not slotId or slotId ~= primarySlot or slotId < AppearancePointEnum.Coat or slotId > AppearancePointEnum.Cloak then
 		return nil, "当前染色对象不是有效的服装部件"
 	end
 

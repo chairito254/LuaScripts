@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -9,7 +9,7 @@ local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local MessageName = require("Const.MessageName")
@@ -268,6 +268,28 @@ function DialogueSystem:playDialogueGraphList()
 end
 
 function DialogueSystem:playDialogueGraph(dialogueGraphId, onFinishCallback, variables, context, extraData)
+	local request = self.petEthnicQuickLinkRequest
+	local onCancelQuickLink
+	local hasNpcContext = context and (context.globalId ~= nil or context.fromEntId ~= nil)
+	local matchesNpc = request and hasNpcContext and (context.globalId ~= nil and context.globalId == request.npcGlobalId or context.fromEntId ~= nil and context.fromEntId == request.npcEntityId)
+
+	if request and request.awaitingDialogue and request.player == pg.me and request.space == pg.space and (matchesNpc or request.startingInteraction and not hasNpcContext) then
+		request.awaitingDialogue = false
+		request.isDialogueGraph = true
+
+		local callback = onFinishCallback
+
+		onCancelQuickLink = request.onFinishCallback
+
+		function onFinishCallback(...)
+			if callback then
+				SafeCallback(callback, ...)
+			end
+
+			SafeCallback(request.onFinishCallback)
+		end
+	end
+
 	if not self:isDialogueGraphIdValid(dialogueGraphId) then
 		self:finishDialogueRequest(dialogueGraphId, DialogueGraphConst.RET_FLAG_FAILED, onFinishCallback, extraData)
 
@@ -286,6 +308,8 @@ function DialogueSystem:playDialogueGraph(dialogueGraphId, onFinishCallback, var
 
 	if self:isLoadingScene() then
 		local dialogueInfo = self:initDialogueGraphInfo(dialogueGraphId, onFinishCallback, variables, context, extraData)
+
+		dialogueInfo.onCancelQuickLink = onCancelQuickLink
 
 		self:insertToCacheListSorted(dialogueInfo)
 
@@ -314,6 +338,8 @@ function DialogueSystem:playDialogueGraph(dialogueGraphId, onFinishCallback, var
 
 	local dialogueInfo = self:initDialogueGraphInfo(dialogueGraphId, onFinishCallback, variables, context, extraData)
 
+	dialogueInfo.onCancelQuickLink = onCancelQuickLink
+
 	if decision == DialogueGraphConst.PLAYBACK_DECISION.QUEUE then
 		self:insertToCacheListSorted(dialogueInfo)
 
@@ -327,20 +353,21 @@ function DialogueSystem:playDialogueGraph(dialogueGraphId, onFinishCallback, var
 	self:startPlayDialogue(dialogueInfo)
 end
 
-function DialogueSystem:startPlayDialogue(dialogueInfo)
+function DialogueSystem:startPlayDialogue(info)
+	local dialogueCmd
 	local ret, errors = ClientUtils.tryWithLogError(function()
-		local dialogueCmd = self:createDialogueCmd(dialogueInfo)
+		dialogueCmd = self:createDialogueCmd(info)
 
 		if dialogueCmd == nil then
 			if LoggerManager.checkLogger(LoggerConst.ERROR) then
-				logger:error("创建剧情失败", dialogueInfo.dialogueId)
+				logger:error("创建剧情失败", info.dialogueId)
 			end
 
 			return
 		end
 
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
-			logger:info("播放剧情", dialogueInfo.dialogueId)
+			logger:info("播放剧情", info.dialogueId)
 		end
 
 		self.dialogueRunningList[dialogueCmd.id] = dialogueCmd
@@ -350,19 +377,19 @@ function DialogueSystem:startPlayDialogue(dialogueInfo)
 		local result = dialogueCmd:play()
 
 		if not result then
-			self:stopDialogueGraph(dialogueInfo.dialogueId, DialogueGraphConst.FINISHED_REASON.INTERRUPTED_LOADING_FAILED)
+			self:stopDialogueGraph(info.dialogueId, DialogueGraphConst.FINISHED_REASON.INTERRUPTED_LOADING_FAILED)
 		end
 	end)
 
 	if not ret then
-		self:stopDialogueGraph(dialogueInfo.dialogueId)
-
-		if dialogueInfo.onFinishCallback ~= nil then
-			dialogueInfo.onFinishCallback(false)
+		if dialogueCmd ~= nil then
+			self:stopDialogueGraph(info.dialogueId, DialogueGraphConst.FINISHED_REASON.INTERRUPTED_LOADING_FAILED)
+		else
+			self:finishDialogueRequest(info.dialogueId, DialogueGraphConst.RET_FLAG_FAILED, info.onFinishCallback, info.extraData)
 		end
 
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("播放剧情失败", dialogueInfo.dialogueId, errors)
+			logger:error("播放剧情失败", info.dialogueId, errors)
 		end
 	end
 end
@@ -508,18 +535,36 @@ end
 function DialogueSystem:stopAllDialogueGraph(reason)
 	self:clearEvolutionDialogueWait()
 
-	for i = 1, #self.dialogueCacheList do
-		DialogueGraphUtils.unPreloadCutScenes(self.dialogueCacheList[i].preloadCutscenes)
+	local cachedRequests = {}
+
+	for i, info in ipairs(self.dialogueCacheList) do
+		cachedRequests[i] = info
 	end
 
 	table.clearArray(self.dialogueCacheList)
 
+	for _, info in ipairs(cachedRequests) do
+		DialogueGraphUtils.unPreloadCutScenes(info.preloadCutscenes)
+	end
+
 	for k, v in pairs(self.dialogueRunningList) do
 		self:stopDialogueGraph(v.id, reason)
+	end
+
+	for _, info in ipairs(cachedRequests) do
+		if info.onCancelQuickLink then
+			SafeCallback(info.onCancelQuickLink)
+		end
 	end
 end
 
 function DialogueSystem:onDialogueCmdFinished(retFlag, cmd, reason)
+	local sandboxScreen = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_SANDBOX_SWITCH_BLACK_SCREEN)
+
+	if sandboxScreen ~= nil and sandboxScreen.cmd == cmd and sandboxScreen:isInDialogueGraphSystem() == true then
+		SafeCallback(sandboxScreen.closeScreen, sandboxScreen)
+	end
+
 	SafeCallback(self.setDialogueStateConflict, self, cmd.id, false)
 	SafeCallback(self.hideTopLogo, self, cmd.id, false)
 	SafeCallback(self.hideAllUI, self, cmd.id, false)
@@ -1428,6 +1473,14 @@ function DialogueSystem:resetExternalState()
 end
 
 function DialogueSystem:onClearData()
+	local request = self.petEthnicQuickLinkRequest
+
+	self.petEthnicQuickLinkRequest = nil
+
+	if request and request.cancel then
+		request.cancel()
+	end
+
 	self:clearEvolutionDialogueWait()
 	self:resetExternalState()
 

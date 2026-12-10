@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpObtain\\BpObtainView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpObtain\\BpObtainView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BpObtainView")
 local Class = require("Core.Framework.Class")

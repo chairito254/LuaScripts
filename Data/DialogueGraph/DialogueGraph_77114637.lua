@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77114637.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77114637.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 77114637,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -63,7 +63,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = false,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -77,9 +76,8 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = false,
 					toplogoComList = {
-						bubble = true,
-						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -92,7 +90,9 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true
+						callFriends = true,
+						bubble = true,
+						alert = true
 					}
 				}
 			},
@@ -170,9 +170,8 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = true,
-				setPosition = true
+				setPosition = true,
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -195,9 +194,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				fovVInput = 52,
 				blendFuncVInput = "Cubic",
 				blendExponentVInput = 0,
-				fovVInput = 52,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -215,14 +214,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 90939443,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 90939443
 			},
 			flowIn = {
 				In = 0
@@ -239,10 +238,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 7.5,
-				blendExponentVInput = 0,
-				blendFuncVInput = "EaseIn",
 				fovVInput = 50,
+				blendTimeVInput = 7.5,
+				blendFuncVInput = "EaseIn",
+				blendExponentVInput = 0,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -260,14 +259,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91125704,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 91125704
 			},
 			flowIn = {
 				In = 0
@@ -284,10 +283,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 60,
-				blendExponentVInput = 0,
-				blendFuncVInput = "Linear",
 				fovVInput = 54,
+				blendTimeVInput = 60,
+				blendFuncVInput = "Linear",
+				blendExponentVInput = 0,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -305,14 +304,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91125706,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 91125706
 			},
 			flowIn = {
 				In = 0
@@ -376,6 +375,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -385,7 +385,10 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -450,9 +453,6 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			}
@@ -494,10 +494,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 2,
-				blendExponentVInput = 0,
-				blendFuncVInput = "Cubic",
 				fovVInput = 46,
+				blendTimeVInput = 2,
+				blendFuncVInput = "Cubic",
+				blendExponentVInput = 0,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -515,14 +515,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 90880229,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 90880229
 			},
 			flowIn = {
 				In = 0
@@ -556,9 +556,9 @@ return {
 		{
 			kind = 38,
 			inputs = {
-				autoPathfindingVInput = true,
 				speedVInput = 0.75,
-				entityIdVInput = 2,
+				entityIdVInput = "2",
+				autoPathfindingVInput = true,
 				targetEulerAngleVInput = {
 					0,
 					320.203,
@@ -580,8 +580,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 77317980,
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				lookAtEntityStaticIdVInput = 77317980
 			},
 			flowIn = {
 				In = 0

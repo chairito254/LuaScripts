@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -61,19 +61,6 @@ function ShopView:getBuyPropItemComs(btn)
 	return buyPropItemsComs[btn]
 end
 
-local buyPropPriceRuleComs = {}
-
-function ShopView:getBuyPropPriceRuleComs(btn)
-	if buyPropPriceRuleComs[btn] == nil then
-		buyPropPriceRuleComs[btn] = {}
-		buyPropPriceRuleComs[btn].nameTxt = btn:Find("TxtName"):GetComponent("UBaseText")
-		buyPropPriceRuleComs[btn].numberTxt = btn:Find("TxtNumber"):GetComponent("UBaseText")
-		buyPropPriceRuleComs[btn].icon = btn:Find("TxtNumber/Icon"):GetComponent("UImage")
-	end
-
-	return buyPropPriceRuleComs[btn]
-end
-
 local currencyItemsComs = {}
 
 function ShopView:getCurrencyItemComs(btn)
@@ -92,10 +79,6 @@ end
 function ShopView:onDestroy()
 	for k in next, currencyItemsComs do
 		currencyItemsComs[k] = nil
-	end
-
-	for k in next, buyPropPriceRuleComs do
-		buyPropPriceRuleComs[k] = nil
 	end
 
 	for k in next, buyShopTagItemComs do

@@ -1,17 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\CommercialPopItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\CommercialPopItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
 local ActivityPopConst = require("Const.ActivityPopConst")
 local CdnCacheConst = require("Const.CdnCacheConst")
 local ActivityPopUtils = require("Utils.ActivityPopUtils")
+local LotteryUtils = require("Utils.LotteryUtils")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemSourceData = require("Data.item_source_data")
 local UIConst = require("Const.UIConst")
 local LoggerManager = require("Core.Log.LoggerManager")
+local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("CommercialPopItem")
+local GLASS_SUIT_QUALITY = 6
 local CommercialPopItem = Class.LightClass("CommercialPopItem", BaseQueueItem)
 
 function CommercialPopItem:onInit()
@@ -24,9 +27,17 @@ function CommercialPopItem:onUpdate()
 	local running = self:firstRunItem()
 
 	if running then
+		if running.removing or self:recycleIfIneligible(running, true) then
+			return
+		end
+
 		if running.loadDeadline and Time.realSecondCache >= running.loadDeadline then
 			self:failPopup(running, "容器加载超时")
 		else
+			if NotNil(running.bannerImage) then
+				self:refreshBanner(running)
+			end
+
 			self:refreshCountdown(running)
 		end
 
@@ -39,7 +50,13 @@ function CommercialPopItem:onUpdate()
 
 	local data = self:dequeue()
 
+	data.ownerUid = pg.me and pg.me.uid
+
 	self:addRunItem(data)
+
+	if self:recycleIfIneligible(data) then
+		return
+	end
 
 	data.loadDeadline = Time.realSecondCache + ActivityPopConst.CommercialLoadTimeout
 
@@ -54,8 +71,124 @@ function CommercialPopItem:onUpdate()
 	end)
 end
 
+function CommercialPopItem:refreshBanner(data)
+	local image = data.bannerImage
+	local config = data.popConfig
+	local player = pg.me
+
+	if not data.ownerUid and player then
+		data.ownerUid = player.uid
+	end
+
+	local url, field
+
+	if player and player.uid == data.ownerUid then
+		url, field = ActivityPopUtils.getCommercialBanner(config)
+	end
+
+	if data.bannerUrl == url then
+		return
+	end
+
+	data.bannerUrl = url
+	data.bannerRequestId = (data.bannerRequestId or 0) + 1
+
+	local requestId = data.bannerRequestId
+
+	image:SetActive(false)
+
+	image.url = ""
+	image.sprite = nil
+
+	self:releaseBannerSprite(data.bannerSprite)
+
+	data.bannerSprite = nil
+
+	if not url then
+		return
+	end
+
+	if LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("@ActivityPop BannerTrace request key=%s body=%s templateId=%s avatarPresetKey=%s field=%s url=%s", tostring(config.cdnKey), tostring(player.body), tostring(player.templateId), tostring(player.avatarPresetKey), field, url)
+	end
+
+	local function onLoaded(sprite)
+		if not self:isPopupValid(data) or IsNil(image) or data.bannerRequestId ~= requestId or not pg.me or pg.me.uid ~= data.ownerUid then
+			self:releaseBannerSprite(sprite)
+
+			return
+		end
+
+		if ActivityPopUtils.getCommercialBanner(config) ~= url then
+			self:releaseBannerSprite(sprite)
+			self:refreshBanner(data)
+
+			return
+		end
+
+		if IsNil(sprite) or IsNil(sprite.texture) then
+			logger:warn("@ActivityPop CDN 图片加载失败，保留拍脸提示 url=%s", url)
+
+			return
+		end
+
+		data.bannerSprite = sprite
+		image.sprite = sprite
+
+		image:SetActive(true)
+
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("@ActivityPop BannerTrace applied key=%s body=%s field=%s url=%s", tostring(config.cdnKey), tostring(pg.me.body), field, url)
+		end
+	end
+
+	local ok, err
+
+	if UIUtils.SetTextureByUrlWithDiskCache ~= nil then
+		ok, err = pcall(UIUtils.SetTextureByUrlWithDiskCache, url, CdnCacheConst.GROUP.UI, onLoaded, CdnCacheConst.UI_ROOT)
+	else
+		ok, err = pcall(UIUtils.SetTextureByUrl, url, onLoaded)
+	end
+
+	if not ok then
+		logger:warn("@ActivityPop CDN 图片加载异常 url=%s reason=%s", url, tostring(err))
+	end
+end
+
+function CommercialPopItem:releaseBannerSprite(sprite)
+	if NotNil(sprite) and NotNil(sprite.texture) and pg.global and pg.global.uiMgr then
+		pg.global.uiMgr:ReleaseTexture2D(sprite.texture)
+	end
+end
+
 function CommercialPopItem:isPopupValid(data)
 	return not self.__recycleDestroying and not data.removing and self:hasRecycleData(data)
+end
+
+function CommercialPopItem:recycleIfIneligible(data, throttleItemCheck)
+	local config = data.popConfig
+
+	if ActivityPopUtils.isInCdnPopTime(config) then
+		if not config or not config.checkItems then
+			return false
+		end
+
+		if throttleItemCheck and data.nextItemCheck and Time.realSecondCache < data.nextItemCheck then
+			return false
+		end
+
+		data.nextItemCheck = Time.realSecondCache + 1
+
+		if not ActivityPopUtils.hasAllCommercialCheckItems(config.checkItems) then
+			return false
+		end
+	end
+
+	data.dismissedByConfig = true
+
+	self:recycleToast(data, true)
+
+	return true
 end
 
 function CommercialPopItem:loadContainer(container, data, onReady)
@@ -156,12 +289,23 @@ function CommercialPopItem:loadSelectedContainer(content, data)
 end
 
 function CommercialPopItem:renderItem(item, data)
+	if not ActivityPopUtils.canShowMonthCardOrCommercialPopInCurrentScene() then
+		self:recycleToast(data, true)
+
+		return
+	end
+
+	if self:recycleIfIneligible(data) then
+		return
+	end
+
 	local objectReference = item:GetComponent("ObjectReference")
 	local closeButton = NotNil(objectReference) and objectReference:GetRefValue("btnClose") or nil
 	local closeButton2 = NotNil(objectReference) and objectReference:GetRefValue("btnClose2") or nil
 	local config = data.popConfig or {}
 
 	if NotNil(objectReference) then
+		self:refreshGlassLabel(objectReference:GetRefValue("labelGlassUWidget"), config)
 		ClientTextUtils.setText(objectReference:GetRefValue("txtBtnGo"), ClientTextUtils.getGameString("POP_BTN_GO"))
 
 		if config.title ~= nil then
@@ -201,9 +345,13 @@ function CommercialPopItem:renderItem(item, data)
 	local countDownRef = NotNil(objectReference) and objectReference:GetRefValue("timeUCountDown") or nil
 
 	if NotNil(countDownRef) then
-		data.countDown = countDownRef:GetComponent("UCountDown")
+		if config.Type == 3 then
+			countDownRef:SetActive(false)
+		else
+			data.countDown = countDownRef:GetComponent("UCountDown")
 
-		self:refreshCountdown(data)
+			self:refreshCountdown(data)
+		end
 	end
 
 	local goButton = NotNil(objectReference) and objectReference:GetRefValue("btnGo") or nil
@@ -243,6 +391,26 @@ function CommercialPopItem:renderItem(item, data)
 	end
 end
 
+function CommercialPopItem:refreshGlassLabel(label, config)
+	if IsNil(label) then
+		return
+	end
+
+	if config.Type == 2 and LotteryUtils.getFeaturedSuitQuality(config.moduleId) == GLASS_SUIT_QUALITY then
+		local refs = label:GetComponent("ObjectReference")
+		local text = NotNil(refs) and refs:GetRefValue("textUSDFText") or nil
+
+		if NotNil(text) then
+			ClientTextUtils.setText(text, ClientTextUtils.getGameString("LOTTERY_REWARD_RARITY_6"))
+			label:SetActive(true)
+
+			return
+		end
+	end
+
+	label:SetActive(false)
+end
+
 function CommercialPopItem:refreshCountdown(data)
 	if not self:isPopupValid(data) or IsNil(data.countDown) then
 		return
@@ -267,35 +435,30 @@ end
 
 function CommercialPopItem:renderBanner(objectReference, data)
 	local config = data.popConfig or {}
-	local url = ActivityPopUtils.getCommercialBanner(config)
 
-	if not url then
-		if config.boyBanner and config.girlBanner then
-			self:failPopup(data, "展示时玩家性别尚未就绪")
-
-			return false
-		end
-
+	if (not config.boyBanner or not config.girlBanner) and not config.avatarBanner then
 		return true
 	end
 
 	local image = NotNil(objectReference) and objectReference:GetRefValue("imgBG") or nil
 
 	if IsNil(image) then
-		self:failPopup(data, "配置了背景图，但内容未导出 imgBG")
+		logger:warn("@ActivityPop 配置了背景图，但内容未导出 imgBG")
 
-		return false
+		return true
 	end
 
-	image.url = ""
+	image:SetActive(false)
 
-	image:SetTextureByUrlWithDiskCache(url, CdnCacheConst.GROUP.UI, CdnCacheConst.UI_ROOT)
+	data.bannerImage = image
+
+	self:refreshBanner(data)
 
 	return true
 end
 
 function CommercialPopItem:onCloseClicked(data)
-	if not self:isPopupValid(data) or data.popAction then
+	if not self:isPopupValid(data) or data.popAction or self:recycleIfIneligible(data) then
 		return
 	end
 
@@ -306,7 +469,7 @@ function CommercialPopItem:onCloseClicked(data)
 end
 
 function CommercialPopItem:onGoClicked(data)
-	if not self:isPopupValid(data) or data.popAction then
+	if not self:isPopupValid(data) or data.popAction or self:recycleIfIneligible(data) then
 		return
 	end
 
@@ -369,6 +532,18 @@ function CommercialPopItem:onSceneUnload()
 end
 
 function CommercialPopItem:onRecycleStarted(data, target)
+	data.bannerRequestId = (data.bannerRequestId or 0) + 1
+
+	if NotNil(data.bannerImage) then
+		data.bannerImage.sprite = nil
+	end
+
+	data.bannerImage = nil
+
+	self:releaseBannerSprite(data.bannerSprite)
+
+	data.bannerSprite = nil
+
 	if NotNil(data.countDown) then
 		data.countDown:Stop()
 	end
@@ -392,7 +567,17 @@ function CommercialPopItem:onRecycleStarted(data, target)
 end
 
 function CommercialPopItem:onRecycleFinished(data, reason)
-	local shown = data.popShown == true and not self:isRecycleCancelled(reason)
+	if NotNil(data.bannerImage) then
+		data.bannerImage.sprite = nil
+	end
+
+	data.bannerImage = nil
+
+	self:releaseBannerSprite(data.bannerSprite)
+
+	data.bannerSprite = nil
+
+	local shown = data.popShown == true and (data.dismissedByConfig or not self:isRecycleCancelled(reason))
 	local finish = data.popFinishCb
 
 	data.popFinishCb = nil

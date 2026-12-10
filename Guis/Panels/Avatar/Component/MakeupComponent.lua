@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\MakeupComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\MakeupComponent.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
@@ -910,12 +910,12 @@ function MakeupComponent:onMakeupSuitClicked(data)
 	end
 end
 
-function MakeupComponent.previewMakeupSuit(avatarScene, presetKey, model, data)
+local function getMakeupSuitContext(avatarScene, presetKey, model)
 	local entity = avatarScene and avatarScene:getCurEntity()
 	local modelView = entity and entity.eModel and entity.eModel.modelModelView
 
 	if not avatarScene or avatarScene.expire or not modelView or not modelView.firstLoaded then
-		return false, "avatar_not_ready"
+		return nil, "avatar_not_ready"
 	end
 
 	local manager = pg.global.avatarMgr
@@ -924,28 +924,41 @@ function MakeupComponent.previewMakeupSuit(avatarScene, presetKey, model, data)
 
 	local partId = AvatarUtils.getCurrentPartAssetId(avatarScene, presetKey, "makeup")
 	local originConfig = require(string.format("Data.Avatar.makeup.makeup_%s_data", partId))
-	local context = setmetatable({
+
+	return setmetatable({
 		model = model,
 		originConfig = originConfig
 	}, {
 		__index = MakeupComponent
 	})
-	local selections, coveredMultiSlots = {}, {}
+end
+
+function MakeupComponent.shouldConfirmMakeupSuit(avatarScene, presetKey, model)
+	local context, err = getMakeupSuitContext(avatarScene, presetKey, model)
+
+	if not context then
+		return nil, err
+	end
+
+	local suitId = avatarMakeup:GetMakeupSuitId()
+
+	return (not suitId or not (suitId > 0)) and context:hasAnyMakeupSelected()
+end
+
+function MakeupComponent.previewMakeupSuit(avatarScene, presetKey, model, data)
+	local context, err = getMakeupSuitContext(avatarScene, presetKey, model)
+
+	if not context then
+		return false, err
+	end
+
+	local selections = {}
 
 	for _, configId in ipairs(data.makeupList or {}) do
-		local groupKey, groupData, reaction, kindKey = context:findReactionEntryByConfigId(configId)
+		local groupKey, groupData, reaction = context:findReactionEntryByConfigId(configId)
 
 		if not reaction then
 			return false, "invalid_makeup_reaction"
-		end
-
-		if groupData.allowedMultiSelect then
-			local slotKey = context:getMakeupSelectionSlotKey(groupKey, kindKey)
-
-			coveredMultiSlots[slotKey] = {
-				groupKey = groupKey,
-				kindKey = kindKey
-			}
 		end
 
 		for _, key in ipairs(context:getMakeupApplyReactionKeys(groupKey, reaction)) do
@@ -960,11 +973,21 @@ function MakeupComponent.previewMakeupSuit(avatarScene, presetKey, model, data)
 		return false, "empty_makeup_suit"
 	end
 
-	local makeup = manager.avatarMakeup
+	local preservedSelections = context:collectPreservedMakeupSelections()
+	local coveredSlotKeys = context:getSuitCoveredSlotKeys(data.makeupList)
 
-	for _, slot in pairs(coveredMultiSlots) do
-		makeup:ClearMakeup(slot.groupKey, slot.kindKey)
+	for _, selection in ipairs(preservedSelections) do
+		if not coveredSlotKeys[selection.slotKey] then
+			selections[#selections + 1] = {
+				key = selection.reactionKey,
+				ratio = not selection.groupData.allowedMultiSelect
+			}
+		end
 	end
+
+	local makeup = pg.global.avatarMgr.avatarMakeup
+
+	makeup:ResetMakeupVisualStateBeforeImport()
 
 	for _, selection in ipairs(selections) do
 		local applied = false

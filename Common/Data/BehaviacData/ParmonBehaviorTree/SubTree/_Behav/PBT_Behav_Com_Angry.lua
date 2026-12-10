@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Angry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Angry.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Angry = {
 	behavior = {
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Angry",
-		useForRoute = false,
 		version = 17,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				name = "tTargetActorId",
 				type = "int",
-				const = 0
+				name = "tTargetActorId",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "24",
 			class = "Sequence",
+			id = "24",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "20",
 						class = "Action",
+						id = "20",
 						properties = {
 							{
 								Method = {
@@ -85,8 +85,8 @@ local PBT_Behav_Com_Angry = {
 				},
 				{
 					node = {
-						id = "23",
 						class = "Parallel",
+						id = "23",
 						properties = {
 							{
 								ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -103,11 +103,11 @@ local PBT_Behav_Com_Angry = {
 						},
 						attachments = {
 							{
+								transition = false,
 								effector = false,
 								precondition = true,
 								id = "80",
 								class = "Precondition",
-								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -151,8 +151,8 @@ local PBT_Behav_Com_Angry = {
 						children = {
 							{
 								node = {
-									id = "25",
 									class = "DecoratorAlwaysSuccess",
+									id = "25",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -162,8 +162,8 @@ local PBT_Behav_Com_Angry = {
 									children = {
 										{
 											node = {
-												id = "15",
 												class = "Action",
+												id = "15",
 												properties = {
 													{
 														Method = {
@@ -200,23 +200,23 @@ local PBT_Behav_Com_Angry = {
 							},
 							{
 								node = {
-									id = "27",
 									class = "Sequence",
+									id = "27",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "22",
 												class = "Sequence",
+												id = "22",
 												properties = {},
 												attachments = {
 													{
+														transition = false,
 														effector = true,
 														precondition = false,
 														id = "103",
 														class = "Effector",
-														transition = false,
 														properties = {
 															{
 																Operator = "Invalid"
@@ -235,8 +235,8 @@ local PBT_Behav_Com_Angry = {
 												children = {
 													{
 														node = {
-															id = "16",
 															class = "Action",
+															id = "16",
 															properties = {
 																{
 																	Method = {
@@ -270,8 +270,8 @@ local PBT_Behav_Com_Angry = {
 													},
 													{
 														node = {
-															id = "14",
 															class = "Action",
+															id = "14",
 															properties = {
 																{
 																	Method = {
@@ -308,8 +308,8 @@ local PBT_Behav_Com_Angry = {
 										},
 										{
 											node = {
-												id = "21",
 												class = "Action",
+												id = "21",
 												properties = {
 													{
 														Method = {
@@ -334,16 +334,16 @@ local PBT_Behav_Com_Angry = {
 										},
 										{
 											node = {
-												id = "29",
 												class = "Sequence",
+												id = "29",
 												properties = {},
 												attachments = {
 													{
+														transition = false,
 														effector = true,
 														precondition = false,
 														id = "103",
 														class = "Effector",
-														transition = false,
 														properties = {
 															{
 																Operator = "Invalid"
@@ -362,8 +362,8 @@ local PBT_Behav_Com_Angry = {
 												children = {
 													{
 														node = {
-															id = "30",
 															class = "Action",
+															id = "30",
 															properties = {
 																{
 																	Method = {
@@ -397,8 +397,8 @@ local PBT_Behav_Com_Angry = {
 													},
 													{
 														node = {
-															id = "31",
 															class = "Action",
+															id = "31",
 															properties = {
 																{
 																	Method = {
@@ -435,8 +435,8 @@ local PBT_Behav_Com_Angry = {
 										},
 										{
 											node = {
-												id = "17",
 												class = "Action",
+												id = "17",
 												properties = {
 													{
 														Method = {

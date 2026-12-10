@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\NpcDuel\\NpcDuelSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\NpcDuel\\NpcDuelSystem.lua
 
 local SystemBase = require("GameApp.Core.SystemBase")
 local NpcDuelSharedUtils = require("Common.Utils.NpcDuelSharedUtils")
@@ -33,6 +33,7 @@ function NpcDuelSystem:onCtor()
 	self.maskFadeInStage1Timer = nil
 	self.maskFadeInStage1MaskObj = nil
 	self.npcDuelAreaEffectInfo = nil
+	self.leavingNpcDuel = false
 end
 
 function NpcDuelSystem:getMessageBindMap()
@@ -121,6 +122,20 @@ function NpcDuelSystem:prepareExitDialogue(curNpcDuelId, curNpcDuelVariantId, re
 	self.exitDialogueTimer = self:startTimer(function()
 		self:tryPlayExitDialogue()
 	end, NPC_DUEL_EXIT_DIALOGUE_CHECK_INTERVAL, true)
+end
+
+function NpcDuelSystem:isLeavingNpcDuel()
+	return self.leavingNpcDuel
+end
+
+function NpcDuelSystem:markLeavingNpcDuel()
+	if self.leavingNpcDuelClearTimer then
+		self:killTimer(self.leavingNpcDuelClearTimer)
+
+		self.leavingNpcDuelClearTimer = nil
+	end
+
+	self.leavingNpcDuel = true
 end
 
 function NpcDuelSystem:canPlayExitDialogue()
@@ -230,6 +245,15 @@ end
 function NpcDuelSystem:onSceneLoaded(sceneId, sceneName)
 	self:npcDuelRemoveAreaEffect()
 	self:tryPlayExitDialogue()
+
+	if self.leavingNpcDuelClearTimer then
+		self:killTimer(self.leavingNpcDuelClearTimer)
+	end
+
+	self.leavingNpcDuelClearTimer = self:startTimer(function()
+		self.leavingNpcDuelClearTimer = nil
+		self.leavingNpcDuel = false
+	end, 5)
 end
 
 function NpcDuelSystem:npcDuelCreateAreaEffect(centerPosition, scale)
@@ -395,15 +419,15 @@ function NpcDuelSystem:npcDuelMaskFadeOut()
 end
 
 local dialogEnum = {
+	N_BOT_PET_DIE = 9,
+	ATTRI_CHANGE = 8,
+	DUEL_TIME = 7,
+	BOT_PET_ABILITY = 6,
 	PLAYER_PET_BUFF = 5,
 	BOT_PET_BUFF = 4,
 	PLAYER_PET_DIE = 3,
 	BOT_PET_DIE = 2,
-	BOT_PET_IN = 1,
-	N_BOT_PET_DIE = 9,
-	ATTRI_CHANGE = 8,
-	DUEL_TIME = 7,
-	BOT_PET_ABILITY = 6
+	BOT_PET_IN = 1
 }
 
 function NpcDuelSystem:onControlNewPet(info)
@@ -469,8 +493,8 @@ function NpcDuelSystem:onDeulPassSecond(time)
 end
 
 local attrType = {
-	bp = 2,
-	hp = 1
+	hp = 1,
+	bp = 2
 }
 
 function NpcDuelSystem:onCurBotPetBPChange(info)
@@ -796,6 +820,10 @@ function NpcDuelSystem:getNpcDuelLevelByGlobalId(globalId)
 		return 0
 	end
 
+	if pg.me and pg.me:npcDuelIsDone(configData.npcDuelId) then
+		return 0
+	end
+
 	local variantId = pg.me and pg.me.npcDuelBasicInfo and pg.me.npcDuelBasicInfo.variantIdMap and pg.me.npcDuelBasicInfo.variantIdMap[configData.npcDuelId]
 
 	variantId = variantId or 1
@@ -821,6 +849,29 @@ function NpcDuelSystem:getNpcDuelLevelByDuelId(npcDuelId, variantId)
 	local botLevel = NpcDuelSharedUtils:clampNpcDuelBotLevel(playerBotLv + detalLv)
 
 	return botLevel
+end
+
+function NpcDuelSystem:getPlayerTeamAvgLevel()
+	local player = pg.me
+
+	if not player then
+		return nil
+	end
+
+	local request = player.quickLinkFormationRequest
+
+	if request or player:isInQuickLinkFormation() then
+		local petIds = player:getSavedPetFormation(request and request.index or player.curPetFormationIndex)
+		local maxPetCount = Utils.getCombatPetMaxNum(player.combatMode)
+
+		for i = #petIds, maxPetCount + 1, -1 do
+			petIds[i] = nil
+		end
+
+		return Utils.getPetTeamAvgLevel(player, petIds, true)
+	end
+
+	return player.petPrepareList and Utils.getPetTeamAvgLevel(player)
 end
 
 return NpcDuelSystem

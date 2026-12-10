@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\SimplifyPetInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\SimplifyPetInfo.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local lume = require("Core.Common.lume")
 local logger = require("Core.Log.LoggerManager").getLogger("SimplifyPetInfo")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = Utils.checkClient() and require("Utils.ClientTextUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ObjHelper = require("Common.ObjHelper")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
@@ -24,6 +25,40 @@ local PetElementNameToId = require("Data.element_name_to_id")
 local ExploreAbilityData = require("Data.explore_ability_data")
 local math_floor = math.floor
 local SimplifyPetInfo = class.LiteClass("SimplifyPetInfo", CustomDict)
+
+function SimplifyPetInfo:init(dict)
+	local result = SimplifyPetInfo.super.init(self, dict)
+
+	if ClientTextUtils then
+		self:m_stripCustomNameTags()
+	end
+
+	return result
+end
+
+function SimplifyPetInfo:m_stripCustomNameTags()
+	local customName = ClientTextUtils.removeRichText(self.customName)
+
+	self._properties.customName = customName
+
+	return customName
+end
+
+function SimplifyPetInfo:roinit(name, value, owner, parent, fixed, aoiscopeForLazy)
+	SimplifyPetInfo.super.roinit(self, name, value, owner, parent, fixed, aoiscopeForLazy)
+
+	if ClientTextUtils and value.__bin_data == nil and value.customName ~= nil then
+		self:m_stripCustomNameTags()
+	end
+end
+
+function SimplifyPetInfo:rochange(value)
+	SimplifyPetInfo.super.rochange(self, value)
+
+	if ClientTextUtils and value.customName ~= nil then
+		self:m_stripCustomNameTags()
+	end
+end
 
 function SimplifyPetInfo:getObj()
 	local obj = self:getRootOwner()

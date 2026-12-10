@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchRogueEntry\\CatchRogueEntryCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchRogueEntry\\CatchRogueEntryCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CatchRogueEntryCtrl")
@@ -7,6 +7,7 @@ local Class = require("Core.Framework.Class")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIConst = require("Const.UIConst")
 local UICtrl = require("Guis.UICtrl")
@@ -153,6 +154,8 @@ function CatchRogueEntryCtrl:addListener()
 end
 
 function CatchRogueEntryCtrl:onDestroy()
+	self.pendingCenterPets = nil
+
 	if not self.resumeGame and pg.me:canPrepareGame() then
 		local petIds = {}
 
@@ -236,22 +239,7 @@ function CatchRogueEntryCtrl:initUI()
 
 	self.view.catchPetBtnInfo.enabledTooltip = false
 
-	for i = 1, 3 do
-		local uContainer = self.view["pet" .. i .. "UContainer"]
-
-		if not uContainer then
-			return
-		end
-
-		if uContainer:CheckURLLoaded() then
-			LuaUIUtils.renderCatchRogueCenterPet(i, uContainer.content, self.gameId)
-		else
-			uContainer:LoadDefaultUrlManually(function(content)
-				LuaUIUtils.renderCatchRogueCenterPet(i, uContainer.content, self.gameId)
-			end)
-		end
-	end
-
+	self:refreshCenterPets()
 	ClientTextUtils.setText(self.view.textTitleUBaseText, pg.getLocalizationText(CatchRoguePhaseData[self.gameId].trainTitle))
 
 	local elements = self.model:getCatchRogueElementList(self.gameId)
@@ -352,7 +340,39 @@ function CatchRogueEntryCtrl:refreshUI()
 	self.view.listPreparePetUList:SetList(petList)
 end
 
+function CatchRogueEntryCtrl:refreshCenterPets()
+	if not self:checkUIVisible() then
+		return
+	end
+
+	local view = self.view
+
+	self.pendingCenterPets = self.pendingCenterPets or {}
+
+	local pending = self.pendingCenterPets
+
+	for i = 1, 3 do
+		local container = view["pet" .. i .. "UContainer"]
+
+		if container:CheckURLLoaded() then
+			LuaUIUtils.renderCatchRogueCenterPet(i, container.content, self.gameId)
+		elseif not pending[container] then
+			pending[container] = true
+			container.forceSyncLoad = false
+
+			container:LoadDefaultUrlManually(function(content)
+				pending[container] = nil
+
+				if NotNil(content) and self.pendingCenterPets == pending and self.view == view and self:checkUIVisible() and container.content == content then
+					LuaUIUtils.renderCatchRogueCenterPet(i, content, self.gameId)
+				end
+			end)
+		end
+	end
+end
+
 function CatchRogueEntryCtrl:onShow()
+	self:refreshCenterPets()
 	self:refreshUI()
 end
 
@@ -474,8 +494,14 @@ function CatchRogueEntryCtrl:renderPet(button, index, data)
 			end
 		end
 
-		panelCPUContainer:LoadDefaultUrlManually(function(obj)
-			local objectReference1 = obj.transform:GetComponent("ObjectReference")
+		local view, gameId, templateId = self.view, self.gameId, data.templateId
+
+		PetCardAsyncUtils.loadContent(panelCPUContainer, function()
+			return self._isOpen and self.view == view and view and not view._destroyed and self.gameId == gameId and NotNil(button) and button.dataFromUList == data and data.tIndex == 0 and data.templateId == templateId
+		end, function(obj)
+			obj.gameObject:SetActiveEx(true)
+
+			local objectReference1 = obj:GetComponent("ObjectReference")
 			local numCPUText = objectReference1:GetRefValue("numCPUSDFText")
 			local singleElement = objectReference1:GetRefValue("singleElement")
 			local doubleElement1 = objectReference1:GetRefValue("doubleElement1")
@@ -484,14 +510,14 @@ function CatchRogueEntryCtrl:renderPet(button, index, data)
 			local elementCount = #names
 
 			if elementCount == 0 then
-				panelCPUContainer.content:TryChangePage("DetailState", 0)
+				obj:TryChangePage("DetailState", 0)
 				LuaUIUtils.setUIViewVisible(singleElement, false)
 			elseif elementCount == 1 then
-				panelCPUContainer.content:TryChangePage("DetailState", 0)
+				obj:TryChangePage("DetailState", 0)
 				LuaUIUtils.setUIViewVisible(singleElement, true)
 				LuaUIUtils.setElementButtonNew(singleElement, names[1].element)
 			else
-				panelCPUContainer.content:TryChangePage("DetailState", 1)
+				obj:TryChangePage("DetailState", 1)
 				LuaUIUtils.setElementButtonNew(doubleElement1, names[1].element)
 				LuaUIUtils.setElementButtonNew(doubleElement2, names[2].element)
 			end

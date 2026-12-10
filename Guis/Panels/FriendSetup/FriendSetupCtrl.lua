@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendSetup\\FriendSetupCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendSetup\\FriendSetupCtrl.lua
 
 local HotkeyConst = require("Const.HotkeyConst")
 local MessageName = require("Const.MessageName")
@@ -463,8 +463,14 @@ function FriendSetupCtrl:doSearch(text)
 end
 
 function FriendSetupCtrl:onConfirmButtonClick()
-	if (self.setupType == self.model.FriendSetupType.CreateGroup or self.setupType == self.model.FriendSetupType.EditGroup or self.setupType == self.model.FriendSetupType.CreateChatGroup) and not self:normalizeGroupNameInput() then
-		return
+	if self.setupType == self.model.FriendSetupType.CreateGroup or self.setupType == self.model.FriendSetupType.EditGroup or self.setupType == self.model.FriendSetupType.CreateChatGroup then
+		if not self:normalizeGroupNameInput() then
+			return
+		end
+
+		if not ClientTextUtils.checkPlainTextInput(self.groupName) then
+			return
+		end
 	end
 
 	if self.setupType == self.model.FriendSetupType.CreateGroup then

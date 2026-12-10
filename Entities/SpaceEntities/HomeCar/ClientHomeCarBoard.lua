@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCar\\ClientHomeCarBoard.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCar\\ClientHomeCarBoard.lua
 
 local Class = require("Core.Framework.Class")
 local ClientOwnClientNpc = require("Entities.ClientOwnClientNpc")
 local TopLogoCarBoard = require("Guis.Panels.TopLogo.Node.TopLogoCarBoard")
 local InteractionConst = require("Common.Const.InteractionConst")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local NoticeDef = require("Common.NoticeDef")
 local ClientUtils = require("Utils.ClientUtils")
 local Utils = require("Common.Utils.Utils")

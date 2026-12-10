@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\UIScene\\UISceneBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\UIScene\\UISceneBase.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,6 +13,7 @@ local ClientUtils = require("Utils.ClientUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientSimpleVirtualPlayer = require("Entities.ClientSimpleVirtualPlayer")
 local ClientVirtualEntityUtils = require("Utils.ClientVirtualEntityUtils")
+local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local ClientSimpleVirtualEntity = require("Entities.ClientSimpleVirtualEntity")
 local UISceneRTSize = require("GameApp.UIScene.UISceneRTSize")
 local AvatarManager = CS.FunPlus.WorldX.Manager.AvatarManager
@@ -39,6 +40,7 @@ function UISceneBase:ctor(name, resId, additionRes, params)
 	self.timeoutTimer = nil
 	self.checkAllEntityReadyWhiteList = nil
 	self.renderTextures = {}
+	self.renderTextureMaterials = {}
 	self.rtRetryFrameIds = {}
 
 	self:onCtor()
@@ -216,7 +218,14 @@ end
 function UISceneBase:destroy()
 	self.expire = true
 
+	pg.game.uiScene:unbindPetPreviewOwner(self)
 	ClientUtils.tryWithLogErrorEx(self.onDestroy, self)
+
+	if self.petPreviewCameraPositions then
+		for transform in pairs(self.petPreviewCameraPositions) do
+			self:resetPetPreviewCamera(transform)
+		end
+	end
 
 	if self._ownsAvatarManager and self.avatarManager then
 		ClientUtils.tryWithLogErrorEx(self.avatarManager.ReleasePreviewManager, self.avatarManager)
@@ -259,6 +268,78 @@ function UISceneBase:destroy()
 	self:killAllTimer()
 
 	self.checkAllEntityReadyWhiteList = nil
+end
+
+function UISceneBase:resetPetPreviewCamera(transform)
+	local positions = self.petPreviewCameraPositions
+	local original = positions and positions[transform]
+
+	if original then
+		if NotNil(transform) then
+			transform.localPosition = original
+		end
+
+		positions[transform] = nil
+
+		if next(positions) == nil then
+			self.petPreviewCameraPositions = nil
+		end
+	end
+end
+
+function UISceneBase.shouldFramePetPreview(templateId, scale)
+	return scale ~= nil and scale > 0 and scale ~= 1 and PetTransmogUtils.isTemplateTransmogable(templateId)
+end
+
+function UISceneBase:framePetPreview(templateId, scale, anchor, camera, options)
+	camera = camera or self.petPreviewCamera
+
+	if IsNil(camera) then
+		return scale
+	end
+
+	local mode = options and options.mode
+
+	if not UISceneBase.shouldFramePetPreview(templateId, scale) or camera.orthographic then
+		if self.petPreviewCameraPositions then
+			self:resetPetPreviewCamera(options and options.transform or camera.transform)
+		end
+
+		if mode then
+			mode:setPosition(options.basePosition)
+		end
+
+		return scale
+	end
+
+	local transform = options and options.transform or camera.transform
+	local positions = self.petPreviewCameraPositions
+
+	if not positions then
+		positions = {}
+		self.petPreviewCameraPositions = positions
+	end
+
+	local original = positions[transform]
+
+	if not original then
+		original = options and options.baseLocalPosition or transform.localPosition
+
+		Vector3.removeTempVector3(original)
+
+		positions[transform] = original
+	end
+
+	local base = options and options.basePosition or transform.parent:TransformPoint(original)
+	local pos = Vector3(anchor.x + (base.x - anchor.x) / scale, anchor.y + (base.y - anchor.y) / scale, anchor.z + (base.z - anchor.z) / scale)
+
+	if mode then
+		mode:setPosition(pos)
+	else
+		transform.position = pos
+	end
+
+	return 1
 end
 
 function UISceneBase:applyCameraParam()
@@ -472,6 +553,7 @@ function UISceneBase:shareRenderTextureWith(key, rawImagePro)
 	end
 
 	self:addRenderTextureTarget(entry, rawImagePro)
+	self:bindRenderTextureMaterial(entry, rawImagePro)
 
 	rawImagePro.texture = entry.texture
 
@@ -485,16 +567,67 @@ function UISceneBase:bindRenderTexture(entry)
 
 	local bindRawImage = entry.options == nil or entry.options.bindRawImage ~= false
 
-	if not bindRawImage then
-		return
-	end
-
 	for i = 1, #entry.targets do
 		local target = entry.targets[i]
 
 		if not IsNil(target) then
-			target.texture = entry.texture
+			self:bindRenderTextureMaterial(entry, target)
+
+			if bindRawImage then
+				target.texture = entry.texture
+			end
 		end
+	end
+end
+
+function UISceneBase:bindRenderTextureMaterial(entry, target)
+	local record = self.renderTextureMaterials[target]
+
+	if record == nil then
+		local originalMaterial = target.material
+
+		if IsNil(originalMaterial) then
+			return
+		end
+
+		local material = CS.UnityEngine.Material(originalMaterial)
+
+		material:SetFloat("_PremultipliedAlpha", 1)
+		material:SetFloat("_UIBlendSrc", 1)
+
+		record = {
+			originalMaterial = originalMaterial,
+			material = material,
+			entries = {}
+		}
+		self.renderTextureMaterials[target] = record
+	end
+
+	record.entries[entry] = true
+	target.material = record.material
+end
+
+function UISceneBase:releaseRenderTextureMaterial(entry, target)
+	local record = self.renderTextureMaterials[target]
+
+	if record == nil then
+		return
+	end
+
+	record.entries[entry] = nil
+
+	if next(record.entries) ~= nil then
+		return
+	end
+
+	self.renderTextureMaterials[target] = nil
+
+	if not IsNil(target) and target.material == record.material then
+		target.material = not IsNil(record.originalMaterial) and record.originalMaterial or nil
+	end
+
+	if not IsNil(record.material) then
+		CS.UnityEngine.Object.Destroy(record.material)
 	end
 end
 
@@ -515,20 +648,20 @@ function UISceneBase:releaseRenderTextureByKey(key)
 
 	self.renderTextures[key] = nil
 
-	if not IsNil(entry.camera) then
+	if not IsNil(entry.camera) and entry.camera.targetTexture == entry.texture then
 		entry.camera.targetTexture = nil
 	end
 
 	local bindRawImage = entry.options == nil or entry.options.bindRawImage ~= false
 
-	if bindRawImage then
-		for i = 1, #entry.targets do
-			local target = entry.targets[i]
+	for i = 1, #entry.targets do
+		local target = entry.targets[i]
 
-			if not IsNil(target) then
-				target.texture = nil
-			end
+		if bindRawImage and not IsNil(target) and target.texture == entry.texture then
+			target.texture = nil
 		end
+
+		self:releaseRenderTextureMaterial(entry, target)
 	end
 
 	if not IsNil(entry.texture) then
@@ -577,6 +710,7 @@ function UISceneBase:onSceneLoaded()
 	self:setActive(self.enable)
 	self:applyCameraParam()
 	self:onStart(self.loadParam)
+	pg.game.uiScene:bindPetPreviewOwner(self)
 end
 
 function UISceneBase:setActive(active)

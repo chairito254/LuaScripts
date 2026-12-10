@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Protect.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Protect.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Protect = {
 	behavior = {
-		version = 5,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Protect",
 		useForRoute = false,
+		version = 5,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Protect",
 		properties = {},
 		pars = {
 			{
+				value = "0",
 				type = "int",
 				const = 0,
-				value = "0",
 				name = "tProtectActorId"
 			},
 			{
+				value = "0",
 				type = "int",
 				const = 0,
-				value = "0",
 				name = "tEnemyActorId"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "2",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "1",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {
@@ -50,8 +50,8 @@ local PBT_Behav_Com_Protect = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "8",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -69,15 +69,15 @@ local PBT_Behav_Com_Protect = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "9",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "7",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -126,8 +126,8 @@ local PBT_Behav_Com_Protect = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "10",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -161,8 +161,8 @@ local PBT_Behav_Com_Protect = {
 										},
 										{
 											node = {
-												class = "ReferencedBehavior",
 												id = "3",
+												class = "ReferencedBehavior",
 												properties = {
 													{
 														ReferenceBehavior = {

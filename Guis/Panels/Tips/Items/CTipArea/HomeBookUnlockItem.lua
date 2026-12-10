@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\HomeBookUnlockItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\HomeBookUnlockItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -7,6 +7,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
 local HomeBookUnlockItem = Class.LightClass("HomeBookUnlockItem", BaseQueueItem)
 local DEFAULT_DURATION = 5
+local ENTER_ANIMATION = "UI_Ani_Node_Hud_HomeCollection_Unlock_In"
 local TITLE_GAME_STRING = "HOME_BOOK_UNLOCK"
 local DEFAULT_TITLE = "家园图鉴解锁"
 
@@ -38,13 +39,19 @@ function HomeBookUnlockItem:onUpdate()
 end
 
 function HomeBookUnlockItem:tryPopupItem()
+	local scrollList = self.scrollList
+
 	while not self:isQueueEmpty() and not self:isReachTheLimit() do
 		local data = self:dequeue()
+		local displayData = HomeBookDataUtils.getEntryDisplayData(data.itemId)
 
-		data.endTime = Time.realSecondCache + (data.duration or DEFAULT_DURATION)
+		if displayData then
+			data.displayData = displayData
+			data.endTime = Time.realSecondCache + (data.duration or DEFAULT_DURATION)
 
-		self:addRunItem(data)
-		self.scrollList:PushRenderItem(data)
+			self:addRunItem(data)
+			scrollList:PushRenderItem(data)
+		end
 	end
 end
 
@@ -54,42 +61,35 @@ function HomeBookUnlockItem:refreshRemainTime()
 	end
 
 	local currentTime = Time.realSecondCache
+	local runList = self.runList
 
-	for i = #self.runList, 1, -1 do
-		local data = self.runList[i]
+	for i = #runList, 1, -1 do
+		local data = runList[i]
 
-		if currentTime >= data.endTime then
+		if not data.removing and currentTime >= data.endTime then
 			self:recycleToast(data)
 		end
 	end
 end
 
-function HomeBookUnlockItem:onClearRunningList()
-	for i = #self.runList, 1, -1 do
-		self:recycleToast(self.runList[i])
-	end
+function HomeBookUnlockItem:onClearRunningList(force)
+	self:clearRecycleRunningList(force)
 end
 
-function HomeBookUnlockItem:recycleToast(data)
-	if data.removing then
-		return
-	end
+function HomeBookUnlockItem:recycleToast(data, force)
+	self:requestRecycle(data, force, CS.XGUI.EInvokeTime.Custom1)
+end
 
-	data.removing = true
+function HomeBookUnlockItem:getRecycleTarget(data)
+	return self:getListRecycleTarget(data)
+end
 
-	self.scrollList:DestroyItem(data)
-	self:removeItem(data)
+function HomeBookUnlockItem:onRecycleCleanup(data, target, reason)
+	self:cleanupRecycleList(data, target, reason)
 end
 
 function HomeBookUnlockItem:renderItem(item, data)
-	local displayData = HomeBookDataUtils.getEntryDisplayData(data.itemId)
-
-	if not displayData then
-		self:recycleToast(data)
-
-		return
-	end
-
+	local displayData = data.displayData
 	local objectReference = item:GetComponent("ObjectReference")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
 	local txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
@@ -110,6 +110,11 @@ function HomeBookUnlockItem:renderItem(item, data)
 	item:TryChangePage("Quality", displayData.quality or 1)
 
 	item.luaClick = nil
+
+	local animation = item.anim
+
+	animation:Stop()
+	UIUtils.PlayAnimation(animation, ENTER_ANIMATION)
 end
 
 function HomeBookUnlockItem:onDestroy()

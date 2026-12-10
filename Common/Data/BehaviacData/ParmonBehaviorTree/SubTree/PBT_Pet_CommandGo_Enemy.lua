@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_Enemy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_Enemy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_CommandGo_Enemy = {
 	behavior = {
-		agenttype = "PetAgent",
-		version = 17,
-		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_Enemy",
 		useForRoute = false,
+		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_Enemy",
+		version = 17,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "tTargetId",
 				type = "int",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tTeleportDis",
 				type = "float",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "CurrentDistToTarget",
 				type = "float",
-				const = 0
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -308,11 +308,11 @@ local PBT_Pet_CommandGo_Enemy = {
 															},
 															attachments = {
 																{
-																	id = "23",
 																	transition = false,
+																	id = "23",
 																	class = "Precondition",
-																	precondition = true,
 																	effector = false,
+																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -818,11 +818,11 @@ local PBT_Pet_CommandGo_Enemy = {
 															},
 															attachments = {
 																{
-																	id = "356",
 																	transition = false,
+																	id = "356",
 																	class = "Precondition",
-																	precondition = true,
 																	effector = false,
+																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"

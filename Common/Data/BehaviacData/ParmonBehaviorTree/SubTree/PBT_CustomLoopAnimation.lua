@@ -1,87 +1,87 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomLoopAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomLoopAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CustomLoopAnimation = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_CustomLoopAnimation",
 		version = 9,
 		useForRoute = true,
 		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_CustomLoopAnimation",
 		properties = {},
 		pars = {
 			{
+				name = "tWaitTime",
 				type = "float",
 				const = 0,
-				value = "0",
-				name = "tWaitTime"
+				value = "0"
 			},
 			{
+				name = "tEmojiBubbleKey",
 				type = "string",
 				const = "",
-				value = "",
-				name = "tEmojiBubbleKey"
+				value = ""
 			},
 			{
+				name = "tEmojiBubbleTimeout",
 				type = "float",
 				const = 5,
-				value = "5",
-				name = "tEmojiBubbleTimeout"
+				value = "5"
 			},
 			{
+				name = "tAnimationStartKey",
 				type = "string",
 				const = "",
-				value = "",
-				name = "tAnimationStartKey"
+				value = ""
 			},
 			{
+				name = "tAnimationLoopKey",
 				type = "string",
 				const = "",
-				value = "",
-				name = "tAnimationLoopKey"
+				value = ""
 			},
 			{
+				name = "tAnimationEndKey",
 				type = "string",
 				const = "",
-				value = "",
-				name = "tAnimationEndKey"
+				value = ""
 			},
 			{
+				name = "tAnimationTimeout",
 				type = "float",
 				const = 5,
-				value = "5",
-				name = "tAnimationTimeout"
+				value = "5"
 			},
 			{
+				name = "tTimelineTag",
 				type = "string",
 				const = "",
-				value = "",
-				name = "tTimelineTag"
+				value = ""
 			},
 			{
+				name = "tNeedLoop",
 				type = "bool",
 				const = false,
-				value = "false",
-				name = "tNeedLoop"
+				value = "false"
 			},
 			{
+				name = "tAnimationPlayOnce",
 				type = "bool",
 				const = false,
-				value = "false",
-				name = "tAnimationPlayOnce"
+				value = "false"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -106,8 +106,8 @@ local PBT_CustomLoopAnimation = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {
@@ -141,8 +141,8 @@ local PBT_CustomLoopAnimation = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {

@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10141_Perception_Morphling.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10141_Perception_Morphling.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10141_Perception_Morphling = {
 	behavior = {
-		useForRoute = false,
 		version = 27,
-		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10141_Lighten/PBT_Wild_10141_Perception_Morphling",
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				name = "tSensorTgtId",
 				const = 0,
+				name = "tSensorTgtId",
 				value = "0"
 			},
 			{
 				type = "int",
-				name = "tTgtId",
 				const = 0,
+				name = "tTgtId",
 				value = "0"
 			}
 		},

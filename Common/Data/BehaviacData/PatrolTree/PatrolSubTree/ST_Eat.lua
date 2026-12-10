@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Eat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Eat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Eat = {
 	behavior = {
 		useForRoute = true,
-		version = 7,
 		name = "PatrolTree/PatrolSubTree/ST_Eat",
 		agenttype = "CombatAgent",
+		version = 7,
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				const = 5,
-				name = "eatTimeOut",
-				value = "5"
+				value = "5",
+				type = "float",
+				name = "eatTimeOut"
 			}
 		},
 		attachments = {},
@@ -24,11 +24,11 @@ local ST_Eat = {
 			properties = {},
 			attachments = {
 				{
+					id = "5",
+					class = "Effector",
 					transition = false,
 					effector = true,
 					precondition = false,
-					id = "5",
-					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"

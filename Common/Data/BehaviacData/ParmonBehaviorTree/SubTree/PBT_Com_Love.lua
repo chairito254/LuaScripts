@@ -1,75 +1,75 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Love.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Love.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_Love = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_Com_Love",
-		agenttype = "CombatAgent",
 		version = 5,
+		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Com_Love",
 		properties = {},
 		pars = {
 			{
 				name = "tAnimationKey",
 				const = "Behav_Love",
-				type = "string",
-				value = "Behav_Love"
+				value = "Behav_Love",
+				type = "string"
 			},
 			{
 				name = "tAnimationTimeout",
 				const = 5,
-				type = "float",
-				value = "5"
+				value = "5",
+				type = "float"
 			},
 			{
 				name = "tEmojiBubbleKey",
 				const = "",
-				type = "string",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				name = "tEmojiBubbleTimeout",
 				const = 5,
-				type = "float",
-				value = "5"
+				value = "5",
+				type = "float"
 			},
 			{
 				name = "tTimelineTag",
 				const = "",
-				type = "string",
-				value = ""
+				value = "",
+				type = "string"
 			},
 			{
 				name = "tNeedLoop",
 				const = false,
-				type = "bool",
-				value = "false"
+				value = "false",
+				type = "bool"
 			},
 			{
 				name = "tTgtId",
 				const = 0,
-				type = "int",
-				value = "0"
+				value = "0",
+				type = "int"
 			},
 			{
 				name = "tTargetAtYawDegree",
 				const = 0,
-				type = "float",
-				value = "0"
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "1",
 						class = "Action",
+						id = "1",
 						properties = {
 							{
 								Method = {
@@ -106,8 +106,8 @@ local PBT_Com_Love = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {
@@ -141,8 +141,8 @@ local PBT_Com_Love = {
 				},
 				{
 					node = {
-						id = "5",
 						class = "Action",
+						id = "5",
 						properties = {
 							{
 								Method = {

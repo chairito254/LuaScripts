@@ -1,50 +1,50 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_161010.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_161010.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_161010 = {
 	behavior = {
-		agenttype = "BotPlayerAgent",
+		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_161010",
 		version = 174,
 		useForRoute = false,
-		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_161010",
+		agenttype = "BotPlayerAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				name = "tCurrentPet",
 				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				type = "float",
 				name = "tCurrentPetHpPercent",
 				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				type = "int",
 				name = "tSwitchPetId",
 				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				type = "int",
 				name = "tTargetSkillId",
 				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				type = "float",
 				name = "tCurrentEp",
 				value = "0",
+				type = "float",
 				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "1",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -62,22 +62,22 @@ local PBT_BotPlayer_Combat_161010 = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "11",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "5",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "124",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -104,8 +104,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "6",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -132,8 +132,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "12",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -155,8 +155,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "115",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -183,8 +183,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "126",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -209,15 +209,15 @@ local PBT_BotPlayer_Combat_161010 = {
 							},
 							{
 								node = {
-									class = "IfElse",
 									id = "427",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "428",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "Equal"
@@ -244,8 +244,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "429",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -267,8 +267,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Noop",
 												id = "430",
+												class = "Noop",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -279,29 +279,29 @@ local PBT_BotPlayer_Combat_161010 = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "4",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "75",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "And",
 															id = "112",
+															class = "And",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "81",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -334,8 +334,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "111",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -365,8 +365,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "73",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -393,8 +393,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "426",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -427,8 +427,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "279",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -456,15 +456,15 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "94",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "90",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -491,15 +491,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "172",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "93",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -526,8 +526,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "173",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -557,29 +557,29 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "524",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "100",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Or",
 																					id = "538",
+																					class = "Or",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "101",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -609,8 +609,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "539",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -643,8 +643,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "95",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -666,8 +666,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorLoopUntil",
 																					id = "256",
+																					class = "DecoratorLoopUntil",
 																					properties = {
 																						{
 																							Count = {
@@ -685,15 +685,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																					children = {
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "328",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "329",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -715,15 +715,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "327",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "323",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -748,15 +748,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "And",
 																														id = "322",
+																														class = "And",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "325",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -786,8 +786,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																															},
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "324",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -823,8 +823,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "326",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -861,22 +861,22 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "525",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "And",
 																					id = "518",
+																					class = "And",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "520",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -906,8 +906,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "521",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -940,8 +940,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "527",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -963,8 +963,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorLoopUntil",
 																					id = "531",
+																					class = "DecoratorLoopUntil",
 																					properties = {
 																						{
 																							Count = {
@@ -982,15 +982,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																					children = {
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "534",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "535",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1012,15 +1012,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "528",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "532",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1045,15 +1045,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "And",
 																														id = "533",
+																														class = "And",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "529",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1083,8 +1083,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																															},
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "530",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1120,8 +1120,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "526",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1164,15 +1164,15 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "399",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "409",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -1199,15 +1199,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "And",
 															id = "423",
+															class = "And",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "396",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -1234,8 +1234,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "424",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -1265,8 +1265,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "414",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -1293,15 +1293,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "402",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "400",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -1323,8 +1323,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "DecoratorLoopUntil",
 																		id = "412",
+																		class = "DecoratorLoopUntil",
 																		properties = {
 																			{
 																				Count = {
@@ -1342,15 +1342,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																		children = {
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "415",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "422",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1372,15 +1372,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "419",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "421",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1405,15 +1405,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "And",
 																											id = "418",
+																											class = "And",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "420",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1443,8 +1443,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "417",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1480,8 +1480,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "416",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1521,22 +1521,22 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "495",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "498",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "490",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -1558,8 +1558,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "491",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -1589,8 +1589,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "493",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -1617,15 +1617,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "499",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "494",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -1658,8 +1658,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "500",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -1695,22 +1695,22 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "501",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "497",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "496",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1755,8 +1755,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "505",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "NotEqual"
@@ -1781,15 +1781,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "503",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "502",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1834,8 +1834,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "506",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "NotEqual"
@@ -1863,15 +1863,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "504",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "492",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -1893,8 +1893,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "DecoratorLoopUntil",
 																		id = "507",
+																		class = "DecoratorLoopUntil",
 																		properties = {
 																			{
 																				Count = {
@@ -1912,15 +1912,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																		children = {
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "508",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "515",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1942,15 +1942,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "514",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "513",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1975,15 +1975,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "And",
 																											id = "512",
+																											class = "And",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "511",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2013,8 +2013,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "510",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2050,8 +2050,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "509",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2091,15 +2091,15 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "118",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "122",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -2126,22 +2126,22 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "370",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "371",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "372",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -2173,8 +2173,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "373",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "NotEqual"
@@ -2199,8 +2199,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "374",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -2230,15 +2230,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "432",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "433",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "NotEqual"
@@ -2265,8 +2265,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "431",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -2288,8 +2288,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Noop",
 																		id = "434",
+																		class = "Noop",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -2300,15 +2300,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "131",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "127",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -2335,8 +2335,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "DecoratorLoopUntil",
 																		id = "266",
+																		class = "DecoratorLoopUntil",
 																		properties = {
 																			{
 																				Count = {
@@ -2354,15 +2354,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																		children = {
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "344",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "345",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2384,15 +2384,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "343",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "339",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2417,15 +2417,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "And",
 																											id = "338",
+																											class = "And",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "341",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2455,8 +2455,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "340",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2492,8 +2492,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "342",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2527,15 +2527,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "137",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "139",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -2562,8 +2562,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "140",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -2590,8 +2590,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorLoopUntil",
 																					id = "271",
+																					class = "DecoratorLoopUntil",
 																					properties = {
 																						{
 																							Count = {
@@ -2609,15 +2609,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																					children = {
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "352",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "353",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2639,15 +2639,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "351",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "347",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -2672,15 +2672,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "And",
 																														id = "346",
+																														class = "And",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "349",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -2710,8 +2710,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																															},
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "348",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -2747,8 +2747,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "350",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -2791,15 +2791,15 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "308",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "313",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -2826,8 +2826,8 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "379",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -2854,15 +2854,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "386",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "387",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -2884,15 +2884,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "388",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "392",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -2917,15 +2917,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "And",
 																					id = "393",
+																					class = "And",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "390",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2955,8 +2955,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "391",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2992,8 +2992,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "389",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -3027,8 +3027,8 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "Noop",
 												id = "125",
+												class = "Noop",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -3039,15 +3039,15 @@ local PBT_BotPlayer_Combat_161010 = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "247",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "248",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -3074,15 +3074,15 @@ local PBT_BotPlayer_Combat_161010 = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "240",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "245",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -3112,15 +3112,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "243",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "244",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -3145,15 +3145,15 @@ local PBT_BotPlayer_Combat_161010 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "242",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {
 																			{
 																				effector = false,
 																				precondition = true,
-																				class = "Precondition",
 																				id = "155",
+																				class = "Precondition",
 																				transition = false,
 																				properties = {
 																					{
@@ -3186,8 +3186,8 @@ local PBT_BotPlayer_Combat_161010 = {
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "239",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -3218,15 +3218,15 @@ local PBT_BotPlayer_Combat_161010 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "246",
+															class = "Sequence",
 															properties = {},
 															attachments = {
 																{
 																	effector = false,
 																	precondition = true,
-																	class = "Precondition",
 																	id = "155",
+																	class = "Precondition",
 																	transition = false,
 																	properties = {
 																		{
@@ -3265,8 +3265,8 @@ local PBT_BotPlayer_Combat_161010 = {
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "241",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {

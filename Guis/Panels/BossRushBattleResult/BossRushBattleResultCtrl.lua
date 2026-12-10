@@ -1,8 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushBattleResult\\BossRushBattleResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushBattleResult\\BossRushBattleResultCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("BossRushBattleResultCtrl")
-local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local PuppetData = require("Data.puppet_data")
@@ -21,8 +20,6 @@ local UIConst = require("Const.UIConst")
 local AvatarRobotData = require("Data.avatar_robot_data")
 local TEAMMATE_LEAVE_AI_REMIND_ID = 130
 
-BossRushBattleResultCtrl.messages = {}
-
 function BossRushBattleResultCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
@@ -34,6 +31,7 @@ function BossRushBattleResultCtrl:onCreate(info)
 	self.autoCloseTime = SysConfigData.BossRushResultWaitTime or 150
 	self.delayCloseTime = 0.2
 	self.exitHandled = false
+	pg.space.bossRushReplayPending = nil
 
 	self:initUI()
 end
@@ -60,6 +58,12 @@ function BossRushBattleResultCtrl:addListener()
 			lastCountDown = self.view.countDownUCountDown.currentSecond
 		})
 	end
+
+	function self.view.btnReplayUButton.luaClick()
+		pg.me:resetBossRushLevel()
+
+		pg.space.bossRushReplayPending = true
+	end
 end
 
 function BossRushBattleResultCtrl:initUI()
@@ -79,9 +83,9 @@ function BossRushBattleResultCtrl:initUI()
 		return
 	end
 
-	local needShowAiBtn = self.result and self.result.subReason == 3 and BossRushUtils.canAddBotPlayer()
+	local isSinglePlayer = BossRushUtils.startBattlePlayerCount == 1 and not pg.me:isInTeam(true)
 
-	ClientTextUtils.setText(self.view.btnAiHelpUText, pg.getGameString("BOSS_RUSH_ESC_AI_ADD"))
+	self.view.rootUComponent:TryChangePage("stage", isSinglePlayer and 1 or 0)
 	ClientTextUtils.setText(self.view.btnExitUText, pg.getGameString("BOSS_RUSH_ESC_EXIT"))
 	ClientTextUtils.setText(self.view.bossNameUBaseText, pg.getLocalizationText(bossInfo.BossShowName or ""))
 
@@ -272,9 +276,9 @@ function BossRushBattleResultCtrl:buildFinalFunData(funData, serverDatas)
 
 		if not data then
 			data = {
-				priority = 1,
-				score = 0,
 				type = 1,
+				score = 0,
+				priority = 1,
 				pId = pId,
 				statistic = statistic,
 				isAi = isAi

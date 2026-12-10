@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeEditorTopLogoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeEditorTopLogoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -276,6 +276,8 @@ function ClientHomeEditorTopLogoComponent:updateHomeEditorEnvState()
 					end
 				end
 			end
+
+			temperature, light = Utils.clampHomelandEnvLevels(temperature, light)
 		end
 	end
 

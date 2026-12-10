@@ -1,87 +1,87 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Assist_Combat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Assist_Combat = {
 	behavior = {
-		version = 127,
 		useForRoute = false,
-		agenttype = "BotPlayerAgent",
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Assist_Combat",
+		agenttype = "BotPlayerAgent",
+		version = 127,
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				name = "tCurrentPet",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "float",
 				name = "tCurrentPetHpPercent",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "int",
 				name = "tSwitchPetId",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "int",
 				name = "tTargetSkillId",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "float",
 				name = "tCurrentEp",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "int",
 				name = "tTeammateId1",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "int",
 				name = "tTeammateId2",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "int",
 				name = "tTeammateId3",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "float",
 				name = "tCurrentBreakPercent",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "float",
 				name = "tCurrentSp",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "381",
 						class = "Assignment",
+						id = "381",
 						properties = {
 							{
 								CastRight = "false"
@@ -111,8 +111,8 @@ local PBT_BotPlayer_Assist_Combat = {
 				},
 				{
 					node = {
-						id = "1",
 						class = "DecoratorLoop",
+						id = "1",
 						properties = {
 							{
 								Count = {
@@ -130,22 +130,22 @@ local PBT_BotPlayer_Assist_Combat = {
 						children = {
 							{
 								node = {
-									id = "11",
 									class = "Sequence",
+									id = "11",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "5",
 												class = "Sequence",
+												id = "5",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "6",
 															class = "Assignment",
+															id = "6",
 															properties = {
 																{
 																	CastRight = "false"
@@ -172,8 +172,8 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "12",
 															class = "Assignment",
+															id = "12",
 															properties = {
 																{
 																	CastRight = "false"
@@ -195,8 +195,8 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "115",
 															class = "Assignment",
+															id = "115",
 															properties = {
 																{
 																	CastRight = "false"
@@ -223,8 +223,8 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "126",
 															class = "Assignment",
+															id = "126",
 															properties = {
 																{
 																	CastRight = "false"
@@ -246,15 +246,15 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "127",
 															class = "Sequence",
+															id = "127",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "128",
 																		class = "Assignment",
+																		id = "128",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -281,8 +281,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "129",
 																		class = "Assignment",
+																		id = "129",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -309,8 +309,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "130",
 																		class = "Assignment",
+																		id = "130",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -340,8 +340,8 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "288",
 															class = "Assignment",
+															id = "288",
 															properties = {
 																{
 																	CastRight = "false"
@@ -368,8 +368,8 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "289",
 															class = "Assignment",
+															id = "289",
 															properties = {
 																{
 																	CastRight = "false"
@@ -399,16 +399,16 @@ local PBT_BotPlayer_Assist_Combat = {
 										},
 										{
 											node = {
-												id = "4",
 												class = "Selector",
+												id = "4",
 												properties = {},
 												attachments = {
 													{
-														precondition = true,
-														transition = false,
-														id = "462",
 														class = "Precondition",
+														transition = false,
 														effector = false,
+														precondition = true,
+														id = "462",
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -446,15 +446,15 @@ local PBT_BotPlayer_Assist_Combat = {
 												children = {
 													{
 														node = {
-															id = "75",
 															class = "Sequence",
+															id = "75",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "132",
 																		class = "Condition",
+																		id = "132",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -484,15 +484,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "133",
 																		class = "Selector",
+																		id = "133",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "376",
 																					class = "ReferencedBehavior",
+																					id = "376",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -502,71 +502,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -580,8 +580,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "385",
 																					class = "ReferencedBehavior",
+																					id = "385",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -591,71 +591,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -669,8 +669,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "386",
 																					class = "ReferencedBehavior",
+																					id = "386",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -680,71 +680,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -758,8 +758,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "387",
 																					class = "ReferencedBehavior",
+																					id = "387",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -769,71 +769,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -847,8 +847,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "388",
 																					class = "Noop",
+																					id = "388",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -862,15 +862,15 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "169",
 															class = "Sequence",
+															id = "169",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "170",
 																		class = "Condition",
+																		id = "170",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -900,15 +900,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "171",
 																		class = "Selector",
+																		id = "171",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "392",
 																					class = "ReferencedBehavior",
+																					id = "392",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -918,71 +918,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -996,8 +996,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "389",
 																					class = "ReferencedBehavior",
+																					id = "389",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -1007,71 +1007,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -1085,8 +1085,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "390",
 																					class = "ReferencedBehavior",
+																					id = "390",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -1096,71 +1096,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -1174,8 +1174,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "391",
 																					class = "ReferencedBehavior",
+																					id = "391",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
@@ -1185,71 +1185,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPet",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPet"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentPetHpPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentPetHpPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tSwitchPetId",
+																									Type = "Self",
 																									Value = {
 																										field = "tSwitchPetId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTargetSkillId",
+																									Type = "Self",
 																									Value = {
 																										field = "tTargetSkillId"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentEp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentEp"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId1",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId1"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId2",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId2"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tTeammateId3",
+																									Type = "Self",
 																									Value = {
 																										field = "tTeammateId3"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentBreakPercent",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentBreakPercent"
 																									}
 																								},
 																								{
-																									Type = "Self",
 																									Name = "tCurrentSp",
+																									Type = "Self",
 																									Value = {
 																										field = "tCurrentSp"
 																									}
@@ -1263,8 +1263,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "393",
 																					class = "Noop",
+																					id = "393",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -1278,15 +1278,15 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "211",
 															class = "Sequence",
+															id = "211",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "210",
 																		class = "Condition",
+																		id = "210",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -1316,36 +1316,36 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "411",
 																		class = "Selector",
+																		id = "411",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "416",
 																					class = "Sequence",
+																					id = "416",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "445",
 																								class = "Sequence",
+																								id = "445",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "412",
 																											class = "Selector",
+																											id = "412",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "409",
 																														class = "Condition",
+																														id = "409",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1372,8 +1372,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "413",
 																														class = "Condition",
+																														id = "413",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1400,8 +1400,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "414",
 																														class = "Condition",
+																														id = "414",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1428,8 +1428,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "415",
 																														class = "Condition",
+																														id = "415",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1459,22 +1459,22 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "448",
 																											class = "Selector",
+																											id = "448",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "465",
 																														class = "Sequence",
+																														id = "465",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "446",
 																																	class = "Assignment",
+																																	id = "446",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1519,8 +1519,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																															},
 																															{
 																																node = {
-																																	id = "447",
 																																	class = "Condition",
+																																	id = "447",
 																																	properties = {
 																																		{
 																																			Operator = "NotEqual"
@@ -1545,15 +1545,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "467",
 																														class = "Sequence",
+																														id = "467",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "449",
 																																	class = "Assignment",
+																																	id = "449",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -1598,8 +1598,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																															},
 																															{
 																																node = {
-																																	id = "466",
 																																	class = "Condition",
+																																	id = "466",
 																																	properties = {
 																																		{
 																																			Operator = "NotEqual"
@@ -1630,8 +1630,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "418",
 																								class = "Assignment",
+																								id = "418",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -1656,15 +1656,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "199",
 																					class = "Selector",
+																					id = "199",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "397",
 																								class = "ReferencedBehavior",
+																								id = "397",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -1674,71 +1674,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -1752,8 +1752,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "395",
 																								class = "ReferencedBehavior",
+																								id = "395",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -1763,71 +1763,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -1841,8 +1841,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "396",
 																								class = "ReferencedBehavior",
+																								id = "396",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -1852,71 +1852,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -1930,15 +1930,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "451",
 																								class = "Sequence",
+																								id = "451",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "450",
 																											class = "Condition",
+																											id = "450",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -1965,8 +1965,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "398",
 																											class = "ReferencedBehavior",
+																											id = "398",
 																											properties = {
 																												{
 																													ReferenceBehavior = {
@@ -1976,71 +1976,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPet",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPet"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPetHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPetHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSwitchPetId",
+																															Type = "Self",
 																															Value = {
 																																field = "tSwitchPetId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTargetSkillId",
+																															Type = "Self",
 																															Value = {
 																																field = "tTargetSkillId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentEp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentEp"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId1",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId1"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId2",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId2"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId3",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId3"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentBreakPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentBreakPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentSp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentSp"
 																															}
@@ -2066,15 +2066,15 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "236",
 															class = "Sequence",
+															id = "236",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "235",
 																		class = "Condition",
+																		id = "235",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -2104,36 +2104,36 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "429",
 																		class = "Selector",
+																		id = "429",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "430",
 																					class = "Sequence",
+																					id = "430",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "433",
 																								class = "Selector",
+																								id = "433",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "434",
 																											class = "Sequence",
+																											id = "434",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "435",
 																														class = "Assignment",
+																														id = "435",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2178,8 +2178,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "436",
 																														class = "Condition",
+																														id = "436",
 																														properties = {
 																															{
 																																Operator = "NotEqual"
@@ -2201,8 +2201,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "464",
 																														class = "Condition",
+																														id = "464",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2238,15 +2238,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "440",
 																											class = "Sequence",
+																											id = "440",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "437",
 																														class = "Assignment",
+																														id = "437",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2291,8 +2291,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "438",
 																														class = "Condition",
+																														id = "438",
 																														properties = {
 																															{
 																																Operator = "NotEqual"
@@ -2314,8 +2314,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "463",
 																														class = "Condition",
+																														id = "463",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2354,8 +2354,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "431",
 																								class = "Assignment",
+																								id = "431",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -2380,15 +2380,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "234",
 																					class = "Selector",
+																					id = "234",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "401",
 																								class = "ReferencedBehavior",
+																								id = "401",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -2398,71 +2398,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -2476,8 +2476,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "403",
 																								class = "ReferencedBehavior",
+																								id = "403",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -2487,71 +2487,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -2565,8 +2565,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "399",
 																								class = "ReferencedBehavior",
+																								id = "399",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -2576,71 +2576,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -2654,15 +2654,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "453",
 																								class = "Sequence",
+																								id = "453",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "452",
 																											class = "Condition",
+																											id = "452",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -2689,8 +2689,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "400",
 																											class = "ReferencedBehavior",
+																											id = "400",
 																											properties = {
 																												{
 																													ReferenceBehavior = {
@@ -2700,71 +2700,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPet",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPet"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPetHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPetHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSwitchPetId",
+																															Type = "Self",
 																															Value = {
 																																field = "tSwitchPetId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTargetSkillId",
+																															Type = "Self",
 																															Value = {
 																																field = "tTargetSkillId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentEp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentEp"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId1",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId1"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId2",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId2"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId3",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId3"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentBreakPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentBreakPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentSp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentSp"
 																															}
@@ -2790,15 +2790,15 @@ local PBT_BotPlayer_Assist_Combat = {
 													},
 													{
 														node = {
-															id = "263",
 															class = "Sequence",
+															id = "263",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "262",
 																		class = "Condition",
+																		id = "262",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -2828,29 +2828,29 @@ local PBT_BotPlayer_Assist_Combat = {
 																},
 																{
 																	node = {
-																		id = "426",
 																		class = "Selector",
+																		id = "426",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "424",
 																					class = "Sequence",
+																					id = "424",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "442",
 																								class = "Sequence",
+																								id = "442",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "443",
 																											class = "Assignment",
+																											id = "443",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2895,8 +2895,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "444",
 																											class = "Condition",
+																											id = "444",
 																											properties = {
 																												{
 																													Operator = "NotEqual"
@@ -2918,15 +2918,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "420",
 																											class = "Selector",
+																											id = "420",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "419",
 																														class = "Condition",
+																														id = "419",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -2953,8 +2953,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "421",
 																														class = "Condition",
+																														id = "421",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -2981,8 +2981,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "427",
 																														class = "Condition",
+																														id = "427",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -3009,8 +3009,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																												},
 																												{
 																													node = {
-																														id = "428",
 																														class = "Condition",
+																														id = "428",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -3043,8 +3043,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "425",
 																								class = "Assignment",
+																								id = "425",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -3069,15 +3069,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																			},
 																			{
 																				node = {
-																					id = "261",
 																					class = "Selector",
+																					id = "261",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "405",
 																								class = "ReferencedBehavior",
+																								id = "405",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -3087,71 +3087,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -3165,8 +3165,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "406",
 																								class = "ReferencedBehavior",
+																								id = "406",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -3176,71 +3176,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -3254,8 +3254,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "408",
 																								class = "ReferencedBehavior",
+																								id = "408",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -3265,71 +3265,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPet",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPet"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentPetHpPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentPetHpPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tSwitchPetId",
+																												Type = "Self",
 																												Value = {
 																													field = "tSwitchPetId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTargetSkillId",
+																												Type = "Self",
 																												Value = {
 																													field = "tTargetSkillId"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentEp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentEp"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId1",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId1"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId2",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId2"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tTeammateId3",
+																												Type = "Self",
 																												Value = {
 																													field = "tTeammateId3"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentBreakPercent",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentBreakPercent"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "tCurrentSp",
+																												Type = "Self",
 																												Value = {
 																													field = "tCurrentSp"
 																												}
@@ -3343,15 +3343,15 @@ local PBT_BotPlayer_Assist_Combat = {
 																						},
 																						{
 																							node = {
-																								id = "455",
 																								class = "Sequence",
+																								id = "455",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "456",
 																											class = "Condition",
+																											id = "456",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -3378,8 +3378,8 @@ local PBT_BotPlayer_Assist_Combat = {
 																									},
 																									{
 																										node = {
-																											id = "454",
 																											class = "ReferencedBehavior",
+																											id = "454",
 																											properties = {
 																												{
 																													ReferenceBehavior = {
@@ -3389,71 +3389,71 @@ local PBT_BotPlayer_Assist_Combat = {
 																												{
 																													subTreeProperties = {
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPet",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPet"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentPetHpPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentPetHpPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tSwitchPetId",
+																															Type = "Self",
 																															Value = {
 																																field = "tSwitchPetId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTargetSkillId",
+																															Type = "Self",
 																															Value = {
 																																field = "tTargetSkillId"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentEp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentEp"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId1",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId1"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId2",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId2"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tTeammateId3",
+																															Type = "Self",
 																															Value = {
 																																field = "tTeammateId3"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentBreakPercent",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentBreakPercent"
 																															}
 																														},
 																														{
-																															Type = "Self",
 																															Name = "tCurrentSp",
+																															Type = "Self",
 																															Value = {
 																																field = "tCurrentSp"
 																															}
@@ -3482,8 +3482,8 @@ local PBT_BotPlayer_Assist_Combat = {
 										},
 										{
 											node = {
-												id = "80",
 												class = "Action",
+												id = "80",
 												properties = {
 													{
 														Method = {

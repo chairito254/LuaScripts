@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Scare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Scare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,16 +11,16 @@ local PBT_Behav_Com_Scare = {
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				name = "tTargetActorId",
-				type = "int"
+				value = "0",
+				type = "int",
+				const = 0
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "MoveToCount",
-				type = "int"
+				value = "0",
+				type = "int",
+				const = 0
 			}
 		},
 		attachments = {},
@@ -56,10 +56,10 @@ local PBT_Behav_Com_Scare = {
 									properties = {},
 									attachments = {
 										{
-											effector = false,
-											id = "243",
 											transition = false,
+											id = "243",
 											class = "Precondition",
+											effector = false,
 											precondition = true,
 											properties = {
 												{
@@ -634,10 +634,10 @@ local PBT_Behav_Com_Scare = {
 															properties = {},
 															attachments = {
 																{
-																	effector = false,
-																	id = "161",
 																	transition = false,
+																	id = "161",
 																	class = "Precondition",
+																	effector = false,
 																	precondition = true,
 																	properties = {
 																		{
@@ -676,10 +676,10 @@ local PBT_Behav_Com_Scare = {
 																	}
 																},
 																{
-																	effector = false,
-																	id = "208",
 																	transition = false,
+																	id = "208",
 																	class = "Precondition",
+																	effector = false,
 																	precondition = true,
 																	properties = {
 																		{
@@ -795,10 +795,10 @@ local PBT_Behav_Com_Scare = {
 																					properties = {},
 																					attachments = {
 																						{
-																							effector = true,
-																							id = "157",
 																							transition = false,
+																							id = "157",
 																							class = "Effector",
+																							effector = true,
 																							precondition = false,
 																							properties = {
 																								{
@@ -902,10 +902,10 @@ local PBT_Behav_Com_Scare = {
 															properties = {},
 															attachments = {
 																{
-																	effector = false,
-																	id = "208",
 																	transition = false,
+																	id = "208",
 																	class = "Precondition",
+																	effector = false,
 																	precondition = true,
 																	properties = {
 																		{
@@ -1020,10 +1020,10 @@ local PBT_Behav_Com_Scare = {
 									properties = {},
 									attachments = {
 										{
-											effector = false,
-											id = "243",
 											transition = false,
+											id = "243",
 											class = "Precondition",
+											effector = false,
 											precondition = true,
 											properties = {
 												{
@@ -1063,10 +1063,10 @@ local PBT_Behav_Com_Scare = {
 															properties = {},
 															attachments = {
 																{
-																	effector = false,
-																	id = "208",
 																	transition = false,
+																	id = "208",
 																	class = "Precondition",
+																	effector = false,
 																	precondition = true,
 																	properties = {
 																		{
@@ -1113,10 +1113,10 @@ local PBT_Behav_Com_Scare = {
 																		properties = {},
 																		attachments = {
 																			{
-																				effector = true,
-																				id = "279",
 																				transition = false,
+																				id = "279",
 																				class = "Effector",
+																				effector = true,
 																				precondition = false,
 																				properties = {
 																					{

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientBigBall.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientBigBall.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -10,17 +10,19 @@ local lume = require("Core.Common.lume")
 local ClientMainAuthorityBall = require("Entities.SpaceEntities.BallEntities.ClientMainAuthorityBall")
 local CatchProbContext = require("Common.Utils.CatchProbContext")
 local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local BallDriverType = CS.FunPlus.WorldX.GameApp.Capture.BallDriver
 local TimerManager = require("Core.Timer.TimerManager")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
 local CaptureConst = require("Common.Const.CaptureConst")
 local ClientConst = require("Const.ClientConst")
+local UIConst = require("Const.UIConst")
 local RazerWyvrnUtils = require("SDK.RazerWyvrnUtils")
 local Vector3 = Vector3
 local Quaternion = Quaternion
 local TIME_LINE_TRANS_SPEED = 25
 local BIG_BALL_ABSORB_DELAY = 0.15
+local MODEL_LOAD_SAMPLE_DELAY = 2
 local ClientBigBall = class.Class("ClientBigBall", ClientMainAuthorityBall)
 
 function ClientBigBall:ctor(entityId)
@@ -34,6 +36,40 @@ function ClientBigBall:ctor(entityId)
 	self.timerId = nil
 	self._airTimeoutTimer = nil
 	self._settleTimeoutTimer = nil
+end
+
+function ClientBigBall:start()
+	if not self.isModelLoaded and self:isMainPlayerBall() and pg.global.platform:isMobile() and pg.logError() then
+		local loadStart = Time.getTickSecond()
+
+		self:addTimer(MODEL_LOAD_SAMPLE_DELAY, function()
+			self:_checkHeldModel(loadStart)
+		end)
+	end
+
+	ClientBigBall.super.start(self)
+end
+
+function ClientBigBall:_checkHeldModel(loadStart)
+	local context = self.master and self.master.currentContext
+
+	if self.fired or self.clientDestroyed or not context or context.ballEnt ~= self or not pg.logError() then
+		return
+	end
+
+	local model = not IsNil(self.eModel) and self.eModel or nil
+	local obj = model and model.ballObj
+	local hasObj = not IsNil(obj)
+	local ready = self:isBallReady()
+	local active = hasObj and obj.activeInHierarchy
+	local visible = self.visible and not self.modelRenderHideKeys
+	local attached = model and model.attachAttaching
+
+	if ready and active and visible and attached ~= false then
+		return
+	end
+
+	self.logger:error("@capture BigBallModel stage=held_sample uid=%s item=%s res=%s elapsed=%.3fs luaLoaded=%s csObj=%s missile=%s driver=%s ready=%s attached=%s active=%s visible=%s pos=%s scale=%s", self.ballUid, self.itemId, self.ballData.model, Time.getTickSecond() - loadStart, tostring(self.isModelLoaded == true), tostring(hasObj), tostring(not IsNil(self.ballComponent)), tostring(not IsNil(self.driver)), tostring(ready), tostring(attached), tostring(active), tostring(visible), tostring(hasObj and obj.transform.position), tostring(hasObj and obj.transform.lossyScale))
 end
 
 function ClientBigBall:clientDestroy()
@@ -339,6 +375,12 @@ function ClientBigBall:doCaptureStart()
 
 	if #self.absorbedEIds > 0 then
 		self.catching = true
+
+		local ctrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_BIG_WHITE_BALL)
+
+		if ctrl and ctrl.holdBallEnt == self then
+			ctrl:refreshDriveOperationVisible()
+		end
 
 		self:_startSettleTimeout()
 		ClientBigBall.super.doCaptureStart(self)

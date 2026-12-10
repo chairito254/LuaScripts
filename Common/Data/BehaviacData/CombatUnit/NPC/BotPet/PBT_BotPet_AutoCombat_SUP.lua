@@ -1,144 +1,144 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_SUP.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_SUP.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_SUP = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_SUP",
-		agenttype = "PetAgent",
 		version = 322,
+		useForRoute = false,
+		agenttype = "PetAgent",
+		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_SUP",
 		properties = {},
 		pars = {
 			{
-				value = "false",
 				const = false,
+				value = "false",
 				type = "bool",
 				name = "tShow50PCBubble"
 			},
 			{
-				value = "false",
 				const = false,
+				value = "false",
 				type = "bool",
 				name = "tShow20PCBubble"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "CurrentDistToTarget"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "CurrentEP"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "CurrentHpPercent"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "Weight_JumpBack"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "Weight_RunBack"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "Weight_Skill"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "Weight_CommonAttack"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "Weight_NothingToDo"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "maxSkillDist"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "skillStopDist"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "goBackDist"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "tNewTargetForCatchMode"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "CurrentBoxDistToTarget"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "tAngryPrepare"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "tDrowningDepth"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "tFlyHeight"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "float",
 				name = "tVerticalDistToTgt"
 			},
 			{
-				value = "0",
 				const = "0",
+				value = "0",
 				type = "string",
 				name = "tSkillPlan"
 			},
 			{
-				value = "0",
 				const = 0,
+				value = "0",
 				type = "int",
 				name = "tSkillUsed"
 			},
 			{
-				value = "0",
 				const = "0",
+				value = "0",
 				type = "string",
 				name = "tCurrentTactics"
 			}
@@ -2155,12 +2155,12 @@ local PBT_BotPet_AutoCombat_SUP = {
 																						},
 																						{
 																							node = {
-																								id = "1403",
+																								id = "1411",
 																								class = "ReferencedBehavior",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
-																											const = "PBT_AutoCombat_KeepDis"
+																											const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																										}
 																									},
 																									{

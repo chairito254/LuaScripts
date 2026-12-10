@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncDIYUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncDIYUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncDIYUIComponent")
 local Class = require("Core.Framework.Class")
@@ -481,8 +481,8 @@ function PhotoFuncDIYUIComponent:createFrame(data, instanceUid, skipSelect)
 	local objInfo = self.view:addPrefabWithPathSync(self.ctrl.dIYRootRectTransform, AddressDataConst.PHOTO_DIY_FRAME)
 	local obj = objInfo.gameObject
 	local rect = obj:GetComponent("RectTransform")
-	local keyList = obj.transform:Find("KeyList")
 	local objectReference = obj:GetComponent("ObjectReference")
+	local keyList = objectReference:GetRefValue("keyListTransform")
 	local btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	local btnZoomUWidget = objectReference:GetRefValue("btnZoomUWidget")
 	local btnRotateUButton = objectReference:GetRefValue("btnRotateUButton")

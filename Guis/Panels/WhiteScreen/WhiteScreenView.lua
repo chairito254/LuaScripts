@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WhiteScreen\\WhiteScreenView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WhiteScreen\\WhiteScreenView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -18,7 +18,7 @@ function WhiteScreenView:findObjects()
 	self.mainPanel = self.objectReference:GetRefValue("mainPanel")
 	self.mainAni = self.objectReference:GetRefValue("mainAni")
 	self.nextConsoleKey = self.keyConsoleOR:GetRefValue("keyHotKeyContent")
-	self.consoleBar = self.transform:Find("ConsoleBar"):GetComponent("UWidget")
+	self.consoleBar = self.objectReference:GetRefValue("consoleBarUWidget")
 	self.bgImage = self.objectReference:GetRefValue("bgImage")
 
 	if self.bgImage then
@@ -31,7 +31,7 @@ function WhiteScreenView:findObjects()
 		self.bg2Image.forceSyncLoad = true
 	end
 
-	self.vxTrans = self.transform:Find("VXWhiteScreen")
+	self.vxTrans = self.objectReference:GetRefValue("vxTransform")
 end
 
 function WhiteScreenView:registerObjects()

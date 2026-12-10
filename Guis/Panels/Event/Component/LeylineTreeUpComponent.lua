@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\LeylineTreeUpComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\LeylineTreeUpComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("LeylineTreeUpComponent")
@@ -11,18 +11,13 @@ local HotkeyConst = require("Const.HotkeyConst")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
-local NoticeDef = require("Common.NoticeDef")
 local RedDotConst = require("Const.RedDotConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
 local GameEventData = require("Data.game_event_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
-local MapAreaConfigData = require("Data.map_area_config_data")
 local EventLeylineTreeUpData = require("Data.event_leylineTree_up_data")
-local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
-local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
-local MapHelper = require("GameApp.Map.MapHelper")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetData = require("Data.pet_data")
 local ItemSourceData = require("Data.item_source_data")
@@ -39,9 +34,9 @@ LeylineTreeUpComponent.messages = {
 }
 
 local PetCardType = {
+	Area = 3,
 	Normal = 2,
-	Prismana = 1,
-	Area = 3
+	Prismana = 1
 }
 local PetCardBg = {
 	[PetCardType.Prismana] = 2,
@@ -54,7 +49,7 @@ function LeylineTreeUpComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.btnChallengeUButton = objectReference:GetRefValue("btnChallengeUButton")
@@ -373,9 +368,9 @@ function LeylineTreeUpComponent:renderPetCard(button, index, data)
 			})
 		end
 
-		local checkBtnHotkeyTransform = checkBtnUButton.transform:Find("Key")
+		local checkBtnHotKeyContent = objectReference:GetRefValue("checkBtnHotKeyContent")
 
-		if checkBtnHotkeyTransform then
+		if checkBtnHotKeyContent then
 			checkBtnUButton:SetHotkeyActiveOnlyInCurrentItem(true)
 		end
 	end
@@ -433,37 +428,6 @@ function LeylineTreeUpComponent:openLeylineTreeUnlocked(mapBlockId)
 		if pg.logError() then
 			logger:error("@LeylineTreeUpComponent btnGoto: selected mapBlockId nil")
 		end
-
-		return
-	end
-
-	local blockCfg = MapBlockConfigData[mapBlockId]
-	local mapAreaId = blockCfg and blockCfg.mapAreaId
-
-	if not mapAreaId then
-		if pg.logError() then
-			logger:error("@LeylineTreeUpComponent btnGoto: mapAreaId nil for mapBlockId=" .. tostring(mapBlockId))
-		end
-
-		return
-	end
-
-	if not MapHelper.checkBlockLeylineTreeUnlocked(mapAreaId, pg.me.leylineTreeInfoMap) then
-		pg.global.showBubbleMessageById(NoticeDef.LEYLINETREE_NOT_ACTIVE)
-
-		return
-	end
-
-	if not self:_isNourishUnlocked(mapAreaId) then
-		pg.global.showBubbleMessageById(NoticeDef.LEYLINENOURISH_LOCKED)
-
-		return
-	end
-
-	local isValid = self:checkPlayerInBlockScene(mapBlockId)
-
-	if not isValid then
-		pg.global.showBubbleMessageRaw(pg.getGameString("SCHOOL_GUIDE_TRACK_FAIL"), 3)
 
 		return
 	end
@@ -737,27 +701,6 @@ function LeylineTreeUpComponent:_getCurPhaseConfig()
 	return EventLeylineTreeUpData[phase]
 end
 
-function LeylineTreeUpComponent:_isNourishUnlocked(mapAreaId)
-	if not mapAreaId or not pg.me or not pg.me.leylineTreeInfoMap then
-		return false
-	end
-
-	local areaCfg = MapAreaConfigData[mapAreaId]
-	local treeId = areaCfg and areaCfg.treeId
-
-	if not treeId then
-		return false
-	end
-
-	local treeInfo = pg.me.leylineTreeInfoMap[treeId]
-
-	if not treeInfo then
-		return false
-	end
-
-	return LeylineFlowerUtils.isTreeFuncUnlocked(treeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.CreatePlenty, treeInfo.leylineTreeLevel)
-end
-
 function LeylineTreeUpComponent:_renderEmpty()
 	self.selectedMapId = nil
 	self.mapList = nil
@@ -771,42 +714,6 @@ function LeylineTreeUpComponent:_renderEmpty()
 	self:_refreshBackground()
 	self.rootUComponent:TryChangePage("Tab", 0)
 	self.listCardUList:SetList({})
-end
-
-function LeylineTreeUpComponent:checkPlayerInBlockScene(mapBlockId)
-	if not mapBlockId then
-		return false
-	end
-
-	local currentMainSceneId = pg.game.map.sceneId
-
-	if not currentMainSceneId then
-		return false
-	end
-
-	local blockConfig = MapBlockConfigData[mapBlockId]
-
-	if not blockConfig or not blockConfig.mapAreaId then
-		if pg.logError() then
-			logger:error("@checkPlayerInBlockScene: blockConfig or mapAreaId not found for mapBlockId=" .. tostring(mapBlockId))
-		end
-
-		return false
-	end
-
-	local areaConfig = MapAreaConfigData[blockConfig.mapAreaId]
-
-	if not areaConfig or not areaConfig.Mapid then
-		if pg.logError() then
-			logger:error("@checkPlayerInBlockScene: areaConfig or Mapid not found for mapAreaId=" .. tostring(blockConfig.mapAreaId))
-		end
-
-		return false
-	end
-
-	local isValid = currentMainSceneId == areaConfig.Mapid
-
-	return isValid
 end
 
 function LeylineTreeUpComponent:onDestroy()

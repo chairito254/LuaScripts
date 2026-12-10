@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeBaseComponent\\ClientHomeBaseOrnamentComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeBaseComponent\\ClientHomeBaseOrnamentComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,7 +9,7 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local OrnamentCodec = require("Common.Homeland.OrnamentCodec")
 local OrnamentSingleData = require("CustomTypes.OrnamentSingleData")
 local ClientHomeBaseOrnamentComponent = Class.Component("ClientHomeBaseOrnamentComponent")

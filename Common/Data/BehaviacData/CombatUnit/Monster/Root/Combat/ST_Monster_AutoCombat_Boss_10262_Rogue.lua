@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10262_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10262_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10262_Rogue = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		version = 67,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10262_Rogue",
+		version = 67,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_ComboAttack",
 				const = 0,
-				name = "tSkill_ComboAttack"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_12620130",
 				const = 0,
-				name = "tSkill_12620130"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_12620200",
 				const = 0,
-				name = "tSkill_12620200"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_12620400",
 				const = 0,
-				name = "tSkill_12620400"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_12620500",
 				const = 0,
-				name = "tSkill_12620500"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				name = "skillStopDist",
 				const = 0,
-				name = "skillStopDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tPlayer",
 				const = 0,
-				name = "tPlayer"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				name = "tSkill_12620210",
 				const = 0,
-				name = "tSkill_12620210"
+				value = "0"
 			}
 		},
 		attachments = {},

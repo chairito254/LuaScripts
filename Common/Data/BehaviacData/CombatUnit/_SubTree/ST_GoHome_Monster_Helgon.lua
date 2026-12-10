@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\_SubTree\\ST_GoHome_Monster_Helgon.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\_SubTree\\ST_GoHome_Monster_Helgon.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_GoHome_Monster_Helgon = {
 	behavior = {
-		version = 5,
 		agenttype = "CombatAgent",
 		name = "CombatUnit/_SubTree/ST_GoHome_Monster_Helgon",
+		version = 5,
 		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Selector",
+						id = "2",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "4",
 									class = "Sequence",
+									id = "4",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "6",
 												class = "Condition",
+												id = "6",
 												properties = {
 													{
 														Operator = "Equal"
@@ -61,8 +61,8 @@ local ST_GoHome_Monster_Helgon = {
 										},
 										{
 											node = {
-												id = "7",
 												class = "Action",
+												id = "7",
 												properties = {
 													{
 														Method = {
@@ -85,8 +85,8 @@ local ST_GoHome_Monster_Helgon = {
 							},
 							{
 								node = {
-									id = "5",
 									class = "True",
+									id = "5",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -97,8 +97,8 @@ local ST_GoHome_Monster_Helgon = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {

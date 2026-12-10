@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\UWA\\UWAGPMManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\UWA\\UWAGPMManager.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,10 +11,10 @@ local UWAGPMBridge = CS.FunPlus.WorldX.SDK.UWAGPMBridge
 local UWAGPMManager = Class.OldLightClass("UWAGPMManager", nil, true)
 local _instance
 local REGISTER_STATE = {
-	REGISTERING = 2,
-	REGISTERED = 1,
 	NOT_REGISTERED = 0,
-	TIMEOUT = 3
+	TIMEOUT = 3,
+	REGISTERING = 2,
+	REGISTERED = 1
 }
 
 UWAGPMManager.REGISTER_STATE = REGISTER_STATE

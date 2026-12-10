@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSetFormula\\HomelandSetFormulaCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSetFormula\\HomelandSetFormulaCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -23,6 +23,7 @@ local UIConst = require("Const.UIConst")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local Const = require("Common.Const.Const")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local HomelandSetFormulaCtrl = Class.LightClass("HomelandSetFormulaCtrl", UICtrl)
 
 HomelandSetFormulaCtrl.messages = {
@@ -92,8 +93,9 @@ function HomelandSetFormulaCtrl:m_setupBtnConfirmHotKey()
 		return
 	end
 
-	local keyTrans = btn.transform:Find("PanelText/Key") or btn.transform:Find("Key")
-	local hotKeyContentGo = keyTrans and not IsNil(keyTrans) and keyTrans.gameObject or nil
+	local objectReference = btn:GetComponent("ObjectReference")
+	local hotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+	local hotKeyContentGo = hotKeyContent and not IsNil(hotKeyContent) and hotKeyContent.gameObject or nil
 
 	btn:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth, hotKeyContentGo)
 	btn:SetHotkeyBypassUIModalBlock(true)
@@ -106,8 +108,9 @@ function HomelandSetFormulaCtrl:m_setupBtnCleanHotKey()
 		return
 	end
 
-	local keyTrans = btn.transform:Find("PanelText/Key") or btn.transform:Find("Key")
-	local hotKeyContentGo = keyTrans and not IsNil(keyTrans) and keyTrans.gameObject or nil
+	local objectReference = btn:GetComponent("ObjectReference")
+	local hotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+	local hotKeyContentGo = hotKeyContent and not IsNil(hotKeyContent) and hotKeyContent.gameObject or nil
 
 	btn:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest, hotKeyContentGo)
 	btn:SetHotkeyBypassUIModalBlock(true)
@@ -365,13 +368,13 @@ function HomelandSetFormulaCtrl:rendererFormulaItem(item, index, data)
 		self:setSelectFormula(data)
 
 		local formulaData = HomelandFormulaData[data.formulaId]
-		local formulaInfo = ClientHomelandUtils.getHomeFormulaData(data.formulaId)
+		local formulaInfo = ClientHomelandUtils.getHomeFormulaData(data.formulaId, self.facilityLevel)
 		local defaultOutputItem, defaultOutputItemNum = HomeLandUtils.getDisplayOutputItemId(formulaData)
 
 		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+			formulaTracking = true,
 			autoHor = true,
 			autoVer = false,
-			formulaTracking = true,
 			id = data.previewItemInfo.id,
 			countItemId = defaultOutputItem,
 			targetRect = self.view.contentUWidget,
@@ -397,6 +400,7 @@ function HomelandSetFormulaCtrl:refreshLevelFormulaInfo(button, data)
 	local numText = objectReference:GetRefValue("numText")
 	local nameText = objectReference:GetRefValue("nameText")
 	local countDown = objectReference:GetRefValue("countDownUCountDown")
+	local imgSeasonUImage = objectReference:GetRefValue("imgSeasonUImage")
 
 	countDown:Stop()
 
@@ -404,6 +408,15 @@ function HomelandSetFormulaCtrl:refreshLevelFormulaInfo(button, data)
 		button:TryChangePage("Type", data.periodType)
 	else
 		button:TryChangePage("Type", 0)
+	end
+
+	if data.periodType == 2 then
+		local resourceConfig = HomeSeasonSkinResourceData[pg.me.homeSeasonId]
+		local formulaImage = resourceConfig and resourceConfig.formulaImage
+
+		if formulaImage and formulaImage ~= "" then
+			imgSeasonUImage.url = formulaImage
+		end
 	end
 
 	if data.timePeriodId then

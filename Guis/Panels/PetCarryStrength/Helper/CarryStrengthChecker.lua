@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryStrength\\Helper\\CarryStrengthChecker.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryStrength\\Helper\\CarryStrengthChecker.lua
 
 local class = require("Core.Framework.Class")
 local CarryStrengthChecker = class.LightClass("CarryStrengthChecker")

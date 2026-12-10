@@ -1,26 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10691_Jeglid_MoveAndCourt.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10691_Jeglid_MoveAndCourt.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 11
+
 local _B = CTHelper.BeginBehaviourV2
-
-local function _doBehaviourTail_0(flow, nodeId, value0, value1, value2, value3, value4, value5, value6, value7, value8)
-	local agent = flow.__agent
-
-	agent:clearSubTreeLocalParams()
-	agent:addSubTreeLocalParam("tWaitTime", value0)
-	agent:addSubTreeLocalParam("tAnimationKey", value1)
-	agent:addSubTreeLocalParam("tAnimationTimeout", value2)
-	agent:addSubTreeLocalParam("tEmojiBubbleKey", value3)
-	agent:addSubTreeLocalParam("tEmojiBubbleTimeout", value4)
-	agent:addSubTreeLocalParam("tTimelineTag", value5)
-	agent:addSubTreeLocalParam("tNeedLoop", value6)
-	agent:addSubTreeLocalParam("tAnimationPlayOnce", value7)
-	agent:addSubTreeLocalParam("tEmojiBubbleMustPlayFull", value8)
-	flow:setContinue(nodeId)
-
-	return true
-end
 
 function _M.executeMessageTrigger(flow, eventName)
 	if eventName == "Msg_10691_Jeglid_Reply" then
@@ -43,10 +28,6 @@ function _M.executeContinue(flow, nodeId)
 	end
 
 	if nodeId == 3 then
-		return true
-	end
-
-	if nodeId == 5 then
 		return true
 	end
 end
@@ -83,7 +64,19 @@ function _M._to_3_0(flow)
 		return
 	end
 
-	return _doBehaviourTail_0(flow, 3, 0, "Behav_Love", 5.5, "Love", 5, "", false, false, false)
+	flow.__agent:clearSubTreeLocalParams()
+	flow.__agent:addSubTreeLocalParam("tWaitTime", 0)
+	flow.__agent:addSubTreeLocalParam("tAnimationKey", "Behav_Love")
+	flow.__agent:addSubTreeLocalParam("tAnimationTimeout", 5.5)
+	flow.__agent:addSubTreeLocalParam("tEmojiBubbleKey", "Love")
+	flow.__agent:addSubTreeLocalParam("tEmojiBubbleTimeout", 5)
+	flow.__agent:addSubTreeLocalParam("tTimelineTag", "")
+	flow.__agent:addSubTreeLocalParam("tNeedLoop", false)
+	flow.__agent:addSubTreeLocalParam("tAnimationPlayOnce", false)
+	flow.__agent:addSubTreeLocalParam("tEmojiBubbleMustPlayFull", false)
+	flow:setContinue(3)
+
+	return true
 end
 
 function _M._to_4_0(flow)
@@ -96,15 +89,7 @@ function _M._to_4_0(flow)
 
 	flow:sendMessage(_0, "Msg_10691_Jeglid_CourtEnd", _1)
 
-	return _M._to_5_0(flow)
-end
-
-function _M._to_5_0(flow)
-	if not _B(flow, "PBT_CustomAnimation") then
-		return
-	end
-
-	return _doBehaviourTail_0(flow, 5, 5, "Idle", 10, "", 5, "", false, false, false)
+	return true
 end
 
 function _M._to_6_0(flow)

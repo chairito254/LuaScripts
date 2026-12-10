@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_85586762.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_85586762.lua
 
 return {
 	schema = 1,
@@ -37,10 +37,10 @@ return {
 				}
 			},
 			fields = {
-				fadeInTime = 0,
-				enableFadeOut = false,
 				enableFadeIn = false,
-				fadeOutTime = 0
+				fadeOutTime = 0,
+				fadeInTime = 0,
+				enableFadeOut = false
 			},
 			flowIn = {
 				Play = 0
@@ -66,11 +66,11 @@ return {
 				}
 			},
 			fields = {
+				playAniType = 1,
+				isLooping = false,
 				entityType = 2,
 				templateId = 401056,
-				processingTime = 0.75,
-				playAniType = 1,
-				isLooping = false
+				processingTime = 0.75
 			},
 			flowIn = {
 				In = 0

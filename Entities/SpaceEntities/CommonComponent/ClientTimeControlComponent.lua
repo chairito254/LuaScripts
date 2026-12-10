@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTimeControlComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTimeControlComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -14,6 +14,7 @@ function ClientTimeControlComponent:ctor()
 	self.scaledTimeAnchor = nil
 	self.timeScaleTimer = nil
 	self.timeScaleMap = {}
+	self.legacyZoneTimeScale = 1
 	self.timeScaleMgr = nil
 end
 
@@ -41,8 +42,9 @@ function ClientTimeControlComponent:onLeaveSpace()
 	end
 
 	self.timeScaleMgr = nil
+	self.legacyZoneTimeScale = 1
 
-	self:refreshTimeScale()
+	self:rebuildTimeScale()
 end
 
 function ClientTimeControlComponent:refreshTimeScale(forceRefresh)
@@ -55,10 +57,16 @@ function ClientTimeControlComponent:refreshTimeScale(forceRefresh)
 			timeScale = self.timeScaleMgr:getTimeScale(self)
 		end
 
-		self:setTimeScale(timeScale, nil, forceRefresh)
+		self.legacyZoneTimeScale = timeScale
 	else
-		self:setTimeScale(1, nil, forceRefresh)
+		self.legacyZoneTimeScale = 1
 	end
+
+	if self.isDead and self:isDead() then
+		return
+	end
+
+	self:rebuildTimeScale(forceRefresh)
 end
 
 function ClientTimeControlComponent:getSelfTimeScale()
@@ -95,28 +103,50 @@ function ClientTimeControlComponent:setTimeScale(timeScale, key, forceRefresh)
 	end
 
 	if self.timeScaleMap[key] ~= timeScale then
+		self.timeScaleMap[key] = timeScale
+
+		self:rebuildTimeScale()
+	elseif forceRefresh then
+		self:applyTimeScale()
+	end
+end
+
+function ClientTimeControlComponent:rebuildTimeScale(forceRefresh)
+	local behaviorScale = self.timeScaleMgr and self.authoritativeBehaviorTimeScale or 1
+
+	self.baseTimeScale = self.legacyZoneTimeScale * behaviorScale
+	self.frameFreezeScale = 1
+
+	for scaleKey, value in pairs(self.timeScaleMap) do
+		if scaleKey == AbilityConst.TIME_SCALE_KEY_FRAME_FREEZE then
+			self.frameFreezeScale = value
+		else
+			self.baseTimeScale = self.baseTimeScale * value
+		end
+	end
+
+	local timeScale = self.baseTimeScale * self.frameFreezeScale
+
+	if self.timeScale ~= timeScale then
 		if self.timeScaleMgr and not self.useSimpleTimeScale then
 			self.timeScaleMgr:settleEntScaledTime(self)
 		end
 
-		self.timeScaleMap[key] = timeScale
-		self.baseTimeScale = 1
-		self.frameFreezeScale = 1
-
-		for scaleKey, v in pairs(self.timeScaleMap) do
-			if scaleKey == AbilityConst.TIME_SCALE_KEY_FRAME_FREEZE then
-				self.frameFreezeScale = v
-			else
-				self.baseTimeScale = self.baseTimeScale * v
-			end
-		end
-
-		self.timeScale = self.baseTimeScale * self.frameFreezeScale
+		self.timeScale = timeScale
 
 		self:applyTimeScale()
 	elseif forceRefresh then
 		self:applyTimeScale()
 	end
+end
+
+function ClientTimeControlComponent:on_authoritativeBehaviorTimeScale_changed(oldValue, newValue)
+	if self.updateStateCache then
+		self:updateStateCache("TIME_FROZEN_ST")
+	end
+
+	self:rebuildTimeScale()
+	self:postComponentMethod("EVENT_BuffClockChanged")
 end
 
 function ClientTimeControlComponent:applyTimeScale()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\GamePlayClass\\ClientGamePlayRift.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\GamePlayClass\\ClientGamePlayRift.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -8,7 +8,7 @@ local SandboxConst = require("Common.Const.SandboxConst")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local Time = require("Core.Common.Time")
 local RiftLevelData = require("Data.rift_level_data")

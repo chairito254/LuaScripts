@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91050853.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91050853.lua
 
 return {
 	startNodeId = 1,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
@@ -43,6 +39,10 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
 					hideUIWhiteList = {
 						[180] = true
 					},
@@ -50,21 +50,21 @@ return {
 						[5] = true
 					},
 					toplogoComList = {
-						photo = true,
-						petFertility = true,
+						bubble = true,
 						petExchange = true,
-						petChat = true,
+						actionState = true,
+						vlog = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
+						petChat = true,
 						alert = true,
-						actionState = true,
-						vlog = true,
+						quest = true,
 						teamSpeech = true,
-						quest = true
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -145,43 +145,43 @@ return {
 				volumeParamInfoCount = 1,
 				volumeComponents = {
 					{
-						active = false,
 						typeName = "VignetteComponent",
+						active = false,
 						parameters = {
 							m_VignetteColor = {
-								valueType = "color",
 								overrideState = true,
+								valueType = "color",
 								value = {
-									g = 0,
-									a = 1,
 									r = 0,
-									b = 0
+									b = 0,
+									a = 1,
+									g = 0
 								}
 							},
 							m_EdgeWidth = {
 								value = 2,
-								valueType = "float",
-								overrideState = true
+								overrideState = true,
+								valueType = "float"
 							},
 							m_EdgeSoftness = {
 								value = 0.75,
-								valueType = "float",
-								overrideState = true
+								overrideState = true,
+								valueType = "float"
 							},
 							m_VignetteAlpha = {
 								value = 1,
-								valueType = "float",
-								overrideState = true
+								overrideState = true,
+								valueType = "float"
 							},
 							m_FisheyeFovDeg = {
 								value = 0,
-								valueType = "float",
-								overrideState = false
+								overrideState = false,
+								valueType = "float"
 							},
 							m_FollowAspect = {
 								value = true,
-								valueType = "bool",
-								overrideState = false
+								overrideState = false,
+								valueType = "bool"
 							}
 						}
 					}
@@ -191,8 +191,8 @@ return {
 						volumeTypeName = "VignetteComponent",
 						params = {
 							{
-								paramIndex = 1,
-								name = "宽度"
+								name = "宽度",
+								paramIndex = 1
 							}
 						}
 					}
@@ -266,9 +266,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -285,8 +284,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Story_Getup",
-				applyRootMotionVInput = true
+				applyRootMotionVInput = true,
+				playableStateVInput = "Story_Getup"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -295,11 +294,11 @@ return {
 				}
 			},
 			fields = {
-				templateId = 400100,
 				processingTime = 3.767,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2
+				entityType = 2,
+				templateId = 400100
 			},
 			flowIn = {
 				In = 0
@@ -316,8 +315,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				enableCameraZoomVInput = false,
-				showAllUIVInput = false
+				showAllUIVInput = false,
+				enableCameraZoomVInput = false
 			},
 			flowIn = {
 				In = 0
@@ -353,21 +352,21 @@ return {
 						[46] = true
 					},
 					toplogoComList = {
-						photo = true,
-						petFertility = true,
+						bubble = true,
 						petExchange = true,
-						petChat = true,
+						actionState = true,
+						vlog = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
+						petChat = true,
 						alert = true,
-						actionState = true,
-						vlog = true,
+						quest = false,
 						teamSpeech = true,
-						quest = false
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -409,8 +408,8 @@ return {
 		{
 			kind = 24,
 			inputs = {
-				speedVInput = 0.75,
-				switchToWalkVInput = true
+				switchToWalkVInput = true,
+				speedVInput = 0.75
 			},
 			flowIn = {
 				In = 0
@@ -453,19 +452,19 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playOnEntityVInput = true,
 				loopDurationVInput = 5,
 				animationLayerVInput = 4,
 				staticIdVInput = 2,
 				playableStateVInput = "Shiver_Start",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				playOnEntityVInput = true
 			},
 			fields = {
-				templateId = 400100,
 				processingTime = 1.333,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 400100,
 				aniStateList = {
 					"Shiver_Start",
 					"Shiver_Loop",
@@ -504,19 +503,19 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playOnEntityVInput = true,
 				loopDurationVInput = 3,
 				animationLayerVInput = 4,
 				staticIdVInput = 2,
 				playableStateVInput = "Shiver_Start",
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				playOnEntityVInput = true
 			},
 			fields = {
-				templateId = 400100,
 				processingTime = 1.333,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 400100,
 				aniStateList = {
 					"Shiver_Start",
 					"Shiver_Loop",
@@ -530,12 +529,12 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				fovBlendFuncVInput = "Cubic",
 				blendToFovVInput = 45,
 				yawSpeedRatioVInput = 0.35,
 				transitionSpeedVInput = 0,
 				playerCamTransitionSpeedVInput = 2.5,
 				pitchSpeedRatioVInput = 0.1,
+				fovBlendFuncVInput = "Cubic",
 				playerCamShoulderVInput = {
 					0.382,
 					-0.1,
@@ -566,7 +565,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -600,7 +603,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -688,41 +695,41 @@ return {
 			fields = {
 				shakeType = 0,
 				cameraShakeItem = {
+					attackTime = 0,
 					holdForever = false,
 					playSpace = 0,
 					shakeType = 0,
-					random = false,
+					flags = 0,
 					initPhase = 0,
 					shakeBias = 0,
 					shakeAmplitude = 0.15,
 					shakeFrequency = 6,
 					shakeDissipation = 28,
-					flags = 0,
+					random = false,
 					shakeRadius = -1,
 					decayTime = 2,
 					sustainTime = 0.1,
-					attackTime = 0,
 					shakeRadiusCurve = {
 						postWrapMode = 8,
 						preWrapMode = 8,
 						keys = {
 							{
-								time = 0,
 								inTangent = 0,
+								value = 1,
+								time = 0,
 								weightedMode = 0,
 								outWeight = 0,
 								inWeight = 0,
-								outTangent = 0,
-								value = 1
+								outTangent = 0
 							},
 							{
-								time = 1,
 								inTangent = 0,
+								value = 1,
+								time = 1,
 								weightedMode = 0,
 								outWeight = 0,
 								inWeight = 0,
-								outTangent = 0,
-								value = 1
+								outTangent = 0
 							}
 						}
 					},
@@ -736,22 +743,22 @@ return {
 						preWrapMode = 8,
 						keys = {
 							{
-								time = 0,
 								inTangent = 0,
+								value = 1,
+								time = 0,
 								weightedMode = 0,
 								outWeight = 0,
 								inWeight = 0,
-								outTangent = 0,
-								value = 1
+								outTangent = 0
 							},
 							{
-								time = 1,
 								inTangent = 0,
+								value = 1,
+								time = 1,
 								weightedMode = 0,
 								outWeight = 0,
 								inWeight = 0,
-								outTangent = 0,
-								value = 1
+								outTangent = 0
 							}
 						}
 					},
@@ -794,7 +801,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -834,8 +845,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				enableCameraZoomVInput = false,
-				showAllUIVInput = false
+				showAllUIVInput = false,
+				enableCameraZoomVInput = false
 			},
 			flowIn = {
 				In = 0
@@ -871,21 +882,21 @@ return {
 						[46] = true
 					},
 					toplogoComList = {
-						photo = true,
-						petFertility = true,
+						bubble = true,
 						petExchange = true,
-						petChat = true,
+						actionState = true,
+						vlog = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
+						petChat = true,
 						alert = true,
-						actionState = true,
-						vlog = true,
+						quest = false,
 						teamSpeech = true,
-						quest = false
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -992,8 +1003,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 260230001,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -1001,7 +1012,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -1049,7 +1064,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 3,
 				npcStaticId = -1,
 				npcId = 0,
@@ -1089,8 +1108,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				enableCameraZoomVInput = false,
-				showAllUIVInput = false
+				showAllUIVInput = false,
+				enableCameraZoomVInput = false
 			},
 			flowIn = {
 				In = 0
@@ -1107,12 +1126,12 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				fovBlendOutTimeVInput = 2,
 				fovBlendOutFuncVInput = "EaseIn",
 				cancelModifyYawSpeedRatioVInput = true,
 				cancelModifyPitchSpeedRatioVInput = true,
 				cancelFocusToTargetVInput = true,
-				cancelBlendFovVInput = true,
-				fovBlendOutTimeVInput = 2
+				cancelBlendFovVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -1132,10 +1151,10 @@ return {
 				audioEventVInput = "SFX_Novice_Earthquake01"
 			},
 			fields = {
+				enableFadeOut = false,
 				enableFadeIn = false,
 				fadeOutTime = 0,
-				fadeInTime = 0,
-				enableFadeOut = false
+				fadeInTime = 0
 			},
 			flowIn = {
 				Play = 0
@@ -1155,103 +1174,103 @@ return {
 					preWrapMode = 8,
 					keys = {
 						{
+							inTangent = 0,
+							value = 1.999939,
 							time = 0,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 1.999939
+							outTangent = 0
 						},
 						{
-							time = 2.746019,
 							inTangent = 0.1174946,
+							value = 0.4325165,
+							time = 2.746019,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0.1174946,
-							value = 0.4325165
+							outTangent = 0.1174946
 						},
 						{
-							time = 4.47884,
 							inTangent = -0.01289218,
+							value = 0.8506042,
+							time = 4.47884,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = -0.01289218,
-							value = 0.8506042
+							outTangent = -0.01289218
 						},
 						{
+							inTangent = 0,
+							value = 0.2488505,
 							time = 6.482499,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.2488505
+							outTangent = 0
 						},
 						{
+							inTangent = 0,
+							value = 0.5957549,
 							time = 7.758335,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.5957549
+							outTangent = 0
 						},
 						{
+							inTangent = 0,
+							value = 0.3635166,
 							time = 8.973153,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.3635166
+							outTangent = 0
 						},
 						{
+							inTangent = 0,
+							value = 0.8042349,
 							time = 10.554,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.8042349
+							outTangent = 0
 						},
 						{
+							inTangent = 0,
+							value = 0.1795261,
 							time = 12.97342,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.1795261
+							outTangent = 0
 						},
 						{
+							inTangent = 0,
+							value = 0.28123,
 							time = 13.55958,
-							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.28123
+							outTangent = 0
 						},
 						{
-							time = 14.39524,
 							inTangent = -0.3442466,
+							value = 0.06354927,
+							time = 14.39524,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = -0.3442466,
-							value = 0.06354927
+							outTangent = -0.3442466
 						},
 						{
-							time = 15.00103,
 							inTangent = 0,
+							value = 0.0002282123,
+							time = 15.00103,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							value = 0.0002282123
+							outTangent = 0
 						}
 					}
 				}

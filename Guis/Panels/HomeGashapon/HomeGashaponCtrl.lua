@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeGashapon\\HomeGashaponCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeGashapon\\HomeGashaponCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -8,7 +8,7 @@ local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local UIConst = require("Const.UIConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -19,25 +19,25 @@ local CONSOLE_BAR_STATE_SELECT = "HomeGashapon_Select"
 local NAV_GROUP_REWARD_LIST = "ListReward"
 local NAV_GROUP_CURRENCY_LIST = "ListCurrency"
 local DrawRpc = {
-	Idle = 0,
 	Ok = 2,
-	Requesting = 1
+	Requesting = 1,
+	Idle = 0
 }
 local SkipPhase = {
-	None = 0,
-	Active = 3,
 	Settling = 2,
-	PendingSettle = 1
+	PendingSettle = 1,
+	None = 0,
+	Active = 3
 }
 local ObtainPhase = {
-	None = 0,
 	Closed = 2,
-	Waiting = 1
+	Waiting = 1,
+	None = 0
 }
 local UiPhase = {
-	ContentShown = 0,
 	ContentHidden = 2,
-	ButtonAnim = 1
+	ButtonAnim = 1,
+	ContentShown = 0
 }
 local HomeGashaponCtrl = Class.LightClass("HomeGashaponCtrl", UICtrl)
 

@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ClimbWaterfallOn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ClimbWaterfallOn.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ClimbWaterfallOn = {
 	behavior = {
-		version = 7,
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_ClimbWaterfallOn",
+		agenttype = "CombatAgent",
+		version = 7,
 		properties = {},
 		pars = {
 			{
-				value = "0:",
+				type = "vector<float>",
 				name = "tClimbWaterfallOnPos",
-				type = "vector<float>",
-				const = {}
-			},
-			{
 				value = "0:",
-				name = "tClimbWaterfallOnRot",
-				type = "vector<float>",
 				const = {}
 			},
 			{
+				type = "vector<float>",
+				name = "tClimbWaterfallOnRot",
+				value = "0:",
+				const = {}
+			},
+			{
+				type = "float",
 				const = 0,
-				value = "0",
 				name = "tClimbWaterfallOnYaw",
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},

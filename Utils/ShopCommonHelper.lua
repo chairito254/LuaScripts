@@ -1,9 +1,47 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ShopCommonHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ShopCommonHelper.lua
 
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local LimitData = require("Data.limit_data")
+local Time = require("Core.Common.Time")
 local ShopCommonHelper = {}
+
+function ShopCommonHelper.isShopItemInDisplayTime(config)
+	if config.onlyShowInTime ~= 1 then
+		return true
+	end
+
+	local startId, endId = config.startTimeRefId, config.endTimeRefId
+	local startTime, endTime
+
+	if startId and startId ~= 0 then
+		startTime = Utils.getConfigTimeOfAreaByData(nil, startId)
+
+		if not startTime then
+			return false
+		end
+	end
+
+	if endId and endId ~= 0 then
+		endTime = Utils.getConfigTimeOfAreaByData(nil, endId)
+
+		if not endTime then
+			return false
+		end
+	end
+
+	local now = Time.secondCache
+
+	if endTime and endTime < now then
+		return false
+	end
+
+	if startTime and now < startTime then
+		return false, startTime
+	end
+
+	return true
+end
 
 function ShopCommonHelper.isShopItemHiddenByCondition(shopItemConfig, player)
 	if not shopItemConfig or shopItemConfig.hideByCondition ~= 1 then

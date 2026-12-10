@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSkillLearn\\PetSkillLearnCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSkillLearn\\PetSkillLearnCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")

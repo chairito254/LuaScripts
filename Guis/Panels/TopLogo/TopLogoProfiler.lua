@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoProfiler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoProfiler.lua
 
 local TopLogoConst = require("Const.TopLogoConst")
 local Time = require("Core.Common.Time")
@@ -25,9 +25,6 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 	local _nsPerUs = 1000
 	local _nsPerMs = 1000000
 	local _strongDemandReasons = {
-		pet_chat = true,
-		dialogue = true,
-		bubble = true,
 		pet_ai_tracking = true,
 		rob_egg = true,
 		type_switch = true,
@@ -42,12 +39,12 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 		alert = true,
 		pvp2 = true,
 		gm_dialogue = true,
-		home_car_liked = true
-	}
-	local _itemCreatedReasons = {
+		home_car_liked = true,
 		pet_chat = true,
 		dialogue = true,
-		bubble = true,
+		bubble = true
+	}
+	local _itemCreatedReasons = {
 		pet_ai_tracking = true,
 		rob_egg = true,
 		type_switch = true,
@@ -64,11 +61,29 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 		alert = true,
 		pvp2 = true,
 		gm_dialogue = true,
-		home_car_liked = true
+		home_car_liked = true,
+		pet_chat = true,
+		dialogue = true,
+		bubble = true
 	}
 
 	local function _newLazyItemStats()
 		return {
+			maxEnsureComponentCreatedPerFrame = 0,
+			maxEnsureComponentPerFrame = 0,
+			ensureComponentCreatedCount = 0,
+			ensureComponentCallCount = 0,
+			maxPrefabRequestPerFrame = 0,
+			maxItemCreatedPerFrame = 0,
+			prefabReleasedCount = 0,
+			prefabCancelledCount = 0,
+			prefabFailedCount = 0,
+			peakNonWhitelistItemCount = 0,
+			currentNonWhitelistItemCount = 0,
+			peakWhitelistItemCount = 0,
+			currentWhitelistItemCount = 0,
+			peakReadyPrefabCount = 0,
+			currentReadyPrefabCount = 0,
 			peakLoadingPrefabCount = 0,
 			currentLoadingPrefabCount = 0,
 			peakShellCount = 0,
@@ -88,21 +103,6 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 			liveCensoredCount = 0,
 			destroyedEligibleCount = 0,
 			eligibleEntityCount = 0,
-			maxEnsureComponentCreatedPerFrame = 0,
-			maxEnsureComponentPerFrame = 0,
-			ensureComponentCreatedCount = 0,
-			ensureComponentCallCount = 0,
-			maxPrefabRequestPerFrame = 0,
-			maxItemCreatedPerFrame = 0,
-			prefabReleasedCount = 0,
-			prefabCancelledCount = 0,
-			prefabFailedCount = 0,
-			peakNonWhitelistItemCount = 0,
-			currentNonWhitelistItemCount = 0,
-			peakWhitelistItemCount = 0,
-			currentWhitelistItemCount = 0,
-			peakReadyPrefabCount = 0,
-			currentReadyPrefabCount = 0,
 			itemCreatedByReason = {},
 			strongDemandByReason = {},
 			ensureComponentPerFrame = {},
@@ -404,9 +404,9 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 
 		if not a then
 			a = {
+				totalUs = 0,
 				count = 0,
 				maxUs = 0,
-				totalUs = 0,
 				minUs = math.huge
 			}
 			_agg[name] = a
@@ -431,8 +431,8 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 
 		_sampleIdx = _sampleIdx + 1
 		_records[#_records + 1] = {
-			durUs = 0,
 			event = true,
+			durUs = 0,
 			name = name,
 			extra = extra,
 			frame = _currentFrame(),
@@ -687,15 +687,15 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 
 		if state == nil then
 			state = {
+				playerHubDemand = false,
+				everStrongDemand = false,
+				prefabReady = false,
+				isPrewarmWhitelist = false,
+				isMainPlayer = false,
+				prefabLoading = false,
 				hasShell = false,
 				hasItem = false,
-				playerHubDemand = false,
-				isPrewarmWhitelist = false,
-				sessionGeneration = 0,
-				prefabReady = false,
-				everStrongDemand = false,
-				isMainPlayer = false,
-				prefabLoading = false
+				sessionGeneration = 0
 			}
 			_trackedTopLogoEntities[entity] = state
 		end
@@ -1151,9 +1151,9 @@ if TopLogoConst.OPEN_TOPLOGO_PROFILE then
 
 		if not a then
 			a = {
+				totalUs = 0,
 				count = 0,
 				maxUs = 0,
-				totalUs = 0,
 				minUs = math.huge
 			}
 			_agg[aggName] = a

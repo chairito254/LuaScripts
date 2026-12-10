@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\TeamRoomModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\TeamRoomModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -11,6 +11,7 @@ local Const = require("Common.Const.Const")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local RobEggItemIn = require("Data.rob_egg_item_in")
+local TeamUtils = require("Utils.TeamUtils")
 
 local function getBagCount(bag)
 	return bag and bag.getCount and bag:getCount() or -1
@@ -52,13 +53,13 @@ end
 
 function TeamRoomModel:getTeamInfo()
 	if not self:isSinglePreviewRoom() then
-		return pg.me:getShowTeamInfo()
+		return TeamUtils.getTeamInfoForFormationPreview(pg.me:getShowTeamInfo())
 	end
 
 	local uid = pg.me.uid
 	local memberInfo = self:getSelfMemberInfo()
 
-	return {
+	return TeamUtils.getTeamInfoForFormationPreview({
 		leaderUid = uid,
 		dungeonSceneId = self.dungeonSceneId,
 		hardLv = self:getDifficultLv(),
@@ -79,7 +80,7 @@ function TeamRoomModel:getTeamInfo()
 				isPrepare = false
 			}
 		}
-	}
+	})
 end
 
 function TeamRoomModel:getDifficultLv()
@@ -185,8 +186,8 @@ end
 
 function TeamRoomModel:isRobEggPvpWarehouseSpaceInsufficient(dungeonId)
 	local checkInfo = {
-		insufficient = false,
 		reason = "not_pvp",
+		insufficient = false,
 		dungeonId = dungeonId
 	}
 
@@ -286,8 +287,8 @@ function TeamRoomModel:getPreEquipMemberRenderData(dungeonConfig)
 	local teamInfo = self:getTeamInfo()
 
 	for i, uid in ipairs(teamInfo.sortList or EMPTY_TABLE) do
-		local memberInfo = teamInfo.membersInfo[uid] or {}
-		local prepareInfo = teamInfo.prepareInfos[uid] or {}
+		local memberInfo = teamInfo.membersInfo and teamInfo.membersInfo[uid] or {}
+		local prepareInfo = teamInfo.prepareInfos and teamInfo.prepareInfos[uid] or {}
 
 		if data[i] then
 			data[i] = {

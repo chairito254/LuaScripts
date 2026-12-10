@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_TrickFriend.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_TrickFriend.lua
 
 local data = {
-	CDAfterEnd = 0,
 	behavID = "BP_Wild_GroupBehav_TrickFriend",
+	CDAfterEnd = 0,
 	roleList = {
 		{
 			roleType = "role1"
@@ -19,8 +19,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_ResPoint",
 					para = "GBPMsg_ResPoint01",
+					func = "sendTrigger_ResPoint",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -35,8 +35,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_ResPoint",
 					para = "GBPMsg_ResPoint01",
+					func = "sendTrigger_ResPoint",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -51,8 +51,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_ResPoint",
 					para = "GBPMsg_ResPoint01",
+					func = "sendTrigger_ResPoint",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -78,8 +78,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_Common03",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -104,8 +104,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_Common03",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -32,9 +32,9 @@ EditComponent.messages = {
 	}
 }
 EditComponent.tabIndex = {
+	ChatBubble = 6,
 	Title = 3,
-	Circumstances = 7,
-	ChatBubble = 6
+	Circumstances = 7
 }
 EditComponent.tabIndexToState = {
 	0,
@@ -338,8 +338,11 @@ end
 function EditComponent:refreshPlayerCard()
 	self:refreshPlayCardHead()
 	ClientTextUtils.setText(self.txtLevel, self.playerInfo.level or "")
-	ClientTextUtils.setText(self.txtSignature, string.isNilOrEmpty(self.playerInfo.showSignature) and pg.getGameString("NO_PLAYER_SIGNATURE") or self.playerInfo.showSignature)
-	ClientTextUtils.setText(self.txtName, self.playerInfo.playerName or "")
+
+	local signature = ClientTextUtils.removeRichText(self.playerInfo.showSignature)
+
+	ClientTextUtils.setText(self.txtSignature, signature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or signature)
+	ClientTextUtils.setText(self.txtName, ClientTextUtils.removeRichText(self.playerInfo.playerName))
 	ClientTextUtils.setText(self.txtUID, self.playerInfo.uid and string.format("UID: %s", self.playerInfo.uid) or "")
 
 	local classInfo = pg.getFormatText(pg.getGameString("PLAYER_SESSION_CLASS_INFO"), Utils.getClass(pg.me.uid))
@@ -381,10 +384,10 @@ end
 
 function EditComponent:refreshPlayCardHead()
 	local data = {
+		showAvatarFrame = true,
 		showAvatar = true,
 		isEquip = false,
 		isLock = false,
-		showAvatarFrame = true,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}

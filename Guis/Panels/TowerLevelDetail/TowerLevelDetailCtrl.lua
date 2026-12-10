@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerLevelDetail\\TowerLevelDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerLevelDetail\\TowerLevelDetailCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("TowerLevelDetailCtrl")
@@ -31,6 +31,7 @@ local ClientConst = require("Const.ClientConst")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local RougeSeasonData = require("Data.rogue_season_data")
 local BuffConfigData = require("Data.buff_config_data")
+local CommonSwitch = require("Common.CommonSwitch")
 local ROGUE_GROUP_REPLACE_COUNT = 4
 local ROGUE_ELEMENT_ALL_LEVEL_PASSED_TEXT_KEY = "Rogue_Week_Pass_All_Tips"
 local ROGUE_ELEMENT_FIRST_WEEK_NOT_ALL_PASSED_TEXT_KEY = "Rogue_Week_Tips"
@@ -38,13 +39,13 @@ local ROGUE_ELEMENT_NOT_ALL_PASSED_TEXT_KEY = "Rogue_Week_Next_Tips"
 local ROGUE_LEVEL_BUFF_INFOS = {
 	{
 		tag = 0,
-		fieldName = "levelTipDes1",
-		tagNameKey = "levelTipTitle1"
+		tagNameKey = "levelTipTitle1",
+		fieldName = "levelTipDes1"
 	},
 	{
 		tag = 1,
-		fieldName = "levelTipDes2",
-		tagNameKey = "levelTipTitle2"
+		tagNameKey = "levelTipTitle2",
+		fieldName = "levelTipDes2"
 	}
 }
 
@@ -61,6 +62,10 @@ TowerLevelDetailCtrl.messages = {
 	},
 	[MessageName.ROGUE_SELECT_SERIES] = {
 		"refreshSelectedStyleInfo",
+		true
+	},
+	[MessageName.ROGUE_SEASON_WEEKLY_REWARD_UPDATE] = {
+		"refreshWeeklyProgress",
 		true
 	}
 }
@@ -102,7 +107,7 @@ function TowerLevelDetailCtrl:getWeeklyLevelRecordKey(prefKey, elementType)
 end
 
 function TowerLevelDetailCtrl:getCurrentWeeklyId()
-	return pg.me and tonumber(pg.me.lastWeekUpdateTs) or 0
+	return RogueUtils.getWeeklyStartTime()
 end
 
 function TowerLevelDetailCtrl:getRogueSeasonStartTime()
@@ -125,9 +130,16 @@ function TowerLevelDetailCtrl:getElementLevelPassResultText(elementType)
 	end
 
 	local seasonStartTime = self:getRogueSeasonStartTime() or Time.getSecond()
-	local currentSeasonWeek = Utils.getCurrentSeasonWeek(seasonStartTime)
+	local refreshTime = pg.me.rogueWeeklyRefreshTimestampLast or 0
+	local isFirstPeriod
 
-	if currentSeasonWeek == 1 then
+	if refreshTime > 0 then
+		isFirstPeriod = refreshTime <= seasonStartTime
+	else
+		isFirstPeriod = Utils.getCurrentSeasonWeek(seasonStartTime) == 1
+	end
+
+	if isFirstPeriod then
 		return getGameStringByKey(ROGUE_ELEMENT_FIRST_WEEK_NOT_ALL_PASSED_TEXT_KEY)
 	end
 
@@ -414,7 +426,9 @@ function TowerLevelDetailCtrl:initUI()
 		end
 
 		if data.tIndex == 0 then
-			LuaUIUtils.renderPetHeadRound(button, data, index + 1)
+			LuaUIUtils.renderPetHeadRound(button, data, index + 1, {
+				addonOwner = self
+			})
 			button:TryChangePage("Dead", 0)
 		end
 
@@ -494,8 +508,18 @@ function TowerLevelDetailCtrl:refreshLevelBaseInfo(isInit)
 	ClientTextUtils.setText(self.view.levelTitleUBaseText, pg.getLocalizationText(difficultyCfg.levelName))
 
 	local recommendLevel = difficultyCfg.recommendLv
+	local fmt = pg.getGameString("Rogue_Season_Recommend")
 
-	ClientTextUtils.setText(self.view.levelLvUBaseText, ClientTextUtils.formatShortLevel(recommendLevel))
+	ClientTextUtils.setText(self.view.levelLvUBaseText, ClientTextUtils.getFormatText(fmt, ClientTextUtils.formatShortLevel(recommendLevel)))
+
+	local isCp = CommonSwitch.ROGUE_CP_SUPPRESSION == true and (difficultyCfg.RecCP or 0) > 0
+
+	if isCp then
+		ClientTextUtils.setText(self.view.textCPUBaseText, string.format("CP %d", difficultyCfg.RecCP))
+	end
+
+	self.view.textCPUBaseText:SetActive(isCp)
+	self.view.line2UWidget:SetActive(isCp)
 
 	local recommendEles = difficultyCfg.recommendType or {}
 
@@ -878,6 +902,22 @@ function TowerLevelDetailCtrl:refreshLevelBuffs(difficultyCfg)
 	end
 
 	self.view.listInfoUList:SetList(buffList)
+end
+
+function TowerLevelDetailCtrl:refreshWeeklyProgress()
+	if self.isCloseing or not self.levelId then
+		return
+	end
+
+	self.firstOpen = false
+
+	self.view.levelUList:RefreshList()
+	self.view.btnStarUButton:TryChangePage("finish", RogueUtils.checkWeeklyLevelPass(self.levelId) and 1 or 0)
+
+	local tips = self:getElementLevelPassResultText()
+
+	ClientTextUtils.setText(self.view.textUSDFText, tips)
+	ClientTextUtils.setText(self.view.text2USDFText, tips)
 end
 
 return TowerLevelDetailCtrl

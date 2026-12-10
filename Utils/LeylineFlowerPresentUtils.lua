@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LeylineFlowerPresentUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LeylineFlowerPresentUtils.lua
 
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
 local SysConfigData = require("Data.sys_config_data")
 local LoggerManager = require("Core.Log.LoggerManager")
 local UIConst = require("Const.UIConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local AddressDataConst = require("Const.AddressDataConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Time = require("Core.Common.Time")
 local logger = LoggerManager.getLogger("LeylineFlowerPresentUtils")
 local LeylineFlowerPresentUtils = {}
@@ -16,9 +16,9 @@ local RAINBOW_PET_SCREEN_EFFECT_FALLBACK_DURATION = 3
 local HIDE_RAINBOW_PET_SCREEN_EFFECT = true
 
 LeylineFlowerPresentUtils.PRESENT_TYPE = {
+	RainbowPetSpawn = 1,
 	GuestRainbowPetSpawn = 3,
-	RainbowEnergyChanged = 2,
-	RainbowPetSpawn = 1
+	RainbowEnergyChanged = 2
 }
 
 local PRESENT_POLICY = {

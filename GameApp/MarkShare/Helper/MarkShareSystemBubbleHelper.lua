@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\Helper\\MarkShareSystemBubbleHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\Helper\\MarkShareSystemBubbleHelper.lua
 
 local Class = require("Core.Framework.Class")
 local SysConfigData = require("Data.sys_config_data")
 local TimerManager = require("Core.Timer.TimerManager")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local MarkShareSystemBubbleHelper = Class.LiteClass("MarkShareSystemBubbleHelper")
 

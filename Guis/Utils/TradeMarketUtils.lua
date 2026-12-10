@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\TradeMarketUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\TradeMarketUtils.lua
 
 local UIConst = require("Const.UIConst")
 local Time = require("Core.Common.Time")
@@ -32,16 +32,16 @@ TradeMarketUtils.SubPageType = {
 	Pet = 2
 }
 TradeMarketUtils.Operation = {
-	Purchased = 4,
-	Remove = 3,
 	Sell = 2,
 	Buy = 1,
-	OnSale = 5
+	OnSale = 5,
+	Purchased = 4,
+	Remove = 3
 }
 TradeMarketUtils.ListTab = {
+	OnSale = 1,
 	OnHistory = 3,
-	OnNotice = 2,
-	OnSale = 1
+	OnNotice = 2
 }
 
 function TradeMarketUtils.isAppearanceGoods(itemId)
@@ -153,9 +153,9 @@ function TradeMarketUtils.getInnerTabDat(subTabIndex)
 		end
 
 		table.insert(ret, {
-			name = "MY_FOLLOWS",
 			tIndex = 2,
 			isFollow = true,
+			name = "MY_FOLLOWS",
 			subIndex = length + 1
 		})
 	end
@@ -167,8 +167,8 @@ function TradeMarketUtils.getListTab(needNotice, needHistory)
 	local ret = {}
 
 	table.insert(ret, {
-		tIndex = 0,
 		name = "ON_SALE",
+		tIndex = 0,
 		index = 0,
 		tabIndex = TradeMarketUtils.ListTab.OnSale
 	})
@@ -184,8 +184,8 @@ function TradeMarketUtils.getListTab(needNotice, needHistory)
 
 	if needHistory then
 		table.insert(ret, {
-			tIndex = 2,
 			name = "HISTORY",
+			tIndex = 2,
 			index = 2,
 			tabIndex = TradeMarketUtils.ListTab.OnHistory
 		})

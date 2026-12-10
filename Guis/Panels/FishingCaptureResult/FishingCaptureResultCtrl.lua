@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureResult\\FishingCaptureResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureResult\\FishingCaptureResultCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -6,6 +6,7 @@ local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local PetData = require("Data.pet_data")
@@ -19,6 +20,12 @@ FishingCaptureResultCtrl.messages = {
 		true
 	}
 }
+
+function FishingCaptureResultCtrl:getViewResId(info)
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase(info)
+
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Pb_Event_BossCatch_Result_Suc", phase)
+end
 
 function FishingCaptureResultCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)

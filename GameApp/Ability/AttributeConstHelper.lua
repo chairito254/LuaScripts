@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\AttributeConstHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\AttributeConstHelper.lua
 
 local AttributeConst = require("Common.Const.AttributeConst")
 local LoggerManager = require("Core.Log.LoggerManager")

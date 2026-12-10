@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\ItemCraftComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\ItemCraftComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("ItemCraftComponent")
 local Class = require("Core.Framework.Class")
@@ -62,8 +62,7 @@ function ItemCraftComponent:findObjects()
 		return
 	end
 
-	local root = self.transform:GetChild(0)
-	local objectReference = root:GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listUList = objectReference:GetRefValue("listUList")
 end

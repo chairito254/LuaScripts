@@ -1,9 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ScreenEffect\\ScreenEffectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ScreenEffect\\ScreenEffectCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
+local LoggerManager = require("Core.Log.LoggerManager")
+local logger = LoggerManager.getLogger("ScreenEffectCtrl")
 local ScreenEffectCtrl = Class.LightClass("ScreenEffectCtrl", UICtrl)
 
 ScreenEffectCtrl.messages = {
@@ -17,6 +19,18 @@ ScreenEffectCtrl.messages = {
 	}
 }
 
+local function normalizeResName(resName)
+	if string.sub(resName, 1, 1) ~= "$" then
+		resName = "$" .. resName
+	end
+
+	if string.sub(resName, -7) ~= ".prefab" then
+		resName = resName .. ".prefab"
+	end
+
+	return resName
+end
+
 function ScreenEffectCtrl:ctor()
 	UICtrl.ctor(self)
 
@@ -25,6 +39,10 @@ function ScreenEffectCtrl:ctor()
 end
 
 function ScreenEffectCtrl:onCreate(info)
+	if pg.game.dialogue:isPlayingDialogueGraph() == true and pg.game.dialogue:inMode() ~= true and UNITY_EDITOR then
+		logger:error("ScreenEffectCtrl：剧情播放中只能在剧情模式下打开屏幕特效界面")
+	end
+
 	UICtrl.onCreate(self, info)
 	self:initUI(info)
 
@@ -39,7 +57,7 @@ end
 
 function ScreenEffectCtrl:initUI(info)
 	if info and info[1] then
-		self.resName = info[1]
+		self.resName = normalizeResName(info[1])
 		self.waitingInfo[self.resName] = true
 	end
 
@@ -60,6 +78,8 @@ function ScreenEffectCtrl:onDestroy()
 end
 
 function ScreenEffectCtrl:playScreenEffect(resName)
+	resName = normalizeResName(resName)
+
 	if self.playingInfo[resName] then
 		return
 	end
@@ -85,6 +105,8 @@ function ScreenEffectCtrl:playScreenEffect(resName)
 end
 
 function ScreenEffectCtrl:stopScreenEffectRes(resName)
+	resName = normalizeResName(resName)
+
 	if self.waitingInfo[resName] then
 		self.waitingInfo[resName] = nil
 	end

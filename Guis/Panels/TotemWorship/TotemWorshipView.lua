@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TotemWorship\\TotemWorshipView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TotemWorship\\TotemWorshipView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -15,10 +15,16 @@ function TotemWorshipView:findObjects()
 	self.submitBtn1 = self.objectReference:GetRefValue("submitBtn1")
 	self.submitBtn2 = self.objectReference:GetRefValue("submitBtn2")
 	self.itemConsume = self.objectReference:GetRefValue("itemConsume")
+	self.consumeCountUSDFText = self.objectReference:GetRefValue("consumeCountUSDFText")
+	self.consumeTitleUSDFText = self.objectReference:GetRefValue("consumeTitleUSDFText")
+	self.consumeIconUImage = self.objectReference:GetRefValue("consumeIconUImage")
+	self.consumeUButton = self.objectReference:GetRefValue("consumeUButton")
+	self.progressValueUSDFText = self.objectReference:GetRefValue("progressValueUSDFText")
+	self.progressUProgress = self.objectReference:GetRefValue("progressUProgress")
 end
 
 function TotemWorshipView:registerObjects()
-	self.widgetRoot = self.transform:Find("Widget"):GetComponent("UWidget")
+	self.widgetRoot = self.objectReference:GetRefValue("widgetRootUWidget")
 end
 
 function TotemWorshipView:initView()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientMatchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientMatchComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -186,8 +186,8 @@ function ClientMatchComponent:RPC_SC_ReciveAcceptPvpBattle(rivalUid, endTime)
 
 	pg.game.pvp:setRivalUID(rivalUid)
 	pg.global.ui.tips:onSetInviteState({
-		state = "InviteShow",
-		mode = 2
+		mode = 2,
+		state = "InviteShow"
 	})
 
 	local TimerManager = require("Core.Timer.TimerManager")

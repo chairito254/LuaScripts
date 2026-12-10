@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("PhotographyStudioEditModel")
@@ -19,6 +19,7 @@ function PhotographyStudioEditModel:ctor()
 	UIModel.ctor(self)
 
 	self.curCameraMode = self.CameraModeIds.FreeCamera
+	self.isPortraitMode = false
 	self.studioAssetsId = nil
 	self.historyStack = {}
 	self.historyIndex = 0

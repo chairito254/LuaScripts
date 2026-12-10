@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\PetResearchUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\PetResearchUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -58,14 +58,14 @@ PetResearchUtils.REWARD_RECEIVED = 1
 PetResearchUtils.REWARD_CAN_GOT = 2
 PetResearchUtils.COUNTRY_START_PAGE_COUNT = 6
 PetResearchUtils.TAB_IDX = {
+	EVOLUTION = 2,
 	ABILITY = 1,
 	SURVEY = 0,
-	TOPIC = 3,
-	EVOLUTION = 2
+	TOPIC = 3
 }
 PetResearchUtils.PET_SHOW_TAB = {
-	SPECIES = 0,
-	FORM = 1
+	FORM = 1,
+	SPECIES = 0
 }
 PetResearchUtils.DEFAULT_AREA_ID = 300001
 PetResearchUtils.COLLECTION_NATION = 1000
@@ -182,6 +182,7 @@ function PetResearchUtils.openBranchSelect(petId, callback, extraInfo)
 			ignoreUIScene = true,
 			petId = petId,
 			selectPetList = extraInfo.selectPetList,
+			displayPetList = extraInfo.displayPetList,
 			pvpFailMode = extraInfo.pvpFailMode,
 			toPage = extraInfo.toPage,
 			onlyShowSkillPage = extraInfo.onlyShowSkillPage,
@@ -198,6 +199,7 @@ function PetResearchUtils.openBranchSelect(petId, callback, extraInfo)
 	LuaUIUtils.tryOpenPetCultivateUI({
 		petId = petId,
 		selectPetList = extraInfo.selectPetList,
+		displayPetList = extraInfo.displayPetList,
 		pvpFailMode = extraInfo.pvpFailMode,
 		toPage = extraInfo.toPage,
 		onlyShowSkillPage = extraInfo.onlyShowSkillPage,
@@ -1534,7 +1536,7 @@ function PetResearchUtils.setEvolveQuality(qualityNode, templateId)
 	local qualityIdx = STAGE_STRENGTH_TO_QUALITY_ID[stage]
 
 	qualityNode:TryChangePage("Quality", qualityIdx)
-	ClientTextUtils.setText(qualityNode:Find("Text"), pg.getLocalizationText(pg.getGameString("PET_STAGE_TXT_" .. stage)))
+	ClientTextUtils.setText(qualityNode:GetComponent("ObjectReference"):GetRefValue("stageTextUSDFText"), pg.getLocalizationText(pg.getGameString("PET_STAGE_TXT_" .. stage)))
 end
 
 function PetResearchUtils.getPetDisplayFormLabelTemplateId(templateId, showTab, countryId)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\GuideSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\GuideSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -732,8 +732,7 @@ end
 function GuideSystem:onHandleOnVisibleChange(arg)
 	if arg.uid == UIConst.UI_ID_GUIDE_INFERIOR_PANEL then
 		if not arg.visible then
-			self.inferiorGuideId = nil
-			self.inferiorOpeningUI = nil
+			self:closeInferiorGuide(self.inferiorGuideId)
 		end
 
 		return
@@ -1165,16 +1164,16 @@ end
 
 function GuideSystem:getGuideConfig(guideId)
 	if GuideData[guideId] == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("引导组配置不存在！", guideId)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("<color=#DC143C>引导组配置不存在！", guideId, "/<color>")
 		end
 
 		return
 	end
 
 	if GuideData[guideId].step == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("引导组中Step不存在！", guideId)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("<color=#DC143C>引导组中Step不存在！", guideId, "/<color>")
 		end
 
 		return

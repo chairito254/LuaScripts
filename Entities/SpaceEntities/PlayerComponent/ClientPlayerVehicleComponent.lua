@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerVehicleComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerVehicleComponent.lua
 
 local class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -69,19 +69,34 @@ function ClientPlayerVehicleComponent:refreshInRiding()
 		end
 
 		self.lastVehicle = vehicle
+
+		local isInstrumentVehicle = vehicle ~= nil and vehicle.isInstrumentVehicle and vehicle:isInstrumentVehicle()
+
+		if isInstrumentVehicle then
+			self.musicianPerformanceVehicleId = vehicle.id
+
+			pg.global.ui:open(UIConst.UI_ID_MUSIC_MAIN, {
+				vehicleId = vehicle.id,
+				instrumentId = vehicle.instrumentId
+			})
+		end
 	end
 end
 
 function ClientPlayerVehicleComponent:closeVehicleInteractionPanel()
 	local panelId = self.vehicleInteractionPanelId
 
-	if not panelId then
-		return
+	if panelId then
+		self.vehicleInteractionPanelId = nil
+
+		pg.global.ui:closeImmediately(panelId)
 	end
 
-	self.vehicleInteractionPanelId = nil
+	if self.musicianPerformanceVehicleId then
+		self.musicianPerformanceVehicleId = nil
 
-	pg.global.ui:closeImmediately(panelId)
+		pg.global.ui:closeImmediately(UIConst.UI_ID_MUSIC_MAIN)
+	end
 end
 
 function ClientPlayerVehicleComponent:destroy()

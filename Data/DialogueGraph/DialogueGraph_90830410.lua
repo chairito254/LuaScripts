@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830410.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830410.lua
 
 return {
+	dialogueId = 90830410,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 90830410,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = false,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -40,9 +42,7 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = false
+					modeType = 2
 				}
 			},
 			flowIn = {
@@ -83,12 +83,12 @@ return {
 				}
 			},
 			fields = {
+				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 0
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -143,16 +143,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5,
-				portCount = 2,
 				npcStaticId = -1,
-				npcId = 880913,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
-				chatType = 3
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcId = 880913,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
+				portCount = 2
 			},
 			flowIn = {
 				In = 0
@@ -253,16 +257,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5,
-				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
-				chatType = 3
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -279,12 +287,12 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 2,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 2
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -298,12 +306,12 @@ return {
 		{
 			kind = 30,
 			fields = {
-				executeOnce = false,
-				portCount = 2
+				portCount = 2,
+				executeOnce = false
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -331,8 +339,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				speedVInput = 0.2,
-				playableStateVInput = "Hit_Shake"
+				playableStateVInput = "Hit_Shake",
+				speedVInput = 0.2
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -440,16 +448,20 @@ return {
 				}
 			},
 			fields = {
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5,
-				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
-				chatType = 3
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -466,12 +478,12 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 2,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 2
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -532,8 +544,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 88097329
+				staticIdVInput = 88097329,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AddBuff.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AddBuff.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AddBuff = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_AddBuff",
 		useForRoute = false,
 		version = 10,
 		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_AddBuff",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
 				name = "tBuffId",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "float",
-				value = "-1",
 				name = "duration",
-				const = -1
+				type = "float",
+				const = -1,
+				value = "-1"
 			}
 		},
 		attachments = {},

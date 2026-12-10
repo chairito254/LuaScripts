@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitPresetService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitPresetService.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceOutfitSlotUtils = require("Common.Utils.AppearanceOutfitSlotUtils")
 local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
@@ -36,7 +37,7 @@ end
 local SLOT_RANGES = {
 	{
 		AppearancePointEnum.Coat,
-		AppearancePointEnum.Shoes
+		AppearancePointEnum.Cloak
 	},
 	{
 		AppearancePointEnum.Jewelry1,
@@ -65,7 +66,7 @@ local function forEachSlot(callback)
 end
 
 local function isLegacyStoredSlot(slotId)
-	return slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes or slotId >= AppearancePointEnum.Jewelry1 and slotId <= AppearancePointEnum.Jewelry10
+	return slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak or slotId >= AppearancePointEnum.Jewelry1 and slotId <= AppearancePointEnum.Jewelry10
 end
 
 local function getOutfit(outfitId)
@@ -115,6 +116,12 @@ function AppearanceOutfitPresetService.resolveCustomShow(entity, outfitId)
 
 	result[AppearancePointEnum.HandHeld] = getCurrentConfigId(entity, AppearancePointEnum.HandHeld)
 
+	if outfit then
+		result = AppearanceOutfitSlotUtils.resolveClothesSlots(result, function(configId, point)
+			return not LuaUIUtils.isAppearancePointHidden(point) and AppearanceOwnershipUtils.isOwned(pg.me, configId)
+		end)
+	end
+
 	return result
 end
 
@@ -140,6 +147,16 @@ function AppearanceOutfitPresetService.syncAppliedOutfitToEntity(entity, outfitI
 	return true
 end
 
+local function appliedConfigId(configId)
+	configId = configId or 0
+
+	if configId ~= 0 and not AppearanceOwnershipUtils.isOwned(pg.me, configId) then
+		return 0
+	end
+
+	return configId
+end
+
 function AppearanceOutfitPresetService.currentShowMatchesOutfit(slotId)
 	local curShow = pg.me and pg.me.curShow and pg.me.curShow.customShow
 	local outfit = getOutfit(slotId)
@@ -149,9 +166,11 @@ function AppearanceOutfitPresetService.currentShowMatchesOutfit(slotId)
 		return false
 	end
 
+	outfitShow = AppearanceOutfitPresetService.resolveCustomShow(pg.me, slotId)
+
 	for _, range in ipairs(SLOT_RANGES) do
 		for slot = range[1], range[2] do
-			if (outfitShow[slot] or 0) ~= (curShow[slot] or 0) then
+			if appliedConfigId(outfitShow[slot]) ~= (curShow[slot] or 0) then
 				return false
 			end
 		end
@@ -367,7 +386,7 @@ function AppearanceOutfitPresetService.buildSavePayload(player, entity)
 			configId = configId
 		}
 
-		if slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes then
+		if slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak then
 			local design = getCurrentClothesDesign(player, customShow, slotId)
 
 			entry.clothesDesign = design and design:getRawTable() or nil
@@ -395,7 +414,8 @@ local function makeContentItem(configId, icon, quality)
 		id = configId,
 		itemId = configId,
 		icon = icon,
-		quality = quality or UIConst.QUALITY.GREEN
+		quality = quality or UIConst.QUALITY.GREEN,
+		expired = not AppearanceOwnershipUtils.isOwned(pg.me, configId)
 	}
 end
 
@@ -415,7 +435,7 @@ function AppearanceOutfitPresetService.getContentList(entity, outfitId)
 	local result = {}
 	local seenClothes = {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local configId = customShow[slotId]
 
 		if configId and configId ~= 0 and not seenClothes[configId] then
@@ -516,6 +536,7 @@ local function prepareBonePreview(entity, avatarConfig, previousAvatarConfig)
 
 	avatarMgr:SetAvatarInstance(entity.eModel)
 	avatarMgr:InitAvatarPart()
+	avatarMgr.avatarMakeup:ResetMakeupVisualStateBeforeImport()
 	modelInfo:ParseAvatarRuntimeData(presetKey)
 	modelInfo:ParseCustomData(avatarConfig)
 	modelInfo:ApplyCustomPartAssetIds()
@@ -530,19 +551,7 @@ local function prepareBonePreview(entity, avatarConfig, previousAvatarConfig)
 	return true
 end
 
-local FACE_PART_ID = 2
-
-local function modelViewOf(entity)
-	local eModel = entity and entity.eModel
-
-	if not eModel or IsNil(eModel.modelModelView) then
-		return nil
-	end
-
-	return eModel.modelModelView
-end
-
-local function applyMakeupPreview(entity)
+function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
 	local avatarConfig = entity and entity.outfitPreviewAvatarConfig
 
 	if not avatarConfig or not entity.eModel then
@@ -571,63 +580,6 @@ local function applyMakeupPreview(entity)
 	restoreAvatarInstance(avatarMgr, previousModel)
 
 	return true
-end
-
-function AppearanceOutfitPresetService.refreshMakeupPreview(entity)
-	local modelView = modelViewOf(entity)
-
-	if not modelView or not modelView.partModel or not entity.addTimer then
-		return applyMakeupPreview(entity)
-	end
-
-	local token = (entity._outfitMakeupToken or 0) + 1
-
-	entity._outfitMakeupToken = token
-
-	local function applyNow()
-		if entity._outfitMakeupToken ~= token or not entity.eModel then
-			return false
-		end
-
-		entity._outfitMakeupToken = nil
-
-		return applyMakeupPreview(entity)
-	end
-
-	local previous = entity.modelPartModelAllLoaded
-	local hook
-
-	function hook(...)
-		if entity.modelPartModelAllLoaded == hook then
-			entity.modelPartModelAllLoaded = previous
-		end
-
-		if previous then
-			previous(...)
-		end
-
-		applyNow()
-	end
-
-	entity.modelPartModelAllLoaded = hook
-
-	entity:addTimer(0, function()
-		if entity._outfitMakeupToken ~= token then
-			return
-		end
-
-		local view = modelViewOf(entity)
-
-		if view and view.partModel and view.partModel:IsPartModelLoaded(FACE_PART_ID) then
-			if entity.modelPartModelAllLoaded == hook then
-				entity.modelPartModelAllLoaded = previous
-			end
-
-			applyNow()
-		end
-	end)
-
-	return false
 end
 
 local function clearPartRange(entity, firstSlot, lastSlot)
@@ -769,7 +721,7 @@ local function applyDeferredCustomData(entity, outfitId, customShow, hairInfo, g
 	else
 		local modelView = entity.eModel.modelModelView
 
-		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local configId = customShow[slotId]
 
 			if configId and configId ~= 0 and modelView.partModel:IsPartModelLoaded(slotId) then
@@ -792,6 +744,20 @@ local function applyDeferredCustomData(entity, outfitId, customShow, hairInfo, g
 	restoreAvatarInstance(avatarMgr, previousModel)
 end
 
+local function clearUnownedPreviewParts(customShow, hairInfo)
+	forEachSlot(function(slotId)
+		local configId = customShow[slotId]
+
+		if configId and configId ~= 0 and not AppearanceOwnershipUtils.isOwned(pg.me, configId) then
+			customShow[slotId] = 0
+
+			if hairInfo then
+				hairInfo[slotId] = nil
+			end
+		end
+	end)
+end
+
 function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, applyMakeup, applyFace)
 	local entity = avatarScene and avatarScene:getEntity(entityId)
 
@@ -802,6 +768,9 @@ function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, 
 	local outfit = getOutfit(outfitId)
 	local customShow = AppearanceOutfitPresetService.resolveCustomShow(entity, outfitId)
 	local hairInfo = getHairInfo(entity, isV2(outfit) and outfit or nil)
+
+	clearUnownedPreviewParts(customShow, hairInfo)
+
 	local makeupSnapshot = applyMakeup and outfit and outfit.makeupSnapshot or nil
 	local faceSnapshot = applyFace and outfit and outfit.faceSnapshot or nil
 
@@ -821,7 +790,7 @@ function AppearanceOutfitPresetService.preview(avatarScene, entityId, outfitId, 
 	local rebuildBones = prepareBonePreview(entity, entity.outfitPreviewAvatarConfig, previousAvatarConfig)
 
 	AppearanceOutfitPresetService.refreshMakeupPreview(entity)
-	applyPartRange(entity, customShow, AppearancePointEnum.Coat, AppearancePointEnum.Shoes)
+	applyPartRange(entity, customShow, AppearancePointEnum.Coat, AppearancePointEnum.Cloak)
 	applyPartRange(entity, customShow, AppearancePointEnum.Fringe, AppearancePointEnum.Plait)
 	applyAttachments(entity, outfit, customShow)
 

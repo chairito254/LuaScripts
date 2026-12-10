@@ -1,37 +1,37 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Wild_10501_DreamDialogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Wild_10501_DreamDialogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10501_DreamDialogue = {
 	behavior = {
 		useForRoute = true,
-		version = 18,
 		agenttype = "CombatAgent",
+		version = 18,
 		name = "ParmonBehaviorTree/SubTree/PBT_Wild_10501_DreamDialogue",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
 				type = "int",
+				value = "0",
 				name = "dialogueId"
 			},
 			{
-				value = "0",
 				const = 0,
 				type = "float",
+				value = "0",
 				name = "tRandomFloat"
 			},
 			{
-				value = "70008552",
 				const = 70008552,
 				type = "int",
+				value = "70008552",
 				name = "firstDialogueId"
 			},
 			{
-				value = "70008560",
 				const = 70008560,
 				type = "int",
+				value = "70008560",
 				name = "lastDialogueId"
 			}
 		},

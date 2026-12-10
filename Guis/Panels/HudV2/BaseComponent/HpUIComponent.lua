@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\HpUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\HpUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HpUIComponent")
 local ClientAbilityUtils = require("Utils.ClientAbilityUtils")
@@ -13,7 +13,7 @@ local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -31,6 +31,7 @@ local PetData = require("Data.pet_data")
 local PetPrototypeData = require("Data.pet_prototype_data")
 local GameStringCfgData = require("Data.gamestring_config_data")
 local BossRushUtils = require("Utils.BossRushUtils")
+local HpMaxLimitComp = require("Guis.Panels.HudV2.BaseComponent.HpMaxLimitComp")
 local FUSE_STATE = "FuseState"
 
 HpUIComponent.messages = {
@@ -50,12 +51,28 @@ HpUIComponent.messages = {
 		"onPlayerCombatStatusUpdate",
 		true
 	},
+	[MessageName.CONTROL_STATE_CHANGE] = {
+		"refreshPossessedState",
+		true
+	},
+	[MessageName.PET_EXPLORE_STATE_CHANGED] = {
+		"refreshPossessedState",
+		true
+	},
+	[MessageName.PET_CHANGE_REFRESH] = {
+		"refreshPossessedState",
+		true
+	},
 	[MessageName.FORCE_CONTROL_CHANGED] = {
 		"refreshFuseBtnVisible",
 		true
 	},
 	[MessageName.PET_HP_CHANGE] = {
 		"refreshPossessHp",
+		true
+	},
+	[MessageName.PET_RECOVERABLE_HP_MAX_RATIO_CHANGED] = {
+		"onRecoverableHpMaxRatioChange",
 		true
 	},
 	[MessageName.BREAK_POINT_CHANGE] = {
@@ -114,8 +131,12 @@ HpUIComponent.messages = {
 		"refreshStatusVisible",
 		true
 	},
+	[MessageName.MODIFY_PET_FORMATION] = {
+		"refreshPossessedState",
+		true
+	},
 	[MessageName.SHIELD_CHANGE] = {
-		"refreshShieldPoint",
+		"onShieldChange",
 		true
 	},
 	[MessageName.SHIELD_BREAK] = {
@@ -197,6 +218,10 @@ function HpUIComponent:onPossessedChange()
 	end
 end
 
+function HpUIComponent:onCtor()
+	self.hpMaxLimitComp = HpMaxLimitComp()
+end
+
 function HpUIComponent:findObjects()
 	self.statusVisibleInfo = {}
 	self.objectReference = self.transform:GetComponent("ObjectReference")
@@ -218,9 +243,18 @@ function HpUIComponent:findObjects()
 	self.normalUWidget = self.objectReference:GetRefValue("normalUWidget")
 	self.breakCountDown = self.objectReference:GetRefValue("breakUCountDown")
 	self.vxCountdownAnimation = self.objectReference:GetRefValue("vxCountdownAnimation")
+	self.breakInAnimation = self.objectReference:GetRefValue("breakInAnimation")
 	self.breakCountDownBarBreak = self.objectReference:GetRefValue("barBreakUHealthbar")
 	self.topLogoBuffUButton = self.objectReference:GetRefValue("topLogoBuffUButton")
 	self.petTip = self.objectReference:GetRefValue("petTip")
+	self.unlinkNode = self.objectReference:GetRefValue("unlinkNode")
+
+	self.hpMaxLimitComp:onBind(self.objectReference)
+
+	if self.topLogoBuffUButton then
+		self.topLogoBuffUButton:SetActive(true)
+		self.topLogoBuffUButton:SetActiveFastest(false)
+	end
 
 	self:m_resetShieldBarUI()
 end
@@ -281,11 +315,71 @@ function HpUIComponent:refreshPossessedState()
 end
 
 function HpUIComponent:refreshFuseText(isControllingPet)
+	local player = pg.me
+	local isQuickLink = isControllingPet and player and player:isQuickLinkControlling()
+
 	if isControllingPet then
 		ClientTextUtils.setText(self.fuseText, pg.getGameString("UNLINK"))
 	else
 		ClientTextUtils.setText(self.fuseText, pg.getGameString("LINK"))
 	end
+
+	local isWaiting = self.quickLinkState == QuickLinkState.WAIT or self.quickLinkState == QuickLinkState.BAN_LINK
+
+	if not isQuickLink then
+		self.unlinkNodeRequest = nil
+
+		if not isWaiting then
+			self:killQuickLinkPetTipAnim()
+		end
+
+		return
+	end
+
+	self:refreshStatusVisible()
+
+	if not isWaiting then
+		self.rootComponent:TryChangePage(FUSE_STATE, 3)
+	end
+
+	local container = self.unlinkNode
+
+	if IsNil(container) then
+		return
+	end
+
+	local loading = self.unlinkNodeRequest
+
+	if loading and loading.container == container and loading.player == player then
+		return
+	end
+
+	local request = {
+		container = container,
+		player = player
+	}
+
+	self.unlinkNodeRequest = request
+
+	container:SetUrlWithCallback("$UI_Node_HUD_Unlink.prefab", function(go)
+		if self.unlinkNodeRequest ~= request then
+			return
+		end
+
+		self.unlinkNodeRequest = nil
+
+		if self.unlinkNode ~= container or pg.me ~= player or IsNil(go) or not player:isQuickLinkControlling() then
+			return
+		end
+
+		local objectReference = go:GetComponent("ObjectReference")
+		local txtContent = objectReference:GetRefValue("txtContent")
+		local keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+
+		keyHotKeyContent:SetHotKeyPaths("Hud/SwitchPet")
+		ClientTextUtils.setText(txtContent, pg.getGameString("EXIT_TEMPORARY_LINK"))
+		self:refreshStatusVisible()
+	end)
 end
 
 function HpUIComponent:initView()
@@ -316,7 +410,7 @@ function HpUIComponent:initView()
 		function self.epListUList.luaRenderItem(button, index, data)
 			button:TryChangePage("state", data.state)
 
-			button:GetChild("Progress"):GetComponent("UImage").fillAmount = data.progress
+			button:GetComponent("ObjectReference"):GetRefValue("progressUImage").fillAmount = data.progress
 		end
 	end
 
@@ -336,6 +430,20 @@ function HpUIComponent:initView()
 end
 
 function HpUIComponent:onDestroy()
+	self.unlinkNodeRequest = nil
+
+	if self.specialTempEpFrameCb then
+		TimerManager.delFrameCb(self.specialTempEpFrameCb)
+
+		self.specialTempEpFrameCb = nil
+	end
+
+	self.specialTempEpBallBuffData = nil
+
+	self.hpMaxLimitComp:destroy()
+
+	self.bossHpLoadingContainer = nil
+
 	if self.refreshStatusTimer then
 		TimerManager.removeTimer(self.refreshStatusTimer)
 
@@ -383,6 +491,8 @@ function HpUIComponent:onCurCombatPetChange(msg)
 		return
 	end
 
+	self:refreshPossessedState()
+
 	if not pg.me.inTeammateView then
 		return
 	end
@@ -406,6 +516,10 @@ function HpUIComponent:onCurCombatPetChange(msg)
 	self:refreshControlState(player)
 
 	local showStatusEntity = self:getCurShowStatusEntity()
+
+	if self.myHp then
+		self:refreshBreakEffectEntity(showStatusEntity)
+	end
 
 	if msg and showStatusEntity and msg.newPetId ~= showStatusEntity.id then
 		self:refreshStatusVisible()
@@ -561,12 +675,30 @@ function HpUIComponent:getCurShowStatusEntity()
 	return showStatusEntity
 end
 
+function HpUIComponent:refreshBreakEffectEntity(entity)
+	local entityId = entity and entity.id
+
+	if self.breakEffectEntityId ~= entityId then
+		local clipName = "VX_Node_HUD_HP_Break_In"
+		local animation = self.breakInAnimation
+
+		if animation:IsPlaying(clipName) then
+			UIUtils.SampleAnimation(animation, animation:GetClip(clipName).length, clipName)
+			animation:Stop(clipName)
+		end
+
+		self.breakEffectEntityId = entityId
+	end
+end
+
 function HpUIComponent:refreshStatus(needReset)
 	if not self.myHp then
 		return
 	end
 
 	local showStatusEntity = self:getCurShowStatusEntity()
+
+	self:refreshBreakEffectEntity(showStatusEntity)
 
 	if not showStatusEntity then
 		return
@@ -578,7 +710,8 @@ function HpUIComponent:refreshStatus(needReset)
 	self:refreshBuff(showStatusEntity)
 	self:refreshBp({
 		entity = showStatusEntity
-	})
+	}, true)
+	self.hpMaxLimitComp:refresh(showStatusEntity, nil, needReset)
 end
 
 function HpUIComponent:refreshCanCombine()
@@ -641,6 +774,10 @@ function HpUIComponent:onShieldBreak(entity)
 	local pawn = self:getCurShowStatusEntity() or pg.pawn
 
 	if pawn and entity and pawn.id == entity.id then
+		if pawn.shieldDataList and pawn.shieldDataList:getCurPoint(pawn) > 0 then
+			return
+		end
+
 		if self.maskUWidget then
 			self.maskUWidget:InvokeCallback(CS.XGUI.EInvokeTime.Custom2)
 
@@ -656,7 +793,7 @@ function HpUIComponent:onShieldBreak(entity)
 				self.maskUWidget:SetActive(false)
 			end)
 		elseif self.myShield then
-			self.rootComponent:TryChangePage("shield", 0)
+			self.rootComponent:TryChangePage("Shield", 0)
 
 			if self.delayHideShiedTimer then
 				TimerManager.removeTimer(self.delayHideShiedTimer)
@@ -764,8 +901,14 @@ function HpUIComponent:refreshEp(pawn)
 end
 
 function HpUIComponent:refreshEpBoss()
+	local container = self.changeBossHpUContainer
+
+	if IsNil(container) or not pg.me then
+		return
+	end
+
 	if pg.me.space and pg.me.space:isRacingDungeon() then
-		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
+		LuaUIUtils.setUIVisible(container, false)
 
 		return
 	end
@@ -774,10 +917,26 @@ function HpUIComponent:refreshEpBoss()
 		local curEp = pg.me.rogueCombatData[AbilityConst.ROGUE_BATTLE_DATA_KEY.SKILL_EP] or 0
 		local maxEp = pg.me.rogueCombatData[AbilityConst.ROGUE_BATTLE_DATA_KEY.SKILL_EP_MAX] or 100
 
-		if self.changeBossHpUContainer.content == nil then
-			self.changeBossHpUContainer:SetActive(true)
-			self.changeBossHpUContainer:LoadDefaultUrlManually(function()
-				self:refreshEpBoss()
+		if not container:CheckURLLoaded() then
+			if self.bossHpLoadingContainer == container then
+				return
+			end
+
+			local view = self.view
+
+			self.bossHpLoadingContainer = container
+			container.forceSyncLoad = false
+
+			container:LoadDefaultUrlManually(function(content)
+				if self.bossHpLoadingContainer ~= container then
+					return
+				end
+
+				self.bossHpLoadingContainer = nil
+
+				if NotNil(content) and NotNil(container) and view and self.view == view and not view._destroyed and self.changeBossHpUContainer == container and container.content == content then
+					self:refreshEpBoss()
+				end
 			end)
 
 			return
@@ -947,7 +1106,7 @@ function HpUIComponent:isShowingPetStatusEntity(entity)
 	return pg.me and (pg.me:isControllingPet() or pg.me:isControllingEgg() or Utils.isPet(entity) or Utils.isPet(pg.pawn))
 end
 
-function HpUIComponent:refreshBp(data)
+function HpUIComponent:refreshBp(data, buffRefreshed)
 	local entity = data.entity
 	local deltaBp = data.deltaBp
 	local info = Utils.getEntityBreakInfo(entity)
@@ -965,7 +1124,9 @@ function HpUIComponent:refreshBp(data)
 	if showBreakBar then
 		self.breakUHealthbar:SetActive(self.breakState == UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER or not info.inBreakStatus and self.breakState == nil)
 	else
-		self:refreshBuff()
+		if not buffRefreshed then
+			self:refreshBuff()
+		end
 
 		self.breakState = nil
 
@@ -979,11 +1140,12 @@ function HpUIComponent:refreshBp(data)
 
 		if info.breakBuffFreezeTime ~= 0 then
 			self.breakCountDown:SetActive(true)
-			self.breakCountDown:Play(math.max(info.breakEndTime - info.breakBuffFreezeTime), 0.01)
-			self.breakCountDown:Stop()
+
+			self.breakCountDownBarBreak.maxHp = info.breakTime
+
+			BuffUIUtils.updateBreakCountDown(self.breakCountDown, info)
 
 			self.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
-			self.breakCountDownBarBreak.hp = 0
 		elseif ToBool(info.breakRecoverEndTime) then
 			self.breakCountDown:SetActive(false)
 
@@ -1004,16 +1166,13 @@ function HpUIComponent:refreshBp(data)
 			self.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER
 		else
 			self.breakCountDown:SetActive(true)
-
-			if self.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK then
-				self.vxCountdownAnimation:Play("VX_Node_HUD_HP_BOSS_Break_Loop")
-			end
-
 			self:setBp(0, 0, info.breakTime)
-			self.breakCountDown:Play(math.min(info.breakTime, info.breakEndTime - pg.me:getGameTime()))
+
+			self.breakCountDownBarBreak.maxHp = info.breakTime
+
+			BuffUIUtils.updateBreakCountDown(self.breakCountDown, info)
 
 			self.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
-			self.breakCountDownBarBreak.hp = 0
 		end
 	else
 		if self.breakState then
@@ -1120,29 +1279,79 @@ function HpUIComponent:onTeammateViewChange()
 end
 
 function HpUIComponent:onSpecialTemporaryEpChanged(data)
+	if not self.specialTempEpBallBuffData then
+		return
+	end
+
+	self:clearSpecialTemporaryEp(data.buffInsId)
+
 	if data.enable then
-		local delayTime = data.fadeTime
-		local interval = data.fadeInterval
+		local buffData = data.buff.buffData
 
-		self.specialTempEpBallBuffData[data.buffInsId] = TimerManager.addTimer(delayTime, function()
-			local tempEpBall = self:getUnMarkedEpBalls(data.epCount)
+		if not buffData or data.buff.isDestroyed or buffData.instanceId ~= data.buffInsId then
+			return
+		end
 
-			if self.specialTempEpBallBuffData[data.buffInsId] then
-				TimerManager.removeTimer(self.specialTempEpBallBuffData[data.buffInsId])
+		self.specialTempEpBallBuffData[data.buffInsId] = {
+			buff = data.buff,
+			epCount = data.epCount,
+			interval = data.fadeInterval,
+			nextRemaining = data.buff:getDisplayRemainingTime() - data.fadeTime
+		}
+
+		if not self.specialTempEpFrameCb then
+			self.specialTempEpFrameCb = TimerManager.addRepeatNextFrameCb(function()
+				self:tickSpecialTemporaryEp()
+			end)
+		end
+	end
+end
+
+function HpUIComponent:clearSpecialTemporaryEp(instanceId)
+	local states = self.specialTempEpBallBuffData
+	local old = states[instanceId]
+
+	if old and old.balls then
+		for _, ball in ipairs(old.balls) do
+			if NotNil(ball) then
+				ball.renderOpacity = 1
 			end
+		end
+	end
 
-			self.specialTempEpBallBuffData[data.buffInsId] = TimerManager.addRepeatTimer(interval, function()
-				for _, epBall in ipairs(tempEpBall) do
-					if NotNil(epBall) then
-						epBall.renderOpacity = 1 - epBall.renderOpacity
+	states[instanceId] = nil
+
+	if not next(states) and self.specialTempEpFrameCb then
+		TimerManager.delFrameCb(self.specialTempEpFrameCb)
+
+		self.specialTempEpFrameCb = nil
+	end
+end
+
+function HpUIComponent:tickSpecialTemporaryEp()
+	for instanceId, state in pairs(self.specialTempEpBallBuffData) do
+		local buffData = state.buff.buffData
+
+		if not buffData or state.buff.isDestroyed or buffData.instanceId ~= instanceId then
+			self:clearSpecialTemporaryEp(instanceId)
+		else
+			local remaining = state.buff:getDisplayRemainingTime()
+
+			if remaining <= state.nextRemaining and remaining ~= state.lastRemaining then
+				state.lastRemaining = remaining
+				state.nextRemaining = remaining - state.interval
+
+				if not state.balls then
+					state.balls = self:getUnMarkedEpBalls(state.epCount)
+				end
+
+				for _, ball in ipairs(state.balls) do
+					if NotNil(ball) then
+						ball.renderOpacity = 1 - ball.renderOpacity
 					end
 				end
-			end)
-		end)
-	elseif self.specialTempEpBallBuffData[data.buffInsId] then
-		TimerManager.removeTimer(self.specialTempEpBallBuffData[data.buffInsId])
-
-		self.specialTempEpBallBuffData[data.buffInsId] = nil
+			end
+		end
 	end
 end
 
@@ -1223,6 +1432,8 @@ function HpUIComponent:refreshFuseBtnVisible(forceRefreshFuse)
 
 		LuaUIUtils.setUIVisible(self.possessedBtn, fuseBtnVisible)
 	end
+
+	LuaUIUtils.setUIVisible(self.unlinkNode, fuseBtnVisible)
 end
 
 function HpUIComponent:showEmoji(petIdx, emojiName)
@@ -1297,23 +1508,28 @@ end
 
 function HpUIComponent:refreshPossessHp(petIdx, ov, nv)
 	local player = pg.me
+	local isCurrentPet = petIdx < 0 or petIdx == player.curIndex
 
-	if petIdx < 0 or petIdx == player.curIndex then
-		self:refreshHp(nil, true)
+	if not player:FALLEN_ST() then
+		if isCurrentPet then
+			self:refreshHp(nil, true)
+		elseif player.space and player.space.supportPetMode == Const.SpaceSupportPetMode.RealControl then
+			local mainCombatPet = player.petPrepareList[1] and pg.getEntity(player.petPrepareList[1])
 
+			self:refreshHp(mainCombatPet, true)
+		elseif player:isControllingEgg() then
+			local mainCombatPet = player.petPrepareList[1] and pg.getEntity(player.petPrepareList[1]) or player
+
+			self:refreshHp(mainCombatPet, true)
+		end
+	end
+
+	if isCurrentPet then
 		local curPet = player:getCurPetEntity()
 
 		if curPet then
 			curPet.eventEmitter:emit(EventConst.TOPLOGO_HEALTH_POINT, ov, nv)
 		end
-	elseif player.space and player.space.supportPetMode == Const.SpaceSupportPetMode.RealControl then
-		local mainCombatPet = pg.me.petPrepareList[1] and pg.getEntity(pg.me.petPrepareList[1])
-
-		self:refreshHp(mainCombatPet, true)
-	elseif player:isControllingEgg() then
-		local mainCombatPet = pg.me.petPrepareList[1] and pg.getEntity(pg.me.petPrepareList[1]) or pg.me
-
-		self:refreshHp(mainCombatPet, true)
 	end
 end
 
@@ -1330,29 +1546,9 @@ function HpUIComponent:refreshEntityBp(data)
 end
 
 function HpUIComponent:onExtraTempPetStateChange()
-	if pg.me.space and pg.me.space:isRacingDungeon() then
-		self:setEpListVisible(not pg.me:EXTRA_TEMP_PET_ST())
-		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
-
-		return
-	end
-
-	if not pg.me:EXTRA_TEMP_PET_ST() then
-		self:setEpListVisible(true)
-		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, false)
-	else
-		if not self.changeBossHpUContainer.content then
-			self.changeBossHpUContainer:SetActive(true)
-			self.changeBossHpUContainer:LoadDefaultUrlManually(function()
-				self:refreshEpBoss()
-			end)
-		else
-			self:refreshEpBoss()
-		end
-
-		self:setEpListVisible(false)
-		LuaUIUtils.setUIVisible(self.changeBossHpUContainer, true)
-	end
+	self:setEpListVisible(not pg.me:EXTRA_TEMP_PET_ST())
+	self:refreshEpBoss()
+	self:refreshPossessedState()
 end
 
 function HpUIComponent:onControlEntity(switchInfo)
@@ -1639,16 +1835,11 @@ end
 
 function HpUIComponent:hideQuickLinkPromptAnim(result)
 	self:killQuickLinkProcessAnim()
-
-	if result then
-		self.rootComponent:TryChangePage(FUSE_STATE, 1)
-	else
-		self:killQuickLinkPetTipAnim()
-	end
+	self:killQuickLinkPetTipAnim()
 end
 
 function HpUIComponent:exitQuickLinkRunningAnim()
-	self.rootComponent:TryChangePage(FUSE_STATE, 1)
+	self:killQuickLinkPetTipAnim()
 end
 
 function HpUIComponent:showQuickLinkPromptAnim(info)
@@ -1676,6 +1867,13 @@ function HpUIComponent:killQuickLinkProcess()
 end
 
 function HpUIComponent:killQuickLinkPetTipAnim()
+	if pg.me and pg.me:isQuickLinkControlling() then
+		self.rootComponent:TryChangePage(FUSE_STATE, 3)
+		self:refreshFuseText(true)
+
+		return
+	end
+
 	local showStatusEntity = self:getCurShowStatusEntity()
 
 	if showStatusEntity ~= nil then
@@ -1692,6 +1890,14 @@ function HpUIComponent:killQuickLinkProcessAnim()
 
 		progress:KillProcessAnim()
 	end
+end
+
+function HpUIComponent:onRecoverableHpMaxRatioChange(data)
+	self.hpMaxLimitComp:onRatioChange(self:getCurShowStatusEntity(), data)
+end
+
+function HpUIComponent:onClose()
+	self.hpMaxLimitComp:destroy()
 end
 
 function HpUIComponent:onSceneLoaded()
@@ -1733,6 +1939,18 @@ end
 
 function HpUIComponent:playHideAnim()
 	return
+end
+
+function HpUIComponent:onShieldChange(entity)
+	if not entity or not entity.isMainPlayer and not entity.isMainPet then
+		return
+	end
+
+	local pawn = self:getCurShowStatusEntity()
+
+	if pawn and pawn.id == entity.id then
+		self:refreshShieldPoint(pawn)
+	end
 end
 
 return HpUIComponent

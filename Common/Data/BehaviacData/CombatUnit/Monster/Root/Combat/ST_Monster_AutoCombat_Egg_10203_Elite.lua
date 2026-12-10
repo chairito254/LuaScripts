@@ -1,147 +1,147 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10203_Elite.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10203_Elite.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10203_Elite = {
 	behavior = {
 		useForRoute = false,
+		version = 153,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10203_Elite",
-		version = 153,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "disToTgtForSkillMon",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "goBackDist",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "50",
 				name = "MeleeA1",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "50",
 				name = "MeleeA2",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "50",
 				name = "RangedA1",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "50",
 				name = "RangedA2",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "0",
 				name = "RangedB1",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "RangedB2",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "50",
 				name = "MeleeB1",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "50",
 				name = "MeleeB2",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "50",
 				name = "MeleeB3",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "0",
 				name = "RangedC1",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "20",
 				name = "RangedC2",
+				const = 20,
 				type = "int",
-				const = 20
+				value = "20"
 			},
 			{
-				value = "20",
 				name = "RangedC3",
+				const = 20,
 				type = "int",
-				const = 20
+				value = "20"
 			},
 			{
-				value = "0",
 				name = "Ex1",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "50",
 				name = "Ex2",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			},
 			{
-				value = "100",
 				name = "Ex3",
+				const = 100,
 				type = "int",
-				const = 100
+				value = "100"
 			},
 			{
-				value = "false",
 				name = "hasUsedEx",
+				const = false,
 				type = "bool",
-				const = false
+				value = "false"
 			},
 			{
-				value = "0",
 				name = "wyv",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "50",
 				name = "RangeA3",
+				const = 50,
 				type = "int",
-				const = 50
+				value = "50"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "281",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -163,8 +163,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 				},
 				{
 					node = {
-						class = "Condition",
 						id = "280",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -186,8 +186,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "1413",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -223,15 +223,15 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "1426",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "1428",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -289,8 +289,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "1429",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -330,8 +330,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "1430",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -359,8 +359,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -378,15 +378,15 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 						children = {
 							{
 								node = {
-									class = "IfElse",
 									id = "1447",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "1431",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "GreaterEqual"
@@ -413,15 +413,15 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "1451",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Action",
 															id = "1448",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -479,15 +479,15 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "1457",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "1449",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -527,8 +527,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "1450",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -559,15 +559,15 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "1452",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "1454",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Greater"
@@ -589,8 +589,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "1456",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -648,8 +648,8 @@ local ST_Monster_AutoCombat_Egg_10203_Elite = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "1436",
+															class = "Action",
 															properties = {
 																{
 																	Method = {

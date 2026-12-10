@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UICtrl = require("Guis.UICtrl")
@@ -33,13 +33,13 @@ local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
 local RAINBOW_COLLECTION_ID = 4
 local ICON_TYPE_BY_RESPONSE_FUNC = {
+	profilePage = 1,
 	addFriend = 1,
-	openFriendTree = 1,
-	profilePage = 1
+	openFriendTree = 1
 }
 local TEAM_FOLLOW_ICON_CONFIG_KEY_BY_RESPONSE_FUNC = {
-	inviteTeamFollow = "INVITE_TEAM_FOLLOW",
-	joinTeamFollow = "JOIN_TEAM_FOLLOW"
+	joinTeamFollow = "JOIN_TEAM_FOLLOW",
+	inviteTeamFollow = "INVITE_TEAM_FOLLOW"
 }
 
 InfoPlayerCardCtrl.messages = {
@@ -365,17 +365,17 @@ end
 
 function InfoPlayerCardCtrl:setPlayerBaseInfo()
 	local data = {
-		showAvatarFrame = true,
-		showAvatar = true,
 		isEquip = false,
 		isLock = false,
+		showAvatarFrame = true,
+		showAvatar = true,
 		avatarIconId = self.playerInfo.headIcon,
 		avatarFrameIconId = self.playerInfo.headFrame
 	}
 
 	LuaUIUtils.renderPlayerAvatar(self.view.headBtn, data)
 	LuaUIUtils.refreshPlayerNewbieButton(self.view.infoPlayerPanelObjectReference, self.playerInfo, true)
-	self:renderPlayerSparkButton(false)
+	self:renderPlayerSparkGatherButton()
 
 	local playerName = LuaUIUtils.getPlayerDisplayName(self.playerInfo.uid, self.playerInfo.playerName, true)
 	local _h = InfoPlayerCardCtrl._platformHooks
@@ -402,8 +402,9 @@ function InfoPlayerCardCtrl:setPlayerBaseInfo()
 		self.view.infoPlayerCardWidget:TryChangePage("Gender", 2)
 	end
 
-	local playerSignText = self.playerInfo.showSignature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or self.playerInfo.showSignature
+	local playerSignText = ClientTextUtils.removeRichText(self.playerInfo.showSignature)
 
+	playerSignText = playerSignText == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or playerSignText
 	playerSignText = _h and _h.setPlayerBaseInfoSign and _h.setPlayerBaseInfoSign(self, playerSignText) or playerSignText
 
 	ClientTextUtils.setText(self.view.playerSignText, playerSignText)
@@ -451,8 +452,36 @@ function InfoPlayerCardCtrl:refreshBadgeList()
 	self.view.listBadgeUList:SetList(badgeData)
 end
 
-function InfoPlayerCardCtrl:renderPlayerSparkButton(playSparkAnimation)
-	LuaUIUtils.renderPlayerSparkButton(self.view.infoPlayerPanelObjectReference, self.playerInfo.uid, LuaUIUtils.PLAYER_AVATAR_TYPE.CHAT, playSparkAnimation, CallbackHandler(self, "close"))
+function InfoPlayerCardCtrl:renderPlayerSparkGatherButton()
+	local sparkGatherUButton = self.view.sparkGatherUButton
+	local playerUid = self.playerInfo.uid
+	local isFriend = pg.game.chat:checkFriendList(playerUid)
+	local sparkNum = 0
+
+	if isFriend then
+		sparkNum = LuaUIUtils.getPlayerSparkInfo(playerUid)
+	end
+
+	sparkGatherUButton.gameObject:SetActiveEx(sparkNum > 0)
+
+	if sparkNum <= 0 then
+		sparkGatherUButton.luaRenderTooltip = nil
+
+		return
+	end
+
+	local streakDays, _, sparkPage, grayOutPage = LuaUIUtils.getPlayerSparkInfo(playerUid)
+
+	ClientTextUtils.setText(self.view.sparkGatherUSDFText, streakDays)
+	sparkGatherUButton:TryChangePage("Spark", sparkPage)
+
+	if grayOutPage ~= nil then
+		sparkGatherUButton:TryChangePage("GrayOut", grayOutPage)
+	end
+
+	function sparkGatherUButton.luaRenderTooltip(triggerButton, tooltip)
+		LuaUIUtils.renderPlayerSparkTooltip(triggerButton, tooltip, playerUid, CallbackHandler(self, "close"))
+	end
 end
 
 function InfoPlayerCardCtrl:refreshPlayerSpark(playerUid)
@@ -460,7 +489,7 @@ function InfoPlayerCardCtrl:refreshPlayerSpark(playerUid)
 		return
 	end
 
-	self:renderPlayerSparkButton(true)
+	self:renderPlayerSparkGatherButton()
 end
 
 function InfoPlayerCardCtrl:setInteractList()

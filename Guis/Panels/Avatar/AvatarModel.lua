@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarModel.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -533,9 +533,9 @@ function AvatarModel:getMakeUpList(originConfig, groupKey, body, kindKey)
 end
 
 AvatarModel.ADJUST_TYPE = {
+	LEFT = 0,
 	RIGHT = 2,
-	BOTH = 1,
-	LEFT = 0
+	BOTH = 1
 }
 
 function AvatarModel:getGroupData(originConfig, key1)

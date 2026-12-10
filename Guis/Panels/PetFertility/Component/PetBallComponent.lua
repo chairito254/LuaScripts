@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\Component\\PetBallComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\Component\\PetBallComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -51,7 +51,6 @@ function PetBallComponent:findObjects()
 	self.btnCleanFilterUButton = self.objectReference:GetRefValue("btnCleanFilterUButton")
 	self.btnFilter1UButton = self.objectReference:GetRefValue("btnFilter1UButton")
 	self.btnFilter2UButton = self.objectReference:GetRefValue("btnFilter2UButton")
-	self.btnFeedUButton = self.objectReference:GetRefValue("btnFeedUButton")
 	self.feedBarUComponent = self.objectReference:GetRefValue("feedBarUComponent")
 	self.btnCancelUButton = self.objectReference:GetRefValue("btnCancelUButton")
 	self.iconUImage = self.objectReference:GetRefValue("iconUImage")
@@ -123,10 +122,6 @@ function PetBallComponent:initView()
 
 	function self.btnCleanFilterUButton.luaClick()
 		self:endFilter()
-	end
-
-	function self.btnFeedUButton.luaClick()
-		self:onFeedClick()
 	end
 
 	function self.btnCancelUButton.luaClick()
@@ -259,16 +254,6 @@ function PetBallComponent:onMenuBtnClick()
 	self.menuPreviewBallIndex = self.model:getCurPetBallIndex()
 
 	self:onPreviewBallIndexChanged()
-end
-
-function PetBallComponent:onFeedClick()
-	self.petBallPreviewScene:playTimeline(self.model.TIMELINE_INDEX.FocusGJLeft, nil)
-	self.root:TryChangePage("BallState", 4)
-	self.ctrl.petFeedComponent:openPetFeedPanel()
-end
-
-function PetBallComponent:onPetFeedBack()
-	self:refreshFeedState()
 end
 
 function PetBallComponent:backToSelectPage(whichPanel)
@@ -500,10 +485,14 @@ function PetBallComponent:renderPetItem(button, index, data, cb)
 	button:TryChangePage("select", select)
 
 	if data.isEmpty then
+		LuaUIUtils.hidePetHeadAddons(button)
+
 		return
 	end
 
-	LuaUIUtils.renderPetHead(button, data)
+	LuaUIUtils.renderPetHead(button, data, {
+		addonComponent = self
+	})
 
 	if data.id == self.currentPetId then
 		select = 1

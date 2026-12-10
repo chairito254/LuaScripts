@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerPause\\TowerPauseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerPause\\TowerPauseCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TowerPauseCtrl")
 local MessageName = require("Const.MessageName")

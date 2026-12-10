@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTrapEventComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTrapEventComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ClientConst = require("Const.ClientConst")
@@ -16,9 +16,10 @@ local PetConfigData = require("Data.pet_config_data")
 local PetRandomTextData = require("Data.pet_random_text_data")
 local TimerManager = require("Core.Timer.TimerManager")
 local DialogueConst = require("Const.DialogueConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local lume = require("Core.Common.lume")
 local Time = require("Core.Common.Time")
+local DialogueUtils = require("Utils.DialogueUtils")
 local ClientTrapEventComponent = Class.Component("ClientTrapEventComponent")
 local DEFAULT_BUBBLE_DISTANCE = 8
 local DEFAULT_BUBBLE_CD = 10
@@ -331,6 +332,10 @@ function ClientTrapEventComponent:tryDoTrapByInfo(trapInfo)
 end
 
 function ClientTrapEventComponent:tryTriggerDialogue(dialogueId)
+	if ClientUtils.isFullScreenVisible() == true then
+		return
+	end
+
 	local showDialogueId
 
 	if pg.me.npcDialogueBubbleId then
@@ -383,30 +388,86 @@ function ClientTrapEventComponent:tryTriggerBubbleGroup(interId)
 end
 
 function ClientTrapEventComponent:onNpcInteractBubbleGroup(interId)
-	self.dialogueTimer = nil
+	local bubbleGroup = BubbleGroupData[interId]
+	local scheduleTime = 0
 
-	for i = 1, #BubbleGroupData[interId] do
-		if table.contains(BubbleGroupData[interId][i].staticIds, self.staticId) and self:calDialogueDistance() == true then
-			self.bubbleGroupTimerIds[#self.bubbleGroupTimerIds + 1] = TimerManager.addTimer(BubbleGroupData[interId][i].time, function()
-				if BubbleGroupData[interId][i].text ~= nil and self:calDialogueDistance() == true then
-					TimerManager.removeTimer(self.dialogueTimer)
+	for i = 1, #bubbleGroup do
+		local bubbleItem = bubbleGroup[i]
+		local startTime = bubbleItem.time or 0
+		local actualTime = startTime + scheduleTime
+
+		if self:matchBubbleGroupItem(bubbleItem) and self:calDialogueDistance() == true then
+			self.bubbleGroupTimerIds[#self.bubbleGroupTimerIds + 1] = TimerManager.addTimer(actualTime, function()
+				if bubbleItem.text ~= nil and self:calDialogueDistance() == true then
+					self:playBubbleGroupVoice(interId, i)
 					self:emitGroupBubble(interId, i)
-
-					self.dialogueTimer = TimerManager.addTimer(BubbleGroupData[interId][i].duration, function()
-						self.eventEmitter:emit(EventConst.TOPLOGO_DIALOGUE, false, DialogueConst.CUSTOM_BUBBLE_DIALOGUE_ID, nil)
-					end)
 				end
 
-				if BubbleGroupData[interId][i].anim ~= nil and self.playAnimation then
-					if BubbleGroupData[interId][i].anim[2] ~= nil and BubbleGroupData[interId][i].anim[2] == 0 then
-						self:playAnimation(BubbleGroupData[interId][i].anim[1])
-					elseif BubbleGroupData[interId][i].anim[2] ~= nil and BubbleGroupData[interId][i].anim[2] == 1 then
-						self:playAnimation(BubbleGroupData[interId][i].anim[1], true)
+				if bubbleItem.anim ~= nil and self.playAnimation then
+					if bubbleItem.anim[2] ~= nil and bubbleItem.anim[2] == 0 then
+						self:playAnimation(bubbleItem.anim[1])
+					elseif bubbleItem.anim[2] ~= nil and bubbleItem.anim[2] == 1 then
+						self:playAnimation(bubbleItem.anim[1], true)
 					end
 				end
 			end)
 		end
+
+		local actualDuration = self:getBubbleGroupDuration(interId, i)
+		local configDuration = bubbleItem.duration or DialogueConst.CUSTOM_BUBBLE_DEFAULT_DURATION
+
+		scheduleTime = scheduleTime + (actualDuration - configDuration)
 	end
+end
+
+function ClientTrapEventComponent:matchBubbleGroupItem(bubbleItem)
+	if bubbleItem == nil or bubbleItem.staticIds == nil then
+		return nil
+	end
+
+	return table.contains(bubbleItem.staticIds, self.staticId)
+end
+
+function ClientTrapEventComponent:playBubbleGroupVoice(interId, index)
+	local bubbleItem = BubbleGroupData[interId][index]
+
+	if bubbleItem == nil or bubbleItem.audioName == nil then
+		return
+	end
+
+	local emitter = self.eModel and self.eModel.audioEmitter
+
+	if self.bubbleGroupVoiceName ~= nil then
+		pg.game.audio:stopEvent(self.bubbleGroupVoiceName, emitter)
+	end
+
+	self.bubbleGroupVoiceName = bubbleItem.audioName
+
+	pg.game.audio:playEvent(bubbleItem.audioName, emitter)
+end
+
+function ClientTrapEventComponent:getBubbleGroupDuration(interId, index)
+	local bubbleItem = BubbleGroupData[interId][index]
+
+	if bubbleItem == nil then
+		return DialogueConst.CUSTOM_BUBBLE_DEFAULT_DURATION
+	end
+
+	if bubbleItem.audioName ~= nil then
+		local audioDuration = pg.game.audio.mgrInst.soundFactory:GetDuration(bubbleItem.audioName) or 0
+
+		if audioDuration >= 0.01 then
+			return audioDuration
+		end
+	end
+
+	local textDuration = DialogueUtils.getDialogueDuration(nil, bubbleItem.text, 1)
+
+	if textDuration and textDuration > 0 then
+		return textDuration
+	end
+
+	return bubbleItem.duration or DialogueConst.CUSTOM_BUBBLE_DEFAULT_DURATION
 end
 
 function ClientTrapEventComponent:calDialogueDistance()
@@ -427,7 +488,12 @@ function ClientTrapEventComponent:emitGroupBubble(interId, index)
 		return
 	end
 
-	self.eventEmitter:emit(EventConst.TOPLOGO_DIALOGUE, true, DialogueConst.CUSTOM_BUBBLE_DIALOGUE_ID, BubbleGroupData[interId][index].text)
+	local bubbleItem = BubbleGroupData[interId][index]
+	local duration = self:getBubbleGroupDuration(interId, index)
+
+	self.eventEmitter:emit(EventConst.TOPLOGO_DIALOGUE, true, DialogueConst.CUSTOM_BUBBLE_DIALOGUE_ID, bubbleItem.text, nil, nil, nil, {
+		duration = duration
+	})
 end
 
 function ClientTrapEventComponent:triggerExtraBubbleEvent(distance)
@@ -449,7 +515,7 @@ function ClientTrapEventComponent:getEntityBubbleData()
 
 	if self.staticSceneEntityData and self.staticSceneEntityData.trapDialogueId then
 		ret = {
-			distance = self.staticSceneEntityData.trapDialogueDist,
+			distance = self.staticSceneEntityData.trapDialogueDist or 0,
 			bubbleId = self.staticSceneEntityData.trapDialogueId,
 			cd = self.staticSceneEntityData.trapDialogueCd
 		}
@@ -643,7 +709,8 @@ function ClientTrapEventComponent:destroy()
 		TimerManager.removeTimer(timerId)
 	end
 
-	TimerManager.removeTimer(self.dialogueTimer)
+	self.bubbleGroupVoiceName = nil
+
 	self:onLeaveTrapEventTrigger()
 	self:destroyListeners()
 

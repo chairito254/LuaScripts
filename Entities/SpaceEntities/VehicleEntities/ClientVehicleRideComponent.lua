@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicleRideComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicleRideComponent.lua
 
 local Class = require("Core.Framework.Class")
 local NoticeDef = require("Common.NoticeDef")
@@ -6,6 +6,12 @@ local MessageName = require("Const.MessageName")
 local SpecialVehicleRideConst = require("Common.Const.SpecialVehicleRideConst")
 local RideState = SpecialVehicleRideConst.RideState
 local MotionState = SpecialVehicleRideConst.MotionState
+local AutoExitTipEvents = {
+	snow_sled_airborne = true,
+	FALL = true,
+	snow_sled_handle_unreachable = true,
+	driver_ground_lost = true
+}
 local ClientVehicleRideComponent = Class.Component("ClientVehicleRideComponent")
 
 function ClientVehicleRideComponent:ctor()
@@ -138,6 +144,10 @@ function ClientVehicleRideComponent:requestVehicleRideExit(driver, requestId, ev
 	self:applyVehicleRideMotionState(MotionState.IDLE)
 	self:refreshVehicleRideControllerAuthority()
 	driver:serverMsg("RPC_CS_ExitVehicleRide", self.actorId, self.vehicleRideSessionId, requestId, event)
+
+	if driver.isMainAuthority and AutoExitTipEvents[event] then
+		pg.global.ui.tips:showTextTip(pg.getGameString("VEHICLE_RIDE_EXIT_GROUND_LOST"))
+	end
 end
 
 function ClientVehicleRideComponent:clearVehicleRideExitPending(driverActorId)
@@ -211,8 +221,8 @@ end
 function ClientVehicleRideComponent:applyVehicleRideMotionState(motionState)
 	local featureVehicle = self.featureVehicle
 
-	if featureVehicle and featureVehicle.SetRemoteMotionState then
-		featureVehicle:SetRemoteMotionState(self.vehicleRideDriverActorId, motionState)
+	if featureVehicle and featureVehicle.OnRideMotionState then
+		featureVehicle:OnRideMotionState(self.vehicleRideDriverActorId, motionState)
 	end
 
 	if self.setSpecialVehicleRideBodyMotionState then

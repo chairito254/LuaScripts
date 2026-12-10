@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MapAreaFilter\\MapAreaFilterCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MapAreaFilter\\MapAreaFilterCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -25,7 +25,7 @@ function MapAreaFilterCtrl:addListener()
 
 	function self.view.confirmBtn.luaClick()
 		if self.isDirty then
-			pg.game.map:saveMapAreaSelectedSetting(self.selectedAreaIds)
+			pg.game.map:saveMapAreaSelectedSetting(self.selectedAreaIds, self.filterMainType)
 		end
 
 		self:dismiss()
@@ -60,7 +60,8 @@ end
 function MapAreaFilterCtrl:init(info)
 	self.nationId = info[1]
 	self.callback = info[2]
-	self.selectedAreaIds = pg.game.map:getMapAreaSelectedSetting()
+	self.filterMainType = info[3]
+	self.selectedAreaIds = pg.game.map:getMapAreaSelectedSetting(self.filterMainType)
 
 	self:initCountry()
 end

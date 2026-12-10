@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\WeekWishComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\WeekWishComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("WeekWishComponent")
 local Class = require("Core.Framework.Class")
@@ -19,7 +19,7 @@ function WeekWishComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.rootWidget = self.objectReference:GetRefValue("rootWidget")
 	self.listPetUList = self.objectReference:GetRefValue("listPetUList")
 	self.txtBeginTipsUBaseText = self.objectReference:GetRefValue("txtBeginTipsUBaseText")

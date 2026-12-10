@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetFirstMeetScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetFirstMeetScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -70,6 +70,7 @@ function PetFirstMeetScene:showPet(templateId, label, firstShowData, shinyStyle)
 	local contentData = PetResearchUtils.getPetResearchContent(templateId)
 	local scale = (contentData.scale or 1) * scaleFT
 
+	scale = self:framePetPreview(templateId, scale, self.petScaleTransform.position)
 	self.petScaleTransform.localScale = Vector3(scale, scale, scale)
 	self.petPosTransform.localPosition = Vector3(firstShowData.offset[1], firstShowData.offset[2], firstShowData.offset[3])
 

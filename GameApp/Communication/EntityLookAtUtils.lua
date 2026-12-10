@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\EntityLookAtUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\EntityLookAtUtils.lua
 
 local NpcDialogueData = require("Data.npc_dialogue_data")
 local M = {}
@@ -152,7 +152,7 @@ function M.doModifyLookAt()
 
 				if destEntity ~= nil then
 					if srcEnt.lookAtRole then
-						srcEnt:lookAtRole(destEntity, nil, duration)
+						srcEnt:lookAtRole(destEntity, false, duration)
 					end
 				elseif srcEnt.cancelLookAtRole then
 					srcEnt:cancelLookAtRole(duration)

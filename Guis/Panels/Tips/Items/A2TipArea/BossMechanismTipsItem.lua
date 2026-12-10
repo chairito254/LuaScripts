@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossMechanismTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossMechanismTipsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -88,6 +88,22 @@ end
 
 function BossMechanismTipsItem:onClearRunningList(force)
 	self:clearRecycleRunningList(force)
+end
+
+function BossMechanismTipsItem:hideById(id)
+	for i = #self.dataQueue, 1, -1 do
+		if self.dataQueue[i].uniqueId == id then
+			table.remove(self.dataQueue, i)
+		end
+	end
+
+	local data = self:firstRunItem()
+
+	if data and data.uniqueId == id then
+		self:recycleToast(data, true)
+	end
+
+	self:refreshRunState()
 end
 
 function BossMechanismTipsItem:hide()

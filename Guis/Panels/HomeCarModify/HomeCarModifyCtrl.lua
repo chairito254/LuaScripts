@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarModify\\HomeCarModifyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarModify\\HomeCarModifyCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCarModifyCtrl")
 local MessageName = require("Const.MessageName")
@@ -25,8 +25,8 @@ local HomeCarModifyCtrl = Class.LightClass("HomeCarModifyCtrl", UICtrl)
 HomeCarModifyCtrl.SKIN_PREVIEW_DELAY = 0.15
 HomeCarModifyCtrl.SKIN_CAMERA_MODE = 1
 HomeCarModifyCtrl.PLAN_PAGE = {
-	CUSTOM = 0,
-	WHOLE = 1
+	WHOLE = 1,
+	CUSTOM = 0
 }
 HomeCarModifyCtrl.PLAN_TABS = {
 	{
@@ -45,9 +45,9 @@ HomeCarModifyCtrl.CUSTOM_CAMERA_TYPE = {
 	UIConst.HOMECAR_MODE_IDX.MODIFYTOP
 }
 HomeCarModifyCtrl.OBTAIN_PAGE = {
+	UNLOCK = 0,
 	LOCK = 2,
-	GET = 1,
-	UNLOCK = 0
+	GET = 1
 }
 HomeCarModifyCtrl.messages = {
 	[MessageName.HOME_CAR_UPGRADE_STATE_CHANGED] = {

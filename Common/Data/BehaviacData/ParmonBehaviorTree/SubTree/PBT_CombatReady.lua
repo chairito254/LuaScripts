@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CombatReady.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CombatReady.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CombatReady = {
 	behavior = {
-		useForRoute = false,
-		version = 5,
 		agenttype = "CombatAgent",
+		version = 5,
 		name = "ParmonBehaviorTree/SubTree/PBT_CombatReady",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "vector<float>",
 				name = "tBornPos",
 				value = "0:",
+				type = "vector<float>",
 				const = {}
 			},
 			{
-				type = "int",
 				name = "tBehaviorTgtActorId",
-				const = 0,
-				value = "0"
+				value = "0",
+				type = "int",
+				const = 0
 			}
 		},
 		attachments = {},

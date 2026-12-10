@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientLeylineTreeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientLeylineTreeComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -31,8 +31,13 @@ function ClientLeylineTreeComponent:RPC_SC_UnlockFreelance(leylineTreeId)
 	end
 
 	local curTreeId = pg.game.leylineTree and pg.game.leylineTree:getCurLeylineTreeId()
+	local freelanceMode = Utils.isUnlockFreelanceMode(self, curTreeId)
 
-	self.staminaTickData.freelanceMode = Utils.isUnlockFreelanceMode(self, curTreeId)
+	if self.staminaTickData.freelanceMode ~= freelanceMode then
+		self.staminaTickData.freelanceMode = freelanceMode
+
+		self:notifyStaminaCostModeChanged()
+	end
 end
 
 function ClientLeylineTreeComponent:RPC_SC_OnLeylineTreeRewardUpdated(leylineTreeId, imprintIndex)

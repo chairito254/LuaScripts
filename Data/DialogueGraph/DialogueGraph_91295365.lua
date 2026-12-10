@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91295365.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91295365.lua
 
 return {
 	startNodeId = 1,
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					hideTopLogo = true,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -41,9 +43,9 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -56,9 +58,7 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true
+						alert = true
 					}
 				}
 			},
@@ -90,29 +90,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
 							value = 0,
-							time = 0,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0
+							time = 0
 						},
 						{
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
 							value = 1,
-							time = 1,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0
+							time = 1
 						}
 					}
 				}
@@ -173,14 +172,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 91295381,
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91295381,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -214,7 +213,6 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
 				matchAudioDuration = true,
@@ -223,6 +221,11 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				portCount = 1
 			},
 			flowIn = {

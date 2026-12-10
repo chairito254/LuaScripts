@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientChest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientChest.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -78,6 +78,7 @@ function ClientChest:init(bdict)
 	local cdd = self:getConfigData()
 
 	self.actionPrototypeId = cdd.actionPrototypeId
+	self.projectionActionName = cdd.projectionActionName
 	self.effect = cdd.effect
 	self.beforeOpenEffect = cdd.effectBeforeOpen
 	self.unlockFailedAnim = cdd.unlockFailedAnim
@@ -91,12 +92,25 @@ function ClientChest:init(bdict)
 	self.entityCanMove = cdd.nonKinematic and true or false
 	self.isFirstCreate = bdict.firstEnterSpace
 	self.homeSeasonCelebrationClaimed = false
+	self.openingAnimation = false
+	self.useProjectionModel = nil
+	self.waitingForChestSpace = false
 
 	return true
 end
 
 function ClientChest:postInitializeComponents()
 	ClientChest.super.postInitializeComponents(self)
+end
+
+function ClientChest:onEnterSpace()
+	ClientChest.super.onEnterSpace(self)
+
+	if self.waitingForChestSpace then
+		self.waitingForChestSpace = false
+
+		self:refreshAppearance()
+	end
 end
 
 function ClientChest:start()
@@ -127,13 +141,109 @@ function ClientChest:isConfigKinematic()
 	return not configData.nonKinematic
 end
 
+function ClientChest:isProjectionChest()
+	return self.space and self.space.spaceType == Const.SPACE_TYPE_TEAM_PVE_DUNGEON and self:getChestType() == Const.ChestType.DungeonChest and (self.staticId or 0) > 0
+end
+
+function ClientChest:getDungeonChestState()
+	return self.space and self.space:getDungeonChestState(self.staticId)
+end
+
+function ClientChest:showProjectionChestFirstGuide()
+	local prefs = pg.global.prefsCacheUtils
+	local key = ClientConst.PrefKey.ProjectionChestFirstGuideShown
+	local alreadyShown = prefs:getBool(key, false, ClientConst.CACHE_TYPE_FLAG.USER)
+
+	if alreadyShown then
+		return false
+	end
+
+	prefs:setBool(key, true, ClientConst.CACHE_TYPE_FLAG.USER)
+	prefs:save()
+
+	local guideResult = pg.game.guide:startGuide(ClientConst.PROJECTION_CHEST_FIRST_GUIDE_ID)
+
+	return true
+end
+
+function ClientChest:refreshDungeonChestState()
+	local isProjectionChest = self:isProjectionChest()
+	local state = isProjectionChest and self:getDungeonChestState() or nil
+
+	if not isProjectionChest then
+		return
+	end
+
+	local wasValid = self.chestValid
+
+	self:refreshChestValid()
+
+	if self.eModel and self.useProjectionModel == nil then
+		self:refreshAppearance()
+	end
+
+	if not wasValid and self.chestValid and self.eModel and self.localOffset and not self.triggerId then
+		self.interactiveDist = 0
+
+		self:refreshInteractTrigger()
+	end
+end
+
 function ClientChest:refreshAppearance()
 	ClientChest.super.refreshAppearance(self)
 
-	local cdd = self:getConfigData()
+	if not self.eModel then
+		return
+	end
 
-	if cdd.model then
-		self:loadPrefabModel(cdd.model)
+	if not self.space and self:getChestType() == Const.ChestType.DungeonChest and (self.staticId or 0) > 0 then
+		self.waitingForChestSpace = true
+
+		return
+	end
+
+	self.waitingForChestSpace = false
+
+	local cdd = self:getConfigData()
+	local model = cdd.model
+
+	if self:isProjectionChest() then
+		self:refreshChestValid()
+
+		local state = self:getDungeonChestState()
+		local chestStates = ClientConst.PROJECTION_CHEST_STATE
+
+		if state ~= chestStates.NORMAL and state ~= chestStates.PROJECTION then
+			return
+		end
+
+		if self.useProjectionModel ~= nil then
+			return
+		end
+
+		local useProjectionModel = state == chestStates.PROJECTION
+
+		if useProjectionModel then
+			model = cdd.projectionModel
+		end
+
+		if string.isNilOrEmpty(model) then
+			self.logger:error("DungeonChest model missing, staticId=%s state=%s", tostring(self.staticId), tostring(state))
+
+			return
+		end
+
+		self.useProjectionModel = useProjectionModel
+
+		if self.localOffset and not self.triggerId then
+			self.interactiveDist = 0
+
+			self:refreshInteractTrigger()
+		end
+	end
+
+	if model then
+		self:loadPrefabModel(model)
 	end
 end
 
@@ -199,6 +309,15 @@ function ClientChest:belongsToPlayer(player)
 end
 
 function ClientChest:checkCanInteract(unit)
+	if self:isProjectionChest() then
+		local state = self:getDungeonChestState()
+		local chestStates = ClientConst.PROJECTION_CHEST_STATE
+
+		if state ~= chestStates.NORMAL and state ~= chestStates.PROJECTION then
+			return false
+		end
+	end
+
 	if not self:belongsToPlayer(pg.me) then
 		return false
 	end
@@ -263,6 +382,9 @@ function ClientChest:doInteract()
 
 	self.lastChestInteractTime = now
 
+	local chestStates = ClientConst.PROJECTION_CHEST_STATE
+	local isProjectionInteract = self:isProjectionChest() and self:getDungeonChestState() == chestStates.PROJECTION
+
 	pg.global.ui:close(UIConst.UI_ID_COMMON_USE_CONFIRM)
 	pg.me:startInteract(Const.IACT_TP_CHEST, self.id, self.actionPrototypeId, {}, function(ret, retArgs)
 		if NoticeDef.SUCCESS == ret then
@@ -270,17 +392,36 @@ function ClientChest:doInteract()
 			pg.me:executePetAdditiveAIEvent("MasterOpenChestTrigger", {
 				chestId = self.id
 			})
+
+			if isProjectionInteract then
+				self:showProjectionChestFirstGuide()
+			end
 		end
 	end)
 end
 
 function ClientChest:refreshChestValid()
-	local chestValid = Utils.isChestVisible(pg.me, self)
+	local chestValid
+
+	if self:isProjectionChest() then
+		local state = self:getDungeonChestState()
+		local chestStates = ClientConst.PROJECTION_CHEST_STATE
+
+		chestValid = (state == chestStates.NORMAL or state == chestStates.PROJECTION) and pg.me ~= nil
+
+		if chestValid then
+			chestValid = self.chestVisibleType ~= Const.ChestVisibleType.Owner or self.ownerId == pg.me.id
+		end
+	else
+		chestValid = Utils.isChestVisible(pg.me, self)
+	end
 
 	if self.chestValid ~= chestValid then
 		self.chestValid = chestValid
 
-		self:setActive(ClientConst.MODEL_VISIBLE_KEY.CHEST_VALID, chestValid)
+		if chestValid or not self.openingAnimation then
+			self:setActive(ClientConst.MODEL_VISIBLE_KEY.CHEST_VALID, chestValid)
+		end
 	end
 end
 
@@ -433,6 +574,8 @@ function ClientChest:onHomeSeasonCelebrationClaimed()
 end
 
 function ClientChest:onInteractResult(fromEnt, actionPrototypeId)
+	self.openingAnimation = true
+
 	if fromEnt then
 		local playerOpenEffect = self:getConfigData().playerOpenEffect
 
@@ -532,9 +675,11 @@ function ClientChest:refreshChestOpened()
 	local hideWhenOpened = self:getConfigData().hideWhenOpened
 
 	if isOpened then
-		self:setAnimatorBool("IsOpen", true)
+		if not self.openingAnimation then
+			self:setAnimatorBool("IsOpen", true)
+		end
 
-		if hideWhenOpened then
+		if hideWhenOpened and not self.openingAnimation then
 			self:setVisible(ClientConst.MODEL_VISIBLE_KEY.CHEST_OPENED, false, false)
 		end
 
@@ -569,6 +714,19 @@ function ClientChest:refreshChestOpened()
 end
 
 function ClientChest:getInteractionListData()
+	local isProjectionState = false
+
+	if self:isProjectionChest() then
+		local state = self:getDungeonChestState()
+		local chestStates = ClientConst.PROJECTION_CHEST_STATE
+
+		if state ~= chestStates.NORMAL and state ~= chestStates.PROJECTION then
+			return nil
+		end
+
+		isProjectionState = state == chestStates.PROJECTION
+	end
+
 	if not self.actionPrototypeId or self.homeSeasonCelebrationClaimed then
 		return nil
 	end
@@ -579,16 +737,36 @@ function ClientChest:getInteractionListData()
 		interactionActionPrototypeId = HomeSeasonCelebrationTestConst.INTERACTION_ACTION_PROTOTYPE_ID
 	end
 
-	return {
-		{
-			actionPrototypeId = interactionActionPrototypeId,
-			interactionType = InteractionConst.INTERACTION_TYPE_ENT_FUNC,
-			globalId = self:getGlobalId(),
-			needItem = self.needItem,
-			showDetail = self.showDetail,
-			name = self:getConfigData().name or ""
-		}
+	local interactionInfo = {
+		actionPrototypeId = interactionActionPrototypeId,
+		interactionType = InteractionConst.INTERACTION_TYPE_ENT_FUNC,
+		globalId = self:getGlobalId(),
+		needItem = self.needItem,
+		showDetail = self.showDetail,
+		name = isProjectionState and "" or self:getConfigData().name or ""
 	}
+
+	if isProjectionState and self.projectionActionName then
+		interactionInfo.actionName = self.projectionActionName
+	end
+
+	return {
+		interactionInfo
+	}
+end
+
+function ClientChest:getInteractName(interactUnits)
+	if self:isProjectionChest() and self:getDungeonChestState() == ClientConst.PROJECTION_CHEST_STATE.PROJECTION and self.projectionActionName then
+		local interactionUnit = interactUnits and interactUnits[1]
+
+		if interactionUnit and interactionUnit.getActionName then
+			return interactionUnit:getActionName()
+		end
+
+		return pg.getLocalizationText(self.projectionActionName)
+	end
+
+	return pg.getLocalizationText(self:getConfigData().name or "")
 end
 
 function ClientChest:on_status_changed(oldVal, newVal)
@@ -618,6 +796,8 @@ function ClientChest:on_status_changed(oldVal, newVal)
 end
 
 function ClientChest:preDestroy()
+	self.openingAnimation = false
+
 	if self.effectId then
 		self:stopEffectById(self.effectId)
 

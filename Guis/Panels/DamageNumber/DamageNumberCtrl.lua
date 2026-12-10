@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DamageNumber\\DamageNumberCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DamageNumber\\DamageNumberCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,7 +13,7 @@ local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
 local ClientAbilityUtils = require("Utils.ClientAbilityUtils")
 local AttributeConst = require("Common.Const.AttributeConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local TablePool = require("Common.Container.TablePool")
 local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -58,6 +58,25 @@ local function getRef(refs, name)
 	return v
 end
 
+local function setTextIfChanged(refs, textComponent, value)
+	if not textComponent then
+		return
+	end
+
+	if refs.textLanguage ~= pg.languageType or not refs.textCache then
+		refs.textLanguage = pg.languageType
+		refs.textCache = {}
+	end
+
+	if value ~= nil and refs.textCache[textComponent] == value then
+		return
+	end
+
+	ClientTextUtils.setText(textComponent, value)
+
+	refs.textCache[textComponent] = value
+end
+
 local function tryChangePage(refs, rootUComponent, pageName, pageIndex)
 	local pageCache = refs.pageCache
 
@@ -65,6 +84,7 @@ local function tryChangePage(refs, rootUComponent, pageName, pageIndex)
 		rootUComponent:TryChangePage(pageName, pageIndex)
 
 		pageCache[pageName] = pageIndex
+		refs.textCache = nil
 	end
 end
 
@@ -152,6 +172,10 @@ function DamageNumberCtrl:m_releaseDamageNumberInfo(info)
 end
 
 function DamageNumberCtrl:refreshLocalizationTextCache()
+	for _, refs in pairs(self.m_itemRefsCache) do
+		refs.textCache = nil
+	end
+
 	self.m_breakText = pg.getGameString("ATTRIBUTE_NAT")
 	self.m_bossCatchText = pg.getGameString("FC_CRIT_TEXT")
 end
@@ -717,10 +741,7 @@ function DamageNumberCtrl:refreshNumber(item, damageInfo, value)
 	local numTextRefVal = getRef(refs, "numTextPlus")
 	local animationRefVal = getRef(refs, "animation")
 
-	if numTextRefVal then
-		ClientTextUtils.setText(numTextRefVal, value)
-	end
-
+	setTextIfChanged(refs, numTextRefVal, value)
 	tryChangePage(refs, rootUComponent, "Critical", damageInfo.isCritical and 1 or 0)
 	tryChangePage(refs, rootUComponent, "Team", self:isDamageSelf(damageInfo) and 1 or 0)
 
@@ -762,26 +783,17 @@ function DamageNumberCtrl:refreshNumberBreak(item, damageInfo, value)
 	local numBgTextPlusRefVal = getRef(refs, "numBgTextPlus")
 	local textBreakTextPlusRefVal = getRef(refs, "textBreakTextPlus")
 
-	if numBgTextPlusRefVal then
-		ClientTextUtils.setText(numBgTextPlusRefVal, value)
-	end
-
-	if textBreakTextPlusRefVal then
-		ClientTextUtils.setText(textBreakTextPlusRefVal, self.m_breakText)
-	end
+	setTextIfChanged(refs, numBgTextPlusRefVal, value)
+	setTextIfChanged(refs, textBreakTextPlusRefVal, self.m_breakText)
 
 	if damageInfo.damageShowEnum == Const.DAMAGE_SHOW_ENUM_EXCELLENT then
 		local numBg1TextPlusRefVal = getRef(refs, "numBg1TextPlus")
 
-		if numBg1TextPlusRefVal then
-			ClientTextUtils.setText(numBg1TextPlusRefVal, value)
-		end
+		setTextIfChanged(refs, numBg1TextPlusRefVal, value)
 
 		local numAddTextPlusRefVal = getRef(refs, "numAddTextPlus")
 
-		if numAddTextPlusRefVal then
-			ClientTextUtils.setText(numAddTextPlusRefVal, value)
-		end
+		setTextIfChanged(refs, numAddTextPlusRefVal, value)
 	end
 end
 
@@ -791,13 +803,8 @@ function DamageNumberCtrl:refreshNumberBossCatch(item, damageInfo, value)
 	local valueUSDFText = getRef(refs, "valueUSDFText")
 	local animation = item:GetComponent("Animation")
 
-	if tipsUSDFText then
-		ClientTextUtils.setText(tipsUSDFText, self.m_bossCatchText)
-	end
-
-	if valueUSDFText then
-		ClientTextUtils.setText(valueUSDFText, value)
-	end
+	setTextIfChanged(refs, tipsUSDFText, self.m_bossCatchText)
+	setTextIfChanged(refs, valueUSDFText, value)
 
 	if NotNil(animation) then
 		animation:Play()
@@ -815,9 +822,7 @@ function DamageNumberCtrl:refreshNumberPowerful(item, damageInfo, value)
 	if damageInfo.isBreakEnhance then
 		local textBreakTextPlusRefVal = getRef(refs, "textBreakTextPlus")
 
-		if textBreakTextPlusRefVal then
-			ClientTextUtils.setText(textBreakTextPlusRefVal, self.m_breakText)
-		end
+		setTextIfChanged(refs, textBreakTextPlusRefVal, self.m_breakText)
 	end
 end
 
@@ -831,9 +836,7 @@ function DamageNumberCtrl:refreshNumberRecover(item, damageInfo, value)
 		value = math.ceil(value * 100) / 100
 	end
 
-	if numTextPlus then
-		ClientTextUtils.setText(numTextPlus, value)
-	end
+	setTextIfChanged(refs, numTextPlus, value)
 
 	if recoverAnimation then
 		recoverAnimation:Play(self.model.VX_NUM_RECOVER_IN_ANIM)

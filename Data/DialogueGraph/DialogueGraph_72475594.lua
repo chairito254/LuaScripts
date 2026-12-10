@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72475594.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72475594.lua
 
 return {
 	schema = 1,
@@ -61,36 +61,36 @@ return {
 								overrideState = true,
 								valueType = "color",
 								value = {
-									b = 0,
 									g = 0,
 									a = 1,
+									b = 0,
 									r = 0
 								}
 							},
 							m_EdgeWidth = {
 								overrideState = true,
-								valueType = "float",
-								value = 2
+								value = 2,
+								valueType = "float"
 							},
 							m_EdgeSoftness = {
 								overrideState = true,
-								valueType = "float",
-								value = 0.3
+								value = 0.3,
+								valueType = "float"
 							},
 							m_VignetteAlpha = {
 								overrideState = true,
-								valueType = "float",
-								value = 1
+								value = 1,
+								valueType = "float"
 							},
 							m_FisheyeFovDeg = {
 								overrideState = false,
-								valueType = "float",
-								value = 0
+								value = 0,
+								valueType = "float"
 							},
 							m_FollowAspect = {
 								overrideState = false,
-								valueType = "bool",
-								value = true
+								value = true,
+								valueType = "bool"
 							}
 						}
 					}
@@ -105,6 +105,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -113,13 +119,14 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
 					toplogoComList = {
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
 						quest = true,
 						photo = true,
 						petFertility = true,
@@ -127,14 +134,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true
+						combat = true
 					}
 				}
 			},
@@ -161,6 +161,8 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -169,8 +171,10 @@ return {
 				chatType = 5,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 3,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0

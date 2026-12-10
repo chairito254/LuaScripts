@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\OctopusGashapon\\OctopusGashaponCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\OctopusGashapon\\OctopusGashaponCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -7,30 +7,30 @@ local OctopusGashaponCtrl = Class.LightClass("OctopusGashaponCtrl", UICtrl)
 local ballExplodeTime = 0.24
 local wonBuffId = 9162304
 local BallColor = {
-	PINK = 2,
 	ORANGE = 1,
 	GOLD = 4,
-	BLUE = 3
+	BLUE = 3,
+	PINK = 2
 }
 local AttackState = {
-	NORMAL = 1,
-	QUICK = 2
+	QUICK = 2,
+	NORMAL = 1
 }
 local WinState = {
-	NORMAL = 1,
-	WON = 2
+	WON = 2,
+	NORMAL = 1
 }
 local BallAnimState = {
-	Explode = 3,
 	Add = 2,
 	NoneSlot = 1,
-	Normal = 0
+	Normal = 0,
+	Explode = 3
 }
 local BallAnimColor = {
-	PINK = 2,
 	ORANGE = 1,
 	GOLD = 0,
-	BLUE = 3
+	BLUE = 3,
+	PINK = 2
 }
 local BallColorTOBallAnimColor = {
 	[BallColor.ORANGE] = BallAnimColor.ORANGE,
@@ -39,10 +39,10 @@ local BallColorTOBallAnimColor = {
 	[BallColor.GOLD] = BallAnimColor.GOLD
 }
 local WinAnimColor = {
-	PINK = 2,
 	ORANGE = 1,
 	GOLD = 0,
-	BLUE = 3
+	BLUE = 3,
+	PINK = 2
 }
 local BallColorToWInAnimColor = {
 	[BallColor.ORANGE] = WinAnimColor.ORANGE,

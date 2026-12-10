@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityChooseBall\\PetFertilityChooseBallCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityChooseBall\\PetFertilityChooseBallCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("PetFertilityChooseBallCtrl")
@@ -37,7 +37,6 @@ function PetFertilityChooseBallCtrl:onCreate(info)
 	self:_setupList()
 	self:_setupConfirmBtn()
 	self:_refreshSelBall()
-	self:bindCloseButton()
 end
 
 function PetFertilityChooseBallCtrl:_autoSelectFirst()
@@ -108,6 +107,7 @@ function PetFertilityChooseBallCtrl:_setupTopBack()
 	self.topBackComp:setOnBack(function()
 		self:close()
 	end)
+	self:bindCloseButton(self.topBackComp.btnBackUButton)
 end
 
 function PetFertilityChooseBallCtrl:_setupList()
@@ -340,7 +340,7 @@ function PetFertilityChooseBallCtrl:_refreshConfirmBtn()
 
 	self.view.btnConfirmUButton:TryChangePage("button", enough and isAvailable and 0 or 4)
 	TimerManager.addNextFrameCb(function()
-		local rayBox = self.view.btnConfirmUButton.transform:Find("RayBox")
+		local rayBox = self.view.objectReference:GetRefValue("confirmRayBoxRectTransform")
 
 		if NotNil(rayBox) and NotNil(rayBox.gameObject) then
 			rayBox.gameObject:SetActiveEx(true)
@@ -422,21 +422,21 @@ function PetFertilityChooseBallCtrl:_openSuggestPopup(currentItemId, suggestItem
 end
 
 function PetFertilityChooseBallCtrl:_finalizeConfirm(itemId)
-	if not itemId then
+	if self._confirmed or not itemId or not self.onConfirm then
+		return
+	end
+
+	self._confirmed = true
+
+	if not self.onConfirm(itemId) then
+		self._confirmed = false
+
 		return
 	end
 
 	self:_cancelPendingCubePreview()
 
-	self._confirmed = true
-
-	local cb = self.onConfirm
-
 	self.onConfirm = nil
-
-	if cb then
-		cb(itemId)
-	end
 
 	self:close()
 end
@@ -530,11 +530,11 @@ function PetFertilityChooseBallCtrl:_toggleItemTooltip(data, targetButton)
 	self._tooltipItemId = data.itemId
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
+		checkTouchBegin = false,
 		autoHor = true,
 		autoVer = false,
 		sortingOrder = 30001,
 		hierarchyMode = 0,
-		checkTouchBegin = false,
 		id = data.itemId,
 		num = data.count or 0,
 		targetRect = self.view.listBallUList,

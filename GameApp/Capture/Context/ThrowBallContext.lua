@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\ThrowBallContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\ThrowBallContext.lua
 
 local Class = require("Core.Framework.Class")
 local logger = require("Core.Log.LoggerManager").getLogger("ThrowBallContext")
@@ -17,7 +17,7 @@ local NoticeDef = require("Common.NoticeDef")
 local ConflictTypes = require("Common.ConflictTypes")
 local ClientConst = require("Const.ClientConst")
 local VoxelConst = require("Common.Const.VoxelConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CaptureConst = require("Common.Const.CaptureConst")
 local PlayableConst = require("Common.Const.PlayableConst")
 local commands = CaptureFsm.commands

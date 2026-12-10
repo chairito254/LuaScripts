@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformCommunicationService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformCommunicationService.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
@@ -10,50 +10,50 @@ local PlatformBridgeLuaFacade = CS and CS.FunPlus and CS.FunPlus.WorldX and CS.F
 local PlatformCommunicationService = {}
 
 PlatformCommunicationService.Channel = {
-	Text = "text",
-	Voice = "voice"
+	Voice = "voice",
+	Text = "text"
 }
 PlatformCommunicationService.Decision = {
-	Unknown = "unknown",
 	Deny = "deny",
-	Fallback = "fallback",
-	Allow = "allow"
+	Unknown = "unknown",
+	Allow = "allow",
+	Fallback = "fallback"
 }
 PlatformCommunicationService.AudiencePolicy = {
+	Everyone = "everyone",
 	Fallback = "fallback",
 	Blocked = "blocked",
 	Unknown = "unknown",
-	FriendsOnly = "friends_only",
-	Everyone = "everyone"
+	FriendsOnly = "friends_only"
 }
 PlatformCommunicationService.CommunicationSetting = {
+	Friends = "friends",
+	Anyone = "anyone",
 	Fallback = "fallback",
 	Blocked = "blocked",
-	Unknown = "unknown",
-	Friends = "friends",
-	Anyone = "anyone"
+	Unknown = "unknown"
 }
 PlatformCommunicationService.PermissionName = {
-	Text = "CommunicateUsingText",
 	LocalPrivacyText = "LocalCommunicatePrivacyText",
 	Voice = "CommunicateUsingVoice",
-	LocalPrivacyVoice = "LocalCommunicatePrivacyVoice"
+	LocalPrivacyVoice = "LocalCommunicatePrivacyVoice",
+	Text = "CommunicateUsingText"
 }
 PlatformCommunicationService.Reason = {
-	CrossNetworkEveryone = "cross_network_everyone",
-	BridgeUnsupported = "bridge_unsupported",
-	CrossNetworkFriendsOnly = "cross_network_friends_only",
-	Allowed = "allowed",
-	CrossNetworkBlocked = "cross_network_blocked",
 	CheckPending = "check_pending",
-	CrossNetworkUnknown = "cross_network_unknown",
-	PlatformUnsupported = "platform_unsupported"
+	CrossNetworkEveryone = "cross_network_everyone",
+	PlatformUnsupported = "platform_unsupported",
+	CrossNetworkFriendsOnly = "cross_network_friends_only",
+	BridgeUnsupported = "bridge_unsupported",
+	CrossNetworkBlocked = "cross_network_blocked",
+	Allowed = "allowed",
+	CrossNetworkUnknown = "cross_network_unknown"
 }
 PlatformCommunicationService.state = {
-	lastTipTime = 0,
 	lastTipReason = "",
 	lastTipKey = "",
 	privilegeRequestGeneration = 0,
+	lastTipTime = 0,
 	localSettingsByChannel = {},
 	localSettingPendingByChannel = {},
 	pendingCallbacksByPermission = {},

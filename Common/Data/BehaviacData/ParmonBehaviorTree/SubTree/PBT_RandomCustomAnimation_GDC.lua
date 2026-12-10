@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_GDC.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_GDC.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RandomCustomAnimation_GDC = {
 	behavior = {
-		version = 5,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_GDC",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
 				name = "tFollowTgtId",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -36,11 +36,11 @@ local PBT_RandomCustomAnimation_GDC = {
 			},
 			attachments = {
 				{
-					precondition = true,
 					class = "Precondition",
 					effector = false,
 					transition = false,
 					id = "16",
+					precondition = true,
 					properties = {
 						{
 							BinaryOperator = "And"

@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		version = 5,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday",
 		properties = {},
 		pars = {
 			{
+				name = "bubbleCount",
 				value = "1",
 				type = "int",
-				name = "bubbleCount",
 				const = 1
 			}
 		},
 		attachments = {},
 		node = {
-			id = "16",
 			class = "Sequence",
+			id = "16",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "0",
 						class = "Wait",
+						id = "0",
 						properties = {
 							{
 								Time = {
@@ -41,8 +41,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 				},
 				{
 					node = {
-						id = "18",
 						class = "DecoratorLoop",
+						id = "18",
 						properties = {
 							{
 								Count = {
@@ -60,15 +60,15 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 						children = {
 							{
 								node = {
-									id = "19",
 									class = "Sequence",
+									id = "19",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "20",
 												class = "Assignment",
+												id = "20",
 												properties = {
 													{
 														CastRight = "false"
@@ -90,8 +90,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 										},
 										{
 											node = {
-												id = "21",
 												class = "Condition",
+												id = "21",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -113,22 +113,22 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 										},
 										{
 											node = {
-												id = "22",
 												class = "Selector",
+												id = "22",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "23",
 															class = "Sequence",
+															id = "23",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "24",
 																		class = "Condition",
+																		id = "24",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -150,8 +150,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "26",
 																		class = "Action",
+																		id = "26",
 																		properties = {
 																			{
 																				Method = {
@@ -191,8 +191,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "27",
 																		class = "Compute",
+																		id = "27",
 																		properties = {
 																			{
 																				Operator = "Sub"
@@ -222,8 +222,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 													},
 													{
 														node = {
-															id = "25",
 															class = "Condition",
+															id = "25",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -248,8 +248,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 										},
 										{
 											node = {
-												id = "28",
 												class = "Assignment",
+												id = "28",
 												properties = {
 													{
 														CastRight = "false"
@@ -285,8 +285,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 										},
 										{
 											node = {
-												id = "29",
 												class = "Assignment",
+												id = "29",
 												properties = {
 													{
 														CastRight = "false"
@@ -322,22 +322,22 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 										},
 										{
 											node = {
-												id = "30",
 												class = "Selector",
+												id = "30",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "31",
 															class = "Sequence",
+															id = "31",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "33",
 																		class = "Condition",
+																		id = "33",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -359,8 +359,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "34",
 																		class = "SelectorProbability",
+																		id = "34",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -370,8 +370,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					id = "35",
 																					class = "DecoratorWeight",
+																					id = "35",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -386,8 +386,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "54",
 																								class = "Action",
+																								id = "54",
 																								properties = {
 																									{
 																										Method = {
@@ -448,8 +448,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "36",
 																					class = "DecoratorWeight",
+																					id = "36",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -464,8 +464,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "55",
 																								class = "Action",
+																								id = "55",
 																								properties = {
 																									{
 																										Method = {
@@ -505,8 +505,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "47",
 																					class = "DecoratorWeight",
+																					id = "47",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -521,8 +521,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "56",
 																								class = "Action",
+																								id = "56",
 																								properties = {
 																									{
 																										Method = {
@@ -562,8 +562,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "49",
 																					class = "DecoratorWeight",
+																					id = "49",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -578,15 +578,15 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "51",
 																								class = "Selector",
+																								id = "51",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "53",
 																											class = "Action",
+																											id = "53",
 																											properties = {
 																												{
 																													Method = {
@@ -626,8 +626,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																									},
 																									{
 																										node = {
-																											id = "52",
 																											class = "Action",
+																											id = "52",
 																											properties = {
 																												{
 																													Method = {
@@ -676,8 +676,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "50",
 																		class = "Action",
+																		id = "50",
 																		properties = {
 																			{
 																				Method = {
@@ -738,15 +738,15 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 													},
 													{
 														node = {
-															id = "32",
 															class = "Sequence",
+															id = "32",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "37",
 																		class = "Condition",
+																		id = "37",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -768,8 +768,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "38",
 																		class = "Condition",
+																		id = "38",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -791,22 +791,22 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "57",
 																		class = "Selector",
+																		id = "57",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "58",
 																					class = "Selector",
+																					id = "58",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "60",
 																								class = "Action",
+																								id = "60",
 																								properties = {
 																									{
 																										Method = {
@@ -846,8 +846,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "61",
 																								class = "Action",
+																								id = "61",
 																								properties = {
 																									{
 																										Method = {
@@ -890,8 +890,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "59",
 																					class = "SelectorProbability",
+																					id = "59",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -901,8 +901,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "62",
 																								class = "DecoratorWeight",
+																								id = "62",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -917,8 +917,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "64",
 																											class = "Action",
+																											id = "64",
 																											properties = {
 																												{
 																													Method = {
@@ -958,8 +958,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "63",
 																								class = "DecoratorWeight",
+																								id = "63",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -974,8 +974,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "65",
 																											class = "Action",
+																											id = "65",
 																											properties = {
 																												{
 																													Method = {
@@ -1024,15 +1024,15 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 													},
 													{
 														node = {
-															id = "2",
 															class = "Sequence",
+															id = "2",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "5",
 																		class = "Condition",
+																		id = "5",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -1054,15 +1054,15 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																},
 																{
 																	node = {
-																		id = "74",
 																		class = "Selector",
+																		id = "74",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "6",
 																					class = "SelectorProbability",
+																					id = "6",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -1072,8 +1072,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "7",
 																								class = "DecoratorWeight",
+																								id = "7",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1088,8 +1088,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "66",
 																											class = "Action",
+																											id = "66",
 																											properties = {
 																												{
 																													Method = {
@@ -1132,8 +1132,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "8",
 																								class = "DecoratorWeight",
+																								id = "8",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1148,8 +1148,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "67",
 																											class = "Action",
+																											id = "67",
 																											properties = {
 																												{
 																													Method = {
@@ -1189,8 +1189,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "43",
 																								class = "DecoratorWeight",
+																								id = "43",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1205,8 +1205,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "69",
 																											class = "Action",
+																											id = "69",
 																											properties = {
 																												{
 																													Method = {
@@ -1246,8 +1246,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "70",
 																								class = "DecoratorWeight",
+																								id = "70",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1262,8 +1262,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "78",
 																											class = "Action",
+																											id = "78",
 																											properties = {
 																												{
 																													Method = {
@@ -1306,8 +1306,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "71",
 																								class = "DecoratorWeight",
+																								id = "71",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1322,8 +1322,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "79",
 																											class = "Action",
+																											id = "79",
 																											properties = {
 																												{
 																													Method = {
@@ -1369,8 +1369,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																			},
 																			{
 																				node = {
-																					id = "75",
 																					class = "SelectorProbability",
+																					id = "75",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -1380,8 +1380,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								id = "76",
 																								class = "DecoratorWeight",
+																								id = "76",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1396,8 +1396,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "72",
 																											class = "Action",
+																											id = "72",
 																											properties = {
 																												{
 																													Method = {
@@ -1437,8 +1437,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																						},
 																						{
 																							node = {
-																								id = "77",
 																								class = "DecoratorWeight",
+																								id = "77",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1453,8 +1453,8 @@ local ST_Monster_AutoCombat_Test_Starmage_Clone_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											id = "73",
 																											class = "Action",
+																											id = "73",
 																											properties = {
 																												{
 																													Method = {

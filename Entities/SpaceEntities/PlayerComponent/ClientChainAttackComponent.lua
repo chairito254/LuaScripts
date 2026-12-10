@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientChainAttackComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientChainAttackComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -24,6 +24,12 @@ end
 function ClientChainAttackComponent:onChainAttackInfoInExtremeChanged(ov, nv)
 	if self.isMainPlayer then
 		facade:SendMessageCommand(MessageName.CHAIN_IN_EXTREME_CHANGE, nv)
+	end
+end
+
+function ClientChainAttackComponent:onChainAttackInfoTeamChainPetListChanged(oldList, newList)
+	if self.isMainPlayer and #newList > #oldList and pg.global.ui.chainAttackRespond then
+		pg.global.ui.chainAttackRespond:updateChainPoints(#newList)
 	end
 end
 
@@ -85,10 +91,38 @@ function ClientChainAttackComponent:RPC_SC_NotifyPlayerTeamChainChance(uid)
 	end)
 end
 
-function ClientChainAttackComponent:RPC_SC_NotifyTriggerExtremeChain(petList)
-	pg.global.ui:open(UIConst.UI_ID_CHAIN_ATTACK, nil, function()
-		pg.global.ui.chainAttack:triggerExtremeChainV2(petList)
+function ClientChainAttackComponent:RPC_SC_ShowPlayerTeamChainProgress()
+	if not self.isMainPlayer then
+		return
+	end
+
+	pg.global.ui:open(UIConst.UI_ID_CHAIN_ATTACK_RESPOND, nil, function()
+		pg.global.ui.chainAttackRespond:showChainAttackRespondBtn(true, self.chainAttackInfo.curResponderId, true)
 	end)
+end
+
+function ClientChainAttackComponent:RPC_SC_NotifyPlayerTeamChainResult(success)
+	if not self.isMainPlayer or not pg.global.ui.chainAttackRespond then
+		return
+	end
+
+	pg.global.ui.chainAttackRespond:showChainAttackResult(success)
+end
+
+function ClientChainAttackComponent:RPC_SC_NotifyTriggerExtremeChain(petList)
+	local function triggerExtremeChain()
+		pg.global.ui:open(UIConst.UI_ID_CHAIN_ATTACK, nil, function()
+			pg.global.ui.chainAttack:triggerExtremeChainV2(petList)
+		end)
+	end
+
+	local respondCtrl = pg.global.ui.chainAttackRespond
+
+	if respondCtrl and respondCtrl:checkUIVisible() then
+		respondCtrl:showChainAttackResult(true, triggerExtremeChain)
+	else
+		triggerExtremeChain()
+	end
 end
 
 return ClientChainAttackComponent

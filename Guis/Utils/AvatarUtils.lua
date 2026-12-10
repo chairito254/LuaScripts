@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarUtils.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -33,14 +33,17 @@ local AppearanceBackGroundData = require("Data.appearance_background_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local AddressDataConst = require("Const.AddressDataConst")
 local ItemData = require("Data.item_data")
+local ItemConst = require("Common.Const.ItemConst")
 local PetData = require("Data.pet_data")
 local PetConfigData = require("Data.pet_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
+local PhotographyAssetRedDotUtils = require("Utils.PhotographyAssetRedDotUtils")
 local Const = require("Common.Const.Const")
 local NpcAvatarData = require("Data.npc_avatar_data")
 local PlayableConst = require("Common.Const.PlayableConst")
 local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
+local AvatarPresetData = require("Data.avatar_preset_data")
 local AvatarPresetDetailData = require("Data.Avatar.avatar_preset_detail_data")
 local AvatarModelResData = require("Data.Avatar.avatar_model_res_data")
 local AppearanceData = require("Data.appearance_data")
@@ -49,6 +52,15 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local autoSavePath = Application.persistentDataPath
 local STUDIO_DEFAULT_COVER_URL = AppearanceVariableData.STUDIO_DEFAULT_IMAGE
 local AvatarUtils = {}
+
+AvatarUtils.CLOTHES_SLOT_ORDER = {
+	AppearancePointEnum.Coat,
+	AppearancePointEnum.Trousers,
+	AppearancePointEnum.Cloak,
+	AppearancePointEnum.Gloves,
+	AppearancePointEnum.Socks,
+	AppearancePointEnum.Shoes
+}
 
 function AvatarUtils.getAvatarManager(context)
 	if context then
@@ -97,9 +109,9 @@ function AvatarUtils.clampPetJewelryScale(scale)
 end
 
 AvatarUtils.APPEARANCE_ICON_ID = {
+	HAIR = 1,
 	HAIRCUT = 3,
-	DYE = 2,
-	HAIR = 1
+	DYE = 2
 }
 
 function AvatarUtils.normalizeValue(minValue, maxValue, curValue)
@@ -600,15 +612,18 @@ local function createTemporaryBadgeImage(name, parent, url, size)
 	return image
 end
 
-function AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary)
+function AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary, objectReference)
 	local parent = dyeUImage.transform.parent
-	local badge = parent:Find("TemporaryClock")
+	local badge = objectReference:GetRefValue("temporaryClockRectTransform")
 
 	if isTemporary and not NotNil(badge) then
 		local background = createTemporaryBadgeImage("TemporaryClock", parent, "$UI_Icon_Common_Round62.png", 72)
 
 		background.color = CS.UnityEngine.Color(0.18, 0.18, 0.24, 1)
 		badge = background.rectTransform
+
+		objectReference:SetRefValue("temporaryClockRectTransform", badge)
+
 		badge.anchorMin = CS.UnityEngine.Vector2(1, 0)
 		badge.anchorMax = badge.anchorMin
 		badge.anchoredPosition = CS.UnityEngine.Vector2(-46, 54)
@@ -658,8 +673,15 @@ function AvatarUtils.renderOptionList(button, index, data, options)
 
 	useUWidget.gameObject:SetActiveEx(data.state == LuaUIUtils.SELECT_STATE.TRY and not isTemporary)
 	dyeUImage.gameObject:SetActiveEx(AvatarUtils.isDyeingEnabled(data.itemId) and not isTemporary)
-	AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary)
+	AvatarUtils.refreshTemporaryBadge(dyeUImage, isTemporary, objectReference)
 	rootUComponent:TryChangePage("Quality", data.quality or 0)
+
+	local labelGlass = objectReference:GetRefValue("labelGlass")
+
+	if NotNil(labelGlass) then
+		labelGlass:SetActive(data.quality == ItemConst.ITEM_QUALITY.RAINBOW)
+	end
+
 	ClientTextUtils.setText(collectUText, data.claimedCount and data.allCount and string.format("%s/%s", data.claimedCount, data.allCount) or "")
 	ClientTextUtils.setText(costUText, data.costNum or "")
 
@@ -799,7 +821,7 @@ function AvatarUtils.getClothesPresetList(clothesId, insertOrigin)
 					id = id,
 					clothesId = clothesId,
 					photoId = photoId,
-					name = custom.name,
+					name = ClientTextUtils.removeRichText(custom.name),
 					points = Utils.deepCopyTable(cData.points)
 				}
 
@@ -872,16 +894,18 @@ function AvatarUtils.getHairPresetList(hairSuitId, insertOrigin)
 	for id, info in ipairs(AppearanceCustomData) do
 		if info.hairCostType then
 			local photoId = Utils.getAppearanceHairPhotoId(pg.me.uid, hairSuitId, id)
+			local preset = hairSuitCustom and hairSuitCustom[id]
 
-			if hairSuitCustom and hairSuitCustom[id] then
-				local state = #hairSuitCustom[id].hairInfo == 0 and AvatarUtils.PRESET_STATE.EMPTY or AvatarUtils.PRESET_STATE.NORMAL
+			if preset then
+				local state = #preset.hairInfo == 0 and AvatarUtils.PRESET_STATE.EMPTY or AvatarUtils.PRESET_STATE.NORMAL
+				local name = ClientTextUtils.removeRichText(preset.customName)
 
 				table.insert(presetList, {
 					state = state,
 					id = id,
 					photoId = photoId,
 					icon = icon,
-					name = hairSuitCustom[id].customName
+					name = name
 				})
 			elseif info.hairCostNum == 0 then
 				table.insert(presetList, {
@@ -943,7 +967,7 @@ function AvatarUtils.applyEquippedClothesStain(entity, applyPreview, ignorePrevi
 		return
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = entity:getAppearanceConfigId(partId, applyPreview, ignorePreviewSetToZero)
 
 		if clothesId and clothesId ~= 0 then
@@ -982,11 +1006,12 @@ function AvatarUtils.getClothPartList(customShow)
 	local partList = {}
 	local appearanceShow = customShow or pg.me.curShow.customShow or {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for _, slotId in ipairs(AvatarUtils.CLOTHES_SLOT_ORDER) do
 		local clothesId = appearanceShow[slotId]
+		local state = LuaUIUtils.getClothesSlotState(slotId, clothesId)
 
-		if clothesId then
-			local showClothes = clothesId ~= 0 and LuaUIUtils.isClothesBelongToSlot(clothesId, slotId)
+		if state ~= LuaUIUtils.SLOT_STATE.LOCKED then
+			local showClothes = state == LuaUIUtils.SLOT_STATE.HAVE
 			local displayClothesId = showClothes and clothesId or 0
 			local clothesInfo = showClothes and LuaUIUtils.getClothesInfo(pg.me, clothesId, customShow) or {}
 
@@ -1053,7 +1078,7 @@ function AvatarUtils.getClothesOccupyConflictItems(entity, clothesId)
 
 	local added = {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		if slotId ~= newPrimarySlot then
 			local curId = entity.customShow[slotId]
 
@@ -1644,6 +1669,87 @@ function AvatarUtils.cancelHairTie()
 	ClientModelUtils.refreshModels(entity, modelView)
 end
 
+function AvatarUtils.getCreatePlayerAppearanceData(presetKey)
+	if not Utils.isPositiveInteger(presetKey) then
+		return nil, "invalid presetKey"
+	end
+
+	if not rawget(_G, "CS") then
+		return nil, "client required"
+	end
+
+	local presetData = AvatarPresetData[presetKey]
+
+	if not presetData or not presetData.templateId then
+		return nil, "unknown creation preset: " .. tostring(presetKey)
+	end
+
+	local ok, result = pcall(function()
+		local payload = json.decode(CS.FunPlus.WorldX.Manager.AvatarManager.GetPresetAppearanceDataString(presetKey, presetData.templateId))
+		local config = payload.avatarConfig
+		local hairSelection, hairCustomData = {}, {}
+
+		for partId = AppearancePointEnum.Fringe, AppearancePointEnum.Plait do
+			hairCustomData[partId] = ""
+		end
+
+		for _, part in ipairs(config.modelResParts) do
+			if part.partId >= AppearancePointEnum.Fringe and part.partId <= AppearancePointEnum.Plait and part.resId ~= "" then
+				local configId = AvatarHairResIdToConfig[part.resId]
+				local hairData = configId and AppearanceData[configId]
+
+				if not hairData or hairData.partId ~= part.partId then
+					error("missing hair config for " .. tostring(part.resId))
+				end
+
+				part.configId = configId
+				hairSelection[part.partId] = configId
+			end
+		end
+
+		local modelResData = AvatarModelResData[presetKey]
+		local highLightPartId = CS.FunPlus.WorldX.Const.GameConst.PART_FACE_HIGH_LIGHT
+		local highLight = modelResData and modelResData[highLightPartId]
+
+		if highLight and highLight.resId and highLight.resId ~= "" then
+			config.modelResParts[#config.modelResParts + 1] = {
+				configId = -1,
+				reactionKey = -1,
+				partId = highLightPartId,
+				resId = highLight.resId
+			}
+		end
+
+		for _, hairData in ipairs(payload.hairCustomData) do
+			if not hairSelection[hairData.partId] then
+				error("unselected hair part: " .. tostring(hairData.partId))
+			end
+
+			hairCustomData[hairData.partId] = compressToStr(json.encode(hairData))
+		end
+
+		for partId in pairs(hairSelection) do
+			if hairCustomData[partId] == "" then
+				error("missing hair custom data for part: " .. tostring(partId))
+			end
+		end
+
+		return {
+			avatarPresetKey = presetKey,
+			templateId = presetData.templateId,
+			avatarConfig = compressToStr(json.encode(config)),
+			hairSelection = hairSelection,
+			hairCustomData = hairCustomData
+		}
+	end)
+
+	if not ok then
+		return nil, tostring(result)
+	end
+
+	return result
+end
+
 function AvatarUtils.getCurCustomDataCacheVersion()
 	return SysConfigData.CUSTOM_DATA_CACHE_VERSION or 0
 end
@@ -1813,10 +1919,10 @@ local function restoreHairFromAutoSave(entity, autoSaveData)
 end
 
 local PART_ASSET_ID_FIELDS = {
-	hair = "hairPartAssetId",
 	body = "bodyPartAssetId",
 	face = "facePartAssetId",
-	makeup = "makeupPartAssetId"
+	makeup = "makeupPartAssetId",
+	hair = "hairPartAssetId"
 }
 local avatarConfigParsedCache = {}
 local appearanceResToConfigIdCache
@@ -2483,15 +2589,9 @@ function AvatarUtils.getPhotographyStudioBackgroundRes(bgId)
 end
 
 function AvatarUtils.isBgUnlocked(bgId)
-	if AppearanceBackGroundData[bgId] and AppearanceBackGroundData[bgId].initialClaim == 1 then
-		return true
-	end
+	bgId = tonumber(bgId)
 
-	if pg.me then
-		return pg.me.appearanceBackgrounds[bgId] == true
-	end
-
-	return false
+	return pg.me and pg.me.appearanceBackgrounds[bgId] == true or PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Background, bgId)
 end
 
 function AvatarUtils.getCurSetBgRes(type)
@@ -2830,17 +2930,12 @@ function AvatarUtils.refreshNPCModelData(configData)
 end
 
 AvatarUtils.OP_NAME = {
-	rotationY = 6,
-	rotationX = 5,
-	rotation = 4,
-	positionZ = 3,
-	positionY = 2,
 	positionX = 1,
 	position = 0,
-	pupilZoom = 19,
+	seqRotSpeed = 28,
 	reflectance = 30,
 	opacity = 29,
-	seqRotSpeed = 28,
+	color = 12,
 	seqSpeed = 27,
 	irisRotSpeed = 26,
 	emission = 25,
@@ -2849,7 +2944,7 @@ AvatarUtils.OP_NAME = {
 	dye1 = 22,
 	baseColor = 21,
 	irisFocus = 20,
-	color = 12,
+	pupilZoom = 19,
 	irisSize = 18,
 	normalStrength = 17,
 	roughness = 16,
@@ -2860,38 +2955,43 @@ AvatarUtils.OP_NAME = {
 	scaleY = 10,
 	scaleX = 9,
 	scale = 8,
-	rotationZ = 7
+	rotationZ = 7,
+	rotationY = 6,
+	rotationX = 5,
+	rotation = 4,
+	positionZ = 3,
+	positionY = 2
 }
 AvatarUtils.AVATAR_TYPE = {
-	MAKEUP = "makeup",
-	HAIR = "hair",
-	FACE = "face",
 	CLOTHES = "clothes",
-	BODY = "body"
+	FACE = "face",
+	BODY = "body",
+	MAKEUP = "makeup",
+	HAIR = "hair"
 }
 AvatarUtils.HAIR_DESIGN_TYPE = {
-	SETTING = "setting",
 	COLOR = "color",
-	PRESET = "preset"
+	PRESET = "preset",
+	SETTING = "setting"
 }
 AvatarUtils.DESIGN_TYPE = {
-	FACE = 1,
 	COSTUME = 3,
+	FACE = 1,
 	HAIR = 4
 }
 AvatarUtils.PRESET_STATE = {
-	EMPTY = "Empty",
 	LOCKED = "Locked",
-	NORMAL = "Normal"
+	NORMAL = "Normal",
+	EMPTY = "Empty"
 }
 AvatarUtils.PROPERTY = {
-	REFRESH_MODELS = "refreshModels",
-	CUSTOM_HAIR = "customHair"
+	CUSTOM_HAIR = "customHair",
+	REFRESH_MODELS = "refreshModels"
 }
 AvatarUtils.COLOR_PANEL = {
-	CLOTH_NORMAL_COLOR = 1,
 	MAKEUP_COLOR = 7,
-	HAIR_COLOR = 6
+	HAIR_COLOR = 6,
+	CLOTH_NORMAL_COLOR = 1
 }
 
 function AvatarUtils.getColorAreas(colorPanelIndex)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ConfigTopping\\ConfigToppingCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ConfigTopping\\ConfigToppingCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local UICtrl = require("Guis.UICtrl")
 local ConfigToppingCtrl = Class.LightClass("ConfigToppingCtrl", UICtrl)
 local AddressDataConst = require("Const.AddressDataConst")
 local ClientConst = require("Const.ClientConst")
+local UIConst = require("Const.UIConst")
 local rectTransformUtility = CS.UnityEngine.RectTransformUtility
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local GmToolUtils = require("Utils.GmToolUtils")
@@ -36,7 +37,7 @@ end
 
 function ConfigToppingCtrl:initView(info)
 	if info and info.showCapture then
-		self.view.transform:Find("CaptureTip").gameObject:SetActiveEx(true)
+		self.view.captureTipRectTransform.gameObject:SetActiveEx(true)
 
 		return
 	end
@@ -95,7 +96,9 @@ function ConfigToppingCtrl:renderItem(info)
 			item.transform.localScale = CS.UnityEngine.Vector3(scale.x * 0.7, scale.y * 0.7, scale.z * 0.7)
 		end
 
-		ClientTextUtils.setText(item.transform:Find("TxtName"):GetComponent("UBaseText"), GmToolUtils.getGmGameString(info.label))
+		local objectReference = item.transform:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(objectReference:GetRefValue("txtNameUSDFText"), GmToolUtils.getGmGameString(info.label))
 
 		local button = item.transform:GetComponent("UButton")
 
@@ -103,7 +106,7 @@ function ConfigToppingCtrl:renderItem(info)
 
 		if info.style == 1 then
 			if info.subStyle == 0 then
-				local switchButton = button:GetChild("BtnSwitch"):GetComponent("UButton")
+				local switchButton = objectReference:GetRefValue("btnSwitchUButton")
 
 				switchButton:TryChangePage("active", GmToolUtils[info.checkFunc]() and 0 or 1)
 
@@ -115,11 +118,9 @@ function ConfigToppingCtrl:renderItem(info)
 					end
 				end
 			elseif info.subStyle == 1 then
-				local selectorIns = button:GetChild("SelectorSort")
+				local selector = objectReference:GetRefValue("selectorSortUSelector")
 
-				if selectorIns and info.dataFunc then
-					local selector = selectorIns:GetComponent("USelector")
-
+				if selector and info.dataFunc then
 					selector.options = GmToolUtils[info.dataFunc]()
 
 					selector:RefreshOptions()
@@ -138,7 +139,7 @@ function ConfigToppingCtrl:renderItem(info)
 					end
 				end
 			elseif info.subStyle == 2 then
-				button:GetChild("BtnConfirm"):GetComponent("UButton").luaClick = function()
+				objectReference:GetRefValue("btnConfirmUButton").luaClick = function()
 					if info.func then
 						GmToolUtils[info.func](info.cmdName)
 					end
@@ -146,12 +147,13 @@ function ConfigToppingCtrl:renderItem(info)
 			end
 		elseif info.style == 2 then
 			if info.subStyle == 0 then
-				local input = button:GetChild("InputField"):GetComponent("UTMPInputField")
+				local input = objectReference:GetRefValue("inputFieldUTMPInputField")
+				local placeholder = input:GetComponent("ObjectReference"):GetRefValue("placeHolderUSDFText")
 
-				ClientTextUtils.setText(input:Find("PlaceHolder"), GmToolUtils.getGmGameString(info.tips))
+				ClientTextUtils.setText(placeholder, GmToolUtils.getGmGameString(info.tips))
 				ClientTextUtils.setText(input, info.defaultValue or "")
 
-				local confirmButton = button:GetChild("BtnConfirm"):GetComponent("UButton")
+				local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 				function confirmButton.luaClick()
 					if info.func then
@@ -168,15 +170,15 @@ function ConfigToppingCtrl:renderItem(info)
 				end
 			end
 		elseif info.style == 3 then
-			local ulist = button:GetChild("List"):GetComponent("UList")
+			local ulist = objectReference:GetRefValue("listUList")
 
 			function ulist.luaRenderItem(button, index, data2)
+				local itemReference = button:GetComponent("ObjectReference")
+
 				if data2.tIndex == 1 then
-					local selectorIns = button:GetChild("SelectorSort")
+					local selector = itemReference:GetRefValue("selectorSortUSelector")
 
-					if selectorIns then
-						local selector = selectorIns:GetComponent("USelector")
-
+					if selector then
 						selector.options = data2.itemData
 
 						selector:RefreshOptions()
@@ -195,9 +197,10 @@ function ConfigToppingCtrl:renderItem(info)
 						end
 					end
 				elseif data2.tIndex == 0 or data2.tIndex == 4 or data2.tIndex == 7 then
-					local uInput = button:GetChild("InputField"):GetComponent("UTMPInputField")
+					local uInput = itemReference:GetRefValue("inputFieldUTMPInputField")
+					local placeholder = uInput:GetComponent("ObjectReference"):GetRefValue("placeHolderUSDFText")
 
-					ClientTextUtils.setText(uInput:Find("PlaceHolder"), data2.tips or "")
+					ClientTextUtils.setText(placeholder, data2.tips or "")
 					ClientTextUtils.setText(uInput, data2.defaultValue or "")
 
 					function uInput.luaFocus()
@@ -208,11 +211,9 @@ function ConfigToppingCtrl:renderItem(info)
 						facade:SendMessageCommand(MessageName.INPUT_TEXT_STATE_CHANGE, false)
 					end
 
-					local configButton = button:GetChild("BtnConfirm")
+					local configButton = itemReference:GetRefValue("btnConfirmUButton")
 
 					if configButton and data2.func then
-						configButton = configButton:GetComponent("UButton")
-
 						configButton:SetActive(true)
 
 						function configButton.luaClick()
@@ -222,7 +223,7 @@ function ConfigToppingCtrl:renderItem(info)
 						configButton.gameObject:SetActiveEx(false)
 					end
 				elseif data2.tIndex == 2 then
-					local switchButton = button:GetChild("BtnSwitch"):GetComponent("UButton")
+					local switchButton = itemReference:GetRefValue("btnSwitchUButton")
 
 					switchButton:TryChangePage("active", data2.selected and 0 or 1)
 
@@ -235,24 +236,28 @@ function ConfigToppingCtrl:renderItem(info)
 					end
 
 					if data2.func and data2.actionPath then
-						LuaUIUtils.bindHotKey(switchButton.gameObject, data2.actionPath, function()
+						local keyBinding = LuaUIUtils.bindHotKey(switchButton.gameObject, data2.actionPath, function()
 							local _, page = switchButton:TryGetCurrentPage("active")
 
 							GmToolUtils[data2.func](page == 1)
 							switchButton:TryChangePage("active", GmToolUtils.openMask and 0 or 1)
 						end)
+
+						if info.label == "GM_LANGUAGE_REPLACE" then
+							keyBinding.bypassUIModalBlock = true
+						end
 					end
 				elseif data2.tIndex == 3 then
-					local confirmButton = button:GetChild("BtnConfirm"):GetComponent("UButton")
-					local input = button:GetChild("InputField"):GetComponent("UTMPInputField")
+					local confirmButton = itemReference:GetRefValue("btnConfirmUButton")
+					local input = itemReference:GetRefValue("inputFieldUTMPInputField")
 
 					function confirmButton.luaClick()
 						UIUtils.ClipboardWriter(input.text)
 						pg.global.ui.tips:showTextTip(GmToolUtils.getGmGameString("GM_TOAST_COPY_SUCCESS"))
 					end
 				elseif data2.tIndex == 6 then
-					local slider = button:GetChild("Slider"):GetComponent("USlider")
-					local sliderText = button:GetChild("Text"):GetComponent("UBaseText")
+					local slider = itemReference:GetRefValue("sliderUSlider")
+					local sliderText = itemReference:GetRefValue("sliderTextUSDFText")
 
 					slider.luaValueChanged = nil
 					slider.minValue = data2.minValue
@@ -280,7 +285,7 @@ function ConfigToppingCtrl:renderItem(info)
 				end
 			end
 
-			local confirmButton = button:GetChild("BtnConfirm"):GetComponent("UButton")
+			local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 			function confirmButton.luaClick()
 				if info.func then
@@ -293,7 +298,7 @@ function ConfigToppingCtrl:renderItem(info)
 			end
 
 			if info.buttonText then
-				ClientTextUtils.setText(confirmButton:GetChild("TxtName"), GmToolUtils.getGmGameString(info.buttonText))
+				ClientTextUtils.setText(objectReference:GetRefValue("confirmTxtNameUSDFText"), GmToolUtils.getGmGameString(info.buttonText))
 			end
 
 			self:refreshMultiListInfo(ulist, info)
@@ -332,28 +337,39 @@ function ConfigToppingCtrl:renderItem(info)
 		if info.label == "GM_LANGUAGE_REPLACE" then
 			self.languageReplaceTransform = item.transform
 
-			local maskEle = self.view.transform:Find("Mask")
-
 			self:setMaskState(GmToolUtils.openMask)
 
-			maskEle:GetComponent("UButton").luaClick = function()
+			function self.view.maskUButton.luaClick()
 				local topChild
+				local virtualMouseGameObject = uiMgr.virtualMouseGameObject
 
-				if uiRootTrans.childCount > 5 then
-					topChild = uiRootTrans:GetChild(uiRootTrans.childCount - 1)
-				elseif popupLayerTrans.childCount > 0 then
-					topChild = popupLayerTrans:GetChild(popupLayerTrans.childCount - 1)
-				elseif panelLayerTrans.childCount > 0 then
-					topChild = panelLayerTrans:GetChild(panelLayerTrans.childCount - 1)
-				elseif UNITY_EDITOR then
-					topChild = sceneLayerTrans:Find("UI_Pb_Hud_Frame(Clone)-2") or sceneLayerTrans:Find("UI_Pb_Hud(Clone)-2")
-				else
-					topChild = sceneLayerTrans:Find("UI_Pb_Hud_Frame(Clone)") or sceneLayerTrans:Find("UI_Pb_Hud(Clone)")
+				for i = uiRootTrans.childCount - 1, 0, -1 do
+					local child = uiRootTrans:GetChild(i)
+
+					if child ~= popupLayerTrans and child ~= panelLayerTrans and child ~= sceneLayerTrans and child ~= infosLayerTrans and child.gameObject ~= virtualMouseGameObject then
+						topChild = child
+
+						break
+					end
+				end
+
+				if not topChild then
+					if popupLayerTrans.childCount > 0 then
+						topChild = popupLayerTrans:GetChild(popupLayerTrans.childCount - 1)
+					elseif panelLayerTrans.childCount > 0 then
+						topChild = panelLayerTrans:GetChild(panelLayerTrans.childCount - 1)
+					else
+						local hudCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
+
+						topChild = hudCtrl and hudCtrl.view and hudCtrl.view.transform
+					end
 				end
 
 				local textComponentList = {}
 
-				textComponentList[#textComponentList + 1] = topChild:GetComponentsInChildren(typeof(CS.XGUI.UBaseText))
+				if not IsNil(topChild) then
+					textComponentList[#textComponentList + 1] = topChild:GetComponentsInChildren(typeof(CS.XGUI.UBaseText))
+				end
 
 				for i = 0, infosLayerTrans.childCount - 1 do
 					local child = infosLayerTrans:GetChild(i)
@@ -376,11 +392,11 @@ function ConfigToppingCtrl:renderItem(info)
 						local inArea = rectTransformUtility.RectangleContainsScreenPoint(textComponents[i - 1].transform, UnityInput.mousePosition, self.uiCamera)
 
 						if inArea then
-							local childButtons = button:GetChild("List"):GetComponent("UList"):GetAllButtons()
+							local childButtons = objectReference:GetRefValue("listUList"):GetAllButtons()
 
 							GmToolUtils.curSelectedText = textComponents[i - 1]
 
-							ClientTextUtils.setText(childButtons[0]:GetChild("InputField"):GetComponent("UTMPInputField"), textComponents[i - 1].text)
+							ClientTextUtils.setText(childButtons[0]:GetComponent("ObjectReference"):GetRefValue("inputFieldUTMPInputField"), textComponents[i - 1].text)
 
 							local ids = {}
 
@@ -390,7 +406,7 @@ function ConfigToppingCtrl:renderItem(info)
 								end
 							end
 
-							ClientTextUtils.setText(childButtons[2]:GetChild("InputField"):GetComponent("UTMPInputField"), table.concat(ids, "|"))
+							ClientTextUtils.setText(childButtons[2]:GetComponent("ObjectReference"):GetRefValue("inputFieldUTMPInputField"), table.concat(ids, "|"))
 
 							break
 						end
@@ -457,8 +473,8 @@ function ConfigToppingCtrl:refreshDofParam()
 		return
 	end
 
-	local button = self.dofObj.transform:GetComponent("UButton")
-	local ulist = button:GetChild("List"):GetComponent("UList")
+	local objectReference = self.dofObj.transform:GetComponent("ObjectReference")
+	local ulist = objectReference:GetRefValue("listUList")
 
 	self:refreshMultiListInfo(ulist, self.dofInfo)
 end
@@ -468,15 +484,15 @@ function ConfigToppingCtrl:addListener()
 end
 
 function ConfigToppingCtrl:setMaskState(openMask)
-	local maskEle = self.view.transform:Find("Mask")
+	local maskButton = self.view.maskUButton
 
-	maskEle.gameObject:SetActiveEx(openMask)
+	maskButton.gameObject:SetActiveEx(openMask)
 
 	if openMask then
 		pg.game.input:setCursorMode(ClientConst.CURSOR_MODE_NORMAL)
 
 		if self.languageReplaceTransform then
-			self.languageReplaceTransform:SetParent(maskEle, false)
+			self.languageReplaceTransform:SetParent(maskButton.transform, false)
 		end
 	else
 		pg.game.input:setCursorMode(self.enterCursonMode)

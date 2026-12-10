@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78812329.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78812329.lua
 
 return {
 	startNodeId = 2,
@@ -122,6 +122,11 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				portCount = 2,
+				npcStaticId = -1,
 				npcId = 401054,
 				matchAudioDuration = true,
 				duration = 4,
@@ -129,9 +134,8 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 2,
-				npcStaticId = -1
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -208,8 +212,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				staticIdVInput = 76707200,
 				maxLimitTimeVInput = 10,
+				staticIdVInput = 76707200,
 				targetPositionVInput = {
 					25.976,
 					51.766,
@@ -217,29 +221,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 0
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 1
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -276,9 +279,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				staticIdVInput = 76707197,
-				speedVInput = 0.8,
 				maxLimitTimeVInput = 10,
+				speedVInput = 0.8,
+				staticIdVInput = 76707197,
 				targetPositionVInput = {
 					26.672,
 					51.766,
@@ -286,29 +289,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 0
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 1
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -360,29 +362,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 0
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 1
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -434,29 +435,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 0
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 1
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -476,9 +476,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				staticIdVInput = -873814924,
-				speedVInput = 0.8,
 				maxLimitTimeVInput = 10,
+				speedVInput = 0.8,
+				staticIdVInput = -873814924,
 				targetPositionVInput = {
 					19.198,
 					54.358,
@@ -486,29 +486,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							outTangent = 1,
 							inTangent = 0,
-							inWeight = 0,
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 0
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							outTangent = 0,
 							inTangent = 1,
-							inWeight = 0,
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							time = 1
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -520,8 +519,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 40,
 				blendTimeVInput = 4,
+				fovVInput = 40,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -539,14 +538,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 0
+				cameraId = 0,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -626,8 +625,7 @@ return {
 			},
 			fields = {
 				setRotation = false,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0

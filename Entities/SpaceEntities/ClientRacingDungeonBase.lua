@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRacingDungeonBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRacingDungeonBase.lua
 
 local Class = require("Core.Framework.Class")
 local ClientDungeon = require("Entities.SpaceEntities.ClientDungeon")
@@ -317,11 +317,11 @@ function ClientRacingDungeonBase:tryShowBlackScreenBeforeHideLoading(onReady)
 	self._loadingBlackScreenContext = context
 
 	ui:open(UIConst.UI_ID_BLACK_SCREEN, {
-		isDialogueGraph = true,
-		autoCloseByConfig = false,
-		notAutoCloseOnSceneLoaded = true,
 		maxDuration = 15,
 		blendTime = 0,
+		notAutoCloseOnSceneLoaded = true,
+		autoCloseByConfig = false,
+		isDialogueGraph = true,
 		context = context,
 		chatType = DialogueConst.ChatType.BLACK_SCREEN
 	}, function()

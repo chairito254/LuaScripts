@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\MapUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\MapUtils.lua
 
 local DynamicMarkConfigData = require("Data.dynamic_mark_config_data")
 local DynamicMarkBankData = require("Data.dynamic_mark_bank_data")
@@ -12,7 +12,7 @@ local MapHelper = require("GameApp.Map.MapHelper")
 local Utils = require("Common.Utils.Utils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Const = require("Common.Const.Const")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local RedDotConst = require("Const.RedDotConst")
 local RedDotUtils = require("Utils.RedDotUtils")
 local NpcDuelIdToMarkIdsData = require("Data.npc_duel_id_to_mark_ids_data")
@@ -25,6 +25,7 @@ local PlayerSkillTreeData = require("Data.player_skill_tree_data")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local UIConst = require("Const.UIConst")
 local ClientUtils = require("Utils.ClientUtils")
+local ClientConst = require("Const.ClientConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local NpcDuelData = require("Data.npc_duel_data")
 local TimeUtils = require("Common.Utils.TimeUtils")
@@ -332,7 +333,7 @@ function MapUtils.renderLeylineClusterMapInfoPanel(objectReference, spawnerTable
 
 		local rate = (Utils.getBlockCatchedRate(pg.me, smallAreaId) or 0) * 100
 
-		ClientTextUtils.setText(txtNumUSDFText, string.format("%d%%", rate))
+		ClientTextUtils.setText(txtNumUSDFText, ClientTextUtils.concatByLanguage(string.format("%d", rate), "%"))
 
 		if weatherTransform then
 			MapUtils.renderWeatherIcon(smallAreaId, taskContainer, weatherTransform)
@@ -346,7 +347,7 @@ function MapUtils.renderLeylineClusterMapInfoPanel(objectReference, spawnerTable
 			local petLists = {}
 
 			function petListUList.luaRenderItem(button, index, data)
-				local list = button:GetChild("List"):GetComponent("UList")
+				local list = button:GetComponent("ObjectReference"):GetRefValue("listUList")
 
 				petLists[index + 1] = list
 
@@ -617,7 +618,7 @@ function MapUtils.renderDadgeProgress(objectReference, blockId, petAreaUComponen
 			text.gameObject:SetActiveEx(false)
 		else
 			text.gameObject:SetActiveEx(true)
-			ClientTextUtils.setText(text, string.format("%d%%", sections[i] * 100))
+			ClientTextUtils.setText(text, ClientTextUtils.concatByLanguage(string.format("%d", sections[i] * 100), "%"))
 		end
 	end
 
@@ -772,7 +773,7 @@ function MapUtils.loadWeatherIcon(slot, prefab, parent, weatherId, priority)
 		end
 
 		MapUtils.refreshWeatherIcon(slot)
-	end, 1, nil, parent, false, priority or 0)
+	end, 1, nil, parent, false, priority or ClientConst.InstantiatePriority.Normal)
 
 	if not request.finished then
 		request.taskId = taskId
@@ -799,7 +800,7 @@ function MapUtils.loadAreaWeatherIcons(smallAreaId, container, parent, priority)
 	local weatherData = WeatherData[weatherId]
 
 	if weatherData then
-		MapUtils.loadWeatherIcon(container.weatherSlot, weatherData.effect, parent, weatherId, weatherId == Const.MAP_WEATHER_DEFAULT and 0 or priority)
+		MapUtils.loadWeatherIcon(container.weatherSlot, weatherData.effect, parent, weatherId, priority)
 	else
 		MapUtils.clearWeatherIcon(container.weatherSlot)
 	end
@@ -964,7 +965,7 @@ function MapUtils._renderBadgeStageItem(objectReference, blockId, stage, current
 	local d = {}
 
 	d[1] = {
-		value = string.format("%d%%", unlockProgress),
+		value = ClientTextUtils.concatByLanguage(string.format("%d", unlockProgress), "%"),
 		finish = collectRate >= (configData["unlockReward" .. stage] or 0)
 	}
 
@@ -1092,19 +1093,19 @@ function MapUtils.renderBadgePanel(objectReference, blockId)
 
 		if stage == 1 then
 			d[1] = {
-				value = string.format("%d%%", unlockProgress1),
+				value = ClientTextUtils.concatByLanguage(string.format("%d", unlockProgress1), "%"),
 				finish = collectRate >= (configData.unlockReward1 or 0)
 			}
 			badgeConditionId, badgeConditionNumRequire, conditionIcon = MapUtils.getBadgeCondition2(configData.badge1)
 		elseif stage == 2 then
 			d[1] = {
-				value = string.format("%d%%", unlockProgress2),
+				value = ClientTextUtils.concatByLanguage(string.format("%d", unlockProgress2), "%"),
 				finish = collectRate >= (configData.unlockReward2 or 0)
 			}
 			badgeConditionId, badgeConditionNumRequire, conditionIcon = MapUtils.getBadgeCondition2(configData.badge2)
 		else
 			d[1] = {
-				value = string.format("%d%%", unlockProgress3),
+				value = ClientTextUtils.concatByLanguage(string.format("%d", unlockProgress3), "%"),
 				finish = collectRate >= (configData.unlockReward3 or 0)
 			}
 			badgeConditionId, badgeConditionNumRequire, conditionIcon = MapUtils.getBadgeCondition2(configData.badge3)

@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164001.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164001.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_164001 = {
 	behavior = {
-		version = 146,
-		useForRoute = false,
-		agenttype = "BotPlayerAgent",
 		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_164001",
+		useForRoute = false,
+		version = 146,
+		agenttype = "BotPlayerAgent",
 		properties = {},
 		pars = {
 			{
@@ -3080,11 +3080,11 @@ local PBT_BotPlayer_Combat_164001 = {
 																		properties = {},
 																		attachments = {
 																			{
+																				transition = false,
 																				effector = false,
 																				precondition = true,
 																				id = "155",
 																				class = "Precondition",
-																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -3153,11 +3153,11 @@ local PBT_BotPlayer_Combat_164001 = {
 															properties = {},
 															attachments = {
 																{
+																	transition = false,
 																	effector = false,
 																	precondition = true,
 																	id = "155",
 																	class = "Precondition",
-																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"

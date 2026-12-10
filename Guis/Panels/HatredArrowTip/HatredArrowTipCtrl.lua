@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HatredArrowTip\\HatredArrowTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HatredArrowTip\\HatredArrowTipCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
@@ -15,8 +15,8 @@ local FluteInviteComponent = require("Guis.Panels.HatredArrowTip.Component.Flute
 local HatredArrowTipCtrl = Class.LightClass("HatredArrowTipCtrl", UICtrl)
 
 HatredArrowTipCtrl.TRACK_DISPLAY_STATE = {
-	VISIBLE = 1,
-	HIDDEN = 0
+	HIDDEN = 0,
+	VISIBLE = 1
 }
 HatredArrowTipCtrl.TRACK_PRIORITY = {
 	QUEST = 300,
@@ -26,6 +26,7 @@ HatredArrowTipCtrl.TRACK_PRIORITY = {
 HatredArrowTipCtrl.SAME_TRACK_TARGET_SQR_DISTANCE = 0.001
 HatredArrowTipCtrl.MIN_VIEW_DEPTH = 0.0001
 
+local DANGER_TARGET_STRIDE = 5
 local ToBool = ToBool
 local Quaternion = Quaternion
 local Vector3 = Vector3
@@ -142,18 +143,22 @@ function HatredArrowTipCtrl:onCreate(info)
 	self.maxArrowNum = math.min(5, SysConfigData.maxHatredArrowNum or 3)
 	self.dangerList = {}
 	self.hatredInfoEntryList = {}
-	self.beHatredActorIdList = {}
-	self.beHatredActorCount = 0
 
 	for i = 1, self.maxArrowNum do
 		self.hatredInfoEntryList[i] = {}
 	end
 
+	self.beHatredActorIdList = {}
+	self.beHatredActorCount = 0
+	self.csAbilityMgr = pg.global.abilityMgr.csharpManager
+
+	self.csAbilityMgr:ConfigureDangerArrows(self.maxArrowNum, self.ratioX, self.ratioY)
+
+	self.lastDangerTargetCount = 0
+
 	function self._lateUpdateFunc()
 		self:updateDangerArrowPosition()
 	end
-
-	self.lastArrowCnt = 0
 
 	for i = 1, self.maxArrowNum do
 		self:loadDangerRes()
@@ -184,6 +189,8 @@ function HatredArrowTipCtrl:onShow()
 end
 
 function HatredArrowTipCtrl:onPlayerDestroyed()
+	self:hideAllDangers()
+
 	if self.mapMarkTipComponent then
 		self.mapMarkTipComponent:clearPlayerReferences()
 	end
@@ -191,16 +198,13 @@ end
 
 function HatredArrowTipCtrl:dismiss()
 	self:clearDangerTimer()
+	self:hideAllDangers()
 	UICtrl.dismiss(self)
 end
 
 function HatredArrowTipCtrl:onDestroy()
 	self:clearDangerTimer()
 	self:destroyAllDangerInstances()
-
-	for i = 1, self.maxArrowNum do
-		self.hatredInfoEntryList[i] = nil
-	end
 
 	self.hatredInfoEntryList = nil
 	self.beHatredActorIdList = nil
@@ -256,80 +260,61 @@ function HatredArrowTipCtrl:loadDangerRes()
 		arrow.imgArrowTrans = objectReference:GetRefValue("imgArrowRectTransform")
 		arrow.arrowTrans = objectReference:GetRefValue("dangerRectTransform")
 
-		self:hideDangerTip(arrow)
 		table.insert(self.dangerList, arrow)
+		self.csAbilityMgr:RegisterDangerArrow(#self.dangerList, arrow.uComp, arrow.arrowTrans, arrow.imgArrowTrans)
 	end, self.view.transform.position, Quaternion.identity, self.view.markerListTransformLayer100.transform)
 end
 
 function HatredArrowTipCtrl:updateDangerArrowPosition()
-	local num
-	local beHatredActorCount = self.beHatredActorCount or 0
+	local actorCount = self.beHatredActorCount or 0
+	local count
 
-	if beHatredActorCount <= 1 then
-		num = self:getTopKCloestBehatredTargets(beHatredActorCount)
+	if actorCount <= 1 then
+		count = self:getTopKCloestBehatredTargets(actorCount)
 	else
-		num = self:getValidBehatredTargets()
+		count = self:getValidBehatredTargets()
 	end
 
-	self:prepareDangerArrows(num)
-
-	if num > 0 then
-		local player = pg.me
-		local lockedActorId = player and player.lockedActorId or 0
-		local hatredInfoList = self.hatredInfoEntryList
-		local dangerList = self.dangerList
-		local ratioX = self.ratioX
-		local ratioY = self.ratioY
-
-		for i = 1, num do
-			local entry = hatredInfoList[i]
-			local target = entry.ent
-			local arrow = dangerList[i]
-
-			if arrow ~= nil then
-				local uComp = arrow.uComp
-
-				uComp:TryChangePage("ArrowState", lockedActorId == target.actorId and 1 or 0)
-				uComp:TryChangePage("IconType", Utils.isBoss(target) and 1 or 0)
-
-				local dx = entry.dx
-				local dy = entry.dy
-				local vz = entry.vz
-				local vzSign = vz < 0
-
-				if target ~= arrow.lastEnt or dx ~= arrow.lastDx or dy ~= arrow.lastDy or vzSign ~= arrow.lastVzSign then
-					arrow.lastEnt = target
-					arrow.lastDx = dx
-					arrow.lastDy = dy
-					arrow.lastVzSign = vzSign
-
-					pg.global.uiMgr:SetArrowTipInEllipsePosAndRotByViewport(arrow.arrowTrans, arrow.imgArrowTrans, dx, dy, vz, ratioX, ratioY, -90)
-				end
-			end
+	if count == 0 then
+		if self.lastDangerTargetCount ~= 0 then
+			self:hideAllDangers()
 		end
-	end
-end
 
-function HatredArrowTipCtrl:prepareDangerArrows(curArrowCnt)
-	if curArrowCnt < self.lastArrowCnt then
-		local delta = self.lastArrowCnt - curArrowCnt
-		local startIndex = self.lastArrowCnt - delta + 1
-
-		for i = startIndex, self.maxArrowNum do
-			self:hideDangerTip(self.dangerList[i])
-		end
+		return
 	end
 
-	self.lastArrowCnt = curArrowCnt
+	local shareCacheArr = pg.global.abilityMgr.shareCacheArr
+	local player = pg.me
+
+	shareCacheArr[1] = player and player.lockedActorId or 0
+
+	for i = 1, count do
+		local entry = self.hatredInfoEntryList[i]
+		local slot = 2 + (i - 1) * DANGER_TARGET_STRIDE
+
+		shareCacheArr[slot] = entry.ent.actorId
+		shareCacheArr[slot + 1] = Utils.isBoss(entry.ent) and 1 or 0
+		shareCacheArr[slot + 2] = entry.dx
+		shareCacheArr[slot + 3] = entry.dy
+		shareCacheArr[slot + 4] = entry.vz
+	end
+
+	self.lastDangerTargetCount = count
+
+	self.csAbilityMgr:UpdateDangerArrowPosition(count)
 end
 
 function HatredArrowTipCtrl:hideAllDangers()
-	for _, arrow in ipairs(self.dangerList) do
-		self:hideDangerTip(arrow)
-	end
+	self.csAbilityMgr:HideAllDangerArrows()
+
+	self.lastDangerTargetCount = 0
 end
 
 function HatredArrowTipCtrl:destroyAllDangerInstances()
+	self.csAbilityMgr:ClearDangerArrows()
+
+	self.lastDangerTargetCount = 0
+
 	for i = #self.dangerList, 1, -1 do
 		pg.global.resMgr:ResDestroyObject(self.dangerList[i].obj)
 
@@ -456,7 +441,7 @@ function HatredArrowTipCtrl:getTopKCloestBehatredTargets(actorCount)
 	return validCnt
 end
 
-function HatredArrowTipCtrl:getValidBehatredTargets(viewportBasis)
+function HatredArrowTipCtrl:getValidBehatredTargets()
 	local player = pg.me
 
 	if not player then
@@ -569,17 +554,6 @@ function HatredArrowTipCtrl:checkTargetPosInViewport(posX, posY, posZ)
 	end
 
 	return false
-end
-
-function HatredArrowTipCtrl:hideDangerTip(arrow)
-	if arrow ~= nil then
-		arrow.arrowTrans:SetLocalPositionEx(-9999, -9999, 0)
-
-		arrow.lastEnt = nil
-		arrow.lastDx = nil
-		arrow.lastDy = nil
-		arrow.lastVzSign = nil
-	end
 end
 
 function HatredArrowTipCtrl:isSameTrackTarget(posA, posB)

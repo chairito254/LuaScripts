@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_DefenseOccupy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_DefenseOccupy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_DefenseOccupy = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_DefenseOccupy",
 		agenttype = "PetAgent",
 		version = 13,
-		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_DefenseOccupy",
 		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "11",
 			class = "DecoratorLoop",
+			id = "11",
 			properties = {
 				{
 					Count = {
@@ -31,8 +31,8 @@ local PBT_Pet_DefenseOccupy = {
 			children = {
 				{
 					node = {
-						id = "12",
 						class = "Action",
+						id = "12",
 						properties = {
 							{
 								Method = {

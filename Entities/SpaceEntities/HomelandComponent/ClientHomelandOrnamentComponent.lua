@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandOrnamentComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandOrnamentComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -405,6 +405,16 @@ function ClientHomelandOrnamentComponent:onCleanTrashCallback(code, ornamentId)
 
 		return
 	end
+end
+
+function ClientHomelandOrnamentComponent:checkBlueprintAreaTrash(areaId)
+	for ornamentId, ornamentInfo in pairs(self.ornament) do
+		if ornamentInfo.areaId == areaId and self:isTrashOrnament(ornamentId) then
+			return true
+		end
+	end
+
+	return false
 end
 
 function ClientHomelandOrnamentComponent:isTrashOrnament(ornamentId)

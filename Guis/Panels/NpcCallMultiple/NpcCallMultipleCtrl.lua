@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcCallMultiple\\NpcCallMultipleCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcCallMultiple\\NpcCallMultipleCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -17,10 +17,10 @@ local PhoneAvatarChange = "VX_Node_AiCommunicate_Avatar_Change"
 local PhoneAvatarIn = "VX_Node_AiCommunicate_Avatar_In"
 local PhoneAvatarOut = "VX_Node_AiCommunicate_Avatar_Out"
 local PHONE_STATE = {
-	CONNECTED = 3,
-	CONNECTING = 2,
 	ON_HOLD = 1,
-	HANGUP = 4
+	HANGUP = 4,
+	CONNECTED = 3,
+	CONNECTING = 2
 }
 
 function NpcCallMultipleCtrl:onCreate(info)

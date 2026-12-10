@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\MapSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Map\\MapSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -13,7 +13,7 @@ local Lume = require("Core.Common.lume")
 local MapUtils = require("Guis.Utils.MapUtils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local AiConst = require("Common.Const.AiConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local QuestConst = require("Common.Const.QuestConst")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local NavMeshServiceUtils = require("Common.Utils.NavMeshServiceUtils")
@@ -48,6 +48,7 @@ local MapMarkStatusMap = require("CustomTypes.MapMarkStatusMap")
 local ItemSourceData = require("Data.item_source_data")
 local Time = require("Core.Common.Time")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local mapFogManager = CS.FunPlus.WorldX.GameApp.UIMap.MapFogManager
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local MapSystem = Class.LightClass("MapSystem", SystemBase)
@@ -70,6 +71,12 @@ function MapSystem:onCtor()
 	end
 
 	pg.global.eventEmitter:addEventListener(EventConst.NPC_SPECIAL_STATE_UPDATE, self.specialStateUpdateListener)
+
+	function self.operationTaskMarksDirtyListener(info)
+		self:onOperationTaskMarksDirty(info)
+	end
+
+	pg.global.eventEmitter:addEventListener(EventConst.ON_EVENT_TASK_MAP_MARK_DIRTY, self.operationTaskMarksDirtyListener)
 end
 
 function MapSystem:EVENT_PostReload()
@@ -97,6 +104,8 @@ local _specialMarkMap = {
 }
 
 function MapSystem:onClear()
+	self.operationTaskMarkStatusById = {}
+
 	MapHelper.clearSceneDataCache()
 	SceneUtils.clearCache()
 
@@ -140,9 +149,7 @@ function MapSystem:onClear()
 	self.curTraceMark = {}
 	self.entityStaticIdInitRecord = {}
 	self.puppetStaticIdInitRecord = {}
-	self.enableFinishedType = {}
-	self.disabledType = {}
-	self.totalDisabledType = {}
+	self.markFilterPreferences = nil
 	self.mapHudOnceTable = {}
 	self.sceneMarkQuestPointData = {}
 	self.sceneMarkQuestOverlapPoint = {}
@@ -181,6 +188,8 @@ function MapSystem:onDestroy()
 	pg.global.eventEmitter:removeEventListener(EventConst.NPC_SPECIAL_STATE_UPDATE, self.specialStateUpdateListener)
 
 	self.specialStateUpdateListener = nil
+
+	pg.global.eventEmitter:removeEventListener(EventConst.ON_EVENT_TASK_MAP_MARK_DIRTY, self.operationTaskMarksDirtyListener)
 
 	if self.homelandTimer then
 		self:killTimer(self.homelandTimer)
@@ -262,6 +271,11 @@ function MapSystem:onSceneLoaded(sceneId, sceneName)
 	self:ClearFriendTrack(sceneId)
 	self:clearClueTrackMarksInOtherPlayerSpace()
 	self:setSceneId(sceneId)
+
+	if pg.space.spaceType == Const.SPACE_TYPE_ROBEGG_UNDERGROUND then
+		self:onPlayerPositionReset()
+	end
+
 	pg.game.leylineTree:refreshRings()
 
 	if pg.space:isHomeland() then
@@ -445,6 +459,7 @@ function MapSystem:calculateMarkNumsByConfigId(sceneId, sceneMarkPointData, temp
 	end
 
 	local configs = {}
+	local unlocked = {}
 
 	self.sceneMarkPointConfigCountData[sceneId] = configs
 
@@ -458,7 +473,11 @@ function MapSystem:calculateMarkNumsByConfigId(sceneId, sceneMarkPointData, temp
 
 		configs[markTable.markConfigId].total = configs[markTable.markConfigId].total + 1
 
-		if mapMarkStatusMap:getStatus(sceneId, markTable.markType, markId) >= Const.MAP_MARK_STATUS_UNLOCKED then
+		local markStatusOverride = Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markTable.markConfigId] and self:getOperationTaskMarkStatus(markId, markTable.markConfigId)
+		local markStatus = markStatusOverride or mapMarkStatusMap:getStatus(sceneId, markTable.markType, markId)
+
+		if markStatus >= Const.MAP_MARK_STATUS_UNLOCKED then
+			unlocked[markId] = true
 			configs[markTable.markConfigId].active = configs[markTable.markConfigId].active + 1
 		end
 	end
@@ -472,6 +491,8 @@ function MapSystem:calculateMarkNumsByConfigId(sceneId, sceneMarkPointData, temp
 
 		configs[markTable.markConfigId].total = configs[markTable.markConfigId].total + 1
 	end
+
+	return unlocked
 end
 
 function MapSystem:manualCalculateTempMarkNums(sceneId, markConfigId, isAdd)
@@ -1506,58 +1527,107 @@ function MapSystem:generateBatchMarks(sceneMarkPointData)
 	return t2, notInteractPoints
 end
 
-function MapSystem:loadEnabledMarkTypes(sceneId)
-	if not sceneId then
+function MapSystem:loadMarkFilterPreferences(sceneId)
+	if self.markFilterPreferences then
 		return
 	end
 
-	self.enableFinishedType[sceneId] = pg.global.prefsCacheUtils:getBool("enabledFinishedMarkType" .. sceneId, false, ClientConst.CACHE_TYPE_FLAG.USER)
-	self.disabledType[sceneId] = {}
+	local cache = pg.global.prefsCacheUtils
+	local user = ClientConst.CACHE_TYPE_FLAG.USER
+	local prefs = {
+		showFinished = false,
+		types = {},
+		disabledGroups = {}
+	}
+	local enabledTypes = cache:getString("enabledMarkType", "empty", user)
 
-	local result = pg.global.prefsCacheUtils:getString("disabledMarkType" .. sceneId, "empty", ClientConst.CACHE_TYPE_FLAG.USER)
+	if enabledTypes ~= "empty" then
+		for key in enabledTypes:gmatch("[^,]+") do
+			prefs.types[key] = true
+		end
 
-	if not result or result == "empty" then
-		local defaultDisable = SceneData[sceneId].mapFiltrateNotTick
+		for key in cache:getString("disabledMarkType", "", user):gmatch("[^,]+") do
+			prefs.types[key] = false
+		end
 
-		if defaultDisable then
-			for _, configId in pairs(defaultDisable) do
-				local strConfigId = tostring(configId)
+		for key in cache:getString("totalDisabledType", "", user):gmatch("[^,]+") do
+			prefs.disabledGroups[key] = true
+		end
 
-				self.disabledType[sceneId][strConfigId] = strConfigId
+		prefs.showFinished = cache:getBool("enabledFinishedMarkType", false, user)
+		self.markFilterPreferences = prefs
+
+		return
+	end
+
+	local firstScene = self.mainSceneId or sceneId
+	local scenes = table.keys(SceneValidMapData)
+
+	Lume.removeFromArr(scenes, firstScene)
+	table.sort(scenes)
+	table.insert(scenes, 1, firstScene)
+
+	for index = #scenes, 1, -1 do
+		local id = scenes[index]
+		local groups = cache:getString("totalDisabledType" .. id, "empty", user)
+
+		if groups ~= "empty" then
+			prefs.disabledGroups = {}
+
+			for key in groups:gmatch("[^,]+") do
+				prefs.disabledGroups[key] = true
 			end
 		end
 
-		return
-	end
+		local types = cache:getString("disabledMarkType" .. id, "empty", user)
 
-	if result == "" then
-		return
-	end
+		if types ~= "empty" then
+			prefs.showFinished = cache:getBool("enabledFinishedMarkType" .. id, false, user)
 
-	local arr = string.split(result, ",")
+			local disabled = string.split(types, ",")
 
-	if not arr or #arr <= 0 then
-		return
-	end
+			for _, group in pairs(MapFiltrateConfigData) do
+				for _, configId in ipairs(group.categories) do
+					local key = tostring(configId)
+					local enabled = not LuaUIUtils.tableContains(disabled, key)
+					local defaultEnabled = not LuaUIUtils.tableContains(SceneData[id].mapFiltrateNotTick, configId)
 
-	for i = 1, #arr do
-		if arr[i] ~= "" and not self.disabledType[sceneId][arr[i]] then
-			self.disabledType[sceneId][arr[i]] = arr[i]
+					if enabled ~= defaultEnabled then
+						prefs.types[key] = enabled
+					end
+				end
+			end
 		end
 	end
+
+	self.markFilterPreferences = prefs
+
+	self:saveEnabledMarkTypes()
+end
+
+function MapSystem:isMarkTypeEnabled(sceneId, configId)
+	local enabled = self.markFilterPreferences.types[tostring(configId)]
+
+	if enabled ~= nil then
+		return enabled
+	end
+
+	return not LuaUIUtils.tableContains(SceneData[sceneId].mapFiltrateNotTick, configId)
 end
 
 function MapSystem:checkDisabledTypeContains(sceneId)
-	if not self.disabledType then
+	local counts = self.sceneMarkPointConfigCountData[sceneId]
+
+	if not counts then
 		return false
 	end
 
-	if not self.disabledType[sceneId] then
-		return false
-	end
+	for key, enabled in pairs(self.markFilterPreferences.types) do
+		local configId = tonumber(key)
+		local count = counts[configId]
+		local defaultEnabled = not LuaUIUtils.tableContains(SceneData[sceneId].mapFiltrateNotTick, configId)
 
-	for typeStr, _ in pairs(self.disabledType[sceneId]) do
-		if typeStr ~= "" and not LuaUIUtils.tableContains(SceneData[sceneId].mapFiltrateNotTick, tonumber(typeStr)) then
+		if count and count.active and count.active > 0 and enabled ~= defaultEnabled then
 			return true
 		end
 	end
@@ -1565,45 +1635,23 @@ function MapSystem:checkDisabledTypeContains(sceneId)
 	return false
 end
 
-function MapSystem:resetDefaultDisabledType(sceneId)
-	self.disabledType[sceneId] = {}
+function MapSystem:saveEnabledMarkTypes()
+	local cache = pg.global.prefsCacheUtils
+	local user = ClientConst.CACHE_TYPE_FLAG.USER
+	local prefs = self.markFilterPreferences
+	local enabledTypes, disabledTypes = {}, {}
 
-	local defaultDisable = SceneData[sceneId].mapFiltrateNotTick
+	for key, enabled in pairs(prefs.types) do
+		local list = enabled and enabledTypes or disabledTypes
 
-	if defaultDisable then
-		for _, configId in pairs(defaultDisable) do
-			local strConfigId = tostring(configId)
-
-			self.disabledType[sceneId][strConfigId] = strConfigId
-		end
-	end
-end
-
-function MapSystem:saveEnabledMarkTypes(sceneId)
-	if not sceneId then
-		return
+		list[#list + 1] = key
 	end
 
-	if self.enableFinishedType[sceneId] == true then
-		pg.global.prefsCacheUtils:setBool("enabledFinishedMarkType" .. sceneId, true, ClientConst.CACHE_TYPE_FLAG.USER)
-	else
-		pg.global.prefsCacheUtils:setBool("enabledFinishedMarkType" .. sceneId, false, ClientConst.CACHE_TYPE_FLAG.USER)
-	end
-
-	local disabledTypes = {}
-
-	if self.disabledType[sceneId] then
-		for _, v in pairs(self.disabledType[sceneId]) do
-			if v ~= "" then
-				disabledTypes[#disabledTypes + 1] = v
-			end
-		end
-	end
-
-	local s = table.concat(disabledTypes, ",")
-
-	pg.global.prefsCacheUtils:setString("disabledMarkType" .. sceneId, s, ClientConst.CACHE_TYPE_FLAG.USER)
-	pg.global.prefsCacheUtils:save()
+	cache:setString("disabledMarkType", table.concat(disabledTypes, ","), user)
+	cache:setString("totalDisabledType", table.concat(table.keys(prefs.disabledGroups), ","), user)
+	cache:setBool("enabledFinishedMarkType", prefs.showFinished, user)
+	cache:setString("enabledMarkType", table.concat(enabledTypes, ","), user)
+	cache:save()
 end
 
 function MapSystem:isSpawnerTracked(spawnerId)
@@ -1714,7 +1762,7 @@ function MapSystem:refreshMapFilterOnTrackChange(sceneId, spawnerIds)
 	local minimap = self:GetMiniMapUI()
 
 	if minimap and minimap.updateMapFilter then
-		minimap:updateMapFilter(sceneId)
+		minimap:updateMapFilter(minimap.sceneId)
 	end
 
 	local mapCtrl = pg.global.ui.map
@@ -1747,76 +1795,33 @@ function MapSystem:isEnabledByFilter(sceneId, markConfigId, markStatus, markId, 
 		return true
 	end
 
-	if not self.disabledType then
+	if not self.markFilterPreferences then
 		return true
 	end
 
-	if not self.disabledType[sceneId] then
-		return true
-	end
-
-	if self.disabledType[sceneId][tostring(markConfigId)] then
+	if not self:isMarkTypeEnabled(sceneId, markConfigId) then
 		return false
 	end
 
 	local finishStateAlwaysShow = extraInfo and extraInfo.finishStateAlwaysShow or nil
 
 	if markStatus and markStatus >= Const.MAP_MARK_STATUS_CLOSED and not finishStateAlwaysShow then
-		return self.enableFinishedType[sceneId]
+		return self.markFilterPreferences.showFinished
 	else
 		return true
 	end
 end
 
-function MapSystem:loadTotalEnabledMarkTypes(sceneId)
-	if not sceneId then
-		return
-	end
-
-	self.totalDisabledType[sceneId] = {}
-
-	local result = pg.global.prefsCacheUtils:getString("totalDisabledType" .. sceneId, "empty", ClientConst.CACHE_TYPE_FLAG.USER)
-
-	if not result or result == "empty" or result == "" then
-		return
-	end
-
-	local arr = string.split(result, ",")
-
-	if not arr or #arr <= 0 then
-		return
-	end
-
-	for i = 1, #arr do
-		if arr[i] ~= "" and not self.totalDisabledType[sceneId][tonumber(arr[i])] then
-			self.totalDisabledType[sceneId][tonumber(arr[i])] = tonumber(arr[i])
-		end
-	end
-end
-
-function MapSystem:saveTotalEnabledMarkTypes(sceneId)
-	if not sceneId then
-		return
-	end
-
-	local s = ""
-
-	if self.totalDisabledType[sceneId] then
-		for _, v in pairs(self.totalDisabledType[sceneId]) do
-			s = s .. v .. ","
-		end
-	end
-
-	pg.global.prefsCacheUtils:setString("totalDisabledType" .. sceneId, s, ClientConst.CACHE_TYPE_FLAG.USER)
-	pg.global.prefsCacheUtils:save()
-end
-
 function MapSystem:isEnabledByTotalFilter(sceneId, markConfigId)
-	if self.totalDisabledType[sceneId] then
-		for _, filterId in pairs(self.totalDisabledType[sceneId]) do
-			if LuaUIUtils.tableContains(MapFiltrateConfigData[filterId].categories, markConfigId) then
-				return false
-			end
+	if not self.markFilterPreferences then
+		return true
+	end
+
+	for key in pairs(self.markFilterPreferences.disabledGroups) do
+		local group = MapFiltrateConfigData[tonumber(key)]
+
+		if group and LuaUIUtils.tableContains(group.categories, markConfigId) then
+			return false
 		end
 	end
 
@@ -1891,14 +1896,8 @@ function MapSystem:openMapAndLocateTempMark(sceneId, x, y, z, markPointType, id,
 	end
 
 	if respectTrackRule and isCurrentScene and showPath and not extraParam.dontOpenMap then
-		self:_checkTrackRuleDirect(id, function(direct)
-			if direct then
-				if cb then
-					cb()
-				end
-			else
-				self:_openTempMarkOnBigMap(sceneId, id, cb, markType)
-			end
+		self:_locateSourceTrack(sceneId, id, cb, function()
+			self:_openTempMarkOnBigMap(sceneId, id, cb, markType)
 		end)
 
 		return
@@ -1969,11 +1968,11 @@ function MapSystem:_clickLocationTrackBtn(mapView)
 	end
 end
 
-function MapSystem:_checkTrackRuleDirect(spawnerId, onDecision)
+function MapSystem:_locateSourceTrack(sceneId, spawnerId, cb, openTarget)
 	local markInfo = pg.game.map:getMarkInfo(spawnerId)
 
 	if not markInfo or not markInfo.markPosition then
-		onDecision(false)
+		openTarget()
 
 		return
 	end
@@ -1988,7 +1987,26 @@ function MapSystem:_checkTrackRuleDirect(spawnerId, onDecision)
 	local isDiffArea, isolatedIslandLinkPos, oriEndPos, isolatedIslandLinkPosAlter = self:calDestinationPosition(pos)
 
 	self:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIslandLinkPos, markInfo.realSceneId, function(ret)
-		onDecision(ret.directToTarget == true)
+		if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markInfo.markConfigId] and self:getOperationTaskMarkStatus(spawnerId, markInfo.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+			return
+		end
+
+		if ret.startSpawnerId then
+			local startId, startType = self:getTrackSelectStart(sceneId, spawnerId)
+
+			startId = startId or ret.startSpawnerId
+			startType = startType or ret.startSpawnerType
+
+			self:setTrackCameraLock(startId, startType, sceneId)
+			self:_openMarkOnBigMap(sceneId, startType, startId, false, nil, cb)
+		elseif ret.hasCompletePlayerPath then
+			if cb then
+				cb()
+			end
+		else
+			self:clearTrackCameraLock()
+			openTarget()
+		end
 	end, isolatedIslandLinkPosAlter)
 end
 
@@ -2081,12 +2099,26 @@ function MapSystem:isSourceTrackUnlockedTeleport(sceneId, markId)
 end
 
 function MapSystem:openMapAndLocateMark(sceneId, markType, markId, trace, stage, cb, showPath, respectTrackRule)
+	local configId = Utils.getMarkConfigId(markId)
+	local markStatusOverride
+
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[configId] and DefaultMapMarkData[configId].funcType == markType then
+		markStatusOverride = self:getOperationTaskMarkStatus(markId, configId)
+
+		if markStatusOverride == Const.MAP_MARK_STATUS_HIDE then
+			return
+		end
+	end
+
 	if not self._keepingTrackCameraLock then
 		self:clearTrackCameraLock()
 	end
 
 	pg.global.ui:closeAllNormalPanel()
-	self:addTempMarkToWhiteList(markId, sceneId, markType)
+
+	if markStatusOverride == nil then
+		self:addTempMarkToWhiteList(markId, sceneId, markType)
+	end
 
 	local isCurrentScene = self:convertSceneId(sceneId) == self.mainSceneId
 
@@ -2123,20 +2155,8 @@ function MapSystem:openMapAndLocateMark(sceneId, markType, markId, trace, stage,
 	end
 
 	if respectTrackRule and isCurrentScene and trace and showPath then
-		self:_checkTrackRuleDirect(markId, function(direct)
-			if direct then
-				if cb then
-					cb()
-				end
-			else
-				local startId, startType = self:getTrackSelectStart(sceneId, markId)
-
-				if startId then
-					self:_openMarkOnBigMap(sceneId, startType, startId, false, nil, cb)
-				else
-					self:_openMarkOnBigMap(sceneId, markType, markId, trace, stage, cb)
-				end
-			end
+		self:_locateSourceTrack(sceneId, markId, cb, function()
+			self:_openMarkOnBigMap(sceneId, markType, markId, trace, stage, cb)
 		end)
 
 		return
@@ -2496,6 +2516,86 @@ function MapSystem:getMarkStatus(spawnerId, markType, sceneId)
 	return MapHelper.getMarkStatus(spawnerId, markType, sceneId)
 end
 
+function MapSystem:getOperationTaskMarkStatus(spawnerId, markConfigId)
+	markConfigId = markConfigId or Utils.getMarkConfigId(spawnerId)
+
+	if not Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markConfigId] then
+		return nil
+	end
+
+	local markStatusOverride = self.operationTaskMarkStatusById[spawnerId]
+
+	if markStatusOverride == nil then
+		local visible = ClientActivityUtils.getEventTaskMarkVisible(spawnerId)
+
+		if visible == nil then
+			return nil
+		end
+
+		markStatusOverride = visible and Const.MAP_MARK_STATUS_UNLOCKED or Const.MAP_MARK_STATUS_HIDE
+		self.operationTaskMarkStatusById[spawnerId] = markStatusOverride
+	end
+
+	if markStatusOverride == Const.MAP_MARK_STATUS_UNLOCKED and not ToBool(DefaultMapMarkData[markConfigId].multiplayerPoiType) and pg.me:isUsingSpaceOwnerMap() then
+		return Const.MAP_MARK_STATUS_HIDE
+	end
+
+	return markStatusOverride
+end
+
+function MapSystem:cancelHiddenOperationTaskMarkTrack(markId)
+	local record = self.trackMarksRecord[markId]
+	local sceneId = record and record.sceneId or self.mainSceneId
+	local teamTracking = pg.me and sceneId and LuaUIUtils.useTeamMapMark() and (record or self:isMarkTeamTrack(sceneId, markId, false))
+	local navTarget = pg.game.navEffect.guidingLineData
+	local hasPath = navTarget and navTarget.id == markId
+
+	if not record and not teamTracking and not hasPath and not self.curTraceMark[markId] then
+		return
+	end
+
+	if record then
+		self:unStoreTrackMarks(markId)
+	end
+
+	self:removeTraceTypeMark(markId)
+
+	if teamTracking then
+		pg.me:unTrackTeamMapMark(sceneId, 0, markId)
+	end
+
+	if hasPath then
+		pg.game.navEffect:unPath(markId)
+	end
+
+	pg.global.eventEmitter:emit(EventConst.ON_MAP_MARK_TRACE_REMOVE, markId)
+end
+
+function MapSystem:onOperationTaskMarksDirty(info)
+	for _, markId in ipairs(info.markIds) do
+		self.operationTaskMarkStatusById[markId] = nil
+	end
+
+	for _, markId in ipairs(info.markIds) do
+		local markStatusOverride = self:getOperationTaskMarkStatus(markId)
+
+		if markStatusOverride ~= nil then
+			self:removeTempMarkFromWhiteList(markId)
+
+			local hidden = markStatusOverride == Const.MAP_MARK_STATUS_HIDE
+
+			if hidden then
+				self:cancelHiddenOperationTaskMarkTrack(markId)
+			end
+
+			pg.global.eventEmitter:emit(EventConst.ON_MAP_MARK_UPDATED, {
+				type = hidden and "delete" or "addOrUpdate",
+				id = markId
+			})
+		end
+	end
+end
+
 function MapSystem:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIslandLinkPos, destinationRealSceneId, cb, isolatedIslandLinkPosAlter)
 	local realSceneId = pg.me.space.sceneId
 	local ret = {}
@@ -2513,7 +2613,9 @@ function MapSystem:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIsl
 	local baseOffX, baseOffZ = MapHelper.GetSceneOffset(mainSceneId)
 
 	for markId, markInfo in pairs(infos) do
-		if (markInfo.infoPage == 2 or DefaultMapMarkData[markInfo.markConfigId].infoPage == 2) and markInfo.ShoworNot == 1 and self:getMarkStatus(markId, markInfo.markType, self:convertSceneId(markInfo.realSceneId)) > Const.MAP_MARK_STATUS_LOCKED then
+		local defaultData = markInfo.markConfigId and DefaultMapMarkData[markInfo.markConfigId]
+
+		if (markInfo.infoPage == 2 or defaultData and defaultData.infoPage == 2) and markInfo.ShoworNot == 1 and self:getMarkStatus(markId, markInfo.markType, self:convertSceneId(markInfo.realSceneId)) > Const.MAP_MARK_STATUS_LOCKED then
 			local candOffX, candOffZ = MapHelper.GetSceneOffset(self:convertSceneId(markInfo.realSceneId))
 			local normX = markInfo.markPosition[1] + candOffX - baseOffX
 			local normZ = markInfo.markPosition[3] + candOffZ - baseOffZ
@@ -2631,6 +2733,8 @@ function MapSystem:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIsl
 				oriEndPos[3]
 			}
 		}, function(aiConstReqState, path)
+			ret.hasCompletePlayerPath = not isDiffArea and aiConstReqState == AiConst.AUTO_PATH_REQ_STATE.Success and path ~= nil and #path >= 2
+
 			if NavMeshServiceUtils.isResponseStateSuccess(aiConstReqState) and path and not isDiffArea and self:calPathDistance(path) < MapSystem.DIRECT_NAV_DISTANCE then
 				ret.startPos = {
 					playerPos[1],
@@ -2642,7 +2746,6 @@ function MapSystem:compareDistanceAtPlayerPos(isDiffArea, oriEndPos, isolatedIsl
 					oriEndPos[2],
 					oriEndPos[3]
 				}
-				ret.directToTarget = true
 
 				if cb then
 					cb(ret)
@@ -2871,7 +2974,9 @@ function MapSystem:trackDiffSceneMark(sceneId, spawnerId, markInfo, cb)
 		self:getSceneMarkInfoByMarkId(seamlessId)
 
 		for markId, markInfo1 in pairs(self.cacheAllSceneMarkPointData[seamlessId]) do
-			if (markInfo1.infoPage == 2 or DefaultMapMarkData[markInfo1.markConfigId].infoPage == 2) and markInfo1.ShoworNot == 1 and self:getMarkStatus(markId, markInfo1.markType, markInfo1.realSceneId) > Const.MAP_MARK_STATUS_LOCKED then
+			local defaultData = markInfo1.markConfigId and DefaultMapMarkData[markInfo1.markConfigId]
+
+			if (markInfo1.infoPage == 2 or defaultData and defaultData.infoPage == 2) and markInfo1.ShoworNot == 1 and self:getMarkStatus(markId, markInfo1.markType, markInfo1.realSceneId) > Const.MAP_MARK_STATUS_LOCKED then
 				local dist = Vector3.Distance(pos, markInfo1.markPosition)
 
 				if dist <= MapSystem.TRANSMIT_SEARCH_DISTANCE then
@@ -3157,7 +3262,7 @@ function MapSystem:_insertSceneMarkOverlapEntry(spawnerId, markPointData, questM
 	temp.objId = questMark.objId
 	temp.addQuestTagShow = false
 
-	if self:isEnabledByFilter(self.sceneId, markPointData.markConfigId, markPointData.markStatus, spawnerId, {
+	if self:isEnabledByFilter(self.mainSceneId, markPointData.markConfigId, markPointData.markStatus, spawnerId, {
 		finishStateAlwaysShow = markPointData.finishStateAlwaysShow
 	}) then
 		temp.addQuestTagShow = true
@@ -3354,14 +3459,47 @@ function MapSystem:getCountryAreaUnlockDict()
 	return MapHelper.getCountryAreaUnlockDict()
 end
 
-function MapSystem:saveMapAreaSelectedSetting(selecedAreaIds)
-	local flagStr = MapHelper.serializeMapAreaSetting(selecedAreaIds)
+local function getMapAreaFilterKey(mainType)
+	local key = ClientConst.PrefKey.MapAreaFilterFlagKey .. tostring(pg.me.uid)
 
-	pg.global.prefsCacheUtils:setString(ClientConst.PrefKey.MapAreaFilterFlagKey .. tostring(pg.me.uid), flagStr)
+	if mainType ~= nil then
+		key = key .. "_QuestTab_" .. tostring(mainType)
+	end
+
+	return key
 end
 
-function MapSystem:getMapAreaSelectedSetting()
-	local flagStr = pg.global.prefsCacheUtils:getString(ClientConst.PrefKey.MapAreaFilterFlagKey .. tostring(pg.me.uid), "")
+local function getMapAreaFilterInitializedKey(mainType)
+	return getMapAreaFilterKey(mainType) .. "_Initialized"
+end
+
+function MapSystem:saveMapAreaSelectedSetting(selecedAreaIds, mainType)
+	local prefs = pg.global.prefsCacheUtils
+	local flagStr = MapHelper.serializeMapAreaSetting(selecedAreaIds)
+
+	prefs:setString(getMapAreaFilterKey(mainType), flagStr)
+
+	if mainType ~= nil then
+		prefs:setString(getMapAreaFilterInitializedKey(mainType), "1")
+	end
+end
+
+function MapSystem:getMapAreaSelectedSetting(mainType)
+	local prefs = pg.global.prefsCacheUtils
+	local key = getMapAreaFilterKey(mainType)
+	local flagStr = prefs:getString(key, "")
+
+	if mainType ~= nil then
+		local initializedKey = getMapAreaFilterInitializedKey(mainType)
+		local initialized = prefs:getString(initializedKey, "")
+
+		if initialized ~= "1" then
+			flagStr = prefs:getString(getMapAreaFilterKey(nil), "")
+
+			prefs:setString(key, flagStr)
+			prefs:setString(initializedKey, "1")
+		end
+	end
 
 	return MapHelper.deserializeMapAreaSetting(flagStr)
 end
@@ -4007,11 +4145,11 @@ function MapSystem:clearMapWarningAreaStatus(sceneId)
 	self.desiredWarningSmallArea[sceneId] = nil
 end
 
-function MapSystem:displayMapNode(nodeName, display)
+function MapSystem:displayMapNode(refKey, display)
 	if not display then
-		self.mapNodeDisplayStatus[nodeName] = nil
+		self.mapNodeDisplayStatus[refKey] = nil
 	else
-		self.mapNodeDisplayStatus[nodeName] = true
+		self.mapNodeDisplayStatus[refKey] = true
 	end
 
 	if not pg.global.ui:checkUIVisible(UIConst.UI_ID_MAP) then
@@ -4024,7 +4162,7 @@ function MapSystem:displayMapNode(nodeName, display)
 		return
 	end
 
-	mapView:displayUINode(nodeName, display)
+	mapView:displayUINode(refKey, display)
 end
 
 function MapSystem:teamMarkTrackUidsEqual(lhs, rhs)
@@ -4251,14 +4389,14 @@ function MapSystem:getTrackInfo(sceneId, spawnerType, spawnerId)
 end
 
 function MapSystem:clearAllMapNode()
-	for nodeName, _ in pairs(self.mapNodeDisplayStatus) do
-		self.mapNodeDisplayStatus[nodeName] = nil
+	for refKey, _ in pairs(self.mapNodeDisplayStatus) do
+		self.mapNodeDisplayStatus[refKey] = nil
 
 		if pg.global.ui:checkUIVisible(UIConst.UI_ID_MAP) then
 			local mapView = pg.global.ui.map.view
 
 			if mapView then
-				mapView:displayUINode(nodeName, false)
+				mapView:displayUINode(refKey, false)
 			end
 		end
 	end

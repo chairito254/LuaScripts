@@ -1,30 +1,23 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraConst.lua
 
 local CameraConst = {}
 
 CameraConst.HIDE_CAMERA_FLAG = {
+	StaticRender = 1,
 	Default = 0,
 	All = 31,
 	GHOST_EYE = 6,
 	Cutscene = 5,
 	SceneUI = 4,
 	PPS = 3,
-	EntityCombat = 2,
-	StaticRender = 1
+	EntityCombat = 2
 }
 CameraConst.CameraShakeType = {
+	Circular = 0,
 	PerlinNoise = 2,
-	ShakeAnim = 1,
-	Circular = 0
+	ShakeAnim = 1
 }
 CameraConst.DofStateKeys = {
-	BossRushChallengeR = "BossRushChallengeR",
-	BossRushChallengeM = "BossRushChallengeM",
-	BossRushChallengeL = "BossRushChallengeL",
-	BossRushMain = "BossRushMain",
-	RogEvent = "RogEvent",
-	ParmonAfk = "ParmonAfk",
-	Picture = "Picture",
 	ItemObtain = "ItemObtain",
 	BossCatch = "BossCatch",
 	Dialogue_HumanVSHuman = "Dialogue_HumanVSHuman",
@@ -38,12 +31,20 @@ CameraConst.DofStateKeys = {
 	Dialogue = "Dialogue",
 	FuncMenu = "FuncMenu",
 	PlayerZoomValue = "PlayerZoomValue",
-	BadgeObtain = "BadgeObtain"
+	RogUltimateUnlock = "RogUltimateUnlock",
+	BadgeObtain = "BadgeObtain",
+	BossRushChallengeR = "BossRushChallengeR",
+	BossRushChallengeM = "BossRushChallengeM",
+	BossRushChallengeL = "BossRushChallengeL",
+	BossRushMain = "BossRushMain",
+	RogEvent = "RogEvent",
+	ParmonAfk = "ParmonAfk",
+	Picture = "Picture"
 }
 CameraConst.PlayerCameraRecenterReason = {
+	RecenterArea = 4,
 	Default = 1,
 	CharacterState = 2,
-	RecenterArea = 4,
 	Max = 5
 }
 CameraConst.DefaultRecenterData = {

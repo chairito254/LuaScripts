@@ -1,10 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\LayerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\LayerComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LayerComponent = Class.LightClass("LayerComponent", UIComponent)
-local LuaUIUtils = require("Utils.LuaUIUtils")
 
 function LayerComponent:findObjects()
 	self.listMapLayerUList = self.view.listMapLayerUList
@@ -17,48 +16,47 @@ function LayerComponent:initView()
 	end
 end
 
-function LayerComponent:setListData(sceneId, recovery, forceClick)
-	local mapLayerData = pg.game.map:getMapLayerData(sceneId)
+function LayerComponent:restore(sceneId)
+	local layer = pg.game.map:getMapLayerData(sceneId)
 
-	self:internalSetListData(mapLayerData[1], mapLayerData[2], mapLayerData[3], forceClick)
-
-	if recovery then
-		self.ctrl:changeMapLayerTemporary(mapLayerData[1], mapLayerData[2], mapLayerData[3], mapLayerData[4])
-	end
+	self:showLayers(self.model:getLayerData(layer[1], layer[2]), layer)
 end
 
-function LayerComponent:internalSetListData(sceneId, layerId, layerLevel, forceClick, manualClick)
-	function self.listMapLayerUList.luaFinishRender(_)
-		local btns = self.listMapLayerUList:GetAllButtons()
+function LayerComponent:previewMark(mark)
+	local rows, layer = self.model:getMarkLayerList(mark)
 
-		for i = 0, btns.Length - 1 do
-			btns[i].isSelected = false
+	self:showLayers(rows, layer)
+end
 
-			if btns[i].name == string.format("%s%s", tostring(layerId), tostring(layerLevel)) then
-				btns[i].isSelected = true
+function LayerComponent:showLayers(rows, layer)
+	self.listData = rows
 
-				if forceClick then
-					btns[i]:OnClickSimulate()
-				end
+	self.ctrl:changeMapLayerTemporary(layer)
 
-				self.listMapLayerUList:SetUListSwitchCurrentIndex(i)
+	for _, row in ipairs(rows) do
+		if row.layerData[2] == layer[2] and row.levelIndex == layer[3] then
+			row.layerData = layer
+		end
+	end
+
+	function self.listMapLayerUList.luaFinishRender(list)
+		local current = self.ctrl.mapLayerData
+		local buttons = list:GetAllButtons()
+
+		for i = 0, buttons.Length - 1 do
+			local button = buttons[i]
+			local data = button.dataFromUList.layerData
+
+			button.isSelected = data[2] == current[2] and data[3] == current[3]
+
+			if button.isSelected then
+				list:SetUListSwitchCurrentIndex(i)
 			end
 		end
 	end
 
-	self.listData = self.model:getLayerData(sceneId, layerId)
-
-	if #self.listData <= 0 then
-		self.contentUWidget:InvokeCallback(CS.XGUI.EInvokeTime.User2)
-	else
-		self.contentUWidget:InvokeCallback(CS.XGUI.EInvokeTime.User1)
-	end
-
-	self.listMapLayerUList:SetList(self.listData)
-
-	if layerId == 0 and manualClick then
-		self.ctrl:changeMapLayerTemporary(sceneId, 0, 0, 0)
-	end
+	self.contentUWidget:InvokeCallback(#rows > 0 and CS.XGUI.EInvokeTime.User1 or CS.XGUI.EInvokeTime.User2)
+	self.listMapLayerUList:SetList(rows)
 end
 
 function LayerComponent:renderLayerListITem(button, index, data)
@@ -83,7 +81,7 @@ function LayerComponent:renderLayerListITem(button, index, data)
 
 	function button.luaClick()
 		self:selectBtn(button)
-		self.ctrl:changeMapLayerTemporary(data.layerData[1], data.layerData[2], data.layerData[3], data.layerData[4])
+		self.ctrl:changeMapLayerTemporary(data.layerData)
 	end
 end
 

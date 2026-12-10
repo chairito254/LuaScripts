@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\WorldRacingMapPointUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\WorldRacingMapPointUtils.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("WorldRacingMapPointUtils")
 local WorldRacingMapPointData = require("Data.world_racing_map_point_data")
@@ -6,13 +6,13 @@ local WorldRacingMapPointUtils = {}
 
 WorldRacingMapPointUtils.UV_SCALE = 1000
 WorldRacingMapPointUtils.POINT_TYPE = {
-	EVENT = 2,
-	TRACK = 1
+	TRACK = 1,
+	EVENT = 2
 }
 WorldRacingMapPointUtils.EVENT_REVEAL_TIME = {
+	["$UI_Node_Map_Multiplayer_Select2.prefab"] = 0.45,
 	["$UI_Node_Map_Multiplayer_Select1.prefab"] = 0.35,
-	["$UI_Node_Map_Multiplayer_Select3.prefab"] = 0.45,
-	["$UI_Node_Map_Multiplayer_Select2.prefab"] = 0.45
+	["$UI_Node_Map_Multiplayer_Select3.prefab"] = 0.45
 }
 
 function WorldRacingMapPointUtils.getEventRevealTime(trackId, enterDuration)

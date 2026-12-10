@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\Helper\\MarkShareSystemAvatarHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\Helper\\MarkShareSystemAvatarHelper.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local LoggerManager = require("Core.Log.LoggerManager")

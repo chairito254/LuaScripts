@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueAutoUnlockPopup\\RogueAutoUnlockPopupCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueAutoUnlockPopup\\RogueAutoUnlockPopupCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -20,22 +20,22 @@ end
 function RogueAutoUnlockPopupCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
-	local autoUnlockLabel = info and info.autoUnlockLabel or 2
+	local lastMaxUnlockLabel = info and info.lastMaxUnlockLabel or 0
 	local seasonId = info and info.seasonId
 
-	self:initView(autoUnlockLabel, seasonId)
+	self:initView(lastMaxUnlockLabel, seasonId)
 end
 
-function RogueAutoUnlockPopupCtrl:initView(autoUnlockLabel, seasonId)
+function RogueAutoUnlockPopupCtrl:initView(lastMaxUnlockLabel, seasonId)
 	self.difficultyLevelMap = self:getDifficultyLevelMap(seasonId)
 
-	local listData = self:getDifficultyList(autoUnlockLabel)
+	local listData = self:getDifficultyList(lastMaxUnlockLabel - 1)
 
 	self.view.listUList:SetList(listData)
 
-	local description = "上赛季通关全部元素塔 {0} 难度，已自动解锁新元素塔难度\n新赛季【首通奖励】重置，每个元素塔 {1} {2} 难度的【首通奖励】已发至邮箱。"
+	local description = pg.getGameString("Rogue_Auto_Unlock_Desc")
 
-	ClientTextUtils.setText(self.view.textContentUSDFText, pg.getFormatText(description, self:getLabelName(autoUnlockLabel), self:getLabelNames(autoUnlockLabel)))
+	ClientTextUtils.setText(self.view.textContentUSDFText, pg.getFormatText(description, self:getLabelName(lastMaxUnlockLabel, true), self:getLabelNames(lastMaxUnlockLabel)))
 end
 
 function RogueAutoUnlockPopupCtrl:getLabelNames(maxDifficultyLabel)
@@ -45,11 +45,11 @@ function RogueAutoUnlockPopupCtrl:getLabelNames(maxDifficultyLabel)
 
 	for difficultyLabel = 0, maxDifficultyLabel - 1 do
 		if self.difficultyLevelMap[difficultyLabel] then
-			labelNames[#labelNames + 1] = self:getLabelName(difficultyLabel)
+			labelNames[#labelNames + 1] = self:getLabelName(difficultyLabel, true)
 		end
 	end
 
-	return unpack(labelNames)
+	return table.concat(labelNames, pg.getGameString("INTERVAL_SYMBOL"))
 end
 
 function RogueAutoUnlockPopupCtrl:getDifficultyLevelMap(seasonId)
@@ -94,10 +94,17 @@ function RogueAutoUnlockPopupCtrl:renderDifficultyItem(button, index, data)
 	ClientTextUtils.setText(txtNameUSDFText, self:getLabelName(data.difficultyLabel))
 end
 
-function RogueAutoUnlockPopupCtrl:getLabelName(difficultyLabel)
+function RogueAutoUnlockPopupCtrl:getLabelName(difficultyLabel, useSymbol)
 	local levelData = self.difficultyLevelMap and self.difficultyLevelMap[difficultyLabel]
+	local label = levelData and pg.getLocalizationText(levelData.difficulty) or ""
 
-	return levelData and pg.getLocalizationText(levelData.difficulty) or ""
+	if useSymbol then
+		local symbol = string.format("<color=#DA8000>%s</color>", pg.getGameString("Rogue_Auto_Unlock_Label"))
+
+		label = pg.getFormatText(symbol, label)
+	end
+
+	return label
 end
 
 return RogueAutoUnlockPopupCtrl

@@ -1,10 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAuthorityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAuthorityComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
-local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local GlobalData = require("Core.Client.GlobalData")
 local ClientUtils = require("Utils.ClientUtils")
@@ -39,6 +38,10 @@ end
 function ClientAuthorityComponent:init(dict)
 	self:refreshAuthorityProperty()
 
+	if self.isInScene == false then
+		self:setTempPosSync(false, Const.TEMP_POS_SYNC_REASON.NOT_ENTER_SCENE)
+	end
+
 	return true
 end
 
@@ -58,6 +61,14 @@ end
 function ClientAuthorityComponent:onEnterSpace()
 	self:refreshAuthority()
 	self:refreshPosSyncState()
+end
+
+function ClientAuthorityComponent:EVENT_EnterScene()
+	self:clearTempPosSync(Const.TEMP_POS_SYNC_REASON.NOT_ENTER_SCENE)
+end
+
+function ClientAuthorityComponent:EVENT_LeaveScene()
+	self:setTempPosSync(false, Const.TEMP_POS_SYNC_REASON.NOT_ENTER_SCENE)
 end
 
 function ClientAuthorityComponent:refreshAuthorityProperty()
@@ -94,6 +105,7 @@ function ClientAuthorityComponent:refreshPosSyncState()
 		local canMove = self.entityCanMove or syncToServer
 
 		self.eModel:SetEnablePosSync(canMove, syncToServer)
+		self.eModel:SetPosSyncTrainFollowLeader(self.isTrainFollowLeader == true)
 
 		self.eModel.syncToServer = enablePosSync and self.isMainAuthority and not self.isClientEnt
 	end
@@ -134,7 +146,7 @@ end
 
 function ClientAuthorityComponent:refreshVelocitySyncState()
 	if self.eModel then
-		self.eModel:SetEnableVelocitySync(self.isMainAuthority and Utils.isEnvObj(self))
+		self.eModel:SetEnableVelocitySync(self.isMainAuthority)
 	end
 end
 

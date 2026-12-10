@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientRoomComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientRoomComponent.lua
 
 local M = {}
-local RoomConst = require("Const.RoomConst")
+local RoomConst = require("Common.Const.RoomConst")
 local PlatformRecentPlayerService = require("SDK.Platform.PlatformRecentPlayerService")
 
 function M.getPlatformRecentPlayerService()

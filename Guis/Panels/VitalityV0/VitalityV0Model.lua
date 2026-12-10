@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityV0\\VitalityV0Model.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityV0\\VitalityV0Model.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("VitalityV0Model")
 local Class = require("Core.Framework.Class")

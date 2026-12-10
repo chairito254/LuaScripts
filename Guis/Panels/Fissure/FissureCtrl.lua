@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -10,18 +10,18 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("FissureCtrl")
 local MessageName = require("Const.MessageName")
 local RIFT_TEXT = {
-	TabRadical = "Rift_TabRadical",
-	Team = "Rift_Team",
-	FirstClearReward = "Rift_FirstClearReward",
-	TabDepth = "Rift_TabDepth",
 	VictoryCondition = "Rift_VictoryCondition",
+	Title = "Rift_Title",
+	FirstClearReward = "Rift_FirstClearReward",
+	TabRadical = "Rift_TabRadical",
 	StartChallenge = "Rift_StartChallenge",
-	Mutation = "Rift_Mutation",
+	TabDepth = "Rift_TabDepth",
 	NeedClearPreDifficulty = "Rift_NeedClearPreDifficulty",
+	TabSteady = "Rift_TabSteady",
+	Mutation = "Rift_Mutation",
 	RecommendElement = "Rift_RecommendElement",
 	RecommendLevel = "Rift_RecommendLevel",
-	TabSteady = "Rift_TabSteady",
-	Title = "Rift_Title"
+	Team = "Rift_Team"
 }
 local FissureCtrl = Class.LightClass("FissureCtrl", UICtrl)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debug\\Socket\\http.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debug\\Socket\\http.lua
 
 local socket = require("socket")
 local url = require("socket.url")
@@ -249,8 +249,8 @@ end
 
 local function adjustheaders(reqt)
 	local lower = {
-		connection = "close, TE",
 		te = "trailers",
+		connection = "close, TE",
 		["user-agent"] = _M.USERAGENT,
 		host = reqt.host
 	}
@@ -267,8 +267,8 @@ local function adjustheaders(reqt)
 end
 
 local default = {
-	host = "",
 	path = "/",
+	host = "",
 	scheme = "http",
 	port = _M.PORT
 }

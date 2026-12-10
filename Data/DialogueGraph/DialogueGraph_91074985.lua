@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91074985.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91074985.lua
 
 return {
 	schema = 1,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = false,
@@ -43,11 +39,11 @@ return {
 					hideMarkShare = false,
 					hideInteractionSign = true,
 					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = false,
 					toplogoComList = {
-						photo = true,
-						petFertility = true,
-						petExchange = true,
-						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
@@ -58,7 +54,11 @@ return {
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
-						quest = false
+						quest = false,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
+						petChat = true
 					}
 				}
 			},
@@ -137,16 +137,20 @@ return {
 				}
 			},
 			fields = {
+				duration = 8.5,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400002,
-				matchAudioDuration = true,
-				duration = 8.5,
-				disableCamera = false
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -202,6 +206,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1.5
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -251,9 +258,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -275,9 +281,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -328,16 +333,20 @@ return {
 				}
 			},
 			fields = {
+				duration = 8,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400002,
-				matchAudioDuration = true,
-				duration = 8,
-				disableCamera = false
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -354,10 +363,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 32,
-				blendFuncVInput = "EaseOut",
 				blendExponentVInput = 0,
 				blendTimeVInput = 2.5,
+				fovVInput = 32,
+				blendFuncVInput = "EaseOut",
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -375,14 +384,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
-				squeezeFactor = 1,
+				fStop = 4,
+				cameraId = 91137854,
 				sensorWidth = 360,
+				squeezeFactor = 1,
+				visualizeDOF = false,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 91137854
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0

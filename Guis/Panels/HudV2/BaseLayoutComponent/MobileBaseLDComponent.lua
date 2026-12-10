@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseLDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseLDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("MobileBaseLDComponent")
 local Class = require("Core.Framework.Class")
@@ -10,6 +10,7 @@ local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
 local RedDotConst = require("Const.RedDotConst")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local HudRecommendGesture = require("Guis.Panels.HudV2.HudRecommendGesture")
 local SysNoticeData = require("Data.sys_notice_data")
 local AttributeConst = require("Common.Const.AttributeConst")
 local CommonSwitch = require("Common.CommonSwitch")
@@ -75,7 +76,12 @@ function MobileBaseLDComponent:findObjects()
 	self.btnEnterPhotoUButton = objectReference:GetRefValue("btnEnterPhotoUButton")
 	self.btnChat = objectReference:GetRefValue("btnChatUButton")
 	self.btnEmoticonUButton = objectReference:GetRefValue("btnEmoticonUButton")
+
+	local emoticonReference = self.btnEmoticonUButton:GetComponent("ObjectReference")
+
+	self.recommendGesture = HudRecommendGesture.new(emoticonReference:GetRefValue("emoRecommendUContainer"))
 	self.btnPetModeUContainer = objectReference:GetRefValue("btnPetModeUContainer")
+	self.btnMusicUContainer = objectReference:GetRefValue("btnMusicUContainer")
 end
 
 function MobileBaseLDComponent:onTeammateViewChange()
@@ -86,15 +92,12 @@ function MobileBaseLDComponent:onTeammateViewChange()
 		self.btnEmoticonUButton.gameObject:SetActiveEx(true)
 		self:refreshPhotoBtnState()
 	end
+
+	self.focusFrame:onTeammateViewChange()
 end
 
 function MobileBaseLDComponent:initView()
 	self:bindBtnChatEvents()
-	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HUD_CHAT, self.btnChat, function()
-		return pg.game.chat:redDot_GetHudChatButtonState()
-	end, function()
-		return pg.game.chat:redDot_HudChatGetAllUnreadMessage()
-	end)
 
 	self.btnEmoticonUButton.enabledTooltip = false
 
@@ -116,22 +119,15 @@ function MobileBaseLDComponent:initView()
 		self:openPhotoPanel()
 	end
 
-	if not self.btnPetModeUContainer:CheckURLLoaded() then
-		self.btnPetModeUContainer:LoadDefaultUrlManually(function(content)
-			self.btnPetModeUButton = content
-
-			self:initPetActionMode()
-		end)
-	else
-		self.btnPetModeUButton = self.btnPetModeUContainer.content
-
-		self:initPetActionMode()
-	end
-
 	self:refreshPetActionModeVisible()
 	self:refreshInteractGestureBtnState()
 	self:refreshBtnChatVisible()
 	self:refreshPhotoBtnState()
+	self.focus:onLockedTargetChange()
+	self.focusFrame:onTeammateViewChange()
+	self.mobileAddonBtn:refreshState()
+	self.aim:refreshAimBtnState()
+	self.ctrl:refreshMusicButtonVisible()
 end
 
 function MobileBaseLDComponent:bindBtnChatEvents()
@@ -236,12 +232,50 @@ end
 
 function MobileBaseLDComponent:showEmotionBtn(show)
 	if self.btnEmoticonUButton then
-		self.btnEmoticonUButton:SetActiveFastest(show)
+		self.btnEmoticonUButton:SetActive(show)
 	end
 
 	local quality = pg.game.social.interactGestureComponent:getAppearanceSuitActionQuality()
 
 	self.btnEmoticonUButton:TryChangePage("BtnEmoticon", quality > 0 and quality - 3 or 0)
+end
+
+function MobileBaseLDComponent:loadPetActionMode()
+	if self.btnPetModeUButton or self.petModeLoading then
+		return
+	end
+
+	local container = self.btnPetModeUContainer
+
+	if container:CheckURLLoaded() then
+		self:onPetActionModeLoaded(container.content)
+
+		return
+	end
+
+	self.petModeLoading = true
+
+	container:LoadDefaultUrlManually(function(content)
+		self.petModeLoading = false
+
+		if not self.view or self.btnPetModeUContainer ~= container then
+			return
+		end
+
+		self:onPetActionModeLoaded(content)
+	end)
+end
+
+function MobileBaseLDComponent:onPetActionModeLoaded(content)
+	if IsNil(content) then
+		logger:error("Failed to load HUD pet-mode button, component, url: ", self.compName, self.btnPetModeUContainer.defaultUrl)
+
+		return
+	end
+
+	self.btnPetModeUButton = content
+
+	self:initPetActionMode()
 end
 
 function MobileBaseLDComponent:initPetActionMode()
@@ -283,7 +317,9 @@ function MobileBaseLDComponent:bindPetActionModeAttributeNotify()
 	self.petModeAttrOwner = actorCombatAttribute
 
 	actorCombatAttribute:registerAttributeNotify(AttributeConst.open_go_multi_mode, function()
-		self:refreshPetActionModeVisible()
+		if self.view and self.petModeAttrOwner == actorCombatAttribute then
+			self:refreshPetActionModeVisible()
+		end
 	end)
 end
 
@@ -299,26 +335,26 @@ function MobileBaseLDComponent:bindComponent()
 		compName = "voice"
 	})
 	self.quickChat = self:getBaseComponentCls(HudSplicingCfg.componentName.quickChat).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.quickChat
 	})
 	self.mobileAddonBtn = self:getBaseComponentCls(HudSplicingCfg.componentName.mobileAddonBtn).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.mobileAddonBtn
 	})
 	self.aim = MobileAimUIComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.aimMobile
 	})
 	self.focus = self:getBaseComponentCls(HudSplicingCfg.componentName.focus).new(self, nil, {
-		isFixRoot = true,
+		isAutoLoad = false,
 		compName = HudSplicingCfg.componentName.focus
 	})
 	self.focusFrame = self:getBaseComponentCls(HudSplicingCfg.componentName.focusFrame).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiWorldNode.transform,
 		compName = HudSplicingCfg.componentName.focusFrame
 	})
@@ -347,6 +383,12 @@ function MobileBaseLDComponent:openEmoticonPanel(info)
 	end
 
 	if self.ctrl and self.ctrl.isInVehicle then
+		return
+	end
+
+	if pg.me:isMusicModeActive() then
+		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
+
 		return
 	end
 
@@ -422,8 +464,12 @@ function MobileBaseLDComponent:refreshPetActionModeVisible()
 	local player = pg.me
 
 	if not player then
+		LuaUIUtils.setUIVisible(self.btnPetModeUContainer, false)
+
 		return
 	end
+
+	self:bindPetActionModeAttributeNotify()
 
 	local showPetModel = player:isControlFollow() and player.actorCombatAttribute:getAttribValue(AttributeConst.open_go_multi_mode) == 1
 
@@ -440,6 +486,10 @@ function MobileBaseLDComponent:refreshPetActionModeVisible()
 	end
 
 	LuaUIUtils.setUIVisible(self.btnPetModeUContainer, showPetModel)
+
+	if showPetModel then
+		self:loadPetActionMode()
+	end
 end
 
 function MobileBaseLDComponent:refreshBtnChatVisible()
@@ -458,6 +508,10 @@ function MobileBaseLDComponent:refreshBtnChatVisible()
 	end
 
 	self.btnChat.renderOpacity = visible and 1 or 0
+
+	if self.quickChat then
+		self.quickChat:refreshBtnChatAnim()
+	end
 end
 
 function MobileBaseLDComponent:onModuleEnableChanged(changeInfo)
@@ -510,40 +564,18 @@ function MobileBaseLDComponent:setVisible(visible)
 end
 
 function MobileBaseLDComponent:showRecommendGesture(show, data)
-	local objectReference = self.btnEmoticonUButton:GetComponent("ObjectReference")
-
-	if not objectReference then
-		return
-	end
-
-	local emoRecommendRectTransform = objectReference:GetRefValue("emoRecommendRectTransform")
-	local iconUImage = objectReference:GetRefValue("iconUImage")
-	local btnPoseUButton = objectReference:GetRefValue("btnPoseUButton")
-	local emoRecommendUWidget = emoRecommendRectTransform:GetComponent("UWidget")
-
 	if show then
-		btnPoseUButton.gameObject:SetActiveEx(true)
-
-		iconUImage.url = data.icon
-
-		function btnPoseUButton.luaClick()
-			if data.func then
-				data.func()
-			end
-
-			self:showRecommendGesture(false)
-		end
-
-		emoRecommendRectTransform.gameObject:SetActiveEx(true)
+		self.recommendGesture:show(data)
 	else
-		btnPoseUButton.gameObject:SetActiveEx(false)
-		emoRecommendUWidget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.User1, function()
-			emoRecommendRectTransform.gameObject:SetActiveEx(false)
-		end)
+		self.recommendGesture:hide()
 	end
 end
 
 function MobileBaseLDComponent:onDestroy()
+	if self.recommendGesture then
+		self.recommendGesture:destroy()
+	end
+
 	HudBaseComponent.onDestroy(self)
 end
 
@@ -554,6 +586,10 @@ function MobileBaseLDComponent:playShowAnim()
 end
 
 function MobileBaseLDComponent:playHideAnim()
+	if self.recommendGesture then
+		self.recommendGesture:hide(true)
+	end
+
 	if self.uWidget then
 		self.uWidget:InvokeCallback(CS.XGUI.EInvokeTime.Hide)
 	end

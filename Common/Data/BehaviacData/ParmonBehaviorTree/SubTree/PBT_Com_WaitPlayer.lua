@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_WaitPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_WaitPlayer.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_WaitPlayer = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Com_WaitPlayer",
+		version = 20,
 		useForRoute = true,
 		agenttype = "PuppetAgent",
-		version = 20,
+		name = "ParmonBehaviorTree/SubTree/PBT_Com_WaitPlayer",
 		properties = {},
 		pars = {
 			{
 				value = "true",
 				const = true,
-				name = "tFirstLoop",
-				type = "bool"
+				type = "bool",
+				name = "tFirstLoop"
 			}
 		},
 		attachments = {},
@@ -77,9 +77,9 @@ local PBT_Com_WaitPlayer = {
 									},
 									attachments = {
 										{
-											transition = false,
-											id = "33",
 											class = "Precondition",
+											id = "33",
+											transition = false,
 											effector = false,
 											precondition = true,
 											properties = {
@@ -470,9 +470,9 @@ local PBT_Com_WaitPlayer = {
 																											},
 																											attachments = {
 																												{
-																													transition = false,
-																													id = "41",
 																													class = "Precondition",
+																													id = "41",
+																													transition = false,
 																													effector = false,
 																													precondition = true,
 																													properties = {

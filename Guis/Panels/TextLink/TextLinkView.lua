@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TextLink\\TextLinkView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TextLink\\TextLinkView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -9,6 +9,7 @@ function TextLinkView:findObjects()
 
 	self.listUList = objectReference:GetRefValue("listUList")
 	self.textUSDFText = objectReference:GetRefValue("textUSDFText")
+	self.txtTipsUSDFText = objectReference:GetRefValue("txtTipsUSDFText")
 end
 
 function TextLinkView:registerObjects()

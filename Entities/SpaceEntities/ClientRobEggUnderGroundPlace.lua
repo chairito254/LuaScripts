@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRobEggUnderGroundPlace.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRobEggUnderGroundPlace.lua
 
 local Class = require("Core.Framework.Class")
 local ClientDungeon = require("Entities.SpaceEntities.ClientDungeon")
@@ -6,6 +6,7 @@ local Const = require("Common.Const.Const")
 local DungeonConst = require("Common.Const.DungeonConst")
 local RandomMapBatchUtils = require("Common.Utils.RandomMapBatchUtils")
 local RobEggViewLimitFogUtils = require("Common.Utils.RobEggViewLimitFogUtils")
+local MessageName = require("Const.MessageName")
 local ClampVisionPlayerType = typeof(CS.FunPlus.WorldX.RenderingScripts.Effect.ClampVisionPlayer)
 local Vector2 = CS.UnityEngine.Vector2
 local Color = CS.UnityEngine.Color
@@ -177,6 +178,14 @@ function ClientRobEggUnderGroundPlace:on_useAfterViewLimitFog_changed(oldv, newv
 	end
 end
 
+function ClientRobEggUnderGroundPlace:on_tideBeadCurNum_changed(oldv, newv)
+	facade:sendMsgToUI(MessageName.ROB_EGG_EBB_TIDE_CHANGED)
+end
+
+function ClientRobEggUnderGroundPlace:on_tideBeginTime_changed(oldv, newv)
+	facade:sendMsgToUI(MessageName.ROB_EGG_EBB_TIDE_CHANGED)
+end
+
 function ClientRobEggUnderGroundPlace:getGrabEggTeamIndex(uid)
 	local id_to_team = self.teamInfo.id_to_team
 	local teams = self.teamInfo.teams
@@ -210,6 +219,21 @@ end
 function ClientRobEggUnderGroundPlace:on_escapeStage_changed(oldv, newv)
 	if newv == DungeonConst.RobEggStage.PVP then
 		pg.me:grabEgg_PvpAreaUnlock()
+	end
+end
+
+function ClientRobEggUnderGroundPlace:RPC_SC_BloomDropItems(bloomInfo)
+	local bloomPos = bloomInfo.bloomPos
+	local entities = bloomInfo.entities
+
+	bloomPos = Vector3.New(bloomPos[1], bloomPos[2] + 0.5, bloomPos[3])
+
+	for _, entId in ipairs(entities) do
+		local collectItem = pg.getEntity(entId)
+
+		if collectItem then
+			collectItem:playBloomEffect(bloomPos)
+		end
 	end
 end
 

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89381919.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89381919.lua
 
 return {
-	dialogueId = 89381919,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 89381919,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -69,14 +69,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				},
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -92,8 +92,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -102,8 +102,8 @@ return {
 			kind = 13,
 			valueIn = {
 				npcIdVInput = {
-					portId = "EntityID",
-					nodeId = 8
+					nodeId = 8,
+					portId = "EntityID"
 				}
 			},
 			fields = {
@@ -120,8 +120,8 @@ return {
 			flowOut = {
 				FOut = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -138,22 +138,26 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 8
+					nodeId = 8,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				skipTime = 0.5,
-				portCount = 1,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Behav_Love",
+				activePanelAnim = false,
 				npcId = 202068,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "Behav_Love",
 				animCfg = {
 					[1] = "Behav_Love",
 					[2] = {
@@ -168,8 +172,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -186,22 +190,26 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 9
+					nodeId = 9,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				skipTime = 0.5,
-				portCount = 1,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Behav_Love",
+				activePanelAnim = false,
 				npcId = 202068,
 				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "Behav_Love",
 				animCfg = {
 					[1] = "Behav_Love",
 					[2] = {
@@ -216,8 +224,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -234,22 +242,26 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 9
+					nodeId = 9,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				skipTime = 0.5,
-				portCount = 1,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "Idle",
+				activePanelAnim = false,
 				npcId = 202068,
 				matchAudioDuration = true,
 				duration = 10,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "Idle",
 				animCfg = {
 					[1] = "Idle",
 					[2] = {
@@ -264,8 +276,8 @@ return {
 			flowOut = {
 				ShowFinOut = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -273,8 +285,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 89265996
+				staticIdVInput = 89265996,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2
@@ -283,8 +295,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 89265996
+				staticIdVInput = 89265996,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

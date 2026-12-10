@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Cutscene\\CutsceneSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Cutscene\\CutsceneSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -97,7 +97,7 @@ function CutsceneSystem:unregisterCutSceneVirtualEntity(ownerId, virtualEntity)
 				self.cutSceneVirtualEntityMap[ownerId] = nil
 			end
 		else
-			virtualEntity.eModel:SetActive(false)
+			virtualEntity.eModel.modelView:HideCutsceneModel()
 		end
 	end
 end
@@ -124,6 +124,7 @@ function CutsceneSystem:onClear()
 
 	self.cutscenes = {}
 	self.currId = 0
+	self.preloadCutSceneMap = {}
 end
 
 function CutsceneSystem:onPlayerLeaveScene()
@@ -152,6 +153,7 @@ function CutsceneSystem:onDestroy()
 	end
 
 	self.cutscenes = {}
+	self.preloadCutSceneMap = {}
 end
 
 function CutsceneSystem:createCutscene(name, resId, position, rotation, extraData)
@@ -201,8 +203,10 @@ function CutsceneSystem:destroyCutscene(cutscene)
 end
 
 function CutsceneSystem:preloadCutscene(name, resId, position, rotation, extraData)
-	if self.preloadCutSceneMap[name] then
-		return self.preloadCutSceneMap[name]
+	local cached = self:getPreloadCutscene(name)
+
+	if cached ~= nil then
+		return cached
 	end
 
 	extraData = extraData or {}
@@ -238,7 +242,19 @@ function CutsceneSystem:getPreloadCutscene(name)
 		return
 	end
 
-	return self.preloadCutSceneMap[name]
+	local cutscene = self.preloadCutSceneMap[name]
+
+	if cutscene ~= nil and (cutscene:isDestroyed() or IsNil(cutscene.cutscene)) then
+		self.preloadCutSceneMap[name] = nil
+
+		if self.cutscenes[cutscene.id] == cutscene then
+			self.cutscenes[cutscene.id] = nil
+		end
+
+		return
+	end
+
+	return cutscene
 end
 
 function CutsceneSystem:unPreloadCutScene(name)
@@ -252,7 +268,7 @@ function CutsceneSystem:unPreloadCutScene(name)
 end
 
 function CutsceneSystem:playPreloadCutscene(name, duration, stopCallback, playCallback)
-	local cutscene = self.preloadCutSceneMap[name]
+	local cutscene = self:getPreloadCutscene(name)
 
 	if not cutscene then
 		return false, -1
@@ -363,53 +379,52 @@ function CutsceneSystem:innerPlayCutscene(cutscene, playCallback)
 		cutscene.sequenceState = Sequence_State.Playing
 	end
 
-	if cutscene.isAsync then
-		cutscene:preloadAsync(function()
-			if cutscene:isDestroyed() then
-				return
-			end
+	local function afterPreload()
+		if self.cutscenes[cutscene.id] ~= cutscene or cutscene:isDestroyed() then
+			return
+		end
 
-			self:onAfterPreloadUpdateCutsceneSetting(cutscene)
-
-			if cutscene.createCallback then
-				cutscene.createCallback(cutscene)
-			end
-
-			if cutscene:isDestroyed() then
-				return
-			end
-
-			cutscene:play()
-
-			if playCallback then
-				playCallback(cutscene)
-			end
-		end)
-	else
-		cutscene:preload()
 		self:onAfterPreloadUpdateCutsceneSetting(cutscene)
 
 		if cutscene.createCallback then
 			cutscene.createCallback(cutscene)
 		end
 
-		cutscene:play()
-
-		if playCallback then
-			playCallback(cutscene)
+		if cutscene:isDestroyed() then
+			return
 		end
 
-		local fixDuration = cutscene.fixDuration
+		local function onStarted()
+			if playCallback then
+				playCallback(cutscene)
+			end
 
-		if fixDuration and fixDuration > 0 then
-			cutscene:setStopTime(fixDuration, function()
-				cutscene:destroy()
+			local fixDuration = cutscene.fixDuration
 
-				if cutscene.stopCallback then
-					cutscene.stopCallback(cutscene)
-				end
-			end)
+			if not cutscene:isDestroyed() and not cutscene.isAsync and fixDuration and fixDuration > 0 then
+				cutscene:setStopTime(fixDuration, function()
+					cutscene:destroy()
+
+					if cutscene.stopCallback then
+						cutscene.stopCallback(cutscene)
+					end
+				end)
+			end
 		end
+
+		if cutscene.extraData.waitForStart then
+			cutscene:play(nil, cutscene.extraData.waitForStart, onStarted)
+		else
+			cutscene:play()
+			onStarted()
+		end
+	end
+
+	if cutscene.isAsync then
+		cutscene:preloadAsync(afterPreload)
+	else
+		cutscene:preload()
+		afterPreload()
 	end
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareView\\MarkShareViewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareView\\MarkShareViewCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -99,6 +99,7 @@ function MarkShareViewCtrl:onCreate(info)
 	self.markShareSystem = pg.game.markShare
 	self.infoStampInfoTrans = info.infoStampInfoTrans
 	self.state = nil
+	self.presetImgKey = nil
 
 	UICtrl.onCreate(self, info)
 
@@ -215,6 +216,14 @@ function MarkShareViewCtrl:addListener()
 end
 
 function MarkShareViewCtrl:onDestroy()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	self:destroy()
 	UICtrl.onDestroy(self)
 end
@@ -985,7 +994,18 @@ function MarkShareViewCtrl:dealNonSysPanel(parsedInfo)
 end
 
 function MarkShareViewCtrl:renderPhotoTemplate(parsedInfo)
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	local photoTemplate = parsedInfo.photoTemplate
+
+	self.photoTemplate = photoTemplate
+
 	local havePhoto = photoTemplate ~= nil
 
 	self.view.templateUWidget:SetActive(havePhoto)
@@ -995,6 +1015,14 @@ function MarkShareViewCtrl:renderPhotoTemplate(parsedInfo)
 		local btnDetailUButton = objectReference:GetRefValue("btnDetailUButton")
 		local btnUseUButton = objectReference:GetRefValue("btnUseUButton")
 		local photoUImage = objectReference:GetRefValue("photoUImage")
+		local adaptationBoxUXAdaptionRect = objectReference:GetRefValue("adaptationBoxUXAdaptionRect")
+		local view = self.view
+
+		local function isCurrentPhoto()
+			return self:checkUIOpen() and self.view == view and self.photoTemplate == photoTemplate
+		end
+
+		photoUImage.url = nil
 
 		function btnDetailUButton.luaClick()
 			pg.global.ui.albumPhoto:open({
@@ -1029,12 +1057,27 @@ function MarkShareViewCtrl:renderPhotoTemplate(parsedInfo)
 
 		local isUGCImageVisible = true
 
-		pg.global.ui.photo.model:queryPresetImg(photoTemplate.imgKey, function(sprite, id)
-			if isUGCImageVisible then
+		self.presetImgKey = photoTemplate.imgKey
+
+		photoModel:queryPresetImg(photoTemplate.imgKey, function(sprite, id)
+			if isCurrentPhoto() and self.presetImgKey == photoTemplate.imgKey and isUGCImageVisible then
 				photoUImage.sprite = sprite
+
+				local photoSize = photoUImage:GetSpriteSize()
+
+				if photoSize.x > 0 and photoSize.y > 0 then
+					adaptationBoxUXAdaptionRect.useCustomResolution = true
+
+					adaptationBoxUXAdaptionRect:SetCustomResolutionEx(photoSize.x, photoSize.y)
+					adaptationBoxUXAdaptionRect:UpdateAdaptation()
+				end
 			end
-		end)
+		end, nil, photoModel.PRESET_IMG_CACHE_POLICY.TRANSIENT)
 		self:applyMarkShareImage("ugcMarkSharePhotoTemplate", photoUImage, self.view.templateUWidget, function(isVisible)
+			if not isCurrentPhoto() then
+				return
+			end
+
 			isUGCImageVisible = isVisible == true
 
 			self.view.templateUWidget:SetActive(havePhoto and isVisible)

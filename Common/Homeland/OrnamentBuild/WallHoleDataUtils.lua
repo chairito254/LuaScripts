@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\OrnamentBuild\\WallHoleDataUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\OrnamentBuild\\WallHoleDataUtils.lua
 
 local WallHoleUtils = require("Common.Homeland.OrnamentBuild.WallHoleUtils")
 local HomeWallHoleData = require("Data.home_wall_hole_data")

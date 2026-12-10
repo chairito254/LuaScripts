@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Idle_Temp_LSJ.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Idle_Temp_LSJ.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Idle_Temp_LSJ = {
 	behavior = {
-		agenttype = "WxAgent",
 		version = 16,
 		useForRoute = false,
+		agenttype = "WxAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Idle_Temp_LSJ",
 		properties = {},
 		pars = {
 			{
-				name = "tNoIdleSpProb",
 				type = "int",
 				value = "0",
+				name = "tNoIdleSpProb",
 				const = 0
 			}
 		},

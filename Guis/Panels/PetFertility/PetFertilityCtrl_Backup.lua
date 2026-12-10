@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\PetFertilityCtrl_Backup.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertility\\PetFertilityCtrl_Backup.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -10,7 +10,6 @@ local PetBreedComponent = require("Guis.Panels.PetFertility.Component.PetBreedCo
 local PetHatchComponent = require("Guis.Panels.PetFertility.Component.PetHatchComponent")
 local PetBreedConfirmComponent = require("Guis.Panels.PetFertility.Component.PetBreedConfirmComponent")
 local PetBallEntityComponent = require("Guis.Panels.PetFertility.Component.PetBallEntityComponent")
-local PetFeedComponent = require("Guis.Panels.PetFertility.Component.PetFeedComponent")
 local BreedSceneComponent = require("Guis.Panels.PetFertility.Component.BreedSceneComponent")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
@@ -100,7 +99,6 @@ function PetFertilityCtrl:Init(info)
 		self.petBreedComponent = PetBreedComponent.new(self, self.view.breedComponent)
 		self.petHatchComponent = PetHatchComponent.new(self, self.view.panelHatchUComponent)
 		self.petBreedConfirmComponent = PetBreedConfirmComponent.new(self, self.view.breedConfirmComponent)
-		self.petFeedComponent = PetFeedComponent.new(self, self.view.petlFeedUComponent)
 	end
 
 	local isPetHatchOpen = ClientActivityUtils.isPetHatchActivityOpen()
@@ -318,9 +316,6 @@ function PetFertilityCtrl:backBtnEvent()
 		elseif ballPage == 3 then
 			self.petBallComponent:managementBackToPreviewPage()
 			self:leavePetSelection()
-		elseif ballPage == 4 then
-			self.petBallComponent:managementBackToPreviewPage()
-			self.petFeedComponent:onHidePetFeed()
 		else
 			self:closePanel()
 		end
@@ -467,29 +462,17 @@ function PetFertilityCtrl:onPetBallExpActionStatusChanged(info)
 	if self.petBallComponent then
 		self.petBallComponent:onPetBallExpActionStatusChanged(info)
 	end
-
-	if self.petFeedComponent then
-		self.petFeedComponent:onPetBallExpActionStatusChanged(info)
-	end
 end
 
 function PetFertilityCtrl:onPetLevelChanged(info)
 	if self.petBallComponent then
 		self.petBallComponent:onPetLevelChanged(info)
 	end
-
-	if self.petFeedComponent then
-		self.petFeedComponent:onPetLevelChanged(info)
-	end
 end
 
 function PetFertilityCtrl:onPetAddExp(info)
 	if self.petBallComponent then
 		self.petBallComponent:onPetAddExp(info)
-	end
-
-	if self.petFeedComponent then
-		self.petFeedComponent:onPetAddExp(info)
 	end
 end
 

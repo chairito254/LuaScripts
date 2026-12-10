@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -21,7 +21,7 @@ function PetReportCtrl:onCreate(info)
 
 	self.coinReport = CoinReportComponent.new(self, self.view.getCoinsPanelUWidget)
 	self.researchReport = ResearchPointReportComponent.new(self, self.view.researchPointsPanelUWidget)
-	self.loadingPanel = self.view.widget:GetChild("LoadingPanel")
+	self.loadingPanel = self.view.loadingPanelUWidget
 end
 
 function PetReportCtrl:addListener()

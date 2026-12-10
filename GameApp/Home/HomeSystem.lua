@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Home\\HomeSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local WallHoleUtils = require("Common.Homeland.OrnamentBuild.WallHoleUtils")
@@ -25,6 +25,7 @@ local ListPool = require("Common.Container.ListPool")
 local Time = require("Core.Common.Time")
 local HomelandFastFindMap = require("Common.Homeland.HomelandFastFindMap")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local HomeLightShadowScheduler = require("GameApp.Home.HomeLightShadowScheduler")
 local NoticeDef = require("Common.NoticeDef")
 local SceneData = require("Data.scene_data")
@@ -39,8 +40,8 @@ local HomeSystem = Class.LightClass("HomeSystem", SystemBase)
 
 HomeSystem.ENABLE_WALL_HOLE = true
 HomeSystem.WORLD_FURNITURE_CLASS_NAMES = {
-	ClientSpaceFurnitureVehicle = true,
-	ClientSpaceFurniture = true
+	ClientSpaceFurniture = true,
+	ClientSpaceFurnitureVehicle = true
 }
 HomeSystem.WORLD_FURNITURE_PHYSX_COMPONENT = CS.FunPlus.WorldX.Entities.Components.PhysxComponent
 HomeSystem.WORLD_FURNITURE_PLACE_CHECK_GROUND_GAP = 0.05
@@ -48,7 +49,9 @@ HomeSystem.HOMELAND_SNAPSHOT_INTERVAL = 900
 HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER = 20
 HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL = 5
 HomeSystem.HOMELAND_SNAPSHOT_CAPTURE_TIMEOUT = 5
-HomeSystem.HEIGHT_FIELD_REFRESH_DELAY = 5
+HomeSystem.HOMELAND_SNAPSHOT_STATIC_MULTIPLIER = 4
+HomeSystem.HEIGHT_FIELD_REFRESH_DELAY = 0.1
+HomeSystem.HOME_PET_VISIBLE_CHECK_INTERVAL = 0.25
 HomeSystem.LOCK_ZONE_AREA_ID = 0
 HomeSystem.NEAREST_AREA_PRIORITY_RANGE_EXTEND = 10
 HomeSystem.ZONE_POSITION_EPSILON = 0.01
@@ -63,7 +66,8 @@ function HomeSystem:getMessageBindMap()
 		[MessageName.HOMELAND_FACILITY_ALLOCATE_CHANGED] = "onHomelandFacilityAllocateChanged",
 		[MessageName.ON_PLAYER_ENTER_SPACE] = "onPlayerEnterSpace",
 		[MessageName.ON_PLAYER_LEAVE_SPACE] = "onPlayerLeaveSpace",
-		[MessageName.ON_MULTISELECT_ENT_DESTROY] = "onMutiSelectEntityDestroy"
+		[MessageName.ON_MULTISELECT_ENT_DESTROY] = "onMutiSelectEntityDestroy",
+		[MessageName.NOTIFY_ACTIVITY_DAY_UPDATED] = "onHomeSeasonGiftDayUpdated"
 	}
 end
 
@@ -82,6 +86,11 @@ function HomeSystem:onCtor(name)
 	self.wallHoleEditingIds = {}
 	self.wallHolePausedSourceIds = {}
 	self.wallHolesDirty = false
+	self.heightFieldDirtyTime = nil
+	self.heightFieldLastChangeTime = nil
+	self.heightFieldSceneReadyTime = nil
+	self.homeEntitiesInitialized = false
+	self.homeHeightInitializationPending = false
 	self.dirtyWallIds = {}
 	self.wallHoleDataSnapshot = {}
 	self.lockZones = {}
@@ -113,6 +122,9 @@ function HomeSystem:onCtor(name)
 	self.curLoginShowMultiSelectClearHint = true
 	self.syncWorkEffectFacilities = {}
 	self.lightShadowScheduler = HomeLightShadowScheduler.new()
+	self.hiddenHomePets = {}
+	self.homePetCountDistances = {}
+	self.homePetCountRevision = 0
 	self.editorPlayerSetting = {}
 	self.grassCullMap = {}
 	self.grassCullPositionCache = Vector3.ForceNew(0, 0, 0)
@@ -157,11 +169,15 @@ function HomeSystem:onPlayerDestroy(player)
 	self:stopHomelandSnapshotSchedule()
 
 	self.lastHomelandSnapshotLocalUploadTs = nil
+	self.lastHomelandSnapshotAcceptedTs = nil
 
 	self:clearHomeSystem()
 end
 
 function HomeSystem:clearHomeSystem()
+	self.clearingHomeSystem = true
+
+	self:clearHomePetCountVisible()
 	self.editor:clear()
 	self:clearFastFindData()
 	self:destroyZones()
@@ -169,6 +185,11 @@ function HomeSystem:clearHomeSystem()
 	self:destroyHomeEntities()
 
 	self.heightFieldDirtyTime = nil
+	self.heightFieldLastChangeTime = nil
+	self.heightFieldSceneReadyTime = nil
+	self.homeEntitiesInitialized = false
+	self.homeHeightInitializationPending = false
+	self.clearingHomeSystem = nil
 end
 
 function HomeSystem:onSceneLoaded(sceneId, sceneName)
@@ -178,6 +199,8 @@ function HomeSystem:onSceneLoaded(sceneId, sceneName)
 		pg.global.homelandMgr:SwitchHomelandSettings(true)
 
 		self.initScene = true
+		self.heightFieldSceneReadyTime = nil
+		self.homeHeightInitializationPending = true
 
 		self:cullGrassForAllOrnaments()
 		self:startHomelandSnapshotSchedule()
@@ -205,6 +228,10 @@ function HomeSystem:onTick()
 		self:updateHomeEntityInteractEffect()
 
 		local now = Time.realSecondCache
+
+		if not EnableBotTest and not self.editor.isInBuildMode and (not self.lastCheckHomePetCountTime or now - self.lastCheckHomePetCountTime >= HomeSystem.HOME_PET_VISIBLE_CHECK_INTERVAL) then
+			self:refreshHomePetCountVisible()
+		end
 
 		if not self.lastSyncWorkEffectTime or now - self.lastSyncWorkEffectTime > 5 then
 			self.lastSyncWorkEffectTime = now
@@ -243,6 +270,123 @@ function HomeSystem:onTick()
 	end
 end
 
+function HomeSystem:onHomePetEnterSpace(pet)
+	if self.clearingHomeSystem or pet.destroyed or not pet.space or pet.space ~= pg.space or not pet.space:isHomeland() then
+		return
+	end
+
+	self.homePetCountRevision = self.homePetCountRevision + 1
+	self.lastCheckHomePetCountTime = nil
+
+	local visible = self.editor.isInBuildMode == true
+
+	self.hiddenHomePets[pet] = not visible or nil
+
+	pet:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.HOME_PET_COUNT_LIMIT, visible)
+end
+
+function HomeSystem:onHomePetLeaveSpace(pet)
+	self.hiddenHomePets[pet] = nil
+	self.lastCheckHomePetCountTime = nil
+
+	pet:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.HOME_PET_COUNT_LIMIT, true)
+end
+
+function HomeSystem:clearHomePetCountVisible()
+	self.homePetCountRevision = self.homePetCountRevision + 1
+
+	local revision = self.homePetCountRevision
+
+	self.lastCheckHomePetCountTime = nil
+
+	for pet in pairs(self.hiddenHomePets) do
+		self.hiddenHomePets[pet] = nil
+
+		if not pet.destroyed then
+			pet:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.HOME_PET_COUNT_LIMIT, true)
+		end
+
+		if self.homePetCountRevision ~= revision then
+			break
+		end
+	end
+end
+
+function HomeSystem:refreshHomePetCountVisible()
+	if EnableBotTest or self.clearingHomeSystem then
+		return
+	end
+
+	self.homePetCountRevision = self.homePetCountRevision + 1
+
+	local revision = self.homePetCountRevision
+	local player = pg.me
+	local space = player and player.space
+
+	if self.editor.isInBuildMode or not space or space ~= pg.space or not space:isHomeland() then
+		self:clearHomePetCountVisible()
+
+		return
+	end
+
+	self.lastCheckHomePetCountTime = Time.realSecondCache
+
+	local visibleCount = pg.game.setting:getCommonVideoSettingValue("homePetVisibleCount")
+	local candidates = ListPool.getList(3)
+	local distances = self.homePetCountDistances
+	local playerPos = player:getPosition()
+
+	for petId in pairs(space.pets) do
+		local pet = pg.getEntity(petId)
+
+		if pet and pet.isHomePet and not pet.destroyed and pet.space == space then
+			candidates[#candidates + 1] = pet
+			distances[pet] = Utils.squareDistNoYAxis(playerPos, pet:getPosition())
+		end
+	end
+
+	table.sort(candidates, function(a, b)
+		if distances[a] ~= distances[b] then
+			return distances[a] < distances[b]
+		end
+
+		return a.id < b.id
+	end)
+	table.clear(distances)
+
+	for pet in pairs(self.hiddenHomePets) do
+		if pet.destroyed or pet.space ~= space or not space.pets[pet.id] or pg.getEntity(pet.id) ~= pet then
+			self.hiddenHomePets[pet] = nil
+
+			if not pet.destroyed then
+				pet:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.HOME_PET_COUNT_LIMIT, true)
+			end
+		end
+
+		if self.homePetCountRevision ~= revision then
+			break
+		end
+	end
+
+	for i = #candidates, 1, -1 do
+		if self.homePetCountRevision ~= revision or pg.me ~= player or pg.space ~= space or player.space ~= space then
+			break
+		end
+
+		local pet = candidates[i]
+
+		if not pet.destroyed and pet.space == space then
+			local visible = i <= visibleCount
+
+			self.hiddenHomePets[pet] = not visible or nil
+
+			pet:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.HOME_PET_COUNT_LIMIT, visible)
+		end
+	end
+
+	ListPool.returnList(candidates, 3)
+end
+
 function HomeSystem:isSelfHomelandSnapshotSpace(space)
 	local player = pg.me
 
@@ -252,6 +396,10 @@ function HomeSystem:isSelfHomelandSnapshotSpace(space)
 end
 
 function HomeSystem:getHomelandSnapshotInterval()
+	if self.useNewHomelandSnapshot then
+		return HomeLandUtils.getHomelandSnapshotInterval()
+	end
+
 	local configInterval = tonumber(HomelandConfigData.homelandSnapshotUploadInterval)
 
 	if configInterval and configInterval > 0 then
@@ -267,13 +415,20 @@ function HomeSystem:getNextHomelandSnapshotTime(now)
 	local interval = self:getHomelandSnapshotInterval()
 	local serverUploadTs = tonumber(pg.me and pg.me.lastHomelandSnapshotUploadTs) or 0
 	local localUploadTs = tonumber(self.lastHomelandSnapshotLocalUploadTs) or 0
+
+	if self.useNewHomelandSnapshot then
+		localUploadTs = self.lastHomelandSnapshotAcceptedTs or 0
+	else
+		interval = interval + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
+	end
+
 	local lastUploadTs = math.max(serverUploadTs, localUploadTs)
 
 	if lastUploadTs <= 0 then
-		return now + interval + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
+		return (self.homelandSnapshotScheduleStart or now) + interval
 	end
 
-	local nextUploadTs = lastUploadTs + interval + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
+	local nextUploadTs = lastUploadTs + interval
 
 	return now + math.max(0, nextUploadTs - Time.secondCache)
 end
@@ -287,17 +442,21 @@ function HomeSystem:startHomelandSnapshotSchedule()
 
 	local spaceId = tostring(space.id or "")
 
-	if self.homelandSnapshotSpaceId == spaceId then
+	if self.homelandSnapshotSpaceId ~= spaceId then
+		self.homelandSnapshotScheduleStart = Time.realSecondCache
+	elseif self.useNewHomelandSnapshot == CommonSwitch.HOMELAND_NEW_SNAPSHOT then
 		return
 	end
 
 	self:stopHomelandSnapshotSchedule()
 
 	self.homelandSnapshotSpaceId = spaceId
+	self.useNewHomelandSnapshot = CommonSwitch.HOMELAND_NEW_SNAPSHOT
 	self.nextHomelandSnapshotTime = self:getNextHomelandSnapshotTime(Time.realSecondCache)
 end
 
 function HomeSystem:stopHomelandSnapshotSchedule()
+	self.lastHomelandSnapshotView = nil
 	self.homelandSnapshotRequestId = (self.homelandSnapshotRequestId or 0) + 1
 	self.homelandSnapshotSpaceId = nil
 	self.nextHomelandSnapshotTime = nil
@@ -312,7 +471,7 @@ function HomeSystem:isHomelandSnapshotContextValid(requestId, spaceId)
 
 	local space = pg.me and pg.me.space
 
-	return self:isSelfHomelandSnapshotSpace(space) and tostring(space.id or "") == spaceId
+	return self.useNewHomelandSnapshot == CommonSwitch.HOMELAND_NEW_SNAPSHOT and self:isSelfHomelandSnapshotSpace(space) and tostring(space.id or "") == spaceId
 end
 
 function HomeSystem:canCaptureHomelandSnapshot()
@@ -326,7 +485,16 @@ function HomeSystem:canCaptureHomelandSnapshot()
 		return false
 	end
 
-	return ui:checkUIVisible(UIConst.UI_ID_HUD_V2) and not ClientUtils.isFullScreenUI() and not ui:getLastNormalSecondPanel()
+	return ui:checkUIVisible(UIConst.UI_ID_HUD_V2) and not ClientUtils.isFullScreenUI() and not ui:getLastNormalSecondPanel() and (not self.useNewHomelandSnapshot or HomeLandUtils.hasHomelandSnapshotElements(pg.me.statHomelandOrnament))
+end
+
+function HomeSystem:retryHomelandSnapshot(now)
+	self.isHomelandSnapshotInProgress = false
+	self.homelandSnapshotCaptureDeadline = nil
+
+	if not self.useNewHomelandSnapshot then
+		self.nextHomelandSnapshotTime = now + HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL
+	end
 end
 
 function HomeSystem:updateHomelandSnapshotSchedule(now)
@@ -344,21 +512,54 @@ function HomeSystem:updateHomelandSnapshotSchedule(now)
 		return
 	end
 
+	if self.useNewHomelandSnapshot ~= CommonSwitch.HOMELAND_NEW_SNAPSHOT then
+		self:startHomelandSnapshotSchedule()
+	end
+
 	if self.homelandSnapshotCaptureDeadline and now >= self.homelandSnapshotCaptureDeadline then
 		self.homelandSnapshotRequestId = self.homelandSnapshotRequestId + 1
-		self.isHomelandSnapshotInProgress = false
-		self.homelandSnapshotCaptureDeadline = nil
-		self.nextHomelandSnapshotTime = now + HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL
 
+		self:retryHomelandSnapshot(now)
 		logger:warn("homeland auto review screenshot timed out")
 	end
 
-	if self.isHomelandSnapshotInProgress or not self.nextHomelandSnapshotTime or now < self.nextHomelandSnapshotTime then
+	local scheduled = self.nextHomelandSnapshotTime
+
+	if self.isHomelandSnapshotInProgress or not scheduled or now < scheduled then
 		return
 	end
 
+	self.homelandSnapshotRequestId = self.homelandSnapshotRequestId + 1
+
+	local interval = self:getHomelandSnapshotInterval()
+
+	if self.useNewHomelandSnapshot then
+		local due = self:getNextHomelandSnapshotTime(now)
+
+		if now < due then
+			self.nextHomelandSnapshotTime = due
+
+			return
+		end
+
+		self.nextHomelandSnapshotTime = scheduled + (math.floor((now - scheduled) / interval) + 1) * interval
+	else
+		self.nextHomelandSnapshotTime = now + interval + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
+	end
+
 	if not self:canCaptureHomelandSnapshot() then
-		self.nextHomelandSnapshotTime = now + HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL
+		self:retryHomelandSnapshot(now)
+
+		return
+	end
+
+	local staticInterval = interval * HomeSystem.HOMELAND_SNAPSHOT_STATIC_MULTIPLIER
+	local remaining = (self.lastHomelandSnapshotAcceptedTs or 0) + staticInterval - Time.secondCache
+
+	if self.lastHomelandSnapshotView and remaining > 0 and ClientHomelandUtils.isHomelandSnapshotViewUnchanged(self.lastHomelandSnapshotView) then
+		if remaining <= HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER then
+			self.nextHomelandSnapshotTime = now + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
+		end
 
 		return
 	end
@@ -367,14 +568,11 @@ function HomeSystem:updateHomelandSnapshotSchedule(now)
 end
 
 function HomeSystem:captureHomelandSnapshot(now)
-	self.homelandSnapshotRequestId = self.homelandSnapshotRequestId + 1
-
 	local requestId = self.homelandSnapshotRequestId
 	local spaceId = self.homelandSnapshotSpaceId
 
 	self.isHomelandSnapshotInProgress = true
 	self.homelandSnapshotCaptureDeadline = now + HomeSystem.HOMELAND_SNAPSHOT_CAPTURE_TIMEOUT
-	self.nextHomelandSnapshotTime = now + self:getHomelandSnapshotInterval() + HomeSystem.HOMELAND_SNAPSHOT_UPLOAD_TIME_BUFFER
 
 	pg.global.mobileCameraMgr:CaptureScreenDelaySaveCopy(function(sprite)
 		self:onHomelandSnapshotCaptured(requestId, spaceId, sprite)
@@ -402,28 +600,31 @@ function HomeSystem:onHomelandSnapshotCaptured(requestId, spaceId, sprite)
 
 	if not self:canCaptureHomelandSnapshot() then
 		self:destroyHomelandSnapshotSprite(sprite)
-
-		self.isHomelandSnapshotInProgress = false
-		self.nextHomelandSnapshotTime = Time.realSecondCache + HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL
+		self:retryHomelandSnapshot(Time.realSecondCache)
 
 		return
 	end
 
 	if not sprite or IsNil(sprite) then
-		self.isHomelandSnapshotInProgress = false
-		self.nextHomelandSnapshotTime = Time.realSecondCache + HomeSystem.HOMELAND_SNAPSHOT_RETRY_INTERVAL
-
+		self:retryHomelandSnapshot(Time.realSecondCache)
 		logger:warn("homeland auto review screenshot failed")
 
 		return
 	end
 
+	local view
+
+	if self.useNewHomelandSnapshot then
+		view = ClientHomelandUtils.getHomelandSnapshotView()
+		self.isHomelandSnapshotInProgress = false
+	end
+
 	pg.me:addPhotoImgSprite(sprite, function(imageKey, success, imgUrl)
-		self:onHomelandSnapshotUploaded(requestId, spaceId, sprite, success, imgUrl, imageKey)
+		self:onHomelandSnapshotUploaded(requestId, spaceId, sprite, success, imgUrl, imageKey, view)
 	end)
 end
 
-function HomeSystem:onHomelandSnapshotUploaded(requestId, spaceId, sprite, success, imgUrl, imageCheckId)
+function HomeSystem:onHomelandSnapshotUploaded(requestId, spaceId, sprite, success, imgUrl, imageCheckId, view)
 	self:destroyHomelandSnapshotSprite(sprite)
 
 	if not self:isHomelandSnapshotContextValid(requestId, spaceId) then
@@ -434,6 +635,25 @@ function HomeSystem:onHomelandSnapshotUploaded(requestId, spaceId, sprite, succe
 
 	if not success or string.isNilOrEmpty(imgUrl) then
 		logger:warn("homeland auto review screenshot upload failed")
+
+		return
+	end
+
+	if self.useNewHomelandSnapshot then
+		if not HomeLandUtils.hasHomelandSnapshotElements(pg.me.statHomelandOrnament) then
+			return
+		end
+
+		pg.me:serverMsg("RPC_CS_SubmitHomelandSnapshot", imgUrl, imageCheckId, function(noticeId, acceptedTs)
+			if noticeId ~= NoticeDef.SUCCESS or not self:isHomelandSnapshotContextValid(requestId, spaceId) then
+				return
+			end
+
+			self.lastHomelandSnapshotAcceptedTs = acceptedTs or Time.secondCache
+			self.lastHomelandSnapshotLocalUploadTs = self.lastHomelandSnapshotAcceptedTs
+			self.lastHomelandSnapshotView = view
+			self.nextHomelandSnapshotTime = self:getNextHomelandSnapshotTime(Time.realSecondCache)
+		end)
 
 		return
 	end
@@ -927,11 +1147,67 @@ function HomeSystem:unregisterHomeEnt(ornamentId, homeEntity)
 end
 
 function HomeSystem:markHeightFieldDirty()
-	self.heightFieldDirtyTime = Time.realSecondCache
+	self.heightFieldDirtyTime = self.heightFieldDirtyTime or Time.realSecondCache
+	self.heightFieldLastChangeTime = Time.realSecondCache
+end
+
+function HomeSystem:isHeightFieldSceneReady()
+	local scene = pg.global and pg.global.scene
+	local space = pg.me and pg.me.space
+
+	return scene and scene.isSceneReady and not scene.deferSceneReveal and not scene.sceneRevealFrameCb and space and scene.curSpace == space and space.isHomeland and space:isHomeland()
+end
+
+function HomeSystem:areInitialHomeModelsReady()
+	if not self.homeEntitiesInitialized then
+		return false
+	end
+
+	local space = pg.me and pg.me.space
+	local displayCar = space and space.ownerDisplayCar
+
+	if displayCar and not displayCar.destroyed and not displayCar.isModelLoaded then
+		return false
+	end
+
+	for _, ent in pairs(self.homeEntities) do
+		if not ent.destroyed and not ent.isModelLoaded then
+			return false
+		end
+	end
+
+	return not self.wallHolesDirty and not next(self.dirtyWallIds)
 end
 
 function HomeSystem:checkAndRefreshHeightField(now)
-	if not self.heightFieldDirtyTime or not self.initScene or self.editor.isInBuildMode then
+	if not self.initScene or not self:isHeightFieldSceneReady() then
+		self.heightFieldSceneReadyTime = nil
+
+		return
+	end
+
+	if not self.heightFieldSceneReadyTime then
+		self.heightFieldSceneReadyTime = now
+	end
+
+	if now - self.heightFieldSceneReadyTime < self.HEIGHT_FIELD_REFRESH_DELAY then
+		return
+	end
+
+	if self.homeHeightInitializationPending then
+		if not self:areInitialHomeModelsReady() or not self.heightFieldLastChangeTime or now - self.heightFieldLastChangeTime < self.HEIGHT_FIELD_REFRESH_DELAY then
+			return
+		end
+
+		if pg.global.homelandMgr:TryCompleteHomeGrassInitialization() then
+			self.homeHeightInitializationPending = false
+			self.heightFieldDirtyTime = nil
+		end
+
+		return
+	end
+
+	if not self.heightFieldDirtyTime then
 		return
 	end
 
@@ -1063,7 +1339,7 @@ function HomeSystem:getFastFindExtraInfo(ent)
 	return extraInfo
 end
 
-function HomeSystem:getPositionOrnament(areaId, position)
+function HomeSystem:getPositionOrnament(areaId, position, filterFunc)
 	local fastFindMap = self:getFastFindMap(areaId)
 
 	if not fastFindMap then
@@ -1074,19 +1350,15 @@ function HomeSystem:getPositionOrnament(areaId, position)
 
 	fastFindMap:getAreaRangeOrnamentIds(localPosition.x, localPosition.x, localPosition.z, localPosition.z, false, self.tempCollideResult)
 
-	local result
+	for _, fastInfo in pairs(self.tempCollideResult) do
+		local ent = fastInfo.extraInfo.ent
 
-	for collideOrnamentId, fastInfo in pairs(self.tempCollideResult) do
-		if fastInfo.extraInfo.ent.visible then
-			result = fastInfo.extraInfo.ent
-
-			break
+		if ent.visible and (not filterFunc or filterFunc(ent)) then
+			return ent
 		end
 	end
 
-	table.clear(self.tempCollideResult)
-
-	return result
+	return nil
 end
 
 function HomeSystem:getAreaOrnaments(areaId, minX, maxX, minZ, maxZ, ornaments, minHeight, maxHeight, filterFunc, slowFilterFunc)
@@ -1500,6 +1772,8 @@ function HomeSystem:createLockZones(unlockZones)
 					self:updateLockZoneEffect(zoneId, obj, HomelandZoneUnlockConfigData)
 					zoneItem:SetZoneRendererBatch(ClientUtils.checkEnableRendererBatch())
 				end
+
+				self:markHeightFieldDirty()
 			end, 1, nil, homeRoot)
 		end
 	end
@@ -1518,12 +1792,20 @@ function HomeSystem:onZoneUnlock()
 end
 
 function HomeSystem:updateZones()
+	local removedZone = false
+
 	for zoneId, zoneObj in pairs(self.lockZones) do
 		if self:isHomelandZoneUnlock(zoneId) then
 			self.lockZones[zoneId] = nil
 
 			pg.global.resMgr:RemoveInstanceToCache(zoneObj)
+
+			removedZone = true
 		end
+	end
+
+	if removedZone then
+		self:markHeightFieldDirty()
 	end
 
 	self:refreshLockZoneEffects()
@@ -1554,10 +1836,15 @@ function HomeSystem:createHomeEntities(ornamentData)
 		self:createHomeEntity(ornamentId, ornamentInfo)
 	end
 
+	self.homeEntitiesInitialized = true
+	self.homeHeightInitializationPending = true
+
+	self:markHeightFieldDirty()
 	self:markWallHolesDirty()
 end
 
 function HomeSystem:destroyHomeEntities()
+	self.homeEntitiesInitialized = false
 	self.isDestroyingAll = true
 
 	local toDestroy = {}
@@ -2667,31 +2954,7 @@ function HomeSystem:getPosZoneId(x, z)
 end
 
 function HomeSystem:cullGrassForOrnament(ornamentId, position, rotation, boundSize, areaId)
-	if not pg.space or not pg.space:isHomeland() then
-		return
-	end
-
-	local info = self.grassCullMap[ornamentId]
-
-	if info then
-		pg.global.homelandMgr:AcquireCullMapGrass(false, info.bounds, info.rotation, info.height, Vector3.constOne, ornamentId)
-	else
-		info = {
-			height = 0,
-			bounds = Vector4(0, 0, 0, 0),
-			rotation = Quaternion(0, 0, 0, 1)
-		}
-		self.grassCullMap[ornamentId] = info
-	end
-
-	info.bounds:Set(position.x, position.z, boundSize[1] * 0.5, boundSize[2] * 0.5)
-	info.rotation:SetEuler(0, rotation:GetEulerAnglesY(), 0)
-	Vector3.enableCreateFromCache()
-
-	info.height = self:getLocalPosition(areaId, position).y
-
-	Vector3.disableCreateFromCache()
-	pg.global.homelandMgr:AcquireCullMapGrass(true, info.bounds, info.rotation, info.height, Vector3.constOne, ornamentId)
+	self:markHeightFieldDirty()
 end
 
 function HomeSystem:restoreGrassForOrnament(ornamentId)
@@ -2702,6 +2965,8 @@ function HomeSystem:restoreGrassForOrnament(ornamentId)
 
 		self.grassCullMap[ornamentId] = nil
 	end
+
+	self:markHeightFieldDirty()
 end
 
 function HomeSystem:restoreAllGrass()
@@ -2713,31 +2978,24 @@ function HomeSystem:restoreAllGrass()
 end
 
 function HomeSystem:cullGrassForEntity(ornamentId, ent)
-	if ent.isHomeTrash then
-		return
+	if not ent.isHomeTrash then
+		self:markHeightFieldDirty()
 	end
-
-	local px, py, pz = ent.eModel:GetPositionAgentPosEx()
-	local rx, ry, rz, rw = ent.eModel:GetPositionAgentRotationEx()
-	local _sx, _sy, _sz = ent.eModel:GetPositionAgentLocalScaleEx()
-	local configBoundSize = ent:getBoundSize()
-	local boundSize = {
-		configBoundSize[1],
-		configBoundSize[2]
-	}
-	local areaId = self.ornamentAreaIdDict[ornamentId] or self:getOrnamentAreaId(ent)
-
-	self.grassCullPositionCache:Set(px, py, pz)
-	self.grassCullRotationCache:refreshReadOnly(rx, ry, rz, rw)
-	self:cullGrassForOrnament(ornamentId, self.grassCullPositionCache, self.grassCullRotationCache, boundSize, areaId)
 end
 
 function HomeSystem:cullGrassForAllOrnaments()
 	self:restoreAllGrass()
+	self:markHeightFieldDirty()
+end
 
-	for ornamentId, homeEntity in pairs(self.homeEntities) do
-		self:cullGrassForEntity(ornamentId, homeEntity)
+function HomeSystem:onHomeSeasonGiftDayUpdated()
+	local space = pg.me and pg.me.space
+
+	if not space or not space:isHomeCamp() then
+		return
 	end
+
+	space:refreshHomeSeasonGiftNames()
 end
 
 return HomeSystem

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\Components\\MsServiceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\Components\\MsServiceComponent.lua
 
 local class = require("Core.Framework.Class")
 local MsServiceComponent = class.Component("MsServiceComponent")

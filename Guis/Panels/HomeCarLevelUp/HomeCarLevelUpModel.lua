@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarLevelUp\\HomeCarLevelUpModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarLevelUp\\HomeCarLevelUpModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCarLevelUpModel")
@@ -17,13 +17,13 @@ local HomeCarComponentUpgradeData = require("Data.home_car_component_upgrade_dat
 local HomeCarComponentData = require("Data.home_car_component_data")
 
 HomeCarLevelUpModel.UpgradeMode = {
+	LackCondition = 4,
+	CanNotUpgraded = 3,
+	IsUpgraded = 2,
 	Normal = 1,
 	Upgrading = 7,
 	LackCoin = 6,
-	LackItem = 5,
-	LackCondition = 4,
-	CanNotUpgraded = 3,
-	IsUpgraded = 2
+	LackItem = 5
 }
 
 function HomeCarLevelUpModel:upgradeHomeCar(callback)

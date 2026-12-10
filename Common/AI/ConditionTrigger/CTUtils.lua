@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTUtils.lua
 
 local CTUtils = {}
 local AICtrGraphTriggerData = require("Common.Data.AICtrData.aictr_graph_trigger_data")

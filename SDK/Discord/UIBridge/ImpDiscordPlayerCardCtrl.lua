@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Discord\\UIBridge\\ImpDiscordPlayerCardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Discord\\UIBridge\\ImpDiscordPlayerCardCtrl.lua
 
 local M = {}
 local ClientTextUtils = require("Utils.ClientTextUtils")

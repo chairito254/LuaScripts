@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToTargetEntityAtPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToTargetEntityAtPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveToTargetEntityAtPos = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_MoveToTargetEntityAtPos",
 		useForRoute = false,
-		version = 6,
 		agenttype = "CombatAgent",
+		version = 6,
+		name = "ParmonBehaviorTree/SubTree/PBT_MoveToTargetEntityAtPos",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				value = "0",
+				type = "int",
 				name = "tTargetActorId",
-				type = "int"
+				const = 0
 			},
 			{
-				const = 0.2,
 				value = "0.2",
+				type = "float",
 				name = "tStopDist",
-				type = "float"
+				const = 0.2
 			},
 			{
-				const = 5,
 				value = "5",
+				type = "float",
 				name = "tMaxTimeout",
-				type = "float"
+				const = 5
 			},
 			{
-				const = true,
 				value = "true",
+				type = "bool",
 				name = "tFaceTarget",
-				type = "bool"
+				const = true
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "float",
 				name = "tTargetYaw",
-				type = "float"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "float",
 				name = "tTargetDistance",
-				type = "float"
+				const = 0
 			},
 			{
-				const = false,
 				value = "false",
+				type = "bool",
 				name = "tNoBodySize",
-				type = "bool"
+				const = false
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "float",
 				name = "tSpeed",
-				type = "float"
+				const = 0
 			},
 			{
 				value = "Slow",
-				name = "tSpeedRateType",
 				type = "SpeedRateType",
+				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
-				const = false,
 				value = "false",
+				type = "bool",
 				name = "tUseAccurateArrive",
-				type = "bool"
+				const = false
 			}
 		},
 		attachments = {},

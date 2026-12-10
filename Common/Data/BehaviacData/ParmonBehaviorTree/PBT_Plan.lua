@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\PBT_Plan.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\PBT_Plan.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Plan = {
 	behavior = {
+		useForRoute = false,
+		version = 7,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/PBT_Plan",
-		version = 7,
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				const = "",
 				type = "string",
+				name = "tCurrentPlan",
 				value = "",
-				name = "tCurrentPlan"
+				const = ""
 			},
 			{
-				const = "",
 				type = "string",
+				name = "tSubTreePath",
 				value = "",
-				name = "tSubTreePath"
+				const = ""
 			},
 			{
-				const = false,
 				type = "bool",
+				name = "tRunPlan",
 				value = "false",
-				name = "tRunPlan"
+				const = false
 			},
 			{
-				const = 0,
 				type = "int",
+				name = "tCurrentPlanId",
 				value = "0",
-				name = "tCurrentPlanId"
+				const = 0
 			}
 		},
 		attachments = {},
@@ -118,11 +118,11 @@ local PBT_Plan = {
 						properties = {},
 						attachments = {
 							{
+								precondition = true,
 								id = "6",
 								class = "Precondition",
 								transition = false,
 								effector = false,
-								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"

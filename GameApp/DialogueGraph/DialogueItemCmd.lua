@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueItemCmd.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueItemCmd.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -29,9 +29,18 @@ function DialogueItemCmd:ctor(taskInfo)
 	self.cacheActorInfo = {}
 	self.virtualActorAngle = {}
 	self.pendingRPCList = {}
+	self.cameraBlendNodesDisabled = false
 	self.playback = DialogueGraphPlaybackController.new(self)
 	self.enableLuaGraph = DialogueGraphUtils.isLuaGraphEnabled(taskInfo)
 	self.graphItem = pg.global.dialogueGraphMgr:CreateGraphItem(self.id, self.config.resPath, self, taskInfo.variables)
+end
+
+function DialogueItemCmd:disableCameraBlendNodes()
+	self.cameraBlendNodesDisabled = true
+end
+
+function DialogueItemCmd:areCameraBlendNodesDisabled()
+	return self.cameraBlendNodesDisabled == true
 end
 
 function DialogueItemCmd:preload()
@@ -246,9 +255,15 @@ function DialogueItemCmd:setDialogueGraphModel(param)
 
 	if param.blockEvent ~= nil or param.blockPlayerMove ~= nil then
 		local pause = pg.game.input.blockEventData[self.id] ~= nil
+		local playerCacheInfo = self.cacheActorInfo[DialogueGraphConst.ENTITY_PLAYER_STATICID]
 
-		self:setActorPositionSyncPaused(self.cacheActorInfo[2], pause)
-		self:setActorPositionSyncPaused(self.cacheActorInfo[1], pause)
+		self:setActorPositionSyncPaused(playerCacheInfo, pause)
+
+		local petCacheInfo = self.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID]
+
+		if petCacheInfo ~= nil and (playerCacheInfo == nil or playerCacheInfo.entityId ~= petCacheInfo.entityId) then
+			self:setActorPositionSyncPaused(petCacheInfo, pause)
+		end
 	end
 end
 
@@ -260,12 +275,15 @@ function DialogueItemCmd:setActorPositionSyncPaused(cacheInfo, pause)
 	local entity = DialogueGraphUtils.getEntityByEntityId(cacheInfo.entityId)
 
 	if pause then
-		if entity ~= nil and cacheInfo.pauseSyncPos ~= false and not cacheInfo.pausePositionSync and cacheInfo.pauseAoiTimerId == nil then
+		if entity ~= nil and cacheInfo.enablePausePositionSync ~= false and not cacheInfo.pausePositionSync and cacheInfo.pauseAoiTimerId == nil then
 			DialogueGraphUtils.delayPauseEntityAoi(self, entity, cacheInfo)
 		end
 
 		return
 	end
+
+	local wasPaused = cacheInfo.pausePositionSync
+	local hadPauseRequest = wasPaused or cacheInfo.pauseAoiTimerId ~= nil
 
 	if cacheInfo.pauseAoiTimerId ~= nil then
 		TimerManager.removeTimer(cacheInfo.pauseAoiTimerId)
@@ -275,16 +293,18 @@ function DialogueItemCmd:setActorPositionSyncPaused(cacheInfo, pause)
 
 	cacheInfo.idleSyncPending = nil
 
-	if cacheInfo.pausePositionSync then
-		if entity ~= nil then
-			if DialogueGraphUtils.isPawn(entity) then
-				SafeCallback(self.forbidPositionCheck, self, entity:getPosition())
-			end
-
-			DialogueGraphUtils.resumeEntityAoi(self, entity)
-		end
+	if wasPaused then
+		DialogueGraphUtils.resumeEntityAoi(self, entity)
 
 		cacheInfo.pausePositionSync = nil
+	end
+
+	if hadPauseRequest then
+		local pawn = pg.pawn or pg.me
+
+		if pawn ~= nil and cacheInfo.entityId == pawn.id and not self:isEntityPositionSyncPausingOrPaused(pawn) then
+			self:tryFlushPendingPlayerPosition()
+		end
 	end
 end
 
@@ -418,7 +438,19 @@ function DialogueItemCmd:scheduleRPC(type, param)
 end
 
 function DialogueItemCmd:stop(reason)
+	local state = self.playState
+
+	if state == DialogueGraphConst.DIALOGUE_GRAPH_STATE.STOP or state == DialogueGraphConst.DIALOGUE_GRAPH_STATE.DESTROY then
+		return
+	end
+
 	self.finishReason = reason
+
+	if state ~= DialogueGraphConst.DIALOGUE_GRAPH_STATE.PLAYING then
+		self:setDialogueGraphFinish(-1)
+
+		return
+	end
 
 	if self.compiledRunnerResult ~= nil and self.compiledRunnerResult.runner ~= nil then
 		self.compiledRunnerResult.runner:stop()
@@ -443,6 +475,10 @@ function DialogueItemCmd:onDialogueGraphFinish(ret)
 end
 
 function DialogueItemCmd:setDialogueGraphFinish(ret)
+	if self.playState == DialogueGraphConst.DIALOGUE_GRAPH_STATE.STOP or self.playState == DialogueGraphConst.DIALOGUE_GRAPH_STATE.DESTROY then
+		return
+	end
+
 	self.playState = DialogueGraphConst.DIALOGUE_GRAPH_STATE.STOP
 
 	if self.taskInfo.endCmdCallback ~= nil then
@@ -470,12 +506,127 @@ function DialogueItemCmd:checkEntityTakeOver(entId)
 	return self.takeOverEntities[entId]
 end
 
-function DialogueItemCmd:forbidPositionCheck(position)
-	pg.me:forbidPositionCheck({
-		Const.FORBID_POSITION_REASON.DIALOGUEGRAPH,
-		self.id,
-		position
-	})
+function DialogueItemCmd:isEntityPositionSyncPaused(entity)
+	if entity == nil or self.cacheActorInfo == nil then
+		return false
+	end
+
+	for _, cacheInfo in pairs(self.cacheActorInfo) do
+		if cacheInfo.entityId == entity.id and cacheInfo.pausePositionSync then
+			return true
+		end
+	end
+
+	return false
+end
+
+function DialogueItemCmd:isEntityPositionSyncPausingOrPaused(entity)
+	if entity == nil or self.cacheActorInfo == nil then
+		return false
+	end
+
+	for _, cacheInfo in pairs(self.cacheActorInfo) do
+		if cacheInfo.entityId == entity.id and (cacheInfo.pausePositionSync or cacheInfo.pauseAoiTimerId ~= nil) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function DialogueItemCmd:tryFlushPendingPlayerPosition(callback)
+	local pending = self.pendingPlayerPosition
+
+	if pending == nil then
+		return false
+	end
+
+	local pawn = pg.pawn
+
+	if pawn == nil or pawn.id ~= pending.entityId then
+		self.pendingPlayerPosition = nil
+
+		return false
+	end
+
+	if self:isEntityPositionSyncPausingOrPaused(pawn) then
+		return false
+	end
+
+	self.pendingPlayerPosition = nil
+
+	if pg.me == nil then
+		return false
+	end
+
+	pg.me:ReqSetDialogueGraphPosition(self.id, pending.nodeId, callback)
+
+	return true
+end
+
+function DialogueItemCmd:recordPendingPlayerPosition(entityId, nodeId)
+	if nodeId == nil then
+		return
+	end
+
+	local pawn = pg.pawn
+
+	if pawn == nil or pawn.id ~= entityId or not self:isEntityPositionSyncPausingOrPaused(pawn) then
+		return
+	end
+
+	self.pendingPlayerPosition = {
+		entityId = entityId,
+		nodeId = nodeId
+	}
+end
+
+function DialogueItemCmd:setPlayerPosition(nodeId, position, rotation)
+	local pawn = pg.pawn or pg.me
+
+	if pawn == nil then
+		return
+	end
+
+	if self:isEntityPositionSyncPaused(pawn) then
+		DialogueGraphUtils.setEntityPosition(pawn, position)
+		self:recordPendingPlayerPosition(pawn.id, nodeId)
+	else
+		pg.me:ReqSetDialogueGraphPosition(self.id, nodeId)
+	end
+
+	if rotation ~= nil then
+		DialogueGraphUtils.setEntityRotation(pawn, rotation.x, rotation.y, rotation.z, rotation.w, true)
+	end
+end
+
+function DialogueItemCmd:setEntityTransform(param)
+	if param == nil then
+		return
+	end
+
+	local entity = DialogueGraphUtils.getEntityByEntityId(param.entityId)
+
+	if entity == nil then
+		return
+	end
+
+	local position = param.position
+	local rotation = param.rotation
+
+	if position ~= nil and entity == pg.pawn then
+		self:setPlayerPosition(param.nodeId, position, rotation)
+
+		return
+	end
+
+	if position ~= nil then
+		DialogueGraphUtils.setEntityPosition(entity, position)
+	end
+
+	if rotation ~= nil then
+		DialogueGraphUtils.setEntityRotation(entity, rotation.x, rotation.y, rotation.z, rotation.w, true)
+	end
 end
 
 function DialogueItemCmd:applyBaseSetting()
@@ -493,8 +644,8 @@ function DialogueItemCmd:applyActorsSetting()
 			local pet = pg.me:getCurPetEntity()
 
 			if pet then
-				self.cacheActorInfo[1] = {
-					pauseSyncPos = true,
+				self.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID] = {
+					enablePausePositionSync = true,
 					entityId = pet.id
 				}
 			end
@@ -508,7 +659,7 @@ function DialogueItemCmd:applyActorsSetting()
 	for i = 1, #actors do
 		local actor = actors[i]
 
-		if actor ~= nil and actor.staticId == 1 then
+		if actor ~= nil and actor.staticId == DialogueGraphConst.ENTITY_PET_STATICID then
 			hasMainPet = true
 
 			break
@@ -551,10 +702,10 @@ function DialogueItemCmd:applyActorsSetting()
 			cacheInfo.angleDelta = actor.angleDelta or 0
 
 			local positionSyncType = actor.positionSyncType or DialogueGraphConst.PositionSyncType.PauseSync
-			local pauseSyncPos = positionSyncType ~= DialogueGraphConst.PositionSyncType.KeepSync
+			local enablePausePositionSync = positionSyncType ~= DialogueGraphConst.PositionSyncType.KeepSync
 
 			if Utils.isMainPlayer(ent) or ent.isMainPet then
-				cacheInfo.pauseSyncPos = pauseSyncPos
+				cacheInfo.enablePausePositionSync = enablePausePositionSync
 			else
 				cacheInfo.pausePositionSync = true
 
@@ -587,15 +738,15 @@ function DialogueItemCmd:applyActorsSetting()
 
 	self:addActorsRenewInvincible(actorIds)
 
-	local playerCacheInfo = self.cacheActorInfo[2]
+	local playerCacheInfo = self.cacheActorInfo[DialogueGraphConst.ENTITY_PLAYER_STATICID]
 
-	if self.cacheActorInfo[1] == nil and (hideMainPlayerPet or not hasMainPet and playerCacheInfo and playerCacheInfo.pauseSyncPos) then
+	if self.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID] == nil and (hideMainPlayerPet or not hasMainPet and playerCacheInfo and playerCacheInfo.enablePausePositionSync) then
 		local pet = pg.me:getCurPetEntity()
 
 		if pet then
-			self.cacheActorInfo[1] = {
+			self.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID] = {
 				entityId = pet.id,
-				pauseSyncPos = playerCacheInfo == nil or playerCacheInfo.pauseSyncPos ~= false
+				enablePausePositionSync = playerCacheInfo == nil or playerCacheInfo.enablePausePositionSync ~= false
 			}
 		end
 	end
@@ -658,13 +809,9 @@ function DialogueItemCmd:resetActorsSetting()
 	self:removeRenewInvincible()
 
 	for k, v in pairs(self.cacheActorInfo) do
-		if v.pauseAoiTimerId ~= nil then
-			TimerManager.removeTimer(v.pauseAoiTimerId)
-
-			v.pauseAoiTimerId = nil
-		end
-
 		local ent = DialogueGraphUtils.getEntityByEntityId(v.entityId)
+
+		self:setActorPositionSyncPaused(v, false)
 
 		if ent ~= nil then
 			if ent.eModel then
@@ -679,27 +826,21 @@ function DialogueItemCmd:resetActorsSetting()
 				DialogueGraphUtils.canPlaySpecialIdleInDialogueGraph(self, ent, true)
 			end
 
-			if v.reset then
-				local cacheInfo = v
+			if ent.eModel then
+				local shouldResetPosition = v.reset and not Utils.isMainPlayer(ent) and ent ~= pg.pawn
 
-				if cacheInfo and ent.eModel then
-					if DialogueGraphUtils.isPawn(ent) and not cacheInfo.pausePositionSync and Vector3.Distance(ent:getPosition(), cacheInfo.pos) > DialogueGraphConst.DIALOGUE_GRAPH_PLAY_APPROXIMATELY_EPS then
-						self:forbidPositionCheck(cacheInfo.pos)
+				if shouldResetPosition then
+					EModelUtils.setAgentPositionAndRotation(ent, v.pos, v.rot, false)
+				else
+					local position = ent:getPosition()
+
+					EModelUtils.setAgentPositionAndRotation(ent, position, ent:getRotation(), false)
+
+					if Utils.isNpc(ent) then
+						pg.game.entityCount:refreshEntityPositionData(ent.id, position)
 					end
-
-					EModelUtils.setAgentPositionAndRotation(ent, cacheInfo.pos, cacheInfo.rot, false)
-				end
-			elseif ent.eModel then
-				local position = ent:getPosition()
-
-				EModelUtils.setAgentPositionAndRotation(ent, position, ent:getRotation(), false)
-
-				if Utils.isNpc(ent) then
-					pg.game.entityCount:refreshEntityPositionData(ent.id, position)
 				end
 			end
-
-			self:setActorPositionSyncPaused(v, false)
 
 			if not Utils.isMainPlayer(ent) and ent.isMainPet ~= true and not Utils.isBoss(ent) and not Utils.isElite(ent) then
 				DialogueGraphUtils.toggleLodTick(self, ent, true)

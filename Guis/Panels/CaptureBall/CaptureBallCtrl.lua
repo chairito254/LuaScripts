@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\CaptureBallCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\CaptureBallCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CaptureBallCtrl")
@@ -595,7 +595,7 @@ end
 function CaptureBallCtrl:onSwitchBigDriveBallMode(bigDriveBall)
 	if bigDriveBall then
 		self:hide()
-	elseif pg.me and pg.me:isInCatchMode() and not pg.me:isFastThrowPresentationFinished() then
+	elseif pg.me and pg.me:isInCatchMode() and not pg.me:isInBigBallCatch() and not pg.me:isFastThrowPresentationFinished() then
 		self:show()
 	end
 end

@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CommonGuide\\TeaPartyGuideHandler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CommonGuide\\TeaPartyGuideHandler.lua
 
 local Class = require("Core.Framework.Class")
 local GuideHandlerBase = require("Guis.Panels.Event.Component.CommonGuide.GuideHandlerBase")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local UIConst = require("Const.UIConst")
 local TEA_PARTY_MAP_EVENT_ID = 1885
 local TeaPartyGuideHandler = Class.LightClass("TeaPartyGuideHandler", GuideHandlerBase)
@@ -67,11 +68,11 @@ function TeaPartyGuideHandler:onRefresh()
 	self:_bindTeaPartyItemTip(self.buttonXyTea2, teaPartyItemCfg2)
 
 	if self.txtXyTeaNum1 then
-		ClientTextUtils.setText(self.txtXyTeaNum1, teaPartyItemCfg1 and pg.getFormatText(pg.getGameString("TEAPARTY_TOKEN_SHOW"), dailyAcquired[teaPartyItemCfg1[1]] or 0, teaPartyItemCfg1[2] or 0) or "")
+		ClientTextUtils.setText(self.txtXyTeaNum1, teaPartyItemCfg1 and pg.getFormatText(pg.getGameString("TEAPARTY_TOKEN_SHOW"), dailyAcquired[ItemUtils.getConditionConvertedItemId(pg.me, teaPartyItemCfg1[1])] or 0, teaPartyItemCfg1[2] or 0) or "")
 	end
 
 	if self.txtXyTeaNum2 then
-		ClientTextUtils.setText(self.txtXyTeaNum2, teaPartyItemCfg2 and pg.getFormatText(pg.getGameString("TEAPARTY_TOKEN_SHOW"), dailyAcquired[teaPartyItemCfg2[1]] or 0, teaPartyItemCfg2[2] or 0) or "")
+		ClientTextUtils.setText(self.txtXyTeaNum2, teaPartyItemCfg2 and pg.getFormatText(pg.getGameString("TEAPARTY_TOKEN_SHOW"), dailyAcquired[ItemUtils.getConditionConvertedItemId(pg.me, teaPartyItemCfg2[1])] or 0, teaPartyItemCfg2[2] or 0) or "")
 	end
 end
 

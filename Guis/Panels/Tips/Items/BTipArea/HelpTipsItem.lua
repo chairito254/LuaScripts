@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BTipArea\\HelpTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BTipArea\\HelpTipsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -187,7 +187,7 @@ function HelpTipsItem:renderItem_FuncUnlock(item, data)
 	item:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 
 	local funcData = data.funcData
-	local iconPath = funcData and (funcData.img or funcData.icon or funcData.hudIcon)
+	local iconPath = funcData and (funcData.hudIcon or funcData.img or funcData.icon)
 
 	if iconPath then
 		iconUImage:SetActive(true)

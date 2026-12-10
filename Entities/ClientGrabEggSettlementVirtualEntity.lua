@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientGrabEggSettlementVirtualEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientGrabEggSettlementVirtualEntity.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientVirtualEntity = require("Entities.ClientVirtualEntity")
 local ClientChest = require("Entities.SpaceEntities.ClientChest")

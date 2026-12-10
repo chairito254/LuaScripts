@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77295668.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77295668.lua
 
 return {
 	schema = 1,
@@ -30,8 +30,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
@@ -44,9 +42,9 @@ return {
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					toplogoComList = {
-						photo = true,
-						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -59,7 +57,9 @@ return {
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
-						quest = true
+						quest = true,
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -127,8 +127,7 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -162,14 +161,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 1200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -244,14 +243,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 1200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -285,14 +284,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 1200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -327,14 +326,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 1200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -409,8 +408,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Happy"
+				emojiName = "Happy",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -427,8 +426,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 1,
-				playableStateVInput = "Behav_Happy"
+				playableStateVInput = "Behav_Happy",
+				staticIdVInput = 1
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -458,13 +457,13 @@ return {
 		{
 			kind = 35,
 			fields = {
-				maxAwaitTime = -1,
-				portCount = 3
+				portCount = 3,
+				maxAwaitTime = -1
 			},
 			flowIn = {
-				["0"] = 0,
 				["2"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -515,8 +514,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Happy"
+				emojiName = "Happy",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -533,8 +532,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 1,
-				playableStateVInput = "Behav_Happy"
+				playableStateVInput = "Behav_Happy",
+				staticIdVInput = 1
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -573,8 +572,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Happy"
+				emojiName = "Happy",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -591,8 +590,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 1,
-				playableStateVInput = "Behav_Happy"
+				playableStateVInput = "Behav_Happy",
+				staticIdVInput = 1
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -647,8 +646,12 @@ return {
 				chatType = 2,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
 				duration = 2.62,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0
 			},
 			flowIn = {

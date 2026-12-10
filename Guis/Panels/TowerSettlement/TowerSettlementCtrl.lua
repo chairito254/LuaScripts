@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerSettlement\\TowerSettlementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerSettlement\\TowerSettlementCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TowerSettlementCtrl")
 local MessageName = require("Const.MessageName")
@@ -254,34 +254,18 @@ function TowerSettlementCtrl:initUI()
 
 	self.view.listBuffUList:SetList(self:getSettlementBuffTypes())
 
-	local dropData = {}
-	local levelCfg = RoguelikeData[pg.me.lastRoguePassLayer]
-	local haveFirstReward = false
+	local dropData = hasFinish and self:getFirstClearRewards(difficultyCfg) or {}
+	local haveFirstReward = #dropData > 0
+	local lastPassLayerCfg = RoguelikeData[pg.me.lastRoguePassLayer]
 
-	if levelCfg then
-		local hasGetFirst = pg.me.rogueSettlementCnt[pg.me.lastRoguePassLayer] and pg.me.rogueSettlementCnt[pg.me.lastRoguePassLayer] > 0
-
-		if not hasGetFirst and self.hasFinish and levelCfg.firstSettlementRewardId then
-			table.insert(dropData, {
-				firstReward = true,
-				dropId = levelCfg.firstSettlementRewardId
-			})
-
-			haveFirstReward = true
-		end
-
-		if levelCfg.settlementRewardId then
-			table.insert(dropData, {
-				dropId = levelCfg.settlementRewardId
-			})
-		end
-
-		self.view.rootUComponent:TryChangePage("State", haveFirstReward and 0 or 1)
-	else
-		self.view.rootUComponent:TryChangePage("State", 1)
+	if lastPassLayerCfg and lastPassLayerCfg.settlementRewardId then
+		table.insert(dropData, {
+			dropId = lastPassLayerCfg.settlementRewardId
+		})
 	end
 
-	LuaUIUtils.setRewardListByDropIds(self.view.listRewardUList, dropData)
+	self.view.rootUComponent:TryChangePage("State", haveFirstReward and 0 or 1)
+	LuaUIUtils.setRewardListByDropIdsBatch(self.view.listRewardUList, dropData)
 
 	local exchangeReward = {}
 
@@ -588,6 +572,36 @@ end
 
 function TowerSettlementCtrl:onHide()
 	return
+end
+
+function TowerSettlementCtrl:getFirstClearRewards(difficultyCfg)
+	local rewards = {}
+	local currentLevelId = pg.me.curRogueLevel
+	local seasonId = pg.me.rogueSeasonId or 0
+	local settlementCnt = pg.me.rogueSettlementCnt
+
+	for levelId, rewardCfg in pairs(RogueDifficultyData) do
+		local isLowerDifficulty = seasonId > 0 and rewardCfg.elementType == difficultyCfg.elementType and rewardCfg.difficultyLabel < difficultyCfg.difficultyLabel and table.contains(rewardCfg.seasonId, seasonId)
+
+		if levelId == currentLevelId or isLowerDifficulty then
+			local rewardId = rewardCfg.firstClearReward
+			local endLayerId = rewardCfg.roguelikeIDEnd
+
+			if rewardId and rewardId > 0 and endLayerId and endLayerId > 0 and (settlementCnt[endLayerId] or 0) <= 0 then
+				table.insert(rewards, {
+					firstReward = true,
+					dropId = rewardId,
+					difficultyLabel = rewardCfg.difficultyLabel
+				})
+			end
+		end
+	end
+
+	table.sort(rewards, function(a, b)
+		return a.difficultyLabel < b.difficultyLabel
+	end)
+
+	return rewards
 end
 
 return TowerSettlementCtrl

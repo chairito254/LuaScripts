@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\MarkShareSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MarkShare\\MarkShareSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -32,9 +32,9 @@ local GameObject = CS.UnityEngine.GameObject
 local Object = CS.UnityEngine.Object
 
 MarkShareSystem.AVATAR_TYPE = {
+	OtherPlayer = 1,
 	Preset = 3,
-	Self = 2,
-	OtherPlayer = 1
+	Self = 2
 }
 MarkShareSystem.CLUE_WEIGHT = {
 	4,
@@ -48,19 +48,19 @@ MarkShareSystem.CLUE_WEIGHT = {
 }
 MarkShareSystem.SYS_PRESET_MARK_NEAR_DIS = 100
 MarkShareSystem.EXPIRE_STATE = {
-	Permanent = 0,
 	Expired = 2,
-	Active = 1
+	Active = 1,
+	Permanent = 0
 }
 MarkShareSystem.FORCE_HIDE_SCOPE = {
-	None = 0,
 	All = 2,
-	PlayerMarkers = 1
+	PlayerMarkers = 1,
+	None = 0
 }
 MarkShareSystem.FORCE_HIDE_SOURCE = {
-	Area = "Area",
 	Dialogue = "Dialogue",
-	Photo = "Photo"
+	Photo = "Photo",
+	Area = "Area"
 }
 
 function MarkShareSystem:onCtor()
@@ -539,34 +539,58 @@ function MarkShareSystem:refreshAroundInfoStamp()
 end
 
 function MarkShareSystem:onAroundInfoStampUpdated(oldKeyStores)
-	for key, _ in pairs(oldKeyStores) do
-		if not self.aroundMarkInfoStampGroup[key] and self.poolHelper[key] then
-			self.poolHelper[key].loader:destroy()
-			self:removeKey(key, self.poolHelper[key].info.gameObject)
+	for key in pairs(oldKeyStores) do
+		local entry = self.poolHelper[key]
 
+		if entry and not self.aroundMarkInfoStampGroup[key] then
 			self.poolHelper[key] = nil
+
+			entry.loader:destroy()
+
+			if entry.info and pg.me and pg.me.isMainPlayer then
+				self:leaveInfoStampArea(key)
+			end
 		end
 	end
 
-	for key, _ in pairs(self.aroundMarkInfoStampGroup) do
-		if not oldKeyStores[key] then
-			local loader = ResLoader.new()
+	local player = pg.me
 
-			loader:load(AddressDataConst.INFO_STAMP, function(gameObject)
-				local info = {
+	if not player or not player.isMainPlayer then
+		return
+	end
+
+	for key in pairs(self.aroundMarkInfoStampGroup) do
+		if not self.poolHelper[key] then
+			local entry = {
+				loader = ResLoader.new()
+			}
+
+			self.poolHelper[key] = entry
+
+			entry.loader:load(AddressDataConst.INFO_STAMP, function(gameObject)
+				local hasInstance = not IsNil(gameObject)
+
+				if not self.poolHelper or not hasInstance or pg.me ~= player or not self.aroundMarkInfoStampGroup or not self.aroundMarkInfoStampGroup[key] then
+					if self.poolHelper then
+						self.poolHelper[key] = nil
+					end
+
+					if hasInstance then
+						entry.loader:destroy()
+					end
+
+					return
+				end
+
+				gameObject.name = key
+
+				gameObject.transform:SetParent(self.poolParent.transform)
+
+				entry.info = {
 					gameObject = gameObject
 				}
 
-				info.gameObject.name = key
-
-				info.gameObject.transform:SetParent(self.poolParent.transform)
-
-				self.poolHelper[key] = {
-					loader = loader,
-					info = info
-				}
-
-				self:addMark(key, info)
+				self:addMark(key, entry.info)
 			end)
 		end
 	end
@@ -699,10 +723,6 @@ function MarkShareSystem:checkId(id)
 end
 
 function MarkShareSystem:addMark(key, info)
-	if not pg.me.isMainPlayer then
-		return
-	end
-
 	local infoStampData = self.aroundMarkInfoStampGroup[key]
 
 	if not infoStampData then
@@ -730,7 +750,7 @@ function MarkShareSystem:addMark(key, info)
 	end
 
 	function enterInfoStampArea.onExit()
-		self:leaveInfoStampArea(key, info)
+		self:leaveInfoStampArea(key)
 	end
 
 	function exitInfoStampArea.onExit()
@@ -778,19 +798,18 @@ function MarkShareSystem:enterInfoStampArea(key, info, content)
 		self.infoStampInfoKeys = {}
 	end
 
-	self.infoStampInfoKeys[key] = info
+	self.infoStampInfoKeys[key] = true
 end
 
-function MarkShareSystem:leaveInfoStampArea(key, info)
-	facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, {
-		globalId = key,
-		interactionType = InteractionConst.INTERACTION_TYPE_MARK_SHARE,
-		targetPos = info.gameObject.transform.position
-	})
-
-	if self.infoStampInfoKeys and self.infoStampInfoKeys[key] then
+function MarkShareSystem:leaveInfoStampArea(key)
+	if self.infoStampInfoKeys then
 		self.infoStampInfoKeys[key] = nil
 	end
+
+	facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, {
+		globalId = key,
+		interactionType = InteractionConst.INTERACTION_TYPE_MARK_SHARE
+	})
 end
 
 function MarkShareSystem:leaveFarAwayInfoStampArea()
@@ -805,8 +824,8 @@ function MarkShareSystem:muteInfoStampSystem(mute)
 	if mute then
 		self:leaveFarAwayInfoStampArea()
 
-		for key, info in pairs(self.infoStampInfoKeys or EMPTY_TABLE) do
-			self:leaveInfoStampArea(key, info)
+		for key in pairs(self.infoStampInfoKeys or EMPTY_TABLE) do
+			self:leaveInfoStampArea(key)
 		end
 
 		self.poolParent.transform.localScale = Vector3.zero
@@ -1031,18 +1050,6 @@ function MarkShareSystem:renderTipFirstIcon(markId, infoStampData, iconObjectRef
 	end
 end
 
-function MarkShareSystem:removeKey(key, gameObject)
-	if not pg.me.isMainPlayer then
-		return
-	end
-
-	facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, {
-		globalId = key,
-		interactionType = InteractionConst.INTERACTION_TYPE_MARK_SHARE,
-		targetPos = gameObject.transform.position
-	})
-end
-
 function MarkShareSystem:inMyOwnKey(infoStampKey)
 	if not pg.me.mediaMarker or not pg.me.mediaMarker[infoStampKey] then
 		return false
@@ -1087,7 +1094,13 @@ function MarkShareSystem:onPlayerEnterScene()
 end
 
 function MarkShareSystem:onPlayerLeaveScene()
-	return
+	for key, entry in pairs(self.poolHelper or EMPTY_TABLE) do
+		if not entry.info then
+			self.poolHelper[key] = nil
+
+			entry.loader:destroy()
+		end
+	end
 end
 
 function MarkShareSystem:getTemplateTxt(content)

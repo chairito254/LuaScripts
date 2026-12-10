@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\CarryEntOperateUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\CarryEntOperateUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CarryEntOperateUIComponent")
 local HoldEntPanelConfig = require("Data.hold_ent_panel_config_data")
@@ -100,8 +100,8 @@ function CarryEntOperateUIComponent:getCancelCarryDatas()
 
 			if isHomeLand and pg.me.space:isSelfHomeland(pg.me) then
 				ret[#ret + 1] = {
-					isAssignBtn = true,
 					actionPath = "Skill/PutItem",
+					isAssignBtn = true,
 					icon = HoldEntPanelConfig.petArrangeSkillIcon,
 					name = pg.getLocalizationText(HoldEntPanelConfig.petArrangeSkillDes)
 				}

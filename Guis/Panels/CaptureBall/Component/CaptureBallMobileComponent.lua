@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\CaptureBallMobileComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\CaptureBallMobileComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -10,7 +10,7 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CaptureConst = require("Common.Const.CaptureConst")
 local ItemConst = require("Common.Const.ItemConst")
 local CaptureBallMobileComponent = Class.LightClass("CaptureBallMobileComponent", UIComponent)
@@ -180,8 +180,9 @@ function CaptureBallMobileComponent:_renderBallItem(list, button, index, data, b
 		return
 	end
 
-	local icon = button:Find("Btn/Icon"):GetComponent("UImage")
-	local count = button:Find("Btn/NumCount"):GetComponent("UBaseText")
+	local objectReference = button:GetComponent("ObjectReference")
+	local icon = objectReference:GetRefValue("iconUImage")
+	local count = objectReference:GetRefValue("numCountUBaseText")
 
 	icon.url = LuaUIUtils.getIconByItemId(data.itemId)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditTitleBarComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\EditTitleBarComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -62,14 +62,19 @@ function EditTitleBarComponent:onCtor(info)
 		self.uWidget:TryChangePage("TtileTab", 0)
 
 		local isWholeTitle = self.playerInfo.isWholeTitle
-		local useFriendTitle = self.pendingDefaultTitleType == Const.SHOW_TITLE_TYPE.Prefix and self:hasFriendTitleContext()
+		local defaultTitleType = self.pendingDefaultTitleType
+		local useFriendTitle = defaultTitleType == Const.SHOW_TITLE_TYPE.Prefix and self:hasFriendTitleContext()
 
-		if self.pendingDefaultTitleType == Const.SHOW_TITLE_TYPE.Prefix then
+		if defaultTitleType == Const.SHOW_TITLE_TYPE.Prefix then
 			isWholeTitle = false
 		end
 
 		self.pendingDefaultTitleType = nil
 		self.titleListType = isWholeTitle and Const.SHOW_TITLE_TYPE.Whole or Const.SHOW_TITLE_TYPE.Prefix
+
+		if defaultTitleType and not isWholeTitle then
+			self.titleListType = ShowTitleUtils.getTitleTypeByDisplayType(defaultTitleType)
+		end
 
 		self:clearTitlePreview(isWholeTitle)
 
@@ -82,7 +87,7 @@ function EditTitleBarComponent:onCtor(info)
 		end
 
 		self:refreshCurTitle(not isWholeTitle)
-		self:refreshTitleList(not isWholeTitle, true, self.titleListType)
+		self:refreshTitleList(not isWholeTitle, self.titleListType == Const.SHOW_TITLE_TYPE.Prefix, self.titleListType)
 	end
 end
 
@@ -170,12 +175,15 @@ function EditTitleBarComponent:addListener()
 			self.curSelectedTitle = data.titleId
 			self.curSelectedTitleData = data
 
-			if self.titleListType == Const.SHOW_TITLE_TYPE.Prefix then
+			local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType)
+			local titleNameText = self.titleListType == Const.SHOW_TITLE_TYPE.Prefix and self.word1NameText or self.word2NameText
+
+			if dataTitleType == Const.SHOW_TITLE_TYPE.Prefix then
 				local prefixText = self:isFriendTitleItem(data) and ShowTitleUtils.getPlayerNameTitleText(self:resolveFriendTitleDisplayName(data.friendUid, data.friendName), "") or pg.getLocalizationText(data.titleText)
 
-				ClientTextUtils.setText(self.word1NameText, prefixText)
-			elseif self.titleListType == Const.SHOW_TITLE_TYPE.Suffix then
-				ClientTextUtils.setText(self.word2NameText, pg.getLocalizationText(data.titleText))
+				ClientTextUtils.setText(titleNameText, prefixText)
+			elseif dataTitleType == Const.SHOW_TITLE_TYPE.Suffix then
+				ClientTextUtils.setText(titleNameText, pg.getLocalizationText(data.titleText))
 			end
 
 			self:refreshTitlePreview(data)
@@ -263,8 +271,9 @@ end
 
 function EditTitleBarComponent:getPreviewTitleId(titleType)
 	local showTitles = self.previewShowTitles or self.playerInfo.showTitles or {}
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(titleType)
 
-	return showTitles[titleType]
+	return showTitles[dataTitleType] or showTitles[tostring(dataTitleType)]
 end
 
 function EditTitleBarComponent:renderTitleListItem(button, index, data)
@@ -306,7 +315,8 @@ function EditTitleBarComponent:renderTitleListItem(button, index, data)
 		button.isSelected = true
 	end
 
-	local equippedTitleId = self.playerInfo.showTitles[self.titleListType]
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType)
+	local equippedTitleId = self.playerInfo.showTitles[dataTitleType]
 
 	if self:isEquippedTitleItem(data, equippedTitleId) then
 		button:TryChangePage("State", 2)
@@ -316,17 +326,13 @@ function EditTitleBarComponent:renderTitleListItem(button, index, data)
 end
 
 function EditTitleBarComponent:isPreviewTitleItemSelected(data, previewTitleId)
-	if self.titleListType == Const.SHOW_TITLE_TYPE.Prefix then
-		if self:isFriendTitleItem(data) then
-			local previewFriendUid = ShowTitleUtils.getFriendPrefixInfo(self.previewShowTitleExtra)
+	if self:isFriendTitleItem(data) then
+		local previewFriendUid = ShowTitleUtils.getFriendPrefixInfo(self.previewShowTitleExtra)
 
-			return not string.isNilOrEmpty(previewFriendUid) and previewFriendUid == data.friendUid
-		end
-
-		return not ShowTitleUtils.hasFriendPrefix(self.previewShowTitleExtra) and (previewTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == previewTitleId)
+		return not string.isNilOrEmpty(previewFriendUid) and previewFriendUid == data.friendUid
 	end
 
-	return previewTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == previewTitleId
+	return not ShowTitleUtils.hasFriendPrefix(self.previewShowTitleExtra) and (previewTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == previewTitleId)
 end
 
 function EditTitleBarComponent:isEquippedTitleItem(data, equippedTitleId)
@@ -336,17 +342,13 @@ function EditTitleBarComponent:isEquippedTitleItem(data, equippedTitleId)
 		return false
 	end
 
-	if self.titleListType == Const.SHOW_TITLE_TYPE.Prefix then
-		if self:isFriendTitleItem(data) then
-			local equippedFriendUid = ShowTitleUtils.getFriendPrefixInfo(self.playerInfo.showTitleExtra)
+	if self:isFriendTitleItem(data) then
+		local equippedFriendUid = ShowTitleUtils.getFriendPrefixInfo(self.playerInfo.showTitleExtra)
 
-			return not string.isNilOrEmpty(equippedFriendUid) and equippedFriendUid == data.friendUid
-		end
-
-		return not ShowTitleUtils.hasFriendPrefix(self.playerInfo.showTitleExtra) and (equippedTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == equippedTitleId)
+		return not string.isNilOrEmpty(equippedFriendUid) and equippedFriendUid == data.friendUid
 	end
 
-	return equippedTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == equippedTitleId
+	return not ShowTitleUtils.hasFriendPrefix(self.playerInfo.showTitleExtra) and (equippedTitleId == nil and data.titleType == Const.SHOW_TITLE_TYPE.None or data.titleId == equippedTitleId)
 end
 
 function EditTitleBarComponent:isPreviewTitleEquipped()
@@ -399,7 +401,8 @@ function EditTitleBarComponent:renderTitleBackgroundListItem(button, index, data
 		button.isSelected = true
 	end
 
-	local equippedTitleId = self.playerInfo.showTitles[self.titleListType]
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType)
+	local equippedTitleId = self.playerInfo.showTitles[dataTitleType]
 
 	if self:isEquippedTitleItem(data, equippedTitleId) then
 		button:TryChangePage("State", 2)
@@ -425,7 +428,7 @@ function EditTitleBarComponent:refreshTitlePreview(previewData)
 		showTitleExtra = ShowTitleUtils.makeFriendPrefixExtra(previewData.friendUid, previewData.friendName)
 		isWholeTitle = false
 	elseif titleData then
-		local titleType = titleData.titleType == Const.SHOW_TITLE_TYPE.None and self.titleListType or titleData.titleType
+		local titleType = titleData.titleType == Const.SHOW_TITLE_TYPE.None and ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType) or titleData.titleType
 
 		if titleData.titleType == Const.SHOW_TITLE_TYPE.None then
 			showTitles[titleType] = nil
@@ -458,7 +461,8 @@ end
 
 function EditTitleBarComponent:refreshFriendTitleBubble(showTitleExtra)
 	local friendUid, friendName = ShowTitleUtils.getFriendPrefixInfo(showTitleExtra)
-	local isActive = self.titleListType == Const.SHOW_TITLE_TYPE.Prefix and not string.isNilOrEmpty(friendUid)
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType)
+	local isActive = dataTitleType == Const.SHOW_TITLE_TYPE.Prefix and not string.isNilOrEmpty(friendUid)
 
 	self.titleBarBubbleUWidget:SetActive(isActive)
 
@@ -473,22 +477,34 @@ function EditTitleBarComponent:refreshFriendTitleBubble(showTitleExtra)
 	ClientTextUtils.setText(self.textDescribeUSDFText, pg.getGameString("SHOW_TITLE_FRIEND_NAME"))
 end
 
+function EditTitleBarComponent:getPreviewTitleText(displayTitleType, showTitles, showTitleExtra)
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(displayTitleType)
+	local titleText = ShowTitleUtils.getTitleText(showTitles[dataTitleType] or showTitles[tostring(dataTitleType)])
+	local isPrefixTitle = dataTitleType == Const.SHOW_TITLE_TYPE.Prefix
+
+	if isPrefixTitle and ShowTitleUtils.hasFriendPrefix(showTitleExtra) then
+		titleText = ShowTitleUtils.getPlayerNameTitleText(ShowTitleUtils.getPrefixText(showTitles, showTitleExtra), "")
+	end
+
+	return titleText
+end
+
 function EditTitleBarComponent:refreshCurTitle(isCombineList)
 	local showTitles = self.previewShowTitles or self.playerInfo.showTitles or {}
 	local defaultTitle = pg.getLocalizationText(ShowTitleData[1].titleText)
 
 	if isCombineList then
-		local prefixTitle = ShowTitleUtils.getPrefixText(showTitles, self.previewShowTitleExtra)
-
-		if ShowTitleUtils.hasFriendPrefix(self.previewShowTitleExtra) then
-			prefixTitle = ShowTitleUtils.getPlayerNameTitleText(prefixTitle, "")
-		end
+		local prefixTitle = self:getPreviewTitleText(Const.SHOW_TITLE_TYPE.Prefix, showTitles, self.previewShowTitleExtra)
 
 		if string.isNilOrEmpty(prefixTitle) then
 			prefixTitle = defaultTitle
 		end
 
-		local suffixTitle = self:getTitleTextOrDefault(showTitles[Const.SHOW_TITLE_TYPE.Suffix], defaultTitle)
+		local suffixTitle = self:getPreviewTitleText(Const.SHOW_TITLE_TYPE.Suffix, showTitles, self.previewShowTitleExtra)
+
+		if string.isNilOrEmpty(suffixTitle) then
+			suffixTitle = defaultTitle
+		end
 
 		ClientTextUtils.setText(self.word1NameText, prefixTitle)
 		ClientTextUtils.setText(self.word2NameText, suffixTitle)
@@ -518,7 +534,8 @@ function EditTitleBarComponent:refreshTitleList(isCombineList, isFrontTitle, tit
 
 	titleType = titleType or isCombineList and combineTitleType or Const.SHOW_TITLE_TYPE.Whole
 
-	local res = self.model:getShowTitleList(titleType)
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(titleType)
+	local res = self.model:getShowTitleList(dataTitleType)
 
 	self.titleList = res
 
@@ -573,7 +590,8 @@ function EditTitleBarComponent:selectTitleListItem(list, dataList, titleType)
 
 			list:SelectItem(selectIndex, false)
 
-			local shouldLocateFriendTitle = titleType == Const.SHOW_TITLE_TYPE.Prefix and self:hasFriendTitleContext() and data.friendUid == tostring(self.friendTitleInfo.friendUid)
+			local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(titleType)
+			local shouldLocateFriendTitle = dataTitleType == Const.SHOW_TITLE_TYPE.Prefix and self:hasFriendTitleContext() and data.friendUid == tostring(self.friendTitleInfo.friendUid)
 
 			if shouldLocateFriendTitle then
 				list:GoToIndex(selectIndex)
@@ -715,8 +733,10 @@ function EditTitleBarComponent:onShowTitlesChange()
 end
 
 function EditTitleBarComponent:onFriendTitleListChanged()
-	if self.titleListType == Const.SHOW_TITLE_TYPE.Prefix then
-		self:refreshTitleList(true, true, Const.SHOW_TITLE_TYPE.Prefix)
+	local dataTitleType = ShowTitleUtils.getTitleTypeByDisplayType(self.titleListType)
+
+	if dataTitleType == Const.SHOW_TITLE_TYPE.Prefix then
+		self:refreshTitleList(true, self.titleListType == Const.SHOW_TITLE_TYPE.Prefix, self.titleListType)
 	end
 end
 

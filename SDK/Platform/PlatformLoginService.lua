@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformLoginService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformLoginService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local PlatformPaymentReconcileService = require("SDK.Platform.PlatformPaymentReconcileService")
@@ -27,14 +27,15 @@ local PlatformLoginService = {}
 PlatformLoginService.NOT_SUPPORTED_RESULT = -1
 PlatformLoginService.RUNTIME_NOT_READY_RESULT = -2
 PlatformLoginService.state = {
+	controllerReconnectConfirmShown = false,
+	deviceAssociationCallbackRegistered = false,
 	userCallbackRegistered = false,
 	runtimeReadySynced = false,
 	signedOut = false,
 	activeUserId = "",
 	signingIn = false,
 	initialized = false,
-	controllerReconnectConfirmShown = false,
-	deviceAssociationCallbackRegistered = false
+	controllerReconnectConfirmSerial = 0
 }
 
 function PlatformLoginService.getBridgeDisplayName()
@@ -97,12 +98,20 @@ function PlatformLoginService.resetRecentPlayerState()
 	PlatformRecentPlayerService:resetReportedState()
 end
 
+function PlatformLoginService.clearControllerReconnectConfirmState(requestSerial)
+	if requestSerial ~= nil and requestSerial ~= PlatformLoginService.state.controllerReconnectConfirmSerial then
+		return
+	end
+
+	PlatformLoginService.state.controllerReconnectConfirmShown = false
+end
+
 function PlatformLoginService.closeControllerReconnectConfirm()
 	if not PlatformLoginService.state.controllerReconnectConfirmShown then
 		return
 	end
 
-	PlatformLoginService.state.controllerReconnectConfirmShown = false
+	PlatformLoginService.clearControllerReconnectConfirmState()
 
 	if pg and pg.global and pg.global.ui and pg.global.ui.commonConfirm then
 		pg.global.ui.commonConfirm:close()
@@ -120,6 +129,10 @@ function PlatformLoginService.showControllerReconnectConfirm()
 		return
 	end
 
+	PlatformLoginService.state.controllerReconnectConfirmSerial = (PlatformLoginService.state.controllerReconnectConfirmSerial or 0) + 1
+
+	local requestSerial = PlatformLoginService.state.controllerReconnectConfirmSerial
+
 	PlatformLoginService.state.controllerReconnectConfirmShown = true
 
 	local noticeCfg = SysNoticeData[NoticeDef.CONTROLLER_DISCONNECT]
@@ -129,13 +142,15 @@ function PlatformLoginService.showControllerReconnectConfirm()
 		hideCancel = true,
 		desc = noticeCfg and noticeCfg.text or "",
 		extraInfo = {
-			hideAllButtons = true,
 			pauseGame = true,
+			hideAllButtons = true,
 			onSupersededCb = function()
-				PlatformLoginService.state.controllerReconnectConfirmShown = false
+				PlatformLoginService.clearControllerReconnectConfirmState(requestSerial)
 			end
 		}
-	})
+	}, function()
+		PlatformLoginService.clearControllerReconnectConfirmState(requestSerial)
+	end)
 end
 
 function PlatformLoginService.resetUserBoundPlatformState()

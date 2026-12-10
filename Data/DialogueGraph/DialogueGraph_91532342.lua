@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91532342.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91532342.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,32 +36,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				},
 				["4"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -83,29 +83,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
 							value = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
 							value = 1,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -131,29 +130,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
 							value = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
 							value = 1,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -179,29 +177,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
 							value = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
 							value = 1,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -227,29 +224,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 0,
 							value = 0,
-							time = 0
+							outTangent = 1
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
+							inWeight = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							time = 1,
 							value = 1,
-							time = 1
+							outTangent = 0
 						}
 					}
 				}
@@ -269,8 +265,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -286,32 +282,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 11,
-						portId = "In"
+						portId = "In",
+						nodeId = 11
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 12,
-						portId = "In"
+						portId = "In",
+						nodeId = 12
 					}
 				},
 				["4"] = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				}
 			}
@@ -363,8 +359,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

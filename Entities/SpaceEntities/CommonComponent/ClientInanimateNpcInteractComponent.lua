@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInanimateNpcInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInanimateNpcInteractComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,7 +11,7 @@ local logger = LoggerManager.getLogger("ClientInanimateNpcInteractComponent")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
 local InteractionConst = require("Common.Const.InteractionConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ItemConst = require("Common.Const.ItemConst")
 local RobEggConst = require("Common.Const.RobEggConst")
 local ClientFKeyInteractBase = require("Entities.SpaceEntities.CommonComponent.ClientFKeyInteractBase")

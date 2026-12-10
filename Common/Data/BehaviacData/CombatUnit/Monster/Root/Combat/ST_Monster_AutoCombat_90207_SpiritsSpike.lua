@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_90207_SpiritsSpike.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_90207_SpiritsSpike.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_90207_SpiritsSpike = {
 	behavior = {
-		useForRoute = false,
 		version = 17,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_90207_SpiritsSpike",
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				const = 7,
-				value = "7",
-				name = "disToTgtForSkillMon"
+				type = "float",
+				name = "disToTgtForSkillMon",
+				value = "7"
 			}
 		},
 		attachments = {},

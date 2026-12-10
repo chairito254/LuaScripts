@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientEffectUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientEffectUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local EffectConst = require("Const.EffectConst")
@@ -16,13 +16,13 @@ end
 
 local ClientEffectUtils = {}
 local ShaderViewCommand = {
-	RemoveMaterialEffectByFilterName = "RemoveMaterialEffectByFilterName",
-	ApplyMaterialEffectByFilterName = "ApplyMaterialEffectByFilterName",
-	RemoveMaterialEffect = "RemoveMaterialEffect",
 	ApplyMaterialEffect = "ApplyMaterialEffect",
 	PlayPresetWithFilterMark = "PlayPresetWithFilterMark",
 	StopPreset = "StopPreset",
-	PlayPreset = "PlayPreset"
+	PlayPreset = "PlayPreset",
+	RemoveMaterialEffectByFilterName = "RemoveMaterialEffectByFilterName",
+	ApplyMaterialEffectByFilterName = "ApplyMaterialEffectByFilterName",
+	RemoveMaterialEffect = "RemoveMaterialEffect"
 }
 
 function ClientEffectUtils.getEntityShaderView(entity, targetShaderView)

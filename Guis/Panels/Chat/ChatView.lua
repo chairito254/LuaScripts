@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\ChatView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\ChatView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -12,7 +12,6 @@ function ChatView:findObjects()
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.btnChatUButton = objectReference:GetRefValue("btnChatUButton")
 	self.btnNoticeUButton = objectReference:GetRefValue("btnNoticeUButton")
-	self.btnPublicUButton = objectReference:GetRefValue("btnPublicUButton")
 	self.btnSetUButton = objectReference:GetRefValue("btnSetUButton")
 	self.privateUComponent = objectReference:GetRefValue("privateUComponent")
 	self.channelListUList = objectReference:GetRefValue("channelListUList")
@@ -101,8 +100,16 @@ function ChatView:findObjects()
 	self.channelPanelUContainer = objectReference:GetRefValue("channelPanelUContainer")
 	self.mailUContainer = objectReference:GetRefValue("mailUContainer")
 	self.friendUContainer = objectReference:GetRefValue("friendUContainer")
+	self.btnAIUButton = objectReference:GetRefValue("btnAIUButton")
+	self.btnSendAIUButton = objectReference:GetRefValue("btnSendAIUButton")
+	self.btnVoiceAIUButton = objectReference:GetRefValue("btnVoiceAIUButton")
+	self.aITextTipsUContainer = objectReference:GetRefValue("aITextTipsUContainer")
 	self.noDisturbingUWidget = objectReference:GetRefValue("noDisturbingUWidget")
 	self.layoutIconUWidget = objectReference:GetRefValue("layoutIconUWidget")
+	self.flameUButton = objectReference:GetRefValue("flameUButton")
+	self.nameUButton = objectReference:GetRefValue("nameUButton")
+	self.textNumUSDFText = objectReference:GetRefValue("textNumUSDFText")
+	self.btnPublicUButton = objectReference:GetRefValue("btnPublicUButton")
 end
 
 function ChatView:registerObjects()
@@ -113,6 +120,7 @@ function ChatView:initView()
 	ClientTextUtils.setText(self.chatInputHolderUSDFText, pg.getGameString("CHAT_TIP_INPUT"))
 	self.noDisturbingUWidget:SetActive(false)
 	self.layoutIconUWidget:SetActive(false)
+	self.flameUButton:SetActive(false)
 end
 
 return ChatView

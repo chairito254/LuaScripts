@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\bit.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\bit.lua
 
 local M = {
-	_TYPE = "module",
 	_VERSION = "0.3.1.20120131",
-	_NAME = "bit.numberlua"
+	_NAME = "bit.numberlua",
+	_TYPE = "module"
 }
 local floor = math.floor
 local MOD = 4294967296

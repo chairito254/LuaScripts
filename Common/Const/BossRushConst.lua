@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\BossRushConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\BossRushConst.lua
 
 local BossRushConst = {}
 
 BossRushConst.LevelEndType = {
-	Abnormal = 5,
 	LeaderExit = 4,
 	AllPlayerDie = 3,
 	BossDie = 2,
-	TimeOver = 1
+	TimeOver = 1,
+	Abnormal = 5
 }
 BossRushConst.PersonRank = {
 	tab1 = 1,

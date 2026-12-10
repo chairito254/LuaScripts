@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_MImicryOutAndLeave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_MImicryOutAndLeave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_MImicryOutAndLeave = {
 	behavior = {
-		version = 14,
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Perception_MImicryOutAndLeave",
+		agenttype = "CombatAgent",
+		version = 14,
 		properties = {},
 		pars = {
 			{
-				type = "int",
+				name = "tSensorTgtId",
 				const = 0,
 				value = "0",
-				name = "tSensorTgtId"
+				type = "int"
 			},
 			{
-				type = "float",
+				name = "tRandomWaitTime",
 				const = 0,
 				value = "0",
-				name = "tRandomWaitTime"
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "12",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -55,8 +55,8 @@ local PBT_Perception_MImicryOutAndLeave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "15",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -90,8 +90,8 @@ local PBT_Perception_MImicryOutAndLeave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "13",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -122,8 +122,8 @@ local PBT_Perception_MImicryOutAndLeave = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "14",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {

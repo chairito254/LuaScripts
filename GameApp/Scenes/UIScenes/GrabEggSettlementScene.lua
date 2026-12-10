@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\GrabEggSettlementScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\GrabEggSettlementScene.lua
 
 local Class = require("Core.Framework.Class")
 local UISceneBase = require("GameApp.UIScene.UISceneBase")
 local ClientVirtualEntityUtils = require("Utils.ClientVirtualEntityUtils")
 local ClientConst = require("Const.ClientConst")
 local ClientUtils = require("Utils.ClientUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local ItemConst = require("Common.Const.ItemConst")
 local PlayableConst = require("Common.Const.PlayableConst")
 local EModelUtils = require("Entities.Utils.EModelUtils")

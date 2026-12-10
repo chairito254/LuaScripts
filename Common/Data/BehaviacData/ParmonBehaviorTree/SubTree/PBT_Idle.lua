@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Idle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Idle.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Idle = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "WxAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Idle",
 		version = 13,
+		agenttype = "WxAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				name = "tNoIdleSpProb",
 				const = 0,
-				value = "0"
+				value = "0",
+				type = "int",
+				name = "tNoIdleSpProb"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "20",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "21",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -58,8 +58,8 @@ local PBT_Idle = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "22",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -90,8 +90,8 @@ local PBT_Idle = {
 				},
 				{
 					node = {
-						class = "SelectorProbability",
 						id = "1",
+						class = "SelectorProbability",
 						properties = {
 							{
 								UntilSuccessOrEnd = false
@@ -101,8 +101,8 @@ local PBT_Idle = {
 						children = {
 							{
 								node = {
-									class = "DecoratorWeight",
 									id = "3",
+									class = "DecoratorWeight",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -117,15 +117,15 @@ local PBT_Idle = {
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "4",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Action",
 															id = "19",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -156,8 +156,8 @@ local PBT_Idle = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "5",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -185,8 +185,8 @@ local PBT_Idle = {
 							},
 							{
 								node = {
-									class = "DecoratorWeight",
 									id = "7",
+									class = "DecoratorWeight",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -201,15 +201,15 @@ local PBT_Idle = {
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "8",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Compute",
 															id = "46",
+															class = "Compute",
 															properties = {
 																{
 																	Operator = "Sub"
@@ -236,8 +236,8 @@ local PBT_Idle = {
 													},
 													{
 														node = {
-															class = "SelectorProbability",
 															id = "42",
+															class = "SelectorProbability",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -247,8 +247,8 @@ local PBT_Idle = {
 															children = {
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "43",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -263,8 +263,8 @@ local PBT_Idle = {
 																		children = {
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "30",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = true
@@ -274,8 +274,8 @@ local PBT_Idle = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "31",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -290,15 +290,15 @@ local PBT_Idle = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "35",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "34",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -325,8 +325,8 @@ local PBT_Idle = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "28",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -375,8 +375,8 @@ local PBT_Idle = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "32",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -391,15 +391,15 @@ local PBT_Idle = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "36",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "37",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -426,8 +426,8 @@ local PBT_Idle = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "38",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -476,8 +476,8 @@ local PBT_Idle = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "33",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -492,15 +492,15 @@ local PBT_Idle = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "39",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "40",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -527,8 +527,8 @@ local PBT_Idle = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "41",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -583,8 +583,8 @@ local PBT_Idle = {
 																},
 																{
 																	node = {
-																		class = "DecoratorWeight",
 																		id = "44",
+																		class = "DecoratorWeight",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -599,8 +599,8 @@ local PBT_Idle = {
 																		children = {
 																			{
 																				node = {
-																					class = "Wait",
 																					id = "14",
+																					class = "Wait",
 																					properties = {
 																						{
 																							Time = {
@@ -620,8 +620,8 @@ local PBT_Idle = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "12",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"

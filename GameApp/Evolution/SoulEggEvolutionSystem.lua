@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\SoulEggEvolutionSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\SoulEggEvolutionSystem.lua
 
 local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
@@ -13,7 +13,7 @@ local Utils = require("Common.Utils.Utils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local logger = LoggerManager.getLogger("SoulEggEvolutionSystem")
 local AudioConst = require("Const.AudioConst")
-local CaptureUtils = require("Utils.CaptureUtils")
+local CaptureUtils = require("Common.Utils.CaptureUtils")
 local ClientEffectUtils = require("Utils.ClientEffectUtils")
 local PetFertilityConst = require("Const.PetFertilityConst")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
@@ -26,6 +26,8 @@ local EvolutionSucConst = SoulEggEvolutionConst.EvolutionSuccess
 local Vector3 = Vector3
 local GameObject = CS.UnityEngine.GameObject
 local PARTICLE_SYSTEM_STOP_EMITTING_AND_CLEAR = CS.UnityEngine.ParticleSystemStopBehavior.StopEmittingAndClear
+local NoticeDef = require("Common.NoticeDef")
+local HATCH_REPLY_TIMEOUT_SECONDS = 15
 local HOST_READY_TIMEOUT_SECONDS = 15
 local SOUL_EGG_BREAK_LOAD_TIMEOUT_SECONDS = 5
 local SOUL_EGG_MODEL_READY_TIMEOUT_SECONDS = 10
@@ -1076,6 +1078,53 @@ function SoulEggEvolutionSystem:_startHostReadyWatchdog(runToken)
 	end)
 end
 
+function SoulEggEvolutionSystem:_clearHatchReplyWait(abandon)
+	local choice = self._cubeChooseInfo
+
+	if abandon and self._waitingHatchRPC and choice and (choice.callbackId or choice.useLegacyResult) then
+		self._unresolvedHatchEggIds = self._unresolvedHatchEggIds or {}
+		self._unresolvedHatchEggIds[self._soulEggInfo.eggItemId] = true
+	end
+
+	if choice and choice.callbackId then
+		choice.requestPlayer:delCallback(choice.callbackId)
+
+		choice.callbackId = nil
+	end
+
+	if self._hatchReplyTimer then
+		TimerManager.removeTimer(self._hatchReplyTimer)
+
+		self._hatchReplyTimer = nil
+	end
+end
+
+function SoulEggEvolutionSystem:onHatchClaimSucceeded(petId)
+	local choice = self._cubeChooseInfo
+
+	choice.callbackId = nil
+
+	local eggId = self._soulEggInfo.eggItemId
+
+	if petId then
+		pg.me:showHatchedPet(petId, eggId)
+
+		return
+	end
+
+	if self._unresolvedHatchEggIds and self._unresolvedHatchEggIds[eggId] then
+		self:cancelChooseCube()
+
+		return
+	end
+
+	choice.useLegacyResult = true
+
+	if choice.hatchedPetId then
+		pg.me:showHatchedPet(choice.hatchedPetId, eggId)
+	end
+end
+
 function SoulEggEvolutionSystem:_registerPendingHatchRequest(runToken)
 	local eggItemId = self._soulEggInfo and self._soulEggInfo.eggItemId
 
@@ -1242,11 +1291,40 @@ function SoulEggEvolutionSystem:_hideClosedEvolutionWidgets(widgets)
 	end
 end
 
+function SoulEggEvolutionSystem:_holdHatchCursor()
+	local input = pg.game.input
+
+	if not self._holdsHatchCursor and pg.global.ui:runPlatformByPC() and not input:isUsingGamepad() and input:getShowCursor() then
+		self._holdsHatchCursor = true
+
+		input:setLockCursor(ClientConst.LockCursorKey.SoulEggEvolution, false)
+	end
+end
+
+function SoulEggEvolutionSystem:_releaseHatchCursor()
+	if self._holdsHatchCursor then
+		self._holdsHatchCursor = false
+
+		pg.global.ui:refreshLockCursor()
+		pg.game.input:setLockCursor(ClientConst.LockCursorKey.SoulEggEvolution, true)
+	end
+end
+
+function SoulEggEvolutionSystem:onClear()
+	self._waitingHatchRPC = false
+	self._unresolvedHatchEggIds = nil
+
+	self:_clearHatchReplyWait()
+	self:_releaseHatchCursor()
+end
+
 function SoulEggEvolutionSystem:resetSoulEggSystem(skipPreviewCameraRestore, deferRecordedTips)
 	local previousRunToken = self._runToken
 
 	self._runToken = previousRunToken + 1
 
+	self:_clearHatchReplyWait(true)
+	self:discardPendingHatchRequest(self:getChooseEpoch())
 	self:_clearHostReadyTimer()
 	self:_clearSourceJumpOpenWatchdog()
 	self:_clearSoulEggBreakLoadWatchdog()
@@ -1303,6 +1381,7 @@ function SoulEggEvolutionSystem:resetSoulEggSystem(skipPreviewCameraRestore, def
 	self:_closeEvolutionSceneHost()
 	self:_hideClosedEvolutionWidgets(evolutionWidgets)
 	self:setUIVisible(true)
+	self:_releaseHatchCursor()
 	pg.game.audio:playBgm(nil, AudioConst.BgmPriority.Cutscene)
 
 	if self._soulEggInfo and self._soulEggInfo.closeAction then
@@ -1336,8 +1415,8 @@ end
 
 function SoulEggEvolutionSystem:_getSourceTargetUIId(sourceData)
 	local sourceEvent = LuaUIUtils.findItemSourceEvent(sourceData and sourceData.param, {
-		shop = true,
-		openUI = true
+		openUI = true,
+		shop = true
 	})
 
 	if not sourceEvent then
@@ -1468,6 +1547,7 @@ end
 
 function SoulEggEvolutionSystem:startSoulEggChooseCube(soulEggInfo, cubeChooseInfo)
 	self:resetSoulEggSystem(nil, true)
+	self:_holdHatchCursor()
 	self:resetChooseCubeInfos()
 
 	self._chooseEpoch = (self._chooseEpoch or 0) + 1
@@ -1673,6 +1753,8 @@ function SoulEggEvolutionSystem:_continueWithPetEntity(soulEggInfo, newEntityInf
 		return
 	end
 
+	self:_clearHatchReplyWait()
+
 	self._waitingHatchRPC = false
 	self._cubeChooseInfo = nil
 	self._isInEggTouchPlaying = true
@@ -1755,15 +1837,46 @@ function SoulEggEvolutionSystem:onCubeChooseLoaded(runToken, scene)
 		eggItemId = self._soulEggInfo and self._soulEggInfo.eggItemId or 0,
 		slotIndex = self._cubeChooseInfo.slotIndex,
 		onConfirm = self:_makeRunGuardedCallback(function(cubeItemId)
+			local submit = self._cubeChooseInfo.onConfirm
+
+			if self._waitingHatchRPC or not submit then
+				return false
+			end
+
+			self:_holdHatchCursor()
+
+			local player = pg.me
+			local requestId = player and not player:isServerLost() and submit(cubeItemId)
+
+			if not requestId then
+				self:_releaseHatchCursor()
+
+				return false
+			end
+
+			if type(requestId) == "number" then
+				self._cubeChooseInfo.requestPlayer = player
+				self._cubeChooseInfo.callbackId = requestId
+			end
+
 			self._waitingHatchRPC = true
 			self._chooseConfirmed = true
 			self._isInEggTouchPlaying = true
 
 			self:_registerPendingHatchRequest(runToken)
 
-			if self._cubeChooseInfo and self._cubeChooseInfo.onConfirm then
-				self._cubeChooseInfo.onConfirm(cubeItemId)
-			end
+			self._hatchReplyTimer = TimerManager.addTimer(HATCH_REPLY_TIMEOUT_SECONDS, function()
+				if self._runToken ~= runToken or not self._waitingHatchRPC then
+					return
+				end
+
+				self._hatchReplyTimer = nil
+
+				self:_abortRun(runToken, "hatch-reply-timeout")
+				pg.global.showBubbleMessage(NoticeDef.ERROR_CALLBACK_TIMEOUT)
+			end)
+
+			return true
 		end, runToken, scene),
 		onCancel = self:_makeRunGuardedCallback(function(isSourceJump)
 			if self._waitingHatchRPC then

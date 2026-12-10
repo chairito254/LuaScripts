@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\LevelItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\LevelItem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -145,6 +145,29 @@ function LevelItem:getMajorConfig()
 	return self.majorConfig
 end
 
+function LevelItem:registerEcsCreation(info)
+	local prefab = clientEcsUtils.registerPrefabCreation(self, info)
+	local shell = self.shell
+
+	if not prefab or not shell then
+		return
+	end
+
+	for _, config in ipairs(prefab.parts) do
+		if self.shell ~= shell or self.ecsPrefabKey ~= info.key then
+			break
+		end
+
+		if config.kind == "EcsPartSB" or config.kind == "SkillBreakableSB" then
+			local part = shell:GetComponentById(config.componentId)
+
+			if NotNil(part) then
+				ClientUtils.tryWithLogErrorEx(part.CreateFromLua, part, config.materialId, config.initState or 0, SandBoxConfig.convertToLuaTable(config.initElements) or {}, config.sizeFactor or 1, self.ecsPrefabSyncId)
+			end
+		end
+	end
+end
+
 function LevelItem:setSyncInfo(syncInfo, isInit)
 	for k, v in pairs(syncInfo) do
 		local oldV = self.syncInfo[k]
@@ -155,6 +178,10 @@ function LevelItem:setSyncInfo(syncInfo, isInit)
 	end
 
 	self.shareMem:flush()
+
+	if syncInfo.ecsCreation then
+		self:registerEcsCreation(syncInfo.ecsCreation)
+	end
 end
 
 function LevelItem:onValueChange(key, oldValue, value, isInit)
@@ -191,6 +218,9 @@ function LevelItem:sendSandboxEvent(eventType)
 end
 
 function LevelItem:destroy()
+	self.ecsPrefabKey = nil
+	self.ecsPrefabSession = false
+
 	self:killAllTimer()
 	self:clearInteractData()
 	self.shareMem:destroy()

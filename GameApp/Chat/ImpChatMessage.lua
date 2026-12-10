@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatMessage.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatMessage.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local json = require("json")
@@ -10,6 +10,7 @@ local RedDotConst = require("Const.RedDotConst")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local BulletNoticeCommonData = require("Data.bullet_notice_common_data")
+local SysConfigData = require("Data.sys_config_data")
 local ClientConst = require("Const.ClientConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -24,10 +25,10 @@ local HomeSeasonMutationCollectionData = require("Data.home_season_mutation_coll
 local demoChatLogger = require("Core.Log.LoggerManager").getLogger("ImpChatMessage")
 
 ChatSystem.SHARE_REWARD_BLOCK_REASON = {
-	FINISHED = 2,
 	EXPIRED = 1,
 	DAILY_LIMIT = 4,
-	CLAIMED = 3
+	CLAIMED = 3,
+	FINISHED = 2
 }
 
 function ChatSystem:getShareRewardBlockReason(shareData, gachaId)
@@ -77,9 +78,7 @@ function ChatSystem:sendMessage(originText, messageType, channelType, channelId,
 		return false
 	end
 
-	if ClientTextUtils.containsRichText(originText) then
-		pg.global.showBubbleMessageRaw(pg.getGameString("CONTENT_CONTAINS_RICH_TEXT"))
-
+	if not ClientTextUtils.checkPlainTextInput(originText) then
 		return false
 	end
 
@@ -470,6 +469,7 @@ function ChatSystem:recvChatHistory(extraParam, result, resp)
 
 		if extraParam and extraParam.playerId and #chatMessageDatas > 0 then
 			self:tryCreatePrivateChat(extraParam.playerId, true)
+			self:refreshPrivateMiniChatWidget(extraParam.playerId)
 		end
 
 		if extraParam and extraParam.groupId and #chatMessageDatas > 0 then
@@ -1011,8 +1011,8 @@ function ChatSystem:tryCreateGroupChat(groupId, shouldSelect)
 
 		if chatGroupData then
 			local channelInfo = {
-				state = 1,
 				tIndex = 0,
+				state = 1,
 				type = ChatSystem.channelType.Group,
 				channelId = groupId,
 				label = chatGroupData.label,
@@ -1193,6 +1193,95 @@ function ChatSystem:recvChatSend(msgId, result, resp, extraInfo, messageData, bl
 	elseif Const.CHAT_TEXT_CHECK_ERRORS[result.errmsg] == true then
 		pg.global.showBubbleMessageRaw(pg.getGameString(result.errmsg))
 	end
+end
+
+function ChatSystem:getSparkExpireTipKey(playerUid, lastLightDay)
+	return tostring(playerUid) .. ":" .. tostring(lastLightDay)
+end
+
+function ChatSystem:hasSparkExpireTip(playerUid, lastLightDay)
+	local messageList = self.chatMessageListData[playerUid]
+
+	if messageList == nil then
+		return false
+	end
+
+	local selfUid = tostring(pg.me.uid)
+	local targetUid = tostring(playerUid)
+
+	for _, messageData in ipairs(messageList) do
+		local tipInfo = messageData.extraInfo and messageData.extraInfo[Const.CHAT_EXTRA_TYPE.Tips]
+		local senderUid = tipInfo and tostring(tipInfo.senderUid)
+		local receiverUid = tipInfo and tostring(tipInfo.receiverUid)
+		local isSamePair = tipInfo and (senderUid == selfUid and receiverUid == targetUid or senderUid == targetUid and receiverUid == selfUid)
+		local isSparkExpireTip = tipInfo and tipInfo.tipType == Const.CHAT_TIP_TYPE.SparkExpireWarning
+		local isMatchingTip = isSparkExpireTip and isSamePair and tostring(tipInfo.lastLightDay) == tostring(lastLightDay)
+
+		if isMatchingTip then
+			return true
+		end
+	end
+
+	return false
+end
+
+function ChatSystem:isSparkExpireWarningDay(lastLightDay)
+	local currentDay = pg.me.lastDayUpdateTs
+	local passedDays = math.floor((currentDay - lastLightDay) / Const.SECONDS_ONE_DAY)
+
+	return lastLightDay < currentDay and passedDays == (SysConfigData.SPARK_LIVE_DAY_NUM or 7)
+end
+
+function ChatSystem:trySendSparkExpireTip(playerUid)
+	local uid = tostring(playerUid)
+
+	if string.isNilOrEmpty(uid) or uid == tostring(pg.me.uid) then
+		return false
+	end
+
+	if not LuaUIUtils.isPlayerSparkDisplayEnabled() then
+		return false
+	end
+
+	local streakDays, sparkedToday = LuaUIUtils.getPlayerSparkInfo(uid)
+
+	if streakDays <= 0 or sparkedToday then
+		return false
+	end
+
+	local lastLightDayMap = pg.me.sparkLastLightDayMap
+	local lastLightDay = lastLightDayMap and lastLightDayMap[uid]
+
+	if lastLightDay == nil then
+		return false
+	end
+
+	if not self:isSparkExpireWarningDay(lastLightDay) then
+		return false
+	end
+
+	local tipKey = self:getSparkExpireTipKey(uid, lastLightDay)
+
+	if self.sparkExpireTipSent[tipKey] or self:hasSparkExpireTip(uid, lastLightDay) then
+		return false
+	end
+
+	local sent = self:sendMessage("", self.subMessageType.Text, self.channelType.Player, uid, {
+		[Const.CHAT_EXTRA_TYPE.Tips] = {
+			tipType = Const.CHAT_TIP_TYPE.SparkExpireWarning,
+			senderUid = tostring(pg.me.uid),
+			receiverUid = uid,
+			lastLightDay = lastLightDay,
+			streakDays = streakDays
+		},
+		[Const.CHAT_EXTRA_TYPE.ChatType] = Const.CHAT_MESSAGE_TYPE.System
+	})
+
+	if sent then
+		self.sparkExpireTipSent[tipKey] = true
+	end
+
+	return sent
 end
 
 function ChatSystem:getMessageTypeAndOriginText(message)
@@ -1572,7 +1661,7 @@ function ChatSystem:prefetchGroupMemberPsnBlockStates(uids)
 end
 
 function ChatSystem:getChatGroupDisplayName(chatGroup, rawName)
-	if type(chatGroup) ~= "table" then
+	if not Utils.isTable(chatGroup) then
 		return rawName or ""
 	end
 
@@ -1611,6 +1700,8 @@ function ChatSystem:updateChatGroup(operatorUid, groupId, uids, chatGroupName)
 	if self:isWorldChatGroupId(groupId) or self:isHomeCampGroupId(groupId) then
 		return
 	end
+
+	chatGroupName = ClientTextUtils.removeRichText(chatGroupName)
 
 	local groupIndex = self.friendChatGroupId2Index[groupId] or #self.friendChatGroupList + 1
 	local isNewGroup = self.friendChatGroupId2Index[groupId] == nil
@@ -1755,6 +1846,8 @@ function ChatSystem:loadCachedChatGroup()
 			local isValidGroupInfo = not string.isNilOrEmpty(groupId) and not string.isNilOrEmpty(chatGroupName) and groupInfo.master ~= nil and headIconKey ~= nil
 
 			if isValidGroupInfo then
+				chatGroupName = ClientTextUtils.removeRichText(chatGroupName)
+
 				local cachedGroupKey = pg.me.uid .. ClientConst.PrefKey.ChatGroupMember .. groupId
 				local cachedGroupValue = pg.global.prefsCacheUtils:getString(cachedGroupKey, "")
 				local cachedUids = cachedGroupValue:split("|")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\XboxMultiplayerActivityService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\XboxMultiplayerActivityService.lua
 
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformShellActivityContext = require("SDK.Platform.PlatformShellActivityContext")
@@ -32,6 +32,7 @@ XboxMultiplayerActivityService.TOKEN_TYPE_ACTIVITY = PlatformShellConst.TokenTyp
 XboxMultiplayerActivityService.ACTIVITY_TARGET_KEY = "open"
 XboxMultiplayerActivityService.ACTIVITY_TOKEN_FRESH_MARGIN = 30
 XboxMultiplayerActivityService.state = {
+	pendingPublish = false,
 	published = false,
 	publishSeq = 0,
 	ownerUserId = "",
@@ -40,8 +41,7 @@ XboxMultiplayerActivityService.state = {
 	lastActivityToken = "",
 	suspendedWithActivity = false,
 	platformJoinTokenRefreshing = false,
-	activityInviteId = "",
-	pendingPublish = false
+	activityInviteId = ""
 }
 
 function XboxMultiplayerActivityService.isPlatformSupported()

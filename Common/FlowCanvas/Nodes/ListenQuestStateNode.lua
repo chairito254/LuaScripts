@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ListenQuestStateNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ListenQuestStateNode.lua
 
 local Class = require("Core.Framework.Class")
 local ServerEventConst = require("Const.ServerEventConst")
@@ -30,7 +30,7 @@ function ListenQuestStateNode:Get_State_Value(context)
 	local questId = self:getContextValue(context, self.valueInput_QuestId)
 
 	if questId == nil then
-		self.logger:error("@node ListenQuestStateNode/Get_State_Value questId is nil questId=%s sandboxId=%s", questId, sandboxId)
+		self.logger:info("@node ListenQuestStateNode/Get_State_Value questId is nil questId=%s sandboxId=%s", questId, sandboxId)
 
 		return
 	end
@@ -55,7 +55,7 @@ function ListenQuestStateNode:On_In_PortCalled(context, inputPortName)
 	local qdd = QuestBase[questId]
 
 	if qdd == nil then
-		self.logger:error("@node ListenQuestStateNode/On_In_PortCalled quest base is nil questId=%s", questId)
+		self.logger:info("@node ListenQuestStateNode/On_In_PortCalled quest base is nil questId=%s", questId)
 
 		return
 	end
@@ -87,7 +87,7 @@ function ListenQuestStateNode:On_In_PortCalled(context, inputPortName)
 		local innerSpace, innerPlayer = self:_getSpaceAndPlayer(context)
 
 		if not innerSpace or not innerPlayer then
-			self.logger:error("@node ListenQuestStateNode/On_In_PortCalled callback space or main player is nil questId=%s sandboxId=%s", questId, sandboxId)
+			self.logger:info("@node ListenQuestStateNode/On_In_PortCalled callback space or main player is nil questId=%s sandboxId=%s", questId, sandboxId)
 
 			return
 		end

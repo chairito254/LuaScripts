@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementReleaseReviewConfirm\\PetManagementReleaseReviewConfirmCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementReleaseReviewConfirm\\PetManagementReleaseReviewConfirmCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -181,6 +181,9 @@ function PetManagementReleaseReviewConfirmCtrl:renderPetList(button, index, data
 	button.interactable = false
 	button.visualInteractable = false
 
+	LuaUIUtils.renderPetHead(button, data, {
+		addonOwner = self
+	})
 	button:TryChangePage("isBoss", 0)
 
 	local objectReference = button:GetComponent("ObjectReference")

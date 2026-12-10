@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\EntityManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\EntityManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("EntityManager")
 local Events = require("Common.Container.Events")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local EntityManager = {}
 
 EntityManager.eventEmitter = Events.new()
@@ -19,20 +19,20 @@ EntityManager._entityType = {
 	StaticNpc = {}
 }
 EntityManager._entityTypeCount = {
-	SimpleMoveNpc = 0,
-	StaticNpc = 0,
+	Puppet = 0,
 	Player = 0,
+	StaticNpc = 0,
+	SimpleMoveNpc = 0,
 	Pet = 0,
-	EnvObject = 0,
-	Puppet = 0
+	EnvObject = 0
 }
 EntityManager._entityType2ServerEntityType = {
+	ClientPuppet = "Puppet",
 	ClientPlayer = "Player",
 	ClientStaticNpc = "StaticNpc",
 	ClientSimpleMoveNpc = "SimpleMoveNpc",
 	ClientPet = "Pet",
-	ClientEnvObject = "EnvObject",
-	ClientPuppet = "Puppet"
+	ClientEnvObject = "EnvObject"
 }
 
 function EntityManager.destroyRepeatedEntity(entity)
@@ -187,10 +187,14 @@ function EntityManager.isEmpty()
 end
 
 function EntityManager.getPlayerByUid(uid)
+	if uid == nil then
+		return
+	end
+
 	local players = EntityManager.getAllPlayers()
 
 	for _, player in pairs(players) do
-		if player.uid == uid then
+		if tostring(player.uid) == uid then
 			return player
 		end
 	end

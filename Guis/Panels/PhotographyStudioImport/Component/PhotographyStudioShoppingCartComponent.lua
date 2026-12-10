@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioImport\\Component\\PhotographyStudioShoppingCartComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioImport\\Component\\PhotographyStudioShoppingCartComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -456,9 +456,9 @@ end
 
 function PhotographyStudioShoppingCartComponent:createDiscountContext(data)
 	local context = {
+		_discountSession = 1,
 		count = 1,
-		_discountActive = false,
-		_discountSession = 1
+		_discountActive = false
 	}
 
 	function context.getDiscountBuyCount()

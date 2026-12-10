@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\SyncStrategy\\FrameSync.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\SyncStrategy\\FrameSync.lua
 
 local SyncStrategyMgr = require("Core.PropertySync.SyncStrategy.SyncStrategyMgr")
 local PropertyTypes = require("Core.PropertySync.PropertyTypes")

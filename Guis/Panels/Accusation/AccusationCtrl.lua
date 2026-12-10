@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Accusation\\AccusationCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Accusation\\AccusationCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("AccusationCtrl")
@@ -21,10 +21,10 @@ AccusationCtrl.FIXED_REPORT_TYPES = {
 }
 AccusationCtrl.REPORT_UI_CONFIG_BY_SOURCE = {
 	[AccusationCtrl.REPORT_SOURCE_HOMELAND] = {
-		nameTitleKey = "HOME_REPORT_HOME_NAME",
 		tipTextKey = "HOME_REPORT_SCREENSHOT_DES",
-		titleKey = "HOME_REPORT_TITLE",
-		contentRequired = true
+		nameTitleKey = "HOME_REPORT_HOME_NAME",
+		contentRequired = true,
+		titleKey = "HOME_REPORT_TITLE"
 	}
 }
 AccusationCtrl.REPORT_REASON_CONFIG_BY_SOURCE = {
@@ -193,7 +193,7 @@ function AccusationCtrl:getSpecialReportContent(reportType)
 	return ""
 end
 
-function AccusationCtrl:getCurrentReportText()
+function AccusationCtrl:getCurrentReportText(forDisplay)
 	if self:isHomelandReport() then
 		return self._sourceReportText
 	end
@@ -205,7 +205,13 @@ function AccusationCtrl:getCurrentReportText()
 		return self._sourceReportText
 	end
 
-	return pg.getFormatText(pg.getGameString(gameStringKey), self:getSpecialReportContent(reportType))
+	local content = self:getSpecialReportContent(reportType)
+
+	if forDisplay and (reportType == Const.ACCUSATION_TYPE.PLAYER_NAME or reportType == Const.ACCUSATION_TYPE.PLAYER_SIGNATURE) then
+		content = ClientTextUtils.removeRichText(content)
+	end
+
+	return pg.getFormatText(pg.getGameString(gameStringKey), content)
 end
 
 function AccusationCtrl:refreshReportText()
@@ -219,7 +225,7 @@ function AccusationCtrl:refreshReportText()
 
 	local hasReportText = not string.isNilOrEmpty(self._reportText)
 
-	input.text = self._reportText or ""
+	input.text = self:getCurrentReportText(true) or ""
 	input.interactable = false
 	input.readOnly = true
 
@@ -243,7 +249,7 @@ function AccusationCtrl:_refreshPlayerName()
 		return
 	end
 
-	local playerName = self._playerDisplayName or self._reportInfo.name or self._playerName or ""
+	local playerName = ClientTextUtils.removeRichText(self._playerDisplayName or self._reportInfo.name or self._playerName)
 	local hooks = AccusationCtrl._platformHooks
 
 	playerName = hooks and hooks.renderPlayerName and hooks.renderPlayerName(self, playerName) or playerName
@@ -334,6 +340,7 @@ function AccusationCtrl:_buildReportInfo()
 	local playerName = reportInfo.name or self._playerName or ""
 	local reportContent = self:_getInputText(self.view and self.view.txtDescInput)
 	local reportReason = self:_getSelectedReason()
+	local reportType = self:_getSelectedReportType()
 
 	reportInfo.uid = tostring(reportInfo.uid or self._playerId or "")
 	reportInfo.name = playerName
@@ -344,12 +351,14 @@ function AccusationCtrl:_buildReportInfo()
 		reportInfo.desc = self._hiddenReportDesc
 	elseif self:isHomelandReport() then
 		reportInfo.desc = self:buildHomelandReportText(reportReason, reportContent)
+	elseif reportType == Const.ACCUSATION_TYPE.PLAYER_NAME or reportType == Const.ACCUSATION_TYPE.PLAYER_SIGNATURE then
+		reportInfo.desc = self._reportText or self:_getInputText(self.view and self.view.txtTypeInput)
 	else
 		reportInfo.desc = self:_getInputText(self.view and self.view.txtTypeInput)
 	end
 
 	reportInfo.msgId = tostring(reportInfo.msgId or "")
-	reportInfo.reportType = self:_getSelectedReportType()
+	reportInfo.reportType = reportType
 
 	return reportInfo
 end

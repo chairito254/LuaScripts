@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10481_Fahloo\\PBT_Wild_10481_Skill14830900.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10481_Fahloo\\PBT_Wild_10481_Skill14830900.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10481_Skill14830900 = {
 	behavior = {
 		useForRoute = false,
-		version = 78,
-		name = "ParmonBehaviorTree/SubTree/_Wild/10481_Fahloo/PBT_Wild_10481_Skill14830900",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10481_Fahloo/PBT_Wild_10481_Skill14830900",
+		version = 78,
 		properties = {},
 		pars = {
 			{
 				value = "0",
+				name = "tSensorTgtId",
 				type = "int",
-				const = 0,
-				name = "tSensorTgtId"
+				const = 0
 			}
 		},
 		attachments = {},
@@ -25,10 +25,10 @@ local PBT_Wild_10481_Skill14830900 = {
 			attachments = {
 				{
 					transition = false,
-					id = "96",
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					id = "96",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -56,10 +56,10 @@ local PBT_Wild_10481_Skill14830900 = {
 				},
 				{
 					transition = false,
-					id = "100",
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					id = "100",
 					properties = {
 						{
 							Operator = "Invalid"

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoBattleRoomComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoBattleRoomComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -10,7 +10,7 @@ local NpcDuelData = require("Data.npc_duel_data")
 local NpcDuelIdToMarkIdsData = require("Data.npc_duel_id_to_mark_ids_data")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local DUEL_STATUS_NOCHALLENGE = 0
 local DUEL_STATUS_CHALLENGING = 1
 local DUEL_STATUS_PART_PASS = 2

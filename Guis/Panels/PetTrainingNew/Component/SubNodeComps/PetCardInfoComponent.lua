@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetCardInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SubNodeComps\\PetCardInfoComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -59,7 +59,7 @@ function PetCardInfoComponent:ctor(petInfoUComponent, extraData)
 
 		self.btnFavoriteUButton:SetActive(isShowFavoriteBtn)
 
-		local rayBox = self.btnFavoriteUButton.transform:Find("RayBox").gameObject
+		local rayBox = objectReference:GetRefValue("favoriteRayBoxRectTransform").gameObject
 
 		rayBox:SetActiveEx(not isForbidFavoriteClick)
 	end

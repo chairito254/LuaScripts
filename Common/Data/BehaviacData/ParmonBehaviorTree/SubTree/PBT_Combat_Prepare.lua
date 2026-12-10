@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Combat_Prepare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Combat_Prepare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Combat_Prepare = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Combat_Prepare",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Combat_Prepare",
 		version = 10,
 		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "2",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -40,8 +40,8 @@ local PBT_Combat_Prepare = {
 				},
 				{
 					node = {
-						class = "ReferencedBehavior",
 						id = "1",
+						class = "ReferencedBehavior",
 						properties = {
 							{
 								ReferenceBehavior = {

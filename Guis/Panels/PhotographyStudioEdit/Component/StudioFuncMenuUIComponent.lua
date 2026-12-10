@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioFuncMenuUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioFuncMenuUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -23,16 +23,16 @@ local OrnamentComp = require("Guis.Panels.PhotographyStudioEdit.Component.Studio
 local SceneComp = require("Guis.Panels.PhotographyStudioEdit.Component.StudioFuncSceneUIComponent")
 
 StudioFuncMenuUIComponent.Funcs = {
-	DIY = 5,
-	Scene = 4,
+	Lens = 0,
 	CameraMode = 9,
 	Gaze = 8,
 	PetPose = 7,
 	PlayerPose = 6,
+	DIY = 5,
+	Scene = 4,
 	Ornament = 3,
 	Filter = 2,
-	Lighting = 1,
-	Lens = 0
+	Lighting = 1
 }
 StudioFuncMenuUIComponent.CurOpenMenuTabs = {
 	{
@@ -203,7 +203,7 @@ function StudioFuncMenuUIComponent:setPlacePetUIInFront(inFront)
 end
 
 function StudioFuncMenuUIComponent:checkMenuPointerDown()
-	if not self.placePetUIInFront or not self:checkUIShow() then
+	if not self:checkUIShow() then
 		return
 	end
 
@@ -237,7 +237,13 @@ function StudioFuncMenuUIComponent:onMenuPointerDown(screenPosition)
 	local targetTransform = target.transform
 
 	while NotNil(targetTransform) do
-		if targetTransform == self.petPoseRootRectTransform or targetTransform == self.dIYRootRectTransform then
+		if targetTransform == self.petPoseRootRectTransform then
+			self:setPlacePetUIInFront(true)
+
+			return
+		end
+
+		if targetTransform == self.dIYRootRectTransform then
 			return
 		end
 
@@ -274,7 +280,9 @@ function StudioFuncMenuUIComponent:initFuncComps()
 
 	self.funcComps[F.CameraMode] = CameraModeComp.new(self, self.cameraUWidget)
 
-	self:tryNewFuncComp(F.Lighting, LightingComp, self.lightingUComponent)
+	self:tryNewFuncComp(F.Lighting, LightingComp, self.lightingUComponent, {
+		isStudio = true
+	})
 	self:tryNewFuncComp(F.Filter, FilterComp, self.filterUWidget)
 	self:tryNewFuncComp(F.Ornament, OrnamentComp, self.ornamentUWidget)
 	self:tryNewFuncComp(F.Scene, SceneComp, self.sceneUWidget)
@@ -635,6 +643,10 @@ function StudioFuncMenuUIComponent:refreshFunc(data)
 	end
 end
 
+function StudioFuncMenuUIComponent:isMusicianPhotoFunctionBlocked(funcId)
+	return false
+end
+
 function StudioFuncMenuUIComponent:checkFuncLock(data)
 	if data.funcId == self.Funcs.PlayerPose or data.funcId == self.Funcs.PetPose or data.funcId == self.Funcs.Gaze then
 		return true
@@ -676,9 +688,7 @@ function StudioFuncMenuUIComponent:getPhotoCameraMode()
 end
 
 function StudioFuncMenuUIComponent:getHiddenLensTabs()
-	return {
-		[LensComp.Tabs.EXPOSURE] = true
-	}
+	return nil
 end
 
 function StudioFuncMenuUIComponent:getStudioFocusScreenPosition()

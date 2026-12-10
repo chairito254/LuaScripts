@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientDummyCloneComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientDummyCloneComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -49,18 +49,23 @@ function ClientDummyCloneComponent:start()
 					return
 				end
 
-				if self.abilityMap[combatContext.abilityId] then
-					local targetActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_TARGET)
-					local targetEnt = pg.getEntityByActorId(targetActorId)
+				local abilityId = combatContext.abilityId
 
-					if targetEnt then
-						self:faceToEnt(targetEnt, true)
-						self:clientCastAbilityOnTarget(combatContext.abilityId, targetActorId)
-					else
-						self:setRotation(masterEntity:getRotation(), true)
-						self:clientCastAbilityNoTarget(combatContext.abilityId)
+				if self.abilityMap[abilityId] then
+					self.dummyClonePendingAbility = nil
+
+					local targetActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_TARGET)
+
+					if not self:_castDummyCloneAbility(masterEntity, abilityId, targetActorId) then
+						self.dummyClonePendingAbility = {
+							abilityId = abilityId,
+							targetActorId = targetActorId
+						}
 					end
 				end
+			end)
+			self.subject:add(self.castAbilityEventToken, AbilityConst.COMBAT_EVENT_ON_ACTION_MASK_CHANGE, function(mask, value)
+				self:_onDummyCloneActionMaskChange(mask, value)
 			end)
 		end
 
@@ -68,8 +73,63 @@ function ClientDummyCloneComponent:start()
 	end
 end
 
+function ClientDummyCloneComponent:_castDummyCloneAbility(masterEntity, abilityId, targetActorId)
+	local targetEnt = pg.getEntityByActorId(targetActorId)
+	local ok
+
+	if targetEnt then
+		self:faceToEnt(targetEnt, true)
+
+		ok = self:clientCastAbilityOnTarget(abilityId, targetActorId)
+	else
+		self:setRotation(masterEntity:getRotation(), true)
+
+		ok = self:clientCastAbilityNoTarget(abilityId)
+	end
+
+	return ok
+end
+
+function ClientDummyCloneComponent:_onDummyCloneActionMaskChange(mask, value)
+	if self.dummyCloneRetryingAbility then
+		return
+	end
+
+	local pending = self.dummyClonePendingAbility
+
+	if not pending or not value or mask ~= AbilityConst.ACTION_MASK_IN_COMBO and mask ~= AbilityConst.ACTION_MASK_IN_BACKSWING then
+		return
+	end
+
+	local masterEntity = self:getMasterEntity()
+
+	if not masterEntity then
+		return
+	end
+
+	self.dummyCloneRetryingAbility = true
+
+	local ok, result = xpcall(self._castDummyCloneAbility, debug.traceback, self, masterEntity, pending.abilityId, pending.targetActorId)
+
+	self.dummyCloneRetryingAbility = nil
+
+	if not ok then
+		error(result, 0)
+	end
+
+	if result and self.dummyClonePendingAbility == pending then
+		self.dummyClonePendingAbility = nil
+	end
+end
+
 function ClientDummyCloneComponent:preDestroy()
 	if self.isDummyClone then
+		self.dummyClonePendingAbility = nil
+
+		if self.castAbilityEventToken then
+			self.subject:remove(self.castAbilityEventToken, AbilityConst.COMBAT_EVENT_ON_ACTION_MASK_CHANGE)
+		end
+
 		local masterEntity = self:getMasterEntity()
 
 		if masterEntity and masterEntity.subject and self.castAbilityEventToken then

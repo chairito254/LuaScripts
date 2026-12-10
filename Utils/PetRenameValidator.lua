@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetRenameValidator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetRenameValidator.lua
 
 local PetIntimacyUtils = require("Common.Utils.PetIntimacyUtils")
 local FunctionEnum = require("Data.function_unlock_enum")

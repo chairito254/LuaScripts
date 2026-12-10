@@ -1,12 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ActivityPopUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ActivityPopUtils.lua
 
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
 local ActivityPopConst = require("Const.ActivityPopConst")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
-local GenderTextUtils = require("Utils.GenderTextUtils")
+local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local LotteryUtils = require("Utils.LotteryUtils")
+local MonthCardUtils = require("GameApp.MonthCard.MonthCardUtils")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local Utils = require("Common.Utils.Utils")
@@ -47,7 +48,9 @@ function ActivityPopUtils.getActivityOverrides()
 
 				overrides[eventId] = {
 					rank = rank,
-					cooldown = cooldown
+					cooldown = cooldown,
+					startTime = params.startTime,
+					endTime = params.endTime
 				}
 			else
 				logger:error("@ActivityPop 活动拍脸 moduleId 无效 moduleId=%s", tostring(params.moduleId))
@@ -66,6 +69,17 @@ function ActivityPopUtils.isValidCooldownType(value)
 	end
 
 	return false
+end
+
+function ActivityPopUtils.isInCdnPopTime(config)
+	if not config or config.startTime == nil and config.endTime == nil then
+		return true
+	end
+
+	local now = Time.getSecond()
+	local startTime, endTime = config.startTime, config.endTime
+
+	return (startTime == nil or ActivityPopUtils.isValidPopRank(startTime) and startTime <= now) and (endTime == nil or ActivityPopUtils.isValidPopRank(endTime) and now < endTime)
 end
 
 function ActivityPopUtils.reportCommercialPop(eventName, config, drawId, drawCount)
@@ -102,6 +116,34 @@ function ActivityPopUtils.getCommercialJumpContext(config)
 			playerUid = pg.me.uid
 		}
 	}
+end
+
+function ActivityPopUtils.hasAllCommercialCheckItems(checkItems)
+	if not Utils.isTable(checkItems) or #checkItems == 0 then
+		return false
+	end
+
+	local player = pg and pg.me
+
+	if not player then
+		return false
+	end
+
+	for _, value in ipairs(checkItems) do
+		local itemId = tonumber(value)
+
+		if not itemId or itemId <= 0 or itemId % 1 ~= 0 then
+			return false
+		end
+
+		if (player:getItemCountById(itemId, true) or 0) <= 0 and not ClientCashShopUtils.hasOwnedCommodityAppearance(player, {
+			itemId = itemId
+		}) and not LotteryUtils.getHeadRewardOwned(player, itemId) then
+			return false
+		end
+	end
+
+	return true
 end
 
 function ActivityPopUtils.collectCommercialPops()
@@ -178,7 +220,7 @@ function ActivityPopUtils.isCommercialInCooldown(player, cdnKey, displayType, po
 
 	local types = ActivityPopConst.CooldownType
 
-	if popType == 2 or displayType == types.EveryLogin then
+	if popType == 2 or popType == 3 or displayType == types.EveryLogin then
 		local records = ActivityPopUtils.getLoginPopRecords(player)
 
 		if not records or records[cdnKey] then
@@ -223,7 +265,7 @@ function ActivityPopUtils.markCommercialPopped(player, config)
 
 	local types = ActivityPopConst.CooldownType
 
-	if config.Type == 2 or displayType == types.EveryLogin then
+	if config.Type == 2 or config.Type == 3 or displayType == types.EveryLogin then
 		local records = ActivityPopUtils.getLoginPopRecords(player)
 
 		if records then
@@ -302,6 +344,9 @@ function ActivityPopUtils.adaptCdnConfigs(configs)
 					moduleId = params.moduleId or config.moduleId,
 					containerFrame = params.containerFrame,
 					displayType = tonumber(params.displayType) or params.displayType,
+					startTime = tonumber(params.startTime) or params.startTime,
+					endTime = tonumber(params.endTime) or params.endTime,
+					checkItems = params.checkItems,
 					buttonJump = tonumber(buttonJump) or buttonJump,
 					boybanner = ActivityPopUtils.getCdnBanner(params.boyBanner or params.boybanner),
 					girlbanner = ActivityPopUtils.getCdnBanner(params.girlBanner or params.girlbanner),
@@ -360,20 +405,20 @@ end
 
 function ActivityPopUtils.getCommercialBanner(config)
 	if config.boyBanner and config.girlBanner then
-		local gender = GenderTextUtils.getPlayerGender()
+		local body = pg.me and pg.me.body
 
-		if gender == GenderTextUtils.GENDER_MALE then
-			return config.boyBanner
+		if body == Const.PLAYER_BODY_MALE then
+			return config.boyBanner, "boyBanner"
 		end
 
-		if gender == GenderTextUtils.GENDER_FEMALE then
-			return config.girlBanner
+		if body == Const.PLAYER_BODY_FEMALE then
+			return config.girlBanner, "girlBanner"
 		end
 
 		return nil
 	end
 
-	return config.avatarBanner
+	return config.avatarBanner, "avatarBanner"
 end
 
 function ActivityPopUtils.isValidJumpId(jump)
@@ -381,6 +426,10 @@ function ActivityPopUtils.isValidJumpId(jump)
 end
 
 function ActivityPopUtils.getCommercialEndTime(config)
+	if config.Type ~= 1 and config.Type ~= 2 then
+		return nil
+	end
+
 	local moduleId = config.moduleId
 
 	if type(moduleId) ~= "number" and type(moduleId) ~= "string" then
@@ -426,24 +475,18 @@ function ActivityPopUtils.buildCommercialPops(records)
 
 		if not Utils.isTable(params) then
 			logger:error("@ActivityPop 商业化拍脸 params 无效 index=%s", index)
-		elseif params.switch == true then
-			local containerFrame = params.containerFrame
+		elseif params.switch == true and ActivityPopUtils.isInCdnPopTime(params) and not ActivityPopUtils.hasAllCommercialCheckItems(params.checkItems) then
 			local boyBanner = ActivityPopUtils.getFirstBannerUrl(params.boybanner)
 			local girlBanner = ActivityPopUtils.getFirstBannerUrl(params.girlbanner)
 			local avatarBanner = ActivityPopUtils.getFirstBannerUrl(params.Avatarbanner)
 			local hasGenderBanner = params.boybanner ~= nil or params.girlbanner ~= nil
-			local gender = hasGenderBanner and GenderTextUtils.getPlayerGender()
 
 			if not ActivityPopUtils.isValidCooldownType(params.displayType) then
 				logger:error("@ActivityPop 商业化拍脸 displayType 无效 index=%s Type=%s moduleId=%s displayType=%s valueType=%s", index, tostring(params.Type), tostring(params.moduleId), tostring(params.displayType), type(params.displayType))
 			elseif not ActivityPopUtils.isValidPopRank(params.Type) or params.Type % 1 ~= 0 then
 				logger:error("@ActivityPop 商业化拍脸 Type 需要有效整数 index=%s value=%s valueType=%s", index, tostring(params.Type), type(params.Type))
-			elseif containerFrame ~= "popCelestialUContainer" then
-				logger:error("@ActivityPop 商业化拍脸 containerFrame 无效 index=%s containerFrame=%s", index, tostring(containerFrame))
 			elseif hasGenderBanner and (not boyBanner or not girlBanner) then
 				logger:error("@ActivityPop boybanner 和 girlbanner 必须成对提供 index=%s", index)
-			elseif hasGenderBanner and gender ~= GenderTextUtils.GENDER_MALE and gender ~= GenderTextUtils.GENDER_FEMALE then
-				logger:error("@ActivityPop 玩家性别尚未就绪 index=%s", index)
 			elseif not hasGenderBanner and params.Avatarbanner ~= nil and not avatarBanner then
 				logger:error("@ActivityPop Avatarbanner 的首个 URL 无效 index=%s", index)
 			elseif not ActivityPopUtils.isValidPopRank(params.weight) then
@@ -455,8 +498,11 @@ function ActivityPopUtils.buildCommercialPops(records)
 					cdnKey = record.cdnKey or ActivityPopUtils.getCdnConfigKey(params, record.moduleId, record.language, index),
 					Type = params.Type,
 					moduleId = params.moduleId,
-					containerFrame = containerFrame,
+					containerFrame = params.containerFrame,
 					displayType = params.displayType,
+					startTime = params.startTime,
+					endTime = params.endTime,
+					checkItems = params.checkItems,
 					rank = params.weight,
 					title = params.title,
 					content = params.content,
@@ -513,21 +559,31 @@ function ActivityPopUtils.getPopRank(eventId, overrides)
 	return eventData and ActivityPopUtils.isValidPopRank(eventData.rank) and eventData.rank or math.huge
 end
 
-function ActivityPopUtils.collectPops(refreshOnly, currentTarget, activityCandidates, pendingOnly)
+function ActivityPopUtils.canShowMonthCardOrCommercialPopInCurrentScene()
+	local sceneId = pg and pg.me and pg.me.space and pg.me.space.sceneId
+
+	return not MonthCardUtils.isDailyRewardPopupBlockedScene(sceneId)
+end
+
+function ActivityPopUtils.collectPopQueue(activityCandidates, pendingOnly, currentTarget)
 	local result = {}
 	local overrides = ActivityPopUtils.getActivityOverrides()
 
-	for _, eventId in ipairs(refreshOnly and {} or ActivityPopUtils._collectEventIds(overrides, activityCandidates, pendingOnly)) do
+	for _, eventId in ipairs(ActivityPopUtils.collectPops(overrides, activityCandidates, pendingOnly)) do
+		local override = overrides[eventId]
+
 		result[#result + 1] = {
 			eventId = eventId,
 			rank = ActivityPopUtils.getPopRank(eventId, overrides),
-			cooldown = overrides[eventId] and overrides[eventId].cooldown,
+			cooldown = override and override.cooldown,
+			startTime = override and override.startTime,
+			endTime = override and override.endTime,
 			queueOrder = #result + 1
 		}
 	end
 
 	for _, target in pairs(ActivityPopConst.PopTarget) do
-		if target.uiId and currentTarget ~= target and ActivityPopUtils._checkBusinessCondition(target) then
+		if target.uiId and currentTarget ~= target and ActivityPopUtils._checkBusinessCondition(nil, nil, target) then
 			result[#result + 1] = {
 				target = target,
 				rank = target.rank,
@@ -536,13 +592,7 @@ function ActivityPopUtils.collectPops(refreshOnly, currentTarget, activityCandid
 		end
 	end
 
-	return result
-end
-
-function ActivityPopUtils.collectPopQueue(activityCandidates, pendingOnly, currentTarget)
-	local result = ActivityPopUtils.collectPops(false, currentTarget, activityCandidates, pendingOnly)
-
-	if ActivityPopUtils:isPopSpaceScene() then
+	if ActivityPopUtils.canShowMonthCardOrCommercialPopInCurrentScene() then
 		for _, config in ipairs(ActivityPopUtils.collectCommercialPops() or {}) do
 			if Utils.isTable(config) and type(config.containerFrame) == "string" and not string.isNilOrEmpty(config.containerFrame) then
 				local data = {}
@@ -566,15 +616,13 @@ function ActivityPopUtils.collectPopQueue(activityCandidates, pendingOnly, curre
 	return result
 end
 
-function ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData, cooldownOwner)
-	local key
-
+function ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData)
 	if cooldownType == ActivityPopConst.CooldownType.Once then
-		key = string.format(ClientConst.PrefKey.EventPopCooldownTypeOnce, eventId)
+		return string.format(ClientConst.PrefKey.EventPopCooldownTypeOnce, eventId)
 	elseif cooldownType == ActivityPopConst.CooldownType.Daily then
-		key = string.format(ClientConst.PrefKey.EventPopCooldownTypeDaily, eventId)
+		return string.format(ClientConst.PrefKey.EventPopCooldownTypeDaily, eventId)
 	elseif cooldownType == ActivityPopConst.CooldownType.Phase then
-		key = string.format(ClientConst.PrefKey.EventPopCooldownTypePhase, eventId, eventData.phase or 0)
+		return string.format(ClientConst.PrefKey.EventPopCooldownTypePhase, eventId, eventData.phase or 0)
 	elseif cooldownType == ActivityPopConst.CooldownType.ReturnRound then
 		local roundStart = ActivityPopUtils.getReturnRoundStart(pg.me)
 
@@ -583,14 +631,10 @@ function ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData, cooldo
 		end
 	end
 
-	if key and cooldownOwner then
-		return cooldownOwner.uid and string.format("%s_UID_%s", key, cooldownOwner.uid) or nil
-	end
-
-	return key
+	return nil
 end
 
-function ActivityPopUtils.isInCooldown(eventId, cooldownType, cooldownOwner)
+function ActivityPopUtils.isInCooldown(eventId, cooldownType)
 	cooldownType = cooldownType or ActivityPopConst.CooldownType.None
 
 	if cooldownType == ActivityPopConst.CooldownType.None then
@@ -609,11 +653,7 @@ function ActivityPopUtils.isInCooldown(eventId, cooldownType, cooldownOwner)
 		return false
 	end
 
-	if cooldownOwner and not cooldownOwner.uid then
-		return true
-	end
-
-	local key = ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData, cooldownOwner)
+	local key = ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData)
 
 	if not key then
 		if cooldownType == ActivityPopConst.CooldownType.ReturnRound then
@@ -636,11 +676,7 @@ function ActivityPopUtils.isInCooldown(eventId, cooldownType, cooldownOwner)
 	return prefs:getInt(key, 0) == 1
 end
 
-function ActivityPopUtils.markPopped(eventId, cooldownType, cooldownOwner)
-	if cooldownOwner and (not pg.me or not cooldownOwner.uid or cooldownOwner.uid ~= pg.me.uid) then
-		return
-	end
-
+function ActivityPopUtils.markPopped(eventId, cooldownType)
 	cooldownType = cooldownType or ActivityPopConst.CooldownType.None
 
 	if cooldownType == ActivityPopConst.CooldownType.None then
@@ -663,7 +699,7 @@ function ActivityPopUtils.markPopped(eventId, cooldownType, cooldownOwner)
 		return
 	end
 
-	local key = ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData, cooldownOwner)
+	local key = ActivityPopUtils._makePrefsKey(eventId, cooldownType, eventData)
 
 	if not key then
 		logger:error("@ActivityPop activity popup cooldown type invalid eventId=%s type=%s", tostring(eventId), tostring(cooldownType))
@@ -702,7 +738,9 @@ function ActivityPopUtils._isActivityCenterUnlocked()
 	return pg.me:checkFunctionUnlock(FunctionEnum.ACTIVITYCENTER)
 end
 
-function ActivityPopUtils._checkBusinessCondition(target, eventId)
+function ActivityPopUtils._checkBusinessCondition(eventId, eventData, target)
+	target = target or ActivityPopConst.PopTarget[eventData.eventType]
+
 	if not target or string.isNilOrEmpty(target.checker) then
 		return true
 	end
@@ -718,7 +756,7 @@ function ActivityPopUtils._checkBusinessCondition(target, eventId)
 	return checker(eventId) == true
 end
 
-function ActivityPopUtils._collectEventIds(overrides, activityCandidates, pendingOnly)
+function ActivityPopUtils.collectPops(overrides, activityCandidates, pendingOnly)
 	local result = {}
 
 	if not ActivityPopUtils._isActivityCenterUnlocked() then
@@ -737,14 +775,12 @@ function ActivityPopUtils._collectEventIds(overrides, activityCandidates, pendin
 				local override = overrides[eventId]
 				local cooldown = override and override.cooldown or target.cooldown
 
-				if ActivityPopUtils._isInPopTime(eventData) and ClientActivityUtils.isEventOpen(eventId) and ActivityPopUtils._checkBusinessCondition(target, eventId) and ActivityPopUtils:isPopSpaceScene(eventData.eventType) then
+				if ActivityPopUtils._isInPopTime(eventData) and ClientActivityUtils.isEventOpen(eventId) and ActivityPopUtils._checkBusinessCondition(eventId, eventData) and ActivityPopUtils:isPopSpaceScene(eventData.eventType) then
 					if activityCandidates then
 						activityCandidates[eventId] = true
 					end
 
-					local cooldownOwner = override and override.cooldown ~= nil and pg.me
-
-					if not ActivityPopUtils.isInCooldown(eventId, cooldown, cooldownOwner) then
+					if ActivityPopUtils.isInCdnPopTime(override) and not ActivityPopUtils.isInCooldown(eventId, cooldown) then
 						result[#result + 1] = eventId
 					end
 				end
@@ -781,7 +817,7 @@ function ActivityPopUtils:isPopSpaceScene(eventType)
 end
 
 function ActivityPopUtils.hasPopByEventType(eventType, popQueue)
-	popQueue = popQueue or ActivityPopUtils._collectEventIds()
+	popQueue = popQueue or ActivityPopUtils.collectPops()
 
 	for _, eventId in ipairs(popQueue) do
 		local eventData = GameEventData[eventId]

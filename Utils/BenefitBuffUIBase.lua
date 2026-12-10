@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BenefitBuffUIBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BenefitBuffUIBase.lua
 
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
@@ -143,8 +143,8 @@ end
 
 function BenefitBuffUIBase.getNewbieDisplayInfo()
 	return {
-		titleKey = "CHAT_NEWBIE_MARK_TITLE",
 		descKey = "NEWBIE_BUFF_DESC",
+		titleKey = "CHAT_NEWBIE_MARK_TITLE",
 		icon = SysConfigData.newbie_ui_buff_icon,
 		buffAdd = SysConfigData.newbie_buff_add
 	}
@@ -152,8 +152,8 @@ end
 
 function BenefitBuffUIBase.getReturnDisplayInfo()
 	return {
-		titleKey = "RETURN_BUFF_TITLE",
 		descKey = "RETURN_BUFF_DESC",
+		titleKey = "RETURN_BUFF_TITLE",
 		icon = SysConfigData.return_buff_icon,
 		buffAdd = SysConfigData.return_buff_add
 	}

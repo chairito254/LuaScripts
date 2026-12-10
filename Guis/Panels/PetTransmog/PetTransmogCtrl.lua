@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\PetTransmogCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\PetTransmogCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -400,7 +400,7 @@ function PetTransmogCtrl:buildHoleData(scheme)
 			isEmpty = not slotId or slotId == 0,
 			quality = cfg and cfg.quality or 0,
 			name = PetTransmogUtils.getSlotName(petId, scheme, i),
-			typename = cfg and cfg.typename or PetTransmogUtils.getHoleName(petId, i)
+			typename = PetTransmogUtils.getHoleName(petId, i)
 		}
 	end
 

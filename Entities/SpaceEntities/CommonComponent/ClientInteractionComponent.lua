@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInteractionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInteractionComponent.lua
 
 local Class = require("Core.Framework.Class")
 local InteractData = require("Data.interact_data")
@@ -70,6 +70,10 @@ function ClientInteractionComponent:getInteractiveDist()
 		interactiveDist = math.max(interactiveDist, 2)
 	end
 
+	if self.getBeTakeDistance then
+		interactiveDist = math.max(interactiveDist, self:getBeTakeDistance())
+	end
+
 	return interactiveDist
 end
 
@@ -102,6 +106,14 @@ function ClientInteractionComponent:onEnterInteractTrigger()
 		end
 	end
 
+	if self.getTakeInteractionListData then
+		self._takeInteractionData = self:getTakeInteractionListData()
+
+		if self._takeInteractionData then
+			facade:SendMessageCommand(MessageName.ENTER_TRIGGER, self._takeInteractionData)
+		end
+	end
+
 	self:postComponentMethod("EVENT_OnEnterInteractRange")
 end
 
@@ -118,6 +130,12 @@ function ClientInteractionComponent:onLeaveInteractTrigger()
 		facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, self._carryInteractionData)
 
 		self._carryInteractionData = nil
+	end
+
+	if self._takeInteractionData then
+		facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, self._takeInteractionData)
+
+		self._takeInteractionData = nil
 	end
 
 	self:postComponentMethod("EVENT_OnLeaveInteractRange")

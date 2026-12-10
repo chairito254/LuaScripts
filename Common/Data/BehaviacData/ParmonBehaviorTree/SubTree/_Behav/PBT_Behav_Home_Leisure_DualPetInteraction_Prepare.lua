@@ -1,52 +1,52 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_DualPetInteraction_Prepare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_DualPetInteraction_Prepare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Leisure_DualPetInteraction_Prepare = {
 	behavior = {
 		version = 76,
+		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_DualPetInteraction_Prepare",
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				name = "tSpeed",
 				const = 2,
-				value = "2",
-				type = "float"
+				type = "float",
+				name = "tSpeed",
+				value = "2"
 			},
 			{
+				type = "SpeedRateType",
 				name = "tSpeedRateType",
 				value = "Mid",
-				type = "SpeedRateType",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				name = "tActorId",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				name = "tActorId",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "53",
 			class = "Selector",
+			id = "53",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "57",
 						class = "Sequence",
+						id = "57",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "56",
 									class = "Condition",
+									id = "56",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -68,8 +68,8 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Prepare = {
 							},
 							{
 								node = {
-									id = "58",
 									class = "Action",
+									id = "58",
 									properties = {
 										{
 											Method = {
@@ -130,15 +130,15 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Prepare = {
 				},
 				{
 					node = {
-						id = "62",
 						class = "Sequence",
+						id = "62",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "61",
 									class = "Condition",
+									id = "61",
 									properties = {
 										{
 											Operator = "Equal"
@@ -160,8 +160,8 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Prepare = {
 							},
 							{
 								node = {
-									id = "63",
 									class = "Noop",
+									id = "63",
 									properties = {},
 									attachments = {},
 									children = {}

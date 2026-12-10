@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76138576.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76138576.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 76138576,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,20 +36,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -61,24 +61,24 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 17,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 17
 				}
 			},
 			fields = {
-				activePlayLip = false,
 				activePlayEmotion = true,
-				noBlink = true
+				noBlink = true,
+				activePlayLip = false
 			},
 			flowIn = {
-				In = 0,
-				StopEmotion = 1
+				StopEmotion = 1,
+				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -94,8 +94,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "StopEmotion"
+						portId = "StopEmotion",
+						nodeId = 3
 					}
 				}
 			}
@@ -121,14 +121,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 76678679
+				cameraId = 76678679,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -136,8 +136,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -153,8 +153,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -162,14 +162,14 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "TalkUpper_PointTo01_Start",
 				playStartLoopEndVInput = true,
-				animationLayerVInput = 4
+				animationLayerVInput = 4,
+				playableStateVInput = "TalkUpper_PointTo01_Start"
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 12,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 12
 				}
 			},
 			fields = {
@@ -190,8 +190,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}

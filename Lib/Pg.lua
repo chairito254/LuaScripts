@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\Pg.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\Pg.lua
 
 local InfoIndex = require("GameApp.EntityCount.Config.EntityCountConfig").InfoIndex
 local STATIC_ID, POSITION, STATE = InfoIndex.STATIC_ID, InfoIndex.POSITION, InfoIndex.STATE
@@ -554,6 +554,10 @@ function pg.profileEntityTypeCount(printIgnoredEntities)
 
 	if printIgnoredEntities then
 		pg._appendIgnoredEntityDetails(lines, groups, entityCount, mgr)
+
+		lines[#lines + 1] = ""
+
+		require("GameApp.EntityCount.EntityCountDiagnostics").appendQueues(lines, entityCount, mgr)
 	end
 
 	print(table.concat(lines, "\n"))

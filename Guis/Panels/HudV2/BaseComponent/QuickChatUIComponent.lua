@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\QuickChatUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\QuickChatUIComponent.lua
 
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
@@ -8,6 +8,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local QuickChatIUIComponent = Class.LightClass("QuickChatIUIComponent", HudBaseComponent)
 local SysConfigData = require("Data.sys_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local RedDotConst = require("Const.RedDotConst")
 local MessageName = require("Const.MessageName")
@@ -24,6 +25,19 @@ QuickChatIUIComponent.messages = {
 		true
 	}
 }
+
+function QuickChatIUIComponent:onRootNodeLoaded(trans)
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	if self.openRequested then
+		local shouldFocusInput = self.pendingFocusInput
+
+		self.openRequested = false
+		self.pendingFocusInput = nil
+
+		self:openChat(shouldFocusInput)
+	end
+end
 
 function QuickChatIUIComponent:findObjects()
 	local rootObjectReference = self.transform:GetComponent("ObjectReference")
@@ -43,6 +57,8 @@ function QuickChatIUIComponent:findObjects()
 	self.btnVioceUButton = objectReference:GetRefValue("btnVioceUButton")
 	self.keyUContainer = objectReference:GetRefValue("keyUContainer")
 	self.btnChat = self.ctrl.btnChat
+	self.appliedChatButtonAnimState = nil
+	self.appliedChatBubbleAnimState = nil
 
 	self.gameObject:SetActiveEx(false)
 end
@@ -177,14 +193,18 @@ function QuickChatIUIComponent:initBtnVoice()
 end
 
 function QuickChatIUIComponent:leaveSimpleChatMode()
+	self.openRequested = false
+	self.pendingFocusInput = nil
+
+	if not self.transform then
+		return
+	end
+
 	self.chatInputField:DeSelect()
 	self:switchQuickChatState(false)
 end
 
 function QuickChatIUIComponent:openChat(shouldFocusInput)
-	self:initBtnVoice()
-	self.btnVioceUButton:SetActiveFastestAndMarkIgnoreLayout(ClientSwitch.NvidiaVoiceTest or false)
-
 	if pg.game:checkModuleEnable(ClientConst.ModuleKey.Chat) ~= true then
 		return
 	end
@@ -196,6 +216,17 @@ function QuickChatIUIComponent:openChat(shouldFocusInput)
 	local channel = pg.game.chat:getCurSimpleChatChannelInfo()
 
 	if channel ~= nil then
+		if not self.transform then
+			self.openRequested = true
+			self.pendingFocusInput = shouldFocusInput
+
+			self:tryShowComponent()
+
+			return
+		end
+
+		self:initBtnVoice()
+		self.btnVioceUButton:SetActiveFastestAndMarkIgnoreLayout(ClientSwitch.NvidiaVoiceTest or false)
 		self:switchQuickChatState(true)
 
 		local inputStr = ""
@@ -209,7 +240,6 @@ function QuickChatIUIComponent:openChat(shouldFocusInput)
 		end
 
 		ClientTextUtils.setText(self.placeHolderUSDFText, pg.getFormatText(inputStr, channel.channelName))
-		self:refreshBtnChatAnim()
 
 		if shouldFocusInput == false or pg.global.ui:runPlatformByMobile() or ClientSwitch.NvidiaVoiceTest then
 			-- block empty
@@ -221,6 +251,9 @@ function QuickChatIUIComponent:openChat(shouldFocusInput)
 			pg.global.showBubbleMessageRaw(pg.getGameString("SIMPLE_CHAT_CONSOLE_TIP"))
 		end
 	else
+		self.openRequested = false
+		self.pendingFocusInput = nil
+
 		pg.global.ui:open(UIConst.UI_ID_CHAT, nil, nil, nil, {
 			ignoreDisableMainCamera = true
 		})
@@ -271,10 +304,16 @@ end
 function QuickChatIUIComponent:switchQuickChatState(isQuickChat)
 	self.gameObject:SetActiveEx(isQuickChat)
 
+	local isMobile = pg.global.ui:runPlatformByMobile()
+
 	if isQuickChat then
 		self.ctrl:hide()
 	else
 		self.ctrl:show()
+
+		if not isMobile then
+			self.ctrl:refreshBottomGamepadState()
+		end
 	end
 
 	if self.ctrl.aim then
@@ -295,13 +334,53 @@ function QuickChatIUIComponent:refreshBtnChatAnim(isPlaying)
 		self.isAnimPlaying = isPlaying
 	end
 
-	if not IsNil(self.btnChat) and not IsNil(self.btnChat.gameObject) and not IsNil(self.btnChatBubbleUComponent.gameObject) then
-		if self.isAnimPlaying then
-			self.btnChatBubbleUComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
-		else
-			self.btnChat:InvokeCallback(CS.XGUI.EInvokeTime.User2)
-			self.btnChatBubbleUComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom2)
+	if not self.transform then
+		return
+	end
+
+	local shouldPlay = self.isAnimPlaying == true
+
+	if LuaUIUtils.isUIViewVisible(self.btnChat) and self.btnChat.renderOpacity > 0 then
+		if self.appliedChatButtonAnimState ~= shouldPlay then
+			if not shouldPlay then
+				self.btnChat:InvokeCallback(CS.XGUI.EInvokeTime.User2)
+			end
+
+			self.appliedChatButtonAnimState = shouldPlay
 		end
+	else
+		self.appliedChatButtonAnimState = nil
+	end
+
+	if LuaUIUtils.isUIViewVisible(self.btnChatBubbleUComponent) then
+		if self.appliedChatBubbleAnimState ~= shouldPlay then
+			self.btnChatBubbleUComponent:InvokeCallback(shouldPlay and CS.XGUI.EInvokeTime.Custom1 or CS.XGUI.EInvokeTime.Custom2)
+
+			self.appliedChatBubbleAnimState = shouldPlay
+		end
+	else
+		self.appliedChatBubbleAnimState = nil
+	end
+end
+
+function QuickChatIUIComponent:onParentShow()
+	HudBaseComponent.onParentShow(self)
+	self:refreshBtnChatAnim()
+end
+
+function QuickChatIUIComponent:onParentHide()
+	HudBaseComponent.onParentHide(self)
+
+	self.appliedChatButtonAnimState = nil
+	self.appliedChatBubbleAnimState = nil
+end
+
+function QuickChatIUIComponent:onVisibleChange(visible)
+	if visible then
+		self:refreshBtnChatAnim()
+	else
+		self.appliedChatButtonAnimState = nil
+		self.appliedChatBubbleAnimState = nil
 	end
 end
 

@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\ConfirmUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\ConfirmUIComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local ConfirmUIComponent = Class.LightClass("ConfirmUIComponent", UIComponent)
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local LegacyPopupLoad = require("Guis.Panels.Tips.Component.LegacyPopupLoad")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 
 function ConfirmUIComponent:findObjects()
@@ -28,6 +29,23 @@ function ConfirmUIComponent:initView()
 	self:hide()
 end
 
+function ConfirmUIComponent:hide()
+	LegacyPopupLoad.cancel(self)
+	UIComponent.hide(self)
+end
+
+function ConfirmUIComponent:onParentHide()
+	if self.popupLoading or not self._visible then
+		LegacyPopupLoad.cancel(self)
+	end
+
+	UIComponent.onParentHide(self)
+end
+
+function ConfirmUIComponent:onDestroy()
+	LegacyPopupLoad.cancel(self)
+end
+
 function ConfirmUIComponent:onHide()
 	self.ctrl:componentSetIsModel("Confirm", false)
 end
@@ -37,14 +55,9 @@ function ConfirmUIComponent:onShow()
 end
 
 function ConfirmUIComponent:showConfirm(title, desc, okCb, hideCancel, cancelCb, showNextBtn, nextBtnCb, extraInfo)
-	if not self.container:CheckURLLoaded() then
-		self.container:LoadDefaultUrlManually(function()
-			self:registerObjectInner()
-			self:showConfirmInternal(title, desc, okCb, hideCancel, cancelCb, showNextBtn, nextBtnCb, extraInfo)
-		end)
-	else
+	LegacyPopupLoad.open(self, function()
 		self:showConfirmInternal(title, desc, okCb, hideCancel, cancelCb, showNextBtn, nextBtnCb, extraInfo)
-	end
+	end)
 end
 
 function ConfirmUIComponent:showConfirmInternal(title, desc, okCb, hideCancel, cancelCb, showNextBtn, nextBtnCb, extraInfo)
@@ -73,7 +86,13 @@ function ConfirmUIComponent:showConfirmInternal(title, desc, okCb, hideCancel, c
 		self.nextTimeUWidget:SetActiveFastest(true)
 
 		if extraInfo.hintCb then
+			local request = self.popupRequest
+
 			extraInfo.hintCb(self.nextTimeUButton.isSelected)
+
+			if not LegacyPopupLoad.isCurrent(self, request) then
+				return
+			end
 		end
 	else
 		self.nextTimeUWidget:SetActiveFastest(false)

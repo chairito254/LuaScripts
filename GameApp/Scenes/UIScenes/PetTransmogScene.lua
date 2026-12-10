@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetTransmogScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetTransmogScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -7,6 +7,8 @@ local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local PetTransmogDefaultSuitData = require("Data.pet_transmog_default_suit_data")
+local AppearancePointEnum = require("Data.appearance_point_enum")
 local Time = require("Core.Common.Time")
 local PlayableConst = require("Common.Const.PlayableConst")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
@@ -61,9 +63,32 @@ function PetTransmogScene:onStart(param)
 
 	self.camera = self.objectReference:GetRefValue("camera")
 	self.entityRootTransform = self.objectReference:GetRefValue("entityRootTransform")
+	self.petLights = {}
+
+	for petTId in pairs(PetTransmogDefaultSuitData) do
+		local light = self.objectReference:GetRefValue("Light_" .. petTId)
+
+		if NotNil(light) then
+			self.petLights[petTId] = light.gameObject
+
+			light.gameObject:SetActiveEx(false)
+		end
+	end
 
 	self:initCameraMode()
-	self:initGestures()
+	self:onActiveChanged(self.enable)
+end
+
+function PetTransmogScene:onActiveChanged(active)
+	if not self.entityRootTransform then
+		return
+	end
+
+	if active then
+		self:initGestures()
+	else
+		self:disableGestures()
+	end
 end
 
 function PetTransmogScene:initGestures()
@@ -179,12 +204,18 @@ function PetTransmogScene:onInitCamera()
 	pg.game.camera:setUICameraObject(self.camera)
 	self.cameraMode:setFov(self.cameraParam.fov)
 	self.cameraMode:setRotation(self.cameraParam.rot)
-	self.cameraMode:setPosition(self.cameraParam.pos)
+	self:refreshPetCamera(self.curEntityId)
 	self.cameraMode:setActive(true)
 	pg.game.camera:setUIGroupActive(true)
 end
 
 function PetTransmogScene:onDestroy()
+	if NotNil(self.waterRibbonSampler) then
+		CS.UnityEngine.Object.Destroy(self.waterRibbonSampler)
+
+		self.waterRibbonSampler = nil
+	end
+
 	self:disableGestures()
 
 	if self.snapshotFrameId then
@@ -244,6 +275,8 @@ function PetTransmogScene:showPetWithTransmogScheme(templateId, scheme, petInfo,
 	local entityKey = PetTransmogUtils.getSchemeModelCacheKey(templateId, scheme, petInfo and petInfo.label, petInfo and petInfo.shinyStyle)
 
 	if self.curEntityKey == entityKey and not force then
+		self.switchSeq = (self.switchSeq or 0) + 1
+
 		self:_finishPendingSwitchReady(false)
 
 		if onReady then
@@ -283,6 +316,7 @@ function PetTransmogScene:showPetWithTransmogScheme(templateId, scheme, petInfo,
 
 	if force and cached then
 		if self.curEntity == cached then
+			self.waterRibbonPhases = self:_captureWaterRibbonPhases(cached) or self.waterRibbonPhases
 			self.curEntity = nil
 			self.curEntityId = nil
 			self.curEntityKey = nil
@@ -299,6 +333,16 @@ function PetTransmogScene:showPetWithTransmogScheme(templateId, scheme, petInfo,
 end
 
 function PetTransmogScene:_finishPendingSwitchReady(success)
+	if self.switchFrameId then
+		TimerManager.delFrameCb(self.switchFrameId)
+
+		self.switchFrameId = nil
+
+		self.switchWarmEntity:setActive(ClientConst.MODEL_VISIBLE_KEY.UIScene, false)
+
+		self.switchWarmEntity = nil
+	end
+
 	if self.switchReadyTimer then
 		self:killTimer(self.switchReadyTimer)
 
@@ -346,8 +390,12 @@ function PetTransmogScene:_createPetEntity(petTId, petInfo)
 		return
 	end
 
+	local previewConfig = PetTransmogDefaultSuitData[petTId]
+	local scale = previewConfig and previewConfig.previewScale
+	local useCamera = self.shouldFramePetPreview(petTId, scale) and not self.camera.orthographic
 	local extraData = {
 		isCreateEntUsePetInfo = petInfo ~= nil,
+		previewModelScale = useCamera and 1 or scale,
 		label = PetTransmogUtils.getDisplayLabel(petTId, petInfo and petInfo.label or 0),
 		gender = petInfo and petInfo.gender,
 		shinyStyle = petInfo and petInfo.shinyStyle
@@ -359,6 +407,23 @@ function PetTransmogScene:_createPetEntity(petTId, petInfo)
 		end
 
 		self:applyHairLayerCount(entity)
+
+		function entity.onPreviewMountEffectLoaded(item)
+			if self.curEntity == entity and NotNil(item) then
+				local root = item.effectTrans
+
+				self:_syncPreviewHeadEffect(entity, root, item.effectId)
+
+				if self.waterRibbonPhases and NotNil(root) and NotNil(root:FindRecursive("Water_Ring01")) then
+					self:_restoreWaterRibbonPhases(root)
+				end
+			end
+		end
+
+		if scale then
+			entity.eModel:SetTransformLocalPosition(previewConfig.previewOffsetX or 0, previewConfig.previewOffsetY or 0, 0)
+		end
+
 		entity:setDisableEffectLod(true)
 
 		entity.eModel.enableCameraHitCheck = false
@@ -431,8 +496,44 @@ function PetTransmogScene:_switchWhenEntityReady(switchSeq, entityKey, entity, t
 			return
 		end
 
-		self:_switchCurEntity(entityKey, entity, templateId, switchSeq)
-		notifyReady(true)
+		if self.switchReadyTimer then
+			self:killTimer(self.switchReadyTimer)
+
+			self.switchReadyTimer = nil
+		end
+
+		local replacing = self.curEntity and self.curEntity ~= entity
+
+		if replacing then
+			self:_capturePreviewAnimation(self.curEntity)
+		end
+
+		self.switchWarmEntity = entity
+
+		entity:setActive(ClientConst.MODEL_VISIBLE_KEY.UIScene, true)
+		self:_syncEntityAnimation(entity, switchSeq)
+		self:_syncPreviewMountLoops(entity, templateId)
+
+		if replacing or NotNil(entity.previewWaterRig) then
+			local warmFrames = NotNil(entity.previewWaterRig) and 2 or 1
+
+			self.switchFrameId = TimerManager.addSpecificFrameCb(warmFrames, false, function()
+				if self.switchSeq ~= switchSeq or self.switchWarmEntity ~= entity then
+					return
+				end
+
+				self.switchFrameId = nil
+				self.switchWarmEntity = nil
+
+				self:_switchCurEntity(entityKey, entity, templateId)
+				notifyReady(true)
+			end)
+		else
+			self.switchWarmEntity = nil
+
+			self:_switchCurEntity(entityKey, entity, templateId)
+			notifyReady(true)
+		end
 	end
 
 	if entity.isModelLoaded and not waitNextRefresh then
@@ -483,9 +584,16 @@ function PetTransmogScene:_getLoopTimeDiff(a, b, length)
 	return diff
 end
 
-function PetTransmogScene:_switchCurEntity(entityKey, entity, templateId, switchSeq)
+function PetTransmogScene:_switchCurEntity(entityKey, entity, templateId)
 	if self.curEntity and self.curEntity ~= entity then
-		self:_capturePreviewAnimation(self.curEntity)
+		if self.curEntityId == templateId then
+			local phases = self:_captureWaterRibbonPhases(self.curEntity)
+
+			self.waterRibbonPhases = phases or self.waterRibbonPhases
+		else
+			self.waterRibbonPhases = nil
+		end
+
 		self.curEntity:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.UIScene, false)
 		self.curEntity:setActive(ClientConst.MODEL_VISIBLE_KEY.UIScene, false)
 	end
@@ -494,9 +602,167 @@ function PetTransmogScene:_switchCurEntity(entityKey, entity, templateId, switch
 	self.curEntityId = templateId
 	self.curEntityKey = entityKey
 
-	entity:setActive(ClientConst.MODEL_VISIBLE_KEY.UIScene, true)
-	self:_syncEntityAnimation(entity, switchSeq)
+	self:refreshPetLight(templateId)
+	self:refreshPetCamera(templateId)
+
+	if NotNil(entity.previewWaterRig) then
+		entity.eModel.modelModelView:CloseBoneSpring(entity.previewWaterRig)
+	end
+
 	entity:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.UIScene, true)
+
+	for _, id in ipairs(entity.transmogEffectIds or {}) do
+		self:_syncPreviewHeadEffect(entity, entity:getEffectTransform(id), id)
+	end
+
+	if self.waterRibbonPhases then
+		self:_restoreWaterRibbonPhases(self:_getWaterRibbonGroup(entity))
+	end
+end
+
+function PetTransmogScene:_syncPreviewHeadEffect(entity, root, effectId)
+	local head = entity.transmogData and entity.transmogData[AppearancePointEnum.Coat]
+
+	if not head or not head.effects or IsNil(root) or not self.previewMountStartTime then
+		return
+	end
+
+	local resource = "$" .. root.name:gsub("%(Clone%)$", "") .. ".prefab"
+
+	for _, effect in ipairs(head.effects) do
+		if effect.effectResId == resource then
+			local elapsed = Time.time - self.previewMountStartTime
+
+			if elapsed > 0 then
+				entity.eModel:SetEffectPlayTimeById(Const.COMPONENT_INDEX_EFFECT, effectId, elapsed)
+			end
+
+			return
+		end
+	end
+end
+
+function PetTransmogScene:_getWaterRibbonGroup(entity)
+	for _, id in ipairs(entity.transmogEffectIds or {}) do
+		local root = entity:getEffectTransform(id)
+
+		if NotNil(root) and NotNil(root:FindRecursive("Water_Ring01")) then
+			return root
+		end
+	end
+end
+
+function PetTransmogScene:_captureWaterRibbonPhases(entity)
+	local root = self:_getWaterRibbonGroup(entity)
+
+	if not root then
+		return
+	end
+
+	local particles = root.gameObject:GetComponentsInChildren(typeof(CS.UnityEngine.ParticleSystem), false)
+	local phases = {}
+
+	for i = 0, particles.Length - 1 do
+		local ps = particles[i]
+
+		if ps.main.loop and ps.isPlaying then
+			phases[ps.name] = ps.time
+		end
+	end
+
+	return next(phases) and phases or nil
+end
+
+function PetTransmogScene:_restoreWaterRibbonPhases(root)
+	local phases = self.waterRibbonPhases
+
+	if not root or not phases then
+		return
+	end
+
+	local sampler = self.waterRibbonSampler
+
+	if IsNil(sampler) then
+		sampler = self.entityRootTransform.gameObject:AddComponent(typeof(CS.FunPlus.WorldX.Effect.EffectProgress))
+		self.waterRibbonSampler = sampler
+	end
+
+	local list = sampler.progressParticleSystems
+
+	for name, time in pairs(phases) do
+		local node = root:FindRecursive(name)
+		local ps = NotNil(node) and node:GetComponent("ParticleSystem")
+
+		if ps and ps.main.loop and ps.main.playOnAwake then
+			sampler:SetProgress(0)
+			list:Add(ps)
+
+			sampler.totalDuration = time
+
+			sampler:Init()
+			sampler:SetProgress(1)
+			list:Clear()
+
+			ps.main.playOnAwake = true
+
+			ps:Play(false)
+		end
+	end
+end
+
+function PetTransmogScene:_syncPreviewMountLoops(entity, templateId)
+	local now = Time.time
+
+	if self.previewMountPetId ~= templateId or not self.previewMountStartTime then
+		self.waterRibbonPhases = nil
+		self.previewMountPetId = templateId
+		self.previewMountStartTime = now
+	end
+
+	for _, part in pairs(entity.transmogData or {}) do
+		local mount = part.extraMountSkeleton
+
+		if mount then
+			local prefabName = mount.skeletonResource:match("([^/$]+)%.prefab$")
+			local bone = entity.eModel.transform:FindRecursive(mount.bone)
+			local rig = bone and prefabName and bone:Find(prefabName .. "(Clone)")
+			local animator = rig and rig:GetComponent("Animator")
+			local controller = animator and animator.runtimeAnimatorController
+			local clips = controller and controller.animationClips
+			local clip = clips and clips.Length == 1 and clips[0]
+
+			if clip and clip.isLooping and clip.length > 0 then
+				if mount.skeletonResource == "$E_P_Parmon_10644_Water.prefab" then
+					entity.previewWaterRig = rig
+
+					entity.eModel.modelModelView:RefreshCullingMode()
+					entity.eModel.modelModelView:CloseBoneSpring(rig)
+				end
+
+				animator:Play(0, 0, (now - self.previewMountStartTime) % clip.length / clip.length)
+			end
+		end
+	end
+end
+
+function PetTransmogScene:refreshPetCamera(templateId)
+	local previewConfig = PetTransmogDefaultSuitData[tonumber(templateId)]
+	local distanceScale = previewConfig and previewConfig.cameraValue or 1
+	local basePos = self.cameraParam.pos
+	local targetPos = self.entityRootTransform.position
+	local cameraPos = Vector3(targetPos.x + (basePos.x - targetPos.x) * distanceScale, targetPos.y + (basePos.y - targetPos.y) * distanceScale, targetPos.z + (basePos.z - targetPos.z) * distanceScale)
+	local entity = self.curEntity
+
+	self:framePetPreview(tonumber(templateId), entity and previewConfig and previewConfig.previewScale or 1, entity and entity.eModel.transform.position or targetPos, self.camera, {
+		mode = self.cameraMode,
+		basePosition = cameraPos
+	})
+end
+
+function PetTransmogScene:refreshPetLight(templateId)
+	for petTId, light in pairs(self.petLights or {}) do
+		light:SetActiveEx(petTId == tonumber(templateId))
+	end
 end
 
 function PetTransmogScene:_capturePreviewAnimation(entity)
@@ -537,7 +803,7 @@ function PetTransmogScene:_syncEntityAnimation(entity, switchSeq)
 	end
 
 	local function sync()
-		if self.switchSeq ~= switchSeq or self.curEntity ~= entity then
+		if self.switchSeq ~= switchSeq or self.curEntity ~= entity and self.switchWarmEntity ~= entity then
 			return
 		end
 
@@ -746,6 +1012,9 @@ function PetTransmogScene:getCurEntityId()
 end
 
 function PetTransmogScene:clearCurEntity()
+	self.waterRibbonPhases = nil
+	self.previewMountStartTime = nil
+
 	self:_finishPendingSwitchReady(false)
 
 	if self.curEntity then
@@ -775,6 +1044,10 @@ function PetTransmogScene:clearCurEntity()
 end
 
 function PetTransmogScene:clearAllEntities()
+	self.waterRibbonPhases = nil
+	self.previewMountStartTime = nil
+
+	self:refreshPetLight(nil)
 	self:_finishPendingSwitchReady(false)
 
 	if self.entityCache then
@@ -843,6 +1116,10 @@ function PetTransmogScene:_setEntitySpring(entity, open)
 
 	if open then
 		eModel.modelModelView:OpenBoneSpring(eModel.modelRoot)
+
+		if NotNil(entity.previewWaterRig) then
+			eModel.modelModelView:CloseBoneSpring(entity.previewWaterRig)
+		end
 	else
 		eModel.modelModelView:CloseBoneSpring(eModel.modelRoot)
 	end

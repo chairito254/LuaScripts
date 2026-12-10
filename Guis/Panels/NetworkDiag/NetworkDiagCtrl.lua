@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetworkDiag\\NetworkDiagCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetworkDiag\\NetworkDiagCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -12,10 +12,7 @@ function NetworkDiagCtrl:onCreate(info)
 	self.reportContent = info and info.content or ""
 
 	ClientTextUtils.setText(self.view.txtTitleText, pg.getGameString("NETWORK_DIAG_TITLE"))
-
-	local detailDescUSDText = self.view.scrollRectRectTransform:Find("View/Content"):GetComponent("USDFText")
-
-	ClientTextUtils.setText(detailDescUSDText, self.reportContent)
+	ClientTextUtils.setText(self.view.scrollRectUScrollRect.content, self.reportContent)
 	self:showCopyButton()
 end
 

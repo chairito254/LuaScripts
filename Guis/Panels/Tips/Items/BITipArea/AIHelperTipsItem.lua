@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BITipArea\\AIHelperTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BITipArea\\AIHelperTipsItem.lua
 
 local AiAssistantData = require("Data.ai_assistant_data")
 local Time = require("Core.Common.Time")
@@ -239,22 +239,31 @@ end
 function AIHelperTipsItem:showAITipWithURL(resUrl, id)
 	self:clearCloseTimer()
 
-	if self.uWidget.url == resUrl and self.uWidget:CheckURLLoaded(resUrl) then
+	if self.uWidget:CheckURLLoaded(resUrl) and self.boundContent == self.uWidget.content then
 		self:_showAIHelperImp(id)
-	else
-		self.jumpBind = nil
-		self.escKB = nil
 
-		self.uWidget:SetUrlWithCallback(resUrl, function()
-			if resUrl == UI_Node_Guide_JumpTo then
-				self:initViewManualJump()
-			else
-				self:initViewManualPlot()
-			end
-
-			self:_showAIHelperImp(id)
-		end)
+		return
 	end
+
+	self.boundContent = nil
+	self.jumpBind = nil
+	self.escKB = nil
+
+	self.uWidget:SetUrlWithCallback(resUrl, function(content)
+		if IsNil(content) then
+			return
+		end
+
+		if resUrl == UI_Node_Guide_JumpTo then
+			self:initViewManualJump()
+		else
+			self:initViewManualPlot()
+		end
+
+		self.boundContent = content
+
+		self:_showAIHelperImp(id)
+	end)
 end
 
 function AIHelperTipsItem:_showAIHelperImp(id)
@@ -345,7 +354,10 @@ function AIHelperTipsItem:recycleToast(data, force)
 
 	data.removing = true
 
-	self:closeTips()
+	if not self.closeTimer then
+		self:closeTips()
+	end
+
 	self:removeItem(data)
 end
 
@@ -413,13 +425,8 @@ function AIHelperTipsItem:hideById(groupId)
 		if cfgData and cfgData.group == groupId then
 			self.aiHelperDict[data.id] = nil
 
-			table.remove(self.runList, i)
+			self:recycleToast(data)
 		end
-	end
-
-	if self.curAiId then
-		self.aiHelperDict[self.curAiId] = nil
-		self.curAiId = nil
 	end
 end
 

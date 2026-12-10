@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91447180.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91447180.lua
 
 return {
 	dialogueId = 91447180,
@@ -29,9 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -43,7 +40,13 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
 					toplogoComList = {
+						callFriends = true,
+						bubble = false,
+						petChat = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -51,14 +54,11 @@ return {
 						photo = true,
 						petFertility = true,
 						petExchange = true,
-						petChat = true,
+						alert = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = false,
-						alert = true
+						chat = true
 					}
 				}
 			},
@@ -120,15 +120,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "OutBag",
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				playableStateVInput = "OutBag"
 			},
 			fields = {
+				entityType = 0,
+				templateId = 3,
 				processingTime = 1,
 				playAniType = 1,
-				isLooping = false,
-				entityType = 0,
-				templateId = 3
+				isLooping = false
 			},
 			flowIn = {
 				In = 0
@@ -228,9 +228,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 35,
 				blendFuncVInput = "Cubic",
 				blendExponentVInput = 0,
+				fovVInput = 35,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -248,14 +248,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91447226,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false
 			},
 			flowIn = {
 				In = 0
@@ -278,10 +278,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 30,
-				blendExponentVInput = 0,
 				blendFuncVInput = "EaseOut",
 				blendTimeVInput = 6,
+				blendExponentVInput = 0,
+				fovVInput = 30,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -305,14 +305,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = true,
 				focalDistance = 1,
 				fStop = 4,
 				cameraId = 91447227,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = true
 			},
 			flowIn = {
 				In = 0
@@ -497,6 +497,9 @@ return {
 			inputs = {
 				blendTimeVInput = 2
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -546,9 +549,9 @@ return {
 				audioEventVInput = "ui_photo_shutter"
 			},
 			fields = {
-				enableFadeOut = false,
 				fadeOutTime = 0,
 				fadeInTime = 0,
+				enableFadeOut = false,
 				enableFadeIn = false
 			},
 			flowIn = {
@@ -570,9 +573,9 @@ return {
 				audioEventVInput = "SFX_Story_NewbiePlot_10051Vlog"
 			},
 			fields = {
-				enableFadeOut = false,
 				fadeOutTime = 0,
 				fadeInTime = 0,
+				enableFadeOut = false,
 				enableFadeIn = false
 			},
 			flowIn = {
@@ -582,10 +585,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 35,
-				blendExponentVInput = 0,
 				blendFuncVInput = "EaseOut",
 				blendTimeVInput = 20,
+				blendExponentVInput = 0,
+				fovVInput = 35,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -603,14 +606,14 @@ return {
 				}
 			},
 			fields = {
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91447224,
 				visualizeDOF = false,
-				squeezeFactor = 1
+				squeezeFactor = 1,
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false
 			},
 			flowIn = {
 				In = 0
@@ -651,8 +654,8 @@ return {
 				staticIdVInput = 91350180
 			},
 			fields = {
-				emojiName = "Sleep",
-				duration = 7
+				duration = 7,
+				emojiName = "Sleep"
 			},
 			flowIn = {
 				In = 0
@@ -681,8 +684,8 @@ return {
 				staticIdVInput = 91350179
 			},
 			fields = {
-				emojiName = "Sleep",
-				duration = 7
+				duration = 7,
+				emojiName = "Sleep"
 			},
 			flowIn = {
 				In = 0
@@ -711,8 +714,8 @@ return {
 				staticIdVInput = 91350181
 			},
 			fields = {
-				emojiName = "Sleep",
-				duration = 7
+				duration = 7,
+				emojiName = "Sleep"
 			},
 			flowIn = {
 				In = 0

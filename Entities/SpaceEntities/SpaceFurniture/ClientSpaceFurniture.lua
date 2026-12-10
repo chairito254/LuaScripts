@@ -1,20 +1,21 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceFurniture\\ClientSpaceFurniture.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceFurniture\\ClientSpaceFurniture.lua
 
 local Class = require("Core.Framework.Class")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local ClientModelEntity = require("Entities.ClientModelEntity")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
-local ClientUtils = require("Utils.ClientUtils")
 local HomeObjectData = require("Data.home_object_data")
 local HomelandConfigData = require("Data.homeland_config_data")
 local InteractionConst = require("Common.Const.InteractionConst")
 local UIConst = require("Const.UIConst")
 local ClientAoiComponent = require("Entities.SpaceEntities.CommonComponent.ClientAoiComponent")
 local ClientInteractionComponent = require("Entities.SpaceEntities.CommonComponent.ClientInteractionComponent")
-local ClientModelBatchComponent = require("Entities.SpaceEntities.CommonComponent.ClientModelBatchComponent")
 local ClientPhysicsComponent = require("Entities.SpaceEntities.CommonComponent.ClientPhysicsComponent")
 local ClientTopLogoComponent = require("Entities.SpaceEntities.CommonComponent.ClientTopLogoComponent")
+local ClientHomeStateInteractComponent = require("Entities.SpaceEntities.Home.ClientHomeStateInteractComponent")
+local ClientAnimatorComponent = require("Entities.SpaceEntities.CommonComponent.ClientAnimatorComponent")
+local ClientAudioComponent = require("Entities.SpaceEntities.CommonComponent.ClientAudioComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientSpaceFurniture = Class.Class("ClientSpaceFurniture", ClientModelEntity)
 
@@ -24,9 +25,11 @@ ClientSpaceFurniture.BORN_SCALE_DURATION = 0.2
 local ClientSpaceFurnitureComponents = {
 	ClientAoiComponent,
 	ClientInteractionComponent,
-	ClientModelBatchComponent,
 	ClientPhysicsComponent,
-	ClientTopLogoComponent
+	ClientTopLogoComponent,
+	ClientHomeStateInteractComponent,
+	ClientAnimatorComponent,
+	ClientAudioComponent
 }
 
 Class.AddComponents(ClientSpaceFurniture, ClientSpaceFurnitureComponents)
@@ -46,9 +49,11 @@ function ClientSpaceFurniture:init(dict)
 		rawset(self, "homeTemplateId", dict.homeTemplateId)
 	end
 
+	self.canUseFurnitureInteraction = not HomeLandUtils.getHomeInteractionConfig(self.homeTemplateId) or pg.me and dict.ownerUid == pg.me.uid
+
 	local configData = self:getConfigData()
 
-	if configData.needIndicatorIcon == 1 then
+	if configData.needIndicatorIcon == 1 and self.canUseFurnitureInteraction then
 		self.forbiddenTopLogo = false
 		self.topLogoType = ClientConst.TopLogoType.InteractableObject
 		self.overrideTopLogoEnterDistance = HomelandConfigData.IndicatorIconDisplayArea or 10
@@ -63,6 +68,24 @@ end
 function ClientSpaceFurniture:start()
 	ClientSpaceFurniture.super.start(self)
 	self:initInteraction()
+end
+
+function ClientSpaceFurniture:destroy()
+	local position, bounds
+
+	if NotNil(self.eModel and self.eModel.itemModel) then
+		position = self:getPositionClone()
+		bounds = self:getConfigData().boundSize or {
+			1,
+			1
+		}
+	end
+
+	ClientSpaceFurniture.super.destroy(self)
+
+	if position then
+		pg.game.home:refreshOrnamentShadow(position, bounds)
+	end
 end
 
 function ClientSpaceFurniture:initializeComponents()
@@ -84,7 +107,6 @@ function ClientSpaceFurniture:refreshAppearance()
 
 	if self.eModel then
 		self:setScaleNumber(0)
-		self:setEnableRendererBatch(self:checkEnableRendererBatch())
 
 		local configData = self:getConfigData()
 		local resId = configData.prefabResID
@@ -95,10 +117,6 @@ function ClientSpaceFurniture:refreshAppearance()
 			self.eModel:SetModelResId(Const.COMPONENT_IDX_ITEM, resId, ClientConst.InstantiatePriority.Low, ClientConst.AsyncLoadPriority.Low)
 		end
 	end
-end
-
-function ClientSpaceFurniture:checkEnableRendererBatch()
-	return ClientUtils.checkEnableRendererBatch() and not self:getConfigData().disableRendererBatch
 end
 
 function ClientSpaceFurniture:onItemModelLoaded()
@@ -116,6 +134,12 @@ function ClientSpaceFurniture:onItemModelLoaded()
 	self:playBornScaleAnim()
 	self:postComponentMethod("EVENT_onModelLoaded")
 	self:setModelLoaded(true)
+end
+
+function ClientSpaceFurniture:on_stateInteractValue_changed(oldState, newState)
+	if self.onOrnamentInteractionStateChanged then
+		self:onOrnamentInteractionStateChanged(oldState, newState)
+	end
 end
 
 function ClientSpaceFurniture:playBornScaleAnim()
@@ -142,7 +166,7 @@ function ClientSpaceFurniture:playBornScaleAnim()
 end
 
 function ClientSpaceFurniture:initInteraction()
-	if self.eModel == nil then
+	if self.eModel == nil or not self.canUseFurnitureInteraction then
 		return
 	end
 
@@ -205,7 +229,6 @@ end
 
 function ClientSpaceFurniture:onEntityPositionChanged()
 	self:postComponentMethod("EVENT_onEntityPositionChanged")
-	self:flushBatchRenderer()
 end
 
 return ClientSpaceFurniture

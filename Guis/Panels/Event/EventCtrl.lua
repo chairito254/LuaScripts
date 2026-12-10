@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\EventCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("EventCtrl")
 local MessageName = require("Const.MessageName")
@@ -9,11 +9,14 @@ local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local Const = require("Common.Const.Const")
 local UICtrl = require("Guis.UICtrl")
 local PetSaveRootComponent = require("Guis.Panels.Event.Component.PetSaveRootComponent")
 local WeekWishComponent = require("Guis.Panels.Event.Component.WeekWishComponent")
+local WeekCatchComponent = require("Guis.Panels.Event.Component.WeekCatchComponent")
+local StarWishComponent = require("Guis.Panels.Event.Component.StarWishComponent")
 local DailyPuppetResearchComponent = require("Guis.Panels.Event.Component.DailyPuppetResearchComponent")
 local PhotoSurveyComponent = require("Guis.Panels.Event.Component.PhotoSurveyComponent")
 local OfficialGroupComponent = require("Guis.Panels.Event.Component.OfficialGroupComponent")
@@ -32,16 +35,18 @@ local CrossPlatformComponent = require("Guis.Panels.Event.Component.CrossPlatfor
 local HalloweenComponent = require("Guis.Panels.Event.Component.HalloweenComponent")
 local RainbowPhotoComponent = require("Guis.Panels.Event.Component.RainbowPhotoComponent")
 local CollaborateComponent = require("Guis.Panels.Event.Component.CollaborateComponent")
+local ChristmasComponent = require("Guis.Panels.Event.Component.ChristmasComponent")
 local GameEventData = require("Data.game_event_data")
 local GameEventTypeData = require("Data.game_event_type_data")
 local PetSaveManualData = require("Data.event_petsave_manual_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local LeylineTreeUpComponent = require("Guis.Panels.Event.Component.LeylineTreeUpComponent")
 local GrowGiftComponent = require("Guis.Panels.Event.Component.GrowGiftComponent")
 local LittleFireFestivalComponent = require("Guis.Panels.Event.Component.LittleFireFestivalComponent")
 local BindAccountComponent = require("Guis.Panels.Event.Component.BindAccountComponent")
 local FishingCaptureActivityComponent = require("Guis.Panels.Event.Component.FishingCaptureActivityComponent")
+local FishingCaptureReturnComponent = require("Guis.Panels.Event.Component.FishingCaptureReturnComponent")
 local OpenWorldRacingComponent = require("Guis.Panels.Event.Component.OpenWorldRacingComponent")
 local ReturnComponent = require("Guis.Panels.Event.Component.ReturnComponent")
 local TotalSpentComponent = require("Guis.Panels.Event.Component.TotalSpentComponent")
@@ -208,6 +213,10 @@ EventCtrl.EventTypeInfo = {
 		container = "bossCatchUContainer",
 		cls = FishingCaptureActivityComponent
 	},
+	[ActivityConst.EventType.FishingCaptureReturn] = {
+		container = "fishingCaptureReturnUContainer",
+		cls = FishingCaptureReturnComponent
+	},
 	[ActivityConst.EventType.OpenWorldRacing] = {
 		container = "openWorldRacingUContainer",
 		cls = OpenWorldRacingComponent
@@ -228,6 +237,14 @@ EventCtrl.EventTypeInfo = {
 		container = "returnUContainer",
 		cls = ReturnComponent
 	},
+	[ActivityConst.EventType.WeekCatch] = {
+		container = "weekCatchUContainer",
+		cls = WeekCatchComponent
+	},
+	[ActivityConst.EventType.StarWish] = {
+		container = "dressUpUContainer",
+		cls = StarWishComponent
+	},
 	[ActivityConst.EventType.TotalSpent] = {
 		container = "rechargeUContainer",
 		cls = TotalSpentComponent
@@ -235,6 +252,10 @@ EventCtrl.EventTypeInfo = {
 	[ActivityConst.EventType.BlackFriday] = {
 		container = "blackFridayUContainer",
 		cls = BlackFridayComponent
+	},
+	[ActivityConst.EventType.Christmas] = {
+		container = "guessingGamePageUContainer",
+		cls = ChristmasComponent
 	}
 }
 EventCtrl.UI_CLOSE_ID_WHITE_LIST = {
@@ -259,11 +280,9 @@ function EventCtrl:getOtherTabType(tabType)
 end
 
 function EventCtrl:activateTab(tabType)
+	self.eventHistory = {}
 	self.curTabType = tabType
 
-	local tabPageIndex = tabType == UIConst.EVENT_TAB_TYPE.ACTIVITY and 0 or 1
-
-	self.view.widget:TryChangePage("EventTab", tabPageIndex)
 	self:refreshTabList()
 end
 
@@ -272,20 +291,16 @@ function EventCtrl:checkCanOpen(showNotice, info)
 		return false
 	end
 
-	if Utils.isTable(info) then
-		local isEventOpen
+	if Utils.isTable(info) and (info.eventType or info.id) then
+		local eventId = self.model:getEventIdByOpenInfo(info)
 
-		if info.eventType then
-			isEventOpen = self.model:getEventIdByEventType(info.eventType)
-		elseif info.id then
-			isEventOpen = self.model:isEventIdOpen(info.id)
-		end
-
-		if (info.eventType or info.id) and not isEventOpen then
+		if not self.model:getEventPageData(eventId) then
 			pg.global.showBubbleMessageRaw(pg.getGameString("ACTIVITY_NOT_OPEN"))
 
 			return false
 		end
+
+		return true
 	end
 
 	if not self:hasActiveTab(UIConst.EVENT_TAB_TYPE.ACTIVITY) and not self:hasActiveTab(UIConst.EVENT_TAB_TYPE.DAILY) then
@@ -301,11 +316,13 @@ function EventCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 	self:initializeManagedBlur()
 
-	self.signComponents = {}
+	self.createdEventContainers = {}
+	self.eventTitleLoads = {}
 
 	self:addComponents()
 
 	self.cacheEventIds = {}
+	self.eventHistory = {}
 
 	self:initTrackInfo()
 end
@@ -325,6 +342,8 @@ function EventCtrl:refreshConsoleBarState()
 	if navManager then
 		local isCanCheck = false
 		local isCanGet = false
+		local isCanGoto = false
+		local isLookItemVisible = false
 		local groupName = navManager.CurrentFocusedGroupName
 		local eventType = self.curComponent and self.curComponent.eventType
 		local isSuperstar = eventType == ActivityConst.EventType.StarPlanGuidePage
@@ -366,24 +385,35 @@ function EventCtrl:refreshConsoleBarState()
 
 			isCanGet = isCurrentTaskCanReceive == true
 		elseif eventType == ActivityConst.EventType.FishingCapture then
-			local focusOnReward = self.curComponent.focusOnReward and self.curComponent:focusOnReward()
-
-			isSelectVisible = focusOnReward == true
+			isSelectVisible = self.curComponent:isSelectActionFocused()
 		elseif eventType == ActivityConst.EventType.PetDispatch then
+			isSelectVisible = true
+		elseif eventType == ActivityConst.EventType.PuppetPhoto then
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.BlackFriday then
 			isCanGet = self.curComponent:isClaimActionFocused()
 			isSelectVisible = not isCanGet
-		elseif eventType == ActivityConst.EventType.PuppetPhoto then
-			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.RainbowPhoto or eventType == ActivityConst.EventType.TotalSpent then
 			isSelectVisible = false
 			isCanGet, isCanCheck = self.curComponent:getConsoleBarState()
+		elseif eventType == ActivityConst.EventType.WeekCatch then
+			isCanGet, isCanGoto, isSelectVisible, isLookItemVisible = self.curComponent:getConsoleBarState()
+		elseif eventType == ActivityConst.EventType.StarWish then
+			isSelectVisible = false
+
+			local row = self.curComponent:getFocusedReward()
+
+			if row and row.reward then
+				isCanGet = row.statePage == 2
+				isCanCheck = not isCanGet
+			end
 		elseif eventType == ActivityConst.EventType.EnergyMatch then
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.Creator then
 			isSelectVisible = true
 		elseif eventType == ActivityConst.EventType.Return then
+			isSelectVisible = true
+		elseif eventType == ActivityConst.EventType.Christmas then
 			isSelectVisible = true
 		end
 
@@ -393,18 +423,53 @@ function EventCtrl:refreshConsoleBarState()
 		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Event_Rule", isRuleVisible, true)
 		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Event_Check", isCanCheck, true)
 		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Event_Get", isCanGet, true)
+		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Event_Goto", isCanGoto, true)
+		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("Event_LookItem", isLookItemVisible, true)
 	end
 end
 
 function EventCtrl:refreshByOpenInfo(info)
-	if info and info.tabType then
-		local eventId = info.id
-
-		eventId = info.eventType and self.model:getEventIdByEventType(info.eventType) or eventId
-		self.cacheEventIds[info.tabType] = eventId
-	end
+	local sourceEventId = self.curEventId
 
 	self:refreshPage(info)
+
+	if sourceEventId and Utils.isTable(info) and (info.id or info.eventType) and self.curEventId ~= sourceEventId then
+		table.insert(self.eventHistory, sourceEventId)
+	end
+end
+
+function EventCtrl:openEvent(eventId)
+	if self:checkUIClosing() then
+		return false
+	end
+
+	local sourceEventId = self.curEventId
+
+	if not self:showEventPage(eventId) then
+		return false
+	end
+
+	if sourceEventId and sourceEventId ~= eventId then
+		table.insert(self.eventHistory, sourceEventId)
+	end
+
+	self:refreshTabList(false)
+
+	return true
+end
+
+function EventCtrl:closePanel()
+	while self.eventHistory and #self.eventHistory > 0 do
+		local eventId = table.remove(self.eventHistory)
+
+		if self.model:getEventPageData(eventId) and self:showEventPage(eventId, true) then
+			self:refreshTabList(false)
+
+			return
+		end
+	end
+
+	UICtrl.closePanel(self)
 end
 
 function EventCtrl:initTrackInfo()
@@ -427,12 +492,8 @@ function EventCtrl:initTrackInfo()
 end
 
 function EventCtrl:addListener()
-	LuaUIUtils.bindHotKey(self.view.backUButton.gameObject, "Common/Cancel", function()
-		self.view.backUButton.luaClick()
-	end)
-
 	function self.view.backUButton.luaClick()
-		self:dismiss()
+		self:closePanel()
 	end
 
 	function self.view.tab1UButton.luaClick()
@@ -498,69 +559,9 @@ function EventCtrl:addListener()
 	end
 
 	function self.view.tabUList.luaClick(button, data)
-		self.cacheEventIds[data.tabType] = data.id
-
-		local container
-		local eventTypeData = GameEventTypeData[data.eventType]
-		local eventData = GameEventData[data.id]
-		local eventTypeInfo = EventCtrl.EventTypeInfo[data.eventType]
-
-		if eventTypeInfo then
-			container = eventTypeInfo.container
-		elseif eventData and eventData.guideId then
-			container = "commonGuideUContainer"
-		elseif eventData and eventData.container then
-			container = eventData.container
+		if self:showEventPage(data.id) then
+			self.eventHistory = {}
 		end
-
-		if not container then
-			logger:error("EventCtrl:tabUList.luaClick eventType:%s can not find avaliable eventTypeInfo ! Pls Regist first!", data.eventType)
-
-			return
-		end
-
-		if not self.isProgrammaticTabSelect and self.curComponent and self.curComponent == self[container] and self.curComponent.eventId == data.id then
-			return
-		end
-
-		if data.isShow then
-			if not self[container] then
-				logger:error("EventCtrl:tabUList.luaClick container=%s not initialized for eventId=%s eventType=%s", container, data.id, data.eventType)
-				pg.global.showBubbleMessageRaw(pg.getGameString("EVENT_LOAD_FAILED_REOPEN"))
-
-				return
-			end
-
-			if self.curComponent then
-				self.curComponent:onExitPage(data.id)
-			end
-
-			self.curComponent = self[container]
-
-			if self.curComponent then
-				self.curComponent:onEnterPage(data.id)
-				self:refreshCurrency()
-				self:refreshConsoleBarState()
-			end
-
-			local treePath = string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, data.id)
-
-			if data.eventType == ActivityConst.EventType.PetDispatch then
-				self.model:redDotDispatchRecordSet(data.id, false)
-			elseif data.eventType == ActivityConst.EventType.TeaParty then
-				local dailyKey = ClientActivityUtils.getTeaPartyDailyRedDotKey(data.id)
-
-				self.model:redDotRecordSet(dailyKey, false)
-			else
-				self.model:redDotRecordSet(treePath, false)
-			end
-
-			self.model:refreshCommonNodeRedDot(data.id)
-		elseif self.curComponent then
-			self.curComponent:onExitPage()
-		end
-
-		self.view.blurUWidget.gameObject:SetActiveEx(data.eventType ~= ActivityConst.EventType.EnergyMatch)
 	end
 
 	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.EVENT_TAB1, self.view.tab1UButton, function()
@@ -619,32 +620,42 @@ function EventCtrl:setTabTag(iconUpUContainer, data)
 		return
 	end
 
+	local eventId, eventType = data.id, data.eventType
+
 	iconUpUContainer:LoadDefaultUrlManually(function(obj)
 		if self:checkUIClosing() or IsNil(obj) then
 			return
 		end
 
-		local txtNameUWidget = obj:Find("TxtName")
-		local upUWidget = obj:Find("Up")
+		local objectReference = obj:GetComponent("ObjectReference")
 
-		if upUWidget then
-			upUWidget:SetActive(showIconUp)
+		if IsNil(objectReference) then
+			return
 		end
 
-		if txtNameUWidget then
-			local txtNameUBaseText = txtNameUWidget:GetComponent("USDFText")
+		local upUImage = objectReference:GetRefValue("upUImage")
 
-			if NotNil(txtNameUBaseText) then
-				ClientTextUtils.setText(txtNameUBaseText, tagName)
-			end
+		if NotNil(upUImage) then
+			upUImage:SetActive(showIconUp)
+		end
+
+		local tagText = objectReference:GetRefValue("txtNameUBaseText") or objectReference:GetRefValue("txtNameUSDFText")
+
+		if NotNil(tagText) then
+			ClientTextUtils.setText(tagText, tagName)
 		end
 	end)
 end
 
 function EventCtrl:onDestroy()
+	self:setPageBgm(nil)
+	self:cancelPendingEventTitles()
 	UICtrl.onDestroy(self)
 
 	self.curComponent = nil
+	self.curEventId = nil
+	self.eventHistory = nil
+	self.tabListVisible = nil
 	self.cacheEventIds = nil
 	self.curTabList = nil
 
@@ -669,135 +680,198 @@ function EventCtrl:onHide()
 	return
 end
 
+function EventCtrl:getEventComponent(data)
+	local eventTypeInfo = EventCtrl.EventTypeInfo[data.eventType]
+	local container, componentClass
+
+	if eventTypeInfo then
+		container, componentClass = eventTypeInfo.container, eventTypeInfo.cls
+
+		if data.eventType == ActivityConst.EventType.LittleFirePerson and data.container and data.container ~= "" then
+			container = data.container
+		end
+	elseif data.guideId then
+		container, componentClass = "commonGuideUContainer", EventCommonGuideComponent
+	elseif data.container then
+		container, componentClass = data.container, SignBaseComponent
+	end
+
+	if not container or not self.view[container] then
+		logger:error("活动页面组件未注册或缺少预制体引用，eventId=%s eventType=%s container=%s", data.id, data.eventType, tostring(container))
+
+		return
+	end
+
+	if not self[container] then
+		self[container] = componentClass.new(self, self.view[container], data.id)
+		self.createdEventContainers[container] = true
+	end
+
+	return self[container]
+end
+
 function EventCtrl:addComponents()
 	for eventType, data in pairs(GameEventTypeData) do
 		if data.tabType < UIConst.EVENT_TAB_TYPE.SCHOOL_GUIDE then
 			local eventId = self.model:getEventIdByEventType(eventType)
+			local pageData = self.model:getEventPageData(eventId)
 
-			if eventId then
-				local eventTypeInfo = EventCtrl.EventTypeInfo[eventType]
-				local eventData = eventId and GameEventData[eventId]
-
-				if eventTypeInfo then
-					local container = eventTypeInfo.container
-
-					if not self.view[container] then
-						logger:error("EventCtrl:addComponents eventType:%s container=%s not found in view ! Pls export ref first!", eventType, container)
-					elseif not self[container] then
-						self[container] = eventTypeInfo.cls.new(self, self.view[container], eventId)
-					end
-				elseif eventData and eventData.guideId then
-					local container = "commonGuideUContainer"
-
-					if not self[container] then
-						self[container] = EventCommonGuideComponent.new(self, self.view[container], eventId)
-					end
-				elseif eventData and eventData.container then
-					local container = eventData.container
-
-					if not self.view[container] then
-						logger:error("EventCtrl:addComponents eventType:%s container=%s not found in view ! Pls export ref first!", eventType, eventData.container)
-					elseif not self[container] then
-						self[container] = SignBaseComponent.new(self, self.view[container], eventId)
-						self.signComponents[container] = self[container]
-					end
-				else
-					logger:error("EventCtrl:addComponents eventType:%s can not find avaliable eventTypeInfo ! Pls Regist first!", eventType)
-				end
-			else
-				logger:warn("EventCtrl:addComponents eventType:%s can not find avaliable eventId !", eventType)
+			if pageData then
+				self:getEventComponent(pageData)
 			end
 		end
 	end
 end
 
-function EventCtrl:removeComponents()
-	for eventType, data in pairs(GameEventTypeData) do
-		if data.tabType < UIConst.EVENT_TAB_TYPE.SCHOOL_GUIDE then
-			local eventTypeInfo = EventCtrl.EventTypeInfo[eventType]
+function EventCtrl:setPageBgm(bgm)
+	local current = self.uiConfig.bgm
 
-			if eventTypeInfo and self[eventTypeInfo.container] then
-				self[eventTypeInfo.container] = nil
-			end
+	if bgm then
+		if current ~= self.activePageBgm then
+			self.previousBgm = current
 		end
+
+		self.uiConfig.bgm = bgm
+	elseif self.activePageBgm then
+		if current == self.activePageBgm then
+			self.uiConfig.bgm = self.previousBgm
+		end
+
+		self.previousBgm = nil
 	end
 
-	self.commonGuideUContainer = nil
+	self.activePageBgm = bgm
 
-	if self.signComponents then
-		for containerName in pairs(self.signComponents) do
+	if self.uiConfig.bgm ~= current and self:checkUIVisible() then
+		self.adapter:refreshUIBgm()
+	end
+end
+
+function EventCtrl:showEventPage(eventId, forceRefresh)
+	local data = self.model:getEventPageData(eventId)
+
+	if not data then
+		pg.global.showBubbleMessageRaw(pg.getGameString("ACTIVITY_NOT_OPEN"))
+
+		return false
+	end
+
+	if not forceRefresh and self.curEventId == eventId then
+		return true
+	end
+
+	local component = self:getEventComponent(data)
+
+	if not component then
+		pg.global.showBubbleMessageRaw(pg.getGameString("EVENT_LOAD_FAILED_REOPEN"))
+
+		return false
+	end
+
+	self:cancelPendingEventTitles()
+
+	if self.curComponent then
+		self.curComponent:onExitPage(eventId)
+	end
+
+	self.curComponent = component
+	self.curEventId = eventId
+
+	self:setPageBgm(component.pageBgm)
+
+	self.curTabType = data.tabType
+
+	if not data.hideTab then
+		self.cacheEventIds[data.tabType] = eventId
+	end
+
+	self.tabListVisible = true
+
+	self.view:refreshHeader(self.model:getHeaderTitle(eventId), self:hasActiveTab(UIConst.EVENT_TAB_TYPE.DAILY))
+	self.view:refreshEventFrame(data.tabType == UIConst.EVENT_TAB_TYPE.ACTIVITY and 0 or 1, data.eventType ~= ActivityConst.EventType.EnergyMatch)
+	self:refreshTabListVisible()
+	component:onEnterPage(eventId)
+	self:refreshCurrency()
+	self:refreshConsoleBarState()
+
+	local treePath = string.format(RedDotConst.RedDotPath.EVENT_TAB_LIST_ITEM, eventId)
+
+	if data.eventType == ActivityConst.EventType.PetDispatch then
+		self.model:redDotDispatchRecordSet(eventId, false)
+	elseif data.eventType == ActivityConst.EventType.TeaParty then
+		local dailyKey = ClientActivityUtils.getTeaPartyDailyRedDotKey(eventId)
+
+		self.model:redDotRecordSet(dailyKey, false)
+	elseif data.eventType == ActivityConst.EventType.MysteriousMerchant then
+		ClientActivityUtils.markMysteriousMerchantRead(eventId)
+	else
+		self.model:redDotRecordSet(treePath, false)
+	end
+
+	self.model:refreshCommonNodeRedDot(eventId)
+
+	return true
+end
+
+function EventCtrl:removeComponents()
+	if self.createdEventContainers then
+		for containerName in pairs(self.createdEventContainers) do
 			self[containerName] = nil
 		end
 
-		self.signComponents = nil
+		self.createdEventContainers = nil
 	end
 end
 
 function EventCtrl:refreshPage(info)
-	ClientTextUtils.setText(self.view.titleUBaseText, pg.getGameString("GAME_EVENT"))
+	if Utils.isTable(info) and (info.id or info.eventType) then
+		local eventId = self.model:getEventIdByOpenInfo(info)
 
-	self.view.tab2UButton.enabledVisualSelect = false
-	self.view.tab2UButton.visualInteractable = self:hasActiveTab(UIConst.EVENT_TAB_TYPE.DAILY)
+		if self:showEventPage(eventId, true) then
+			self:refreshTabList(false)
+		elseif not self.curComponent then
+			self:dismiss()
+		end
 
-	local preferType = info and info.tabType or UIConst.EVENT_TAB_TYPE.ACTIVITY
+		return
+	end
+
+	local preferType = Utils.isTable(info) and info.tabType or UIConst.EVENT_TAB_TYPE.ACTIVITY
 
 	if self:hasActiveTab(preferType) then
 		self:activateTab(preferType)
-	else
+	elseif self:hasActiveTab(self:getOtherTabType(preferType)) then
 		self:activateTab(self:getOtherTabType(preferType))
+	else
+		pg.global.showBubbleMessageRaw(pg.getGameString("EVENT_CENTER_NO_ACTIVITY"))
+		self:dismiss()
 	end
 end
 
-function EventCtrl:refreshTabList()
+function EventCtrl:refreshTabList(refreshPage)
 	local tabList = self.model:getTabList(self.curTabType)
+
+	if refreshPage ~= false then
+		local targetId = tabList[1] and tabList[1].id
+		local cacheEventId = self.cacheEventIds[self.curTabType]
+
+		for _, tabInfo in ipairs(tabList) do
+			if tabInfo.id == cacheEventId then
+				targetId = cacheEventId
+
+				break
+			end
+		end
+
+		if targetId then
+			self:showEventPage(targetId, true)
+		end
+	end
 
 	self.curTabList = tabList
 
-	self.view.tabUList:SetList(tabList)
-
-	local cacheEventId = self.cacheEventIds[self.curTabType]
-	local isFound = false
-
-	self.isProgrammaticTabSelect = true
-
-	local ok, err = pcall(function()
-		if cacheEventId then
-			for idx, tabInfo in ipairs(tabList) do
-				if cacheEventId == tabInfo.id then
-					local res, button = self.view.tabUList:TryGetChildAt(idx - 1)
-
-					if res then
-						isFound = true
-
-						button:OnClickSimulate()
-						self.view.tabUList:RedirectToCenter(idx - 1, false, true)
-
-						break
-					end
-				end
-			end
-		end
-
-		if not isFound then
-			for idx, tabInfo in ipairs(tabList) do
-				if tabInfo.isShow then
-					local res, button = self.view.tabUList:TryGetChildAt(idx - 1)
-
-					if res then
-						button:OnClickSimulate()
-
-						break
-					end
-				end
-			end
-		end
-	end)
-
-	self.isProgrammaticTabSelect = false
-
-	if not ok then
-		error(err)
-	end
+	self.view:refreshTabList(tabList, self.curEventId)
+	self:refreshTabListVisible()
 end
 
 function EventCtrl:refreshTabTexts()
@@ -817,10 +891,16 @@ function EventCtrl:refreshTabTexts()
 end
 
 function EventCtrl:setTabListVisible(visible)
-	self.view.leftTabUWidget.gameObject:SetActiveEx(visible)
-	self.view.tab1UButton.gameObject:SetActiveEx(visible)
-	self.view.tab2UButton.gameObject:SetActiveEx(visible)
-	self.view.titleUWidget.gameObject:SetActiveEx(visible)
+	self.tabListVisible = visible
+
+	self:refreshTabListVisible()
+end
+
+function EventCtrl:refreshTabListVisible()
+	local showTitleBar = self.tabListVisible ~= false
+	local visible = showTitleBar and not self.model:isEventTabHidden(self.curEventId)
+
+	self.view:setTabListVisible(visible, showTitleBar)
 end
 
 function EventCtrl:startEventTrack(newEventId, staticId, cb)
@@ -920,27 +1000,83 @@ function EventCtrl:setUnlockPanel(visible, eventId)
 	end
 end
 
-function EventCtrl:setCommonTitle(isVisible, loadCallBack, uContainer)
-	local titleContainer = uContainer or self.view.eventTitleUContainer
+function EventCtrl:cancelEventTitleLoad(container)
+	if self.eventTitleLoads[container] then
+		self.eventTitleLoads[container] = nil
 
-	if isVisible then
-		titleContainer:SetActive(true)
-
-		if titleContainer:CheckURLLoaded() then
-			if loadCallBack then
-				loadCallBack(titleContainer.content)
-			end
-		else
-			titleContainer:LoadDefaultUrlManually(loadCallBack)
+		if NotNil(container) then
+			container:DestroyContent()
 		end
-	else
-		titleContainer:SetActive(false)
 	end
+end
+
+function EventCtrl:cancelPendingEventTitles()
+	if not self.eventTitleLoads then
+		return
+	end
+
+	for container in pairs(self.eventTitleLoads) do
+		self:cancelEventTitleLoad(container)
+	end
+end
+
+function EventCtrl:setCommonTitle(isVisible, loadCallBack, uContainer)
+	local view = self.view
+	local titleContainer = uContainer or view.eventTitleUContainer
+
+	if not isVisible then
+		self:cancelEventTitleLoad(titleContainer)
+		titleContainer:SetActive(false)
+
+		return
+	end
+
+	titleContainer:SetActive(true)
+
+	if titleContainer:CheckURLLoaded() then
+		if loadCallBack then
+			loadCallBack(titleContainer.content)
+		end
+
+		return
+	end
+
+	local owner = self.curComponent
+	local enterSerial = owner and owner.prepareEnterSerial
+
+	local function render(content)
+		if loadCallBack and self.view == view and not view._destroyed and not self:checkUIClosing() and self.curComponent == owner and (not owner or owner.prepareEnterSerial == enterSerial) then
+			loadCallBack(content)
+		end
+	end
+
+	local pending = self.eventTitleLoads[titleContainer]
+
+	if pending then
+		pending.render = render
+
+		return
+	end
+
+	pending = {
+		render = render
+	}
+	self.eventTitleLoads[titleContainer] = pending
+
+	UIContainerAsyncUtils.load(titleContainer, nil, function()
+		return self.eventTitleLoads[titleContainer] == pending
+	end, function(content)
+		self.eventTitleLoads[titleContainer] = nil
+
+		pending.render(content)
+	end, function()
+		self.eventTitleLoads[titleContainer] = nil
+	end)
 end
 
 function EventCtrl:setEventTitle(uContainer, isVisible, showType, title, timeTitle, countDownTime, ruleDesc, desc, peopleNum)
 	self:setCommonTitle(isVisible, function(content)
-		local objectRef = content.transform:GetChild(0):GetComponent("ObjectReference")
+		local objectRef = content:GetComponent("ObjectReference"):GetRefValue("titleObjectReference")
 		local rootUComponent = objectRef:GetRefValue("rootUComponent")
 		local txtTitleUBaseText = objectRef:GetRefValue("txtTitleUBaseText")
 		local txtTitleUBaseText2 = objectRef:GetRefValue("txtTitleUBaseText2")
@@ -969,10 +1105,12 @@ function EventCtrl:setEventTitle(uContainer, isVisible, showType, title, timeTit
 			ClientTextUtils.setText(txtTitleUBaseText2, title)
 		end
 
-		ClientTextUtils.setText(scrollRectUScrollRect.content, desc)
+		local convertedDesc = LuaUIUtils.convertTimeAutoChangeText(desc)
+
+		ClientTextUtils.setText(scrollRectUScrollRect.content, convertedDesc)
 
 		if scrollRectUScrollRect2 then
-			ClientTextUtils.setText(scrollRectUScrollRect2.content, desc)
+			ClientTextUtils.setText(scrollRectUScrollRect2.content, convertedDesc)
 		end
 
 		if timeTitle then
@@ -1034,9 +1172,7 @@ function EventCtrl:onActivityDayUpdated()
 		self.curComponent:onActivityDayUpdated()
 	end
 
-	if self.curTabType and self.refreshTabList then
-		self:refreshTabList()
-	end
+	self:onRefreshTabList()
 end
 
 function EventCtrl:onRefreshCurPage()
@@ -1113,26 +1249,15 @@ function EventCtrl:onPlayerTeleport()
 end
 
 function EventCtrl:onRefreshTabList()
-	local hasActivity = self:hasActiveTab(UIConst.EVENT_TAB_TYPE.ACTIVITY)
-	local hasDaily = self:hasActiveTab(UIConst.EVENT_TAB_TYPE.DAILY)
-
-	self.view.tab2UButton.visualInteractable = hasDaily
-
-	if not hasActivity and not hasDaily then
-		pg.global.showBubbleMessageRaw(pg.getGameString("EVENT_CENTER_NO_ACTIVITY"))
-		self:close()
-
-		return
-	end
-
-	self:addComponents()
-
-	local curHasContent = self.curTabType == UIConst.EVENT_TAB_TYPE.ACTIVITY and hasActivity or hasDaily
-
-	if not curHasContent then
-		self:activateTab(self:getOtherTabType(self.curTabType))
+	if self.model:getEventPageData(self.curEventId) then
+		self:showEventPage(self.curEventId, true)
+		self:refreshTabList(false)
+	elseif self.model:isEventTabHidden(self.curEventId) or #self.eventHistory > 0 then
+		self:closePanel()
 	else
-		self:refreshTabList()
+		self:refreshPage({
+			tabType = self.curTabType
+		})
 	end
 end
 
@@ -1175,7 +1300,7 @@ end
 
 function EventCtrl:onMysteriousMerchantRefresh(messageBody)
 	if self.curComponent and self.curComponent.onMysteriousMerchantRefresh then
-		self.curComponent:onMysteriousMerchantRefresh(messageBody.err, messageBody.idList)
+		self.curComponent:onMysteriousMerchantRefresh(messageBody.err, messageBody.idList, messageBody.personalIds)
 	end
 end
 

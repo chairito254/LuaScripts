@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\OrnamentBuild\\BuildConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\OrnamentBuild\\BuildConst.lua
 
 local BuildConst = {}
 local bit = bit
@@ -47,10 +47,6 @@ BuildConst.DirFitType = {
 	ExceptRightFit = bit.bor(1, 2, 4)
 }
 BuildConst.BuildType = {
-	HandrailFlat = 5,
-	TileCorner = 8,
-	HandrailPillar = 11,
-	Brick = 10,
 	Pillar = 9,
 	Wall = 2,
 	TileRidge = 7,
@@ -58,9 +54,15 @@ BuildConst.BuildType = {
 	None = 0,
 	HandrailSlope = 4,
 	Stair = 3,
-	Floor = 1
+	Floor = 1,
+	TileCorner = 8,
+	HandrailFlat = 5,
+	HandrailPillar = 11,
+	Brick = 10
 }
 BuildConst.LinkSocketPresetType = {
+	BrickDown = 122,
+	BrickTop = 121,
 	BrickEdge = 120,
 	WallSlopRightUp = 111,
 	WallSlopLeftUp = 110,
@@ -95,9 +97,7 @@ BuildConst.LinkSocketPresetType = {
 	WallBottom = 4,
 	WallTop = 3,
 	WallEdge = 2,
-	FloorEdge = 1,
-	BrickDown = 122,
-	BrickTop = 121
+	FloorEdge = 1
 }
 
 local DirType = BuildConst.DirectionType

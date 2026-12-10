@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\AimUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\AimUIComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -12,7 +12,7 @@ local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local AimUIComponent = Class.LightClass("AimUIComponent", UIComponent)
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local CaptureConst = require("Common.Const.CaptureConst")
@@ -31,17 +31,17 @@ local logger = LoggerManager.getLogger("AimUIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local CatchState = {
-	Lock = 2,
 	Select = 1,
-	None = 0
+	None = 0,
+	Lock = 2
 }
 local SuccessRate = {
-	Low = 3,
-	Mid = 2,
-	High = 1,
 	Success = 5,
 	None = 0,
-	Zero = 4
+	Zero = 4,
+	Low = 3,
+	Mid = 2,
+	High = 1
 }
 local BuffType = {
 	LowestBuff = 4,

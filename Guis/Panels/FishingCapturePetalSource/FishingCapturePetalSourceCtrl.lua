@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -12,10 +12,7 @@ local MessageName = require("Const.MessageName")
 local HotkeyConst = require("Const.HotkeyConst")
 local Time = require("Core.Common.Time")
 local RedDotConst = require("Const.RedDotConst")
-local ItemConst = require("Common.Const.ItemConst")
 local ItemSourceData = require("Data.item_source_data")
-local GameEventData = require("Data.game_event_data")
-local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local FishingCapturePetalSourceCtrl = Class.LightClass("FishingCapturePetalSourceCtrl", UICtrl)
 
 FishingCapturePetalSourceCtrl.GroupTabTitleKey = {
@@ -30,12 +27,30 @@ FishingCapturePetalSourceCtrl.messages = {
 	[MessageName.NOTIFY_ACTIVITY_DAY_UPDATED] = {
 		"onActivityDayUpdated",
 		true
+	},
+	[MessageName.EVENT_CUR_PAGE_REFRESH] = {
+		"refreshDataAndView",
+		true
 	}
 }
 
 function FishingCapturePetalSourceCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	self.model:setInfo(info)
+
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase(info)
+
+	self.view.boxBgUContainer.url = string.format("$UI_Node_Event_BossCatchReward_Bg_%s.prefab", phase)
+
+	local view = self.view
+
+	view:loadLeftFlow(phase, function()
+		if self.view ~= view then
+			return
+		end
+
+		self:_refreshItemInfo()
+	end)
 
 	self._lastFocusedChannel = nil
 
@@ -100,11 +115,9 @@ end
 function FishingCapturePetalSourceCtrl:refreshInfo()
 	if self.view.backTxt then
 		local info = self.model:getInfo()
-		local eventId = info.eventId
-		local eventData = GameEventData and GameEventData[eventId]
-		local activityData = eventData and FishingCaptureActivityData and FishingCaptureActivityData[eventData.phase]
+		local activityData = self.model.getActivityConfig(info.eventId, info.returnPhase)
 
-		ClientTextUtils.setText(self.view.backTxt, pg.getLocalizationText(activityData.getcoin))
+		ClientTextUtils.setText(self.view.backTxt, activityData and activityData.getcoin and pg.getLocalizationText(activityData.getcoin) or "")
 	end
 
 	self:_refreshItemInfo()
@@ -118,23 +131,35 @@ function FishingCapturePetalSourceCtrl:refreshInfo()
 	self.weeklyTabButton = nil
 
 	if self.view.groupTabUList then
+		local phase = ClientActivityUtils.getFishingCaptureUIPhase(self.model:getInfo())
+		local templateIndex = phase < self.view.groupTabUList:GetTemplateCount() and phase or 0
+
+		for _, group in ipairs(self.visibleGroups) do
+			group.tIndex = templateIndex
+		end
+
 		self.view.groupTabUList:SetList(self.visibleGroups)
 	end
 
+	local selectedGroup, selectedIndex = self:_findSelectableGroup(self.selectedGroupType)
+	local showTabs = #self.visibleGroups >= 2 or #self.visibleGroups == 1 and not selectedGroup
+
 	if self.view.groupTabUWidget then
-		self.view.groupTabUWidget:SetActive(#self.visibleGroups >= 2)
+		self.view.groupTabUWidget:SetActive(showTabs)
 	end
 
-	self.view.widget:TryChangePage("Tab", #self.visibleGroups >= 2 and 0 or 1)
+	self.view.widget:TryChangePage("Tab", showTabs and 0 or 1)
 
 	if self.view.emptyUWidget then
 		self.view.emptyUWidget:SetActive(#self.visibleGroups == 0)
 	end
 
-	local selectedGroup, selectedIndex = self:_findSelectableGroup(self.selectedGroupType)
-
 	if not selectedGroup then
 		self.selectedGroupType = nil
+
+		if self.view.groupTabUList then
+			self.view.groupTabUList:DeselectAll(false)
+		end
 
 		if self.view.channelUList then
 			self.view.channelUList:SetList({})
@@ -197,6 +222,13 @@ function FishingCapturePetalSourceCtrl:_findSelectableGroup(groupType)
 end
 
 function FishingCapturePetalSourceCtrl:_buildChannelDisplayList(channels)
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase(self.model:getInfo())
+	local templateIndex = phase * 2
+
+	if templateIndex >= self.view.channelUList:GetTemplateCount() then
+		templateIndex = 0
+	end
+
 	local displayList = {}
 
 	for _, channel in ipairs(channels or EMPTY_TABLE) do
@@ -206,7 +238,7 @@ function FishingCapturePetalSourceCtrl:_buildChannelDisplayList(channels)
 			displayData[key] = value
 		end
 
-		displayData.tIndex = 0
+		displayData.tIndex = templateIndex
 		displayList[#displayList + 1] = displayData
 	end
 
@@ -236,7 +268,7 @@ function FishingCapturePetalSourceCtrl:onGroupTabClick(data)
 
 	if data.locked then
 		if pg.game.input:isUsingGamepad() then
-			pg.global.showBubbleMessageRaw(pg.getGameString("FC_PHASE_CLOSE_TEXT"))
+			pg.global.showBubbleMessageRaw(pg.getGameString(data.lockedTipKey))
 		end
 
 		local selectedGroup, selectedIndex = self:_findSelectableGroup(self.selectedGroupType)
@@ -273,11 +305,12 @@ end
 
 function FishingCapturePetalSourceCtrl:_openRuleDesc(groupType)
 	local info = self.model:getInfo()
-	local eventData = GameEventData[info.eventId]
-	local activityData = FishingCaptureActivityData[eventData.phase]
-	local ruleDesc = activityData[self.GroupTabRuleField[groupType]]
+	local activityData = self.model.getActivityConfig(info.eventId, info.returnPhase)
+	local ruleDesc = activityData and activityData[self.GroupTabRuleField[groupType]]
 
-	pg.global.ui.tips:openEventRuleDesc(ruleDesc, "FC_SPECIFIC_TITLE")
+	if ruleDesc then
+		pg.global.ui.tips:openEventRuleDesc(ruleDesc, "FC_SPECIFIC_TITLE")
+	end
 end
 
 function FishingCapturePetalSourceCtrl:refreshRedDotState()
@@ -293,7 +326,7 @@ function FishingCapturePetalSourceCtrl:refreshRedDotState()
 
 	local info = self.model:getInfo()
 
-	if not info.eventId then
+	if not info.eventId or info.returnPhase then
 		return
 	end
 
@@ -305,7 +338,7 @@ end
 function FishingCapturePetalSourceCtrl:_clearWeeklyRedDot()
 	local info = self.model:getInfo()
 
-	if not info.eventId then
+	if not info.eventId or info.returnPhase then
 		return
 	end
 
@@ -336,7 +369,6 @@ function FishingCapturePetalSourceCtrl:_renderGroupTab(button, _, data)
 	local btnLockInfoUButton = objectReference:GetRefValue("btnLockInfoUButton")
 
 	if rootBtn then
-		rootBtn:TryChangePage("Group", data.groupType)
 		rootBtn:TryChangePage("Lock", data.locked and 1 or 0)
 		rootBtn:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadStart, nil, function()
 			if data.locked or self.selectedGroupType ~= data.groupType then
@@ -394,7 +426,7 @@ function FishingCapturePetalSourceCtrl:_renderGroupTab(button, _, data)
 
 		if data.locked then
 			function btnLockInfoUButton.luaClick()
-				pg.global.showBubbleMessageRaw(pg.getGameString("FC_PHASE_CLOSE_TEXT"))
+				pg.global.showBubbleMessageRaw(pg.getGameString(data.lockedTipKey))
 			end
 		end
 	end
@@ -447,22 +479,34 @@ function FishingCapturePetalSourceCtrl:_renderChannel(button, _, data)
 		ClientTextUtils.setText(nameUBaseText, pg.getLocalizationText(data.nameId))
 	end
 
-	if progressUBaseText and data.logText ~= nil then
+	local itemId = data.generalItemId or self.model:getItemInfo().id
+	local skipConditionConvert = data.generalItemId ~= nil
+	local detailButton = objectReference:GetRefValue("btnUButton")
+
+	if detailButton then
+		function detailButton.luaClick()
+			if itemId then
+				LuaUIUtils.onRewardItemClick(detailButton, {
+					id = itemId,
+					skipConditionConvert = skipConditionConvert
+				})
+			end
+		end
+	end
+
+	if progressUBaseText and not itemId then
+		ClientTextUtils.setText(progressUBaseText, "")
+	elseif progressUBaseText and data.logText ~= nil then
 		progressUBaseText.supportRichText = true
 
-		ClientTextUtils.setText(progressUBaseText, string.format("%s%s", LuaUIUtils.getItemShowText(ItemConst.ITEM_SPECIAL_BOSS_CAPTURE_COIN), pg.getLocalizationText(data.logText)))
+		ClientTextUtils.setText(progressUBaseText, string.format("%s%s", LuaUIUtils.getItemShowText(itemId, skipConditionConvert), pg.getLocalizationText(data.logText)))
 	elseif progressUBaseText and data.current ~= nil and data.target ~= nil then
 		progressUBaseText.supportRichText = true
 
-		ClientTextUtils.setText(progressUBaseText, string.format("%s%s/%s", LuaUIUtils.getItemShowText(ItemConst.ITEM_SPECIAL_BOSS_CAPTURE_COIN), data.current, data.target))
+		ClientTextUtils.setText(progressUBaseText, string.format("%s%s/%s", LuaUIUtils.getItemShowText(itemId, skipConditionConvert), data.current, data.target))
 	end
 
 	local countdownType = data.countdownType or self.model.ChannelCountdownType.None
-
-	if rootBtn then
-		rootBtn:TryChangePage("Time", countdownType)
-	end
-
 	local showConditionText = state == self.model.ChannelState.Locked and data.conditionMet == false and data.conditionText ~= nil
 	local showLockTime = not showConditionText and countdownType == self.model.ChannelCountdownType.Open and data.countdownTarget ~= nil
 

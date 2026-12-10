@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ServerFlowSplit.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ServerFlowSplit.lua
 
 local Class = require("Core.Framework.Class")
 local FlowNode = require("Common.FlowCanvas.Nodes.FlowNode")
@@ -24,6 +24,10 @@ function ServerFlowSplit:On_In_PortCalled(context, inputPortName)
 	local portCount = self.nodeData.portCount or 5
 
 	for i = 1, portCount do
+		if context._destroyed then
+			return
+		end
+
 		self["flowOut_" .. i]:call(context)
 	end
 end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientLevelUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientLevelUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -201,6 +201,37 @@ function ClientLevelUtils.createVirtualTarget(position)
 	})
 end
 
+function ClientLevelUtils.createLevelItemEnvObject(levelItem, entityTag, position, rotation, state)
+	local ClientLevelItemEnvObject = require("Entities.ClientLevelItemEnvObject")
+	local entity = ClientLevelItemEnvObject(VirtualEntUtils.getNewVirtualEntityId())
+	local ok, err = xpcall(function()
+		ClientUtils.entityInitCall(entity, {
+			levelItem = levelItem,
+			entityTag = entityTag,
+			position = position,
+			rotation = rotation,
+			state = state
+		})
+		entity:enterSpace(levelItem.sandbox.space)
+		ClientUtils.onClientEntityCreated(entity)
+	end, debug.traceback)
+
+	if not ok then
+		ClientLevelUtils.destroyLevelItemEnvObject(entity)
+		error(err)
+	end
+
+	return entity
+end
+
+function ClientLevelUtils.destroyLevelItemEnvObject(entity)
+	if entity then
+		ClientUtils.safeDestroy(entity)
+
+		entity.levelItem = nil
+	end
+end
+
 local GET_SKILL_ACCUMULATE_FUNC_ID = 3010
 local GET_SKILL_ACCUMULATE_SKILL_FUNC_ID = 3069
 local ecs_global_const_data = require("Data.ecs_global_const_data")
@@ -287,20 +318,144 @@ function ClientLevelUtils.notifyEcsWeather()
 	local info = ClientLevelUtils.getWeatherElementInfo(weatherId)
 
 	appFacade.ecsMgr:SetWeather(info[1] or 0, info[2] or 0, info[3] or 0)
+	ClientLevelUtils.notifyEcsTemperature()
 end
 
 function ClientLevelUtils.notifyEcsTemperature()
-	if not appFacade or not appFacade.ecsMgr then
+	if not appFacade or not appFacade.ecsMgr or not pg.me or not pg.game or not pg.game.weather or not pg.game.map then
 		return
 	end
 
-	local temperature = ClientLevelUtils.calcEnvTemperature()
+	ClientLevelUtils.registerTemperatureAreaProfiles()
 
-	appFacade.ecsMgr:SetEnvTemperature(temperature)
+	local temperature, waterTemperature, waterHeatRate, airHeatRate = ClientLevelUtils.calcEnvTemperature()
+
+	appFacade.ecsMgr:SetEnvTemperature(temperature, airHeatRate)
+	appFacade.ecsMgr:SetWaterVoxelTemperature(waterTemperature, waterHeatRate)
 end
 
 function ClientLevelUtils.calcEnvTemperature()
-	return
+	local blockId = pg.game.map:getCurBlockAreaId()
+	local block = require("Data.map_block_config_data")[blockId]
+	local profileId = block and block.temperatureProfileId or 0
+	local bucket = pg.me.areaStateMap and pg.me.areaStateMap.Temperature
+	local bestPriority
+
+	for _, state in ipairs(bucket and bucket.list or {}) do
+		local priority = state[3] or 0
+
+		if (state[2] or 0) > 0 and (not bestPriority or bestPriority < priority) then
+			bestPriority = priority
+			profileId = state[2]
+		end
+	end
+
+	return ClientLevelUtils.resolveTemperatureProfile(profileId)
+end
+
+function ClientLevelUtils.registerTemperatureAreaProfiles(force)
+	local manager = appFacade and appFacade.ecsMgr
+	local weather = pg.game and pg.game.weather
+
+	if not manager or not pg.me or not weather then
+		return
+	end
+
+	local weatherId, timePeriod = ClientLevelUtils.getWeather(), weather:getTimePeriod()
+
+	if weatherId == nil or timePeriod == nil then
+		return
+	end
+
+	local ok, profiles = pcall(require, "Data.temperature_profile_data")
+
+	profiles = ok and profiles or nil
+
+	local previous = ClientLevelUtils.temperatureAreaRegistration
+
+	if not force and previous and previous.manager == manager and previous.profiles == profiles and previous.weatherId == weatherId and previous.timePeriod == timePeriod then
+		return
+	end
+
+	local values = {}
+
+	for profileId in pairs(profiles or {}) do
+		if profileId > 0 then
+			values[profileId] = {
+				ClientLevelUtils.resolveTemperatureProfile(profileId)
+			}
+		end
+	end
+
+	local pushed, err = pcall(function()
+		manager:ConfigureTemperatureAreaProfiles(values)
+	end)
+
+	if not pushed then
+		local message = tostring(err)
+
+		if ClientLevelUtils.temperatureAreaRegistrationError ~= message and LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error("区域温度方案注册失败: %s", message)
+		end
+
+		ClientLevelUtils.temperatureAreaRegistrationError = message
+
+		return false
+	end
+
+	ClientLevelUtils.temperatureAreaRegistrationError = nil
+	ClientLevelUtils.temperatureAreaRegistration = {
+		manager = manager,
+		profiles = profiles,
+		weatherId = weatherId,
+		timePeriod = timePeriod
+	}
+end
+
+function ClientLevelUtils.getDefaultTemperatureProfile()
+	return 25, 20, 1, 1
+end
+
+function ClientLevelUtils.resolveTemperatureProfile(profileId)
+	local weather = pg.game.weather
+
+	if not profileId or profileId == 0 or not weather then
+		return ClientLevelUtils.getDefaultTemperatureProfile()
+	end
+
+	local weatherId, timePeriod = ClientLevelUtils.getWeather(), weather:getTimePeriod()
+
+	if weatherId == nil or timePeriod == nil then
+		return ClientLevelUtils.getDefaultTemperatureProfile()
+	end
+
+	local ok, profiles = pcall(require, "Data.temperature_profile_data")
+	local profile = ok and profiles[profileId]
+	local periods = profile and profile[weatherId]
+	local defaults = profile and profile[-1]
+	local row = periods and (periods[timePeriod] or periods[-1]) or defaults and (defaults[timePeriod] or defaults[-1])
+
+	if row and Utils.isFiniteNumber(row.temperature) and Utils.isFiniteNumber(row.waterVoxelTemperature) and Utils.isFiniteNumber(row.waterTempConductRatio) and row.waterTempConductRatio >= 0 and Utils.isFiniteNumber(row.airTempConductRatio) and row.airTempConductRatio >= 0 then
+		ClientLevelUtils.temperatureConfigError = nil
+
+		return row.temperature, row.waterVoxelTemperature, row.waterTempConductRatio, row.airTempConductRatio
+	end
+
+	local lastError = ClientLevelUtils.temperatureConfigError
+
+	if not lastError or lastError.profileId ~= profileId or lastError.weatherId ~= weatherId or lastError.timePeriod ~= timePeriod then
+		ClientLevelUtils.temperatureConfigError = {
+			profileId = profileId,
+			weatherId = weatherId,
+			timePeriod = timePeriod
+		}
+
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error("环境温度配置缺失，请导出温度方案表: 方案=%d 天气=%d 时段=%d", profileId, weatherId, timePeriod)
+		end
+	end
+
+	return ClientLevelUtils.getDefaultTemperatureProfile()
 end
 
 local WeatherData = require("Data.weather_data")
@@ -353,11 +508,11 @@ function ClientLevelUtils.initSubComps()
 	for _, levelItemType in pairs(SandboxConst.SUB_COMPONENT_TYPE) do
 		local status, cls = pcall(require, "GameApp.Sandbox.SubComponents." .. levelItemType)
 
-		if not status then
-			logger:error("can't find level item class", levelItemType)
+		if status then
+			ClientLevelUtils.factoryCls[levelItemType] = cls
+		else
+			logger:error("failed to load level item subcomponent %s: %s", levelItemType, tostring(cls))
 		end
-
-		ClientLevelUtils.factoryCls[levelItemType] = cls
 	end
 end
 
@@ -396,7 +551,7 @@ function ClientLevelUtils.getSubCompCls(name)
 	local cls = ClientLevelUtils.factoryCls[name]
 
 	if not cls then
-		logger:error("can't find node class %s configId %s", name)
+		logger:error("can't find level item subcomponent %s", name)
 
 		return
 	end

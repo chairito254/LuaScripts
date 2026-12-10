@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MakeSkill\\MakeSkillModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MakeSkill\\MakeSkillModel.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -18,20 +18,20 @@ local SKILL_NAME = {
 	skill = "ABILITY_NAME_SKILL"
 }
 local Element = {
-	Wind = 12,
-	Water = 11,
-	Rock = 10,
-	Psychic = 9,
-	Poison = 8,
-	Normal = 7,
-	Mental = 6,
-	Ice = 5,
 	Holy = 4,
 	Grass = 3,
 	Fire = 2,
 	Electric = 1,
 	Dark = 0,
-	null = 13
+	Psychic = 9,
+	Rock = 10,
+	Water = 11,
+	Wind = 12,
+	null = 13,
+	Poison = 8,
+	Normal = 7,
+	Mental = 6,
+	Ice = 5
 }
 local ElementAlter = {
 	[0] = "null",

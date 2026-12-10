@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debugger.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Debugger.lua
 
 local _M = {
-	server_mode = true,
-	start_debug = false,
 	lib = false,
-	wait_on_startup = false
+	wait_on_startup = false,
+	server_mode = true,
+	start_debug = false
 }
 
 function _M.openDebug()

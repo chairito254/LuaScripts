@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\Component\\PetTransmogSchemeListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\Component\\PetTransmogSchemeListComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -408,9 +408,9 @@ function PetTransmogSchemeListComponent:onBtnDelPlan()
 	local okText = pg.getGameString("PETTRANSMOGRIFY_DELETE_ENTER_OK")
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_INPUT, {
-		title = "PETTRANSMOGRIFY_TIP",
 		confirmBtnText = "COMMON_CONFIRM",
 		detail = "PETTRANSMOGRIFY_DELETE_CONFIRM",
+		title = "PETTRANSMOGRIFY_TIP",
 		placeHolder = pg.getFormatText(pg.getGameString("PETTRANSMOGRIFY_DELETE_ENTER"), okText),
 		requireText = okText,
 		confirmCb = function()

@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_LoveAndKiss.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_LoveAndKiss.lua
 
 local data = {
-	behavID = "BP_Wild_GroupBehav_LoveAndKiss",
 	CDAfterEnd = 10,
+	behavID = "BP_Wild_GroupBehav_LoveAndKiss",
 	roleList = {
 		{
 			roleType = "love1",
@@ -37,8 +37,8 @@ local data = {
 			timeout = 30,
 			functions = {
 				{
-					para = "GBPMsg_Common02",
 					func = "sendTrigger_Common",
+					para = "GBPMsg_Common02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -50,8 +50,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPoint01",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPoint01",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -63,8 +63,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -81,8 +81,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_Common03",
 					func = "sendTrigger_Common",
+					para = "GBPMsg_Common03",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -95,8 +95,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetTopicComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetTopicComponent.lua
 
 local PetResearchTargetData = require("Data.pet_research_target_data")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local lume = require("Core.Common.lume")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Utils = require("Common.Utils.Utils")
@@ -148,13 +148,13 @@ function PetTopicComponent:resizeProgressItem(progressList, data, curIdx)
 		self:initProgressTemplate(progressList)
 	end
 
-	local contentTrans = progressList.content.transform
-	local childCount = contentTrans.childCount
+	local progressItems = progressList:GetAllButtons()
+	local childCount = progressItems.Length
 	local dataCount = #data
 	local reachingItemWidth = self.progressRootWidth - (self.progressTemplateWidth + self.progressInterWidth) * math.max(dataCount - 1, 0)
 
 	for index = 1, childCount do
-		local progressItem = contentTrans:GetChild(index - 1):GetComponent("UWidget")
+		local progressItem = progressItems[index - 1]
 
 		if dataCount < index then
 			progressItem:SetActiveFastest(false)
@@ -162,8 +162,9 @@ function PetTopicComponent:resizeProgressItem(progressList, data, curIdx)
 			progressItem:SetActiveFastest(true)
 
 			local progressData = data[index]
-			local uProgress = progressItem:Find("Progress"):GetComponent("UProgress")
-			local progressDesc = progressItem:Find("Text"):GetComponent("UBaseText")
+			local objectReference = progressItem:GetComponent("ObjectReference")
+			local uProgress = objectReference:GetRefValue("progressUProgress")
+			local progressDesc = objectReference:GetRefValue("progressTextUSDFText")
 
 			if index == curIdx then
 				progressItem.sizeDelta = Vector2(reachingItemWidth, self.progressTemplateHeight)

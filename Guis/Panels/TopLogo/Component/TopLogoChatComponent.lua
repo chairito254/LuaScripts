@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoChatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoChatComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
 local lume = require("Core.Common.lume")
 local Utils = require("Common.Utils.Utils")
 local DialogueConst = require("Const.DialogueConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local NpcDialogueData = require("Data.npc_dialogue_data")
@@ -14,6 +14,7 @@ local TopLogoItemComponent = require("Guis.Panels.TopLogo.Component.TopLogoItemC
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local vector3 = require("Common.Math.vector3")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local DialogueUtils = require("Utils.DialogueUtils")
 local TopLogoChatComponent = Class.LightClass("TopLogoChatComponent", TopLogoItemComponent)
 
 function TopLogoChatComponent:ctor(refUContainer, topLogoItem)
@@ -397,7 +398,7 @@ function TopLogoChatComponent:tryGetDialog(dialogueId, dialogIdx)
 	local dialogGraph = NpcDialogueData[dialogueId] or {}
 	local dialog = dialogGraph[dialogIdx] or {}
 	local dialogDesc = dialog.chat
-	local duration = dialog.duration or 3
+	local duration = DialogueUtils.getAudioDuration(dialogueId, dialogIdx, nil, 3)
 
 	return dialogDesc, duration
 end
@@ -412,7 +413,7 @@ function TopLogoChatComponent:m_resolveDialogueResume(dialogueId, resumeState)
 	local index = 1
 
 	while dialogGraph[index] do
-		local duration = tonumber(dialogGraph[index].duration) or 3
+		local duration = DialogueUtils.getAudioDuration(dialogueId, index, nil, 3)
 
 		if elapsed < duration then
 			return index - 1, duration - elapsed

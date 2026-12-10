@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GamePadMultiNavigation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GamePadMultiNavigation.lua
 
 local Time = require("Core.Common.Time")
 local Class = require("Core.Framework.Class")
@@ -7,11 +7,11 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local GamePadMultiNavigation = Class.LightClass("GamePadMultiNavigation", UIComponent)
 
 GamePadMultiNavigation.MOVE_DIRECTION = {
+	DOWN = -2,
+	UP = -1,
 	NONE = 0,
 	RIGHT = -4,
-	LEFT = -3,
-	DOWN = -2,
-	UP = -1
+	LEFT = -3
 }
 GamePadMultiNavigation.NAV_AREA = {
 	RIGHT_STICK = 3,

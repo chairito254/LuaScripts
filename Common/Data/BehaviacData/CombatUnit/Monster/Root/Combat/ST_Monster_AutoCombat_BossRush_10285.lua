@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_BossRush_10285.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_BossRush_10285.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_BossRush_10285 = {
 	behavior = {
-		agenttype = "PuppetAgent",
-		version = 129,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_BossRush_10285",
+		version = 129,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 12850201,
 				name = "Skill_Thron_1",
-				value = "12850201"
+				const = 12850201,
+				value = "12850201",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850202,
 				name = "Skill_Thron_2",
-				value = "12850202"
+				const = 12850202,
+				value = "12850202",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850203,
 				name = "Skill_Thron_3",
-				value = "12850203"
+				const = 12850203,
+				value = "12850203",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850102,
 				name = "Skill_RockMissle",
-				value = "12850102"
+				const = 12850102,
+				value = "12850102",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12851001,
 				name = "Skill_Earthquake",
-				value = "12851001"
+				const = 12851001,
+				value = "12851001",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850600,
 				name = "Skill_TailStrike",
-				value = "12850600"
+				const = 12850600,
+				value = "12850600",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850800,
 				name = "Skill_Charge_Damage",
-				value = "12850800"
+				const = 12850800,
+				value = "12850800",
+				type = "int"
 			},
 			{
-				type = "int",
-				const = 12850801,
 				name = "Skill_Charge",
-				value = "12850801"
+				const = 12850801,
+				value = "12850801",
+				type = "int"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "RandomYaw",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},

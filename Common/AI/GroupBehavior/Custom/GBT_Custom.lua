@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\GroupBehavior\\Custom\\GBT_Custom.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\GroupBehavior\\Custom\\GBT_Custom.lua
 
 local Class = require("Core.Framework.Class")
 local GroupBehaviourTacheBase = require("Common.AI.GroupBehavior.GroupBehaviourTacheBase")
@@ -7,7 +7,7 @@ local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local AiConst = require("Common.Const.AiConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local ECSConst = require("Const.ECSConst")
+local ECSConst = require("Common.Const.ECSConst")
 local CTRPool = require("Common.AICt.CTRPool")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
 local AIUtils = require("Common.Utils.AIUtils")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerDefeat\\TowerDefeatCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerDefeat\\TowerDefeatCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -20,8 +20,8 @@ local CatchRogueLevelReverseData = require("Data.catch_rogue_level_reverse_data"
 local NoticeDef = require("Common.NoticeDef")
 
 TowerDefeatCtrl.RecommendTipType = {
-	Level = 0,
-	Element = 1
+	Element = 1,
+	Level = 0
 }
 TowerDefeatCtrl.messages = {}
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\TimeScale\\TimeScaleManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\TimeScale\\TimeScaleManager.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -253,7 +253,7 @@ function TimeScaleManager:startGlobalFreeze(freezeScale, inTime, outTime, keepTi
 end
 
 function TimeScaleManager:getTimeScale(targetEnt)
-	if self.space:isMultiPlayerEnv() then
+	if not self.space or self.space:isMultiPlayerEnv() then
 		return 1
 	end
 
@@ -316,7 +316,7 @@ function TimeScaleManager:removeTimeZone(zoneId, sync)
 end
 
 function TimeScaleManager:refreshGlobalZoneTimeScale()
-	self.globalTimeZoneScale = self:getTimeScale(nil)
+	self.globalTimeZoneScale = self.space and self:getTimeScale(nil) or 1
 end
 
 function TimeScaleManager:onMultiPlayerEnvChanged(multiPlayerEnv)

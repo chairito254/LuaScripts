@@ -1,26 +1,18 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AdditiveAIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AdditiveAIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local AiConst = require("Common.Const.AiConst")
 local Utils = require("Common.Utils.Utils")
-local ConditionUtils = require("Common.AICt.ConditionUtils")
 local Events = require("Common.Container.Events")
 local ParmonBehaviorGroupData = require("Data.parmon_behavior_group_data")
 local ParmonBehaivorData = require("Data.parmon_behavior_data")
-local PuppetData = require("Data.puppet_data")
-local BeExpressionData = require("Data.behav_expression_data")
-local PetData = require("Data.pet_data")
 local AIUtils = require("Common.Utils.AIUtils")
 local CTUtils = require("Common.AI.ConditionTrigger.CTUtils")
 local AIBehaviorGroupTemplate = require("Common.AI.AIBehaviorGroupTemplate")
-local CTRConst = require("Common.AICt.CTRConst")
-local CTRFlow = require("Common.AICt.CTRFlow")
-local CTFlow = require("Common.AI.ConditionTrigger.CTFlow")
-local EventConst = require("Const.EventConst")
-local CTRPool = require("Common.AICt.CTRPool")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local PetBallConfigData = require("Data.pet_ball_config_data")
+local SysConfigData = require("Data.sys_config_data")
 local AdditiveAIComponent = Class.Component("AdditiveAIComponent")
 local ADDITIVE_AI_TRIGGER_FUNC_NAME = "_onDoAdditiveAIEvent"
 local BehaviorTableSlot = AiConst.BEHAVIOR_TABLE_SLOT
@@ -109,6 +101,8 @@ function AdditiveAIComponent:registerListener()
 			if emergenceOverrideData and string.notNilOrEmpty(emergenceOverrideData.behavGroupId) then
 				groupId = emergenceOverrideData.behavGroupId
 			end
+		elseif AIUtils.checkPuppetLabelOverrideBehav(self) then
+			groupId = SysConfigData.PET_Label_OVERRIDE_BEHAV.behavGroupId
 		end
 	elseif Utils.isVirtualPet(self) then
 		groupId = PetBallConfigData.petBallBehavGroup
@@ -238,21 +232,9 @@ function AdditiveAIComponent:_onDoAdditiveAIEvent(behaviourID, name, type, conte
 
 	self:setAdditiveAIPlanCd(ctrGraphId, tParmonBehaivorData.coolDown or 0)
 
-	if not AIUtils.checkOpenBCOptimize() then
-		local flow = CTRFlow.GetFlow(context, ConditionUtils.getGraph(ctrGraphId))
+	local flow = CTUtils.GetFlow(self, behaviourID, ctrGraphId, true)
 
-		flow:bindActorAndBehavior(self.actorId)
-
-		flow.__triggerName = name
-		flow.__triggerType = type
-		flow._AdditiveFlow = true
-
-		flow:startFlow()
-	else
-		local flow = CTUtils.GetFlow(self, behaviourID, ctrGraphId, true)
-
-		flow:execute(type, name, context)
-	end
+	flow:execute(type, name, context)
 end
 
 function AdditiveAIComponent:destroy()

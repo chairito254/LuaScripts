@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PlatformManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PlatformManager.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -31,9 +31,9 @@ PlatformManager.PLATFORM_CALLBACK_EVENT = {
 	FriendListChanged = "platform_friend_list_changed"
 }
 PlatformManager.PLATFORM_THROTTLE_INTERVALS = {
+	completionQueue = 0.033,
 	achievement = 0.1,
-	social = 0.1,
-	completionQueue = 0.033
+	social = 0.1
 }
 
 function PlatformManager.isPlatformBridgeSupported()
@@ -67,17 +67,17 @@ function PlatformManager:ctor()
 end
 
 PlatformManager.PC_RUNTIME_PLATFORMS = {
+	OSXPlayer = true,
+	WindowsPlayer = true,
 	LinuxEditor = true,
 	OSXEditor = true,
 	WindowsEditor = true,
-	LinuxPlayer = true,
-	OSXPlayer = true,
-	WindowsPlayer = true
+	LinuxPlayer = true
 }
 PlatformManager.EDITOR_RUNTIME_PLATFORMS = {
+	WindowsEditor = true,
 	LinuxEditor = true,
-	OSXEditor = true,
-	WindowsEditor = true
+	OSXEditor = true
 }
 
 function PlatformManager.resolveRawPlatform()
@@ -103,18 +103,6 @@ function PlatformManager.resolvePlatformFamily(raw)
 
 	if raw == "PS4" or raw == "PS5" then
 		return PlatformUtils.Family.PlayStation
-	end
-
-	if ClientConfigPublishPlatform == "steam" and PlatformManager.PC_RUNTIME_PLATFORMS[raw] == true then
-		return PlatformUtils.Family.Steam
-	end
-
-	if ClientConfigPublishPlatform == "epic" and PlatformManager.PC_RUNTIME_PLATFORMS[raw] == true then
-		return PlatformUtils.Family.Epic
-	end
-
-	if ClientConfigPublishPlatform == "xiaoheihe" and PlatformManager.PC_RUNTIME_PLATFORMS[raw] == true then
-		return PlatformUtils.Family.XHH
 	end
 
 	if PlatformManager.PC_RUNTIME_PLATFORMS[raw] == true then
@@ -277,6 +265,16 @@ end
 
 function PlatformManager:isGoogle()
 	return ClientConfigPublishPlatform == "google"
+end
+
+function PlatformManager:isDomesticAndroidHardcoreChannel()
+	if ClientConfigAppCountry ~= "cn" or not self:isAndroid() then
+		return false
+	end
+
+	local channel = ClientConfigPublishPlatform
+
+	return channel == "huawei" or channel == "xiaomi" or channel == "oppo"
 end
 
 function PlatformManager:bindPlatformServices()

@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AutoPathFindUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AutoPathFindUtils.lua
 
 local CommonConst = require("Common.Const.Const")
-local Utils = require("Utils.Utils")
+local Utils = require("Common.Utils.Utils")
 local AiConst = require("Common.Const.AiConst")
 local VoxelUtils = require("Common.Utils.VoxelUtils")
 local VoxelConst = require("Common.Const.VoxelConst")
@@ -9,22 +9,22 @@ local Vector3 = Vector3
 local AutoPathFindUtils = {}
 
 AutoPathFindUtils.PathFindType = {
-	Navmesh = 1,
-	Auto = 0,
 	Voxel = 5,
 	Physics = 4,
 	ForceMove = 3,
-	AirNav = 2
+	AirNav = 2,
+	Navmesh = 1,
+	Auto = 0
 }
 AutoPathFindUtils.SimpleMoveTargetPathFindType = {
 	ForceMove = 0,
 	Voxel = 1
 }
 AutoPathFindUtils.PATH_FINDING_SATE = {
-	WaitAsyncPoint = 2,
-	InActive = 0,
 	Active = 4,
-	WaitAsyncLastPoint = 3
+	WaitAsyncLastPoint = 3,
+	WaitAsyncPoint = 2,
+	InActive = 0
 }
 
 function AutoPathFindUtils.addPathFindPoint(entity, pos, isLast, normal)

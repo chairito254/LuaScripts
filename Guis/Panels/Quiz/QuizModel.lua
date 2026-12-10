@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quiz\\QuizModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quiz\\QuizModel.lua
 
 local UIModel = require("Guis.UIModel")
 local Class = require("Core.Framework.Class")
@@ -7,9 +7,9 @@ local QuizBankData = require("Data.quiz_bank_config_data")
 local QuizModel = Class.LightClass("QuizModel", UIModel)
 
 QuizModel.MODE = {
-	STORY = 3,
 	MULTI = 2,
-	SINGLE = 1
+	SINGLE = 1,
+	STORY = 3
 }
 QuizModel.OPTION_TITLE = {
 	"A",

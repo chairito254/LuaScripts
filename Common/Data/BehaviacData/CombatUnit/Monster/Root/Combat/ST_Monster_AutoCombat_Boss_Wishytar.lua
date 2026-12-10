@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wishytar = {
 	behavior = {
-		useForRoute = false,
 		version = 39,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wishytar",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
-				name = "dashWeight",
-				type = "int"
+				type = "int",
+				value = "0",
+				name = "dashWeight"
 			},
 			{
-				value = "0",
 				const = 0,
-				name = "swordWeight",
-				type = "int"
+				type = "int",
+				value = "0",
+				name = "swordWeight"
 			},
 			{
-				value = "0",
 				const = 0,
-				name = "attackWeight",
-				type = "int"
+				type = "int",
+				value = "0",
+				name = "attackWeight"
 			},
 			{
-				value = "1",
 				const = 1,
-				name = "moveWeight",
-				type = "int"
+				type = "int",
+				value = "1",
+				name = "moveWeight"
 			},
 			{
-				value = "0",
 				const = 0,
-				name = "11949901Num",
-				type = "int"
+				type = "int",
+				value = "0",
+				name = "11949901Num"
 			}
 		},
 		attachments = {},
@@ -1501,7 +1501,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -2344,7 +2344,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -3536,7 +3536,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																						const = BaseEnum.PathFindType.Auto
 																																					},
 																																					{
-																																						const = BaseEnum.SpeedRateType.Slow
+																																						const = BaseEnum.SpeedRateType.Mid
 																																					},
 																																					{
 																																						const = 0
@@ -3718,7 +3718,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																			const = BaseEnum.PathFindType.Auto
 																																		},
 																																		{
-																																			const = BaseEnum.SpeedRateType.Slow
+																																			const = BaseEnum.SpeedRateType.Mid
 																																		},
 																																		{
 																																			const = 0
@@ -5860,7 +5860,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -6665,7 +6665,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																												const = BaseEnum.PathFindType.Auto
 																																											},
 																																											{
-																																												const = BaseEnum.SpeedRateType.Slow
+																																												const = BaseEnum.SpeedRateType.Mid
 																																											},
 																																											{
 																																												const = 0
@@ -7917,7 +7917,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																						const = BaseEnum.PathFindType.Auto
 																																					},
 																																					{
-																																						const = BaseEnum.SpeedRateType.Slow
+																																						const = BaseEnum.SpeedRateType.Mid
 																																					},
 																																					{
 																																						const = 0
@@ -8099,7 +8099,7 @@ local ST_Monster_AutoCombat_Boss_Wishytar = {
 																																			const = BaseEnum.PathFindType.Auto
 																																		},
 																																		{
-																																			const = BaseEnum.SpeedRateType.Slow
+																																			const = BaseEnum.SpeedRateType.Mid
 																																		},
 																																		{
 																																			const = 0

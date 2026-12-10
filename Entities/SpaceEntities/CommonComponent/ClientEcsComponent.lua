@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEcsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEcsComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CommonConst = require("Common.Const.Const")
@@ -6,31 +6,34 @@ local class = require("Core.Framework.Class")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local Utils = require("Common.Utils.Utils")
 local SysConfigData = require("Data.sys_config_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local ECSConst = require("Common.Const.ECSConst")
 local NoticeDef = require("Common.NoticeDef")
-local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
 local ElementBuffData = require("Data.element_buff_data")
 local Time = require("Core.Common.Time")
 local AbilityConst = require("Common.Const.AbilityConst")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
+local TemperatureUtils = require("Common.Utils.TemperatureUtils")
 local ClientEcsComponent = class.Component("ClientEcsComponent")
 
 function ClientEcsComponent:ctor()
 	self.ecsAmountCache = {}
-	self.ecsBuffLayerCache = {
-		[0] = 0,
-		0,
-		0,
-		0,
-		0
-	}
 	self.ecsAmountNotifyOwners = {}
 end
 
 function ClientEcsComponent:init(dict)
-	pg.game.ecs:registerSyncObject(dict.ecsSyncObject)
+	local syncObject = dict.ecsCreation and dict.ecsCreation.syncObject or dict.ecsSyncObject
+
+	self.ecsSyncId = syncObject and syncObject.syncId
+
+	if dict.ecsCreation then
+		if clientEcsUtils.registerPrefabCreation(self, dict.ecsCreation) and self.refreshEcsPrefab then
+			self.refreshEcsPrefab()
+		end
+	else
+		pg.game.ecs:registerSyncObject(dict.ecsSyncObject)
+	end
 end
 
 function ClientEcsComponent:EVENT_PostInitialized()
@@ -46,14 +49,23 @@ function ClientEcsComponent:EVENT_AddEComponent()
 		return
 	end
 
+	self:addEModelComponent(CommonConst.COMPONENT_ECS_AREA_HANDLER)
 	self:addEModelComponent(CommonConst.COMPONENT_CHEM_MATERIAL)
 end
 
 function ClientEcsComponent:onEnterSpace()
 	self:_initChemMaterials()
+
+	if Utils.isPlayer(self) or Utils.isPuppet(self) or Utils.isPet(self) and not Utils.isHomePet(self) then
+		pg.game.ecs:registerTemperatureEntity(self)
+	end
 end
 
 function ClientEcsComponent:onLeaveSpace()
+	if pg.game and pg.game.ecs then
+		pg.game.ecs:unregisterTemperatureEntity(self)
+	end
+
 	if not self.eModel then
 		return
 	end
@@ -71,14 +83,6 @@ function ClientEcsComponent:_initChemMaterials()
 	if cfg.ecsBodyMaterialId and self.eModel and not Utils.isNpc(self) then
 		self:addEModelComponent(CommonConst.COMPONENT_ECS)
 		self.eModel:InitECSBody(CommonConst.COMPONENT_ECS, self:getConfigData().ecsBodyMaterialId, cfg.initEcsState or 0, cfg.initEcsElements or {})
-
-		local elePerLayer = AbilitySettingGlobalConstData.elementValuePerLayer
-		local ecsMgr = appFacade.ecsMgr
-
-		for element = 0, 4 do
-			ecsMgr:SetSectionAmountPerLayer(self.ecsId, element, elePerLayer)
-			self:_updateEcsDecayRate(element, 0)
-		end
 	end
 end
 
@@ -124,7 +128,41 @@ function ClientEcsComponent:setEcsId(ecsId)
 end
 
 function ClientEcsComponent:destroy()
+	self.ecsPrefabKey = nil
+	self.ecsPrefabSession = false
+	self.refreshEcsPrefab = nil
+
+	if pg.game and pg.game.ecs then
+		pg.game.ecs:unregisterTemperatureEntity(self)
+	end
+
 	self.ecsShare = nil
+end
+
+function ClientEcsComponent:sampleEcsTemperature(sync, now)
+	if not self.ecsId or not self.eModel or self.space ~= pg.space or self.isClientEnt or self.DEAD_ST and self:DEAD_ST() or Utils.isPet(self) and not self.isSummon then
+		return
+	end
+
+	if not sync.enabled or Utils.isPlayer(self) and self.controlState == Const.CONTROL_STATE_CONTROL then
+		return
+	end
+
+	local writable, syncId = sync.channel:canSimulate(self.ecsId)
+
+	syncId = syncId or self.ecsSyncId
+
+	if not writable or not syncId then
+		return
+	end
+
+	local success, temperature = appFacade.ecsMgr:TryGetTargetTemperature(self.ecsId)
+
+	if not success or not TemperatureUtils.isFinite(temperature) then
+		return
+	end
+
+	sync:queueTemperatureChange(syncId, temperature, TemperatureUtils.getEntityAdaptabilityId(self) or 0, now)
 end
 
 function ClientEcsComponent:castIce(abilityId, pos, rot, shapeKind, shapeArgs)
@@ -142,7 +180,7 @@ function ClientEcsComponent:spawnIce(position, rot)
 end
 
 function ClientEcsComponent:createPaintFieldEntity(templateId, position, rotation, paintFieldColor)
-	if not self.isMainAuthority or not templateId or templateId <= 0 or not position or not rotation then
+	if not pg.game.ecs:canSimulate(self.ecsId) or not templateId or templateId <= 0 or not position or not rotation then
 		return
 	end
 
@@ -165,51 +203,12 @@ end
 function ClientEcsComponent:onReceiveImpulse(impulse, reachThreshold)
 	if reachThreshold then
 		self:postComponentMethod("EVENT_OnReachImpulseThreshold", impulse)
-		self:serverMsg("RPC_CS_OnReachImpulseThreshold")
+		pg.game.ecs:notifyImpulse(self.ecsId)
 	end
 
 	if self.ShiningItemFeature then
 		self.ShiningItemFeature:onReceiveImpulse(impulse, reachThreshold)
 	end
-end
-
-function ClientEcsComponent:_updateEcsDecayRate(element, layer)
-	local filter = self:getConfigData().ecsBuffDecayFilter
-
-	for i, v in ipairs(filter or EMPTY_TABLE) do
-		if v == element then
-			return
-		end
-	end
-
-	local decayList = AbilitySettingGlobalConstData.elementValue
-	local decayRate = 0
-
-	for i, v in ipairs(decayList) do
-		if layer < v[1] then
-			break
-		end
-
-		decayRate = v[2]
-	end
-
-	appFacade.ecsMgr:OverrideDecayRate(self.ecsId, element, decayRate)
-end
-
-function ClientEcsComponent:onEcsBuffCountChange(element, layer)
-	self.ecsBuffLayerCache = self.ecsBuffLayerCache or {}
-
-	local previousLayer = self.ecsBuffLayerCache[element] or 0
-
-	self.ecsBuffLayerCache[element] = layer
-
-	if self.isMainAuthority and previousLayer ~= layer then
-		local ecsSkillSrcActorId = pg.game.ecs:getSkillCasterByElement(self, element)
-
-		pg.game.ecs:queueBuffCountChange(self.actorId, element, layer, ecsSkillSrcActorId)
-	end
-
-	self:_updateEcsDecayRate(element, layer)
 end
 
 function ClientEcsComponent:onEcsAmountChange(maxElementType, maxValue)
@@ -222,14 +221,6 @@ function ClientEcsComponent:onEcsAmountChange(maxElementType, maxValue)
 		facade:SendMessageCommand(MessageName.ECS_MAX_AMOUNT_CHANGE, self)
 		self.eventEmitter:emit(EventConst.ECS_MAX_AMOUNT_CHANGE, self)
 	end
-end
-
-function ClientEcsComponent:RPC_SC_ApplyECSElement(elementType, value, part)
-	if not self.eModel then
-		return
-	end
-
-	self.eModel:ApplyElement(CommonConst.COMPONENT_ECS, elementType, value, part)
 end
 
 function ClientEcsComponent:canBreakByImpulse(impulse)
@@ -308,7 +299,7 @@ function ClientEcsComponent:EVENT_BeControlled()
 end
 
 function ClientEcsComponent:RPC_SC_ClearElement(elementType, layer)
-	appFacade.ecsMgr:ReduceElementBuff(self.ecsId, elementType, layer)
+	return
 end
 
 function ClientEcsComponent:ecsFilterCamp(otherActor)
@@ -319,14 +310,6 @@ function ClientEcsComponent:ecsFilterCamp(otherActor)
 	end
 
 	return true
-end
-
-function ClientEcsComponent:triggerExplode()
-	if not self.ecsId then
-		return false
-	end
-
-	return appFacade.ecsMgr:TriggerExplode(self.ecsId)
 end
 
 function ClientEcsComponent:applyEcsAmountNotify()

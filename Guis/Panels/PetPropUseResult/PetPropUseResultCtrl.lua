@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetPropUseResult\\PetPropUseResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetPropUseResult\\PetPropUseResultCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetPropUseResultCtrl")
 local MessageName = require("Const.MessageName")
@@ -61,7 +61,7 @@ end
 
 function PetPropUseResultCtrl:initUI()
 	local isCharacterRandom = self.sType == ItemConst.USEITEM_TYPE_PET_CHARACTER_RANDOM
-	local isPropertyEnhance = self.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE
+	local isPropertyEnhance = self.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE or self.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE
 	local isChangePetSizeType = self.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE
 	local pageType
 
@@ -105,14 +105,10 @@ function PetPropUseResultCtrl:initUI()
 	ClientTextUtils.setText(self.view.txtName, self.petData.name)
 
 	if self.titleStrKey then
-		local titleTs = self.view.rootUComponent.transform:Find("Widget/Popup/LevelUp/TxtTitle")
+		local titleUSDFTxt = self.view.objectReference:GetRefValue("levelUpTitleUSDFText")
 
-		if NotNil(titleTs) then
-			local titleUSDFTxt = titleTs:GetComponent("USDFText")
-
-			if NotNil(titleUSDFTxt) then
-				ClientTextUtils.setText(titleUSDFTxt, pg.getGameString(self.titleStrKey))
-			end
+		if NotNil(titleUSDFTxt) then
+			ClientTextUtils.setText(titleUSDFTxt, pg.getGameString(self.titleStrKey))
 		end
 	end
 end
@@ -124,7 +120,6 @@ function PetPropUseResultCtrl:refreshImproveItem(button, index, data)
 	local txtNumAfter = objectReference:GetRefValue("txtNumAfter")
 	local trainBeforeUComponent = objectReference:GetRefValue("trainBeforeUComponent")
 	local trainAfterUComponent = objectReference:GetRefValue("trainAfterUComponent")
-	local after = data.before + data.add
 
 	ClientTextUtils.setText(txtName, data.name)
 	ClientTextUtils.setText(txtNumBefore, data.beforeBaseLv)

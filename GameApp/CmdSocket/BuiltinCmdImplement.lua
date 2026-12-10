@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\BuiltinCmdImplement.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\BuiltinCmdImplement.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local Const = require("Common.Const.Const")
@@ -6,8 +6,8 @@ local logger = LoggerManager.getLogger("BuiltinCmdImplement")
 local BuiltinCmdImplement = {}
 
 BuiltinCmdImplement.noAuth = {
-	ping = true,
-	auth = true
+	auth = true,
+	ping = true
 }
 
 function BuiltinCmdImplement.auth(self_, connId, params)

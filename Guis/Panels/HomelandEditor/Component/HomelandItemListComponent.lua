@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\Component\\HomelandItemListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\Component\\HomelandItemListComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandItemListComponent")
@@ -36,16 +36,16 @@ local AudioConst = require("Const.AudioConst")
 local RedDotConst = require("Const.RedDotConst")
 local Time = require("Core.Common.Time")
 local ItemOwnState = {
-	SoldOut = 4,
-	Locked = 3,
-	NotHave = 2,
 	CanBuy = 1,
-	Normal = 0
+	Normal = 0,
+	Locked = 3,
+	SoldOut = 4,
+	NotHave = 2
 }
 local ComposePlaceState = {
+	Placeable = 1,
 	AreaNotMatch = 3,
-	NotCollected = 2,
-	Placeable = 1
+	NotCollected = 2
 }
 
 HomelandItemListComponent.FavoriteTypeIndex = 99
@@ -460,9 +460,9 @@ function HomelandItemListComponent:initView()
 
 			pg.me:saveOtherHomeBlueprint(code, HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION)
 		end, nil, {
+			errorHide = true,
 			noSensitiveWordsCheck = true,
 			inputTitle = "HOMELAND_COMPOSE_INPUT_COMBINATION_CODE",
-			errorHide = true,
 			characterLimit = HomeBlueprintConst.DEFAULT_CONFIG.blueprintCodeLength or 8
 		})
 	end
@@ -472,8 +472,8 @@ function HomelandItemListComponent:initView()
 		button.draggable = false
 
 		LuaUIUtils.renderHomePetHead(button, data, nil, {
-			showEventState = true,
 			hideWorkState = true,
+			showEventState = true,
 			showAppearanceTags = data.areaId == Const.HOMELAND_AREA_TYPE.BUILD
 		})
 		self:renderHomePetInfo(button, data)
@@ -507,11 +507,7 @@ function HomelandItemListComponent:initView()
 end
 
 function HomelandItemListComponent:resetItemListExpand()
-	if pg.game.input:isUsingGamepad() and not self.isFurnitureStore then
-		self:setExpand(false)
-	else
-		self:setExpand(true)
-	end
+	self:setExpand(true)
 end
 
 function HomelandItemListComponent:renderItemList(item, index, data, isItemList)
@@ -551,7 +547,7 @@ function HomelandItemListComponent:renderItemList(item, index, data, isItemList)
 
 	icon.url = data.icon
 
-	if data.state == ItemOwnState.Normal or data.state == ItemOwnState.CanBuy then
+	if data.state == ItemOwnState.Normal or data.state == ItemOwnState.CanBuy or data.showEmptyStock then
 		item:TryChangePage("state", 0)
 
 		item.draggable = not self.isFurnitureStore
@@ -735,6 +731,47 @@ function HomelandItemListComponent:setOwnListNavBlocked(list, blocked, focusStat
 	if focusState then
 		list:SetNavGroupItemFocusStateOverride(true, focusState)
 	end
+end
+
+function HomelandItemListComponent:tryReturnFromGamepadFoldList()
+	local nav = pg.global.navMgr
+
+	if not pg.game.input:isUsingGamepad() or not self.isExpand or not nav or nav:IsInModalGroup() or nav.CurrentFocusedGroupName ~= "ListItemFold" then
+		return false
+	end
+
+	local _, foldListPage = self.uWidget:TryGetCurrentPage("FoldList")
+
+	if foldListPage ~= 1 or not NotNil(self.itemList) then
+		return false
+	end
+
+	local focusRestored = false
+	local index = self.itemListSelectedIndex
+
+	if index and index >= 0 and index < self.itemList.itemCount then
+		self.itemList:RedirectToCenter(index, false, true)
+
+		local found, item = self.itemList:TryGetChildAt(index)
+
+		if found and NotNil(item) then
+			focusRestored = nav:FocusItem(item, CS.XGUI.Navigation.FocusEntryMode.Restore)
+		end
+	end
+
+	if not focusRestored and not nav:FocusItemInThis(self.itemList, CS.XGUI.Navigation.FocusEntryMode.Restore) then
+		nav:ClearFocus()
+	end
+
+	self.showFoldList = false
+
+	self.uWidget:TryChangePage("FoldList", 0)
+
+	if NotNil(self.itemFoldUPopupForm) then
+		self.itemFoldUPopupForm:ClosePopUpForm()
+	end
+
+	return true
 end
 
 function HomelandItemListComponent:setExpand(isExpand)
@@ -2067,7 +2104,7 @@ function HomelandItemListComponent:onSearchBtnClick()
 end
 
 function HomelandItemListComponent:checkTypeValid(homeObjectData, templateId)
-	if not ClientHomelandUtils.isFurnitureAvailableInArea(templateId) then
+	if ClientHomelandUtils.isFurnitureBlacklisted(templateId) or not ClientHomelandUtils.isFurnitureAvailableInArea(templateId) then
 		return false
 	end
 
@@ -2125,10 +2162,7 @@ function HomelandItemListComponent:getItemInfo(itemId)
 		elseif not self.isFurnitureStore then
 			state = ItemOwnState.NotHave
 
-			local maxNum = self.ctrl:getOrnamentBuyMaxPlaceNum(itemId)
-			local canBuyMore = maxNum > self.ctrl:getOrnamentPlaceIdCurPlaceNum(itemId)
-
-			if canBuyMore and self.curType ~= self.ItemTypeIndex and not releaseState.isOffShelf then
+			if self.curType ~= self.ItemTypeIndex and not releaseState.isOffShelf then
 				state = ItemOwnState.CanBuy
 			end
 		end
@@ -2141,6 +2175,13 @@ function HomelandItemListComponent:getItemInfo(itemId)
 		lockText = unlockState.lockText
 	end
 
+	local showEmptyStock = false
+
+	if state == ItemOwnState.CanBuy and ClientHomelandUtils.getFurnitureBuyQuota(itemId) == 0 then
+		state = ItemOwnState.NotHave
+		showEmptyStock = homeObjectData.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.BUY or homeObjectData.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.REDEEM
+	end
+
 	local numCurrent = itemCount
 	local curType, curLevel = Utils.getHomeOrnamentCurLevelInfo(itemId)
 	local iconUrl, levelText, infoText
@@ -2150,7 +2191,7 @@ function HomelandItemListComponent:getItemInfo(itemId)
 	elseif releaseState.isOffShelf and not releaseState.isReleaseTimeOffShelf and (self.isFurnitureStore or itemCount <= 0) then
 		state = ItemOwnState.SoldOut
 		infoText = pg.getGameString("HOMELAND_ITEM_SOLD_OUT")
-	elseif self.isFurnitureStore and self.ctrl:getOrnamentPlaceIdCurPlaceNum(itemId) >= self.ctrl:getOrnamentMaxPlaceNum(itemId) then
+	elseif self.isFurnitureStore and ClientHomelandUtils.getFurnitureBuyQuota(itemId) == 0 then
 		state = ItemOwnState.SoldOut
 		infoText = pg.getGameString("HOMELAND_ITEM_SOLD_OUT")
 	elseif homeObjectData.getWay == 1 then
@@ -2242,7 +2283,7 @@ function HomelandItemListComponent:getItemInfo(itemId)
 	local numTextInfo
 
 	if not self.isFurnitureStore then
-		if itemCount > 0 or self.curType == self.ItemTypeIndex then
+		if itemCount > 0 or self.curType == self.ItemTypeIndex or showEmptyStock then
 			numTextInfo = itemCount
 			iconUrl = AddressDataConst.HOME_ITEM_STORED
 		else
@@ -2262,6 +2303,7 @@ function HomelandItemListComponent:getItemInfo(itemId)
 		itemId = itemId,
 		name = pg.getLocalizationText(homeObjectData.name) or "",
 		state = state,
+		showEmptyStock = showEmptyStock,
 		iconUrl = iconUrl,
 		numText = numTextInfo,
 		quality = itemData.quality,

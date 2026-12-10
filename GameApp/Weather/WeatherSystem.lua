@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Weather\\WeatherSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Weather\\WeatherSystem.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -16,6 +16,8 @@ local WeatherData = require("Data.weather_data")
 local TimerManager = require("Core.Timer.TimerManager")
 local SandboxConst = require("Common.Const.SandboxConst")
 local TriggerConst = require("Common.Const.TriggerConst")
+local EventConst = require("Common.Const.EventConst")
+local AddressDataConst = require("Const.AddressDataConst")
 local WeatherSystem = Class.LightClass("WeatherSystem", SystemBase)
 
 function WeatherSystem:onCtor()
@@ -24,6 +26,14 @@ function WeatherSystem:onCtor()
 	self.sunWeatherId = 1
 	self.todTimes = {}
 	self.clientWeatherReasonKey = nil
+	self.clientAudioWeatherId = nil
+	self.clientAudioWeatherReasonKey = nil
+	self.areaForceWeatherReasonKey = "areaForceWeather"
+	self.arkDay = 9
+	self.arkNight = 22
+	self.dayNightSwitchTime = 5
+	self.dayNightSwitchDeltaTime = 0.1
+	self.curDayNightSwitchTime = 0
 end
 
 function WeatherSystem:onInit()
@@ -37,6 +47,7 @@ function WeatherSystem:onClear()
 
 	self:clearWeatherTimers()
 	self:clearClientWeather()
+	self:clearClientAudioWeather()
 end
 
 function WeatherSystem:onDestroy()
@@ -45,10 +56,12 @@ function WeatherSystem:onDestroy()
 
 	self:clearWeatherTimers()
 	self:clearClientWeather()
+	self:clearClientAudioWeather()
 end
 
 function WeatherSystem:onSceneLoaded(sceneId, sceneName)
 	self:refreshWeather()
+	self:refreshTideState()
 end
 
 function WeatherSystem:onSceneUnloaded(sceneId, sceneName)
@@ -72,9 +85,15 @@ function WeatherSystem:enterArea(areaId)
 
 		self.areaTimePeriodOrder[#self.areaTimePeriodOrder + 1] = areaId
 	end
+
+	if areaData and areaData.forceWeatherId and areaData.forceWeatherId > 0 then
+		self:setClientWeather(areaData.forceWeatherId, self.areaForceWeatherReasonKey)
+		self:setClientAudioWeather(areaData.forceWeatherId, self.areaForceWeatherReasonKey)
+	end
 end
 
 function WeatherSystem:exitArea(areaId)
+	local areaData = pg.me.space and pg.me.space:getAreaData(areaId)
 	local oldTimePeriod = self:getTimePeriod()
 	local isCurrentArea = self.areaTimePeriodOrder[#self.areaTimePeriodOrder] == areaId
 
@@ -89,11 +108,18 @@ function WeatherSystem:exitArea(areaId)
 			pg.space:timePeriodSwitch(timePeriod)
 		end
 	end
+
+	if areaData and areaData.forceWeatherId and areaData.forceWeatherId > 0 then
+		self:resetClientWeather(self.areaForceWeatherReasonKey)
+		self:resetClientAudioWeather(self.areaForceWeatherReasonKey)
+	end
 end
 
 function WeatherSystem:exitAllArea()
 	self.areaTimePeriod = {}
 	self.areaTimePeriodOrder = {}
+
+	clientLevelUtils.notifyEcsTemperature()
 end
 
 function WeatherSystem:hasAreaTimePeriod()
@@ -152,6 +178,8 @@ function WeatherSystem:refreshCurrentWeather()
 		end
 	end
 
+	clientLevelUtils.notifyEcsTemperature()
+
 	self.lastBlockId = blockId
 	self.lastWeatherId = weatherId
 
@@ -204,6 +232,12 @@ function WeatherSystem:initWeatherEffects(weatherId, meteorologyId)
 end
 
 function WeatherSystem:notifyWeatherChange(oldWeatherId, weatherId, blockId, isInitial)
+	if pg.global and pg.global.eventEmitter then
+		pg.global.eventEmitter:emit(EventConst.ON_CURRENT_AREA_WEATHER_REFRESH, {
+			weatherId = weatherId
+		})
+	end
+
 	local space = pg.space
 	local isHomeland = space:isHomeland()
 
@@ -250,16 +284,63 @@ function WeatherSystem:clearClientWeather()
 	self.clientWeatherReasonKey = nil
 end
 
+function WeatherSystem:clearClientAudioWeather()
+	self.clientAudioWeatherId = nil
+	self.clientAudioWeatherReasonKey = nil
+end
+
+function WeatherSystem:getClientAudioWeatherId()
+	return self.clientAudioWeatherId
+end
+
+function WeatherSystem:refreshClientWeatherAudio()
+	if not pg.game or not pg.game.audio then
+		return
+	end
+
+	local blockId = self.lastBlockId or 0
+
+	blockId = pg.game.map and pg.game.map:getCurBlockAreaId() or blockId
+
+	pg.game.audio:refreshWeatherInfo(blockId)
+end
+
+function WeatherSystem:setClientAudioWeather(weatherId, reasonKey)
+	if WeatherData[weatherId] == nil then
+		return
+	end
+
+	self.clientAudioWeatherId = weatherId
+	self.clientAudioWeatherReasonKey = reasonKey
+
+	self:refreshClientWeatherAudio()
+end
+
+function WeatherSystem:resetClientAudioWeather(reasonKey)
+	if self.clientAudioWeatherReasonKey == nil or self.clientAudioWeatherReasonKey ~= reasonKey then
+		return
+	end
+
+	self.clientAudioWeatherId = nil
+	self.clientAudioWeatherReasonKey = nil
+
+	self:refreshClientWeatherAudio()
+end
+
 function WeatherSystem:clearWeatherTimers()
 	self.lastWeatherId = nil
 	self.lastBlockId = nil
 
 	if self.blockTimer then
 		TimerManager.removeTimer(self.blockTimer)
+
+		self.blockTimer = nil
 	end
 
 	if self.initTimer then
 		TimerManager.removeTimer(self.initTimer)
+
+		self.initTimer = nil
 	end
 end
 
@@ -305,6 +386,73 @@ function WeatherSystem:changeTodTime(hour, min, timePeriod)
 	end
 end
 
+function WeatherSystem:refreshArkDayNight(isInit)
+	local timePeriod = pg.timePeriod
+	local endTime = self.arkDay
+
+	if timePeriod == Const.TimePeriod.Night then
+		endTime = self.arkNight
+	end
+
+	if isInit then
+		appFacade.pipelineManager:OnChangeTime(endTime, 0, timePeriod, true)
+	else
+		self.dayNightSwitchEffectTaskId = pg.global.resMgr:GetInstanceFromCacheByLua(AddressDataConst.DayNightSwitchEffect, function(obj, customData)
+			if not pg.game.cutscene:isInCutsceneState() then
+				if timePeriod == Const.TimePeriod.Night then
+					pg.game.audio:triggerEvent("VOX_Chapter00_Announcer_01")
+				else
+					pg.game.audio:triggerEvent("VOX_Chapter00_Announcer_02")
+				end
+			end
+
+			self.dayNightSwitchEffectCtrl = obj:GetComponent("TechHexController")
+
+			self.dayNightSwitchEffectCtrl:Play(function()
+				if not pg.game.cutscene:isInCutsceneState() then
+					pg.game.audio:playEvent("SFX_2D_Ark_DayNightSwitch")
+				end
+
+				appFacade.pipelineManager:OnChangeTime(endTime, 0, timePeriod, true)
+			end, function()
+				pg.global.resMgr:RemoveInstanceToCache(self.dayNightSwitchEffectCtrl.gameObject)
+
+				self.dayNightSwitchEffectCtrl = nil
+			end)
+		end)
+	end
+end
+
+function WeatherSystem:switchArkDayNight(dayNightState, playSound)
+	self.dayNightSwitchEffectTaskId = pg.global.resMgr:GetInstanceFromCacheByLua(AddressDataConst.DayNightSwitchEffect, function(obj, customData)
+		if playSound == 1 and not pg.game.cutscene:isInCutsceneState() then
+			if dayNightState == 0 then
+				pg.game.audio:triggerEvent("VOX_Chapter00_Announcer_02")
+			else
+				pg.game.audio:triggerEvent("VOX_Chapter00_Announcer_01")
+			end
+		end
+
+		self.dayNightSwitchEffectCtrl = obj:GetComponent("TechHexController")
+
+		self.dayNightSwitchEffectCtrl:Play(function()
+			if not pg.game.cutscene:isInCutsceneState() then
+				pg.game.audio:playEvent("SFX_2D_Ark_DayNightSwitch")
+			end
+
+			if dayNightState == 0 then
+				appFacade.pipelineManager:OnChangeTime(self.arkDay, 0, Const.TimePeriod.Day, true)
+			else
+				appFacade.pipelineManager:OnChangeTime(self.arkNight, 0, Const.TimePeriod.Night, true)
+			end
+		end, function()
+			pg.global.resMgr:RemoveInstanceToCache(self.dayNightSwitchEffectCtrl.gameObject)
+
+			self.dayNightSwitchEffectCtrl = nil
+		end)
+	end)
+end
+
 function WeatherSystem:getCurTodTime()
 	local res
 
@@ -320,6 +468,7 @@ end
 function WeatherSystem:backToHome()
 	self:clearWeatherTimers()
 	self:clearClientWeather()
+	self:clearClientAudioWeather()
 	self:applyWeatherProfile(self.sunWeatherId)
 end
 

@@ -1,8 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_GroupBehav_10431Carry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_GroupBehav_10431Carry.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local CTRConst = require("Common.AICt.CTRConst")
 local _M = {}
+
+_M.version = 73
+
 local _C = CTHelper.SafeCall
 local _P = CTHelper.DoPatrolBehavior
 local _A = CTHelper.DoAction

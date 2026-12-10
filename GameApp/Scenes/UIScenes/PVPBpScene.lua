@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PVPBpScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PVPBpScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -15,10 +15,10 @@ local CameraConst = require("GameApp.Camera.CameraConst")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PVP_STATE = {
-	BP = 1,
 	NONE = 0,
 	FINISHED = 3,
-	LOADING = 2
+	LOADING = 2,
+	BP = 1
 }
 
 function PVPBpScene:onCtor()
@@ -287,7 +287,7 @@ function PVPBpScene:startLoading(matchInfos)
 end
 
 function PVPBpScene:endLoading()
-	pg.game.loading:onProgressFinished()
+	pg.game.pvp:onProgressFinished()
 
 	self.state = PVP_STATE.FINISHED
 

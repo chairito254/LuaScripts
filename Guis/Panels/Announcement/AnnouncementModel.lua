@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Announcement\\AnnouncementModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Announcement\\AnnouncementModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIModel = require("Guis.UIModel")
@@ -363,12 +363,12 @@ function AnnouncementModel:translateAllAnnouncementTitles(callback)
 	end
 end
 
-function AnnouncementModel:getAnnouncementData(opentype, silent, selectedServerName)
+function AnnouncementModel:getAnnouncementData(opentype, silent, selectedServerName, fromLogin)
 	self.isOpen = opentype
 	self.opentype = opentype
 	self.silentRefresh = silent or false
 
-	self:reqAnnouncementList(selectedServerName)
+	self:reqAnnouncementList(selectedServerName, fromLogin)
 end
 
 function AnnouncementModel:getAnnouncementLang()
@@ -377,17 +377,17 @@ function AnnouncementModel:getAnnouncementLang()
 	return announcementLanguage or "zh-cn"
 end
 
-function AnnouncementModel:reqAnnouncementList(selectedServerName)
+function AnnouncementModel:reqAnnouncementList(selectedServerName, fromLogin)
 	local isCn = ClientConfigAppCountry == "cn"
 
-	if SDKLoginConfig.isEnabled() then
+	if ClientUtils.isPublicClient() then
 		ANNOUNCEMENT_LIST_HOST = isCn and "announcement-web.funplus.com.cn" or "announcement-web.funplus.com"
-
-		if not UNITY_PS5 or not self.silentRefresh then
-			csSDKManager.PatchFlowSDKLog(30005, "", "", "")
-		end
 	else
 		ANNOUNCEMENT_LIST_HOST = isCn and "announcement-web-stage.funplus.com.cn" or "announcement-web-stage.funplus.com"
+	end
+
+	if SDKLoginConfig.isEnabled() and fromLogin and (not UNITY_PS5 or not self.silentRefresh) then
+		csSDKManager.PatchFlowSDKLog(30005, "", "", "")
 	end
 
 	self:resetTranslationCache()
@@ -445,23 +445,25 @@ end
 function AnnouncementModel:getRequestBody(selectedServerName)
 	local isCn = ClientConfigAppCountry == "cn"
 	local me = pg.me
+	local sdkManager = pg.global and pg.global.sdkManager
+	local trackingProperties = sdkManager and sdkManager:getTrackingProperties()
 	local info = {
-		iswebpreview = true,
-		sub_channel = "",
 		page_size = 10,
 		page_index = 1,
+		iswebpreview = true,
 		type = 2,
 		ssl = true,
 		game_project = self:getGameProject(),
 		os = self:getCurPlatform(),
-		channel = self:getCurChannelID(),
+		channel = self:getCurPkgChannel() or "",
 		country = isCn and "CN" or "EN",
 		lang = self:getAnnouncementLang(),
 		version = self:getFullVersion() or "1",
 		server_id = tostring(self:getServerIndex(selectedServerName)),
+		sub_channel = tostring(trackingProperties and trackingProperties.sub_channel_id or ""),
 		player_level = me and me.level and tostring(me.level) or "",
 		role_id = me and me.uid and tostring(me.uid) or "",
-		package_id = self:getCurPkgChannel() or ""
+		package_id = tostring(trackingProperties and trackingProperties.package_id or "")
 	}
 
 	return info

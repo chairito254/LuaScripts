@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpPetSet\\PvpPetSetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpPetSet\\PvpPetSetCtrl.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local NoticeDef = require("Common.NoticeDef")
@@ -19,9 +19,9 @@ PvpPetSetCtrl.messages = {
 	}
 }
 PvpPetSetCtrl.CALLBACK_TYPE = {
-	STRENGTHEN_POINT_UPDATE = 3,
 	SKILL_UPDATE = 2,
-	FEATURE_UPDATE = 1
+	FEATURE_UPDATE = 1,
+	STRENGTHEN_POINT_UPDATE = 3
 }
 
 function PvpPetSetCtrl:onCreate(info)

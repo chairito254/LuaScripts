@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Spectate\\Component\\SpectateTeamInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Spectate\\Component\\SpectateTeamInfoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -64,15 +64,16 @@ function SpectateTeamInfoComponent:ctor(ctrl)
 end
 
 function SpectateTeamInfoComponent:initView()
-	self.view.teamPanelUContainer:LoadDefaultUrlManually(function(widget)
-		self.teamInfoComponent = TeamUIComponent.new(self, self.view.teamPanelUContainer.content.transform, {
-			needLoadRes = false,
-			compName = HudSplicingCfg.componentName.team
-		})
+	self.teamInfoComponent = TeamUIComponent.new(self, self.view.teamPanelUContainer.transform, {
+		loadOnDemand = true,
+		isAutoLoad = false,
+		isContainer = true,
+		needLoadRes = false,
+		compName = HudSplicingCfg.componentName.team
+	})
 
-		self:onTeamMatchedStatusChange()
-		self:refreshTeamInfo()
-	end)
+	self:onTeamMatchedStatusChange()
+	self:refreshTeamInfo()
 end
 
 function SpectateTeamInfoComponent:onTeamMatchedStatusChange()

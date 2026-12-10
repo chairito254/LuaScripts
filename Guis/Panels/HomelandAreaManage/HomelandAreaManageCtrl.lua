@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandAreaManage\\HomelandAreaManageCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandAreaManage\\HomelandAreaManageCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandAreaManageCtrl")
 local MessageName = require("Const.MessageName")
@@ -28,6 +28,10 @@ HomelandAreaManageCtrl.RIGHT_PANEL_NAV_GROUPS = {
 	PanelRight = true
 }
 HomelandAreaManageCtrl.messages = {
+	[MessageName.CURRENCY_CHANGE] = {
+		"onCurrencyChanged",
+		true
+	},
 	[MessageName.HOMELAND_AREA_LOCK_STATE_CHANGED] = {
 		"onAreaLockStateChanged",
 		true
@@ -102,6 +106,10 @@ function HomelandAreaManageCtrl:refreshConsoleBarState()
 	local canGo = HomelandAreaManageCtrl.RIGHT_PANEL_NAV_GROUPS[navMgr.CurrentFocusedGroupName] == true
 
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canGo", canGo)
+end
+
+function HomelandAreaManageCtrl:onCurrencyChanged()
+	self.view.listCurrencyUList:RefreshList()
 end
 
 function HomelandAreaManageCtrl:getCurrencyData()

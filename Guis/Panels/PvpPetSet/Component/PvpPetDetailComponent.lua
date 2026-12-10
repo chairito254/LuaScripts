@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpPetSet\\Component\\PvpPetDetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpPetSet\\Component\\PvpPetDetailComponent.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
@@ -576,7 +576,7 @@ function PvpPetDetailComponent:refreshSkillList(data)
 			ClientTextUtils.setText(self.skillPresetName, ClientTextUtils.concatByLanguage(pg.getGameString("ABILITY_PLAN"), data.serverData.curAbilityPreset))
 		else
 			local petInfo = pg.me:getPetInfo(data.id)
-			local presetName = petInfo.abilityPresetMap[petInfo.curAbilityPreset].name
+			local presetName = ClientTextUtils.removeRichText(petInfo.abilityPresetMap[petInfo.curAbilityPreset].name)
 
 			if presetName and presetName ~= "" then
 				ClientTextUtils.setText(self.skillPresetName, presetName)
@@ -701,8 +701,8 @@ end
 
 function PvpPetDetailComponent:onSkillClick(petId)
 	LuaUIUtils.tryOpenPetCultivateUI({
-		onlyShowSkillPage = true,
 		notPetManagement = true,
+		onlyShowSkillPage = true,
 		petId = petId,
 		pvpFailMode = not self.ctrl.context.isRogue and pg.game.pvp:isFairMode(),
 		toPage = Const.PetCulPageIndex2Name[Const.PetCulPages.SKILL]

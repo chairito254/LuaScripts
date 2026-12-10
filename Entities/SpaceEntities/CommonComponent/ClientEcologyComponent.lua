@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEcologyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEcologyComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -112,6 +112,42 @@ function ClientEcologyComponent:getDebugEntityTags()
 	end
 
 	return list
+end
+
+function ClientEcologyComponent:debugAddEntityTag(tagName)
+	if type(tagName) ~= "string" then
+		return
+	end
+
+	Utils.addEntityTag(self, tagName)
+end
+
+function ClientEcologyComponent:debugRemoveEntityTag(tagName)
+	if type(tagName) ~= "string" then
+		return
+	end
+
+	Utils.removeEntityTag(self, tagName)
+end
+
+local _debugAllEntityTagNames
+
+function ClientEcologyComponent:getDebugAllEntityTagNames()
+	if _debugAllEntityTagNames == nil then
+		local list = {}
+
+		for name, data in pairs(EntityTagData) do
+			if type(name) == "string" and type(data) == "table" and data.value ~= nil then
+				list[#list + 1] = name
+			end
+		end
+
+		table.sort(list)
+
+		_debugAllEntityTagNames = list
+	end
+
+	return _debugAllEntityTagNames
 end
 
 return ClientEcologyComponent

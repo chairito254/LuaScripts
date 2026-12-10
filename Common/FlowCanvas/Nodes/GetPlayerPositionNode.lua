@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\GetPlayerPositionNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\GetPlayerPositionNode.lua
 
 local Class = require("Core.Framework.Class")
 local FlowNode = require("Common.FlowCanvas.Nodes.FlowNode")
@@ -23,16 +23,16 @@ function GetPlayerPositionNode:Get_Value_Position(context)
 
 	if not player or not Utils.isPlayer(player) or not player.getPosition then
 		return {
+			z = 0,
 			y = 0,
-			x = 0,
-			z = 0
+			x = 0
 		}
 	end
 
 	return player:getPosition() or {
+		z = 0,
 		y = 0,
-		x = 0,
-		z = 0
+		x = 0
 	}
 end
 

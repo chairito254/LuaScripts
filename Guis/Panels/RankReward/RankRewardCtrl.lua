@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankReward\\RankRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankReward\\RankRewardCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -13,6 +13,10 @@ local RankRewardCtrl = Class.LightClass("RankRewardCtrl", UICtrl)
 RankRewardCtrl.messages = {
 	[MessageName.RANK_DATA_UPDATED] = {
 		"onRankDataUpdated",
+		true
+	},
+	[MessageName.SELF_RANK_DATA_UPDATED] = {
+		"onSelfRankDataUpdated",
 		true
 	},
 	[MessageName.RANK_TIME_DATA_UPDATED] = {
@@ -96,7 +100,7 @@ function RankRewardCtrl:renderTabItem(button, data)
 end
 
 function RankRewardCtrl:refreshRewardList(data)
-	self.view.listUList:SetList(self.model:getRewardList(data.rewardId, self.currentRank))
+	self.view.listUList:SetList(self.model:getRewardList(data.rewardId, self.currentRank, self.currentPercentile))
 
 	local rewardData = RankRewardData[data.rewardId]
 
@@ -150,6 +154,7 @@ function RankRewardCtrl:refreshCurrentRank()
 	local selfRankData = pg.game.rank:getCachedSelfRankData(self.rankId, self.tab1, self.tab2)
 
 	self.currentRank = selfRankData and selfRankData.Rank or 0
+	self.currentPercentile = selfRankData and selfRankData.Percentile
 end
 
 function RankRewardCtrl:getRewardTabList(rewardIds)
@@ -171,6 +176,15 @@ function RankRewardCtrl:getRewardTabList(rewardIds)
 end
 
 function RankRewardCtrl:onRankDataUpdated(rankId)
+	if self.rankId ~= rankId then
+		return
+	end
+
+	self:refreshCurrentRank()
+	self:refreshRewardList(self.view.listTab3thUList.selectedItem)
+end
+
+function RankRewardCtrl:onSelfRankDataUpdated(rankId)
 	if self.rankId ~= rankId then
 		return
 	end

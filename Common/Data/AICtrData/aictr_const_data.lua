@@ -1,8 +1,21 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\aictr_const_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\aictr_const_data.lua
 
 local CTRConst = require("Common.AICt.CTRConst")
 local data = {
 	puppet_data = {
+		petPrototypeId = "int",
+		id = "int",
+		functionId = "string",
+		beFollowMode = "int",
+		ArriveRainShelterDialogId = "int",
+		GotoRainShelterDialogId = "int",
+		reactionRainPRTag = "string",
+		reactionRainBehav = "string",
+		baseFormPet = "int",
+		enterWaterDeathDepthRatio = "float",
+		catchFailureBehavType = "string",
+		sleepRPTag = "string",
+		sleepDayTime = "int",
 		mimicryType = "int",
 		mimicryOutBySkillElementList = "LuaTableTp",
 		mimicryOutByChemList = "LuaTableTp",
@@ -18,25 +31,14 @@ local data = {
 		partnerEnterCombatDis = "float",
 		partnerEnterCombatType = "int",
 		ethnicGroup = "int",
-		bornState = "string",
-		petPrototypeId = "int",
-		id = "int",
-		beFollowMode = "int",
-		ArriveRainShelterDialogId = "int",
-		GotoRainShelterDialogId = "int",
-		reactionRainPRTag = "string",
-		reactionRainBehav = "string",
-		baseFormPet = "int",
-		enterWaterDeathDepthRatio = "float",
-		catchFailureBehavType = "string",
-		sleepRPTag = "string",
-		sleepDayTime = "int"
+		bornState = "string"
 	},
 	pet_data = {
-		ethnicGroup = "int",
-		beFollowMode = "int",
 		petPrototypeId = "int",
-		baseFormPet = "int"
+		baseFormPet = "int",
+		functionId = "string",
+		beFollowMode = "int",
+		ethnicGroup = "int"
 	},
 	getLogicState = {
 		"LOCOMOTION",
@@ -54,22 +56,22 @@ local data = {
 	getAnimState = {
 		Behav_Happy = {
 			{
-				name = "result",
-				value = "Behav_Happy"
+				value = "Behav_Happy",
+				name = "result"
 			}
 		},
 		Behav_Eat = {
 			{
-				name = "1_start",
-				value = "Behav_EatStart"
+				value = "Behav_EatStart",
+				name = "1_start"
 			},
 			{
-				name = "2_loop",
-				value = "Behav_EatLoop"
+				value = "Behav_EatLoop",
+				name = "2_loop"
 			},
 			{
-				name = "3_end",
-				value = "Behav_EatEnd"
+				value = "Behav_EatEnd",
+				name = "3_end"
 			}
 		}
 	},
@@ -81,13 +83,13 @@ local data = {
 	},
 	repeatTrigger = {
 		eventTrigger = {
-			PercpetEntityReactionTrigger = "interactBehav",
-			CommonClientMsgTrigger = "suffix",
-			Event_PER_ = "interactBehav",
 			LevelMsgTrigger = "in_filtKey",
 			GBPMsg_Common = "suffix",
 			Event_Ability_ = "suffix",
 			GBPMsg_ResPoint = "suffix",
+			Event_PER_ = "interactBehav",
+			PercpetEntityReactionTrigger = "interactBehav",
+			CommonClientMsgTrigger = "suffix",
 			PlayerVarChangeTrigger = "in_filtKey"
 		},
 		messageTrigger = {}

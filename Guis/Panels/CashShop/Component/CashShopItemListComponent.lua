@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopItemListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopItemListComponent.lua
 
 local Class = require("Core.Framework.Class")
 local CashShopContainerComponent = require("Guis.Panels.CashShop.Component.CashShopContainerComponent")
@@ -21,7 +21,7 @@ function CashShopItemListComponent:findObjects()
 
 	CashShopContainerComponent.findObjects(self)
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self._subContainers = {
 		[CashShopConst.ShopItemType.DETAILS] = {
@@ -280,9 +280,9 @@ function CashShopItemListComponent:refreshPlayerPanel(data)
 	self.avatarFrameUImage2.url = headFrameCfg and headFrameCfg.res or ""
 
 	ClientTextUtils.setText(self.txtPlayerLv, pg.me.level or 0)
-	ClientTextUtils.setText(self.playerNameUBaseText, pg.me.nickname or "")
+	ClientTextUtils.setText(self.playerNameUBaseText, ClientTextUtils.removeRichText(pg.me.nickname))
 
-	local signature = pg.me.showSignature or ""
+	local signature = ClientTextUtils.removeRichText(pg.me.showSignature)
 
 	ClientTextUtils.setText(self.playerSignUBaseText, signature == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or signature)
 

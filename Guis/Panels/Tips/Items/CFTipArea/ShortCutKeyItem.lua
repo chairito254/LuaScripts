@@ -1,9 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CFTipArea\\ShortCutKeyItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CFTipArea\\ShortCutKeyItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseAreaItem = require("Guis.Panels.Tips.Items.BaseAreaItem")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientConst = require("Const.ClientConst")
+local HotkeyConst = require("Const.HotkeyConst")
+local SettingFuncListData = require("Data.setting_func_list_data")
 local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -367,6 +369,20 @@ end
 
 function ShortCutKeyItem:_getShortcutData(state)
 	local shortcutData = LuaUIUtils.getShortcutDataByState(state)
+
+	if state == "HudFly" then
+		local input, setting = pg.game.input, pg.game.setting
+		local reset = SettingFuncListData[126]
+
+		if input:isUsingGamepad() and input:isPs5FlightMotionPlatformAvailable() and setting and setting:getPS5FlightGyroEnabled() and reset and reset.name and reset.buttonFunc and reset.buttonFunc[1] == "ps5FlightGyroCalibrate" then
+			shortcutData[#shortcutData + 1] = {
+				actionPaths = {
+					HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth
+				},
+				desc = reset.name
+			}
+		end
+	end
 
 	if not string.startsWith(state or "", HUD_TRANSFORM_MODE_PREFIX) then
 		return shortcutData

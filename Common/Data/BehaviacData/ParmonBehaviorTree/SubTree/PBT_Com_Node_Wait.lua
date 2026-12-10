@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Node_Wait.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Node_Wait.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,15 +6,15 @@ local PBT_Com_Node_Wait = {
 	behavior = {
 		useForRoute = false,
 		agenttype = "CombatAgent",
-		version = 6,
 		name = "ParmonBehaviorTree/SubTree/PBT_Com_Node_Wait",
+		version = 6,
 		properties = {},
 		pars = {
 			{
 				type = "float",
 				const = 0,
-				name = "tWaitTime",
-				value = "0"
+				value = "0",
+				name = "tWaitTime"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainCtrl.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -110,7 +110,7 @@ function WorkShopCostumeStainCtrl:addListener()
 			AvatarShareService.exportClothes()
 		end
 
-		local uploadText = self.view.uploadUButton.transform:Find("Text"):GetComponent("USDFText")
+		local uploadText = self.view.transform:GetComponent("ObjectReference"):GetRefValue("uploadTextUSDFText")
 
 		ClientTextUtils.setText(uploadText, pg.getGameString("AVATAR_SAVE_CODE"))
 	end
@@ -122,17 +122,13 @@ function WorkShopCostumeStainCtrl:addListener()
 			AvatarShareService.openImportPanel(AvatarShareService.SHARE_TYPE.CLOTHES)
 		end
 
-		local downloadText = self.view.downloadUButton.transform:Find("Btn/Text"):GetComponent("USDFText")
+		local downloadText = self.view.transform:GetComponent("ObjectReference"):GetRefValue("downloadTextUSDFText")
 
 		ClientTextUtils.setText(downloadText, pg.getGameString("AVATAR_SHARE_CODE"))
 	end
 end
 
 function WorkShopCostumeStainCtrl:onDestroy()
-	if self.avatarScene then
-		self.avatarScene:setPlayerModelLod0Enabled(self.uid, false)
-	end
-
 	UICtrl.onDestroy(self)
 
 	self.avatarScene = nil
@@ -154,10 +150,6 @@ end
 
 function WorkShopCostumeStainCtrl:onShow()
 	self.model:initAvatarSceneData()
-
-	self.avatarScene = self.model.avatarScene
-
-	self.avatarScene:setPlayerModelLod0Enabled(self.uid, true)
 	self.model.avatarScene:registerGesture(self.uid, {
 		maskRayBoxTrans = self.view.maskRayBoxTrans
 	})
@@ -336,7 +328,7 @@ function WorkShopCostumeStainCtrl:onSelectItem(button)
 	elseif self.selectSimpleDye then
 		self.model:selectSimpleDyeHighLight(self.selectSimpleDye.matName)
 	elseif self.selectSecondUV then
-		self.model:selectSecondUVHighLight(self.selectSecondUV.matName)
+		self.model:selectSecondUVHighLight(self.selectSecondUV.matName, self.selectSecondUV.partIndex)
 	else
 		self.model:selectAreaHighLight(self.selectAreaIdx)
 	end

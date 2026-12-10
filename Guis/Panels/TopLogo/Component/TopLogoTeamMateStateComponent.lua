@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoTeamMateStateComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoTeamMateStateComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -17,7 +17,7 @@ function TopLogoTeamMateStateComponent.resolveStateFromEntity(entity)
 		return UIConst.TOPLOGO_TEAM_MATE_STATE.AID
 	end
 
-	if entity.life == Const.LIFE_FALLEN then
+	if entity.fallenEggMode or entity.life == Const.LIFE_FALLEN then
 		return UIConst.TOPLOGO_TEAM_MATE_STATE.FALLEN
 	end
 
@@ -98,7 +98,9 @@ function TopLogoTeamMateStateComponent:onTopLogoCompVisibleChanged(visible)
 					return
 				end
 
-				if self.stateType == UIConst.TOPLOGO_TEAM_MATE_STATE.AID then
+				if self.stateType == UIConst.TOPLOGO_TEAM_MATE_STATE.AID and self.entity.fallenEggMode then
+					self.sliderUSlider.value = self.entity:getFallenEggAidRatio()
+				elseif self.stateType == UIConst.TOPLOGO_TEAM_MATE_STATE.AID then
 					if self.fallenAidDuration == nil then
 						self.fallenAidDuration = self.entity.fallenAidEndTime - self.entity:getGameTime()
 					end
@@ -123,7 +125,7 @@ function TopLogoTeamMateStateComponent:onTopLogoCompVisibleChanged(visible)
 			self.timerId = nil
 		end
 
-		if self.entity:FALLEN_AID_ST() then
+		if not self.entity.fallenEggMode and self.entity:FALLEN_AID_ST() then
 			pg.me:serverMsgNoGC("RPC_CS_StopFallenAid", self.entity.actorId)
 		end
 	end

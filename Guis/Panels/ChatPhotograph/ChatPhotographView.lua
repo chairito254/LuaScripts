@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChatPhotograph\\ChatPhotographView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChatPhotograph\\ChatPhotographView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -10,6 +10,7 @@ function ChatPhotographView:findObjects()
 	self.btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	self.photoUImage = objectReference:GetRefValue("photoUImage")
 	self.adaptationBoxUXAdaptionRect = objectReference:GetRefValue("adaptationBoxUXAdaptionRect")
+	self.maskRectTransform = objectReference:GetRefValue("maskRectTransform")
 	self.textUidUBaseText = objectReference:GetRefValue("textUidUBaseText")
 	self.textCreatorUBaseText = objectReference:GetRefValue("textCreatorUBaseText")
 	self.widgetRectTransform = objectReference:GetRefValue("widgetRectTransform")
@@ -29,7 +30,10 @@ function ChatPhotographView:registerObjects()
 end
 
 function ChatPhotographView:initView()
-	return
+	self.photoFrameSizeDelta = self.widgetRectTransform.sizeDelta
+	self.photoFrameAnchorSpan = self.widgetRectTransform.anchorMax - self.widgetRectTransform.anchorMin
+	self.photoMaskSizeDelta = self.maskRectTransform.sizeDelta
+	self.photoContentSizeDelta = self.maskRectTransform.parent.sizeDelta + self.photoMaskSizeDelta
 end
 
 return ChatPhotographView

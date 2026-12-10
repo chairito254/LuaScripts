@@ -1,10 +1,46 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\GrabEgg\\GrabEggMapMarkUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\GrabEgg\\GrabEggMapMarkUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local RobEggBornData = require("Data.rob_egg_born_data")
+local RobEggConst = require("Common.Const.RobEggConst")
+local MapUtils = require("Guis.Utils.MapUtils")
 local GrabEggMapMarkUtils = {}
+
+function GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(entityId, fallenEggMode)
+	if not pg.space or not pg.space:isGrabEgg() then
+		return nil
+	end
+
+	if fallenEggMode == nil then
+		local ent = pg.getEntity(entityId)
+
+		if not ent then
+			local mark = pg.game.map.tempMarkPointData[entityId]
+
+			return mark and mark.replaceIcon
+		end
+
+		local egg = ToBool(ent.controlEggId) and pg.getEntity(ent.controlEggId)
+
+		fallenEggMode = ent.fallenEggMode or egg and ToBool(egg.fallenPlayerId)
+	end
+
+	if fallenEggMode then
+		return MapUtils.getMarkDefaultResIcon(RobEggConst.FALLEN_EGG_MAP_MARK_RESOURCE_ID)
+	end
+end
+
+function GrabEggMapMarkUtils.getFallenEggPlayerMarkUid(entityId, replaceIcon)
+	if not replaceIcon or replaceIcon ~= MapUtils.getMarkDefaultResIcon(RobEggConst.FALLEN_EGG_MAP_MARK_RESOURCE_ID) then
+		return nil
+	end
+
+	local order = pg.me and pg.me:getTeamOrderByEntityId(entityId)
+
+	return order and pg.me:getCurTeamInfo().sortList[order] or nil
+end
 
 function GrabEggMapMarkUtils.getEggView(eggId)
 	return pg.game.grabEgg and pg.game.grabEgg:getEggSyncData(eggId) or nil

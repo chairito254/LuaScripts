@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_90207_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_90207_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_90207_Rogue = {
 	behavior = {
-		useForRoute = false,
-		version = 108,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_90207_Rogue",
+		version = 108,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
+				value = "0",
+				const = 0,
 				name = "disToTgtForSkillMon",
-				const = 0,
-				type = "float",
-				value = "0"
+				type = "float"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "goBackDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				type = "float"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "tSkill_ComboAttack",
-				const = 0,
-				type = "int",
-				value = "0"
+				type = "int"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "tSkill_902070104",
-				const = 0,
-				type = "int",
-				value = "0"
+				type = "int"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "tSkill_902070225",
-				const = 0,
-				type = "int",
-				value = "0"
+				type = "int"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "tSkill_902070401",
-				const = 0,
-				type = "int",
-				value = "0"
+				type = "int"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "tSkill_902070701",
-				const = 0,
-				type = "int",
-				value = "0"
+				type = "int"
 			},
 			{
-				name = "tSkill_ComboAttackPro",
+				value = "0",
 				const = 0,
-				type = "int",
-				value = "0"
+				name = "tSkill_ComboAttackPro",
+				type = "int"
 			}
 		},
 		attachments = {},

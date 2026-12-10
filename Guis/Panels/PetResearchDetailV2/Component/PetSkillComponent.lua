@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetSkillComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetSkillComponent.lua
 
 local PetProtoTypeData = require("Data.pet_prototype_data")
 local PetSkillData = require("Data.pet_skill_data")
@@ -202,7 +202,7 @@ function PetSkillComponent:setSkillList(button, idx, data)
 		LuaUIUtils.setRenderSKillTooTip(button, data)
 	end
 
-	local vx = button:Find("VfxWidget"):GetComponent("UParticle")
+	local vx = objectReference:GetRefValue("vfxUParticle")
 
 	LuaUIUtils.setUIViewVisible(vx, false)
 end
@@ -546,7 +546,7 @@ function PetSkillComponent:playAbilityNewLockVx(abilityId)
 		local data = self.skillList:GetData(btn)
 
 		if data and data.abId == abilityId then
-			local vx = btn:Find("VfxWidget"):GetComponent("UParticle")
+			local vx = btn:GetComponent("ObjectReference"):GetRefValue("vfxUParticle")
 
 			LuaUIUtils.setUIViewVisible(vx, false)
 			self:startTimer(function()

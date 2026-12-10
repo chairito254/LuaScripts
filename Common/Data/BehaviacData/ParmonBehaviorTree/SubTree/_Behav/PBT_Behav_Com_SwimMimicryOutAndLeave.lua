@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_SwimMimicryOutAndLeave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_SwimMimicryOutAndLeave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_SwimMimicryOutAndLeave = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
 		version = 22,
+		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_SwimMimicryOutAndLeave",
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "10",
 						class = "IfElse",
+						id = "10",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "9",
 									class = "Condition",
+									id = "9",
 									properties = {
 										{
 											Operator = "Equal"
@@ -55,8 +55,8 @@ local PBT_Behav_Com_SwimMimicryOutAndLeave = {
 							},
 							{
 								node = {
-									id = "7",
 									class = "Action",
+									id = "7",
 									properties = {
 										{
 											Method = {
@@ -87,8 +87,8 @@ local PBT_Behav_Com_SwimMimicryOutAndLeave = {
 							},
 							{
 								node = {
-									id = "12",
 									class = "True",
+									id = "12",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -99,8 +99,8 @@ local PBT_Behav_Com_SwimMimicryOutAndLeave = {
 				},
 				{
 					node = {
-						id = "8",
 						class = "ReferencedBehavior",
+						id = "8",
 						properties = {
 							{
 								ReferenceBehavior = {

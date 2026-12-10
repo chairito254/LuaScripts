@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10481_Fahloo\\PBT_Wild_10481_Perception_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10481_Fahloo\\PBT_Wild_10481_Perception_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,16 +11,16 @@ local PBT_Wild_10481_Perception_Leave = {
 		properties = {},
 		pars = {
 			{
+				name = "tSensorTgtId",
 				type = "int",
 				const = 0,
-				name = "tSensorTgtId",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "39",
 			class = "Sequence",
+			id = "39",
 			properties = {},
 			attachments = {
 				{
@@ -55,8 +55,8 @@ local PBT_Wild_10481_Perception_Leave = {
 			children = {
 				{
 					node = {
-						id = "38",
 						class = "Action",
+						id = "38",
 						properties = {
 							{
 								Method = {
@@ -84,15 +84,15 @@ local PBT_Wild_10481_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "67",
 						class = "Sequence",
+						id = "67",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "71",
 									class = "Action",
+									id = "71",
 									properties = {
 										{
 											Method = {
@@ -120,15 +120,15 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "68",
 									class = "IfElse",
+									id = "68",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "69",
 												class = "Condition",
+												id = "69",
 												properties = {
 													{
 														Operator = "Equal"
@@ -150,8 +150,8 @@ local PBT_Wild_10481_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "66",
 												class = "Assignment",
+												id = "66",
 												properties = {
 													{
 														CastRight = "false"
@@ -173,8 +173,8 @@ local PBT_Wild_10481_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "70",
 												class = "True",
+												id = "70",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -188,15 +188,15 @@ local PBT_Wild_10481_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "21",
 						class = "Sequence",
+						id = "21",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "17",
 									class = "Action",
+									id = "17",
 									properties = {
 										{
 											Method = {
@@ -224,8 +224,8 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "79",
 									class = "Action",
+									id = "79",
 									properties = {
 										{
 											Method = {
@@ -259,8 +259,8 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "80",
 									class = "Action",
+									id = "80",
 									properties = {
 										{
 											Method = {
@@ -285,8 +285,8 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "40",
 									class = "Action",
+									id = "40",
 									properties = {
 										{
 											Method = {
@@ -314,8 +314,8 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "43",
 									class = "Action",
+									id = "43",
 									properties = {
 										{
 											Method = {
@@ -343,15 +343,15 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "46",
 									class = "Selector",
+									id = "46",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "65",
 												class = "Action",
+												id = "65",
 												properties = {
 													{
 														Method = {
@@ -400,15 +400,15 @@ local PBT_Wild_10481_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "84",
 												class = "IfElse",
+												id = "84",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "85",
 															class = "Condition",
+															id = "85",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -441,15 +441,15 @@ local PBT_Wild_10481_Perception_Leave = {
 													},
 													{
 														node = {
-															id = "59",
 															class = "Sequence",
+															id = "59",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "61",
 																		class = "Action",
+																		id = "61",
 																		properties = {
 																			{
 																				Method = {
@@ -477,8 +477,8 @@ local PBT_Wild_10481_Perception_Leave = {
 																},
 																{
 																	node = {
-																		id = "47",
 																		class = "Action",
+																		id = "47",
 																		properties = {
 																			{
 																				Method = {
@@ -501,8 +501,8 @@ local PBT_Wild_10481_Perception_Leave = {
 													},
 													{
 														node = {
-															id = "86",
 															class = "True",
+															id = "86",
 															properties = {},
 															attachments = {},
 															children = {}
@@ -516,15 +516,15 @@ local PBT_Wild_10481_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "87",
 									class = "IfElse",
+									id = "87",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "91",
 												class = "Condition",
+												id = "91",
 												properties = {
 													{
 														Operator = "Equal"
@@ -557,15 +557,15 @@ local PBT_Wild_10481_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "90",
 												class = "Sequence",
+												id = "90",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "89",
 															class = "Action",
+															id = "89",
 															properties = {
 																{
 																	Method = {
@@ -593,8 +593,8 @@ local PBT_Wild_10481_Perception_Leave = {
 													},
 													{
 														node = {
-															id = "88",
 															class = "Action",
+															id = "88",
 															properties = {
 																{
 																	Method = {
@@ -617,8 +617,8 @@ local PBT_Wild_10481_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "92",
 												class = "True",
+												id = "92",
 												properties = {},
 												attachments = {},
 												children = {}

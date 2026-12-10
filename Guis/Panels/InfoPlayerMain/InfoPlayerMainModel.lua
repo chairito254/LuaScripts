@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\InfoPlayerMainModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\InfoPlayerMainModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIModel = require("Guis.UIModel")
@@ -14,6 +14,7 @@ local CardBackgroundData = require("Data.card_background_data")
 local ChatBubbleData = require("Data.chat_bubble_data")
 local LotteryUtils = require("Utils.LotteryUtils")
 local EditInfoUtils = require("Guis.Panels.InfoPlayerMain.Component.EditInfoUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 
 InfoPlayerMainModel.SHOW_STATUS_NORMAL = 1
 InfoPlayerMainModel.SHOW_STATUS_HIDDEN = 2
@@ -243,14 +244,14 @@ function InfoPlayerMainModel:_appendFriendNamePrefixTitles(titleList)
 	for _, friend in ipairs(pg.game.chat:getFriendList() or EMPTY_TABLE) do
 		local friendUid = tostring(friend.playerId or "")
 		local playerInfo = pg.game.chat:getPlayerInfo(friend.playerId)
-		local friendName = playerInfo and playerInfo.playerName or ""
+		local friendName = ClientTextUtils.removeRichText(playerInfo and playerInfo.playerName)
 		local canAppend = not string.isNilOrEmpty(friendUid) and not string.isNilOrEmpty(friendName) and self:_hasUnlockedFriendNamePrefix(friend.playerId)
 
 		if canAppend then
 			titleList[#titleList + 1] = {
+				tIndex = 0,
 				isLock = false,
 				isFriendTitle = true,
-				tIndex = 0,
 				titleId = "friend_" .. friendUid,
 				titleText = friendName,
 				titleType = Const.SHOW_TITLE_TYPE.Prefix,

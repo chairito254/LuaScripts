@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_66397304.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_66397304.lua
 
 return {
 	schema = 1,
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					enhanceAmbientIntensity = false,
-					exitCatchMode = false,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 0,
 					blockCameraZoom = false,
 					hideTopLogo = false,
 					hideMarkShare = false,
@@ -42,7 +37,12 @@ return {
 					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
-					pauseNearbyMonsterAI = false
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = false,
+					resetAllActions = false,
+					blockEvent = false,
+					modeType = 0
 				}
 			},
 			flowIn = {
@@ -83,10 +83,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				blendTimeVInput = 2.5,
 				blendFuncVInput = "EaseOut",
 				blendExponentVInput = 0,
 				fovVInput = 30,
-				blendTimeVInput = 2.5,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -104,14 +104,14 @@ return {
 				}
 			},
 			fields = {
+				fStop = 4,
+				cameraId = 67000836,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 67000836
+				focalDistance = 200
 			},
 			flowIn = {
 				In = 0
@@ -128,16 +128,20 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
-				chatType = 10,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 10
 			},
 			flowIn = {
 				In = 0
@@ -162,16 +166,20 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 6,
 				disableCamera = false,
-				chatType = 10,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				chatType = 10
 			},
 			flowIn = {
 				In = 0
@@ -202,28 +210,27 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outTangent = 1,
-							inTangent = 0,
-							time = 0,
 							value = 0,
+							outTangent = 1,
 							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							inWeight = 0,
+							time = 0,
+							inTangent = 0
 						},
 						{
-							inWeight = 0,
-							outTangent = 0,
-							inTangent = 1,
-							time = 1,
 							value = 1,
+							outTangent = 0,
 							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							inWeight = 0,
+							time = 1,
+							inTangent = 1
 						}
 					}
 				}

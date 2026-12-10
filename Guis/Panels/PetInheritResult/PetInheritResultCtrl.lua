@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetInheritResult\\PetInheritResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetInheritResult\\PetInheritResultCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetInheritResultCtrl")
 local MessageName = require("Const.MessageName")
@@ -8,7 +8,8 @@ local PetInheritResultCtrl = Class.LightClass("PetInheritResultCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local ItemUtils = require("Utils.ItemUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local UIConst = require("Const.UIConst")
 
 PetInheritResultCtrl.messages = {}
@@ -84,39 +85,14 @@ function PetInheritResultCtrl:m_customRefreshPetHead(button, petId, inheritType)
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 
 	ClientTextUtils.setText(txtNameUSDFText, petSimpleInfo.name)
-	panelCPUContainer:LoadDefaultUrlManually()
-
-	local objectReference1 = panelCPUContainer.content:GetComponent("ObjectReference")
-	local numCPUText = objectReference1:GetRefValue("numCPUSDFText")
-	local singleElement = objectReference1:GetRefValue("singleElement")
-	local doubleElement1 = objectReference1:GetRefValue("doubleElement1")
-	local doubleElement2 = objectReference1:GetRefValue("doubleElement2")
 
 	iconUImage.url = LuaUIUtils.getPetIcon(petSimpleInfo.iconName, LuaUIUtils.PET_ICON, petSimpleInfo.label)
 
-	ClientTextUtils.setText(numCPUText, petSimpleInfo.cpValue)
+	local view = self.view
 
-	local elementNames = petSimpleInfo.elementNames
-
-	if #elementNames <= 0 then
-		panelCPUContainer.content.gameObject:SetActiveEx(false)
-	elseif #elementNames == 1 then
-		panelCPUContainer.content.gameObject:SetActiveEx(true)
-		panelCPUContainer.content:TryChangePage("DetailState", 0)
-
-		local element1 = elementNames[1].element
-
-		LuaUIUtils.setElementButtonNew(singleElement, element1)
-	else
-		panelCPUContainer.content.gameObject:SetActiveEx(true)
-		panelCPUContainer.content:TryChangePage("DetailState", 1)
-
-		local element1 = elementNames[1].element
-		local element2 = elementNames[2].element
-
-		LuaUIUtils.setElementButtonNew(doubleElement1, element1)
-		LuaUIUtils.setElementButtonNew(doubleElement2, element2)
-	end
+	PetCardAsyncUtils.renderCP(panelCPUContainer, petSimpleInfo.cpValue, petSimpleInfo.elementNames, function()
+		return self._isOpen and self.view == view and view and not view._destroyed and NotNil(button)
+	end)
 end
 
 function PetInheritResultCtrl:refreshRefundItems(refundItems)

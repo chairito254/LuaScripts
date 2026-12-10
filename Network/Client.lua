@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Network\\Client.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Network\\Client.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CommonRepo = require("Core.Common.CommonRepo")
@@ -10,8 +10,8 @@ local EModelUtils = require("Entities.Utils.EModelUtils")
 local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
 local _M = {
-	sendDelta = 0.01,
-	lastSendTime = 0
+	lastSendTime = 0,
+	sendDelta = 0.01
 }
 
 function _M.preInit()
@@ -122,6 +122,7 @@ function _M.init()
 
 	local function preReloadHook(reloadType)
 		CommonRepo.logger:info("pre reload")
+		require("Utils.GmConsoleVariableRegistry").dispose()
 	end
 
 	CommonRepo.reloadScheduler:setPreReloadHook(preReloadHook)
@@ -233,7 +234,7 @@ function _M.createLocalPlayerAndEnterScene(sceneId, onSceneLoaded, onPlayerModel
 	local player = _M.createLocalPlayer(pos, sceneId, onPlayerModelRefreshed)
 
 	player.eModel:SetComputeGravity(Const.COMPONENT_MOTION, ClientConst.GravityMask.GMMove, false)
-	pg.game.loading:enterOfflineScene(sceneId, player, onSceneLoaded)
+	pg.global.scene:enterOfflineScene(sceneId, player, onSceneLoaded)
 	_M.loadLocalPuppet(player, sceneId)
 	_M.loadLocalOtherItem(sceneId, player)
 end
@@ -254,9 +255,9 @@ function _M.createLocalPlayer(position, sceneId, onModelRefreshed)
 			buffTag = 0,
 			yaw = 0,
 			__Properties__ = {
+				actorId = 1,
 				spaceId = 1,
-				templateId = 3003,
-				actorId = 1
+				templateId = 3003
 			},
 			position = position,
 			sceneId = sceneId
@@ -378,8 +379,8 @@ function _M.createLocalPuppet(entityId, position, prop)
 
 	local function initFun()
 		puppet:init({
-			yaw = 0,
 			buffTag = 0,
+			yaw = 0,
 			__Properties__ = prop,
 			position = position
 		})

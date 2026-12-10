@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10321_Budsquire\\PBT_Wild_10321_FollowOneByOne.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10321_Budsquire\\PBT_Wild_10321_FollowOneByOne.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10321_FollowOneByOne = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Wild/10321_Budsquire/PBT_Wild_10321_FollowOneByOne",
-		version = 29,
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10321_Budsquire/PBT_Wild_10321_FollowOneByOne",
+		version = 29,
 		properties = {},
 		pars = {
 			{
 				name = "tFollowEntActorID",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
 				name = "tFollowStopDist",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "tRandomFloat",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "1",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -50,8 +50,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 			children = {
 				{
 					node = {
-						class = "SelectorProbability",
 						id = "4",
+						class = "SelectorProbability",
 						properties = {
 							{
 								UntilSuccessOrEnd = false
@@ -61,8 +61,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 						children = {
 							{
 								node = {
-									class = "DecoratorWeight",
 									id = "5",
+									class = "DecoratorWeight",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -77,22 +77,22 @@ local PBT_Wild_10321_FollowOneByOne = {
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "2",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "IfElse",
 															id = "12",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "14",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -119,15 +119,15 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "26",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "20",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -152,8 +152,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "25",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -187,8 +187,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																			},
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "30",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -218,8 +218,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "10",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -259,8 +259,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "Noop",
 																		id = "15",
+																		class = "Noop",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -277,8 +277,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 							},
 							{
 								node = {
-									class = "DecoratorWeight",
 									id = "6",
+									class = "DecoratorWeight",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -293,15 +293,15 @@ local PBT_Wild_10321_FollowOneByOne = {
 									children = {
 										{
 											node = {
-												class = "IfElse",
 												id = "18",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "17",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -328,15 +328,15 @@ local PBT_Wild_10321_FollowOneByOne = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "8",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "16",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -361,8 +361,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "29",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -387,8 +387,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "27",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -422,8 +422,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "7",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -466,8 +466,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "ReferencedBehavior",
 																		id = "9",
+																		class = "ReferencedBehavior",
 																		properties = {
 																			{
 																				ReferenceBehavior = {
@@ -495,15 +495,15 @@ local PBT_Wild_10321_FollowOneByOne = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "32",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "31",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -533,15 +533,15 @@ local PBT_Wild_10321_FollowOneByOne = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "23",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "22",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -568,8 +568,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "19",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -594,8 +594,8 @@ local PBT_Wild_10321_FollowOneByOne = {
 																			},
 																			{
 																				node = {
-																					class = "Noop",
 																					id = "24",
+																					class = "Noop",
 																					properties = {},
 																					attachments = {},
 																					children = {}

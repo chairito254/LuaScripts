@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_57944775.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_57944775.lua
 
 return {
+	dialogueId = 57944775,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 57944775,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -51,47 +51,47 @@ return {
 		{
 			kind = 46,
 			fields = {
-				volumeComponentCount = 1,
 				volumeParamInfoCount = 1,
+				volumeComponentCount = 1,
 				volumeComponents = {
 					{
 						typeName = "VignetteComponent",
 						active = false,
 						parameters = {
 							m_VignetteColor = {
-								overrideState = true,
 								valueType = "color",
+								overrideState = true,
 								value = {
-									r = 0,
 									b = 0,
+									r = 0,
 									g = 0,
 									a = 1
 								}
 							},
 							m_EdgeWidth = {
-								overrideState = true,
+								valueType = "float",
 								value = 1,
-								valueType = "float"
+								overrideState = true
 							},
 							m_EdgeSoftness = {
-								overrideState = true,
+								valueType = "float",
 								value = 0.3,
-								valueType = "float"
+								overrideState = true
 							},
 							m_VignetteAlpha = {
-								overrideState = true,
+								valueType = "float",
 								value = 1,
-								valueType = "float"
+								overrideState = true
 							},
 							m_FisheyeFovDeg = {
-								overrideState = false,
+								valueType = "float",
 								value = 0,
-								valueType = "float"
+								overrideState = false
 							},
 							m_FollowAspect = {
-								overrideState = false,
+								valueType = "bool",
 								value = true,
-								valueType = "bool"
+								overrideState = false
 							}
 						}
 					}
@@ -101,8 +101,8 @@ return {
 						volumeTypeName = "VignetteComponent",
 						params = {
 							{
-								paramIndex = 1,
-								name = "宽度"
+								name = "宽度",
+								paramIndex = 1
 							}
 						}
 					}
@@ -112,8 +112,8 @@ return {
 				"1"
 			},
 			flowIn = {
-				In = 0,
-				Stop = 1
+				Stop = 1,
+				In = 0
 			}
 		},
 		{
@@ -130,8 +130,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -150,8 +150,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -167,8 +167,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -177,7 +177,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
@@ -191,9 +190,10 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
-						bubble = true,
-						alert = true,
+						combat = true,
+						multiPlayer = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -203,10 +203,10 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true,
-						combat = true,
 						chat = true,
-						callFriends = true
+						callFriends = true,
+						bubble = true,
+						alert = true
 					}
 				}
 			},
@@ -216,8 +216,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -233,8 +233,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				}
 			}
@@ -250,16 +250,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 7,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -267,8 +271,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				}
 			}
@@ -284,20 +288,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 11,
-						portId = "In"
+						portId = "In",
+						nodeId = 11
 					}
 				},
 				["5"] = {
 					{
-						nodeId = 21,
-						portId = "In"
+						portId = "In",
+						nodeId = 21
 					}
 				},
 				["8"] = {
 					{
-						nodeId = 18,
-						portId = "In"
+						portId = "In",
+						nodeId = 18
 					}
 				}
 			}
@@ -313,8 +317,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 12,
-						portId = "In"
+						portId = "In",
+						nodeId = 12
 					}
 				}
 			}
@@ -330,16 +334,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 2,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1,
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0
@@ -347,8 +355,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				}
 			}
@@ -364,8 +372,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 14,
-						portId = "In"
+						portId = "In",
+						nodeId = 14
 					}
 				}
 			}
@@ -375,14 +383,17 @@ return {
 			inputs = {
 				blendTimeVInput = 2
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 15,
-						portId = "In"
+						portId = "In",
+						nodeId = 15
 					}
 				}
 			}
@@ -395,8 +406,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 16,
-						portId = "In"
+						portId = "In",
+						nodeId = 16
 					}
 				}
 			}
@@ -418,8 +429,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 17,
-						portId = "In"
+						portId = "In",
+						nodeId = 17
 					}
 				}
 			}
@@ -441,8 +452,7 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -450,8 +460,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -467,8 +477,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 19,
-						portId = "In"
+						portId = "In",
+						nodeId = 19
 					}
 				}
 			}
@@ -484,14 +494,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 20,
-						portId = "In"
+						portId = "In",
+						nodeId = 20
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 3,
-						portId = "Stop"
+						portId = "Stop",
+						nodeId = 3
 					}
 				}
 			}
@@ -500,52 +510,52 @@ return {
 			kind = 46,
 			valueIn = {
 				["1"] = {
-					nodeId = 34,
-					portId = "animationCurveVOutput"
+					portId = "animationCurveVOutput",
+					nodeId = 34
 				}
 			},
 			fields = {
-				volumeComponentCount = 1,
 				volumeParamInfoCount = 1,
+				volumeComponentCount = 1,
 				volumeComponents = {
 					{
 						typeName = "VignetteComponent",
 						active = true,
 						parameters = {
 							m_VignetteColor = {
-								overrideState = true,
 								valueType = "color",
+								overrideState = true,
 								value = {
-									r = 0,
 									b = 0,
+									r = 0,
 									g = 0,
 									a = 1
 								}
 							},
 							m_EdgeWidth = {
-								overrideState = true,
+								valueType = "float",
 								value = 1,
-								valueType = "float"
+								overrideState = true
 							},
 							m_EdgeSoftness = {
-								overrideState = true,
+								valueType = "float",
 								value = 0.3,
-								valueType = "float"
+								overrideState = true
 							},
 							m_VignetteAlpha = {
-								overrideState = true,
+								valueType = "float",
 								value = 1,
-								valueType = "float"
+								overrideState = true
 							},
 							m_FisheyeFovDeg = {
-								overrideState = false,
+								valueType = "float",
 								value = 0,
-								valueType = "float"
+								overrideState = false
 							},
 							m_FollowAspect = {
-								overrideState = false,
+								valueType = "bool",
 								value = true,
-								valueType = "bool"
+								overrideState = false
 							}
 						}
 					}
@@ -555,8 +565,8 @@ return {
 						volumeTypeName = "VignetteComponent",
 						params = {
 							{
-								paramIndex = 1,
-								name = "宽度"
+								name = "宽度",
+								paramIndex = 1
 							}
 						}
 					}
@@ -586,22 +596,22 @@ return {
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							time = -0.01666641,
 							value = 1.03537,
-							outTangent = 0
+							weightedMode = 0
 						},
 						{
-							inTangent = 0,
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
+							inWeight = 0,
+							outTangent = 0,
+							inTangent = 0,
 							time = 0.9791585,
 							value = -0.03066218,
-							outTangent = 0
+							weightedMode = 0
 						}
 					}
 				}

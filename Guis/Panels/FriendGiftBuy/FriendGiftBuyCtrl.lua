@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendGiftBuy\\FriendGiftBuyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendGiftBuy\\FriendGiftBuyCtrl.lua
 
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local Class = require("Core.Framework.Class")
@@ -118,7 +118,7 @@ function FriendGiftBuyCtrl:refreshUI()
 	local confirmObjectReference = self.view.btnConfirmUButton:GetComponent("ObjectReference")
 	local txtNameUText = confirmObjectReference:GetRefValue("txtNameUText")
 
-	ClientTextUtils.setText(txtNameUText, pg.getGameString("MONTH_CARD_BUTTON"))
+	ClientTextUtils.setText(txtNameUText, pg.getGameString("BUY_TEXT"))
 end
 
 function FriendGiftBuyCtrl:refreshNumSelector()
@@ -261,8 +261,8 @@ function FriendGiftBuyCtrl:openBoundCashExchangeConfirm(exchangeNum)
 	local commodityConfig = self.model:getShopItemConfig(self.commodityId)
 
 	pg.global.ui.commonUseConfirm:open({
-		type = 1,
 		muteCheckEnough = true,
+		type = 1,
 		title = self.model:getGameString("SHOP_BUY_READY"),
 		tipTop = changeDesc,
 		data = {

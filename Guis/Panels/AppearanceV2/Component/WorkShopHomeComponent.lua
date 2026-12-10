@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\WorkShopHomeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\WorkShopHomeComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -10,6 +10,7 @@ local WorkShopHairDesignComponent = require("Guis.Panels.WorkShopDesign.Componen
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local GenderTextUtils = require("Utils.GenderTextUtils")
 local FunctionEnum = require("Data.function_unlock_enum")
 local WorkShopHomeComponent = Class.LightClass("WorkShopHomeComponent", UIComponent)
 
@@ -21,6 +22,7 @@ end
 
 function WorkShopHomeComponent:initView()
 	self.avatarScene = pg.game.uiScene:getScene(UISceneConst.AVATAR_SCENE)
+	self.gender = GenderTextUtils.getPlayerGender()
 end
 
 function WorkShopHomeComponent:onEnterPage()
@@ -37,11 +39,36 @@ function WorkShopHomeComponent:addListener()
 	function self.funcList.luaRenderItem(button, index, data)
 		local oc = button:GetComponent("ObjectReference")
 		local txtTitle = oc:GetRefValue("txtTitle")
-		local txtDetail = oc:GetRefValue("txtDetail")
 
 		button:TryChangePage("Type", data.type)
 		button:TryChangePage("Bg", data.bg)
 		ClientTextUtils.setText(txtTitle, pg.getLocalizationText(data.name))
+
+		if data.type == AvatarUtils.DESIGN_TYPE.FACE then
+			button:TryChangePage("InfoType", 0)
+
+			if self.gender == GenderTextUtils.GENDER_MALE then
+				button:TryChangePage("BgType", 0)
+			else
+				button:TryChangePage("BgType", 3)
+			end
+		elseif data.type == AvatarUtils.DESIGN_TYPE.HAIR then
+			button:TryChangePage("InfoType", 1)
+
+			if self.gender == GenderTextUtils.GENDER_MALE then
+				button:TryChangePage("BgType", 1)
+			else
+				button:TryChangePage("BgType", 4)
+			end
+		else
+			button:TryChangePage("InfoType", 2)
+
+			if self.gender == GenderTextUtils.GENDER_MALE then
+				button:TryChangePage("BgType", 2)
+			else
+				button:TryChangePage("BgType", 5)
+			end
+		end
 	end
 
 	function self.funcList.luaClick(button, data)
@@ -60,6 +87,8 @@ end
 
 function WorkShopHomeComponent:onDestroy()
 	UIComponent.onDestroy(self)
+
+	self.gender = nil
 end
 
 function WorkShopHomeComponent:refreshHomePage()

@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\EventPopContainerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\EventPopContainerComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local EventPopContainerComponent = Class.LightClass("EventPopContainerComponent", UIComponent)
 
 function EventPopContainerComponent:onCtor(info)
@@ -28,7 +29,7 @@ function EventPopContainerComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.container.content:GetComponent("ObjectReference")
 	self.petPicUImage = self.objectReference:GetRefValue("petPicUImage")
 	self.confirmUButton = self.objectReference:GetRefValue("confirmUButton")
 	self.confirmUBaseText = self.objectReference:GetRefValue("confirmUBaseText")
@@ -62,6 +63,44 @@ function EventPopContainerComponent:showEvent(title, desc, okCb, closeCb, extraI
 end
 
 function EventPopContainerComponent:showEventInternal(title, desc, okCb, closeCb, extraInfo)
+	local config = extraInfo and extraInfo.popConfig
+
+	if not ActivityPopUtils.isInCdnPopTime(config) then
+		self:hide()
+		self:unloadContainer()
+
+		if closeCb then
+			closeCb()
+		end
+
+		return
+	end
+
+	local closing = false
+
+	if config then
+		local serial = self.loadSerial
+
+		self.ctrl:addPendingCheck(function()
+			if closing or self.loadSerial ~= serial then
+				return true
+			end
+
+			if ActivityPopUtils.isInCdnPopTime(config) then
+				return false
+			end
+
+			self:hide()
+			self:unloadContainer()
+
+			if closeCb then
+				closeCb()
+			end
+
+			return true
+		end)
+	end
+
 	ClientTextUtils.setText(self.titleUBaseText, pg.getLocalizationText(title or ""))
 	ClientTextUtils.setText(self.detailsUBaseText, pg.getLocalizationText(desc or ""))
 
@@ -78,6 +117,8 @@ function EventPopContainerComponent:showEventInternal(title, desc, okCb, closeCb
 	end
 
 	function self.confirmUButton.luaClick()
+		closing = true
+
 		local hintSelected = extraInfo and extraInfo.hintCb and self.nextTimeUButton.isSelected
 
 		self.rootUComponent:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Hide, function()
@@ -95,6 +136,8 @@ function EventPopContainerComponent:showEventInternal(title, desc, okCb, closeCb
 	end
 
 	function self.closeUButton.luaClick()
+		closing = true
+
 		local hintSelected = extraInfo and extraInfo.hintCb and self.nextTimeUButton.isSelected
 
 		self.rootUComponent:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Hide, function()

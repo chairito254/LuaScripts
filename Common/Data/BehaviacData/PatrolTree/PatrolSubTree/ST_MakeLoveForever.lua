@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_MakeLoveForever.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_MakeLoveForever.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,22 +11,22 @@ local ST_MakeLoveForever = {
 		properties = {},
 		pars = {
 			{
-				value = "7",
 				const = 7,
 				type = "float",
-				name = "MakeLoveTimeOut"
+				name = "MakeLoveTimeOut",
+				value = "7"
 			},
 			{
-				value = "false",
 				const = false,
 				type = "bool",
-				name = "tIsLoop"
+				name = "tIsLoop",
+				value = "false"
 			},
 			{
-				value = "0",
 				const = 0,
 				type = "int",
-				name = "tDialogueId"
+				name = "tDialogueId",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -36,11 +36,11 @@ local ST_MakeLoveForever = {
 			properties = {},
 			attachments = {
 				{
-					class = "Effector",
-					id = "27",
-					transition = false,
 					effector = true,
 					precondition = false,
+					transition = false,
+					id = "27",
+					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -166,11 +166,11 @@ local ST_MakeLoveForever = {
 									properties = {},
 									attachments = {
 										{
-											class = "Precondition",
-											id = "24",
-											transition = false,
 											effector = false,
 											precondition = true,
+											transition = false,
+											id = "24",
+											class = "Precondition",
 											properties = {
 												{
 													BinaryOperator = "And"

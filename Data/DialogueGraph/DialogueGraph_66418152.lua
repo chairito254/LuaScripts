@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_66418152.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_66418152.lua
 
 return {
+	dialogueId = 66418152,
 	schema = 1,
 	startNodeId = 2,
-	dialogueId = 66418152,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -39,6 +39,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockEvent = true,
+					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -51,25 +53,23 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					toplogoComList = {
+						callFriends = true,
 						bubble = false,
 						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
 						petChat = true,
+						petExchange = true,
+						petFertility = true,
+						photo = true,
+						quest = true,
+						teamSpeech = true,
+						vlog = true,
+						actionState = true,
+						battleRoom = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = false,
-						callFriends = true
+						chat = false
 					}
 				}
 			},
@@ -102,17 +102,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 10,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -179,17 +183,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 3,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -263,17 +271,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 3,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -324,17 +336,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 10,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -383,6 +399,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -398,17 +417,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 0,
-				portCount = 2,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 13,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -463,17 +486,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 11,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -591,17 +618,21 @@ return {
 				}
 			},
 			fields = {
-				blackScreenIntervalTime = 2,
-				anim = "Daily_Overlook",
 				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Daily_Overlook",
+				activePanelAnim = false,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 8,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
 				animCfg = {
 					[1] = "Daily_Overlook",
 					[2] = {
@@ -727,14 +758,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 66583534,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0

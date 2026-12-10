@@ -1,18 +1,22 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\VehicleRiderAnimationController.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\VehicleRiderAnimationController.lua
 
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local Class = require("Core.Framework.Class")
 local PlayableConst = require("Common.Const.PlayableConst")
+local VehicleUtils = require("Common.Utils.VehicleUtils")
 local AnimationLayer = PlayableConst.AnimationLayer.HUMAN_LAYER_BASE
 local AnimationState = {
-	START = 1,
-	IDLE = 0,
 	ENDING = 3,
-	LOOP = 2
+	LOOP = 2,
+	START = 1,
+	IDLE = 0
 }
 local VehicleRiderAnimationController = Class.LightClass("VehicleRiderAnimationController")
 
+VehicleRiderAnimationController.AnimationState = AnimationState
+
 function VehicleRiderAnimationController:ctor(pawn, animationData)
+	animationData = VehicleUtils.getGenderPresentation(animationData, pawn)
 	self.pawn = pawn
 	self.idleKey = AnimationUtils.getID(animationData.idleAnim)
 	self.startKey = AnimationUtils.getID(animationData.startAnim)

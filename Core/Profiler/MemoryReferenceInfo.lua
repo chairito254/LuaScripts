@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryReferenceInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryReferenceInfo.lua
 
+local rawNext = rawget(_G, "raw_next") or next
 local config = {
-	m_bComparedMemoryRefFileAddTime = false,
 	m_bSingleMemoryRefFileAddTime = false,
-	m_bAllMemoryRefFileAddTime = false
+	m_bAllMemoryRefFileAddTime = false,
+	m_bComparedMemoryRefFileAddTime = false
 }
 
 local function FormatDateTimeNow()
@@ -204,7 +205,7 @@ local function CollectObjectReferenceInMemory(strName, cObject, cDumpInfoContain
 
 		cNameInfoContainer[cObject] = strName
 
-		for k, v in pairs(cObject) do
+		for k, v in rawNext, cObject do
 			local strKeyType = type(k)
 
 			if strKeyType == "table" then
@@ -239,8 +240,8 @@ local function CollectObjectReferenceInMemory(strName, cObject, cDumpInfoContain
 				if not bWeakV then
 					CollectObjectReferenceInMemory(strName .. ".[table:value]", v, cDumpInfoContainer)
 				end
-			else
-				CollectObjectReferenceInMemory(strName .. "." .. k, v, cDumpInfoContainer)
+			elseif not bWeakV then
+				CollectObjectReferenceInMemory(strName .. "." .. tostring(k), v, cDumpInfoContainer)
 			end
 		end
 
@@ -413,7 +414,7 @@ local function CollectSingleObjectReferenceInMemory(strName, cObject, cDumpInfoC
 
 		cAccessTag[cObject] = true
 
-		for k, v in pairs(cObject) do
+		for k, v in rawNext, cObject do
 			local strKeyType = type(k)
 
 			if strKeyType == "table" then
@@ -448,7 +449,7 @@ local function CollectSingleObjectReferenceInMemory(strName, cObject, cDumpInfoC
 				if not bWeakV then
 					CollectSingleObjectReferenceInMemory(strName .. ".[table:value]", v, cDumpInfoContainer)
 				end
-			else
+			elseif not bWeakV then
 				CollectSingleObjectReferenceInMemory(strName .. "." .. tostring(k), v, cDumpInfoContainer)
 			end
 		end

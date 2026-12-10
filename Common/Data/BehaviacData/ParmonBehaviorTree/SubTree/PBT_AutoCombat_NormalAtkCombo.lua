@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_NormalAtkCombo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_NormalAtkCombo.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat_NormalAtkCombo = {
 	behavior = {
-		useForRoute = false,
 		version = 41,
+		useForRoute = false,
 		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat_NormalAtkCombo",
 		properties = {},
 		pars = {
 			{
 				type = "float",
+				value = "0",
 				name = "CurrentDistToTarget",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
 				type = "float",
+				value = "0",
 				name = "CurrentBoxDistToTarget",
-				const = 0,
-				value = "0"
+				const = 0
 			},
 			{
 				type = "float",
+				value = "0",
 				name = "tMaxAttackDist",
-				const = 0,
-				value = "0"
+				const = 0
 			}
 		},
 		attachments = {},

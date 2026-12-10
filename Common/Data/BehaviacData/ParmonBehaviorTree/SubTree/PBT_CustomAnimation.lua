@@ -1,67 +1,67 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CustomAnimation = {
 	behavior = {
-		version = 8,
-		name = "ParmonBehaviorTree/SubTree/PBT_CustomAnimation",
 		useForRoute = true,
+		version = 8,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_CustomAnimation",
 		properties = {},
 		pars = {
 			{
-				name = "tWaitTime",
 				type = "float",
 				const = 0,
+				name = "tWaitTime",
 				value = "0"
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tAnimationKey",
-				type = "string",
-				const = "",
 				value = ""
 			},
 			{
+				type = "float",
+				const = 5,
 				name = "tAnimationTimeout",
-				type = "float",
-				const = 5,
 				value = "5"
 			},
 			{
+				type = "string",
+				const = "",
 				name = "tEmojiBubbleKey",
-				type = "string",
-				const = "",
 				value = ""
 			},
 			{
-				name = "tEmojiBubbleTimeout",
 				type = "float",
 				const = 5,
+				name = "tEmojiBubbleTimeout",
 				value = "5"
 			},
 			{
-				name = "tTimelineTag",
 				type = "string",
 				const = "",
+				name = "tTimelineTag",
 				value = ""
 			},
 			{
+				type = "bool",
+				const = false,
 				name = "tNeedLoop",
-				type = "bool",
-				const = false,
 				value = "false"
 			},
 			{
+				type = "bool",
+				const = false,
 				name = "tAnimationPlayOnce",
-				type = "bool",
-				const = false,
 				value = "false"
 			},
 			{
-				name = "tEmojiBubbleMustPlayFull",
 				type = "bool",
 				const = false,
+				name = "tEmojiBubbleMustPlayFull",
 				value = "false"
 			}
 		},

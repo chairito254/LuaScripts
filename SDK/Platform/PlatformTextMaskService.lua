@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformTextMaskService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformTextMaskService.lua
 
 local PlatformTextCommunicationService = require("SDK.Platform.PlatformTextCommunicationService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -98,8 +98,8 @@ end
 function PlatformTextMaskService.evaluateVisibility(uid, playerInfo, action)
 	local resolvedPlayerInfo = PlatformTextMaskService.resolveSeedPlayerInfo(uid, playerInfo)
 	local Decision = PlatformTextCommunicationService.Decision or {
-		Allow = "allow",
-		Deny = "deny"
+		Deny = "deny",
+		Allow = "allow"
 	}
 
 	if PlatformTextMaskService.isLocalPlayer(uid, resolvedPlayerInfo) then

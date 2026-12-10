@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmogVideo\\PetTransmogVideoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmogVideo\\PetTransmogVideoView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -12,13 +12,7 @@ function PetTransmogVideoView:findObjects()
 	self.videoPlayer = objectReference:GetRefValue("videoPlayer")
 	self.videoButton = objectReference:GetRefValue("videoButton")
 	self.btnPlay = objectReference:GetRefValue("btnPlay")
-	self.txtTitle = objectReference:GetRefValue("txtTitle")
-
-	if not self.txtTitle then
-		local titleTransform = self.transform:Find("Window/Text")
-
-		self.txtTitle = titleTransform and titleTransform:GetComponent("USDFText")
-	end
+	self.txtTitle = objectReference:GetRefValue("titleUSDFText")
 end
 
 function PetTransmogVideoView:registerObjects()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandLevelUpResult\\HomelandLevelUpResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandLevelUpResult\\HomelandLevelUpResultCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandLevelUpResultCtrl")
 local MessageName = require("Const.MessageName")
@@ -84,7 +84,7 @@ function HomelandLevelUpResultCtrl:onRenderAttrItem(button, index, data)
 
 				function _button.luaClick()
 					local formulaData = HomelandFormulaData[_data.formulaId]
-					local formulaInfo = ClientHomelandUtils.getHomeFormulaData(_data.formulaId)
+					local formulaInfo = ClientHomelandUtils.getHomeFormulaData(_data.formulaId, _data.facilityLevel)
 					local defaultOutputItem, defaultOutputItemNum = HomeLandUtils.getDisplayOutputItemId(formulaData)
 
 					pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {

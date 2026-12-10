@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestTask.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestTask.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -34,8 +34,8 @@ function ParallelBatchRequestTask:ctor(options)
 
 	for index, item in ipairs(options.items) do
 		self.requests[index] = {
-			attemptIndex = 0,
 			retryCount = 0,
+			attemptIndex = 0,
 			index = index,
 			item = item,
 			operationId = self.operationId

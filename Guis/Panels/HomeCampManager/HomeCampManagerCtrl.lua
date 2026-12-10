@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampManager\\HomeCampManagerCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCampManagerCtrl")
 local MessageName = require("Const.MessageName")
@@ -18,7 +18,7 @@ local TimerManager = require("Core.Timer.TimerManager")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local UILib_HomeCampPetDispatchInfo = require("Guis.Panels.UILibs.Pets.UILib_HomeCampPetDispatchInfo")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local ItemData = require("Data.item_data")
 local HomeCampData = require("Data.home_camp_data")
@@ -32,10 +32,10 @@ HomeCampManagerCtrl.NAV_GROUP_COM_PET_LIST = "ComPetList"
 
 local CONSOLE_BAR_LISTENER_NAME = "HomeCampManager"
 local DispatchListItemTempIds = {
+	NoPet_Unlock = 1,
 	HasPet = 0,
 	WaitDispatch = 3,
-	NoPet_Lock = 2,
-	NoPet_Unlock = 1
+	NoPet_Lock = 2
 }
 
 HomeCampManagerCtrl.messages = {
@@ -470,10 +470,11 @@ function HomeCampManagerCtrl:m_refreshPetsList()
 		end
 	})
 
-	PetManagementUtils.displayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
 	PetManagementUtils.dynamicUpdateDropWidget = true
 
-	PetManagementUtils.initSimpleMidTemplate(self.view.petListTransform, nil, true, UIConst.PET_SLOT_SUB_DISPLAY_TYPE.Homeland_Camp)
+	PetManagementUtils.initSimpleMidTemplate(self.view.petListTransform, {
+		displayType = UIConst.PET_SLOT_DISPLAY_TYPE.Homeland
+	}, true, UIConst.PET_SLOT_SUB_DISPLAY_TYPE.Homeland_Camp)
 end
 
 function HomeCampManagerCtrl:onSelectedChanged(petInfo)
@@ -523,7 +524,7 @@ function HomeCampManagerCtrl:m_refreshListRewards()
 		ClientTextUtils.setText(self.view.txtRewardUSDFText, pg.getFormatText(pg.getGameString("HOMECAMP_PET_TRAVEL_EARN"), pg.getLocalizationText(homeCampData.name)))
 	end
 
-	local cfgItemIds = HomeCampUtils.getCarDispatchPreviewRewardItemIds(self:getCampCarEnt(), campId)
+	local cfgItemIds = ClientHomeCampUtils.getCarDispatchPreviewRewardItemIds(self:getCampCarEnt(), campId)
 	local items = {}
 
 	for _, itemId in ipairs(cfgItemIds) do
@@ -538,9 +539,9 @@ function HomeCampManagerCtrl:m_refreshListRewards()
 		})
 	end
 
-	HomeCampUtils.trySetUnknownDispatchItem(items, true)
+	ClientHomeCampUtils.trySetUnknownDispatchItem(items, true)
 
-	local extraRewardItemIds = HomeCampUtils.getCampDisplayExtraRewardList(campId)
+	local extraRewardItemIds = ClientHomeCampUtils.getCampDisplayExtraRewardList(campId)
 
 	for index, itemId in ipairs(extraRewardItemIds) do
 		local itemCfg = ItemData[itemId] or {}
@@ -741,7 +742,7 @@ function HomeCampManagerCtrl:onSwitchButtonClick()
 		return
 	end
 
-	local dispatchState = HomeCampUtils.getPlayerCarPetsDispatchState(self:getCampCarEnt())
+	local dispatchState = ClientHomeCampUtils.getPlayerCarPetsDispatchState(self:getCampCarEnt())
 
 	if dispatchState ~= UIConst.HOME_CAMP_DISPATCH_STATE.UnDispatch then
 		pg.global.showBubbleMessageById(NoticeDef.HOME_CAMP_CANT_SWITCH_AREA_IN_EXPLORING)

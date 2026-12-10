@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\GrabEggsCollectionModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\GrabEggsCollectionModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -6,6 +6,7 @@ local GrabEggsCollectionModel = Class.LightClass("GrabEggsCollectionModel", UIMo
 local EggBookCollectionData = require("Data.egg_book_Collection_data")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
+local GrabEggCollectionConst = require("Const.GrabEggCollectionConst")
 
 function GrabEggsCollectionModel:init(ctrl)
 	UIModel.init(self, ctrl)
@@ -14,29 +15,36 @@ function GrabEggsCollectionModel:init(ctrl)
 end
 
 function GrabEggsCollectionModel:getSeason()
-	return {
-		{
-			seasonId = 1,
-			seasonName = "S1"
-		},
-		{
-			seasonId = 2,
-			seasonName = "S2"
-		},
-		{
-			seasonId = 3,
-			seasonName = "S3"
-		}
-	}
+	local seasons = {}
+
+	for _, season in pairs(GrabEggCollectionConst.SEASONS) do
+		table.insert(seasons, season)
+	end
+
+	table.sort(seasons, function(a, b)
+		return a.seasonId > b.seasonId
+	end)
+
+	return seasons
 end
 
-function GrabEggsCollectionModel:refreshSlotItemData()
+function GrabEggsCollectionModel:getSeasonConfig(seasonId)
+	return GrabEggCollectionConst.SEASONS[seasonId]
+end
+
+function GrabEggsCollectionModel:getSeasonCaseId(seasonId)
+	local season = self:getSeasonConfig(seasonId)
+
+	return season and season.caseId
+end
+
+function GrabEggsCollectionModel:refreshSlotItemData(caseId)
 	self.slotItemDataCache = {}
 
 	local itemIdToSlotMap = {}
 
 	for collectionId, collectionConfig in pairs(EggBookCollectionData) do
-		if collectionConfig.itemId then
+		if collectionConfig.collectGroup == caseId and collectionConfig.itemId then
 			for _, itemId in ipairs(collectionConfig.itemId) do
 				itemIdToSlotMap[itemId] = collectionId
 			end

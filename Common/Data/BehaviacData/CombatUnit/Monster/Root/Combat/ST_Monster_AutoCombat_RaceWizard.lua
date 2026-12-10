@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RaceWizard.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RaceWizard.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RaceWizard = {
 	behavior = {
-		version = 42,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RaceWizard",
-		useForRoute = false,
+		version = 42,
 		agenttype = "PuppetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "39",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -31,15 +31,15 @@ local ST_Monster_AutoCombat_RaceWizard = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "4",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "49",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -61,8 +61,8 @@ local ST_Monster_AutoCombat_RaceWizard = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "48",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -84,8 +84,8 @@ local ST_Monster_AutoCombat_RaceWizard = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "61",
+									class = "Action",
 									properties = {
 										{
 											Method = {

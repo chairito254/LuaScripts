@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPayComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPayComponent.lua
 
 local class = require("Core.Framework.Class")
+local MessageName = require("Const.MessageName")
 local ClientUtils = require("Utils.ClientUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -45,6 +46,10 @@ end
 
 function ClientPayComponent:claimRechargeRebateReward()
 	self:serverMsg("RPC_CS_ClaimRechargeRebateReward")
+end
+
+function ClientPayComponent:RPC_SC_NotifyPayDeliveryComplete(packageId)
+	facade:sendMsgToUI(MessageName.PAY_DELIVERY_COMPLETE, packageId)
 end
 
 function ClientPayComponent:RPC_SC_NotifyPayCoinSuccess(packageId, packageAmount, firstItems, realItems, extraItems)

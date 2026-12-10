@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_SwitchToGround.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_SwitchToGround.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_SwitchToGround = {
 	behavior = {
-		useForRoute = true,
-		version = 6,
 		agenttype = "CombatAgent",
 		name = "PatrolTree/PatrolSubTree/ST_SwitchToGround",
+		version = 6,
+		useForRoute = true,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Action",
+			id = "1",
 			properties = {
 				{
 					Method = {

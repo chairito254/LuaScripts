@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\LuaDebug.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\LuaDebug.lua
 
 local debugger_reLoadFile, debugger_xpcall, debugger_stackInfo, coro_debugger
 local debugger_require = require
@@ -398,8 +398,8 @@ local function createJson()
 
 	function decode_scanConstant(s, startPos)
 		local consts = {
-			["true"] = true,
-			["false"] = false
+			["false"] = false,
+			["true"] = true
 		}
 		local constNames = {
 			"true",
@@ -478,11 +478,11 @@ local function createJson()
 	end
 
 	local escapeSequences = {
-		["\\r"] = "\r",
 		["\\f"] = "\f",
 		["\\t"] = "\t",
 		["\\b"] = "\b",
-		["\\n"] = "\n"
+		["\\n"] = "\n",
+		["\\r"] = "\r"
 	}
 
 	setmetatable(escapeSequences, {
@@ -557,13 +557,13 @@ local function createJson()
 	end
 
 	local escapeList = {
-		["\r"] = "\\r",
-		["\f"] = "\\f",
 		["/"] = "\\/",
-		["\n"] = "\\n",
 		["\""] = "\\\"",
-		["\b"] = "\\b",
 		["\\"] = "\\\\",
+		["\b"] = "\\b",
+		["\f"] = "\\f",
+		["\r"] = "\\r",
+		["\n"] = "\\n",
 		["\t"] = "\\t"
 	}
 
@@ -618,21 +618,21 @@ local debugger_print = print
 local debug_server, breakInfoSocket
 local json = createJson()
 local LuaDebugger = {
-	DebugLuaFie = "",
 	version = "0.9.3",
 	serVarLevel = 4,
-	StepOut = false,
-	StepNextLevel = 0,
-	StepNext = false,
-	StepInLevel = 0,
-	StepIn = false,
-	Run = true,
+	DebugLuaFie = "",
 	currentFileName = "",
 	hookType = "lrc",
 	isDebugPrint = true,
 	isFoxGloryProject = false,
 	isProntToConsole = 1,
 	isHook = true,
+	StepOut = false,
+	StepNextLevel = 0,
+	StepNext = false,
+	StepInLevel = 0,
+	StepIn = false,
+	Run = true,
 	fileMaps = {},
 	breakInfos = {},
 	pathCachePaths = {},
@@ -662,11 +662,6 @@ function coroutine.wrap(fun, dd)
 end
 
 LuaDebugger.event = {
-	S2C_NextRequest = 7,
-	C2S_ReqVar = 6,
-	S2C_ReqVar = 5,
-	C2S_HITBreakPoint = 4,
-	S2C_RUN = 3,
 	C2S_SetBreakPoints = 2,
 	S2C_SetBreakPoints = 1,
 	C2S_ReLoadFile = 27,
@@ -684,7 +679,12 @@ LuaDebugger.event = {
 	C2S_StepInResponse = 11,
 	S2C_StepInRequest = 10,
 	C2S_NextResponseOver = 9,
-	C2S_NextResponse = 8
+	C2S_NextResponse = 8,
+	S2C_NextRequest = 7,
+	C2S_ReqVar = 6,
+	S2C_ReqVar = 5,
+	C2S_HITBreakPoint = 4,
+	S2C_RUN = 3
 }
 
 function print(...)
@@ -2007,8 +2007,8 @@ local function debugger_getBreakVar(body, server)
 			end
 		else
 			debugger_sendMsg(server, LuaDebugger.event.C2S_ReqVar, {
-				varType = "nil",
 				isComplete = 1,
+				varType = "nil",
 				variablesReference = variablesReference,
 				debugSpeedIndex = debugSpeedIndex,
 				vars = {}
@@ -2023,9 +2023,9 @@ local function debugger_getBreakVar(body, server)
 			debugSpeedIndex = debugSpeedIndex,
 			vars = {
 				{
-					valueType = "string",
 					name = "error",
 					isValue = false,
+					valueType = "string",
 					valueStr = ZZBase64.encode("无法获取属性值:" .. error .. "->" .. debug.traceback("", 2))
 				}
 			}

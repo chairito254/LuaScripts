@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Voxel\\VoxelSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Voxel\\VoxelSystem.lua
 
 local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
@@ -219,10 +219,10 @@ end
 
 function VoxelSystem:testPlanGrass()
 	local shapeInfo = {
+		heightDown = 0.5,
 		heightUp = 1,
 		radius = 5,
 		rot = 0,
-		heightDown = 0.5,
 		center = pg.me:getPosition()
 	}
 	local voxel_event = 8
@@ -233,10 +233,10 @@ end
 
 function VoxelSystem:testIgnite()
 	local shapeInfo = {
+		heightDown = 0.5,
 		heightUp = 1,
 		radius = 5,
 		rot = 0,
-		heightDown = 0.5,
 		center = pg.me:getPosition()
 	}
 	local voxel_event = 9
@@ -247,10 +247,10 @@ end
 
 function VoxelSystem:testForceIgnite()
 	local shapeInfo = {
+		heightDown = 0.5,
 		heightUp = 1,
 		radius = 5,
 		rot = 0,
-		heightDown = 0.5,
 		center = pg.me:getPosition()
 	}
 	local voxel_event = 6
@@ -261,10 +261,10 @@ end
 
 function VoxelSystem:testGrowFlower()
 	local shapeInfo = {
+		heightDown = 0.5,
 		heightUp = 1,
 		radius = 5,
 		rot = 0,
-		heightDown = 0.5,
 		center = pg.me:getPosition()
 	}
 	local voxel_event = 12
@@ -275,10 +275,10 @@ end
 
 function VoxelSystem:testBurn()
 	local shapeInfo = {
+		heightDown = 0.5,
 		heightUp = 1,
 		radius = 5,
 		rot = 0,
-		heightDown = 0.5,
 		center = pg.me:getPosition()
 	}
 	local voxel_event = 9

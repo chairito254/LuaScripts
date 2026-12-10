@@ -1,14 +1,14 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\BILoggerTableEncode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\BILoggerTableEncode.lua
 
 local encode
 local escape_char_map = {
-	["\n"] = "\\n",
-	["\f"] = "\\f",
 	["\b"] = "\\b",
 	["\t"] = "\\t",
 	["\""] = "\\\"",
 	["\r"] = "\\r",
-	["\\"] = "\\\\"
+	["\\"] = "\\\\",
+	["\f"] = "\\f",
+	["\n"] = "\\n"
 }
 local escape_char_map_inv = {
 	["\\/"] = "/"

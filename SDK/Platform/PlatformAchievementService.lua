@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementService.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("SDK.Platform.PlatformLogger")
@@ -19,11 +19,11 @@ PlatformAchievementService.NOT_SUPPORTED_RESULT = -1
 PlatformAchievementService.RUNTIME_NOT_READY_RESULT = -2
 PlatformAchievementService.INVALID_ARGUMENT_RESULT = -3
 PlatformAchievementService.state = {
-	ownerUserId = "",
 	initialStateSynced = false,
 	initialized = false,
 	managerReady = false,
 	hasLoggedReadySnapshot = false,
+	ownerUserId = "",
 	achievements = {},
 	achievementIndex = {},
 	listeners = {

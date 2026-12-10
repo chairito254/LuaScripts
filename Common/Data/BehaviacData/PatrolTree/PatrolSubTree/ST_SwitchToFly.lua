@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_SwitchToFly.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_SwitchToFly.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_SwitchToFly = {
 	behavior = {
 		useForRoute = true,
-		agenttype = "CombatAgent",
 		name = "PatrolTree/PatrolSubTree/ST_SwitchToFly",
+		agenttype = "CombatAgent",
 		version = 5,
 		properties = {},
 		pars = {
 			{
-				name = "tFlyHeight",
+				value = "5",
 				type = "float",
-				const = 5,
-				value = "5"
+				name = "tFlyHeight",
+				const = 5
 			}
 		},
 		attachments = {},

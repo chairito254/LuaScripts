@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ecs\\EcsSkillCache.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ecs\\EcsSkillCache.lua
 
 local Class = require("Core.Framework.Class")
 local EcsSkillCache = Class.LiteClass("EcsSkillCache")
@@ -50,25 +50,6 @@ function EcsSkillCache:trigger(targetEnt)
 			end
 		end
 	end
-end
-
-function EcsSkillCache:findSkillCasterActorId(targetEnt)
-	for i = 1, 10 do
-		local index = (i - 1) * 6 + 1
-		local entId = self.skillHitCache[index]
-
-		if entId and entId == targetEnt.id then
-			local ret = self.skillHitCache[index + 1]
-			local srcActorId = self.skillHitCache[index + 4]
-			local timeStamp = self.skillHitCache[index + 5]
-
-			if ToBool(srcActorId) and math.abs(Time.realSecondCache - timeStamp) < 0.01 then
-				return srcActorId
-			end
-		end
-	end
-
-	return 0
 end
 
 return EcsSkillCache

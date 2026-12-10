@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\GrabEgg\\GrabEggSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\GrabEgg\\GrabEggSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -13,7 +13,7 @@ local ClientSimpleVirtualPlayer = require("Entities.ClientSimpleVirtualPlayer")
 local DefaultMapMarkData = require("Data.default_map_mark_data")
 local SysConfigData = require("Data.sys_config_data")
 local MapHelper = require("GameApp.Map.MapHelper")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local RobEggConst = require("Common.Const.RobEggConst")
 local DiGongConfData = require("Data.digong_config_data")
 local NavMeshServiceUtils = require("Common.Utils.NavMeshServiceUtils")
@@ -47,6 +47,8 @@ function GrabEggSystem:onCtor()
 	self.eggSyncData = {}
 	self.dynamicMarkSyncData = {}
 	self.dynamicMarkEntityIds = {}
+	self.teamPuppetMarks = {}
+	self.teamPuppetMarkCache = {}
 	self.endTimeTips = {}
 	self.virtualPlayerEntity = nil
 	self.rankInfo = nil
@@ -57,6 +59,9 @@ function GrabEggSystem:onCtor()
 end
 
 function GrabEggSystem:onClear()
+	self:removeTeamPuppetMarks()
+	table.clear(self.teamPuppetMarkCache)
+
 	self.rankInfo = nil
 	self.rankResult = nil
 	self.rankDifficulty = nil
@@ -579,6 +584,56 @@ function GrabEggSystem:getDynamicMarkId(entityId, syncData)
 	return entityId
 end
 
+function GrabEggSystem:syncTeamPuppetMark(data)
+	if not data or not data.id or not data.spaceId or not data.sceneId then
+		return
+	end
+
+	local configId = RobEggConst.SYNC_MARK_CONFIG_ID[data.markId]
+	local pos = data.pos
+
+	if not configId or not DefaultMapMarkData[configId] or not pos or not pos[1] or not pos[2] or not pos[3] then
+		return
+	end
+
+	self.teamPuppetMarkCache[data.spaceId] = self.teamPuppetMarkCache[data.spaceId] or {}
+	self.teamPuppetMarkCache[data.spaceId][data.id] = data
+
+	local space = pg.space
+	local map = pg.game.map
+
+	if not pg.me or not space or not space:isGrabEgg() or map.sceneId ~= space.sceneId or data.spaceId ~= space.id or data.sceneId ~= space.sceneId then
+		return
+	end
+
+	local sceneId = map:convertSceneId(data.sceneId)
+
+	self.teamPuppetMarks[data.id] = data
+
+	pg.me.mapMarkStatusMap:setLocalStatus(sceneId, DefaultMapMarkData[configId].funcType, data.id, Const.MAP_MARK_STATUS_UNLOCKED)
+	map:addOrUpdateTempMark(sceneId, pos[1], pos[2], pos[3], data.id, configId)
+end
+
+function GrabEggSystem:removeTeamPuppetMarks()
+	for id, data in pairs(self.teamPuppetMarks) do
+		local sceneId = pg.game.map:convertSceneId(data.sceneId)
+		local configId = RobEggConst.SYNC_MARK_CONFIG_ID[data.markId]
+
+		if pg.me then
+			pg.me.mapMarkStatusMap:setLocalStatus(sceneId, DefaultMapMarkData[configId].funcType, id, nil)
+
+			if pg.game.map.trackMarksRecord and pg.game.map.trackMarksRecord[id] then
+				pg.me:unTrackTeamMapMark(sceneId, 0, id)
+			end
+		end
+
+		self:clearDynamicMarkTrack(id)
+		pg.game.map:removeTempMark(sceneId, id)
+	end
+
+	table.clear(self.teamPuppetMarks)
+end
+
 function GrabEggSystem:syncDynamicMark(entityId, syncData)
 	if not pg.space or not pg.space.isGrabEgg or not pg.space:isGrabEgg() then
 		return
@@ -619,8 +674,14 @@ end
 function GrabEggSystem:shouldHidePlayerMarkForEgg(entityId)
 	local ent = pg.getEntity(entityId)
 
+	if ent and ent.fallenEggMode then
+		return false
+	end
+
 	if ent and ent.isControllingEgg and ent:isControllingEgg() then
-		return true
+		local egg = pg.getEntity(ent.controlEggId)
+
+		return not egg or not ToBool(egg.fallenPlayerId)
 	end
 
 	for _, syncData in pairs(self.eggSyncData) do
@@ -745,6 +806,10 @@ function GrabEggSystem:onSceneLoaded(sceneId, sceneName)
 		return
 	end
 
+	for _, data in pairs(self.teamPuppetMarkCache[pg.space.id] or EMPTY_TABLE) do
+		self:syncTeamPuppetMark(data)
+	end
+
 	for entityId, staticId in pairs(self.bindMapTags) do
 		pg.game.map:bindEntityPosToMapMark(staticId, entityId)
 	end
@@ -765,6 +830,7 @@ function GrabEggSystem:onSceneUnloaded(sceneId, sceneName)
 
 	self:stopNormalGuideNavigation()
 	self:clearDynamicMarkLifecycleData()
+	self:removeTeamPuppetMarks()
 
 	if self.virtualPlayerEntity then
 		ClientUtils.safeDestroy(self.virtualPlayerEntity)
@@ -826,6 +892,8 @@ function GrabEggSystem:tryStartEndTimeCountdown(endTime, isPvp)
 end
 
 function GrabEggSystem:clearGrabEggDungeonData()
+	self:removeTeamPuppetMarks()
+	table.clear(self.teamPuppetMarkCache)
 	self:stopNormalGuideNavigation()
 
 	self.normalGuideLoadedSceneId = nil

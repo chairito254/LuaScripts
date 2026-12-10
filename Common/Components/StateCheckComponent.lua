@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\StateCheckComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\StateCheckComponent.lua
 
 local class = require("Core.Framework.Class")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -215,6 +215,12 @@ local CHAR_STATE_DESC = {
 			[CS.STRUGGLE] = true
 		}
 	},
+	PHY_FROZEN_ST = {
+		kind = "equalSet",
+		set = {
+			[CS.PHYFROZEN] = true
+		}
+	},
 	MOVE_STOP_ST = {
 		kind = "equalSet",
 		set = {
@@ -251,6 +257,12 @@ local CHAR_STATE_DESC = {
 		kind = "raw"
 	},
 	RIDING_ST = {
+		kind = "raw"
+	},
+	TAKE_ST = {
+		kind = "raw"
+	},
+	BE_TAKE_ST = {
 		kind = "raw"
 	}
 }
@@ -879,6 +891,10 @@ function StateCheckComponent:clearStateFunctionCache()
 	end
 end
 
+function StateCheckComponent:GENDER_SWITCH_ST()
+	return self._roleTransforming or self._roleTransformKickAfterSync or false
+end
+
 function StateCheckComponent:COMBAT_ST()
 	return self.isInCombat ~= nil and self:isInCombat()
 end
@@ -957,6 +973,10 @@ function StateCheckComponent:CONFUSE_ST()
 	return self.actorBuff and self.actorBuff.hasTag and self.actorBuff:hasTag(AbilityConst.BUFF_TAG_CONFUSE) or false
 end
 
+function StateCheckComponent:TRAIN_FOLLOW_ST()
+	return not string.isNilOrEmpty(self.trainSessionId)
+end
+
 function StateCheckComponent:STUN_ST()
 	return self.actorBuff and self.actorBuff.hasTag and self.actorBuff:hasTag(AbilityConst.BUFF_TAG_STUN) or false
 end
@@ -967,6 +987,14 @@ end
 
 function StateCheckComponent:FROZEN_ST()
 	return self.actorBuff and self.actorBuff.hasTag and self.actorBuff:hasTag(AbilityConst.BUFF_TAG_FROZEN) or false
+end
+
+function StateCheckComponent:PHY_FROZEN_ST()
+	return self.characterState == CharacterStateConst.PHYFROZEN
+end
+
+function StateCheckComponent:TIME_FROZEN_ST()
+	return self.authoritativeBehaviorTimeScale == 0
 end
 
 function StateCheckComponent:SLEEP_ST()
@@ -1115,6 +1143,22 @@ function StateCheckComponent:CLOUD_ST()
 	return self.characterState == CharacterStateConst.CLOUD
 end
 
+function StateCheckComponent:TAKE_ST()
+	local carrier = self
+
+	if Utils.checkClient() and self == pg.me then
+		carrier = pg.pawn
+	elseif self.getControllingPet then
+		carrier = self:getControllingPet() or self
+	end
+
+	return carrier ~= nil and not string.isNilOrEmpty(carrier.passengerId)
+end
+
+function StateCheckComponent:BE_TAKE_ST()
+	return self.eModel ~= nil and Utils.isPuppet(self) and self.eModel.attachAttaching == true
+end
+
 function StateCheckComponent:FLY_ST()
 	return CharacterStateConst.isChildOfState(self.characterState, CharacterStateConst.FLYING)
 end
@@ -1230,6 +1274,14 @@ function StateCheckComponent:SPECIAL_ATTACK_ST()
 end
 
 function StateCheckComponent:THORNS_HIT_ST()
+	if self.directHitStates then
+		for _, state in ipairs(self.directHitStates) do
+			if state.layer ~= AbilityConst.ACTION_TIMELINE_LAYER_PARALLEL and state.params.isFromThorns then
+				return true
+			end
+		end
+	end
+
 	local baseTimeline = self.actorTimeline and self.actorTimeline.baseTimeline
 	local baseParams = baseTimeline and baseTimeline.timelineParams
 	local baseHitParams = baseParams and baseParams.hitParams

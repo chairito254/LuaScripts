@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\AvatarScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\AvatarScene.lua
 
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local GlobalData = require("Core.Client.GlobalData")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -8,7 +9,6 @@ local AvatarCameraMode = require("GameApp.Camera.CameraMode.AvatarCameraMode")
 local StudioFreeCameraMode = require("GameApp.Camera.CameraMode.PhotoCamera.StudioFreeCameraMode")
 local CameraConst = require("GameApp.Camera.CameraConst")
 local UISceneBase = require("GameApp.UIScene.UISceneBase")
-local ClientSimpleVirtualPlayer = require("Entities.ClientSimpleVirtualPlayer")
 local ClientStudioPlayerVirtualEntity = require("Entities.ClientStudioPlayerVirtualEntity")
 local ClientStudioPetVirtualEntity = require("Entities.ClientStudioPetVirtualEntity")
 local ClientStudioOrnamentVirtualEntity = require("Entities.ClientStudioOrnamentVirtualEntity")
@@ -19,6 +19,8 @@ local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local Utils = require("Common.Utils.Utils")
+local ServiceUtils = require("Common.Utils.ServiceUtils")
+local lume = require("Core.Common.lume")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local PlayableConst = require("Common.Const.PlayableConst")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -57,36 +59,36 @@ local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local APPEARANCE_CAMERA_TWEEN = "appearanceCameraTween"
 
 AvatarScene.AREA = {
+	MID = 0,
 	TOP = -20,
-	BOTTOM = 20,
-	MID = 0
+	BOTTOM = 20
 }
 AvatarScene.GAMEPAD_PRESS = {
-	CAMERA_ZOOM = 1,
-	SWIPE_MODEL = 0
+	SWIPE_MODEL = 0,
+	CAMERA_ZOOM = 1
 }
 AvatarScene.SCROLL_DURATION = 0.1
 AvatarScene.CAMERA = {
-	SIMPLE = "simple",
 	PET = "pet",
+	SIMPLE = "simple",
 	FIXED = "fixed"
 }
 AvatarScene.CONFIG = {
 	[11] = {
-		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
 		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.3
 		},
 		minZoomOffsetYSplit = {
-			Chest = 1.1,
-			Hair = 1.3,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.8
+			Waist = 0.8,
+			Chest = 1.1,
+			Hair = 1.3
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -94,20 +96,20 @@ AvatarScene.CONFIG = {
 		}
 	},
 	[21] = {
-		maxZoomOffsetY = 0.8,
 		maxZoom = 7,
 		minZoom = 1.3,
+		maxZoomOffsetY = 0.8,
 		minZoomVerticalMoveScale = 0.25,
 		minZoomOffsetY = {
 			0.1,
 			1.4
 		},
 		minZoomOffsetYSplit = {
-			Chest = 1.1,
-			Hair = 1.4,
 			Foot = 0.1,
 			Thigh = 0.4,
-			Waist = 0.7
+			Waist = 0.7,
+			Chest = 1.1,
+			Hair = 1.4
 		},
 		maxZoomOffsetYRange = {
 			0.7,
@@ -116,12 +118,12 @@ AvatarScene.CONFIG = {
 	}
 }
 AvatarScene.PET_CONFIG = {
-	defaultZoom = 10,
-	maxZoom = 10,
 	maxZoomOffsetY = 0.9,
 	minZoom = 2.5,
 	scale = 1,
 	defaultY = 0.5,
+	defaultZoom = 10,
+	maxZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2
@@ -133,57 +135,7 @@ function AvatarScene:getAvatarManager()
 end
 
 function AvatarScene:onCtor()
-	self.playerModelLod0Keys = {}
 	self.needShowAvatar = self.ctorParams and self.ctorParams.needShowAvatar
-end
-
-function AvatarScene:getPlayerModelLod()
-	if pg.game.setting:isMobileRenderPlatform() and next(self.playerModelLod0Keys) == nil then
-		return 1
-	end
-
-	return 0
-end
-
-function AvatarScene:applyPlayerModelLod(entity)
-	if Class.isInstanceOf(entity, ClientSimpleVirtualPlayer) then
-		entity:setRendererLod(self:getPlayerModelLod())
-	end
-end
-
-function AvatarScene:setPlayerModelLod0Enabled(uiId, enabled)
-	if self.expire then
-		return
-	end
-
-	self.playerModelLod0Keys[uiId] = enabled and true or nil
-
-	for _, entity in pairs(self.entPool) do
-		self:applyPlayerModelLod(entity)
-	end
-end
-
-function AvatarScene:createEntity(entityId, entityCls, initDict)
-	local isNewEntity = self:getEntity(entityId) == nil
-	local entity = AvatarScene.super.createEntity(self, entityId, entityCls, initDict)
-
-	if isNewEntity and Class.isInstanceOf(entity, ClientSimpleVirtualPlayer) then
-		local modelLoadedCallback = entity.modelLoadedCallback
-
-		function entity.modelLoadedCallback(...)
-			if modelLoadedCallback then
-				modelLoadedCallback(...)
-			end
-
-			if not self.expire and self:getEntity(entityId) == entity then
-				self:applyPlayerModelLod(entity)
-			end
-		end
-	end
-
-	self:applyPlayerModelLod(entity)
-
-	return entity
 end
 
 function AvatarScene:onStart()
@@ -269,6 +221,8 @@ function AvatarScene:onStart()
 end
 
 function AvatarScene:onDestroy()
+	self.studioOwnerPreview = nil
+
 	self:cancelAppearanceCameraTransition()
 
 	if self.createRoleShowtime then
@@ -1081,6 +1035,10 @@ function AvatarScene:getCurrentPhotographyStudioUid()
 end
 
 function AvatarScene:setCurrentPhotographyStudioUid(studioUid)
+	if studioUid ~= self.currentPhotographyStudioUid then
+		self.studioOwnerPreview = nil
+	end
+
 	self.currentPhotographyStudioUid = studioUid
 end
 
@@ -1137,6 +1095,23 @@ function AvatarScene:applyPhotographyStudioDisplayPostProcessing(common)
 	local hasStudioLight = PhotographyStudioUtils.applyLightingToCamera(mode, common)
 
 	self:setStudioPlayerDefaultLight(not hasStudioLight)
+end
+
+function AvatarScene:onAvatarModelRefreshed(entity)
+	local mode = self.studioDisplayCameraMode
+
+	if not mode or self:getCurEntity() ~= entity or not self.currentPhotographyStudioUid then
+		return
+	end
+
+	local content = pg.me and pg.me:getCachedPhotographyStudioContent(self.currentPhotographyStudioUid)
+
+	if not content then
+		return
+	end
+
+	mode:initPhotoCamera(self.camera, entity.eModel.transform)
+	self:applyPhotographyStudioDisplayPostProcessing(content.common)
 end
 
 function AvatarScene:clearStudioDisplayCameraMode()
@@ -1395,14 +1370,17 @@ function AvatarScene:applyPhotographyStudioFullPreview(studioUid, content, optio
 		self.studioFreeCameraMode:initPhotoCamera(self.camera, stableLightTargetEntity.eModel.transform)
 	end
 
-	self:syncStudioPlayers(studioPlayers, function(entity)
+	self:syncStudioPlayers(studioPlayers, function(entity, appearanceOnly)
 		if requestId ~= self.photographyStudioDisplayRequestId or getPhotographyStudioUidKey(self.currentPhotographyStudioUid) ~= getPhotographyStudioUidKey(studioUid) or not self.studioFreeCameraMode or getPhotographyStudioUidKey(entity.studioPlayerUid) ~= masterUidKey or not entity.eModel then
 			return
 		end
 
 		self.studioFreeCameraMode:initPhotoCamera(self.camera, entity.eModel.transform)
-		self:applyStudioCameraCommon(common, options.ignoreUnlock == true)
-	end)
+
+		if not appearanceOnly then
+			self:applyStudioCameraCommon(common, options.ignoreUnlock == true)
+		end
+	end, nil, options.applyStudioOwnerDisplay and masterUidKey ~= mainPlayerUidKey and content)
 
 	local mainEntity
 
@@ -1766,6 +1744,14 @@ function AvatarScene:spawnStudioPlayer(uid, data, onLoaded)
 	local existing = self:getEntity(uid)
 
 	if existing and (existing.templateId ~= modelData.templateId or existing.avatarPresetKey ~= modelData.avatarPresetKey) then
+		if self.studioOwnerPreview and self.studioOwnerPreview.data.uid == uid and self.studioFreeCameraMode then
+			local main = self:getCurEntity()
+
+			if main and main.eModel then
+				self.studioFreeCameraMode:initPhotoCamera(self.camera, main.eModel.transform)
+			end
+		end
+
 		self:removeStudioPlayer(uid)
 
 		existing = nil
@@ -1827,8 +1813,6 @@ function AvatarScene:removeStudioPlayer(uid)
 	end
 
 	if self.studioPlayerPoseStates and self.studioPlayerPoseStates[uid] then
-		self.studioPlayerPoseStates[uid]:SetLogicLoop(false)
-
 		self.studioPlayerPoseStates[uid] = nil
 	end
 
@@ -1839,7 +1823,87 @@ function AvatarScene:removeStudioPlayer(uid)
 	end
 end
 
-function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet)
+function AvatarScene:refreshStudioOwnerDisplay(content)
+	local preview = self.studioOwnerPreview
+
+	if not preview or preview.studioUid ~= self.currentPhotographyStudioUid or type(content.profileDisplay) ~= "table" then
+		return
+	end
+
+	preview.content = content
+
+	local display = content.profileDisplay
+	local uid = preview.data.uid
+
+	local function onLoaded(entity)
+		if self.studioOwnerPreview == preview and preview.content == content then
+			preview.onLoaded(entity, true)
+		end
+	end
+
+	ServiceUtils.userDataGetAttribute(uid, {
+		"avatarConfig",
+		"curShow",
+		"avatarPresetKey"
+	}, function(status, response)
+		if self.studioOwnerPreview ~= preview or preview.content ~= content or self.currentPhotographyStudioUid ~= preview.studioUid then
+			return
+		end
+
+		local attrs = status and status.status and response and response.AttributesMap
+		local presetKey = attrs and tonumber(attrs.avatarPresetKey)
+		local preset = presetKey and pg.game.avatar:getAvatarPresetData(presetKey)
+
+		if not preset then
+			self:spawnStudioPlayer(uid, preview.data, onLoaded)
+
+			return
+		end
+
+		local curShow = attrs.curShow
+
+		if type(curShow) == "string" then
+			curShow = curShow ~= "" and string.toTable(decompressFromStr(curShow)) or nil
+		end
+
+		local player = {
+			uid = uid,
+			templateId = preset.templateId,
+			avatarPresetKey = presetKey,
+			curShow = curShow,
+			avatarConfig = attrs.avatarConfig
+		}
+		local converted = content
+
+		if PhotographyStudioUtils.getStudioContentForPlayerBody then
+			converted = PhotographyStudioUtils.getStudioContentForPlayerBody(content, player)
+		end
+
+		local saved = converted.players and (converted.players[uid] or converted.players[tostring(uid)])
+
+		if not saved then
+			return
+		end
+
+		local data = lume.clone(preview.data)
+
+		PhotographyStudioUtils.applyStudioOwnerDisplay(data, saved, player, display)
+
+		if converted ~= content then
+			data.playerPoseId = saved.playerPoseId
+			data.playerPoseStop = saved.playerPoseStop
+			data.playerExpressionId = saved.playerExpressionId
+		end
+
+		local entity = self:spawnStudioPlayer(uid, data, onLoaded)
+
+		if entity then
+			entity.studioModelRefreshedCallback = onLoaded
+		end
+	end, pg.me.uid)
+end
+
+function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet, studioContent)
 	if self.photographyStudioCharactersVisible == false then
 		self:clearStudioPlayers()
 
@@ -1849,6 +1913,8 @@ function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet)
 	self.studioPlayerIds = self.studioPlayerIds or {}
 
 	local keepUids = {}
+	local masterUid = studioContent and (pg.me:getStudioMasterUid(self.currentPhotographyStudioUid) or studioContent.masterUid)
+	local ownerPreview, refreshOwner
 
 	if type(players) == "table" then
 		for _, data in ipairs(players) do
@@ -1857,8 +1923,30 @@ function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet)
 			if uid then
 				local uidKey = getPhotographyStudioUidKey(uid)
 				local entity = self:getEntity(uid)
+				local refresh = not refreshUidSet or refreshUidSet[uidKey] or not entity
 
-				entity = refreshUidSet and not refreshUidSet[uidKey] and entity or self:spawnStudioPlayer(uid, data, onLoaded)
+				if uidKey == getPhotographyStudioUidKey(masterUid) then
+					local previous = self.studioOwnerPreview
+					local sameOwner = previous and previous.studioUid == self.currentPhotographyStudioUid and previous.data.uid == uid
+
+					if sameOwner and not refresh and Utils.isTableEqual(previous.content.profileDisplay, studioContent.profileDisplay) then
+						ownerPreview = previous
+					else
+						ownerPreview = {
+							studioUid = self.currentPhotographyStudioUid,
+							content = studioContent
+						}
+						refreshOwner = type(studioContent.profileDisplay) == "table"
+						refresh = not refreshOwner or not sameOwner or not entity
+					end
+
+					ownerPreview.data = data
+					ownerPreview.onLoaded = onLoaded
+				end
+
+				if refresh then
+					entity = self:spawnStudioPlayer(uid, data, onLoaded)
+				end
 
 				if entity then
 					entity.studioModelRefreshedCallback = onLoaded
@@ -1866,6 +1954,12 @@ function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet)
 				end
 			end
 		end
+	end
+
+	self.studioOwnerPreview = ownerPreview
+
+	if refreshOwner then
+		self:refreshStudioOwnerDisplay(studioContent)
 	end
 
 	for uid, _ in pairs(self.studioPlayerIds) do
@@ -1876,6 +1970,8 @@ function AvatarScene:syncStudioPlayers(players, onLoaded, refreshUidSet)
 end
 
 function AvatarScene:clearStudioPlayers()
+	self.studioOwnerPreview = nil
+
 	if not self.studioPlayerIds then
 		return
 	end
@@ -1986,8 +2082,6 @@ function AvatarScene:applyStudioPlayerPose(entityId, playerPoseId, playerPoseSto
 	self.studioPlayerPoseStates = self.studioPlayerPoseStates or {}
 
 	if self.studioPlayerPoseStates[entityId] then
-		self.studioPlayerPoseStates[entityId]:SetLogicLoop(false)
-
 		self.studioPlayerPoseStates[entityId] = nil
 	end
 
@@ -2857,11 +2951,12 @@ function AvatarScene:showAvatar(presetKey, onAvatarLoaded, previewRequest)
 		avatarMgr:InitWorkSpace(presetKey, templateId, GlobalData.UserName)
 
 		local initDict = {
-			needFacialHighLight = true,
 			isAppearancePreview = true,
+			needFacialHighLight = true,
 			copyEntity = pg.me,
 			studioPlayerUid = pg.me.uid,
-			ownerUid = pg.me.uid
+			ownerUid = pg.me.uid,
+			studioModelRefreshedCallback = CallbackHandler(self, "onAvatarModelRefreshed")
 		}
 
 		curEntity = self:createEntity(presetKey, ClientStudioPlayerVirtualEntity, initDict)
@@ -2956,13 +3051,14 @@ function AvatarScene:showAvatarTemplate(presetKey, onAvatarLoaded, sync, force)
 	self:switchLight()
 
 	local initDict = {
-		needFacialHighLight = true,
-		useDefaultParts = true,
 		isAppearancePreview = true,
+		useDefaultParts = true,
+		needFacialHighLight = true,
 		templateId = templateId,
 		avatarPresetKey = presetKey,
 		studioPlayerUid = pg.me and pg.me.uid or 0,
-		ownerUid = pg.me and pg.me.uid or 0
+		ownerUid = pg.me and pg.me.uid or 0,
+		studioModelRefreshedCallback = CallbackHandler(self, "onAvatarModelRefreshed")
 	}
 	local curEntity = self:createEntity(presetKey, ClientStudioPlayerVirtualEntity, initDict)
 
@@ -3019,7 +3115,7 @@ function AvatarScene:showClothes(defaultSuitId)
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
 	if entity.copyEntity and entity.getAppearanceConfigId then
-		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = entity:getAppearanceConfigId(slotId)
 
 			AppearanceEffectUtils.setAppearance(entity, slotId, clothesId)
@@ -3035,7 +3131,7 @@ function AvatarScene:showClothes(defaultSuitId)
 			end
 		end
 	elseif pg.me then
-		for i = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for i = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local clothesId = pg.me.curShow.customShow[i]
 
 			AppearanceEffectUtils.setAppearance(entity, i, clothesId)
@@ -3064,7 +3160,7 @@ function AvatarScene:hideClothes()
 	local modelView = entity.eModel.modelView
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self:getCurClothesId(self.curEntityId, partId)
 
 		if clothesId then
@@ -3509,7 +3605,7 @@ function AvatarScene:previewCustomClothes(entityId, outfitId)
 
 	local partModelInfo = entity.eModel.modelViewPartModelInfo
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId
 
 		if outfitId then
@@ -3631,7 +3727,7 @@ function AvatarScene:checkPartItemExists(entity, resId)
 
 	local partModelInfo = entity.eModel.modelModelViewPartModelInfo
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local res = partModelInfo:GetPartResId(partId)
 
 		if res == resId then
@@ -3662,7 +3758,7 @@ function AvatarScene:getCurSuitId(entityId)
 	local suitId
 	local comparedList = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self:getCurClothesId(entityId, partId)
 
 		if clothesId and not table.contains(comparedList, clothesId) then

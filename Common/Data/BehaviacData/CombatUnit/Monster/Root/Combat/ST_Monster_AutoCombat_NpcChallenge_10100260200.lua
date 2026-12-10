@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10100260200.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10100260200.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,142 +11,142 @@ local ST_Monster_AutoCombat_NpcChallenge_10100260200 = {
 		properties = {},
 		pars = {
 			{
+				type = "bool",
 				value = "false",
-				name = "tShow50PCBubble",
 				const = false,
-				type = "bool"
+				name = "tShow50PCBubble"
 			},
 			{
+				type = "bool",
 				value = "false",
-				name = "tShow20PCBubble",
 				const = false,
-				type = "bool"
+				name = "tShow20PCBubble"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "CurrentDistToTarget",
 				const = 0,
-				type = "float"
+				name = "CurrentDistToTarget"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "CurrentEP",
 				const = 0,
-				type = "float"
+				name = "CurrentEP"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "CurrentHpPercent",
 				const = 0,
-				type = "float"
+				name = "CurrentHpPercent"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "Weight_JumpBack",
 				const = 0,
-				type = "int"
+				name = "Weight_JumpBack"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "Weight_RunBack",
 				const = 0,
-				type = "int"
+				name = "Weight_RunBack"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "Weight_Skill",
 				const = 0,
-				type = "int"
+				name = "Weight_Skill"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "Weight_CommonAttack",
 				const = 0,
-				type = "int"
+				name = "Weight_CommonAttack"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "Weight_NothingToDo",
 				const = 0,
-				type = "int"
+				name = "Weight_NothingToDo"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "maxSkillDist",
 				const = 0,
-				type = "float"
+				name = "maxSkillDist"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "skillStopDist",
 				const = 0,
-				type = "float"
+				name = "skillStopDist"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "goBackDist",
 				const = 0,
-				type = "float"
+				name = "goBackDist"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "tNewTargetForCatchMode",
 				const = 0,
-				type = "int"
+				name = "tNewTargetForCatchMode"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "CurrentBoxDistToTarget",
 				const = 0,
-				type = "float"
+				name = "CurrentBoxDistToTarget"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "tAngryPrepare",
 				const = 0,
-				type = "int"
+				name = "tAngryPrepare"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "tDrowningDepth",
 				const = 0,
-				type = "float"
+				name = "tDrowningDepth"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "tFlyHeight",
 				const = 0,
-				type = "float"
+				name = "tFlyHeight"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "tVerticalDistToTgt",
 				const = 0,
-				type = "float"
+				name = "tVerticalDistToTgt"
 			},
 			{
+				type = "string",
 				value = "0",
-				name = "tSkillPlan",
 				const = "0",
-				type = "string"
+				name = "tSkillPlan"
 			},
 			{
+				type = "int",
 				value = "0",
-				name = "tSkillUsed",
 				const = 0,
-				type = "int"
+				name = "tSkillUsed"
 			},
 			{
+				type = "string",
 				value = "0",
-				name = "tCurrentTactics",
 				const = "0",
-				type = "string"
+				name = "tCurrentTactics"
 			},
 			{
+				type = "float",
 				value = "0",
-				name = "Skillcd",
 				const = 0,
-				type = "float"
+				name = "Skillcd"
 			}
 		},
 		attachments = {},
@@ -3162,11 +3162,11 @@ local ST_Monster_AutoCombat_NpcChallenge_10100260200 = {
 																								},
 																								attachments = {
 																									{
-																										effector = false,
 																										precondition = true,
 																										id = "356",
 																										class = "Precondition",
 																										transition = false,
+																										effector = false,
 																										properties = {
 																											{
 																												BinaryOperator = "And"

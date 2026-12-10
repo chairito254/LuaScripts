@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\HomeStationManageCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\HomeStationManageCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeStationManageCtrl")
 local MessageName = require("Const.MessageName")
@@ -48,8 +48,8 @@ end
 function HomeStationManageCtrl:getTabList()
 	local tabList = {
 		{
-			tIndex = 0,
 			clickFunc = "clickCurrentStation",
+			tIndex = 0,
 			name = self:isInSelfHomeCamp() and pg.getGameString("HOMECAR_MY_STATION") or pg.getGameString("HOMECAR_CURRENT_STATION"),
 			pageIndex = PAGE_INDEX_CURRENT_STATION
 		}
@@ -57,16 +57,16 @@ function HomeStationManageCtrl:getTabList()
 
 	if self:isInSelfHomeCamp() then
 		table.insert(tabList, {
-			tIndex = 1,
 			clickFunc = "clickChangeStation",
+			tIndex = 1,
 			name = pg.getGameString("HOMECAR_CHANGE_STATION"),
 			pageIndex = PAGE_INDEX_CHANGE_STATION
 		})
 	end
 
 	table.insert(tabList, {
-		tIndex = 2,
 		clickFunc = "clickStationSearch",
+		tIndex = 2,
 		name = pg.getGameString("HOMECAR_STATION_SEARCH"),
 		pageIndex = PAGE_INDEX_STATION_SEARCH
 	})

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LoadingShow\\LoadingShowCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LoadingShow\\LoadingShowCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("LoadingShowCtrl")
@@ -22,8 +22,8 @@ LoadingShowCtrl.messages = {
 }
 
 local CHANGE_MODE = {
-	NONAUTO = 1,
-	AUTO = 0
+	AUTO = 0,
+	NONAUTO = 1
 }
 
 local function getAnimationSpeed(duration, defaultDuration)

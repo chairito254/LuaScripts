@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\PBT_Monster_ClousterBoss_SummonRunAway.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\PBT_Monster_ClousterBoss_SummonRunAway.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Monster_ClousterBoss_SummonRunAway = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		version = 10,
-		name = "ParmonBehaviorTree/SubTree/_Monster/PBT_Monster_ClousterBoss_SummonRunAway",
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Monster/PBT_Monster_ClousterBoss_SummonRunAway",
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "11",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "12",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -42,8 +42,8 @@ local PBT_Monster_ClousterBoss_SummonRunAway = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "10",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -80,8 +80,8 @@ local PBT_Monster_ClousterBoss_SummonRunAway = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "6",
+						class = "Action",
 						properties = {
 							{
 								Method = {

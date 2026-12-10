@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\LoginCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\LoginCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -8,6 +8,7 @@ local LoginAccountComponent = require("Guis.Panels.Login.Component.LoginAccountC
 local LoginServerComponent = require("Guis.Panels.Login.Component.LoginServerComponent")
 local LoginGamePadComponent = require("Guis.Panels.Login.Component.LoginGamePadComponent")
 local LoginRepairComponent = require("Guis.Panels.Login.Component.LoginRepairComponent")
+local LoginMarqueeComponent = require("Guis.Panels.Login.Component.LoginMarqueeComponent")
 local SelectLanguageComponent = require("Guis.Panels.Login.Component.SelectLanguageComponent")
 local Class = require("Core.Framework.Class")
 local ClientUtils = require("Utils.ClientUtils")
@@ -33,6 +34,7 @@ local PlatformShellJoinService = require("SDK.Platform.PlatformShellJoinService"
 local PlatformLoginService = require("SDK.Platform.PlatformLoginService")
 local GameStringConfig = require("Data.gamestring_config_data")
 local CallbackHandler = require("Core.Common.CallbackHandler")
+local SysConfigData = require("Data.sys_config_data")
 local MaintenanceHelper = require("Utils.Maintenance.MaintenanceHelper")
 local FuncMenuBottomListData = require("Data.func_menu_common_use_data")
 local LoginCtrl = Class.LightClass("LoginCtrl", UICtrl)
@@ -86,6 +88,9 @@ LoginCtrl.messages = {
 }
 
 function LoginCtrl:onCreate(info)
+	pg.global.sdkManager:openLoadingPage()
+	pg.global.sdkManager:reportLoadingStep("login_ui_create")
+
 	self._lastReportedServerChooseClusterId = nil
 	self.downSavedPartID = {}
 	self.downCurrentPartID = nil
@@ -115,6 +120,7 @@ function LoginCtrl:onCreate(info)
 	self.selectSceneId = tonumber(pg.global.prefsCacheUtils:getString("lastSceneId", 0))
 	self.loginServerComponent = LoginServerComponent.new(self, self.view.serverListTransform)
 	self.loginRepairComponent = LoginRepairComponent.new(self, self.view.panelRepairTransform)
+	self.loginMarqueeComponent = LoginMarqueeComponent.new(self)
 
 	local ServerListHelper = require("Utils.ServerListHelper")
 
@@ -144,6 +150,14 @@ function LoginCtrl:onCreate(info)
 end
 
 function LoginCtrl:onDestroy()
+	pg.global.sdkManager:closeLoadingPage("destroyed")
+
+	if self.loginMarqueeComponent then
+		ClientUtils.tryWithLogErrorEx(self.loginMarqueeComponent.destroy, self.loginMarqueeComponent)
+
+		self.loginMarqueeComponent = nil
+	end
+
 	self:stopLoginStateWatchdog()
 	self:stopShellJoinAutoLoginTimer()
 	self:clearPendingSDKLoginCallback(true)
@@ -172,15 +186,14 @@ function LoginCtrl:addListener()
 	end
 
 	function self.view.button.luaClick()
-		local _h = LoginCtrl._platformHooks
-
-		if _h and _h.shouldBlockLoginClick and _h.shouldBlockLoginClick(self) then
-			self:_refreshPlatformLoginButtonInteractable()
-
-			return
-		end
+		pg.global.sdkManager:recordLoadingClick({
+			source = "start_game_button"
+		})
 
 		if self.isInLogin then
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+				reason = "already_logging_in"
+			})
 			LoginCtrl.showInLoginTip()
 
 			return
@@ -189,12 +202,33 @@ function LoginCtrl:addListener()
 		local curTime = os.time()
 
 		if curTime - self.lastClickLoginTime < self.loginIntervalTime then
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+				reason = "click_throttled"
+			})
 			ClientUtils.showBubbleMessageRaw(pg.getGameString("OPERATE_TOO_MANY"), 3)
 
 			return
 		end
 
-		self.lastClickLoginTime = curTime
+		local _h = LoginCtrl._platformHooks
+		local platformBlocked, skipClickThrottle
+
+		if _h and _h.shouldBlockLoginClick then
+			platformBlocked, skipClickThrottle = _h.shouldBlockLoginClick(true)
+		end
+
+		if not skipClickThrottle then
+			self.lastClickLoginTime = curTime
+		end
+
+		if platformBlocked then
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+				reason = "platform_click_blocked"
+			})
+			self:_refreshPlatformLoginButtonInteractable()
+
+			return
+		end
 
 		self:onLoginClick()
 	end
@@ -270,7 +304,7 @@ function LoginCtrl:addListener()
 			return
 		end
 
-		pg.global.ui.announcement.model:getAnnouncementData(true, false, self:getSelectedAnnouncementServerName())
+		pg.global.ui.announcement.model:getAnnouncementData(true, false, self:getSelectedAnnouncementServerName(), true)
 	end
 
 	function self.view.quitBtn.luaClick()
@@ -372,6 +406,9 @@ function LoginCtrl:addListener()
 
 			self.videoPrepared = true
 
+			pg.global.sdkManager:finishLoadingStep(self._loadingBIVideoToken, "success", {
+				reason = "prepared"
+			})
 			self:stopVideoPrepareFallback()
 
 			if needCheckOverseaSDKCache then
@@ -480,6 +517,8 @@ function LoginCtrl:onLanguageSelectionConfirmed(loginView)
 end
 
 function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
+	pg.global.sdkManager:beginLoadingAttempt()
+
 	if not string.isNilOrEmpty(shellJoinClusterId) then
 		self._pendingShellJoinClusterId = tostring(shellJoinClusterId)
 
@@ -496,6 +535,10 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus)
 
 	if self:tryOpenLanguageSelection() then
+		pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+			reason = "language_selection"
+		})
+
 		return
 	end
 
@@ -510,11 +553,19 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 				local ownsCallback = sdkManager.fnCallbackLogin == self._pendingSDKLoginCallback
 
 				if ownsCallback and sdkManager:isLoginInProgress() then
+					pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+						reason = "sdk_request_in_progress"
+					})
+
 					return
 				end
 
 				self:clearPendingSDKLoginCallback()
 			end
+
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+				reason = "sdk_account"
+			})
 
 			local callback
 
@@ -530,6 +581,10 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 				local resumeShellJoin = not string.isNilOrEmpty(pendingShellJoinClusterId)
 
 				if resumeShellJoin and (not self.loginServerComponent or not self.loginServerComponent:selectServerByCluster(pendingShellJoinClusterId, pendingShellJoinClusterName)) then
+					pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+						reason = "shell_join_server_missing"
+					})
+
 					return
 				end
 
@@ -537,6 +592,9 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 				self._pendingShellJoinClusterName = nil
 
 				if resumeShellJoin or not self:isOverseasWithoutPS() then
+					pg.global.sdkManager:reportLoadingStep("login_precheck", "", {
+						reason = "resume_after_sdk"
+					})
 					self:onLoginClick(pendingShellJoinClusterId, pendingShellJoinClusterName)
 				end
 			end
@@ -563,6 +621,9 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 		GlobalData.UserName = accountId
 	else
 		if self.view.inputField.text == "" then
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+				reason = "empty_username"
+			})
 			ClientUtils.showBubbleMessageRaw(pg.getGameString("INPUT_NAME_WARNING"), 3)
 
 			return
@@ -572,6 +633,9 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	end
 
 	if not self.loginServerComponent:preparePSAutoSelectServer() then
+		pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+			reason = "platform_server_list"
+		})
 		ClientUtils.showBubbleMessageRaw(pg.getGameString("STARTUP_SERVER_LIST_DATA_FAILED"), 3)
 
 		return
@@ -579,6 +643,10 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 
 	if self.loginServerComponent.overseaSDKNoPS then
 		if string.isNilOrEmpty(shellJoinClusterId) and pg.global.ui:checkUIOpen(UIConst.UI_ID_LOGIN_SELECT_SERVER) then
+			pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+				reason = "server_selection"
+			})
+
 			return
 		end
 
@@ -586,6 +654,10 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	end
 
 	if not self.loginServerComponent:writeToGlobalData() then
+		pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+			reason = "invalid_selected_server"
+		})
+
 		if not pg.global.ui:checkUIOpen(UIConst.UI_ID_LOGIN_SELECT_SERVER) then
 			ClientUtils.showBubbleMessageRaw(pg.getGameString("SELECT_SERVER"), 3)
 		end
@@ -607,6 +679,11 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 	local targetServer = ClientRepo.netHandler:getTargetServer(GlobalData.ServerId)
 
 	if targetServer == nil then
+		pg.global.sdkManager:reportLoadingStep("login_precheck", "blocked", {
+			reason = "target_server_missing",
+			server_id = GlobalData.ServerId
+		})
+
 		return
 	end
 
@@ -617,10 +694,18 @@ function LoginCtrl:onLoginClick(shellJoinClusterId, shellJoinClusterName)
 		GlobalData.UserName = GlobalData.UserName .. "-" .. tostring(GlobalData.ServerId)
 	end
 
+	pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+		reason = "platform_entry_privilege",
+		server_id = GlobalData.ServerId
+	})
 	ClientRepo.loginAgent:checkPlatformEntryPrivilege(CallbackHandler(self, "_continueLoginAfterEntryPrivilege"))
 end
 
 function LoginCtrl:_continueLoginAfterEntryPrivilege()
+	pg.global.sdkManager:reportLoadingStep("login_precheck", "success", {
+		reason = "entry_privilege_granted",
+		server_id = GlobalData.ServerId
+	})
 	ClientRepo.loginAgent:startLoginAttempt()
 	pg.cmd.onLogin()
 
@@ -640,6 +725,7 @@ function LoginCtrl:_continueLoginAfterEntryPrivilege()
 
 	pg.global.prefsCacheUtils:setString("loginName", self.view.inputField.text)
 	pg.global.prefsCacheUtils:setString("lastSceneId", tonumber(self.selectSceneId))
+	pg.global.sdkManager:reportLoadingStep("login_prefs_save")
 	pg.global.prefsCacheUtils:save()
 	csSDKManager.PatchFlowSDKLog(30013, "ServerUserPair", GlobalData.ServerId .. "|" .. GlobalData.UserName, "")
 	self:switchLoginState(true)
@@ -1153,12 +1239,11 @@ function LoginCtrl:refreshAccountButtonVisible()
 	end
 end
 
-function LoginCtrl:refreshServiceButtonVisible()
-	self.view.serviceBtn:SetActive(pg.global.sdkManager:canOpenHelpCenter())
-end
-
 function LoginCtrl:refreshScanButtonVisible()
-	self.view.btnScan:SetActive((UNITY_ANDROID == true or UNITY_IOS == true) and pg.global.sdkManager.isLogin == true)
+	local sdkManager = pg.global.sdkManager
+	local visible = (UNITY_ANDROID == true or UNITY_IOS == true) and sdkManager.isLogin == true and not table.contains(SysConfigData.QR_Block_Channel, sdkManager:getPkgChannel())
+
+	self.view.btnScan:SetActive(visible)
 end
 
 function LoginCtrl:tryCommandAutoLogin()
@@ -1270,10 +1355,14 @@ function LoginCtrl:tryStartAutoLogin()
 		self:startShellJoinAutoLoginTimer()
 
 		if SDKLoginConfig.isEnabled() and not pg.global.sdkManager.isLogin and not pg.global.sdkManager:getIsFeedScene() then
-			local started = pg.global.sdkManager:login()
+			local started, source = pg.global.sdkManager:login(true)
 
-			if started == true then
-				csSDKManager.PatchFlowSDKLog(30023, "", "", "")
+			if started == true and source ~= "PrePatchLogin" then
+				csSDKManager.PatchFlowSDKLog(30023, "sdk_login_phase", "runtime", "")
+			elseif source == "PrePatchLoginPending" then
+				pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+					reason = "pre_patch_login_pending"
+				})
 			end
 		end
 	end
@@ -1286,6 +1375,9 @@ function LoginCtrl:onOpen(info)
 end
 
 function LoginCtrl:onShow()
+	pg.global.sdkManager:openLoadingPage()
+	pg.global.sdkManager:reportLoadingStep("login_ui_show")
+
 	self._revisitAutoLoginStarted = false
 	self._revisitSDKLoginRequested = false
 	self._lastReportedServerChooseClusterId = nil
@@ -1309,6 +1401,12 @@ function LoginCtrl:onShow()
 	local languageSelectionOpened = self:tryOpenLanguageSelection()
 
 	if not languageSelectionOpened and self:tryCommandAutoLogin() then
+		pg.global.sdkManager:observeLoadingPage(self.view.button)
+
+		local sdkDeepLinkManager = require("SDK.SDKDeepLinkManager")
+
+		sdkDeepLinkManager.init()
+
 		return
 	end
 
@@ -1340,6 +1438,12 @@ function LoginCtrl:onShow()
 	if not SDKLoginConfig.isEnabled() then
 		self:onSDKLoginOrShow()
 	end
+
+	pg.global.sdkManager:observeLoadingPage(self.view.button)
+
+	local sdkDeepLinkManager = require("SDK.SDKDeepLinkManager")
+
+	sdkDeepLinkManager.init()
 end
 
 function LoginCtrl:onSDKLoginOrShow()
@@ -1447,10 +1551,16 @@ function LoginCtrl:startVideoPrepareFallback()
 		return
 	end
 
+	self._loadingBIVideoToken = pg.global.sdkManager:beginLoadingStep("login_video_wait", {
+		reason = "oversea_server_selection"
+	})
 	self.videoPrepareFallbackTimer = self:startTimer(function()
 		self.videoPrepareFallbackTimer = nil
 		self.videoPrepared = true
 
+		pg.global.sdkManager:finishLoadingStep(self._loadingBIVideoToken, "success", {
+			reason = "fallback_continue"
+		})
 		self:tryCheckOverseaSDKCache()
 	end, VIDEO_PREPARE_FALLBACK_SECONDS)
 end
@@ -1460,14 +1570,19 @@ function LoginCtrl:stopVideoPrepareFallback()
 		return
 	end
 
+	pg.global.sdkManager:finishLoadingStep(self._loadingBIVideoToken, "cancel", {
+		reason = "wait_stopped"
+	})
 	self:killTimer(self.videoPrepareFallbackTimer)
 
 	self.videoPrepareFallbackTimer = nil
 end
 
 function LoginCtrl:onSDKLogin()
+	local biRefresh = pg.global.sdkManager:beginLoadingStep("login_ui_sdk_refresh", {})
+
 	self:refreshAccountButtonVisible()
-	self:refreshServiceButtonVisible()
+	self.view:refreshServiceButtonVisible()
 	self:refreshScanButtonVisible()
 	self:tryCheckOverseaSDKCache()
 
@@ -1478,6 +1593,8 @@ function LoginCtrl:onSDKLogin()
 	if FeedRevisit.hasPending() then
 		self:tryAutoLoginForRevisit()
 	end
+
+	pg.global.sdkManager:finishLoadingStep(biRefresh, "success")
 end
 
 function LoginCtrl:checkOverseaSDKCache()
@@ -1485,11 +1602,12 @@ function LoginCtrl:checkOverseaSDKCache()
 end
 
 function LoginCtrl:onHide()
+	pg.global.sdkManager:closeLoadingPage("hidden")
 	self:stopLoginStateWatchdog()
 	self:stopShellJoinAutoLoginTimer()
 	self:clearPendingSDKLoginCallback(true)
 	self:stopVideoPrepareFallback()
-	csSDKManager.PatchFlowSDKLog(20009, "LoginCreateRole", "", "")
+	csSDKManager.PatchFlowSDKLog(20009, "", "", "")
 end
 
 function LoginCtrl:checkSkipBgmAttenuation()
@@ -1506,6 +1624,10 @@ end
 
 function LoginCtrl:onInputDeviceChanged(deviceType)
 	return
+end
+
+function LoginCtrl:resetLoginClickThrottle()
+	self.lastClickLoginTime = 0
 end
 
 function LoginCtrl:resetLoginState()
@@ -1662,9 +1784,6 @@ end
 
 function LoginCtrl:loginTipDownLeftPartID()
 	local leftPartID = ClientXPartUtil.tryGetLeftPartID()
-
-	print(string.format("@fjs loginTipDownLeftPartID: ", debug.traceback()))
-
 	local num = #leftPartID
 
 	if num <= 0 then
@@ -1787,6 +1906,11 @@ function LoginCtrl:refreshAnnouncementForSelectedServer()
 	end
 
 	local selectedServerName = self:getSelectedAnnouncementServerName()
+
+	if self.loginMarqueeComponent then
+		ClientUtils.tryWithLogErrorEx(self.loginMarqueeComponent.refreshForServer, self.loginMarqueeComponent, selectedServerName)
+	end
+
 	local serverName = string.lower(selectedServerName)
 
 	if self._announcementServerName == serverName then
@@ -1797,7 +1921,7 @@ function LoginCtrl:refreshAnnouncementForSelectedServer()
 
 	self._announcementServerName = serverName
 
-	announcementModel:reqAnnouncementList(selectedServerName)
+	announcementModel:reqAnnouncementList(selectedServerName, true)
 end
 
 function LoginCtrl:onServerSelected(fr, servList, idx, servId, servName, server)

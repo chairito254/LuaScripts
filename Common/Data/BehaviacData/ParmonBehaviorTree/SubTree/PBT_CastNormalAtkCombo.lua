@@ -1,69 +1,69 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastNormalAtkCombo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastNormalAtkCombo.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CastNormalAtkCombo = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_CastNormalAtkCombo",
-		useForRoute = false,
 		version = 19,
+		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_CastNormalAtkCombo",
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "tWaitTime",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "false",
 				name = "tSkipBackswing",
+				const = false,
 				type = "bool",
-				const = false
+				value = "false"
 			},
 			{
-				value = "0",
 				name = "tSkillTargetActorId",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "",
 				name = "tEmojiBubbleKey",
+				const = "",
 				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "0",
 				name = "tEmojiBubbleTimeout",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "false",
 				name = "tRaycastOpen",
+				const = false,
 				type = "bool",
-				const = false
+				value = "false"
 			},
 			{
-				value = "Normal",
 				name = "tCastAbilitySource",
 				type = "CastAbilitySourceType",
+				value = "Normal",
 				const = BaseEnum.CastAbilitySourceType.Normal
 			}
 		},
 		attachments = {},
 		node = {
-			id = "8",
 			class = "Sequence",
+			id = "8",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {
@@ -88,15 +88,15 @@ local PBT_CastNormalAtkCombo = {
 				},
 				{
 					node = {
-						id = "0",
 						class = "IfElse",
+						id = "0",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "27",
 									class = "Condition",
+									id = "27",
 									properties = {
 										{
 											Operator = "Equal"
@@ -118,8 +118,8 @@ local PBT_CastNormalAtkCombo = {
 							},
 							{
 								node = {
-									id = "1",
 									class = "Assignment",
+									id = "1",
 									properties = {
 										{
 											CastRight = "false"
@@ -149,8 +149,8 @@ local PBT_CastNormalAtkCombo = {
 							},
 							{
 								node = {
-									id = "2",
 									class = "Noop",
+									id = "2",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -161,8 +161,8 @@ local PBT_CastNormalAtkCombo = {
 				},
 				{
 					node = {
-						id = "5",
 						class = "Action",
+						id = "5",
 						properties = {
 							{
 								Method = {
@@ -196,8 +196,8 @@ local PBT_CastNormalAtkCombo = {
 				},
 				{
 					node = {
-						id = "42",
 						class = "Action",
+						id = "42",
 						properties = {
 							{
 								Method = {

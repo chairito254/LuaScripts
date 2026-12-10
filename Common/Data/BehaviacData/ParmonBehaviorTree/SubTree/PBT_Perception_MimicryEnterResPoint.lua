@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_MimicryEnterResPoint.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_MimicryEnterResPoint.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_MimicryEnterResPoint = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Perception_MimicryEnterResPoint",
 		useForRoute = false,
-		version = 27,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Perception_MimicryEnterResPoint",
+		version = 27,
 		properties = {},
 		pars = {
 			{
 				type = "int",
+				name = "tSensorTgtId",
 				const = 0,
-				value = "0",
-				name = "tSensorTgtId"
+				value = "0"
 			},
 			{
 				type = "float",
+				name = "tRandomWaitTime",
 				const = 0,
-				value = "0",
-				name = "tRandomWaitTime"
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Action",
 			id = "17",
+			class = "Action",
 			properties = {
 				{
 					Method = {

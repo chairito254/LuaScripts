@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72050072.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72050072.lua
 
 return {
 	schema = 1,
@@ -30,6 +30,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					modeType = 2,
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -42,9 +44,10 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					toplogoComList = {
+						callFriends = true,
+						bubble = true,
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -56,10 +59,7 @@ return {
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true
+						chat = true
 					}
 				}
 			},
@@ -181,8 +181,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 50,
 				blendExponentVInput = 0,
+				fovVInput = 50,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -200,14 +200,14 @@ return {
 				}
 			},
 			fields = {
-				cameraId = 73998569,
-				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4
+				fStop = 4,
+				cameraId = 73998569,
+				visualizeDOF = false,
+				squeezeFactor = 1,
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -242,9 +242,8 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = true,
-				setPosition = true
+				setPosition = true,
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -289,9 +288,10 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 3,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Skill_Breath",
+				activePanelAnim = false,
 				npcId = 401030,
 				matchAudioDuration = true,
 				duration = 4.25,
@@ -299,7 +299,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Skill_Breath",
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
 				animCfg = {
 					[1] = "Skill_Breath",
 					[2] = {
@@ -377,29 +380,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -460,29 +462,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -543,29 +544,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
 							value = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
 							value = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -638,9 +638,10 @@ return {
 				}
 			},
 			fields = {
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 3,
-				portCount = 1,
-				npcStaticId = -1,
+				anim = "Behav_Angry",
+				activePanelAnim = false,
 				npcId = 401030,
 				matchAudioDuration = true,
 				duration = 5,
@@ -648,7 +649,10 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Angry",
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
 				animCfg = {
 					[1] = "Behav_Angry",
 					[2] = {
@@ -685,6 +689,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -812,14 +819,14 @@ return {
 		}
 	},
 	blackboard = {
-		Slot2 = 0,
 		Slot1 = 0,
 		SceneID = 0,
+		DialogsetID = 0,
 		Dragon3 = 0,
 		Dragon2 = 0,
 		Dragon1 = 0,
 		SecretDragonID = 0,
-		DialogsetID = 0,
-		Slot3 = 0
+		Slot3 = 0,
+		Slot2 = 0
 	}
 }

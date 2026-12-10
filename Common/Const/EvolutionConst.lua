@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\EvolutionConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\EvolutionConst.lua
 
 local UIConst = require("Const.UIConst")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -7,14 +7,14 @@ local PlayableConst = require("Common.Const.PlayableConst")
 local EvolutionConst = {}
 
 EvolutionConst.SoulEggEvolution = {
-	EvolutionPetPresetDuration = 3,
 	EvolutionPetShowTime = 0.3,
+	EvolutionSpaceEffectName = "Eff_Parmon_EvolutionSpace_hatch",
+	EvolutionPetPresetDuration = 3,
+	EggBrokenEffectKey = "Eff_UI_SoulEgg_Open",
 	EvolutionCameraMoveDelayTime = 0.2,
-	SoulEggDestroyTime = 0.1,
 	IncubateResultChangeTime = 1,
 	IncubateResultShowTime = 0,
-	EvolutionSpaceEffectName = "Eff_Parmon_EvolutionSpace_hatch",
-	EggBrokenEffectKey = "Eff_UI_SoulEgg_Open",
+	SoulEggDestroyTime = 0.1,
 	IncubatePresentationCameraTarget = {
 		SmallStage = Vector3.New(-1.44, 1, 3.68),
 		LargeStage = Vector3.New(-1.18, 0.23, 3.07)
@@ -28,12 +28,12 @@ EvolutionConst.SoulEggEvolution = {
 	},
 	SoulEggBreakEffect = {
 		petShowTime = 0.2,
-		startTime = 0,
-		posY = 0.1,
-		effectDuration = -1,
-		forceLodLevel = 0,
 		scale = 0.6,
 		cleanupTime = 3,
+		effectDuration = -1,
+		forceLodLevel = 0,
+		startTime = 0,
+		posY = 0.1,
 		effectName = "Eff_SceneObiect_SoulEgg_Open_01"
 	},
 	SoulEggClickCD = {
@@ -44,11 +44,11 @@ EvolutionConst.SoulEggEvolution = {
 	},
 	EvolutionSuccess = {
 		normalEffectName = "",
-		startTime = 0,
+		normalBgEffectName = "Eff_Parmon_Evolution_Successful_BG01_1",
 		shinyEffectName = "Eff_Parmon_Evolution_Successful_03",
 		prewarmTime = 0.15,
 		forceLodLevel = 0,
-		normalBgEffectName = "Eff_Parmon_Evolution_Successful_BG01_1",
+		startTime = 0,
 		heightMulti = 0.35,
 		shinyBgEffectName = "Eff_Parmon_Evolution_Successful_BG02_1"
 	},
@@ -87,11 +87,11 @@ EvolutionConst.SoulEggEvolution = {
 	CameraPrefab = AddressDataConst.SOUL_EGG_CAMERA_PREFAB
 }
 EvolutionConst.PetEvolution = {
+	EvolutionSpaceEffectName = "Eff_Parmon_EvolutionSpace",
 	DialogueWaitTimeout = 60,
 	SoundEventName = "SFX_common_stageup",
 	TweenEvolutionDissolveHeight = 10,
 	EvolutionPetUIShowTime = 7,
-	EvolutionSpaceEffectName = "Eff_Parmon_EvolutionSpace",
 	DialogueWaitGraphIds = {
 		[91054217] = true
 	},
@@ -100,23 +100,23 @@ EvolutionConst.PetEvolution = {
 		skipDelay = 0.5
 	},
 	EvolutionDissolveOldMeshAnim = {
-		border = 2,
 		duration = 6,
 		startTime = 1,
+		border = 2,
 		voxelParam = Vector4(0.5, 1, 0.7, 0),
 		resName = AddressDataConst.EVOLUTION_MATERIAL_DISSOLVE_OLD
 	},
 	EvolutionDissolveNewMeshAnim = {
-		border = 0,
 		duration = 2.5,
-		startTime = 4.5,
 		speed = 2,
+		startTime = 4.5,
+		border = 0,
 		voxelParam = Vector4(0.5, 1, 0.7, 0),
 		resName = AddressDataConst.EVOLUTION_MATERIAL_DISSOLVE_NEW
 	},
 	VEG_NEW = {
-		startTime = 4.5,
 		duration = 1,
+		startTime = 4.5,
 		effectName = "Eff_VEG_Parmon_Evolution_VEG_New"
 	},
 	VEG_OLD = {
@@ -124,15 +124,15 @@ EvolutionConst.PetEvolution = {
 		startTime = 1
 	},
 	EvolutionFnrStartAnim = {
-		endValue = 1,
-		startTime = 3,
 		duration = 5,
+		startTime = 3,
+		endValue = 1,
 		startValue = 0
 	},
 	EvolutionFnrEndAnim = {
-		endValue = 0,
-		startTime = 7,
 		duration = 1.5,
+		startTime = 7,
+		endValue = 0,
 		startValue = 1
 	},
 	EvolutionSuccess = {

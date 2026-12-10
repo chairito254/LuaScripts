@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetShinyScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetShinyScene.lua
 
 local Class = require("Core.Framework.Class")
 local UISceneBase = require("GameApp.UIScene.UISceneBase")
@@ -15,8 +15,8 @@ local UIMirrorEntity = CS.FunPlus.WorldX.GUIS.Panels.UIMirrorEntity
 local PetShinyScene = Class.LightClass("PetShinyScene", UISceneBase)
 
 PetShinyScene.CAMERA = {
-	FIRST = "VCameraFirst",
-	SELECT_PET = "VCameraSelectPet"
+	SELECT_PET = "VCameraSelectPet",
+	FIRST = "VCameraFirst"
 }
 PetShinyScene.PET_LOCAL_POSITION = {
 	0,
@@ -224,11 +224,11 @@ function PetShinyScene:refreshPetModelAppearance(ent, appearance, requestId)
 	end
 
 	PetManagementDataHelper.refreshPetModelAppearance(ent, appearance.templateId, {
+		useTransmogScheme = true,
 		applyAnimController = true,
 		canAttachEffs = false,
 		modelNeedBones = true,
 		useTemplateFallback = true,
-		useTransmogScheme = true,
 		configData = ClientVirtualEntityUtils.getPetUISceneConfig(appearance.templateId),
 		petInfo = appearance,
 		transmogScheme = appearance.selectTransmogScheme

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerCatchRogueComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerCatchRogueComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -80,9 +80,9 @@ function ClientPlayerCatchRogueComponent:RPC_SC_CatchRogueNotify(op, params)
 
 		if needToast then
 			pg.global.ui.tips:showA2Tips({
-				uniqueId = "CatchRogue",
 				duration = 3,
 				id = "DungeonTips",
+				uniqueId = "CatchRogue",
 				buffId = addonId
 			})
 		end

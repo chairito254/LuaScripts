@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89413727.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89413727.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 89413727,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,11 +29,9 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
-					showHud = true,
 					hideInteractionSign = true,
-					hideMarkShare = false,
-					hideTopLogo = true,
+					showHud = true,
+					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
@@ -43,14 +41,9 @@ return {
 					blockEvent = true,
 					modeType = 1,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = false,
 					toplogoComList = {
-						combat = true,
-						chat = false,
-						callFriends = true,
-						bubble = false,
-						alert = false,
-						actionState = true,
-						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -58,7 +51,14 @@ return {
 						petExchange = true,
 						petChat = true,
 						npc = true,
-						multiPlayer = true
+						multiPlayer = true,
+						combat = true,
+						chat = false,
+						callFriends = true,
+						bubble = false,
+						alert = false,
+						actionState = true,
+						vlog = true
 					}
 				}
 			},

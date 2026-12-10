@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -85,14 +85,16 @@ end
 
 function CashShopView:getAvatarAdjustControls(content)
 	if not self._adjustControls then
-		local trans = content.transform
+		local objectReference = content:GetComponent("ObjectReference")
+		local btnBuySave = objectReference:GetRefValue("btnBuySaveUButton")
+		local buttonReference = btnBuySave:GetComponent("ObjectReference")
 
 		self._adjustControls = {
-			btnBuySave = trans:Find("RootMove/BtnBuySave"):GetComponent("UButton"),
-			txtBuySave = trans:Find("RootMove/BtnBuySave/Btn/TxtName"):GetComponent("UBaseText"),
-			currencyLayout = trans:Find("RootMove/BtnBuySave/LayoutBoxCurrency"):GetComponent("UWidget"),
-			costIcon = trans:Find("RootMove/BtnBuySave/LayoutBoxCurrency/Icon"):GetComponent("UImage"),
-			costText = trans:Find("RootMove/BtnBuySave/LayoutBoxCurrency/Text"):GetComponent("UBaseText")
+			btnBuySave = btnBuySave,
+			txtBuySave = buttonReference:GetRefValue("txtNameUText"),
+			currencyLayout = objectReference:GetRefValue("currencyLayoutULayoutBox"),
+			costIcon = objectReference:GetRefValue("costIconUImage"),
+			costText = objectReference:GetRefValue("costUSDFText")
 		}
 	end
 
@@ -316,7 +318,7 @@ function CashShopView:_setLegacySpecialSceneBlackScreenVisible(visible, onHidden
 	end
 end
 
-function CashShopView:setSpecialSceneBlackScreenVisible(visible, onHidden, loadingUI, sceneRes)
+function CashShopView:setSpecialSceneBlackScreenVisible(visible, onHidden, loadingUI, sceneRes, onHideStarted)
 	if visible then
 		if NotNil(self.blurTransform) then
 			self.blurTransform.gameObject:SetActiveEx(false)
@@ -339,7 +341,7 @@ function CashShopView:setSpecialSceneBlackScreenVisible(visible, onHidden, loadi
 		if NotNil(self.vXBlackScreenUWidget) then
 			self.vXBlackScreenUWidget:SetActive(false)
 		end
-	end)
+	end, onHideStarted)
 end
 
 function CashShopView:setLoadingVisible(visible)

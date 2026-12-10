@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quiz\\QuizCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quiz\\QuizCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local SingleQuizComponent = require("Guis.Panels.Quiz.Component.SingleQuizComponent")

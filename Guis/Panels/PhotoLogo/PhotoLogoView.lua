@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLogo\\PhotoLogoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLogo\\PhotoLogoView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoLogoView")
 local Class = require("Core.Framework.Class")
@@ -19,6 +19,8 @@ function PhotoLogoView:initView()
 	self.enUWidget = self.objectReference:GetRefValue("enUWidget")
 	self.zhLogoUImage = self.objectReference:GetRefValue("zhLogoUImage")
 	self.enLogoUImage = self.objectReference:GetRefValue("enLogoUImage")
+	self.portraitAreaRectTransform = self.objectReference:GetRefValue("portraitAreaRectTransform")
+	self.portraitLogoUImage = self.objectReference:GetRefValue("portraitLogoUImage")
 end
 
 return PhotoLogoView

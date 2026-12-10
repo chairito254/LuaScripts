@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("LotteryShopCtrl")
 local Class = require("Core.Framework.Class")
@@ -83,26 +83,31 @@ function LotteryShopCtrl:open(info, cb, closeCb, sceneParams, onSceneLoadedCb, f
 	LotteryShopCtrl.super.open(self, shopInfo, cb, closeCb, sceneParams, onSceneLoadedCb, forceNoBlack)
 end
 
-function LotteryShopCtrl:_rebuildShopContext(info)
-	LotteryShopCtrl.super._rebuildShopContext(self, info)
-
+function LotteryShopCtrl:setLotteryShopContext(info)
 	self.specialShopTagId = Utils.isTable(info) and tonumber(info.specialShopTagId) or nil
 	self.drawId = Utils.isTable(info) and tonumber(info.drawId) or nil
 	self.entryConfig = self.drawId and GachaEntryData[self.drawId] or nil
+	self.model.lotteryShopInfo = self.entryConfig and {
+		drawId = self.drawId,
+		specialShopTagId = self.specialShopTagId
+	} or nil
+end
+
+function LotteryShopCtrl:_rebuildShopContext(info)
+	self:setLotteryShopContext(info)
+	LotteryShopCtrl.super._rebuildShopContext(self, info)
 end
 
 function LotteryShopCtrl:onOpen(info)
 	self._scheduleClosed = false
 
 	local previousSpecialShopTagId = self.specialShopTagId
+	local previousDrawId = self.drawId
 
-	self.specialShopTagId = Utils.isTable(info) and tonumber(info.specialShopTagId) or nil
-	self.drawId = Utils.isTable(info) and tonumber(info.drawId) or nil
-	self.entryConfig = self.drawId and GachaEntryData[self.drawId] or nil
-
+	self:setLotteryShopContext(info)
 	LotteryShopCtrl.super.onOpen(self, info)
 
-	if previousSpecialShopTagId ~= self.specialShopTagId then
+	if previousSpecialShopTagId ~= self.specialShopTagId or previousDrawId ~= self.drawId then
 		self:refreshVisibleShopList()
 	end
 end
@@ -230,9 +235,9 @@ function LotteryShopCtrl:openBuyCommodityConfirm(shopItemId, buyCount, confirmCb
 	local desc = pg.getFormatText(pg.getGameString("SHOP_BUY_SELF"), costText, costNum)
 	local displayItemId = ClientCashShopUtils.getGenderConvertedItemId(shopItemConfig.itemId, ClientCashShopUtils.getPlayerGender()) or shopItemConfig.itemId
 	local openData = {
-		type = 1,
 		muteCheckEnough = true,
 		hideSource = true,
+		type = 1,
 		title = self.model:getGameString("SHOP_BUY_READY"),
 		tipTop = desc,
 		data = {
@@ -311,23 +316,19 @@ function LotteryShopCtrl:renderLotteryShopItem(button, index, data)
 
 	local isLocked = not self.model:isPropUnlock(data.id)
 	local isSellOut = self.model:isPropSellOut(data.id)
-	local isOwned = self.model:isSpecialCommodityOwned(shopItemConfig)
 	local state = 0
 
 	if isLocked then
 		state = 1
-	elseif isSellOut or isOwned then
-		state = 2
+	elseif self.model:shouldDisplayCommodityAsOwned(shopItemConfig, isSellOut) then
+		state = 3
 	end
 
 	button:TryChangePage("State", state)
+	ClientTextUtils.setText(itemComs.ownedTextUSDFText, state == 3 and pg.getGameString("SHOP_ALREADYHAVE") or "")
 
 	if isLocked then
 		ClientTextUtils.setText(itemComs.textLocke, self.model:getPropUnlockDesc(shopItemConfig))
-	elseif isSellOut then
-		ClientTextUtils.setText(itemComs.textLocke, pg.getGameString("CASH_SHOP_SOLD_OUT"))
-	elseif isOwned then
-		ClientTextUtils.setText(itemComs.textLocke, pg.getGameString("SHOP_ALREADYHAVE"))
 	else
 		ClientTextUtils.setText(itemComs.textLocke, "")
 	end
@@ -349,7 +350,15 @@ end
 
 function LotteryShopCtrl:renderLotteryShopItemSpecial(button, index, data, itemComs, shopItemConfig, itemConfig)
 	local objectReference = button:GetComponent("ObjectReference")
+
+	button:TryChangePage("Quality", itemConfig.quality or 0)
+
+	local isGlass = ClientCashShopUtils.renderItemGlassLabel(objectReference:GetRefValue("labelGlassUWidget"), itemConfig)
+
+	button:TryChangePage("labelGlass", isGlass and 1 or 0)
+
 	local layoutBoxUWidget = objectReference:GetRefValue("layoutBoxUWidget")
+	local discount1UWidget = objectReference:GetRefValue("discount1UWidget")
 	local textDiscount = objectReference:GetRefValue("textDiscount")
 	local discountCountdownUWidget = objectReference:GetRefValue("discountCountdownUWidget")
 	local countDownUCountDown = objectReference:GetRefValue("countDownUCountDown")
@@ -361,7 +370,12 @@ function LotteryShopCtrl:renderLotteryShopItemSpecial(button, index, data, itemC
 	local hasDiscount = originalCost ~= nil
 	local discountText = hasDiscount and shopItemConfig.tagName and pg.getLocalizationText(shopItemConfig.tagName) or ""
 
-	layoutBoxUWidget:SetActive(hasDiscount)
+	layoutBoxUWidget:SetActive(isGlass or hasDiscount)
+
+	if NotNil(discount1UWidget) then
+		discount1UWidget:SetActive(hasDiscount)
+	end
+
 	ClientTextUtils.setText(textDiscount, discountText)
 
 	countDownUCountDown.luaFinished = nil

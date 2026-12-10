@@ -1,10 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Reporter\\ReporterCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Reporter\\ReporterCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ReporterCtrl = Class.LightClass("ReporterCtrl", UICtrl)
-local PetReportUIComponent = require("Guis.Panels.Reporter.Component.PetReportUIComponent")
 local PetSubmitUIComponent = require("Guis.Panels.Reporter.Component.PetSubmitUIComponent")
 local PropSubmitUIComponent = require("Guis.Panels.Reporter.Component.PropSubmitUIComponent")
 local UIConst = require("Const.UIConst")

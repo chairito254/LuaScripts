@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\DataScanner.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\DataScanner.lua
 
 local DataScanner = {}
 
@@ -112,8 +112,8 @@ end
 
 local TaskConfig = {
 	graph_event = {
-		usage = "graph_event {'setMarkState'}",
 		description = "Scan scene graph nodes that use the specified event name",
+		usage = "graph_event {'setMarkState'}",
 		handler = function(params)
 			local output = {
 				success = true,

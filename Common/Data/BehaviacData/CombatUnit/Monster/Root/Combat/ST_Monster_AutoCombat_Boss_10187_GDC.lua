@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10187_GDC.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10187_GDC.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10187_GDC = {
 	behavior = {
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10187_GDC",
+		version = 26,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		version = 26,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10187_GDC",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
 				type = "float",
-				name = "disToTgtForSkillMon"
+				name = "disToTgtForSkillMon",
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
 				type = "float",
-				name = "goBackDist"
+				name = "goBackDist",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -2887,11 +2887,11 @@ local ST_Monster_AutoCombat_Boss_10187_GDC = {
 																											properties = {},
 																											attachments = {
 																												{
-																													class = "Precondition",
 																													transition = false,
 																													id = "135",
-																													effector = false,
 																													precondition = true,
+																													class = "Precondition",
+																													effector = false,
 																													properties = {
 																														{
 																															BinaryOperator = "And"
@@ -2958,11 +2958,11 @@ local ST_Monster_AutoCombat_Boss_10187_GDC = {
 																																	properties = {},
 																																	attachments = {
 																																		{
-																																			class = "Precondition",
 																																			transition = false,
 																																			id = "104",
-																																			effector = false,
 																																			precondition = true,
+																																			class = "Precondition",
+																																			effector = false,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"

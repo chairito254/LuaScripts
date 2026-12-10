@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ConfigTopping\\ConfigToppingView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ConfigTopping\\ConfigToppingView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -7,6 +7,8 @@ local ConfigToppingView = Class.LightClass("ConfigToppingView", UIView)
 function ConfigToppingView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.areaDelRectTransform = self.objectReference:GetRefValue("areaDelRectTransform")
+	self.maskUButton = self.objectReference:GetRefValue("maskUButton")
+	self.captureTipRectTransform = self.objectReference:GetRefValue("captureTipRectTransform")
 end
 
 function ConfigToppingView:registerObjects()

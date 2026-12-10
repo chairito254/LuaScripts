@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientCaptureMainComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientCaptureMainComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -18,7 +18,7 @@ local castItemData = require("Data.cast_item_data")
 local ItemEffectData = require("Data.item_effect_data")
 local SysConfigData = require("Data.sys_config_data")
 local VoxelConst = require("Common.Const.VoxelConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PetData = require("Data.pet_data")
 local ThrowEnvItemContext = require("GameApp.Capture.Context.ThrowEnvItemContext")
 local CaptureFsm = require("GameApp.Capture.CaptureFsm")
@@ -789,8 +789,8 @@ function ClientCaptureMainComponent:setBossCaptureInteraction(isShow, actorId)
 
 	if entity then
 		local interactionDatas = {
-			airBlock = 1,
 			actionPrototypeId = 253,
+			airBlock = 1,
 			overrideType = InteractionConst.INTERACTION_TYPE_BOSS_CAPTURE,
 			globalId = entity:getGlobalId()
 		}

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72514375.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72514375.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 72514375,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,9 +29,11 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					resetAllActions = true,
+					blockEvent = true,
 					modeType = 2,
-					hideTopLogo = true,
 					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -41,12 +43,7 @@ return {
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
 					toplogoComList = {
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
 						combat = true,
 						chat = true,
 						callFriends = true,
@@ -59,7 +56,10 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true
+						petExchange = true,
+						petChat = true,
+						npc = true,
+						multiPlayer = true
 					}
 				}
 			},
@@ -78,8 +78,8 @@ return {
 		{
 			kind = 42,
 			inputs = {
-				npcIdVInput = 400267,
-				plotPhoneVInput = true
+				plotPhoneVInput = true,
+				npcIdVInput = 400267
 			},
 			flowIn = {
 				In = 0
@@ -121,16 +121,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 2,
-				npcStaticId = -1,
-				npcId = 400267,
-				matchAudioDuration = true,
 				duration = 11.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 2,
+				npcStaticId = -1,
+				npcId = 400267,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -147,8 +151,8 @@ return {
 		{
 			kind = 55,
 			inputs = {
-				npcCallVInput = true,
-				plotPhoneVInput = true
+				plotPhoneVInput = true,
+				npcCallVInput = true
 			},
 			flowIn = {
 				In = 0

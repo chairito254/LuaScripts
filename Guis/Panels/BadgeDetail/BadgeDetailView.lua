@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BadgeDetailView")
 local Class = require("Core.Framework.Class")

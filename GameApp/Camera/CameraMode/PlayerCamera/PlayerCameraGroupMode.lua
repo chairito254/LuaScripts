@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerCameraGroupMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerCameraGroupMode.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -1435,15 +1435,15 @@ function PlayerCameraGroupMode:interruptNormalAttackLockOnCamera()
 	end
 end
 
-function PlayerCameraGroupMode:onMouseViewInput(mouseDelta)
-	if mouseDelta.x == 0 and mouseDelta.y == 0 then
+function PlayerCameraGroupMode:onMouseViewInput(x, y)
+	if x == 0 and y == 0 then
 		return
 	end
 
 	local normalAttackCamera = self.normalAttackLockOnCamera
 
 	if normalAttackCamera and normalAttackCamera:isActive() then
-		if normalAttackCamera:shouldExitOnMouseInput(mouseDelta) then
+		if normalAttackCamera:shouldExitOnMouseInput(Vector2(x, y)) then
 			self:onManualViewInput()
 		end
 

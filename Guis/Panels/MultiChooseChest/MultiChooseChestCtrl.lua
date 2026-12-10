@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MultiChooseChest\\MultiChooseChestCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MultiChooseChest\\MultiChooseChestCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -9,6 +9,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local Lume = require("Core.Common.lume")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
+local ItemConst = require("Common.Const.ItemConst")
 local ClientUtils = require("Utils.ClientUtils")
 local NoticeDef = require("Common.NoticeDef")
 local MultiChooseChestCtrl = Class.LightClass("MultiChooseChestCtrl", UICtrl)
@@ -73,24 +74,34 @@ function MultiChooseChestCtrl:Init(info)
 	end
 
 	self.chestItemId = info.itemId
+
+	ClientTextUtils.setText(self.view.txtTitleUSDFText, LuaUIUtils.getNameByItemId(self.chestItemId))
+
 	self.chestItemOwned = ItemUtils.getItemCountById(pg.me, self.chestItemId)
 
 	if self.chestItemOwned <= 0 then
 		return
 	end
 
-	self.maxCount = self.model:getMaxChooseNum(self.chestItemId)
+	local effect = self.model:getChestEffect(self.chestItemId)
+
+	if not effect then
+		return
+	end
+
+	self.maxCount = effect.params[2]
 
 	if self.maxCount <= 0 then
 		return
 	end
 
 	self.selectedItems = {}
+	self.lockUnselected = false
 
 	self:refreshTitleNum()
 
 	self.view.numSelector.minValue = 1
-	self.view.numSelector.maxValue = self.chestItemOwned
+	self.view.numSelector.maxValue = effect.sType == ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST_CONDITION and 1 or self.chestItemOwned
 	self.view.numSelector.stepSize = 1
 
 	if self.maxCount == 1 then
@@ -101,7 +112,7 @@ function MultiChooseChestCtrl:Init(info)
 		self.view.listUList.cancelSupport = false
 	end
 
-	self.view.listUList:SetList(self.model:getAllRewards(self.chestItemId))
+	self.view.listUList:SetList(self.model:getAllRewards(effect))
 end
 
 function MultiChooseChestCtrl:refreshTitleNum()
@@ -124,8 +135,24 @@ function MultiChooseChestCtrl:renderRewardItems(button, index, data)
 	local textUSDFText = objectReference:GetRefValue("textUSDFText")
 
 	ClientTextUtils.setText(txtNameUSDFText, data.itemName)
-	ClientTextUtils.setText(textUSDFText, string.format(pg.getGameString("ALREADY_OWNED"), data.owned))
+	ClientTextUtils.setText(textUSDFText, data.description)
 	LuaUIUtils.renderRewardItem(rewardItemUButton, data)
+	self:refreshRewardState(button, data)
+end
+
+function MultiChooseChestCtrl:refreshRewardState(button, data)
+	local state = 0
+
+	if data.conditionLocked then
+		state = 2
+	elseif self.lockUnselected and not button.isSelected then
+		state = 1
+	end
+
+	data.disabled = state ~= 0
+	button.interactable = not data.disabled
+
+	button:TryChangePage("State", state)
 end
 
 function MultiChooseChestCtrl:refreshSelectedData()
@@ -134,30 +161,17 @@ function MultiChooseChestCtrl:refreshSelectedData()
 	local btns = self.view.listUList:GetAllButtons()
 
 	for i = 0, btns.Length - 1 do
-		if btns[i].isSelected then
-			local data = btns[i].dataFromUList
+		local data = btns[i].dataFromUList
 
-			self.selectedItems[data.id] = {
-				index = i + 1,
-				num = data.num
-			}
+		if btns[i].isSelected and not data.conditionLocked then
+			self.selectedItems[data.rewardIndex] = true
 		end
 	end
 
-	local lockUnselected = self.maxCount > 1 and Lume.count(self.selectedItems) >= self.maxCount
+	self.lockUnselected = self.maxCount > 1 and Lume.count(self.selectedItems) >= self.maxCount
 
 	for i = 0, btns.Length - 1 do
-		local data = btns[i].dataFromUList
-
-		if lockUnselected and not self.selectedItems[data.id] then
-			btns[i].interactable = false
-
-			btns[i]:TryChangePage("State", 1)
-		else
-			btns[i].interactable = true
-
-			btns[i]:TryChangePage("State", 0)
-		end
+		self:refreshRewardState(btns[i], btns[i].dataFromUList)
 	end
 
 	self:refreshTitleNum()
@@ -176,13 +190,9 @@ function MultiChooseChestCtrl:onEnsureClick()
 		return
 	end
 
-	local clientArgs = {}
-
-	clientArgs.selects = {}
-
-	for _, v in pairs(self.selectedItems) do
-		clientArgs.selects[v.index] = true
-	end
+	local clientArgs = {
+		selects = Lume.clone(self.selectedItems)
+	}
 
 	LuaMsgUtils.useItemById(self.chestItemId, self.view.numSelector.value, clientArgs)
 	self:closePanel()

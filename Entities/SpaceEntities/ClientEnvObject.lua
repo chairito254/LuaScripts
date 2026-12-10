@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientEnvObject.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientEnvObject.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -23,7 +23,6 @@ local Time = require("Core.Common.Time")
 local EventBus = require("Common.Ability.Buff.EventBus")
 local NoticeDef = require("Common.NoticeDef")
 local ClientModelUtils = require("Utils.ClientModelUtils")
-local PaintFruitFieldVisualType = typeof(CS.FunPlus.WorldX.GameApp.Ecs.PaintFruitFieldVisual)
 local ClientEnvObject = Class.Class("ClientEnvObject", ClientModelEntity)
 local ClientEffectComponent = require("Entities.SpaceEntities.PlayerComponent.ClientEffectComponent")
 local ClientAuthorityComponent = require("Entities.SpaceEntities.CommonComponent.ClientAuthorityComponent")
@@ -48,6 +47,8 @@ local ClientVehicleOpComponent = require("Entities.SpaceEntities.CommonComponent
 local ClientModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientModelComponent")
 local ClientPrefabModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientPrefabModelComponent")
 local ClientEcsComponent = require("Entities.SpaceEntities.CommonComponent.ClientEcsComponent")
+local ClientColdWindEnvObjectComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindEnvObjectComponent")
+local ClientBeTakeComponent = require("Entities.SpaceEntities.CommonComponent.ClientBeTakeComponent")
 local ClientEnvObjectComponents = {
 	ClientActorComponent,
 	ClientAuthorityComponent,
@@ -71,7 +72,9 @@ local ClientEnvObjectComponents = {
 	ClientVehicleOpComponent,
 	ClientModelComponent,
 	ClientPrefabModelComponent,
-	ClientEcsComponent
+	ClientEcsComponent,
+	ClientColdWindEnvObjectComponent,
+	ClientBeTakeComponent
 }
 
 if EnableBotTest then
@@ -221,11 +224,11 @@ function ClientEnvObject:onPrefabModelLoaded()
 end
 
 function ClientEnvObject:applyPaintFieldColor()
-	if not NotNil(self.eModel) or not NotNil(self.eModel.itemModel) then
+	if not self.eModel or not NotNil(self.eModel.itemModel) then
 		return
 	end
 
-	local paintFruitFieldVisual = self.eModel.itemModel:GetComponent(PaintFruitFieldVisualType)
+	local paintFruitFieldVisual = self.eModel.itemModel:GetComponent(typeof(CS.FunPlus.WorldX.GameApp.Ecs.PaintFruitFieldVisual))
 
 	if not NotNil(paintFruitFieldVisual) then
 		return
@@ -242,33 +245,48 @@ function ClientEnvObject:isConfigKinematic()
 	return not configData.nonKinematic
 end
 
+function ClientEnvObject:getEnvObjBaseScale()
+	local scale = self._envObjBaseScale
+
+	if scale == nil then
+		scale = self:getConfigData().envobjectScale or 0
+
+		if self.space and self.staticId and self.staticId ~= 0 then
+			local sceneData = SceneUtils.getSceneEntityData(self.space.sceneId, self.space.id)
+			local entry = sceneData[self.staticId] or {}
+
+			if entry.fixedScale and entry.fixedScale ~= 0 then
+				scale = entry.fixedScale
+			elseif entry.envobjectScale and entry.envobjectScale ~= 0 then
+				scale = entry.envobjectScale
+			end
+		end
+
+		self._envObjBaseScale = scale
+	end
+
+	return scale ~= 0 and scale or 1, scale ~= 0
+end
+
 function ClientEnvObject:refreshEnvObjScale()
 	if not self.space or not self.isModelLoaded then
 		return
 	end
 
-	local scale = self:getConfigData().envobjectScale or 0
+	self._envObjBaseScale = nil
 
-	if self.staticId and self.staticId ~= 0 then
-		local sceneEntityData = SceneUtils.getSceneEntityData(self.space.sceneId, self.space.id)
-		local tEntityData = sceneEntityData[self.staticId] or {}
-		local sceneScale = tEntityData.envobjectScale or 0
+	local _, hasBaseScale = self:getEnvObjBaseScale()
 
-		if sceneScale ~= 0 then
-			scale = sceneScale
-		end
-
-		if tEntityData.fixedScale and tEntityData.fixedScale ~= 0 then
-			scale = tEntityData.fixedScale
-		end
+	if hasBaseScale or self.envObjScaleRatio then
+		self:setEnvObjScaleRatio(self.envObjScaleRatio)
 	end
+end
 
-	if scale ~= 0 then
-		if self.eModel == nil then
-			return
-		end
+function ClientEnvObject:setEnvObjScaleRatio(ratio)
+	self.envObjScaleRatio = ratio
 
-		self:setScaleNumber(scale)
+	if self.eModel and self.isModelLoaded then
+		self:setScaleNumber(self:getEnvObjBaseScale() * (ratio or 1))
 	end
 end
 
@@ -332,6 +350,10 @@ end
 function ClientEnvObject:destroyEntity(reason, delay)
 	if reason == ECSConst.ECS_DESTROY_REASON.Impulse and not self.isMainAuthority then
 		self:setVisible(ClientConst.MODEL_VISIBLE_KEY.DESTROYING, false, false)
+
+		if self.space and Utils.isRacingImpulseStone(self.space.sceneId, self.templateId) then
+			pg.game.envObj:destroyEnvObject(self, 0, reason)
+		end
 
 		return
 	end
@@ -762,6 +784,10 @@ function ClientEnvObject:onTimePeriodChange()
 end
 
 function ClientEnvObject:setEnvObjDecalLayer()
+	return
+end
+
+function ClientEnvObject:RPC_SC_OnPlayerHoldEnv()
 	return
 end
 

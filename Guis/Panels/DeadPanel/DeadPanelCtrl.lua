@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DeadPanel\\DeadPanelCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DeadPanel\\DeadPanelCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("DeadPanelCtrl")
@@ -891,6 +891,7 @@ function DeadPanelCtrl:setRecommendBtnInfo(objectReference, btn, idx, data)
 
 		function viewDetailBtn.luaClick()
 			pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+				enableQuickLinkFormation = true,
 				selectMinLevelBattlePet = true
 			}, uiOpenCb)
 		end
@@ -962,10 +963,10 @@ function DeadPanelCtrl:callForHelp(invIdx, genId)
 	local me = pg.me
 
 	if me then
-		if pg.me:isInTeam() then
+		if me:isInTeam() or not ItemUtils.canUseHornInScene(me.space.sceneId) then
 			pg.global.showBubbleMessageRaw(pg.getGameString("CANT_USE_HORN_TIPS"))
 		else
-			pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("USE_HORN_TIPS"), function()
+			pg.global.showConfirmMsgRaw(pg.getGameString("HINT"), pg.getGameString("USE_HORN_TIPS"), function()
 				function me.overrideRebornPerformCb()
 					if pg.me then
 						pg.me:reqSendHorn(invIdx, genId)

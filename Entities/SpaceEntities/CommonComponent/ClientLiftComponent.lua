@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientLiftComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientLiftComponent.lua
 
 local Class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
@@ -91,7 +91,11 @@ function ClientLiftComponent:refreshEntityAttach(old, new)
 		return
 	end
 
-	self:attach(new, self.liftAttachId)
+	if string.isNilOrEmpty(new) then
+		self:detach()
+	else
+		self:attach(new, self.liftAttachId)
+	end
 end
 
 function ClientLiftComponent:EVENT_OnAttachBreak()

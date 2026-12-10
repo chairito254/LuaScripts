@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientStaminaComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientStaminaComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -24,6 +24,8 @@ function ClientStaminaComponent:ctor()
 	self.lockedStamina = nil
 	self.restoringLockedStamina = false
 	self.staminaTickData = {
+		isFastCarryEgg = false,
+		isRobEggSpace = false,
 		notifyNotEnough = false,
 		startCost = false,
 		recovery = false,
@@ -34,20 +36,18 @@ function ClientStaminaComponent:ctor()
 		freelanceMode = false,
 		usualFlyCostSpace = false,
 		isPvpSpace = false,
-		isFastCarryEgg = false,
-		isRobEggSpace = false,
 		recoverStaminaLeftTime = StaminaConfigData.StaminaRegenCoolDown,
 		stateTag = TagMask.None,
 		staminaTag = TagMask.None
 	}
 	self.staminaQueryData = {
-		vertRate = 0,
+		enterWithoutCost = false,
+		rate = 1,
+		cost = 0,
 		horiRate = 0,
 		recovery = false,
-		cost = 0,
-		inCombat = false,
-		enterWithoutCost = false,
-		rate = 1
+		vertRate = 0,
+		inCombat = false
 	}
 	self.StateTagNames = {
 		[TagMask.Glide] = "Glide",
@@ -85,6 +85,8 @@ function ClientStaminaComponent:onEnterSpace()
 	self.staminaTickData.usualFlyCostSpace = self:csRequireSpaceData("isFlyLowStaminaCost") ~= 1
 	self.staminaTickData.isPvpSpace = space.isPvpEnv and space:isPvpEnv()
 	self.staminaTickData.freelanceMode = Utils.isUnlockFreelanceMode(pg.me, Utils.getLeylineTreeIdBySceneId(space.sceneId))
+
+	self:notifyStaminaCostModeChanged()
 end
 
 function ClientStaminaComponent:onLeaveSpace()
@@ -92,10 +94,18 @@ function ClientStaminaComponent:onLeaveSpace()
 end
 
 function ClientStaminaComponent:setFastCarryEggStaminaState(isEnter)
-	self.staminaTickData.isFastCarryEgg = isEnter == true
+	local isFastCarryEgg = isEnter == true
+
+	if self.staminaTickData.isFastCarryEgg ~= isFastCarryEgg then
+		self.staminaTickData.isFastCarryEgg = isFastCarryEgg
+
+		self:notifyStaminaCostModeChanged()
+	end
 end
 
 function ClientStaminaComponent:setStaminaLocked(locked)
+	local wasLocked = self.staminaLocked
+
 	self.staminaLocked = locked == true
 
 	if self.staminaLocked then
@@ -104,6 +114,10 @@ function ClientStaminaComponent:setStaminaLocked(locked)
 		self:clearStaminaTickData()
 	else
 		self.lockedStamina = nil
+	end
+
+	if wasLocked ~= self.staminaLocked then
+		self:notifyStaminaCostModeChanged()
 	end
 end
 
@@ -251,6 +265,16 @@ function ClientStaminaComponent:prepareStaminaQueryData(stateTag)
 	data.inCombat = self:judgeStaminaInCombat(stateTag)
 
 	return data
+end
+
+function ClientStaminaComponent:isFlightStaminaCostEnabled()
+	return not self.staminaLocked and self.gmMode ~= Const.NO_COST_MODE and (not self.staminaTickData.freelanceMode or self:judgeStaminaInCombat(TagMask.Fly))
+end
+
+function ClientStaminaComponent:notifyStaminaCostModeChanged()
+	if self == pg.me then
+		facade:sendMsgToUI(MessageName.STAMINA_COST_MODE_CHANGED)
+	end
 end
 
 function ClientStaminaComponent:judgeStaminaInCombat(stateTag)

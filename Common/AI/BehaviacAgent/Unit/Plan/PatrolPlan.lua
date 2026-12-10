@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\Plan\\PatrolPlan.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\Plan\\PatrolPlan.lua
 
 local class = require("Core.Framework.Class")
 local SceneUtils = require("Common.Utils.SceneUtils")
@@ -57,9 +57,9 @@ function PatrolPlan:recycleInit(sceneId, routeId, findNearestPoint, loopTime, be
 
 	if self.patrolData == nil then
 		self.patrolData = {
-			firstEnter = true,
 			canInterrupt = true,
 			routeIndex = 1,
+			firstEnter = true,
 			routeData = singleRouteData,
 			routeId = routeId,
 			behaviorId = behaviorId,
@@ -252,7 +252,7 @@ function PatrolPlan:patrolSelector()
 	if self:isActive() then
 		self.PatrolPlanFsm:onRun()
 
-		return not self.PatrolPlanFsm:checkIsCurState(PATROL_STATE.Disable)
+		return self:isActive() and not self.PatrolPlanFsm:checkIsCurState(PATROL_STATE.Disable)
 	end
 
 	return false

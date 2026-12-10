@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91437539.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91437539.lua
 
 return {
 	schema = 1,
@@ -30,7 +30,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideMarkShare = false,
+					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -45,22 +45,22 @@ return {
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					toplogoComList = {
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
+						photo = true,
+						quest = true,
+						teamSpeech = true,
+						vlog = true,
+						battleRoom = true,
+						actionState = true,
 						chat = false,
 						callFriends = true,
 						bubble = false,
 						alert = true,
-						battleRoom = true,
-						actionState = true
+						petFertility = true,
+						petExchange = true
 					}
 				}
 			},
@@ -160,12 +160,12 @@ return {
 				}
 			},
 			fields = {
+				cameraPreset = 2,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 1,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 2
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -263,16 +263,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 4.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 4.25
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -333,16 +337,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150020,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150020,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -403,16 +411,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 4.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 4.38
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -479,16 +491,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 6,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 6
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -578,16 +594,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 8,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 3,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 8
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 3
 			},
 			flowIn = {
 				In = 0
@@ -648,16 +668,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 6.62,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 6.62
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -723,16 +747,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 0,
+				matchAudioDuration = true,
+				duration = 5.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 5.38
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -792,16 +820,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150021,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150021,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -861,16 +893,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 7.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 7.38
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -924,16 +960,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 5.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 5.25
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -994,16 +1034,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 4.88,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 4.88
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1058,16 +1102,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 10.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 10.38
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1127,16 +1175,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150021,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150021,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1196,16 +1248,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 2,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1295,16 +1351,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 6.62,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 6.62
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1370,16 +1430,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150020,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150020,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1439,16 +1503,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 2.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 2.25
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1505,11 +1573,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0.833,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0.833,
 				aniStateList = {
 					"Talk_Shrug_Start",
 					"Talk_Shrug_Loop",
@@ -1533,16 +1601,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 2.5,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 2.5
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1602,16 +1674,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150019,
+				matchAudioDuration = true,
+				duration = 5.12,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150019,
-				matchAudioDuration = true,
-				duration = 5.12
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1672,16 +1748,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150018,
+				matchAudioDuration = true,
+				duration = 6.12,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150018,
-				matchAudioDuration = true,
-				duration = 6.12
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1741,16 +1821,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 5150020,
+				matchAudioDuration = true,
+				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5150020,
-				matchAudioDuration = true,
-				duration = 2
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -1918,16 +2002,20 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
+				npcId = 0,
+				matchAudioDuration = true,
+				duration = 9.62,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 9.62
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -2057,6 +2145,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -2112,15 +2203,15 @@ return {
 			inputs = {
 				playableStateVInput = "Emotion_Confused_Start",
 				animationLayerVInput = 4,
-				staticIdVInput = 2,
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 2
 			},
 			fields = {
+				processingTime = 2.233,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
 				templateId = 403,
-				processingTime = 2.233,
 				aniStateList = {
 					"Emotion_Confused_Start",
 					"Emotion_Confused_Loop",
@@ -2282,28 +2373,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
+							value = 0,
 							inTangent = 0,
 							time = 0,
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 1,
+							weightedMode = 0
 						},
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
+							value = 1,
 							inTangent = 1,
 							time = 1,
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 0,
+							weightedMode = 0
 						}
 					}
 				}
@@ -2315,15 +2405,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 91442959
+				staticIdVInput = 91442959,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
+				processingTime = 5.25,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150020,
-				processingTime = 5.25
+				templateId = 5150020
 			},
 			flowIn = {
 				Stop = 1,
@@ -2348,28 +2438,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
+							value = 0,
 							inTangent = 0,
 							time = 0,
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 1,
+							weightedMode = 0
 						},
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
+							value = 1,
 							inTangent = 1,
 							time = 1,
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 0,
+							weightedMode = 0
 						}
 					}
 				}
@@ -2396,28 +2485,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
+							value = 0,
 							inTangent = 0,
 							time = 0,
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 1,
+							weightedMode = 0
 						},
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
+							value = 1,
 							inTangent = 1,
 							time = 1,
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 0,
+							weightedMode = 0
 						}
 					}
 				}
@@ -2443,28 +2531,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
+							value = 0,
 							inTangent = 0,
 							time = 0,
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 1,
+							weightedMode = 0
 						},
 						{
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
+							value = 1,
 							inTangent = 1,
 							time = 1,
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outTangent = 0,
+							weightedMode = 0
 						}
 					}
 				}
@@ -2481,11 +2568,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0.833,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0.833,
 				aniStateList = {
 					"Disappoint_Start",
 					"Disappoint_Loop",
@@ -2577,15 +2664,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
+				processingTime = 6.05,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 6.05
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -2595,15 +2682,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Love",
-				staticIdVInput = 91442966
+				staticIdVInput = 91442966,
+				playableStateVInput = "Behav_Love"
 			},
 			fields = {
+				processingTime = 5.5,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150021,
-				processingTime = 5.5
+				templateId = 5150021
 			},
 			flowIn = {
 				Stop = 1,
@@ -2613,15 +2700,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "EnvBehav_Sad",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "EnvBehav_Sad"
 			},
 			fields = {
+				processingTime = 5.3,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 5.3
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -2708,15 +2795,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Cry",
-				staticIdVInput = 91442959
+				staticIdVInput = 91442959,
+				playableStateVInput = "Behav_Cry"
 			},
 			fields = {
+				processingTime = 6,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150020,
-				processingTime = 6
+				templateId = 5150020
 			},
 			flowIn = {
 				Stop = 1,
@@ -2761,15 +2848,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Emotion_Shock",
-				staticIdVInput = 91442949
+				staticIdVInput = 91442949,
+				playableStateVInput = "Emotion_Shock"
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150018,
-				processingTime = 0
+				templateId = 5150018
 			},
 			flowIn = {
 				Stop = 1,
@@ -2828,15 +2915,15 @@ return {
 			inputs = {
 				playableStateVInput = "Emotion_Think_Start",
 				animationLayerVInput = 4,
-				staticIdVInput = 2,
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 2
 			},
 			fields = {
+				processingTime = 2.233,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
 				templateId = 403,
-				processingTime = 2.233,
 				aniStateList = {
 					"Emotion_Think_Start",
 					"Emotion_Think_Loop",
@@ -3002,15 +3089,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Cry",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "Behav_Cry"
 			},
 			fields = {
+				processingTime = 6,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 6
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -3027,9 +3114,6 @@ return {
 					portId = "BoneTransform",
 					nodeId = 165
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -3135,15 +3219,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Cry",
-				staticIdVInput = 91442966
+				staticIdVInput = 91442966,
+				playableStateVInput = "Behav_Cry"
 			},
 			fields = {
+				processingTime = 6.667,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150021,
-				processingTime = 6.667
+				templateId = 5150021
 			},
 			flowIn = {
 				Stop = 1,
@@ -3193,11 +3277,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 3.333,
 				playAniType = 1,
 				isLooping = true,
 				entityType = 2,
-				templateId = 5150018,
-				processingTime = 3.333
+				templateId = 5150018
 			},
 			flowIn = {
 				Stop = 1,
@@ -3246,11 +3330,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0,
 				aniStateList = {
 					"Emotion_Think_Start",
 					"Emotion_Think_Loop",
@@ -3265,15 +3349,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "IdleSpecial",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "IdleSpecial"
 			},
 			fields = {
+				processingTime = 4.65,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 4.65
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -3360,15 +3444,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
+				processingTime = 6.05,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 6.05
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -3378,15 +3462,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "IdleSpecial",
-				staticIdVInput = 91442966
+				staticIdVInput = 91442966,
+				playableStateVInput = "IdleSpecial"
 			},
 			fields = {
+				processingTime = 5.9,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150021,
-				processingTime = 5.9
+				templateId = 5150021
 			},
 			flowIn = {
 				Stop = 1,
@@ -3510,15 +3594,15 @@ return {
 			inputs = {
 				playableStateVInput = "Emotion_Confused_Start",
 				animationLayerVInput = 4,
-				staticIdVInput = 2,
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 2
 			},
 			fields = {
+				processingTime = 2.233,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
 				templateId = 403,
-				processingTime = 2.233,
 				aniStateList = {
 					"Emotion_Confused_Start",
 					"Emotion_Confused_Loop",
@@ -3538,11 +3622,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0,
 				aniStateList = {
 					"Talk_Shrug_Start",
 					"Talk_Shrug_Loop",
@@ -3775,15 +3859,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Emotion_Shock",
-				staticIdVInput = 91442949
+				staticIdVInput = 91442949,
+				playableStateVInput = "Emotion_Shock"
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150018,
-				processingTime = 0
+				templateId = 5150018
 			},
 			flowIn = {
 				Stop = 1,
@@ -3894,15 +3978,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Angry",
-				staticIdVInput = 91442959
+				staticIdVInput = 91442959,
+				playableStateVInput = "Behav_Angry"
 			},
 			fields = {
+				processingTime = 5.083,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150020,
-				processingTime = 5.083
+				templateId = 5150020
 			},
 			flowIn = {
 				In = 0
@@ -3911,15 +3995,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Talk_Shrug",
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				playableStateVInput = "Talk_Shrug"
 			},
 			fields = {
+				processingTime = 3.733,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
-				templateId = 403,
-				processingTime = 3.733
+				templateId = 403
 			},
 			flowIn = {
 				In = 0
@@ -4055,11 +4139,11 @@ return {
 				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0,
 				aniStateList = {
 					"Emotion_Think_Start",
 					"Emotion_Think_Loop",
@@ -4173,15 +4257,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "EnvBehav_Confused",
-				staticIdVInput = 91442970
+				staticIdVInput = 91442970,
+				playableStateVInput = "EnvBehav_Confused"
 			},
 			fields = {
+				processingTime = 3.733,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150019,
-				processingTime = 3.733
+				templateId = 5150019
 			},
 			flowIn = {
 				Stop = 1,
@@ -4298,15 +4382,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Angry",
-				staticIdVInput = 91442959
+				staticIdVInput = 91442959,
+				playableStateVInput = "Behav_Angry"
 			},
 			fields = {
+				processingTime = 5.083,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 5150020,
-				processingTime = 5.083
+				templateId = 5150020
 			},
 			flowIn = {
 				Stop = 1,
@@ -4351,17 +4435,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				speedVInput = 1.5,
 				playableStateVInput = "Emotion_Laugh_Start",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 91442949,
-				speedVInput = 1.5
+				staticIdVInput = 91442949
 			},
 			fields = {
+				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
 				templateId = 5150018,
-				processingTime = 0,
 				aniStateList = {
 					"Emotion_Laugh_Start",
 					"Emotion_Laugh_Loop",
@@ -4526,9 +4610,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
 				setRotation = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0

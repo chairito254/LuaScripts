@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\ChatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\ChatComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -16,7 +16,7 @@ local ChatEmojiData = require("Data.chat_emoji_data")
 local Const = require("Common.Const.Const")
 local ChatSettingData = require("Data.chat_setting_data")
 local SettingSelectorTextData = require("Data.setting_selector_text_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local SysConfigData = require("Data.sys_config_data")
 local Time = require("Core.Common.Time")
 local MessageName = require("Const.MessageName")
@@ -39,10 +39,10 @@ local DungeonDifficultLevelData = require("Data.dungeon_difficult_level_data")
 local LevelData = require("Data.level_data")
 
 ChatComponent.InputTextType = {
-	PET = 1,
 	REPLY = 4,
 	LOCATION = 3,
-	PROP = 2
+	PROP = 2,
+	PET = 1
 }
 
 local ChannelTipShowTime = 10
@@ -123,6 +123,10 @@ function ChatComponent:getVoiceSendMessageContext(selectedItem)
 end
 
 function ChatComponent:canSwitchToVoiceInput()
+	if self:isAIChat() then
+		return pg.game.chat.aiChat.pending == nil
+	end
+
 	local selectedItem = self.view and self.view.channelListUList and self.view.channelListUList.selectedItem
 
 	if not selectedItem then
@@ -145,6 +149,7 @@ end
 
 function ChatComponent:initView()
 	self.channelListData = {}
+	self.presetImgKeyByImage = {}
 	self.isRefreshingChannelListSelection = false
 	self.showChannelTip = {}
 	self.pvpInviteTimer = {}
@@ -190,25 +195,29 @@ function ChatComponent:initView()
 		self:onSwitchInputClicked()
 	end
 
-	function self.view.btnVoiceUButton.luaPress()
-		self.speechPressTriggered = false
+	local function bindVoiceInputButton(button)
+		function button.luaPress()
+			self.speechPressTriggered = false
 
-		if self.speechPressTimer then
-			self:killTimer(self.speechPressTimer)
+			if self.speechPressTimer then
+				self:killTimer(self.speechPressTimer)
 
-			self.speechPressTimer = nil
+				self.speechPressTimer = nil
+			end
+
+			self.speechPressTimer = self:startTimer(function()
+				self:startSpeaking()
+			end, SysConfigData.AUDIO_PRESS_THRESHOLD or 0.5)
 		end
 
-		self.speechPressTimer = self:startTimer(function()
-			self:startSpeaking()
-		end, SysConfigData.AUDIO_PRESS_THRESHOLD or 0.5)
+		function button.luaRelease()
+			self:endSpeaking()
+		end
 	end
 
+	bindVoiceInputButton(self.view.btnVoiceUButton)
+	self:initAIVoiceInput()
 	self:bindIntimacyButtonEvents()
-
-	function self.view.btnVoiceUButton.luaRelease()
-		self:endSpeaking()
-	end
 
 	function self.view.btnReplyUButton.luaClick()
 		self.view.replyUWidget:SetActive(false)
@@ -322,30 +331,54 @@ function ChatComponent:initView()
 	ClientTextUtils.setText(self.view.searchPlaceHolderUSDFText, pg.getGameString("CHAT_LIST_SEARCH_DESC"))
 	ClientTextUtils.setText(self.view.textSystemCheckUSDFText, pg.getGameString("CHAT_SYSTEM_CHECK_TIP"))
 
-	local gamepadVoiceLongPressBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.btnVoiceUButton.gameObject, "gamepadVoiceLongPressBind")
+	local function bindGamepadVoiceLongPress(button, bindName)
+		local gamepadVoiceLongPressBind = KeyBindingPro.GetOrAddKeyBindingByName(button.gameObject, bindName)
 
-	gamepadVoiceLongPressBind.isVirtual = true
-	gamepadVoiceLongPressBind.priority = -1
-	gamepadVoiceLongPressBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth
+		gamepadVoiceLongPressBind.isVirtual = true
+		gamepadVoiceLongPressBind.priority = -1
+		gamepadVoiceLongPressBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth
 
-	function gamepadVoiceLongPressBind.luaTrigger(inputInfo)
-		if inputInfo.phase == "Performed" then
-			if self.speechPressTimer then
-				self:killTimer(self.speechPressTimer)
+		function gamepadVoiceLongPressBind.luaTrigger(inputInfo)
+			if inputInfo.phase == "Performed" then
+				if self.speechPressTimer then
+					self:killTimer(self.speechPressTimer)
 
-				self.speechPressTimer = nil
+					self.speechPressTimer = nil
+				end
+
+				self:startSpeaking()
+			elseif inputInfo.phase == "Canceled" then
+				self:endSpeaking()
 			end
-
-			self:startSpeaking()
-		elseif inputInfo.phase == "Canceled" then
-			self:endSpeaking()
 		end
 	end
+
+	bindGamepadVoiceLongPress(self.view.btnVoiceUButton, "gamepadVoiceLongPressBind")
 end
 
 function ChatComponent:onDestroy()
+	self:cancelAIQueryHistoryHide()
+	self:releasePresetImgRefs()
+	self:clearAIImages()
+	self:cancelSpeechRecording()
 	self:resetPlayerAvatarQueryState()
 	self:unregisterMessageListScrollEvent()
+end
+
+function ChatComponent:releasePresetImgRefs()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if not photoModel then
+		self.presetImgKeyByImage = {}
+
+		return
+	end
+
+	for photoUImage, imgKey in pairs(self.presetImgKeyByImage or EMPTY_TABLE) do
+		photoModel:releasePresetImg(imgKey)
+	end
+
+	self.presetImgKeyByImage = {}
 end
 
 function ChatComponent:unregisterMessageListScrollEvent()
@@ -571,7 +604,8 @@ function ChatComponent:refreshVisibleDungeonInviteCards()
 		local isDungeonInvite = data and data.subType == pg.game.chat.subMessageType.DungeonInvite and button.gameObject.activeInHierarchy
 
 		if isDungeonInvite then
-			local inviteButton = button:GetChild("Pop"):GetChild("InviteInfo")
+			local objectReference = button:GetComponent("ObjectReference")
+			local inviteButton = objectReference:GetRefValue("inviteInfoUButton")
 			local _, lostEffectiveness = inviteButton:TryGetCurrentPage("LostEffectiveness")
 			local isValid, teamId, invalidReason = self:getDungeonInviteRefreshInfo(data)
 			local wasEffective = lostEffectiveness == 0
@@ -822,8 +856,8 @@ function ChatComponent:startDungeonInviteClick(listButton, inviteButton, data, m
 	end
 
 	local context = {
-		expireTipKey = "INVITATION_EXPIRED",
 		stage = "player",
+		expireTipKey = "INVITATION_EXPIRED",
 		listButton = listButton,
 		data = data,
 		expireAt = Time.realSecondCache + DUNGEON_INVITE_REFRESH_INTERVAL,
@@ -985,6 +1019,13 @@ end
 
 function ChatComponent:startSpeaking()
 	self.speechPressTimer = nil
+
+	if self:isAIChat() and pg.game.chat.aiChat.pending then
+		self.speechPressTriggered = false
+
+		return
+	end
+
 	self.speechPressTriggered = true
 
 	if not self.speechComponent then
@@ -1012,6 +1053,10 @@ function ChatComponent:endSpeaking()
 end
 
 function ChatComponent:cancelSpeechRecording()
+	if self.aiVoiceInputTooltip then
+		self.aiVoiceInputTooltip:cancel()
+	end
+
 	if self.speechPressTimer then
 		self:killTimer(self.speechPressTimer)
 
@@ -1059,7 +1104,7 @@ function ChatComponent:renderChannelListItem(button, data)
 	local groupHeadIconUImage = objectReference:GetRefValue("groupHeadIconUImage")
 	local textNameUSDFText = objectReference:GetRefValue("textNameUSDFText")
 	local labelUSDFText = objectReference:GetRefValue("labelUSDFText")
-	local txtNameUBaseText = button:GetChild("TxtName"):GetComponent("UBaseText")
+	local txtNameUBaseText = objectReference:GetRefValue("txtNameUSDFText")
 
 	avatar.luaNavFocused = selectChannelItem
 
@@ -1228,6 +1273,10 @@ function ChatComponent:initChannelList()
 	end
 
 	function self.view.channelListUList.luaSelectedChanged(uList, isSelect)
+		if self:isAIChat() then
+			return
+		end
+
 		if pg.global.platform:isConsoleFamily() and self.isRefreshingChannelListSelection then
 			return
 		end
@@ -1268,6 +1317,13 @@ function ChatComponent:initChannelList()
 		local isPlayerPrivate = self.curSelectedChannelType == pg.game.chat.channelType.Player
 
 		self.view.layoutIconUWidget:SetActive(isPlayerPrivate)
+
+		if isPlayerPrivate then
+			self.ctrl:refreshPlayerSparkFlame(uList.selectedItem.playerId)
+		else
+			self.view.flameUButton:SetActive(false)
+		end
+
 		self:refreshPositionData(self.curSelectedChannelType)
 		self:refreshChatMessageList()
 		self:refreshChatMessageTitle(uList.selectedItem)
@@ -1489,6 +1545,8 @@ function ChatComponent:handlePrivateChannelSelectedChanged(uList)
 		self.view.imgLikabilityUImage.gameObject:SetActiveEx(false)
 	end
 
+	pg.game.chat:trySendSparkExpireTip(uList.selectedItem.playerId)
+
 	return shouldShowChannelTip
 end
 
@@ -1548,6 +1606,7 @@ function ChatComponent:refreshChannelList(curTab, selection, shouldLocate)
 		self.view.noMessageRectTransform.gameObject:SetActiveEx(false)
 		self.view.bottomSendUComponent.gameObject:SetActiveEx(false)
 		self.view.topInfoRectTransform.gameObject:SetActiveEx(false)
+		self.view.flameUButton:SetActive(false)
 		self.view.secondTabRectTransform.gameObject:SetActiveEx(false)
 		self.view.privateUComponent:TryChangePage("PrivateState", 1)
 		self.view.channelTipUWidget:SetActive(false)
@@ -1735,7 +1794,6 @@ function ChatComponent:reportChat(data)
 	local reportInfo = self.ctrl:buildChatReportInfo(data)
 
 	reportInfo.uid = reportInfo.uid or data.playerId
-	reportInfo.name = LuaUIUtils.getPlayerDisplayName(data.playerId)
 	reportInfo.character = reportInfo.character or reportInfo.name
 	reportInfo.msgId = reportInfo.msgId or data.msgId or 0
 
@@ -1843,7 +1901,7 @@ function ChatComponent:clearListeningStateListener()
 		return
 	end
 
-	for fileID, listener in pairs(self.listeningStateListener) do
+	for _, listener in pairs(self.listeningStateListener) do
 		pg.game.speech:removeListeningStateListener(listener)
 	end
 
@@ -2186,7 +2244,7 @@ function ChatComponent:scheduleHomeSeasonCelebrationInviteHideRefresh(messageLis
 	end, delay)
 end
 
-function ChatComponent:tryEnterHomeSeasonCelebrationByInvite(data)
+function ChatComponent:tryEnterHomeSeasonCelebrationByInvite(data, enter)
 	local inviteInfo = data.extraInfo and data.extraInfo[Const.CHAT_EXTRA_TYPE.HomeSeasonCelebrationInvite]
 
 	if not inviteInfo or inviteInfo.ownerUid ~= data.playerId then
@@ -2220,12 +2278,18 @@ function ChatComponent:tryEnterHomeSeasonCelebrationByInvite(data)
 		self:scheduleHomeSeasonCelebrationInviteQueryRetry()
 
 		if self:isHomeSeasonCelebrationInviteValid(data) then
-			pg.me:enterHomelandByUid(ownerUid)
+			enter()
 		end
 	end)
 end
 
 function ChatComponent:refreshChatMessageList(isNewMessage)
+	if self:isAIChat() then
+		self:refreshAIChat()
+
+		return
+	end
+
 	local data = self:getChatMessageListData()
 
 	self:queryHomeSeasonCelebrationInviteStates(data)
@@ -2434,6 +2498,10 @@ function ChatComponent:checkIsRepeatMsg(msg1, msg2)
 end
 
 function ChatComponent:getChatMessageListData()
+	if self:isAIChat() then
+		return pg.game.chat.aiChat.messages
+	end
+
 	local messages = pg.game.chat:getLimitedChatMessageListData(self.curSelectedChannelId, self.curSelectedChannelType)
 
 	return pg.game.chat:filterHomeSeasonCelebrationInviteMessages(messages)
@@ -2518,33 +2586,33 @@ function ChatComponent:initBottomExpandPanel()
 	self.positionData = {
 		{
 			icon = "$UI_Img_Inventory_TabIcon_Place.png",
-			func = "copyLocationText",
-			label = "LOCATION"
+			label = "LOCATION",
+			func = "copyLocationText"
 		},
 		{
 			icon = "$UI_Img_Inventory_TabIcon_Pet.png",
-			func = "showPetInfoPanel",
-			label = "PET"
+			label = "PET",
+			func = "showPetInfoPanel"
 		},
 		{
 			icon = "$UI_Img_Inventory_TabIcon_2.png",
-			func = "showItemInfoPanel",
-			label = "PROP"
+			label = "PROP",
+			func = "showItemInfoPanel"
 		},
 		{
 			icon = "$UI_Img_Inventory_TabIcon_History.png",
-			func = "showHistoryMessagePanel",
-			label = "HISTORY_MESSAGE"
+			label = "HISTORY_MESSAGE",
+			func = "showHistoryMessagePanel"
 		},
 		{
 			icon = "$UI_Img_ChatPanel_Pet_Photograph.png",
-			func = "showAlbumPanel",
-			label = "PICTURE"
+			label = "PICTURE",
+			func = "showAlbumPanel"
 		},
 		{
 			icon = "$UI_Img_ChatPanel_Pet_Crad.png",
-			label = "FRIEND_CARD",
 			func = "showFriendCardPanel",
+			label = "FRIEND_CARD",
 			checkShowFunc = "checkFriendCardShow",
 			channelTypes = {
 				pg.game.chat.channelType.Friend,
@@ -2792,7 +2860,25 @@ function ChatComponent:initChatInput()
 		self.view.btnConfirmUButton.luaClick()
 	end
 
+	function self.view.chatUInputField.luaClick()
+		self:onAIInputClicked()
+	end
+
+	function self.view.chatUInputField.luaOnDeSelect()
+		self:onAIInputDeselected()
+	end
+
+	function self.view.chatUInputField.luaValueChanged(text)
+		self:onAIInputChanged(text)
+	end
+
 	function self.view.btnConfirmUButton.luaClick()
+		if self:isAIChat() then
+			self:sendAIInput()
+
+			return
+		end
+
 		local inputText = ClientTextUtils.getValidName(self.view.chatUInputField.text, SysConfigData.CHAT_LIMIT_MAX or 50)
 
 		if inputText == "" then
@@ -2819,6 +2905,10 @@ function ChatComponent:initChatInput()
 end
 
 function ChatComponent:sendMessage(originText, messageType, channelType, channelId, extraInfo)
+	if self:isAIChat() then
+		return false
+	end
+
 	self.needSetBottom = true
 
 	if self.view then
@@ -2901,10 +2991,6 @@ function ChatComponent:refreshChatMessageTitle(channelInfo)
 	ClientTextUtils.setText(self.view.channelNameUText, channelName)
 	ClientTextUtils.setText(self.view.txtNameChangeUSDFText, channelName)
 	ClientTextUtils.setText(self.view.nameCoverUSDFText, channelName)
-
-	local playerTitle = self.view.channelNameUText:GetChild("Emblem")
-
-	LuaUIUtils.setUIViewVisible(playerTitle, channelInfo.playerId ~= nil)
 end
 
 function ChatComponent:refreshChatInput(channelInfo)
@@ -2950,7 +3036,8 @@ function ChatComponent:tryRefreshChannelLastMessage(curChannelId)
 end
 
 function ChatComponent:renderChannelLastMessage(button, messageInfo)
-	local lastText = button:GetChild("LastText"):GetComponent("UBaseText")
+	local objectReference = button:GetComponent("ObjectReference")
+	local lastText = objectReference:GetRefValue("lastTextUSDFText")
 	local lastMessageStr = ""
 	local senderInfo
 
@@ -2961,7 +3048,7 @@ function ChatComponent:renderChannelLastMessage(button, messageInfo)
 			senderInfo = pg.game.chat:getPlayerInfo(messageInfo.playerId)
 
 			if senderInfo and senderInfo.playerName then
-				local senderPlayerName = senderInfo.playerName
+				local senderPlayerName = ClientTextUtils.removeRichText(senderInfo.playerName)
 				local _h = ChatComponent._platformHooks
 
 				senderPlayerName = _h and _h.renderChannelLastMessagePlayerName and _h.renderChannelLastMessagePlayerName(self, button, messageInfo, senderInfo, senderPlayerName) or senderPlayerName
@@ -3092,57 +3179,34 @@ function ChatComponent:checkChannelSettingStateById(settingType)
 end
 
 function ChatComponent:checkSendButtonState()
-	local sendCD = pg.game.chat:getWorldMessageCD()
+	local chat = pg.game.chat
+	local sendCD = 0
+	local button = self.view.btnConfirmUButton
+	local label = self.confirmButtonText
 
-	self:setSendButtonState(sendCD)
-
-	local isWorldChannel = pg.game.chat:isWorldChatGroupId(self.curSelectedChannelId)
-
-	if sendCD > 0 and isWorldChannel and not self.confirmTimer then
-		local function updateSendButtonState()
-			sendCD = pg.game.chat:getWorldMessageCD()
-
-			self:setSendButtonState(sendCD)
-		end
-
-		self.confirmTimer = self.ctrl:startTimer(updateSendButtonState, 1, true)
-	end
-end
-
-function ChatComponent:setSendButtonState(sendCD)
-	local isWorldChannel = pg.game.chat:isWorldChatGroupId(self.curSelectedChannelId)
-
-	if not isWorldChannel then
-		self.view.btnConfirmUButton.interactable = true
-
-		ClientTextUtils.setText(self.confirmButtonText, pg.getGameString("SEND"))
-
-		if self.confirmTimer then
-			self.ctrl:killTimer(self.confirmTimer)
-
-			self.confirmTimer = nil
-		end
-
-		return
+	if self:isAIChat() then
+		button = self.view.btnSendAIUButton
+		label = button.title
+		sendCD = chat.aiChat:getSendCooldown()
+	elseif chat:isWorldChatGroupId(self.curSelectedChannelId) then
+		sendCD = chat:getWorldMessageCD()
 	end
 
-	if sendCD <= 0 then
-		self.view.btnConfirmUButton.interactable = true
+	button.interactable = sendCD == 0
 
-		ClientTextUtils.setText(self.confirmButtonText, pg.getGameString("SEND"))
+	ClientTextUtils.setText(label, sendCD > 0 and sendCD or pg.getGameString("SEND"))
 
-		if self.confirmTimer then
-			self.ctrl:killTimer(self.confirmTimer)
-
-			self.confirmTimer = nil
+	if sendCD > 0 then
+		if not self.confirmTimer then
+			self.confirmTimer = self.ctrl:startTimer(function()
+				self:checkSendButtonState()
+			end, 1, true)
 		end
+	elseif self.confirmTimer then
+		self.ctrl:killTimer(self.confirmTimer)
 
-		return
+		self.confirmTimer = nil
 	end
-
-	self.view.btnConfirmUButton.interactable = false
-
-	ClientTextUtils.setText(self.confirmButtonText, sendCD)
 end
 
 function ChatComponent:onRenderEmojiItem(button, index, itemData)
@@ -3187,13 +3251,14 @@ function ChatComponent:redDot_RefreshChannelList()
 end
 
 function ChatComponent:onClose()
+	self:hideAIQueryHistory()
 	self:resetPlayerAvatarQueryState()
 	self:resetCurrentPageTranslationState()
 
 	local channelRecordKey = pg.me.uid .. ClientConst.PrefKey.ChatChannelRecord
 	local selectedItem = self.view.channelListUList.selectedItem
 	local selectionKey = self.model:getChannelSelectionKey(selectedItem) or ""
-	local isNonChannelTab = self.ctrl.curTabType == pg.game.chat.tabType.Friend or self.ctrl.curTabType == pg.game.chat.tabType.Mail
+	local isNonChannelTab = self.ctrl.curTabType == pg.game.chat.tabType.Friend or self.ctrl.curTabType == pg.game.chat.tabType.Mail or self.ctrl.curTabType == pg.game.chat.tabType.AI
 
 	if isNonChannelTab then
 		selectionKey = ""
@@ -3206,6 +3271,9 @@ function ChatComponent:onClose()
 	self.pendingPetCardContext = nil
 	self.petCardLikeContext = nil
 	self.inLoadPetCardUIScene = false
+
+	self:releasePresetImgRefs()
+
 	self.pictureSpriteInfoMap = nil
 
 	if self.petCardUIScene then

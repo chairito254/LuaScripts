@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Cave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Cave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wishytar_Cave = {
 	behavior = {
-		version = 5,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wishytar_Cave",
+		version = 5,
 		properties = {},
 		pars = {
 			{
 				name = "ultWeight",
-				type = "int",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
 				name = "",
-				type = "int",
 				value = "0",
-				const = 0
+				const = 0,
+				type = "int"
 			}
 		},
 		attachments = {},

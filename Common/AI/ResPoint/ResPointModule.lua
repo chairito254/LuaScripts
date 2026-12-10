@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ResPoint\\ResPointModule.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ResPoint\\ResPointModule.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -232,28 +232,28 @@ local portSize = {
 	0.8
 }
 local pointColor = {
-	b = 0,
-	g = 0,
 	a = 0.4196078431372549,
-	r = 1
+	r = 1,
+	g = 0,
+	b = 0
 }
 local portColor = {
-	b = 0,
-	g = 1,
 	a = 0.4196078431372549,
-	r = 0
+	r = 0,
+	g = 1,
+	b = 0
 }
 local dirColor = {
-	b = 1,
-	g = 0,
 	a = 0.6274509803921569,
-	r = 0
+	r = 0,
+	g = 0,
+	b = 1
 }
 local formationColor = {
-	b = 0.016,
-	g = 0.92,
 	a = 0.4196078431372549,
-	r = 1
+	r = 1,
+	g = 0.92,
+	b = 0.016
 }
 
 function ResPointModule:_checkNeedDraw(point)

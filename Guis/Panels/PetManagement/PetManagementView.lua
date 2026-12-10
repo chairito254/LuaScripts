@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementView.lua
 
 local UIView = require("Guis.UIView")
 local Class = require("Core.Framework.Class")
@@ -6,7 +6,7 @@ local PetManagementView = Class.LightClass("PetManagementView", UIView)
 
 function PetManagementView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
-	self.blurTransform = self.transform:Find("Bg/BgBlur")
+	self.blurTransform = self.objectReference:GetRefValue("bgBlurUWidget").transform
 	self.root = self.objectReference:GetRefValue("root")
 	self.animation = self.objectReference:GetRefValue("animation")
 	self.closeBtn = self.objectReference:GetRefValue("closeBtn")
@@ -18,13 +18,7 @@ function PetManagementView:findObjects()
 	self.dragReleaseUWidget = self.objectReference:GetRefValue("dragReleaseUWidget")
 	self.showFightPage = self.objectReference:GetRefValue("showFightPage")
 	self.leftPanelUComponent = self.objectReference:GetRefValue("leftPanelUComponent")
-
-	local homeBoxTransform = self.leftPanelUComponent.transform:Find("BoxList/BtnHome")
-
-	if NotNil(homeBoxTransform) then
-		self.homeBoxUButton = homeBoxTransform:GetComponent("UButton")
-	end
-
+	self.homeBoxUButton = self.objectReference:GetRefValue("homeBoxUButton")
 	self.groupSelector = self.objectReference:GetRefValue("groupSelector")
 	self.fightBtnCtrl = self.objectReference:GetRefValue("fightBtnCtrl")
 	self.fightBtn = self.objectReference:GetRefValue("fightBtn")
@@ -114,6 +108,8 @@ function PetManagementView:findObjects()
 	self.tabBarUWidget = self.objectReference:GetRefValue("tabBarUWidget")
 	self.gamepadVirtualButtonUButton = self.objectReference:GetRefValue("gamepadVirtualButtonUButton")
 	self.petListUWidget = self.objectReference:GetRefValue("petListUWidget")
+	self.disableStateTipsTextUSDFText = self.objectReference:GetRefValue("disableStateTipsTextUSDFText")
+	self.btnDisableStateTipsUButton = self.objectReference:GetRefValue("btnDisableStateTipsUButton")
 end
 
 return PetManagementView

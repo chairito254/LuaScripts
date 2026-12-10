@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_Range_1004101.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_Range_1004101.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Common_Rogue_Range_1004101 = {
 	behavior = {
-		version = 119,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common_Rogue_Range_1004101",
-		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common_Rogue_Range_1004101",
+		version = 119,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
 				const = 0,
 				value = "0",
-				type = "float"
+				type = "float",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
 				const = 0,
 				value = "0",
-				type = "float"
+				type = "float",
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
 				const = 0,
 				value = "0",
-				type = "float"
+				type = "float",
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
 				const = 0,
 				value = "0",
-				type = "float"
+				type = "float",
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
 				const = 0,
 				value = "0",
-				type = "int"
+				type = "int",
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
 				const = 0,
 				value = "0",
-				type = "int"
+				type = "int",
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
 				const = 0,
 				value = "0",
-				type = "int"
+				type = "int",
+				name = "tWeight_Group_Angry"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RogueTalentUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RogueTalentUtils.lua
 
 local RogueTalentData = require("Data.rogue_talent_data")
 local RogueMultiLevelTalentData = require("Data.rogue_multi_level_talent_data")

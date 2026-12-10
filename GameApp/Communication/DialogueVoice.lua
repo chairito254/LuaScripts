@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueVoice.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueVoice.lua
 
 local ClientConst = require("Const.ClientConst")
 local DialogueConst = require("Const.DialogueConst")
 local DialogueUtils = require("Utils.DialogueUtils")
 local NpcDialogueData = require("Data.npc_dialogue_data")
 local AudioConst = require("Const.AudioConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local M = {}
 local bubbleEntityVoiceInfo = {}

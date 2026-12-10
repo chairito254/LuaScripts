@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientResPointComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientResPointComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ResPoint = require("Common.AI.ResPoint.ResPoint")
@@ -14,11 +14,11 @@ function ClientResPointComponent:ctor()
 	self.resPoints = {}
 	self.resPointSyncInfo = nil
 	self.ResPoint = {
+		followTargetIntegralValue = 0,
 		followTargetLastDistance = 0,
 		followTargetIndex = 0,
 		followTargetPointId = 0,
 		followTargetActorId = 0,
-		followTargetIntegralValue = 0,
 		entityLastPos = Vector3.zero,
 		virtualRotation = Quaternion.identity,
 		followTargetPos = Vector3.zero

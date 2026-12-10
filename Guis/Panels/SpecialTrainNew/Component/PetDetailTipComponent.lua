@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\Component\\PetDetailTipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\Component\\PetDetailTipComponent.lua
 
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
@@ -28,10 +28,10 @@ PetDetailTipComponent.SKILL_TYPE_NAME = {
 	"SP_SKILL"
 }
 PetDetailTipComponent.SKILL_TYPE = {
-	ultimate = "ultimate",
 	normal = "normal",
 	skill = "skill",
-	appear = "appear"
+	appear = "appear",
+	ultimate = "ultimate"
 }
 
 local templateId = 1023300

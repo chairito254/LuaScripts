@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetManagementPreviewScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PetManagementPreviewScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -9,9 +9,9 @@ local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
 local AntialiasingMode = {
-	NONE = 0,
 	TAA = 2,
-	FSR = 1
+	FSR = 1,
+	NONE = 0
 }
 
 function PetManagementPreviewScene:onStart(param)
@@ -145,6 +145,7 @@ function PetManagementPreviewScene:previewPet(petId, force)
 	end
 
 	local extraData = {
+		useTemplateFallback = true,
 		isCreateEntUsePetId = pet ~= nil,
 		petId = petId,
 		transmogPetId = petId,

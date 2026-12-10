@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpPurchase\\BpPurchaseView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpPurchase\\BpPurchaseView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BpPurchaseView")
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
-local LuaUIUtils = require("Utils.LuaUIUtils")
+local BattlePassSeasonUI = require("Guis.Panels.BattlePass.BattlePassSeasonUI")
 local BpPurchaseView = Class.LightClass("BpPurchaseView", UIView)
 
 function BpPurchaseView:findObjects()
-	self.battlePassTransform = LuaUIUtils.getBattlePassSeasonTransform(self.transform)
+	self.battlePassTransform = BattlePassSeasonUI.getSeasonTransform(self.transform)
 
 	if not self.battlePassTransform then
 		return

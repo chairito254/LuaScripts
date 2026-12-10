@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Enums.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Enums.lua
 
 local _M = {}
 
 _M.EBTStatus = {
+	BT_INVALID = 0,
 	BT_RUNNING = 3,
 	BT_FAILURE = 2,
-	BT_SUCCESS = 1,
-	BT_INVALID = 0
+	BT_SUCCESS = 1
 }
 _M.EBTStatusName = {
 	[0] = "BT_INVALID",
@@ -15,39 +15,39 @@ _M.EBTStatusName = {
 	"BT_RUNNING"
 }
 _M.ETransitionPhase = {
+	ETP_Failure = 2,
 	ETP_Success = 1,
 	ETP_Always = 0,
-	ETP_Exit = 3,
-	ETP_Failure = 2
+	ETP_Exit = 3
 }
 _M.ENodePhase = {
+	E_FAILURE = 1,
 	E_SUCCESS = 0,
-	E_BOTH = 2,
-	E_FAILURE = 1
+	E_BOTH = 2
 }
 _M.EPreconditionPhase = {
+	E_UPDATE = 1,
 	E_ENTER = 0,
-	E_BOTH = 2,
-	E_UPDATE = 1
+	E_BOTH = 2
 }
 _M.TriggerMode = {
+	TM_Reload = 3,
 	TM_Return = 2,
-	TM_Transfer = 1,
-	TM_Reload = 3
+	TM_Transfer = 1
 }
 _M.EOperatorType = {
-	E_LESSEQUAL = 11,
-	E_GREATEREQUAL = 10,
-	E_LESS = 9,
-	E_GREATER = 8,
-	E_NOTEQUAL = 7,
 	E_EQUAL = 6,
 	E_DIV = 5,
 	E_MUL = 4,
 	E_SUB = 3,
 	E_ADD = 2,
 	E_ASSIGN = 1,
-	E_INVALID = 0
+	E_INVALID = 0,
+	E_LESSEQUAL = 11,
+	E_GREATEREQUAL = 10,
+	E_LESS = 9,
+	E_GREATER = 8,
+	E_NOTEQUAL = 7
 }
 _M.EOperatorName = {
 	[0] = "E_INVALID",
@@ -67,6 +67,12 @@ _M.constSupportedVersion = 5
 _M.constInvalidChildIndex = 0
 _M.constBaseKeyStrDef = {
 	kStrDescriptorRefs = "DescriptorRefs",
+	kEventParam = "eventParam",
+	kStrValue = "value",
+	kStrType = "type",
+	kStrName = "name",
+	kStrClass = "class",
+	kStrAttachments = "attachments",
 	kStrPars = "pars",
 	kStrProperties = "properties",
 	kStrCustom = "custom",
@@ -78,13 +84,7 @@ _M.constBaseKeyStrDef = {
 	kStrTransition = "transition",
 	kStrEffector = "effector",
 	kStrPrecondition = "precondition",
-	kStrVersion = "version",
-	kEventParam = "eventParam",
-	kStrValue = "value",
-	kStrType = "type",
-	kStrName = "name",
-	kStrClass = "class",
-	kStrAttachments = "attachments"
+	kStrVersion = "version"
 }
 _M.constPropertyValueType = {
 	static = 2,
@@ -92,6 +92,11 @@ _M.constPropertyValueType = {
 	default = 0
 }
 _M.constBsonElementType = {
+	BT_ParameterElement = 35,
+	BT_Custom = 34,
+	BT_MethodElement = 33,
+	BT_MethodsElement = 32,
+	BT_PropertyElement = 31,
 	BT_AgentElement = 30,
 	BT_AgentsElement = 29,
 	BT_AttachmentElement = 28,
@@ -122,12 +127,7 @@ _M.constBsonElementType = {
 	BT_Object = 3,
 	BT_String = 2,
 	BT_Double = 1,
-	BT_None = 0,
-	BT_ParameterElement = 35,
-	BT_Custom = 34,
-	BT_MethodElement = 33,
-	BT_MethodsElement = 32,
-	BT_PropertyElement = 31
+	BT_None = 0
 }
 _M.constCharByte = {
 	WhiteSpace = string.byte(" "),
@@ -146,31 +146,33 @@ _M.constCharByte = {
 	Split = string.byte("|")
 }
 _M.ActionResumeType = {
-	BT_ResumeSelf = 2,
 	BT_NextNode = 1,
-	BT_None = 0,
-	BT_ResumeTree = 3
+	BT_ResumeSelf = 2,
+	BT_ResumeTree = 3,
+	BT_None = 0
 }
 _M.AIBtLife = {
-	BT_Running = 2,
 	BT_Init = 1,
-	BT_None = 0,
-	BT_Pause = 3
+	BT_Running = 2,
+	BT_Pause = 3,
+	BT_None = 0
 }
 _M.AIControllerType = {
-	LOCAL = 1,
 	INVALID = 0,
-	REMOTE = 2
+	REMOTE = 2,
+	LOCAL = 1
 }
 _M.ParamAdapterNewType = {
-	SelfMethod__resetState = 2,
-	SelfMethod = 1,
-	Compute = 7,
 	Compare = 6,
 	Field = 4,
-	SelfMethod__OnResumeAndPause = 3
+	SelfMethod__OnResumeAndPause = 3,
+	SelfMethod__resetState = 2,
+	SelfMethod = 1,
+	Compute = 7
 }
 _M.Entity2Agent = {
+	ClientPvpBotPlayer = "BotPlayerAgent",
+	ClientPet = "PetAgent",
 	ClientHomelandSeasonNpc = "PuppetAgent",
 	ClientPuppet = "PuppetAgent",
 	BotPet = "PetAgent",
@@ -179,9 +181,7 @@ _M.Entity2Agent = {
 	ClientCarryPet = "PuppetAgent",
 	ClientHomePet = "PuppetAgent",
 	ServerPuppet = "PuppetAgent",
-	ClientDungeonBotPlayer = "BotPlayerAgent",
-	ClientPvpBotPlayer = "BotPlayerAgent",
-	ClientPet = "PetAgent"
+	ClientDungeonBotPlayer = "BotPlayerAgent"
 }
 _M.BEHAVIAC_LOCAL_TASK_PARAM_PRE = "_$local_task_param_$_"
 

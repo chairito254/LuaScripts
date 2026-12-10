@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -33,7 +33,7 @@ function FissureView:findObjects()
 end
 
 function FissureView:registerObjects()
-	self.infoObjectReference = self.scrollRectUScrollRect.transform:Find("View/Content"):GetComponent("ObjectReference")
+	self.infoObjectReference = self.scrollRectUScrollRect.content:GetComponent("ObjectReference")
 
 	local infoOR = self.infoObjectReference
 

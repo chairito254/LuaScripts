@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662259.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90662259.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 90662259,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,21 +30,22 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					modeType = 2,
 					hideInteractionSign = true,
 					showHud = false,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
+					hideMarkShare = true,
+					hideTopLogo = true,
+					blockCameraZoom = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
 					toplogoComList = {
+						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -59,8 +60,7 @@ return {
 						bubble = true,
 						alert = true,
 						battleRoom = true,
-						actionState = true,
-						vlog = true
+						actionState = true
 					}
 				}
 			},
@@ -162,16 +162,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400102,
 				matchAudioDuration = true,
 				duration = 8.75,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -265,8 +269,8 @@ return {
 		{
 			kind = 10,
 			inputs = {
-				showAllUIVInput = false,
-				endSkipVInput = true
+				endSkipVInput = true,
+				showAllUIVInput = false
 			},
 			flowIn = {
 				In = 0
@@ -284,6 +288,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0
@@ -333,9 +340,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
-				reset = false,
-				setRotation = false
+				setRotation = false,
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -362,14 +368,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 255,
 				fStop = 10.18,
-				cameraId = 0,
-				visualizeDOF = false
+				cameraId = 0
 			},
 			flowIn = {
 				In = 0
@@ -386,8 +392,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 30,
 				blendTimeVInput = 4.2,
+				fovVInput = 30,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -405,14 +411,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 338,
 				fStop = 10.18,
-				cameraId = 0,
-				visualizeDOF = false
+				cameraId = 0
 			},
 			flowIn = {
 				In = 0
@@ -428,9 +434,9 @@ return {
 			fields = {
 				templateId = 402,
 				processingTime = 0.833,
-				isLooping = false,
-				entityType = 0,
 				playAniType = 1,
+				entityType = 0,
+				isLooping = false,
 				aniStateList = {
 					"Emotion_Confused_Start",
 					"Emotion_Confused_Loop",

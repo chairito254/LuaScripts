@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomeCampComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomeCampComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -11,6 +11,7 @@ local ClientUtils = require("Utils.ClientUtils")
 local Utils = require("Common.Utils.Utils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeCampTenantUtils = require("Common.Utils.HomeCampTenantUtils")
+local HomeCampLineUid = require("Common.Utils.HomeCampLineUid")
 local CommonSwitch = require("Common.CommonSwitch")
 local HomeCampData = require("Data.home_camp_data")
 local Time = require("Core.Common.Time")
@@ -184,6 +185,10 @@ function ClientPlayerHomeCampComponent:on_curCampStaticId_changed(ov, nv)
 
 	self:queryWorldCampInfo()
 	facade:sendMsgToUI(MessageName.HOME_CUR_CAMP_STATIC_ID_CHANGED, ov, nv)
+end
+
+function ClientPlayerHomeCampComponent:on_curCampLineUid_changed()
+	self:queryWorldCampInfo()
 end
 
 function ClientPlayerHomeCampComponent:on_statHomeCarOrnament_changed(ov, nv)
@@ -465,9 +470,13 @@ function ClientPlayerHomeCampComponent:querySinglePlayerCampInfoCallback(callbac
 end
 
 function ClientPlayerHomeCampComponent:queryWorldCampInfo()
+	local querySeq = (self.worldCampQuerySeq or 0) + 1
+
+	self.worldCampQuerySeq = querySeq
+
 	local curStaticId = self.curCampStaticId
 	local curSpaceKey = curStaticId and self.campSpaceKeyMap[curStaticId] or nil
-	local useRealtimeForCurCamp = CommonSwitch.UseNewHomeCampArch and curSpaceKey ~= nil and self.curCampLineUid and self.curCampLineUid > 0 and self.curCampTenantKey and self.curCampTenantKey ~= "" and self.curCampAreaId and self.curCampAreaId > 0 and self.curCampBucketId and self.curCampBucketId >= 0
+	local useRealtimeForCurCamp = CommonSwitch.UseNewHomeCampArch and curSpaceKey ~= nil and self.curCampLineUid and self.curCampLineUid > 0 and self.curCampTenantKey and self.curCampTenantKey ~= ""
 
 	if not useRealtimeForCurCamp then
 		local spaceKeys = {}
@@ -478,7 +487,7 @@ function ClientPlayerHomeCampComponent:queryWorldCampInfo()
 
 		self:getCampListByIds(spaceKeys, function(result, response)
 			if result.status and response.res then
-				self:onQueryWorldCampLineInfo(response.res)
+				self:onQueryWorldCampLineInfo(response.res, querySeq)
 			end
 		end)
 
@@ -500,7 +509,7 @@ function ClientPlayerHomeCampComponent:queryWorldCampInfo()
 		pending = pending - 1
 
 		if pending <= 0 then
-			self:onQueryWorldCampLineInfo(merged)
+			self:onQueryWorldCampLineInfo(merged, querySeq)
 		end
 	end
 
@@ -516,13 +525,14 @@ function ClientPlayerHomeCampComponent:queryWorldCampInfo()
 		end)
 	end
 
-	local hint = HomeCampTenantUtils.getBucketKey(self.curCampTenantKey, self.curCampAreaId, self.curCampBucketId)
+	local _, areaId, bucketId = HomeCampLineUid.decode(self.curCampLineUid)
+	local hint = HomeCampTenantUtils.getBucketKey(self.curCampTenantKey, areaId, bucketId)
 
 	self:callService("HomeCampLineService", "CMD_GetOwnLoginLineInfo", {
 		self.uid,
 		self.curCampTenantKey,
-		self.curCampAreaId,
-		self.curCampBucketId,
+		areaId,
+		bucketId,
 		self.curCampLineUid
 	}, function(result, response)
 		if result.status and response.flag and response.lineInfo then
@@ -535,10 +545,15 @@ function ClientPlayerHomeCampComponent:queryWorldCampInfo()
 	})
 end
 
-function ClientPlayerHomeCampComponent:onQueryWorldCampLineInfo(spaceKey2LineInfo)
+function ClientPlayerHomeCampComponent:onQueryWorldCampLineInfo(spaceKey2LineInfo, querySeq)
+	if querySeq ~= self.worldCampQuerySeq then
+		return
+	end
+
 	self.worldHomeCampData = spaceKey2LineInfo
 
 	local pending = {
+		querySeq = querySeq,
 		playerUidToStaticId = {}
 	}
 
@@ -588,6 +603,10 @@ function ClientPlayerHomeCampComponent:onQueryWorldCampLineInfo(spaceKey2LineInf
 end
 
 function ClientPlayerHomeCampComponent:queryWorldCampInfoCallback(pending, result, resp)
+	if pending.querySeq ~= self.worldCampQuerySeq then
+		return
+	end
+
 	self.queryWorldCampInfoCallbackInfo = resp
 
 	if not result.status then
@@ -1045,8 +1064,12 @@ function ClientPlayerHomeCampComponent:checkIsPrivateCampOwner()
 	return lineInfo.isPrivate and lineInfo.ownerUid == pg.me.uid
 end
 
-function ClientPlayerHomeCampComponent:teleportToCreatePrivateCampPosition()
+function ClientPlayerHomeCampComponent:teleportToCreatePrivateCampPosition(callback)
 	pg.global.showConfirmMsgRaw(pg.getGameString("NET_RECONNECT_TITLE"), pg.getGameString("PRIVATE_HOME_CAMP_GO_CREATE_TELEPORT_DESC"), function()
+		if callback then
+			callback()
+		end
+
 		self:confirmTeleportToCreatePrivateCampPosition()
 	end)
 end

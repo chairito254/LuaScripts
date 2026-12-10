@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\EditorActionTimeline.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\EditorActionTimeline.lua
 
 local Class = require("Core.Framework.Class")
 local ActionTimeline = require("Common.Ability.Timeline.ActionTimeline")
@@ -14,26 +14,10 @@ end
 function EditorActionTimeline:setTimeline(timelineId, playRate, timelineParams)
 	if Switch.EnableRuntimeDebug and AbilityDebugTool.checkRuntimeDebugTimeline(timelineId) then
 		AbilityDebugTool.startMainDebugCoroutine(function()
-			self.pendingTimelineCmdParams:pushCmdSet(timelineId, playRate, timelineParams)
-
-			self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt + 1
-
-			self:flush()
-
-			self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt - 1
-
-			self.owner:refreshAbilityMask(self.ability)
+			ActionTimeline.setTimeline(self, timelineId, playRate, timelineParams)
 		end)
 	else
-		self.pendingTimelineCmdParams:pushCmdSet(timelineId, playRate, timelineParams)
-
-		self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt + 1
-
-		self:flush()
-
-		self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt - 1
-
-		self.owner:refreshAbilityMask(self.ability)
+		ActionTimeline.setTimeline(self, timelineId, playRate, timelineParams)
 	end
 end
 

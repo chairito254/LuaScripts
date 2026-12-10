@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformStringVerificationService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformStringVerificationService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local Time = require("Core.Common.Time")
@@ -6,10 +6,10 @@ local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLua
 local PlatformStringVerificationService = {}
 
 PlatformStringVerificationService.VERIFY_RESULT_CODE = {
+	Success = 0,
 	UnknownError = 3,
 	TooLong = 2,
-	Offensive = 1,
-	Success = 0
+	Offensive = 1
 }
 PlatformStringVerificationService.CACHE_TTL = 5
 PlatformStringVerificationService.state = {
@@ -17,8 +17,8 @@ PlatformStringVerificationService.state = {
 	pendingCallbacksByText = {}
 }
 PlatformStringVerificationService.Decision = {
-	Deny = "deny",
 	Fallback = "fallback",
+	Deny = "deny",
 	Allow = "allow"
 }
 PlatformStringVerificationService.ResultCode = PlatformStringVerificationService.VERIFY_RESULT_CODE

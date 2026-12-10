@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChatPhotograph\\ChatPhotographCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChatPhotograph\\ChatPhotographCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -20,6 +20,10 @@ ChatPhotographCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
 		true
+	},
+	[MessageName.SCREEN_RESOLUTION_UPDATE] = {
+		"onScreenResolutionUpdate",
+		true
 	}
 }
 
@@ -29,6 +33,7 @@ function ChatPhotographCtrl:onCreate(info)
 	self.ossPhotoSpriteMap = {}
 	self.ossPhotoLoadingMap = {}
 	self.needDestroyOSSPhotoSprites = {}
+	self.presetImgKey = nil
 end
 
 function ChatPhotographCtrl:addListener()
@@ -121,20 +126,29 @@ end
 
 function ChatPhotographCtrl:refreshPhoto()
 	local photoInfo = self.photoInfo or {}
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
+	local function onPhotoLoaded()
+		if self:checkUIOpen() and self.photoInfo == photoInfo then
+			self:updateAdaptation()
+		end
+	end
 
 	self.view.photoUImage.url = nil
 	self.view.photoUImage.sprite = nil
 
 	if not photoInfo.isOSS and not string.isNilOrEmpty(photoInfo.localPhotoPath) then
-		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.localPhotoPath, self.view.photoUImage, function(texture)
-			if self.photoInfo == photoInfo then
-				self:updateAdaptation(texture)
-			end
-		end)
+		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.localPhotoPath, self.view.photoUImage, onPhotoLoaded)
 	elseif photoInfo.sprite then
 		self.view.photoUImage.sprite = photoInfo.sprite
 
-		self:updateAdaptation(photoInfo.sprite.texture)
+		self:updateAdaptation()
 	elseif photoInfo.isOSS and not string.isNilOrEmpty(photoInfo.ossPhotoKey) then
 		local photoKey = photoInfo.ossPhotoKey
 		local cachedSprite = self.ossPhotoSpriteMap[photoKey]
@@ -142,7 +156,7 @@ function ChatPhotographCtrl:refreshPhoto()
 		if cachedSprite then
 			self.view.photoUImage.sprite = cachedSprite
 
-			self:updateAdaptation(cachedSprite.texture)
+			self:updateAdaptation()
 		elseif not self.ossPhotoLoadingMap[photoKey] then
 			self.ossPhotoLoadingMap[photoKey] = true
 
@@ -165,11 +179,11 @@ function ChatPhotographCtrl:refreshPhoto()
 				if self.photoInfo and self.photoInfo.ossPhotoKey == photoKey then
 					self.view.photoUImage.sprite = sprite
 
-					self:updateAdaptation(sprite.texture)
+					self:updateAdaptation()
 				end
 			end)
 		end
-	elseif photoInfo.imgKey and pg.global.ui.photo and pg.global.ui.photo.model then
+	elseif photoInfo.imgKey and photoModel then
 		local ownerView = self.view
 		local imgKey = photoInfo.imgKey
 
@@ -188,20 +202,18 @@ function ChatPhotographCtrl:refreshPhoto()
 
 			self.view.photoUImage.sprite = sprite
 
-			self:updateAdaptation(sprite.texture)
+			self:updateAdaptation()
 		end
 
-		pg.global.ui.photo.model:queryPresetImg(imgKey, onPresetImgLoaded, imgKey)
+		self.presetImgKey = imgKey
+
+		photoModel:queryPresetImg(imgKey, onPresetImgLoaded, imgKey, photoModel.PRESET_IMG_CACHE_POLICY.LRU)
 	elseif photoInfo.isInRes and not string.isNilOrEmpty(photoInfo.resId) then
-		self.view.photoUImage.url = photoInfo.resId
+		self.view.photoUImage:SetUrlWithCallback(photoInfo.resId, onPhotoLoaded)
 	elseif not string.isNilOrEmpty(photoInfo.url) then
-		self.view.photoUImage.url = photoInfo.url
+		self.view.photoUImage:SetUrlWithCallback(photoInfo.url, onPhotoLoaded)
 	elseif not string.isNilOrEmpty(photoInfo.path) then
-		local function onTextureLoaded(texture)
-			self:updateAdaptation(texture)
-		end
-
-		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.path, self.view.photoUImage, onTextureLoaded)
+		pg.global.mobileCameraMgr:SetTextureToUImage(photoInfo.path, self.view.photoUImage, onPhotoLoaded)
 	end
 end
 
@@ -445,18 +457,77 @@ function ChatPhotographCtrl:getPositionText()
 	return pg.getFormatText(pg.getGameString("CHAT_PHOTO_POSITION"), pointName or "")
 end
 
-function ChatPhotographCtrl:updateAdaptation(texture)
-	if not texture then
+function ChatPhotographCtrl:updateAdaptation()
+	local photo = self.view.photoUImage
+
+	if not NotNil(photo.sprite) then
 		return
 	end
 
-	self.view.adaptationBoxUXAdaptionRect.customResolution = Vector2(texture.width, texture.height)
+	local photoSize = photo:GetSpriteSize()
 
-	self.view.adaptationBoxUXAdaptionRect:UpdateAdaptation()
+	if photoSize.x <= 0 or photoSize.y <= 0 then
+		return
+	end
+
+	local frame = self.view.widgetRectTransform
+	local parentSize = frame.parent.rect.size
+	local anchorSpan = self.view.photoFrameAnchorSpan
+	local anchorWidth = parentSize.x * anchorSpan.x
+	local anchorHeight = parentSize.y * anchorSpan.y
+	local frameSizeDelta = self.view.photoFrameSizeDelta
+	local contentSizeDelta = self.view.photoContentSizeDelta
+	local mask = self.view.maskRectTransform
+	local maskSizeDelta = self.view.photoMaskSizeDelta
+	local maxWidth = anchorWidth + frameSizeDelta.x + contentSizeDelta.x
+	local maxHeight = anchorHeight + frameSizeDelta.y + contentSizeDelta.y
+
+	if maxWidth <= 0 or maxHeight <= 0 then
+		return
+	end
+
+	local photoRatio = photoSize.x / photoSize.y
+	local isPortraitPhoto = photoSize.x < photoSize.y
+
+	self.view.rootComponent:TryChangePage("SceneState", isPortraitPhoto and 1 or 0)
+
+	local adaptation = self.view.adaptationBoxUXAdaptionRect
+
+	adaptation.useCustomResolution = true
+
+	adaptation:SetCustomResolutionEx(photoSize.x, photoSize.y)
+
+	if isPortraitPhoto then
+		frame:SetSizeDeltaEx(frameSizeDelta.x, frameSizeDelta.y)
+
+		local maskAnchorWidth = mask.parent.rect.width * (mask.anchorMax.x - mask.anchorMin.x)
+
+		mask:SetSizeDeltaEx(mask.rect.height * photoRatio - maskAnchorWidth, maskSizeDelta.y)
+	else
+		mask:SetSizeDeltaEx(maskSizeDelta.x, maskSizeDelta.y)
+
+		local scale = math.min(maxWidth / photoSize.x, maxHeight / photoSize.y)
+
+		frame:SetSizeDeltaEx(photoSize.x * scale - contentSizeDelta.x - anchorWidth, photoSize.y * scale - contentSizeDelta.y - anchorHeight)
+	end
+
+	adaptation.rectTransform:SetAnchorMinEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchorMaxEx(0.5, 0.5)
+	adaptation.rectTransform:SetPivotEx(0.5, 0.5)
+	adaptation.rectTransform:SetAnchoredPositionEx(0, 0)
+	adaptation:UpdateAdaptation()
+end
+
+function ChatPhotographCtrl:onScreenResolutionUpdate()
+	self:startFrameTimer(function()
+		if self:checkUIOpen() then
+			self:updateAdaptation()
+		end
+	end, 2)
 end
 
 function ChatPhotographCtrl:onShow()
-	return
+	self:updateAdaptation()
 end
 
 function ChatPhotographCtrl:onHide()
@@ -464,6 +535,14 @@ function ChatPhotographCtrl:onHide()
 end
 
 function ChatPhotographCtrl:onDestroy()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.presetImgKey and photoModel then
+		photoModel:releasePresetImg(self.presetImgKey)
+
+		self.presetImgKey = nil
+	end
+
 	for _, sprite in ipairs(self.needDestroyOSSPhotoSprites) do
 		pg.global.mobileCameraMgr:DestroySpriteTexture(sprite)
 	end

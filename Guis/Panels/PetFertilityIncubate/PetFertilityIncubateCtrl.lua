@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubate\\PetFertilityIncubateCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubate\\PetFertilityIncubateCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,24 +16,24 @@ local PetFertilityIncubateCtrl = Class.LightClass("PetFertilityIncubateCtrl", UI
 local SoulEggEvolutionConst = require("Common.Const.EvolutionConst").SoulEggEvolution
 local IncubateInfo = {
 	[0] = {
-		title = "HATCHING_EGGS_TOUCH_1",
-		rumble = ""
+		rumble = "",
+		title = "HATCHING_EGGS_TOUCH_1"
 	},
 	{
-		title = "HATCHING_EGGS_STAGE_1",
-		rumble = "CommonLight"
+		rumble = "CommonLight",
+		title = "HATCHING_EGGS_STAGE_1"
 	},
 	{
-		title = "HATCHING_EGGS_STAGE_2",
-		rumble = "CommonMiddle"
+		rumble = "CommonMiddle",
+		title = "HATCHING_EGGS_STAGE_2"
 	},
 	{
-		title = "HATCHING_EGGS_STAGE_3",
-		rumble = "CommonMiddle"
+		rumble = "CommonMiddle",
+		title = "HATCHING_EGGS_STAGE_3"
 	},
 	{
-		title = "HATCHING_EGGS_STAGE_4",
-		rumble = "CommonHigh"
+		rumble = "CommonHigh",
+		title = "HATCHING_EGGS_STAGE_4"
 	}
 }
 
@@ -50,9 +50,15 @@ function PetFertilityIncubateCtrl:onCreate(info)
 end
 
 function PetFertilityIncubateCtrl:addListener()
-	function self.view.btnNextUButton.luaClick()
+	local nextButton = self.view.btnNextUButton
+
+	function nextButton.luaClick()
 		self:onBtnClickNext()
 	end
+
+	self:bindHotKeyPerform("Common/Space", function()
+		return not nextButton:TryOnClickSimpleSimulate()
+	end, nextButton.gameObject)
 
 	function self.view.btnSkipUButton.luaClick()
 		self:dismiss()

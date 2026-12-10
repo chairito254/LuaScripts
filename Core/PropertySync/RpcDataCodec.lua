@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\RpcDataCodec.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\RpcDataCodec.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CompactPropertySchema = require("Core.PropertySync.CompactPropertySchema")
@@ -25,13 +25,13 @@ local DYNAMIC_FEATURES = "dynamicFeatures"
 local FIXED_FIELDS = "_f_"
 local UNFIXED_FIELDS = "_u_"
 local PRIMITIVE_TYPES = {
-	table = true,
-	string = true,
-	number = true,
-	boolean = true,
-	float = true,
 	double = true,
-	int = true
+	int = true,
+	boolean = true,
+	table = true,
+	number = true,
+	string = true,
+	float = true
 }
 
 local function primitiveEquals(a, b)

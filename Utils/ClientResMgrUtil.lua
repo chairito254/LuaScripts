@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientResMgrUtil.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientResMgrUtil.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local ClientResMgrUtil = {}
 

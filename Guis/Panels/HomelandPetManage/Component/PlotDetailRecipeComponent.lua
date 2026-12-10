@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailRecipeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotDetailRecipeComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlotDetailRecipeComponent")
 local Class = require("Core.Framework.Class")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local UIConst = require("Const.UIConst")
 local UIComponent = require("Guis.Helper.UIComponent")
 local PlotDetailRecipeComponent = Class.LightClass("PlotDetailRecipeComponent", UIComponent)
@@ -244,17 +245,31 @@ end
 
 function PlotDetailRecipeComponent:refreshLevelFormulaInfo(button, data)
 	local objectReference = button:GetComponent("ObjectReference")
-	local textUSDFText = objectReference:GetRefValue("textUSDFText")
-	local listUList = objectReference:GetRefValue("listUList")
-	local textLockUSDFText = objectReference:GetRefValue("textLockUSDFText")
+	local textUSDFText = objectReference:GetRefValue("levelText")
+	local listUList = objectReference:GetRefValue("itemList")
+	local textLockUSDFText = objectReference:GetRefValue("lockText")
 	local countDown = objectReference:GetRefValue("countDownUCountDown")
+	local imgSeasonUImage = objectReference:GetRefValue("imgSeasonUImage")
+	local nameText = objectReference:GetRefValue("nameText")
+	local numText = objectReference:GetRefValue("numText")
 
+	nameText:SetActive(false)
+	numText:SetActive(false)
 	countDown:Stop()
 
 	if data.periodType then
 		button:TryChangePage("Type", data.periodType)
 	else
 		button:TryChangePage("Type", 0)
+	end
+
+	if data.periodType == 2 then
+		local resourceConfig = HomeSeasonSkinResourceData[pg.me.homeSeasonId]
+		local formulaImage = resourceConfig and resourceConfig.formulaImage
+
+		if formulaImage and formulaImage ~= "" then
+			imgSeasonUImage.url = formulaImage
+		end
 	end
 
 	if data.timePeriodId then
@@ -563,7 +578,7 @@ function PlotDetailRecipeComponent:rendererFormulaItem(item, index, data)
 		self:setSelectFormula(data)
 
 		local formulaData = HomelandFormulaData[data.formulaId]
-		local formulaInfo = self.model:getFormulaListDetailInfo(data.formulaId)
+		local formulaInfo = self.model:getFormulaListDetailInfo(data.formulaId, self.ornamentInfo.level)
 		local defaultOutputItem, defaultOutputItemNum = HomeLandUtils.getDisplayOutputItemId(formulaData)
 
 		pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {

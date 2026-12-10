@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\Projectile.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Projectile\\Projectile.lua
 
 local Class = require("Core.Framework.Class")
 local ProjectileConst = require("Common.Const.ProjectileConst")
@@ -47,6 +47,11 @@ function Projectile:init(projectileParams, callCtor)
 	self.instanceId = projectileParams.instanceId
 	self.lastHitActorId = nil
 	self.lastHitActorPartIdx = nil
+
+	if not projectileParams.pos then
+		return false
+	end
+
 	self.pos = projectileParams.pos:Clone()
 	self.srcActorId = projectileParams.srcActorId
 	self.projectileMgr = srcEntity.space.projectileMgr
@@ -62,6 +67,7 @@ function Projectile:init(projectileParams, callCtor)
 	self.castingCombatContextId = projectileParams.castingCombatContextId
 	self.soundId = projectileParams.soundId
 	self.hitTargetSet = {}
+	self.projectileHitTargetCount = 0
 	self.isHandlingProjectileHit = false
 	self.destroyAfterProjectileHit = false
 	self.accumulateTime = 0
@@ -137,6 +143,8 @@ function Projectile:refreshTimeScale()
 		self.globalFreeze = 1
 	end
 
+	timeScale = timeScale * (self.owner.authoritativeBehaviorTimeScale or 1)
+
 	if self.timeScale ~= timeScale then
 		self.timeScale = timeScale
 
@@ -171,6 +179,35 @@ function Projectile:notifyAI()
 	end
 end
 
+function Projectile:tryExpire()
+	local expired = self.curTime >= self.duration
+
+	if pg.component == "game" and self.duration > 0 then
+		if self.curTime < self.duration - 1 then
+			self.serverLifetimeEndTime = nil
+
+			return false
+		end
+
+		local now = self.owner:getGameTime()
+
+		self.serverLifetimeEndTime = self.serverLifetimeEndTime or now + 1
+		expired = now >= self.serverLifetimeEndTime
+	end
+
+	if not expired then
+		return false
+	end
+
+	if self.destroyImmediately then
+		self:destroy()
+	else
+		self:onResetToProjectile()
+	end
+
+	return true
+end
+
 function Projectile:activate(deltaSeconds)
 	if self.isDestroyed then
 		return
@@ -188,6 +225,16 @@ function Projectile:activate(deltaSeconds)
 		return
 	end
 
+	if self.serverLifetimeEndTime and self:tryExpire() then
+		return false
+	end
+
+	if self.owner.authoritativeBehaviorTimeScale == 0 then
+		self:refreshTimeScale()
+
+		return false
+	end
+
 	if not self.hadNotifyAI and not self.isSleeping then
 		self:notifyAI()
 
@@ -203,15 +250,7 @@ function Projectile:activate(deltaSeconds)
 			self.isSleeping = false
 			self.curTime = self.curTime + self.sleepTime - self.needSleepTime
 
-			if not self.isDestroyed and self.curTime >= self.duration then
-				if not self.destroyImmediately then
-					self:onResetToProjectile()
-
-					return
-				end
-
-				self:destroy()
-
+			if not self.isDestroyed and self:tryExpire() then
 				return
 			end
 		else
@@ -243,16 +282,8 @@ function Projectile:activate(deltaSeconds)
 		end
 	end
 
-	if pg.component == "game" and not self.isDestroyed and self.curTime >= self.duration then
-		if not self.destroyImmediately then
-			self:onResetToProjectile()
-
-			return
-		end
-
-		self:destroy()
-
-		return
+	if pg.component == "game" and not self.isDestroyed then
+		self:tryExpire()
 	end
 end
 
@@ -715,8 +746,15 @@ function Projectile:checkSrcEntityValid()
 	return pg.getEntityByActorId(self.srcActorId) ~= nil
 end
 
-function Projectile:start()
-	self:onStart()
+function Projectile:start(creatorCombatContext)
+	local instanceId = self.instanceId
+
+	self:onStart(creatorCombatContext)
+
+	if not self.combatContext or self.instanceId ~= instanceId then
+		return
+	end
+
 	self:DoStartSleep()
 end
 
@@ -735,6 +773,8 @@ function Projectile:destroy(ignoreTrigger)
 		self:onHitFinish()
 	end
 
+	local projectileMgr = self.projectileMgr
+
 	self:onDestroy()
 	AbilityObject.clearObject(self)
 
@@ -749,9 +789,11 @@ function Projectile:destroy(ignoreTrigger)
 	end
 
 	self.owner = nil
+
+	projectileMgr:recycleProjectile(self)
 end
 
-function Projectile:onStart()
+function Projectile:onStart(creatorCombatContext)
 	local entity = pg.getEntityByActorId(self.srcActorId)
 
 	if not entity then
@@ -785,6 +827,10 @@ function Projectile:onStart()
 	self.combatContext.srcCombatContextId = self.srcCombatContextId
 	self.combatContext.castingCombatContextId = self.castingCombatContextId
 
+	self.combatContext:setSkillDamageCalcModifier(creatorCombatContext and creatorCombatContext.skillDamageCalcModifier)
+
+	self.combatContext.curEpCost = creatorCombatContext and creatorCombatContext.curEpCost
+
 	local srcCombatContext = entity:getCombatContext(self.srcCombatContextId)
 
 	if srcCombatContext then
@@ -793,12 +839,17 @@ function Projectile:onStart()
 		if srcCombatContext.castingCombatContextId then
 			self.combatContext.castingCombatContextId = srcCombatContext.castingCombatContextId
 		end
-
-		self.combatContext.curEpCost = srcCombatContext.curEpCost
 	end
 
 	if Utils.isTable(self.maxReboundCnt) and self.maxReboundCnt.name then
-		self.maxReboundCnt = entity.combatAction:doAction(self.maxReboundCnt, self.combatContext)
+		local combatContext = self.combatContext
+		local maxReboundCnt = entity.combatAction:doAction(self.maxReboundCnt, combatContext)
+
+		if self.combatContext ~= combatContext then
+			return
+		end
+
+		self.maxReboundCnt = maxReboundCnt
 	end
 
 	local triggerActions = self.projectileTemplate[AbilityConst.TRIGGER_ON_PROJECT_START]
@@ -815,7 +866,7 @@ function Projectile:onDestroy()
 		self:onDestroyRPC()
 	end
 
-	self.projectileMgr:removeProjectile(self.instanceId)
+	self.projectileMgr:removeProjectile(self.instanceId, true)
 
 	self.owner.createdProjectileList[self.instanceId] = nil
 end
@@ -1059,6 +1110,7 @@ function Projectile:loadDataFromTemplate()
 
 	if pg.component == "game" then
 		self.duration = self.duration + 1
+		self.serverLifetimeEndTime = nil
 	end
 
 	if ToBool(self.circleData) then
@@ -1079,15 +1131,11 @@ end
 function Projectile:getSrcAbility()
 	local entity = self:getSrcEntity()
 
-	if Utils.isCreation(entity) then
+	if Utils.isCreation(entity) or Utils.isSpellField(entity) then
 		entity = entity:getMasterEntity()
 	end
 
 	if not entity then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			CombatLogger.error("@jqj entity not found", self.srcActorId)
-		end
-
 		return nil
 	end
 
@@ -1155,7 +1203,6 @@ function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 		self.hitTargetSet[combatHitResult.hitActorId] = combatHitResult.hitActorId
 	end
 
-	local srcAbility = self:getSrcAbility()
 	local combatContext = self.combatContext
 
 	self.lastHitActorId = combatHitResult.hitActorId
@@ -1166,7 +1213,7 @@ function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 	end
 
 	if self.isReboundSelf or targetEntity ~= self.owner then
-		self:onProjectileHit(srcAbility, combatHitResult, self.curHitIdx)
+		self:onProjectileHit(combatHitResult, self.curHitIdx)
 	end
 
 	if self.isDestroyed or self.combatContext ~= combatContext then
@@ -1178,7 +1225,7 @@ function Projectile:onHitTarget(combatHitResult, nextReboundActorId)
 	end
 end
 
-function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
+function Projectile:onProjectileHit(combatHitResult, hitNum)
 	local combatContext = self.combatContext
 
 	if not combatContext then
@@ -1195,6 +1242,11 @@ function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
 		return false
 	end
 
+	self.projectileHitTargetCount = self.projectileHitTargetCount + 1
+
+	local rawProjectileHitTargetIndex = combatContext.projectileHitTargetIndex
+
+	combatContext.projectileHitTargetIndex = self.projectileHitTargetCount
 	self.isHandlingProjectileHit = true
 
 	local rawInfo = combatContext.runtimeTargetInfo
@@ -1217,6 +1269,7 @@ function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
 
 	combatContext.runtimeTargetInfo = rawInfo
 	combatContext.triggerType = nil
+	combatContext.projectileHitTargetIndex = rawProjectileHitTargetIndex
 
 	if self.combatContext == combatContext then
 		self.isHandlingProjectileHit = false
@@ -1232,7 +1285,9 @@ function Projectile:onProjectileHit(ability, combatHitResult, hitNum)
 end
 
 function Projectile:onProjectileFinish()
-	if not self.combatContext then
+	local combatContext = self.combatContext
+
+	if not combatContext then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			local mappedProjectile = self.projectileMgr and self.projectileMgr:getProjectile(self.instanceId)
 			local srcEntity = self.srcActorId and pg.getEntityByActorId(self.srcActorId)
@@ -1249,31 +1304,32 @@ function Projectile:onProjectileFinish()
 		return false
 	end
 
-	local rawInfo = self.combatContext.runtimeTargetInfo
+	local rawInfo = combatContext.runtimeTargetInfo
+	local previousTriggerType = combatContext.triggerType
 	local runtimeTargetInfo
 
 	if self.lastHitActorId then
 		runtimeTargetInfo = pg.global.abilityMgr.runtimeTargetInfoPool:getWithCtor(true, self.lastHitActorId)
-		self.combatContext.runtimeTargetInfo = runtimeTargetInfo
-		self.combatContext.runtimeTargetInfo.hitPos = Vector3.Clone(self.pos)
-		self.combatContext.runtimeTargetInfo.hitActorPartIdx = self.lastHitActorPartIdx
+		combatContext.runtimeTargetInfo = runtimeTargetInfo
+		runtimeTargetInfo.hitPos = Vector3.Clone(self.pos)
+		runtimeTargetInfo.hitActorPartIdx = self.lastHitActorPartIdx
 	end
 
 	if self.onProjectileFinishRPC then
 		self:onProjectileFinishRPC()
 	end
 
-	self.combatContext.triggerType = AbilityConst.TRIGGER_ON_PROJECT_FINISH
+	combatContext.triggerType = AbilityConst.TRIGGER_ON_PROJECT_FINISH
 
-	pg.global.abilityMgr.combatAction:doActionIds(triggerActions, self.combatContext)
+	pg.global.abilityMgr.combatAction:doActionIds(triggerActions, combatContext)
 
-	if self.lastHitActorId then
+	if runtimeTargetInfo then
+		combatContext.runtimeTargetInfo = rawInfo
+
 		pg.global.abilityMgr.runtimeTargetInfoPool:returnObject(runtimeTargetInfo)
-
-		self.combatContext.runtimeTargetInfo = rawInfo
 	end
 
-	self.combatContext.triggerType = nil
+	combatContext.triggerType = previousTriggerType
 end
 
 function Projectile:onHitFinish()
@@ -1446,7 +1502,7 @@ end
 function Projectile:onTick()
 	local triggerActions = self.projectileTemplate[AbilityConst.TRIGGER_ON_PROJECT_TICK]
 
-	if not ToBool(triggerActions) then
+	if not ToBool(triggerActions) or not self.combatContext then
 		return
 	end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioInvite\\PhotographyStudioInviteModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioInvite\\PhotographyStudioInviteModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -9,23 +9,23 @@ local PlatformPhotographyStudioInviteFilterService = require("SDK.Platform.Platf
 local PhotographyStudioInviteModel = Class.LightClass("PhotographyStudioInviteModel", UIModel)
 
 PhotographyStudioInviteModel.TabType = {
-	Invite = 0,
-	Invited = 1
+	Invited = 1,
+	Invite = 0
 }
 PhotographyStudioInviteModel.GroupType = {
+	InviteJoined = 1,
 	InvitedPending = 5,
 	InvitedJoined = 4,
 	InviteUnavailable = 3,
-	InviteAvailable = 2,
-	InviteJoined = 1
+	InviteAvailable = 2
 }
 PhotographyStudioInviteModel.ItemType = {
+	InviteJoined = 5,
 	InvitePending = 4,
 	InvitedPending = 3,
 	InvitedJoined = 0,
 	InviteUnavailable = 2,
-	InviteAvailable = 1,
-	InviteJoined = 5
+	InviteAvailable = 1
 }
 
 local function getRecordField(data, fieldName)

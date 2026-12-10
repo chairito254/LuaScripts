@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\WorldRankingTipsItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\WorldRankingTipsItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -7,10 +7,10 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local WorldRankingTipsItem = Class.LightClass("WorldRankingTipsItem", BaseQueueItem)
 
 WorldRankingTipsItem.COLOR_PAGE = {
+	HIT_BY = 1,
 	MECHANISM = 0,
 	DEFEND = 3,
-	HIT = 2,
-	HIT_BY = 1
+	HIT = 2
 }
 
 function WorldRankingTipsItem:onInit()

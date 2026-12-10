@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseLUComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseLUComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BaseLUComponent")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
@@ -64,16 +64,19 @@ end
 
 function BaseLUComponent:bindComponent()
 	self.minimapV2 = self:getBaseComponentCls(HudSplicingCfg.componentName.miniMapV2).new(self, self.miniMapUContainer.transform, {
-		isAutoLoad = true,
 		isContainer = true,
+		asyncContainer = true,
+		isAutoLoad = true,
 		compName = HudSplicingCfg.componentName.miniMapV2
 	})
 	self.aiHelperLit = self:getBaseComponentCls(HudSplicingCfg.componentName.aiHelperLit).new(self, self.guideSlightTipsUContainer.transform, {
 		compName = HudSplicingCfg.componentName.aiHelperLit
 	})
 	self.teamInfo = self:getBaseComponentCls(HudSplicingCfg.componentName.team).new(self, self.teamPanelUContainer.transform, {
-		isAutoLoad = true,
+		loadOnDemand = true,
+		needLoadRes = false,
 		isContainer = true,
+		isAutoLoad = false,
 		compName = HudSplicingCfg.componentName.team
 	})
 	self.quitBtn = self:getBaseComponentCls(HudSplicingCfg.componentName.quitBtn).new(self, self.transform, {
@@ -81,8 +84,7 @@ function BaseLUComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.quitBtn
 	})
 	self.formulaTracking = self:getBaseComponentCls(HudSplicingCfg.componentName.formulaTracking).new(self, self.homeFormulaTackTipsUContainer.transform, {
-		isAutoLoad = true,
-		isContainer = true,
+		loadOnDemand = true,
 		compName = HudSplicingCfg.componentName.formulaTracking
 	})
 	self.bossRushInfo = self:getBaseComponentCls(HudSplicingCfg.componentName.bossRushInfo).new(self, nil, {
@@ -95,10 +97,16 @@ function BaseLUComponent:bindComponent()
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.TowerInfo
 	})
+	self.temperature = self:getBaseComponentCls(HudSplicingCfg.componentName.temperature).new(self, self.temperatureUContainer.transform, {
+		isContainer = true,
+		isAutoLoad = false,
+		compName = HudSplicingCfg.componentName.temperature
+	})
 end
 
 function BaseLUComponent:initView()
 	self:setSceneType()
+	self.temperature:restoreTemperature()
 
 	if self.teamInfo then
 		self.teamInfo:onTeamInfoChanged()
@@ -193,17 +201,15 @@ function BaseLUComponent:refreshTowerLayer()
 end
 
 function BaseLUComponent:onRefreshFormulaTracking()
-	self.homeFormulaTackTipsUContainer:SetActive(false)
+	local pinnedFormulaId
 
 	if pg.me and pg.me.space and pg.me.space:isHomeland() and pg.me.space:isSelfHomeland(pg.me) then
 		local pinnedFormulaList = pg.me.pinnedFormulaList or {}
-		local pinnedFormulaId = pinnedFormulaList[1]
 
-		if pinnedFormulaId then
-			self.homeFormulaTackTipsUContainer:SetActive(true)
-			self.formulaTracking:refreshPanel(pinnedFormulaId)
-		end
+		pinnedFormulaId = pinnedFormulaList[1]
 	end
+
+	self.formulaTracking:refreshPanel(pinnedFormulaId)
 end
 
 function BaseLUComponent:refreshTeamInfo(param)
@@ -220,6 +226,7 @@ function BaseLUComponent:onSceneLoaded()
 	self:setSceneType()
 	self:refreshTeamInfo()
 	self:onRefreshFormulaTracking()
+	self.temperature:restoreTemperature()
 end
 
 function BaseLUComponent:setVisible(visible)

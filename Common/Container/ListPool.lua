@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Container\\ListPool.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Container\\ListPool.lua
 
 local ListPool = {}
 local availableLists = {
@@ -29,9 +29,9 @@ local poolCounts = {}
 local dirtyLists = {}
 local dirtyListTypes = {}
 local dirtySlots = {
+	count = 0,
 	tail = 0,
-	head = 1,
-	count = 0
+	head = 1
 }
 local dirtyFrameListTypes = {}
 local dirtyFrameListTypeCounts = {}
@@ -39,14 +39,14 @@ local frameSlotCapacity = 4
 local frameItems, frameNextSlots, freeSlots
 local freeSlotCount = frameSlotCapacity
 local activeSlots = {
+	count = 0,
 	tail = 0,
-	head = 0,
-	count = 0
+	head = 0
 }
 local deferredSlots = {
+	count = 0,
 	tail = 0,
-	head = 0,
-	count = 0
+	head = 0
 }
 local frameSlotUsedCount = 0
 local frameSlotHighWatermark = 0

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMapComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMapComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -14,7 +14,7 @@ local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientRepo = require("Core.Client.ClientRepo")
 local CallbackHandler = require("Core.Common.CallbackHandler")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MapHelper = require("GameApp.Map.MapHelper")
 local SysConfigData = require("Data.sys_config_data")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -403,7 +403,7 @@ function ClientMapComponent:OnMapMarkStatusChange(sceneId, markType, staticId, o
 		markName = markName
 	})
 
-	if not skipNotifyPoiChange and staticIdInfo and staticIdInfo.POIOrNot and staticIdInfo.POIState and LuaUIUtils.tableContains(staticIdInfo.POIState, newVal) and staticIdInfo.POIShowType and self:checkDistance(staticIdInfo) then
+	if not skipNotifyPoiChange and staticIdInfo and staticIdInfo.POIOrNot and staticIdInfo.POIState and LuaUIUtils.tableContains(staticIdInfo.POIState, newVal) and staticIdInfo.POIShowType and pg.game.map:getOperationTaskMarkStatus(staticId, staticIdInfo.markConfigId) ~= Const.MAP_MARK_STATUS_HIDE and self:checkDistance(staticIdInfo) then
 		local msg = {
 			state = 1,
 			priority = staticIdInfo.POIPriority,
@@ -597,7 +597,7 @@ function ClientMapComponent:RPC_SC_OnPoiResult(markType, staticId, isSuccess)
 
 	local staticIdInfo = pg.game.map:getMarkInfo(staticId)
 
-	if staticIdInfo and staticIdInfo.POIOrNot and staticIdInfo.POIShowType then
+	if staticIdInfo and staticIdInfo.POIOrNot and staticIdInfo.POIShowType and pg.game.map:getOperationTaskMarkStatus(staticId, staticIdInfo.markConfigId) ~= Const.MAP_MARK_STATUS_HIDE then
 		local titleDisplayInfo = MapHelper.getMapMarkTitleDisplayInfo(staticIdInfo, MapHelper.MapMarkTitleDisplayType.Combined)
 		local msg = {
 			state = 1,

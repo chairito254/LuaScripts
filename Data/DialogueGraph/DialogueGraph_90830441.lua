@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830441.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90830441.lua
 
 return {
 	schema = 1,
@@ -29,20 +29,20 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = false,
-					blockCameraZoom = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
 					hideTopLogo = false,
 					hideMarkShare = true,
 					hideInteractionSign = false,
-					showHud = true
+					showHud = true,
+					hideAllUI = true
 				}
 			},
 			flowIn = {
@@ -83,12 +83,12 @@ return {
 				}
 			},
 			fields = {
-				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
 				resetOrientation = true,
-				reactPreset = 0
+				reactPreset = 0,
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -111,8 +111,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Happy"
+				emojiName = "Happy",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -143,16 +143,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				npcId = 880913,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
 				portCount = 2,
 				npcStaticId = -1,
-				npcId = 880913,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -221,8 +225,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Mistake"
+				emojiName = "Mistake",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -253,16 +257,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -279,12 +287,12 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 2,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 2
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -298,12 +306,12 @@ return {
 		{
 			kind = 30,
 			fields = {
-				executeOnce = false,
-				portCount = 2
+				portCount = 2,
+				executeOnce = false
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -331,8 +339,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				speedVInput = 0.2,
-				playableStateVInput = "Hit_Shake"
+				playableStateVInput = "Hit_Shake",
+				speedVInput = 0.2
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -408,8 +416,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 3,
-				emojiName = "Love"
+				emojiName = "Love",
+				duration = 3
 			},
 			flowIn = {
 				In = 0
@@ -440,16 +448,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				npcId = 401051,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 401051,
+				duration = 5,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				duration = 5,
-				skipTime = 5
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -466,12 +478,12 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 2,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 2
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -532,8 +544,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				staticIdVInput = 90829513,
-				boneNameVInput = "Bip001 Head"
+				boneNameVInput = "Bip001 Head",
+				staticIdVInput = 90829513
 			},
 			fields = {
 				entityType = 2

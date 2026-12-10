@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91002617.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91002617.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91002617,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
 					hideAllUI = true,
@@ -43,12 +39,11 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
 					toplogoComList = {
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -58,7 +53,12 @@ return {
 						npc = true,
 						multiPlayer = true,
 						combat = true,
-						chat = true
+						chat = true,
+						callFriends = true,
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true
 					}
 				}
 			},
@@ -83,12 +83,12 @@ return {
 				}
 			},
 			fields = {
+				cameraPreset = 2,
 				resetOrientation = true,
 				reactPreset = 3,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true,
-				cameraPreset = 2
+				enableDefaultLookAt = true
 			},
 			flowIn = {
 				In = 0
@@ -113,9 +113,6 @@ return {
 					nodeId = 55,
 					portId = "BoneTransform"
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -147,8 +144,13 @@ return {
 			},
 			fields = {
 				skipTime = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
 				npcStaticId = -1,
+				anim = "Behav_Love",
+				activePanelAnim = false,
 				npcId = 710020,
 				matchAudioDuration = true,
 				duration = 3,
@@ -156,7 +158,6 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Love",
 				animCfg = {
 					[1] = "Behav_Love",
 					[2] = {
@@ -229,8 +230,13 @@ return {
 			},
 			fields = {
 				skipTime = 4,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				portCount = 2,
+				animInName = "UI_Ani_Dialogue_Show",
 				npcStaticId = -1,
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 710020,
 				matchAudioDuration = true,
 				duration = 4,
@@ -238,7 +244,6 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Happy",
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {
@@ -285,12 +290,12 @@ return {
 		{
 			kind = 30,
 			fields = {
-				portCount = 2,
-				executeOnce = false
+				executeOnce = false,
+				portCount = 2
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -313,8 +318,12 @@ return {
 			},
 			fields = {
 				skipTime = 0,
-				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				activePanelAnim = false,
 				npcId = 710020,
 				matchAudioDuration = true,
 				duration = 2,
@@ -370,8 +379,12 @@ return {
 			},
 			fields = {
 				skipTime = 4,
-				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
 				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				activePanelAnim = false,
 				npcId = 710020,
 				matchAudioDuration = true,
 				duration = 4,
@@ -395,16 +408,13 @@ return {
 		{
 			kind = 26,
 			inputs = {
-				staticIdVInput = 91005339,
 				durationVInput = 0.5,
+				staticIdVInput = 91005339,
 				targetEulerAngleVInput = {
 					0,
 					-25,
 					0
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -434,7 +444,6 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
 				setPosition = true
 			},
@@ -513,16 +522,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				staticIdVInput = 91005339,
 				speedVInput = 1.2,
-				playableStateVInput = "Behav_Love"
+				playableStateVInput = "Behav_Love",
+				staticIdVInput = 91005339
 			},
 			fields = {
-				templateId = 710020,
 				processingTime = 4.567,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2
+				entityType = 2,
+				templateId = 710020
 			},
 			flowIn = {
 				In = 0

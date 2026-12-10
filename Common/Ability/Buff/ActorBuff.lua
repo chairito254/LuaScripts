@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Buff\\ActorBuff.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Buff\\ActorBuff.lua
 
 local Class = require("Core.Framework.Class")
 local AbilityConst = require("Common.Const.AbilityConst")
-local Bitset = require("Common.Bitset")
+local Bitset52 = require("Common.Bitset52")
 local Utils = require("Common.Utils.Utils")
 local AttributeConst = require("Common.Const.AttributeConst")
 local PuppetData = require("Data.puppet_data")
@@ -27,16 +27,25 @@ end
 
 function ActorBuff:activate(deltaSeconds)
 	local curTime = self.owner:getGameTime()
+	local buffTime = self.owner:getBuffTime(curTime)
 
 	for _, buff in pairs(self.buffThinkMap) do
+		local isBreak = AbilityConst.BUFF_BREAK_ID_SET[buff.buffData.templateId]
+
 		if self.unSummonBuffFreezeTime ~= 0 and buff.buffTemplate.isUnSummonFreeze then
 			-- block empty
-		elseif self.owner.breakBuffFreezeTime ~= 0 and AbilityConst.BUFF_BREAK_ID_SET[buff.buffData.templateId] then
+		elseif self.owner.breakBuffFreezeTime ~= 0 and isBreak then
 			-- block empty
-		elseif curTime >= buff.nextTickTime then
-			buff.nextTickTime = buff.nextTickTime + buff.tickInterval
+		elseif not isBreak and self.owner.authoritativeBehaviorTimeScale == 0 then
+			-- block empty
+		else
+			local now = isBreak and curTime or buffTime
 
-			buff:think()
+			if now >= buff.nextTickTime then
+				buff.nextTickTime = buff.nextTickTime + buff.tickInterval
+
+				buff:think()
+			end
 		end
 	end
 end
@@ -96,7 +105,7 @@ function ActorBuff:addBuffInternal(buffData, registerDataToEntity, combatContext
 	else
 		self.buffMap[buffData.instanceId] = newBuff
 
-		newBuff:start()
+		newBuff:start(combatContext)
 	end
 
 	self.owner.subject:notify(AbilityConst.COMBAT_EVENT_ON_ADD_NEW_BUFF, newBuff.combatContext)
@@ -113,7 +122,7 @@ end
 function ActorBuff:hasTag(tagId)
 	local buffTag = self.owner.buffTag or 0
 
-	return buffTag ~= 0 and tagId and tagId >= 0 and tagId <= AbilityConst.BUFF_TAG_MAX and Bitset.band(buffTag, Bitset.lshift(1, tagId - 1)) ~= 0
+	return buffTag ~= 0 and tagId and tagId >= 1 and tagId <= AbilityConst.BUFF_TAG_MAX and Bitset52.getBit(buffTag, tagId)
 end
 
 function ActorBuff:hasSourceTag(tagId, actorId)
@@ -150,12 +159,12 @@ function ActorBuff:checkImmune(tagIds)
 	end
 
 	for _, tagId in ipairs(tagIds) do
-		if tagId >= 0 and tagId <= AbilityConst.BUFF_TAG_MAX then
+		if tagId >= 1 and tagId <= AbilityConst.BUFF_TAG_MAX then
 			if tagId == AbilityConst.BUFF_TAG_CHARM and self:hasTag(AbilityConst.BUFF_TAG_SUPER_ARMOR) then
 				return true
 			end
 
-			if Bitset.band(self.owner.buffImmuneTag, Bitset.lshift(1, tagId - 1)) ~= 0 then
+			if Bitset52.getBit(self.owner.buffImmuneTag, tagId) then
 				return true
 			end
 		end
@@ -174,6 +183,32 @@ function ActorBuff:getBreakTime()
 	return breakTime
 end
 
+function ActorBuff:getBreakTimeLeft()
+	if self.owner.breakBuffFreezeTime ~= 0 then
+		return math.huge
+	end
+
+	return math.max(0, self.owner.breakEndTime - self.owner:getGameTime())
+end
+
+function ActorBuff:getBreakRemainingTime()
+	if self.owner.breakBuffFreezeTime ~= 0 then
+		return math.max(0, self.owner.breakEndTime - self.owner.breakBuffFreezeTime)
+	end
+
+	return self:getBreakTimeLeft() * self.owner.breakTimeScale
+end
+
+function ActorBuff:getBreakDisplayDuration()
+	for _, buff in pairs(self.buffMap) do
+		if AbilityConst.BUFF_BREAK_ID_SET[buff.buffData.templateId] then
+			return buff.buffData.duration
+		end
+	end
+
+	return self:getBreakTime()
+end
+
 function ActorBuff:getBreakRecoverTime()
 	local breakRecoverTime = self.owner.actorCombatAttribute:getRawAttribValue(AttributeConst.break_recover_time)
 
@@ -187,10 +222,13 @@ end
 function ActorBuff:endUnsummonBuffFreeze()
 	if self.unSummonBuffFreezeTime ~= 0 then
 		local freezeTime = self.owner:getGameTime() - self.unSummonBuffFreezeTime
+		local buffFreezeTime = math.max(0, self.owner:getBuffTime() - self.owner.unSummonBuffClockFreezeTime)
 
 		for _, buff in pairs(self.buffMap) do
 			if buff.buffTemplate.isUnSummonFreeze then
-				buff.nextTickTime = buff.nextTickTime + freezeTime
+				local elapsed = AbilityConst.BUFF_BREAK_ID_SET[buff.buffData.templateId] and freezeTime or buffFreezeTime
+
+				buff.nextTickTime = buff.nextTickTime + elapsed
 			end
 		end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuideMode\\GuideModeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuideMode\\GuideModeCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,11 +13,11 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 GuideModeCtrl.messages = {}
 
 local BtnState = {
-	BackAndConfirm = 4,
 	BackAndNext = 3,
 	Back = 2,
 	Confirm = 1,
-	Next = 0
+	Next = 0,
+	BackAndConfirm = 4
 }
 
 function GuideModeCtrl:onCreate(info)

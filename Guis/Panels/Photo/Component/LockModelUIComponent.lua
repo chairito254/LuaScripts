@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\LockModelUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\LockModelUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -11,13 +11,13 @@ local LockModelUIComponent = Class.LightClass("LockModelUIComponent", UIComponen
 local lshift = bit.lshift
 local bor = bit.bor
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 
 LockModelUIComponent.LockState = {
+	AutoLock = 1,
 	None = 0,
-	Lock = 2,
-	AutoLock = 1
+	Lock = 2
 }
 
 function LockModelUIComponent:findObjects()

@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Guide_10181_CE.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Guide_10181_CE.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Guide_10181_CE = {
 	behavior = {
+		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Guide_10181_CE",
 		version = 5,
 		useForRoute = false,
-		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "39",
 			class = "DecoratorLoop",
+			id = "39",
 			properties = {
 				{
 					Count = {
@@ -31,15 +31,15 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 			children = {
 				{
 					node = {
-						id = "37",
 						class = "IfElse",
+						id = "37",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "38",
 									class = "Condition",
+									id = "38",
 									properties = {
 										{
 											Operator = "LessEqual"
@@ -66,15 +66,15 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 							},
 							{
 								node = {
-									id = "40",
 									class = "Sequence",
+									id = "40",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "42",
 												class = "Action",
+												id = "42",
 												properties = {
 													{
 														Method = {
@@ -102,8 +102,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 										},
 										{
 											node = {
-												id = "36",
 												class = "Action",
+												id = "36",
 												properties = {
 													{
 														Method = {
@@ -131,8 +131,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 							},
 							{
 								node = {
-									id = "2",
 									class = "DecoratorLoop",
+									id = "2",
 									properties = {
 										{
 											Count = {
@@ -150,15 +150,15 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Sequence",
+												id = "4",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "5",
 															class = "Assignment",
+															id = "5",
 															properties = {
 																{
 																	CastRight = "false"
@@ -180,8 +180,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 													},
 													{
 														node = {
-															id = "6",
 															class = "Condition",
+															id = "6",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -203,8 +203,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 													},
 													{
 														node = {
-															id = "7",
 															class = "Assignment",
+															id = "7",
 															properties = {
 																{
 																	CastRight = "false"
@@ -240,8 +240,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 													},
 													{
 														node = {
-															id = "8",
 															class = "Assignment",
+															id = "8",
 															properties = {
 																{
 																	CastRight = "false"
@@ -277,8 +277,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 													},
 													{
 														node = {
-															id = "13",
 															class = "SelectorProbability",
+															id = "13",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -288,8 +288,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 															children = {
 																{
 																	node = {
-																		id = "12",
 																		class = "DecoratorWeight",
+																		id = "12",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -304,8 +304,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																		children = {
 																			{
 																				node = {
-																					id = "17",
 																					class = "Action",
+																					id = "17",
 																					properties = {
 																						{
 																							Method = {
@@ -348,8 +348,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																},
 																{
 																	node = {
-																		id = "14",
 																		class = "DecoratorWeight",
+																		id = "14",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -364,8 +364,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																		children = {
 																			{
 																				node = {
-																					id = "18",
 																					class = "Action",
+																					id = "18",
 																					properties = {
 																						{
 																							Method = {
@@ -408,8 +408,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																},
 																{
 																	node = {
-																		id = "15",
 																		class = "DecoratorWeight",
+																		id = "15",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -424,8 +424,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																		children = {
 																			{
 																				node = {
-																					id = "27",
 																					class = "Action",
+																					id = "27",
 																					properties = {
 																						{
 																							Method = {
@@ -468,8 +468,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																},
 																{
 																	node = {
-																		id = "16",
 																		class = "DecoratorWeight",
+																		id = "16",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -484,15 +484,15 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																		children = {
 																			{
 																				node = {
-																					id = "21",
 																					class = "Sequence",
+																					id = "21",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "23",
 																								class = "Action",
+																								id = "23",
 																								properties = {
 																									{
 																										Method = {
@@ -532,8 +532,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																						},
 																						{
 																							node = {
-																								id = "24",
 																								class = "Action",
+																								id = "24",
 																								properties = {
 																									{
 																										Method = {
@@ -573,8 +573,8 @@ local ST_Monster_AutoCombat_Guide_10181_CE = {
 																						},
 																						{
 																							node = {
-																								id = "25",
 																								class = "Action",
+																								id = "25",
 																								properties = {
 																									{
 																										Method = {

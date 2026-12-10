@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsVariantInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsVariantInteractComponent.lua
 
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local EntityManager = require("Core.Common.EntityManager")
@@ -8,6 +8,7 @@ local SocialConst = require("Common.Const.SocialConst")
 local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
+local PetFriendTradeTextUtils = require("Utils.PetFriendTradeTextUtils")
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
 local PetExchangeCountdownCtrl = require("Guis.Panels.PetExchangeCountdown.PetExchangeCountdownCtrl")
@@ -86,6 +87,8 @@ function ClientPetsVariantInteractComponent:onRecvPetVariantInteractInviteReply(
 end
 
 function ClientPetsVariantInteractComponent:onStartPetVariantInteractSocial(socialInfo, isResume)
+	PetFriendTradeTextUtils.stripPetSocialNames(socialInfo)
+
 	if pg.logDebug() then
 		self.logger:debug("__petvariantinteract onStartPetVariantInteractSocial, socialInfo=%s, isResume=%s", inspect(socialInfo, {
 			depth = 3
@@ -188,6 +191,8 @@ function ClientPetsVariantInteractComponent:onNotifyPetVariantInteractSocial(op,
 			ClientUtils.showBubbleMessageById(noticeId, unpack(noticeArgs or {}))
 		end
 	elseif op == SocialConst.PVI_SC_SyncInfo then
+		PetFriendTradeTextUtils.stripPetSocialNames(params[1])
+
 		self.curSocialInfo = params[1]
 
 		self:tryStartPetVariantPresentation(self.curSocialInfo)

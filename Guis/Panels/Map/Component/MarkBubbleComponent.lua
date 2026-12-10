@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MarkBubbleComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MarkBubbleComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIObjectPool = require("Utils.UIObjectPool")
@@ -84,7 +84,7 @@ function MarkBubbleComponent:updateBubbleMarksTableData()
 	local x, y = self.ctrl.mineMarkMapPosX, self.ctrl.mineMarkMapPosY
 	local mine = self.bubbleMarks.mine
 
-	if self.ctrl:getPlayerSceneIdOnMap() and self:isOutOfViewPort(x, y) then
+	if self.ctrl:getPlayerSceneIdOnMap() and self:isOutOfViewPort(x, y) and not GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(pg.me.id) then
 		if mine then
 			mine.pos = {
 				x,
@@ -249,6 +249,24 @@ function MarkBubbleComponent:onBubbleMarksAdded(key, info)
 	end)
 end
 
+function MarkBubbleComponent:_destroyInnerMark(cache)
+	local innerMark = cache.innerMark
+
+	if not innerMark then
+		return
+	end
+
+	cache.innerMark = nil
+
+	if cache.layerImage then
+		self.view:destroyInstance(cache.layerImage.gameObject)
+
+		cache.layerImage = nil
+	end
+
+	self.view:destroyInstance(innerMark)
+end
+
 function MarkBubbleComponent:onBubbleMarksDeleted(key)
 	local cache = self.bubbleMarksObjCaches[key]
 
@@ -256,10 +274,7 @@ function MarkBubbleComponent:onBubbleMarksDeleted(key)
 		GrabEggPvpNestMark.clear(cache)
 		self:_clearBubbleCommonIcon(key)
 		self:_clearTeamTrackBadge(key)
-
-		if cache.innerMark then
-			self.view:destroyInstance(cache.innerMark)
-		end
+		self:_destroyInnerMark(cache)
 	end
 
 	self.objPool:recycleToPool(key, function()
@@ -388,6 +403,38 @@ function MarkBubbleComponent:renderMark(key, value, uButton)
 	end
 end
 
+function MarkBubbleComponent:refreshLayerBadge(key, mark)
+	local bubble = self.bubbleMarksObjCaches[key]
+
+	if not bubble or not bubble.innerMark then
+		return
+	end
+
+	local image = bubble.layerImage
+
+	if mark.inAreaRange == UIConst.MAP_CONST.MARK_LAYER_STATE.NONE then
+		if image then
+			image.gameObject:SetActiveEx(false)
+		end
+
+		return
+	end
+
+	if not image then
+		local reference = bubble.innerMark:GetComponent("ObjectReference")
+		local parent = reference:GetRefValue("upperDynamicLoadTransform")
+		local obj = self.view:addPrefabWithPathSync(parent, AddressDataConst.UI_MARK_NODE_LAYER_ICON)
+
+		obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_LOC[mark.markLevel]
+		image = obj.gameObject:GetComponent("UImage")
+		bubble.layerImage = image
+	end
+
+	image.gameObject:SetActiveEx(true)
+
+	image.url = self.model:getLayerIconUrl(mark.inAreaRange)
+end
+
 function MarkBubbleComponent:renderInnerMark(markButton, key)
 	local temp = Vector2(0.5, 0.5)
 
@@ -407,12 +454,7 @@ function MarkBubbleComponent:renderInnerMark(markButton, key)
 
 	btnRectTransform.localScale = UIConst.MAP_CONST.SIZE_DELTA[markLevel]
 
-	if tableData.inAreaRange > 0 then
-		local obj = self.view:addPrefabWithPathSync(upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_LAYER_ICON)
-
-		obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_LOC[markLevel]
-		obj.gameObject:GetComponent("UImage").url = tableData.inAreaRange == 2 and AddressDataConst.UI_MARK_IMG_LAYER_ACTIVE or AddressDataConst.UI_MARK_IMG_LAYER_INACTIVE
-	end
+	self:refreshLayerBadge(key, tableData)
 
 	if tableData.markStatus >= Const.MAP_MARK_STATUS_CLOSED then
 		local obj = self.view:addPrefabWithPathSync(upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_COMPLETE)
@@ -519,7 +561,9 @@ function MarkBubbleComponent:renderInnerMark(markButton, key)
 			self:_bindBubbleCommonIcon(key, btnRectTransform, bubbleIcon)
 		end
 	elseif tableData.type == Const.MAP_CONST.TYPE.ALLY then
-		if MapHelper.IsPlayerDotStyle(tableData.relationStyle) then
+		if tableData.replaceIcon then
+			self:_bindBubbleCommonIcon(key, btnRectTransform, tableData.replaceIcon)
+		elseif MapHelper.IsPlayerDotStyle(tableData.relationStyle) then
 			local obj = self.view:addPrefabWithPathSync(btnRectTransform, AddressDataConst.UI_MARK_NODE_PLAYER_DOT)
 
 			obj.gameObject:GetComponent("UImage").url = MapHelper.GetPlayerDotUrl(tableData.relationStyle)
@@ -573,6 +617,8 @@ function MarkBubbleComponent:renderTeamTrackBadge(key)
 	local tableData = self.markCaches[key]
 
 	if not tableData then
+		self:_clearTeamTrackBadge(key)
+
 		return
 	end
 
@@ -580,8 +626,18 @@ function MarkBubbleComponent:renderTeamTrackBadge(key)
 		return
 	end
 
+	local isTrack, firstTrackUid
+
 	if tableData.type == Const.MAP_CONST.TYPE.ALLY then
-		return
+		firstTrackUid = GrabEggMapMarkUtils.getFallenEggPlayerMarkUid(key, tableData.replaceIcon)
+
+		if not firstTrackUid then
+			self:_clearTeamTrackBadge(key)
+
+			return
+		end
+
+		isTrack = true
 	end
 
 	local cache = self.bubbleMarksObjCaches[key]
@@ -597,7 +653,10 @@ function MarkBubbleComponent:renderTeamTrackBadge(key)
 	end
 
 	local markType = tableData.type
-	local isTrack, firstTrackUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, markType, key)
+
+	if not isTrack then
+		isTrack, firstTrackUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, markType, key)
+	end
 
 	if isTrack then
 		if cache._teamTrackObj then
@@ -624,15 +683,6 @@ function MarkBubbleComponent:renderTeamTrackBadge(key)
 					return
 				end
 
-				local td = self.markCaches[key]
-				local freshTrack, freshUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, td and td.type, key)
-
-				if not freshTrack then
-					pg.global.uiMgr:DestroyItem(obj.gameObject)
-
-					return
-				end
-
 				cache._teamTrackObj = obj.gameObject
 
 				local uComponent = obj.gameObject:GetComponent("UComponent")
@@ -642,7 +692,7 @@ function MarkBubbleComponent:renderTeamTrackBadge(key)
 				cache._teamTrackTxtNum = objectReference and objectReference:GetRefValue("txtPlayerNum")
 				obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_TARCKLOC
 
-				self:_updateTeamTrackBadgeUI(key, freshUid)
+				self:renderTeamTrackBadge(key)
 			end, false, false, 0)
 		end
 	else
@@ -728,10 +778,7 @@ function MarkBubbleComponent:destroy()
 		self:_clearBubbleCommonIcon(key, true)
 		self:_clearTeamTrackBadge(key)
 		GrabEggPvpNestMark.clear(cache)
-
-		if cache.innerMark then
-			self.view:destroyInstance(cache.innerMark)
-		end
+		self:_destroyInnerMark(cache)
 	end
 
 	if self.objPool ~= nil then

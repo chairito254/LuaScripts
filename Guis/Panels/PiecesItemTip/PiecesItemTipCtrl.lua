@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PiecesItemTip\\PiecesItemTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PiecesItemTip\\PiecesItemTipCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -137,6 +137,10 @@ function PiecesItemTipCtrl:setPiecesScanInfo()
 	self.view.iconProp1UImage.url = data.icon
 
 	UIUtils.PlayAnimation(self.view.contentAnimation, "VX_Pb_FragmentInfo_Scan_In", function()
+		if not self.view then
+			return
+		end
+
 		UIUtils.PlayAnimation(self.view.contentAnimation, "VX_Pb_FragmentInfo_Scan_Loop", function()
 			return
 		end)
@@ -159,6 +163,10 @@ end
 
 function PiecesItemTipCtrl:setPiecesStartInfo()
 	UIUtils.PlayAnimation(self.view.contentAnimation, "VX_Pb_FragmentInfo_Info_In", function()
+		if not self.view then
+			return
+		end
+
 		UIUtils.PlayAnimation(self.view.contentAnimation, "VX_Pb_FragmentInfo_Info_Loop", function()
 			return
 		end)

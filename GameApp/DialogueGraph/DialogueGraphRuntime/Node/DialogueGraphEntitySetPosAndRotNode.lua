@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEntitySetPosAndRotNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEntitySetPosAndRotNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local NodeFunc = require("Const.DialogueGraphConst").NODE_FUNC_TYPE
@@ -18,6 +18,10 @@ function DialogueGraphEntitySetPosAndRotNode.run(ctx)
 	end
 
 	local isMainPlayer = DialogueGraphUtils.isPawn(entity)
+	local nodeId = ctx:nodeId()
+	local setRotation = ctx:getField("setRotation", false)
+	local rotationEuler = setRotation and DialogueGraphUtils.toVector3(ctx:getInput("targetEulerAngleVInput", nil)) or nil
+	local rotation = rotationEuler and Quaternion.Euler(rotationEuler.x, rotationEuler.y, rotationEuler.z) or nil
 	local setPosition = ctx:getField("setPosition", true)
 	local position = setPosition and DialogueGraphUtils.toVector3(ctx:getInput("targetPositionVInput", nil)) or nil
 
@@ -31,20 +35,17 @@ function DialogueGraphEntitySetPosAndRotNode.run(ctx)
 		end
 
 		if isMainPlayer then
-			ctx:callCmd(NodeFunc.ENTITY_FORBID_POSITION_CHECK, position)
 			DialogueGraphUtils.forceChangeToIdle(entity)
 		end
-
-		DialogueGraphUtils.setEntityPosition(entity, position)
 	end
 
-	local setRotation = ctx:getField("setRotation", false)
-	local rotationEuler = setRotation and DialogueGraphUtils.toVector3(ctx:getInput("targetEulerAngleVInput", nil)) or nil
-
-	if setRotation and rotationEuler ~= nil then
-		local rotation = Quaternion.Euler(rotationEuler.x, rotationEuler.y, rotationEuler.z)
-
-		DialogueGraphUtils.setEntityRotation(entity, rotation.x, rotation.y, rotation.z, rotation.w, true)
+	if position ~= nil or rotation ~= nil then
+		ctx:callCmd(NodeFunc.ENTITY_SET_TRANSFORM, {
+			nodeId = nodeId,
+			entityId = entity.id,
+			position = position,
+			rotation = rotation
+		})
 	end
 
 	ctx:delayFrame(1, function()

@@ -1,26 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91646685.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91646685.lua
 
 return {
-	schema = 1,
-	startNodeId = 1,
+	startNodeId = 0,
 	dialogueId = 91646685,
+	schema = 1,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 8,
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 1,
+						portId = "In"
 					}
 				}
 			}
@@ -36,14 +27,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 2,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "Play",
-						nodeId = 4
+						nodeId = 3,
+						portId = "Play"
 					}
 				}
 			}
@@ -62,8 +53,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 4,
+						portId = "End"
 					}
 				}
 			}
@@ -77,11 +68,20 @@ return {
 			fields = {
 				enableFadeOut = false,
 				enableFadeIn = false,
-				fadeOutTime = 0,
-				fadeInTime = 0
+				fadeInTime = 0,
+				fadeOutTime = 0
 			},
 			flowIn = {
 				Play = 0
+			}
+		},
+		{
+			kind = 6,
+			fields = {
+				retFlag = 0
+			},
+			flowIn = {
+				End = 0
 			}
 		}
 	}

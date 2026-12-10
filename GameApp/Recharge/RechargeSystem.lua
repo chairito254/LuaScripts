@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Recharge\\RechargeSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Recharge\\RechargeSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -24,10 +24,10 @@ local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLua
 local DIRECT_PURCHASE_TIPS_COOLDOWN = 2592000
 local RECHARGE_PENALTY_TIP_COOLDOWN = 86400
 local FORCED_DIRECT_BUY_CHANNELS = {
-	["google.official.A28tbl"] = true,
 	["google.official.Aof9mf"] = true,
 	["google.official.Auktpq"] = true,
-	["apple.official.Iwdfss"] = true
+	["apple.official.Iwdfss"] = true,
+	["google.official.A28tbl"] = true
 }
 local FUN_STORE_CONFIG = {
 	test = {
@@ -87,16 +87,6 @@ function RechargeSystem:onPlayerInit(player)
 	else
 		self.useFunStore = player.PcDirectBuySwitchChecked == true
 	end
-
-	if not IS_MOBILE then
-		return
-	end
-
-	if self.funStoreInitialized or self.funStoreInitializing then
-		return
-	end
-
-	self:_initFunStore(player)
 end
 
 function RechargeSystem:onClear()
@@ -212,12 +202,26 @@ function RechargeSystem:_checkForcedDirectBuyChannel()
 	return sdkManager:isPkgChannel(FORCED_DIRECT_BUY_CHANNELS)
 end
 
-function RechargeSystem:_initFunStore(player)
+function RechargeSystem:tryInitFunStore()
+	local player = pg.me
+
+	if not IS_MOBILE or not player or not player.space then
+		return
+	end
+
+	if self.funStoreInitialized or self.funStoreInitializing then
+		return
+	end
+
+	if pg.global.sdkManager:isDouyinCloudChannel() then
+		return
+	end
+
 	local accountId = pg.global.sdkManager:getAccountId()
 
-	if not player or not accountId or accountId == "" then
+	if not accountId or accountId == "" then
 		if LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("initFunStore skipped, player or accountId is not ready")
+			logger:warn("initFunStore skipped, accountId is not ready")
 		end
 
 		return
@@ -260,6 +264,10 @@ function RechargeSystem:_initFunStore(player)
 end
 
 function RechargeSystem:_probeFunStoreUrl(url, callback)
+	if url:sub(-1) ~= "/" then
+		url = url .. "/"
+	end
+
 	appFacade.httpManager:LuaHttpGet(url, 0, 3, 0, function(err)
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info("probeFunStoreUrl url=%s err=%s", tostring(url), tostring(err))
@@ -496,8 +504,8 @@ function RechargeSystem:requestBuy(packageId, productId, productDes, categoryTyp
 
 				self:_continueRequestBuy(packageId, productId, productDes, categoryType, callback, giftUid, giftDesc)
 			end, nil, nil, nil, nil, {
-				textLocalized = true,
 				hint = true,
+				textLocalized = true,
 				hintDesc = string.format(pg.getGameString("DISABLE_HINT"), 1),
 				hintCb = function(isSelected)
 					hideToday = isSelected

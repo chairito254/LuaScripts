@@ -1,9 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\FightPetComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\FightPetComponent.lua
 
 local lume = require("Core.Common.lume")
 local Const = require("Common.Const.Const")
+local NoticeDef = require("Common.NoticeDef")
+local Utils = require("Common.Utils.Utils")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
 local FightPetComponent = Class.LightClass("FightPetComponent", UIComponent)
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -12,6 +15,7 @@ local RogueTalentUtils = require("Common.Utils.RogueTalentUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local RogueDifficultyData = require("Data.rogue_difficulty_data")
 local NpcDuelData = require("Data.npc_duel_data")
+local PetTeamUnlockData = require("Data.pet_team_unlock_data")
 local RiftLevelData = require("Data.rift_level_data")
 local RiftBuffData = require("Data.rift_buff_data")
 local RogueUtils = require("Utils.RogueUtils")
@@ -56,11 +60,28 @@ function FightPetComponent:addListener()
 		self:onClickFight()
 	end
 
+	function self.groupSelector.luaOptionClick(_, data)
+		local cost = data.unlockCost
+
+		if not cost or not self.groupSelector.isPopup then
+			return
+		end
+
+		local groupIndex = data.idx
+
+		self.groupSelector:ClosePopup(true)
+		self.ctrl:startFrameTimer(function()
+			if self.ctrl and self.ctrl:checkUIVisible() then
+				self:showGroupUnlockConfirm(groupIndex, cost)
+			end
+		end, 1)
+	end
+
 	function self.pageUpBtnUButton.luaClick()
 		local index = self.model:getSelectGroupId() - 1
 
 		if index < 1 then
-			index = Const.MAX_FORMATION_COUNT
+			index = #pg.me.prepareFormationList
 		end
 
 		self:switchGroupToIdx(index)
@@ -69,7 +90,7 @@ function FightPetComponent:addListener()
 	function self.pageDownBtnUButton.luaClick()
 		local index = self.model:getSelectGroupId() + 1
 
-		if index > Const.MAX_FORMATION_COUNT then
+		if index > #pg.me.prepareFormationList then
 			index = 1
 		end
 
@@ -148,7 +169,7 @@ function FightPetComponent:onOpen(args)
 end
 
 function FightPetComponent:initSlotIdRecordTable()
-	for i = 1, Const.MAX_FORMATION_COUNT do
+	for i = 1, #pg.me.prepareFormationList do
 		local petInfos = self.model:getGroupInfoById(i)
 		local tCount = lume.count(petInfos)
 
@@ -183,6 +204,9 @@ function FightPetComponent:refreshFightList()
 	end
 
 	local selectGroupId = self.model:getSelectGroupId()
+
+	self.slotIdRecordTable[selectGroupId] = self.slotIdRecordTable[selectGroupId] or {}
+
 	local petInfos
 
 	if self.isNormalBattleMode then
@@ -204,6 +228,7 @@ function FightPetComponent:refreshFightList()
 
 	function self.fightPetList.luaRenderItem(button, index, data)
 		self:setFightPetListData(button, index, data)
+		self.ctrl:refreshPetBanPage(button, not data.empty and data.templateId or nil)
 	end
 
 	function self.listSupportUList.luaRenderItem(button, index, data)
@@ -395,10 +420,13 @@ function FightPetComponent:setFightPetListData(button, index, data)
 
 	button:TryChangePage("empty", 0)
 
-	button.draggable = not self.muteEventFlag[data.id]
+	button.draggable = not self.muteEventFlag[data.id] and not self.model:getTemporaryFormation()
 
 	local objectReference = button:GetComponent("ObjectReference")
 	local btnDelUButton = objectReference:GetRefValue("btnDelUButton")
+
+	LuaUIUtils.setUIViewVisible(btnDelUButton, not self.model:getTemporaryFormation())
+
 	local nameUText = objectReference:GetRefValue("nameUText")
 	local hpBarUHealthbar = objectReference:GetRefValue("hpBarUHealthbar")
 	local iconUImage = objectReference:GetRefValue("iconUImage")
@@ -608,10 +636,13 @@ function FightPetComponent:setFightPetListSupportData(button, index, data)
 
 		button:TryChangePage("empty", 0)
 
-		button.draggable = true
+		button.draggable = not self.model:getTemporaryFormation()
 
 		local objectReference = button:GetComponent("ObjectReference")
 		local btnDelUButton = objectReference:GetRefValue("btnDelUButton")
+
+		LuaUIUtils.setUIViewVisible(btnDelUButton, not self.model:getTemporaryFormation())
+
 		local deleteHotKeyContent = objectReference:GetRefValue("deleteHotKeyContent")
 
 		PetManagementUtils.renderFightPetSupport(button, data)
@@ -693,7 +724,7 @@ function FightPetComponent:muteEvent(id, button)
 		button:SetInteractableNoNavRefresh(true)
 
 		button.navForceInteractable = false
-		button.draggable = true
+		button.draggable = not self.model:getTemporaryFormation()
 		self._inMuteEventTransition = false
 	end, 1)
 end
@@ -857,6 +888,10 @@ function FightPetComponent:hideFilterWhenSwitchBackToFightList()
 end
 
 function FightPetComponent:beginDrag(button, data)
+	if self.model:getTemporaryFormation() then
+		return
+	end
+
 	self.ctrl:exitHomePetModeForFormation()
 	self.ctrl:setIsDragging(true)
 
@@ -959,6 +994,10 @@ function FightPetComponent:onHover(button, isEmpty)
 	self.ctrl:setConsoleBarState(STATE.CAN_START_DRAG, false)
 	self.ctrl:setConsoleBarState(STATE.CAN_DROP, false)
 
+	if self.model:getTemporaryFormation() then
+		return
+	end
+
 	if not self.ctrl.isDragging then
 		if isEmpty ~= true and button.draggable == true then
 			self.ctrl:setConsoleBarState(STATE.CAN_START_DRAG, true)
@@ -1009,13 +1048,156 @@ function FightPetComponent:resetDragState()
 end
 
 function FightPetComponent:refreshGroupSelectorItemState(button, index, selectGroupId, groupId)
+	local objectReference = button:GetComponent("ObjectReference")
 	local itemGroupId = index + 1
+	local hasTemporaryTeam = self.model:getTemporaryFormation() ~= nil
 
-	button:TryChangePage("select", itemGroupId == selectGroupId and 1 or 0)
+	button:TryChangePage("select", not hasTemporaryTeam and itemGroupId == selectGroupId and 1 or 0)
 
-	local isInUse = not self.isRogueMode and not self.isBossRushMode and itemGroupId == groupId
+	local isCurrentGroup = not self.isRogueMode and not self.isBossRushMode and itemGroupId == groupId
 
-	button:TryChangePage("inUse", isInUse and 1 or 0)
+	button:TryChangePage("inUse", not hasTemporaryTeam and isCurrentGroup and 1 or 0)
+	button:TryChangePage("Formation", hasTemporaryTeam and isCurrentGroup and 1 or 0)
+
+	local originalTeamText = objectReference:GetRefValue("originalTeamText")
+
+	ClientTextUtils.setText(originalTeamText, pg.getGameString("ORIGIN_TEAM_NAME"))
+end
+
+function FightPetComponent:showGroupUnlockConfirm(groupIndex, cost)
+	local player = pg.me
+	local itemId, itemNum = cost[1], cost[2]
+	local costText = string.trim(LuaUIUtils.getItemCountConsumeShowText(itemId, itemNum, true))
+	local description = pg.getGameString("PET_TEAM_UNLOCK_DESC")
+
+	pg.global.ui.commonUseConfirm:open({
+		type = 4,
+		title = pg.getGameString("PET_TEAM_UNLOCK_TITLE"),
+		tipTop = pg.getFormatText(description, costText),
+		data = {
+			{
+				itemId,
+				itemNum
+			}
+		},
+		confirmCb = function()
+			player:serverMsg("RPC_CS_UnlockPrepareFormation", groupIndex, function(success, reason)
+				if not self.model or pg.me ~= player then
+					return
+				end
+
+				if success then
+					self:switchGroupToIdx(groupIndex)
+				elseif reason == "cost_not_enough" then
+					pg.global.showBubbleMessageById(NoticeDef.ITEM_COUNT_LACK)
+				else
+					pg.global.showBubbleMessageById(NoticeDef.ERROR_INVALID_STATUS)
+				end
+			end)
+		end
+	})
+end
+
+function FightPetComponent:getGroupSelectorOptions()
+	local groupInfos = self.model:getGroupInfos()
+	local nextGroupIndex = #groupInfos + 1
+	local unlockConfig = PetTeamUnlockData[nextGroupIndex - Utils.getDefaultFormationCount()]
+
+	if nextGroupIndex <= Utils.getMaxFormationCount() and unlockConfig then
+		groupInfos[nextGroupIndex] = {
+			idx = nextGroupIndex,
+			unlockCost = unlockConfig.cost
+		}
+	end
+
+	return groupInfos
+end
+
+function FightPetComponent:refreshGroupPetList(listUList, pets)
+	local tCount = lume.count(pets)
+
+	if tCount < self.ctrl.MAX_FIGHT_PETS_COUNT then
+		for _ = 1, self.ctrl.MAX_FIGHT_PETS_COUNT - tCount do
+			local t = {}
+
+			t.empty = true
+			pets[#pets + 1] = t
+		end
+	end
+
+	function listUList.luaRenderItem(button1, index1, data1)
+		button1.draggable = false
+		button1.navForceNonInteractable = true
+
+		local objReference = button1:GetComponent("ObjectReference")
+		local iconUImage = objReference:GetRefValue("icon")
+
+		if data1.empty then
+			button1:TryChangePage("state", 2)
+			LuaUIUtils.renderPetHeadFlashBgAndFrame(objReference, false)
+		else
+			local pet = pg.me:getPetInfo(data1.id) or pg.me.pets and pg.me.pets[data1.id]
+
+			self.ctrl:refreshPetBanPage(button1, pet and pet.templateId)
+
+			local shinyStyle = data1.shinyStyle or pet and pet.shinyStyle or 0
+
+			LuaUIUtils.renderPetHeadFlashBgAndFrame(objReference, data1.isShiny, shinyStyle)
+			iconUImage:SetUrlWithCallback(LuaUIUtils.getPetIcon(data1.iconName, LuaUIUtils.PET_ICON, data1.label, data1.gender), function()
+				return
+			end)
+		end
+	end
+
+	listUList:SetList(pets)
+end
+
+function FightPetComponent:refreshTemporaryTeam(popup)
+	local objectReference = popup:GetComponent("ObjectReference")
+	local mainUComponent = objectReference:GetRefValue("mainUComponent")
+	local temporaryTeamOC = objectReference:GetRefValue("temporaryTeamOC")
+	local player = pg.me
+	local temporaryFormation = self.model:getTemporaryFormation()
+	local petId = temporaryFormation and temporaryFormation[1]
+	local hasTemporaryTeam = not string.isNilOrEmpty(petId)
+
+	if not IsNil(mainUComponent) then
+		mainUComponent:TryChangePage("Temporary", hasTemporaryTeam and 1 or 0)
+	end
+
+	if not hasTemporaryTeam or IsNil(temporaryTeamOC) then
+		return
+	end
+
+	local pet = player:getPetInfo(petId)
+	local pets = {}
+
+	if pet then
+		local data = LuaUIUtils.getPetCardMiniTeamInfo(pet)
+
+		data.isShiny = Utils.isLabelShiny(pet.label)
+		data.shinyStyle = pet.shinyStyle
+		pets[1] = data
+	end
+
+	ClientTextUtils.setText(temporaryTeamOC:GetRefValue("nameUText"), pg.getGameString("TEMPORARY_TEAM_NAME"))
+	ClientTextUtils.setText(temporaryTeamOC:GetRefValue("numCPUText"), "CP: ", pet and self.model:getCpValue(petId) or 0)
+
+	local btnRenameUButton = temporaryTeamOC:GetRefValue("btnRenameUButton")
+
+	btnRenameUButton:SetActiveFastestAndMarkIgnoreLayout(false)
+	self:refreshGroupPetList(temporaryTeamOC:GetRefValue("listUList"), pets)
+
+	local button = temporaryTeamOC:GetComponent("UButton")
+
+	button:TryChangePage("State", pet and 0 or 1)
+	button:TryChangePage("select", 1)
+	button:TryChangePage("inUse", 1)
+	button:TryChangePage("Formation", 0)
+
+	function button.luaClick()
+		self.groupSelector:ClosePopup(true)
+	end
 end
 
 function FightPetComponent:refreshGroupSelector()
@@ -1027,13 +1209,15 @@ function FightPetComponent:refreshGroupSelector()
 		return
 	end
 
+	local hasTemporaryTeam = self.model:getTemporaryFormation() ~= nil
 	local groupNameContent = ""
-	local groupInfos = self.model:getGroupInfos()
 	local selectGroupId = self.model:getSelectGroupId()
 	local groupId = pg.me.curPetFormationIndex
 	local nameInfo = self.model:getGroupNameInfo(selectGroupId)
 
-	if nameInfo.customName and nameInfo.customName ~= "" then
+	if hasTemporaryTeam then
+		groupNameContent = pg.getGameString("TEMPORARY_TEAM_NAME")
+	elseif nameInfo.customName and nameInfo.customName ~= "" then
 		groupNameContent = nameInfo.customName
 	else
 		groupNameContent = pg.getGameString("DEFAULT_GROUP_NAME") .. " " .. nameInfo.idx
@@ -1047,17 +1231,38 @@ function FightPetComponent:refreshGroupSelector()
 	ClientTextUtils.setText(txtNameUText, groupNameContent)
 
 	function self.groupSelector.luaRenderPopup(popup, list)
+		self:refreshTemporaryTeam(popup)
 		popup:SetNavGroupBlockNavItemDrivenScroll(true)
 
 		function list.luaRenderItem(button, index, data)
-			button.name = index + 1
+			button.name = data.idx
+
+			self:refreshGroupSelectorItemState(button, index, selectGroupId, groupId)
 
 			local objRef = button:GetComponent("ObjectReference")
+			local btnRenameUButton = objRef:GetRefValue("btnRenameUButton")
+			local cost = data.unlockCost
+
+			if cost then
+				button:TryChangePage("State", 2)
+				ClientTextUtils.setText(objRef:GetRefValue("txtLockUSDFText"), pg.getGameString("PET_TEAM_UNLOCK_ENTRY"))
+				ClientTextUtils.setText(objRef:GetRefValue("txtPriceUSDFText"), cost[2])
+
+				local iconUImage = objRef:GetRefValue("iconUImage")
+
+				iconUImage.url = LuaUIUtils.getIconByItemId(cost[1])
+				btnRenameUButton.luaClick = nil
+				button.luaClick = nil
+
+				return
+			end
+
 			local nameUText = objRef:GetRefValue("nameUText")
 			local numCPUText = objRef:GetRefValue("numCPUText")
-			local btnRenameUButton = objRef:GetRefValue("btnRenameUButton")
 			local listUList = objRef:GetRefValue("listUList")
-			local groupData = self.model:getGroupNameInfo(index + 1)
+			local groupData = self.model:getGroupNameInfo(data.idx)
+
+			button:TryChangePage("State", #groupData.pets == 0 and 1 or 0)
 
 			if groupData.customName and groupData.customName ~= "" then
 				ClientTextUtils.setText(nameUText, groupData.customName)
@@ -1072,45 +1277,10 @@ function FightPetComponent:refreshGroupSelector()
 			end
 
 			ClientTextUtils.setText(numCPUText, "CP: ", totalCp)
-
-			local tCount = lume.count(groupData.pets)
-
-			if tCount < self.ctrl.MAX_FIGHT_PETS_COUNT then
-				for _ = 1, self.ctrl.MAX_FIGHT_PETS_COUNT - tCount do
-					local t = {}
-
-					t.empty = true
-					groupData.pets[#groupData.pets + 1] = t
-				end
-			end
-
-			function listUList.luaRenderItem(button1, index1, data1)
-				button1.draggable = false
-				button1.navForceNonInteractable = true
-
-				local objReference = button1:GetComponent("ObjectReference")
-				local iconUImage = objReference:GetRefValue("icon")
-
-				if data1.empty then
-					button1:TryChangePage("state", 2)
-					LuaUIUtils.renderPetHeadFlashBgAndFrame(objReference, false)
-				else
-					button1:TryChangePage("state", 0)
-
-					local pet = pg.me:getPetInfo(data1.id)
-					local shinyStyle = data1.shinyStyle or pet and pet.shinyStyle or 0
-
-					LuaUIUtils.renderPetHeadFlashBgAndFrame(objReference, data1.isShiny, shinyStyle)
-					iconUImage:SetUrlWithCallback(LuaUIUtils.getPetIcon(data1.iconName, LuaUIUtils.PET_ICON, data1.label, data1.gender), function()
-						return
-					end)
-				end
-			end
-
-			listUList:SetList(groupData.pets)
+			self:refreshGroupPetList(listUList, groupData.pets)
 
 			function button.luaClick()
-				self:switchGroupToIdx(index + 1)
+				self:switchGroupToIdx(data.idx)
 			end
 
 			function btnRenameUButton.luaClick()
@@ -1133,19 +1303,9 @@ function FightPetComponent:refreshGroupSelector()
 		function list.luaFinishRender(subList)
 			local btns = subList:GetAllButtons()
 
-			for i = 0, btns.Length - 1 do
-				self:refreshGroupSelectorItemState(btns[i], i, selectGroupId, groupId)
+			subList:SelectItem(hasTemporaryTeam and -1 or selectGroupId - 1)
 
-				local groupData = self.model:getGroupNameInfo(i + 1)
-
-				btns[i]:TryChangePage("State", #groupData.pets <= 0 and 1 or 0)
-
-				if i + 1 == selectGroupId then
-					subList:SelectItem(i)
-				end
-			end
-
-			local gotoIndex = selectGroupId - 2
+			local gotoIndex = hasTemporaryTeam and groupId - 1 or selectGroupId - 2
 
 			if gotoIndex < 0 then
 				gotoIndex = 0
@@ -1164,13 +1324,30 @@ function FightPetComponent:refreshGroupSelector()
 			popup:SetNavGroupBlockNavItemDrivenScroll(false)
 		end
 
+		local groupInfos = self:getGroupSelectorOptions()
+
+		self.groupSelector:SetOptions(groupInfos)
 		list:SetList(groupInfos)
 	end
 
-	self.groupSelector:SetOptions(groupInfos)
+	self.groupSelector:SetOptions(self:getGroupSelectorOptions())
+
+	if self.groupSelector.isPopup then
+		local popup = self.groupSelector:GetPopupInstance()
+
+		if not IsNil(popup) then
+			local popupObjectReference = popup:GetComponent("ObjectReference")
+
+			self.groupSelector.luaRenderPopup(popup, popupObjectReference:GetRefValue("listUList"))
+		end
+	end
 end
 
 function FightPetComponent:refreshSingleGroupSelectorItemName(index, newName)
+	if newName == "" then
+		newName = pg.getGameString("DEFAULT_GROUP_NAME") .. " " .. index
+	end
+
 	local popupInst = self.groupSelector:GetPopupInstance()
 	local objectReference = popupInst:GetComponent("ObjectReference")
 	local listUList = objectReference:GetRefValue("listUList")
@@ -1248,7 +1425,7 @@ function FightPetComponent:switchRogueGroupToIdx(index)
 end
 
 function FightPetComponent:switchGroupToIdx(index)
-	if self.model.worldRacingTrackId then
+	if self.model.worldRacingTrackId or index < 1 or index > #pg.me.prepareFormationList then
 		return
 	end
 
@@ -1272,6 +1449,12 @@ function FightPetComponent:switchGroupToIdx(index)
 end
 
 function FightPetComponent:refreshFightBtn(petLen)
+	if self.model:getTemporaryFormation() then
+		self.fightBtnCtrl.gameObject:SetActiveEx(false)
+
+		return
+	end
+
 	if self.isRogueMode or self.isBossRushMode or self.model.worldRacingTrackId then
 		self.fightBtnCtrl.gameObject:SetActiveEx(false)
 
@@ -1300,6 +1483,10 @@ function FightPetComponent:refreshFightBtn(petLen)
 end
 
 function FightPetComponent:onClickFight()
+	if self.model:getTemporaryFormation() then
+		return
+	end
+
 	self.model:syncFightGroup()
 end
 
@@ -1381,22 +1568,36 @@ function FightPetComponent:initNpcDuelMode(npcDuelId, npcDuelVariantId)
 	local npcDuel = pg.game and pg.game.npcDuel
 
 	self.npcDuelRecommendLev = npcDuel and npcDuel:getNpcDuelLevelByDuelId(npcDuelId, npcDuelVariantId) or npcDuelData.recommendedLevel
-
-	self.view.roomTowerTitleUContainer:LoadDefaultUrlManually()
-
-	local objectReference = self.view.roomTowerTitleUContainer.content:GetComponent("ObjectReference")
-
-	self.npcDuelTitleTowerUComponent = objectReference:GetRefValue("titleTowerUComponent")
-
-	local textLv = objectReference:GetRefValue("textLvUBaseText")
-	local elemUiList = objectReference:GetRefValue("listRoundUList")
+	self.npcDuelTitleTowerUComponent = nil
+	self.npcDuelRecommendPetInfos = nil
 
 	self.view.topRightTabUList:SetActive(false)
-	LuaUIUtils.renderPetElement(elemUiList, self.npcDuelRecommendEles)
-	ClientTextUtils.setText(textLv, ClientTextUtils.formatShortLevel(self.npcDuelRecommendLev))
+
+	local ctrl, view = self.ctrl, self.view
+
+	PetCardAsyncUtils.loadContent(view.roomTowerTitleUContainer, function()
+		return self.ctrl == ctrl and ctrl._isOpen and self.view == view and ctrl.view == view and not view._destroyed and self.isNpcDuelMode and self.npcDuelId == npcDuelId and self.npcDuelVariantId == npcDuelVariantId
+	end, function(content)
+		content.gameObject:SetActiveEx(true)
+
+		local refs = content:GetComponent("ObjectReference")
+
+		self.npcDuelTitleTowerUComponent = refs:GetRefValue("titleTowerUComponent")
+
+		LuaUIUtils.renderPetElement(refs:GetRefValue("listRoundUList"), self.npcDuelRecommendEles)
+		ClientTextUtils.setText(refs:GetRefValue("textLvUBaseText"), ClientTextUtils.formatShortLevel(self.npcDuelRecommendLev))
+
+		if self.npcDuelRecommendPetInfos then
+			self:refreshNpcDuelRecommendLv(self.npcDuelRecommendPetInfos)
+		end
+	end)
 end
 
 function FightPetComponent:refreshNpcDuelRecommendLv(petInfos)
+	if self.isNpcDuelMode then
+		self.npcDuelRecommendPetInfos = petInfos
+	end
+
 	if not self.npcDuelRecommendLev or not self.npcDuelTitleTowerUComponent then
 		return
 	end
@@ -1437,17 +1638,7 @@ end
 
 function FightPetComponent:initRogueMode(levelId)
 	self.rogueBattleUList = self.view.listBattleFivePetUList
-
-	self.view.roomTowerTitleUContainer:LoadDefaultUrlManually()
-
-	local objectReference = self.view.roomTowerTitleUContainer.content:GetComponent("ObjectReference")
-
-	self.titleTowerUComponent = objectReference:GetRefValue("titleTowerUComponent")
-
-	local textRecommendUBaseText = objectReference:GetRefValue("textRecommendUBaseText")
-
-	self.rogueTextLv = objectReference:GetRefValue("textLvUBaseText")
-	self.rogueRoundList = objectReference:GetRefValue("listRoundUList")
+	self.titleTowerUComponent, self.rogueTextLv, self.rogueRoundList = nil
 	self.rogueLevelId = levelId
 	self.rogueBattlePetIds = pg.global.ui.towerLevelDetail:getSelectedRoguePetIds()
 	self.rogueMaxCount = RogueTalentUtils.func(pg.me, "rogueExtraSlot") and 5 or 4
@@ -1471,11 +1662,8 @@ function FightPetComponent:initRogueMode(levelId)
 
 	self.rogueRecommendEles = difficultyCfg.recommendType or {}
 
-	ClientTextUtils.setText(self.rogueTextLv, ClientTextUtils.formatShortLevel(difficultyCfg.recommendLv))
-	self.rogueTextLv:SetActive(true)
-	self.rogueRoundList:SetActive(true)
 	self.rogueBattleUList:SetActive(true)
-	LuaUIUtils.renderPetElement(self.rogueRoundList, self.rogueRecommendEles)
+	self:loadRogueTitle(levelId)
 	pg.global.ui.towerLevelDetail:hide()
 
 	function self.rogueBattleUList.luaRenderItem(button, index, data)
@@ -1610,7 +1798,33 @@ function FightPetComponent:getRoguePetListData()
 	return data
 end
 
+function FightPetComponent:loadRogueTitle(levelId)
+	local ctrl, view = self.ctrl, self.view
+
+	PetCardAsyncUtils.loadContent(view.roomTowerTitleUContainer, function()
+		return self.ctrl == ctrl and ctrl._isOpen and self.view == view and ctrl.view == view and not view._destroyed and self.isRogueMode and self.rogueLevelId == levelId
+	end, function(content)
+		content.gameObject:SetActiveEx(true)
+
+		local refs = content:GetComponent("ObjectReference")
+
+		self.titleTowerUComponent = refs:GetRefValue("titleTowerUComponent")
+		self.rogueTextLv = refs:GetRefValue("textLvUBaseText")
+		self.rogueRoundList = refs:GetRefValue("listRoundUList")
+
+		ClientTextUtils.setText(self.rogueTextLv, ClientTextUtils.formatShortLevel(RogueDifficultyData[levelId].recommendLv))
+		self.rogueTextLv:SetActive(true)
+		self.rogueRoundList:SetActive(true)
+		LuaUIUtils.renderPetElement(self.rogueRoundList, self.rogueRecommendEles)
+		self:refreshRogueRecommendLv()
+	end)
+end
+
 function FightPetComponent:refreshRogueRecommendLv()
+	if not self.isRogueMode or IsNil(self.titleTowerUComponent) then
+		return
+	end
+
 	local totalLevel, petCount = 0, 0
 
 	for _, petId in ipairs(self.rogueBattlePetIds) do
@@ -2031,7 +2245,10 @@ function FightPetComponent:saveBossRushTeam()
 		return
 	end
 
-	self.model:syncFightGroup()
+	if not pg.me:isInQuickLinkFormation() or self.model:getSelectGroupId() ~= pg.me.curPetFormationIndex then
+		self.model:syncFightGroup()
+	end
+
 	pg.me:bossRushSelectPet(self.bossRushLevelId, self.model:getPetGroupPetsInModel(self.model:getSelectGroupId()))
 	self:exitBossRushMode()
 end

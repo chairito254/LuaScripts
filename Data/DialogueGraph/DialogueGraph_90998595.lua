@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90998595.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90998595.lua
 
 return {
-	dialogueId = 90998595,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 90998595,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
@@ -37,13 +43,13 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
 					toplogoComList = {
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
@@ -51,13 +57,7 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true
+						alert = true
 					}
 				}
 			},
@@ -123,39 +123,39 @@ return {
 						typeName = "VignetteComponent",
 						parameters = {
 							m_VignetteColor = {
-								overrideState = true,
 								valueType = "color",
+								overrideState = true,
 								value = {
-									a = 1,
 									g = 0,
 									b = 0,
-									r = 0
+									r = 0,
+									a = 1
 								}
 							},
 							m_EdgeWidth = {
-								overrideState = true,
 								value = 2,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_EdgeSoftness = {
-								overrideState = true,
 								value = 0,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_VignetteAlpha = {
-								overrideState = true,
 								value = 1,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_FisheyeFovDeg = {
-								overrideState = true,
 								value = 0,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_FollowAspect = {
-								overrideState = true,
 								value = true,
-								valueType = "bool"
+								valueType = "bool",
+								overrideState = true
 							}
 						}
 					}
@@ -197,16 +197,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
-				portCount = 1,
 				chatType = 5,
 				blackScreenPlayType = 1,
 				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				npcStaticId = -1
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0

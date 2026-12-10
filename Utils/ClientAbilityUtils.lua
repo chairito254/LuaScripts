@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientAbilityUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientAbilityUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -121,6 +121,10 @@ function ClientAbilityUtils.preloadBattleCutScenesInner(entity, data)
 end
 
 function ClientAbilityUtils.preloadBattleCutScenes(entity)
+	if not entity:needAbilityPreload() then
+		return
+	end
+
 	local isMe = entity == pg.me or Utils.isPet(entity) and entity:getMasterEntity() == pg.me
 
 	if not isMe then
@@ -139,6 +143,16 @@ function ClientAbilityUtils.preloadBattleCutScenes(entity)
 end
 
 function ClientAbilityUtils.preloadAbility(entity, abilityId)
+	if not entity:needAbilityPreload() then
+		local pending = entity.pendingPreloadAbilityIds
+
+		if pending then
+			pending[abilityId] = true
+		end
+
+		return
+	end
+
 	if Utils.isPet(entity) then
 		local player = entity:getMasterEntity()
 
@@ -179,8 +193,6 @@ function ClientAbilityUtils.preloadAbility(entity, abilityId)
 			switchToAbilityId = data.burrowSwitchToAbilityId
 		})
 	end
-
-	entity:addDynamicRPCState(data.parentDynamicRPCStates, data.dynamicRPCStates)
 
 	local isMobile = IS_MOBILE
 	local isMe = entity == pg.me or Utils.isPet(entity) and entity:getMasterEntity() == pg.me
@@ -254,8 +266,6 @@ function ClientAbilityUtils.unPreloadAbility(entity, abilityId)
 		entity:removeDynamicRigComponent(data.rigConfig)
 	end
 
-	entity:removeDynamicRPCState(data.parentDynamicRPCStates, data.dynamicRPCStates)
-
 	local isMobile = IS_MOBILE
 	local isMe = entity == pg.me or Utils.isPet(entity) and entity:getMasterEntity() == pg.me
 
@@ -322,12 +332,31 @@ function ClientAbilityUtils.getBuffName(buffTemplateId)
 	return buffConfigData and buffConfigData.buffName or ""
 end
 
-function ClientAbilityUtils.getBuffDesc(buffTemplateId, layer, level, petInfo)
+function ClientAbilityUtils.captureBuffDescValues(buff)
+	local config = BuffConfigData[buff.buffData.templateId]
+
+	if not config then
+		return nil
+	end
+
+	local buffDesc = config.buffDesc
+
+	if buffDesc == nil then
+		return nil
+	end
+
 	local LuaUIUtils = require("Utils.LuaUIUtils")
+	local values, err = LuaUIUtils.captureBuffDescValues(buff, buffDesc, CombatActionTool.getCalcValue)
 
-	LuaUIUtils.customRichTextData.level = level
-	LuaUIUtils.customRichTextData.petInfo = petInfo
+	if err and LoggerManager.checkLogger(LoggerConst.ERROR) then
+		logger:error("Buff 描述快照计算失败", buff.buffData.templateId, err)
+	end
 
+	return values
+end
+
+function ClientAbilityUtils.getBuffDesc(buffTemplateId, layer, level, petInfo, descCalcValues, owner)
+	local LuaUIUtils = require("Utils.LuaUIUtils")
 	local buffConfigData = BuffConfigData[buffTemplateId]
 	local buffDesc = buffConfigData.buffDesc
 
@@ -337,12 +366,23 @@ function ClientAbilityUtils.getBuffDesc(buffTemplateId, layer, level, petInfo)
 		buffDesc = buffConfigData[layerDescKey] or buffDesc
 	end
 
-	local buffDesc = pg.parseDescText(buffDesc, buffConfigData)
+	local context = LuaUIUtils.customRichTextData
+	local prevLevel, prevPetInfo = context.level, context.petInfo
+	local prevValues, prevOwner = context.descCalcValues, context.buffClickCacheEntity
 
-	LuaUIUtils.customRichTextData.level = nil
-	LuaUIUtils.customRichTextData.petInfo = nil
+	context.level, context.petInfo = level, petInfo
+	context.descCalcValues, context.buffClickCacheEntity = descCalcValues, owner
 
-	return buffDesc or ""
+	local ok, text = pcall(pg.parseDescText, buffDesc, buffConfigData)
+
+	context.level, context.petInfo = prevLevel, prevPetInfo
+	context.descCalcValues, context.buffClickCacheEntity = prevValues, prevOwner
+
+	if not ok then
+		error(text, 0)
+	end
+
+	return text or ""
 end
 
 function ClientAbilityUtils.playScarDecalEff(targetEnt, hitPos, rotRadian)
@@ -385,6 +425,8 @@ end
 
 function ClientAbilityUtils.doPlayHitEffect(targetEntity, combatContext, effectKey, playScarDecal, pos, radian)
 	effectKey = targetEntity.replaceHitEffect or effectKey
+
+	Vector3.enableCreateFromCache()
 
 	local dirX, dirY, dirZ = pg.global.cameraMgr:GetWorldCameraXYPlaneDirEx(radian)
 	local dir = Vector3(dirX, dirY, dirZ)
@@ -436,6 +478,11 @@ function ClientAbilityUtils.doPlayHitEffect(targetEntity, combatContext, effectK
 	if playScarDecal then
 		ClientAbilityUtils.playScarDecalEff(targetEntity, pos, radian)
 	end
+
+	extInfo.position = nil
+	extInfo.rotation = nil
+
+	Vector3.disableCreateFromCache()
 end
 
 function ClientAbilityUtils.playHitEffects(hitEffectList, defaultHitEff, hitEffectByAction, hitPos, targetEntity, combatContext, attackData, playScarDecal)
@@ -569,16 +616,16 @@ function ClientAbilityUtils.checkEnableMpeLodDown(ent, casterEnt)
 		return false
 	end
 
+	if Utils.isCatchBall(ent) or Utils.isCatchBall(casterEnt) then
+		return false
+	end
+
 	if ClientAbilityUtils.isMpeLodIgnoredBySceneConfig(ent.space) then
 		return false
 	end
 
 	if ent.space:isMultiPlayerEnv() or BossRushUtils.isBossRushMultiPlayerEnv() then
 		local playerEnt = Utils.getMasterPlayer(ent)
-
-		if not playerEnt and Utils.isCatchBall(ent) then
-			playerEnt = ent.master
-		end
 
 		if (not playerEnt or not playerEnt.isMainPlayer) and not Utils.isSemanticallyBoss(ent) then
 			if casterEnt and (casterEnt.isMainPlayer or casterEnt.isMainPet) then
@@ -751,7 +798,7 @@ function ClientAbilityUtils.getSkillExCutSceneExtraData(owner, overrideState, hi
 			end
 
 			if not cutSceneItem:isPlaying() then
-				virtualEntity.eModel:SetActive(false)
+				virtualEntity.eModel.modelView:HideCutsceneModel()
 			end
 		end
 
@@ -776,9 +823,9 @@ function ClientAbilityUtils.getSkillExCutSceneExtraData(owner, overrideState, hi
 
 	return {
 		isSetActiveNoRebind = true,
-		ignoreTimeScale = true,
 		dontDestroy = true,
 		applySoundListener = false,
+		ignoreTimeScale = true,
 		bindCallback = bindCallback,
 		gender = owner.gender,
 		ownerId = owner.id
@@ -836,6 +883,27 @@ function ClientAbilityUtils.getElementLevel(ent, combatContext, chemElementId)
 	return math.max(1, configElementLevel)
 end
 
+function ClientAbilityUtils.actOnEntityEcsBody(targetEntity, actionData, combatContext)
+	if not targetEntity then
+		return
+	end
+
+	local actorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local ownerEntity = pg.getEntityByActorId(actorId)
+
+	if not ownerEntity then
+		return
+	end
+
+	local abilityId = combatContext.abilityId
+	local elementId = CombatActionTool.getChemElementId(actionData, combatContext)
+	local impulse = ClientAbilityUtils.getImpulse(abilityId, AbilityUtils.getAttackDataImpulseId(actionData))
+	local level = ClientAbilityUtils.getElementLevel(ownerEntity, combatContext, elementId)
+	local value, ecsValue, damageRate = CombatActionTool.getElementValue(actionData, combatContext)
+
+	pg.global.physicsMgr:ActOnEntityEcsBody(targetEntity.actorId, actorId, abilityId or 0, elementId or 0, impulse or 0, level, value, ecsValue, damageRate)
+end
+
 function ClientAbilityUtils.actOnEnvObjDirectly(collider, hitPos, actionData, combatContext)
 	local abilityId = combatContext.abilityId
 	local chemElementId = pg.global.abilityMgr:getEcsElement(abilityId) or 0
@@ -868,7 +936,7 @@ function ClientAbilityUtils.needShowAbilityIndicator(abilityId)
 	return abilityTemplate.abilityIndicator ~= nil
 end
 
-function ClientAbilityUtils.showAbilityIndicator(abilityId)
+function ClientAbilityUtils.showAbilityIndicator(abilityId, hideMsg)
 	local abilityId = pg.pawn:getRealCastAbilityId(abilityId)
 	local abilityTemplate = pg.global.abilityMgr:getAbilityTemplate(abilityId)
 
@@ -879,9 +947,11 @@ function ClientAbilityUtils.showAbilityIndicator(abilityId)
 	local result, reason = pg.pawn:checkCanCastAbilityNoTarget(abilityId, nil, false)
 
 	if not result then
-		pg.game.controller:showUseSkillFailedMsg(abilityId, result, reason)
+		if not hideMsg then
+			pg.game.controller:showUseSkillFailedMsg(abilityId, result, reason)
+		end
 
-		return true
+		return true, reason, true
 	end
 
 	local selectPosTarget = abilityTemplate.abilityIndicator == ClientAbilityConst.IndicatorType.SelectPos and abilityTemplate.selectPosTarget
@@ -909,7 +979,7 @@ function ClientAbilityUtils.showAbilityIndicator(abilityId)
 	return false
 end
 
-function ClientAbilityUtils.hideAbilityIndicator(needCastAbility, abilityId, pawn)
+function ClientAbilityUtils.hideAbilityIndicator(needCastAbility, abilityId, pawn, hideMsg)
 	pawn = pawn or pg.pawn
 
 	local abilityId = pawn:getRealCastAbilityId(abilityId)
@@ -924,54 +994,66 @@ function ClientAbilityUtils.hideAbilityIndicator(needCastAbility, abilityId, paw
 
 	if selectPosTarget then
 		if pawn.abilityIndicatorSelPosData then
-			pawn:hideAbilityIndicatorSelPos(needCastAbility, nil)
+			local result, reason = pawn:hideAbilityIndicatorSelPos(needCastAbility, nil)
 
 			pawn.abilityIndicatorSelPosData = nil
 
 			if pawn.updateStateCache then
 				pawn:updateStateCache("ABILITY_INDICATOR_SEL_POS_ST")
 			end
-		else
-			pg.game.controller:useSkill(abilityId, abilityType)
-		end
 
-		return
+			return result, reason
+		else
+			if needCastAbility then
+				return pg.game.controller:useSkill(abilityId, abilityType, hideMsg)
+			end
+
+			return nil
+		end
 	end
 
 	local aimData = abilityTemplate.abilityIndicator == ClientAbilityConst.IndicatorType.ShowAim and abilityTemplate.indicatorAimData
 
 	if aimData then
 		if pawn.abilityIndicatorAimData then
-			pawn:hideAbilityIndicatorAim(needCastAbility, nil, abilityId, abilityType)
+			local result, reason = pawn:hideAbilityIndicatorAim(needCastAbility, nil, abilityId, abilityType)
 
 			pawn.abilityIndicatorAimData = nil
 
 			if pawn.updateStateCache then
 				pawn:updateStateCache("ABILITY_INDICATOR_AIM_ST")
 			end
-		else
-			pg.game.controller:useSkill(abilityId, abilityType)
-		end
 
-		return
+			return result, reason
+		else
+			if needCastAbility then
+				return pg.game.controller:useSkill(abilityId, abilityType, hideMsg)
+			end
+
+			return nil
+		end
 	end
 
 	local aimWalkData = abilityTemplate.abilityIndicator == ClientAbilityConst.IndicatorType.AimWalk and abilityTemplate.aimWalkTarget
 
 	if aimWalkData then
 		if pawn.abilityIndicatorAimWalkData then
-			pawn:hideAbilityIndicatorAimWalk(needCastAbility, nil, abilityId, abilityType)
+			local result, reason = pawn:hideAbilityIndicatorAimWalk(needCastAbility, nil, abilityId, abilityType)
 
 			pawn.abilityIndicatorAimWalkData = nil
 
 			if pawn.updateStateCache then
 				pawn:updateStateCache("ABILITY_INDICATOR_AIM_WALK_ST")
 			end
-		else
-			pg.game.controller:useSkill(abilityId, abilityType)
-		end
 
-		return
+			return result, reason
+		else
+			if needCastAbility then
+				return pg.game.controller:useSkill(abilityId, abilityType, hideMsg)
+			end
+
+			return nil
+		end
 	end
 end
 

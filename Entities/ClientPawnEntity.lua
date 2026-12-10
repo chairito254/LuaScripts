@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientPawnEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientPawnEntity.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -164,7 +164,6 @@ function ClientPawnEntity:onRefreshAppearance(configData, extraData, forceRefres
 	local individuationIds = self:getIndividuationIds()
 
 	ClientModelUtils.applyIndividuation(self, individuationIds)
-	self.eModel:SetDebugImagePath(Const.COMPONENT_INDEX_MODEL, configData.debugImageResID)
 	self:setLookAtInfo()
 	self:refreshAttachEffects()
 end
@@ -262,7 +261,7 @@ function ClientPawnEntity:hideTitleAndEffs()
 	return false
 end
 
-function ClientPawnEntity:onBeControlled(oldEnt, skipRebuildFSM)
+function ClientPawnEntity:onBeControlled(oldEnt, seamlessSource)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("ClientModelEntity onBeControlled", self.id)
 	end
@@ -274,7 +273,12 @@ function ClientPawnEntity:onBeControlled(oldEnt, skipRebuildFSM)
 	self:postComponentMethod("EVENT_Before_BeControlled")
 
 	local st, err = xpcall(function()
-		self:restoreCharacterState(skipRebuildFSM)
+		if seamlessSource then
+			self.eModel:RestoreSeamlessState(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, seamlessSource)
+			pg.game.controller:resetControllerState()
+		else
+			self:restoreCharacterState()
+		end
 	end, debug.traceback)
 
 	if not st then
@@ -333,11 +337,7 @@ function ClientPawnEntity:syncPosThisFrame()
 	pg.world.setIsSyncPosThisFrame(self.actorId, true)
 end
 
-function ClientPawnEntity:restoreCharacterState(skipRebuildFSM)
-	if skipRebuildFSM then
-		return
-	end
-
+function ClientPawnEntity:restoreCharacterState()
 	if not self:hasEModelComponent(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER) then
 		return
 	end

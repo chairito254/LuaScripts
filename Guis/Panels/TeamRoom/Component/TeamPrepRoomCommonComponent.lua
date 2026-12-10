@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamPrepRoomCommonComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamPrepRoomCommonComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -6,12 +6,12 @@ local TeamPrepRoomCommonComponent = Class.LightClass("TeamPrepRoomCommonComponen
 
 TeamPrepRoomCommonComponent.CONSOLE_BAR_STATE = {
 	MEMBER_UNMUTED = "TeamRoom_MemberUnmuted",
-	MEMBER_MUTED = "TeamRoom_MemberMuted",
-	INVITE_FOCUSED = "TeamRoom_InviteFocused",
 	MEMBER_FOCUSED = "TeamRoom_MemberFocused",
-	PRE_EQUIP_FOCUSED = "TeamRoom_PreEquipFocused",
+	INVITE_FOCUSED = "TeamRoom_InviteFocused",
 	CAN_SELECT = "TeamRoom_CanSelect",
-	OPEN_TIPS = "TeamRoom_OpenTips"
+	PRE_EQUIP_FOCUSED = "TeamRoom_PreEquipFocused",
+	OPEN_TIPS = "TeamRoom_OpenTips",
+	MEMBER_MUTED = "TeamRoom_MemberMuted"
 }
 
 function TeamPrepRoomCommonComponent:onCtor(info)

@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_ElementSpirits_New.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_ElementSpirits_New.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_ElementSpirits_New = {
 	behavior = {
-		useForRoute = false,
 		version = 24,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_ElementSpirits_New",
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
 				value = "7",
-				name = "disToTgtForSkillMon",
 				const = 7,
+				name = "disToTgtForSkillMon",
 				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -71,15 +71,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "4",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "5",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -101,15 +101,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "181",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "6",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -131,15 +131,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "182",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "7",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -175,8 +175,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																},
 																{
 																	node = {
-																		class = "Assignment",
 																		id = "8",
+																		class = "Assignment",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -212,15 +212,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "9",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "10",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -242,15 +242,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "200",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "11",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -308,8 +308,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "201",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -349,8 +349,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "239",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -390,8 +390,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "240",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -431,8 +431,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "241",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -475,15 +475,15 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "178",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "242",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -523,8 +523,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "243",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -564,8 +564,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "244",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -605,8 +605,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "245",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -655,8 +655,8 @@ local ST_Monster_AutoCombat_ElementSpirits_New = {
 													},
 													{
 														node = {
-															class = "Noop",
 															id = "247",
+															class = "Noop",
 															properties = {},
 															attachments = {},
 															children = {}

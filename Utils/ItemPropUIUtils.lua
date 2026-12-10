@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ItemPropUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ItemPropUIUtils.lua
 
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientUtils = require("Utils.ClientUtils")

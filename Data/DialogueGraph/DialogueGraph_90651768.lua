@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90651768.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90651768.lua
 
 return {
+	dialogueId = 90651768,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 90651768,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -30,6 +30,7 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
@@ -43,8 +44,8 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
 					toplogoComList = {
+						chat = true,
 						callFriends = true,
 						bubble = true,
 						alert = true,
@@ -58,8 +59,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = true
+						combat = true
 					}
 				}
 			},
@@ -69,14 +69,14 @@ return {
 			flowOut = {
 				OnSkipStart = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				},
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -92,74 +92,74 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 24,
-						portId = "In"
+						portId = "In",
+						nodeId = 24
 					}
 				},
 				["10"] = {
 					{
-						nodeId = 35,
-						portId = "In"
+						portId = "In",
+						nodeId = 35
 					}
 				},
 				["11"] = {
 					{
-						nodeId = 36,
-						portId = "In"
+						portId = "In",
+						nodeId = 36
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 27,
-						portId = "In"
+						portId = "In",
+						nodeId = 27
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 28,
-						portId = "In"
+						portId = "In",
+						nodeId = 28
 					}
 				},
 				["4"] = {
 					{
-						nodeId = 29,
-						portId = "In"
+						portId = "In",
+						nodeId = 29
 					}
 				},
 				["5"] = {
 					{
-						nodeId = 30,
-						portId = "In"
+						portId = "In",
+						nodeId = 30
 					}
 				},
 				["6"] = {
 					{
-						nodeId = 31,
-						portId = "In"
+						portId = "In",
+						nodeId = 31
 					}
 				},
 				["7"] = {
 					{
-						nodeId = 32,
-						portId = "In"
+						portId = "In",
+						nodeId = 32
 					}
 				},
 				["8"] = {
 					{
-						nodeId = 33,
-						portId = "In"
+						portId = "In",
+						nodeId = 33
 					}
 				},
 				["9"] = {
 					{
-						nodeId = 34,
-						portId = "In"
+						portId = "In",
+						nodeId = 34
 					}
 				}
 			}
@@ -175,8 +175,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -192,8 +192,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -209,8 +209,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -226,14 +226,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 22,
-						portId = "In"
+						portId = "In",
+						nodeId = 22
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -249,8 +249,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 9,
-						portId = "In"
+						portId = "In",
+						nodeId = 9
 					}
 				}
 			}
@@ -266,68 +266,68 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 10,
-						portId = "In"
+						portId = "In",
+						nodeId = 10
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 12,
-						portId = "In"
+						portId = "In",
+						nodeId = 12
 					}
 				},
 				["10"] = {
 					{
-						nodeId = 21,
-						portId = "In"
+						portId = "In",
+						nodeId = 21
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 13,
-						portId = "In"
+						portId = "In",
+						nodeId = 13
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 14,
-						portId = "In"
+						portId = "In",
+						nodeId = 14
 					}
 				},
 				["4"] = {
 					{
-						nodeId = 15,
-						portId = "In"
+						portId = "In",
+						nodeId = 15
 					}
 				},
 				["5"] = {
 					{
-						nodeId = 16,
-						portId = "In"
+						portId = "In",
+						nodeId = 16
 					}
 				},
 				["6"] = {
 					{
-						nodeId = 17,
-						portId = "In"
+						portId = "In",
+						nodeId = 17
 					}
 				},
 				["7"] = {
 					{
-						nodeId = 18,
-						portId = "In"
+						portId = "In",
+						nodeId = 18
 					}
 				},
 				["8"] = {
 					{
-						nodeId = 19,
-						portId = "In"
+						portId = "In",
+						nodeId = 19
 					}
 				},
 				["9"] = {
 					{
-						nodeId = 20,
-						portId = "In"
+						portId = "In",
+						nodeId = 20
 					}
 				}
 			}
@@ -343,8 +343,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 11,
-						portId = "In"
+						portId = "In",
+						nodeId = 11
 					}
 				}
 			}
@@ -360,7 +360,6 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
@@ -369,7 +368,12 @@ return {
 				chatType = 5,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -377,8 +381,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -386,10 +390,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618604,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618604
 			},
 			flowIn = {
 				In = 0
@@ -398,10 +402,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618632,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618632
 			},
 			flowIn = {
 				In = 0
@@ -410,10 +414,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618757,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618757
 			},
 			flowIn = {
 				In = 0
@@ -422,10 +426,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618762,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618762
 			},
 			flowIn = {
 				In = 0
@@ -434,10 +438,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618765,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618765
 			},
 			flowIn = {
 				In = 0
@@ -446,10 +450,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618767,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618767
 			},
 			flowIn = {
 				In = 0
@@ -458,10 +462,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618771,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618771
 			},
 			flowIn = {
 				In = 0
@@ -470,10 +474,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618774,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618774
 			},
 			flowIn = {
 				In = 0
@@ -482,10 +486,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618778,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618778
 			},
 			flowIn = {
 				In = 0
@@ -494,10 +498,10 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618780,
 				isResetValueInput = true,
 				isFadeInVInput = true,
-				durationVInput = 1
+				durationVInput = 1,
+				staticIdVInput = 90618780
 			},
 			flowIn = {
 				In = 0
@@ -514,8 +518,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 23,
-						portId = "In"
+						portId = "In",
+						nodeId = 23
 					}
 				}
 			}
@@ -548,8 +552,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 25,
-						portId = "In"
+						portId = "In",
+						nodeId = 25
 					}
 				}
 			}
@@ -575,14 +579,14 @@ return {
 				}
 			},
 			fields = {
+				fStop = 4,
+				cameraId = 90873950,
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 89100.523,
-				fStop = 4,
-				cameraId = 90873950,
-				visualizeDOF = false
+				focalDistance = 89100.523
 			},
 			flowIn = {
 				In = 0
@@ -590,8 +594,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 26,
-						portId = "In"
+						portId = "In",
+						nodeId = 26
 					}
 				}
 			}
@@ -618,14 +622,14 @@ return {
 				}
 			},
 			fields = {
+				fStop = 4,
+				cameraId = 90873955,
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 89100.523,
-				fStop = 4,
-				cameraId = 90873955,
-				visualizeDOF = false
+				focalDistance = 89100.523
 			},
 			flowIn = {
 				In = 0
@@ -634,9 +638,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618604,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618604
 			},
 			flowIn = {
 				In = 0
@@ -645,9 +649,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618632,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618632
 			},
 			flowIn = {
 				In = 0
@@ -656,9 +660,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618757,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618757
 			},
 			flowIn = {
 				In = 0
@@ -667,9 +671,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618762,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618762
 			},
 			flowIn = {
 				In = 0
@@ -678,9 +682,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618765,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618765
 			},
 			flowIn = {
 				In = 0
@@ -689,9 +693,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618767,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618767
 			},
 			flowIn = {
 				In = 0
@@ -700,9 +704,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618771,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618771
 			},
 			flowIn = {
 				In = 0
@@ -711,9 +715,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618774,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618774
 			},
 			flowIn = {
 				In = 0
@@ -722,9 +726,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618778,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618778
 			},
 			flowIn = {
 				In = 0
@@ -733,9 +737,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 90618780,
 				isResetValueInput = true,
-				durationVInput = 0
+				durationVInput = 0,
+				staticIdVInput = 90618780
 			},
 			flowIn = {
 				In = 0

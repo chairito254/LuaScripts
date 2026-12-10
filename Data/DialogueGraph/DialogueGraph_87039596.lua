@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87039596.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87039596.lua
 
 return {
 	dialogueId = 87039596,
@@ -124,7 +124,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 990010,
@@ -133,7 +132,12 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -158,7 +162,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
@@ -167,7 +170,12 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -192,7 +200,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
@@ -201,7 +208,12 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -255,7 +267,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = 91329900,
 				npcId = 990010,
@@ -264,7 +275,12 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -282,6 +298,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0
@@ -331,14 +350,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 90837244,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 90837244
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -374,14 +393,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 90837292,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 90837292
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -409,9 +428,9 @@ return {
 			fields = {
 				uid = 306,
 				param = {
-					style = 0,
 					title = "CHARACTER_APPEARANCE_DESC_GROCERY",
 					name = "CHARACTER_APPEARANCE_NAME_GROCERY",
+					style = 0,
 					pos = {
 						1200,
 						200,
@@ -426,15 +445,15 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Emotion_Nod",
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				playableStateVInput = "Emotion_Nod"
 			},
 			fields = {
+				templateId = 303,
 				processingTime = 3,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 0,
-				templateId = 303
+				entityType = 0
 			},
 			flowIn = {
 				In = 0

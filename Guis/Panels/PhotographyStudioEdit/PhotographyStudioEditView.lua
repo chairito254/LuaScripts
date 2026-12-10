@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\PhotographyStudioEditView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotographyStudioEditView")
 local Class = require("Core.Framework.Class")
@@ -49,6 +49,8 @@ function PhotographyStudioEditView:findObjects()
 	self.zoomAdd = objectReference:GetRefValue("zoomAdd")
 	self.zoom = objectReference:GetRefValue("zoom")
 	self.referenceLineUWidget = objectReference:GetRefValue("referenceLineUWidget")
+	self.portraitReferenceLineRectTransform = objectReference:GetRefValue("portraitReferenceLineRectTransform")
+	self.portraitAreaRectTransform = objectReference:GetRefValue("portraitAreaRectTransform")
 	self.inviteNumUBaseText = objectReference:GetRefValue("inviteNumUBaseText")
 	self.btnRecycleUButton = objectReference:GetRefValue("btnRecycleUButton")
 	self.btnOKUButton = objectReference:GetRefValue("btnOKUButton")

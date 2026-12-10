@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_90207_BornSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_90207_BornSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_90207_BornSkill = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_90207_BornSkill",
-		useForRoute = false,
 		version = 27,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				name = "tSkillId",
-				type = "int"
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "197",
 			class = "Parallel",
+			id = "197",
 			properties = {
 				{
 					ChildFinishPolicy = "CHILDFINISH_ONCE"
@@ -39,15 +39,15 @@ local ST_Monster_AutoCombat_Boss_90207_BornSkill = {
 			children = {
 				{
 					node = {
-						id = "200",
 						class = "Sequence",
+						id = "200",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "201",
 									class = "Action",
+									id = "201",
 									properties = {
 										{
 											Method = {
@@ -75,8 +75,8 @@ local ST_Monster_AutoCombat_Boss_90207_BornSkill = {
 							},
 							{
 								node = {
-									id = "196",
 									class = "Action",
+									id = "196",
 									properties = {
 										{
 											Method = {
@@ -119,15 +119,15 @@ local ST_Monster_AutoCombat_Boss_90207_BornSkill = {
 				},
 				{
 					node = {
-						id = "199",
 						class = "Sequence",
+						id = "199",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "198",
 									class = "Action",
+									id = "198",
 									properties = {
 										{
 											Method = {
@@ -152,8 +152,8 @@ local ST_Monster_AutoCombat_Boss_90207_BornSkill = {
 							},
 							{
 								node = {
-									id = "195",
 									class = "Action",
+									id = "195",
 									properties = {
 										{
 											Method = {

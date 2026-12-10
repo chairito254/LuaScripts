@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10262.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10262.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10262 = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10262",
-		useForRoute = false,
 		version = 87,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10262",
 		agenttype = "PuppetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_ComboAttack"
+				name = "tSkill_ComboAttack",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620130"
+				name = "tSkill_12620130",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620200"
+				name = "tSkill_12620200",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620400"
+				name = "tSkill_12620400",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620500"
+				name = "tSkill_12620500",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "skillStopDist"
+				name = "skillStopDist",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tPlayer"
+				name = "tPlayer",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620210"
+				name = "tSkill_12620210",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkill_12620270"
+				name = "tSkill_12620270",
+				const = 0
 			}
 		},
 		attachments = {},

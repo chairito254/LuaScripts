@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlotManageNew\\HomelandPlotManageNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlotManageNew\\HomelandPlotManageNewCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPlotManageNewCtrl")
@@ -13,7 +13,6 @@ local PlotSpeedUpComponent = require("Guis.Panels.HomelandPetManage.Component.Pl
 local FormulaTrackingUIComponent = require("Guis.Panels.HudV2.BaseComponent.FormulaTrackingUIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local RedDotConst = require("Const.RedDotConst")
 local Const = require("Common.Const.Const")
 local Time = require("Core.Common.Time")
 local Utils = require("Common.Utils.Utils")
@@ -59,6 +58,10 @@ HomelandPlotManageNewCtrl.messages = {
 	},
 	[MessageName.HOMELAND_LEVEL_UP_SUCC] = {
 		"onLevelUpSucc",
+		true
+	},
+	[MessageName.HOMELAND_PET_WORK_LOCK_CHANGED] = {
+		"onPetWorkLockChanged",
 		true
 	},
 	[MessageName.HOMELAND_FACILITY_ALLOCATE_CHANGED] = {
@@ -378,6 +381,7 @@ function HomelandPlotManageNewCtrl:addListener()
 
 			ClientTextUtils.setText(btnText, pg.getGameString("HOME_AREA_OVERVIEW"))
 			self.view.btnOverViewUButton:SetActive(true)
+			ClientHomelandUtils.bindAreaManageRedDot(self.view.btnOverViewUButton)
 
 			function self.view.btnOverViewUButton.luaClick()
 				self:onGoMainAreaPageBtnClick()
@@ -591,8 +595,8 @@ function HomelandPlotManageNewCtrl:performScaleStep(direction)
 end
 
 HomelandPlotManageNewCtrl.VIRTUAL_MOUSE_YIELD_GROUPS = {
-	ListPlotManage = true,
-	ListCost = true
+	ListCost = true,
+	ListPlotManage = true
 }
 
 function HomelandPlotManageNewCtrl:_isFocusInYieldGroup()
@@ -612,6 +616,10 @@ function HomelandPlotManageNewCtrl:_isFocusInYieldGroup()
 end
 
 function HomelandPlotManageNewCtrl:isVirtualMouseEnabled()
+	if pg.global.navMgr and pg.global.navMgr.IsVirtualMouseMode then
+		return false
+	end
+
 	if self:_isFocusInYieldGroup() then
 		return false
 	end
@@ -663,23 +671,23 @@ function HomelandPlotManageNewCtrl:refreshConsoleBarState()
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canCheck", false)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canRightStickMove", isNormal and self:isOrnamenMode())
 
-	local canRemove, canReplace, canLock = false, false, false
+	local canReplace, canLock, canUnlock = false, false, false
 	local navMgr = CS.XGUI.Navigation.NavManager.Instance
 	local navItem = navMgr.CurrentFocusedUContent
 	local data = navItem and navItem.dataFromUList
 
 	if data and data.tIndex == 0 and data.petId then
 		if data.currentWork then
-			canRemove = true
-			canLock = true
+			canLock = data.canToggleLock == true and not data.workLocked
+			canUnlock = data.canToggleLock == true and data.workLocked == true
 		else
-			canReplace = true
+			canReplace = not data.workLocked
 		end
 	end
 
-	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canRemove", canRemove)
 	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canReplace", canReplace)
-	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canLock", false)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canLock", canLock)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canUnlock", canUnlock)
 end
 
 function HomelandPlotManageNewCtrl:refreshOrnamentInfoByOrnamentId(ornamentId)
@@ -1204,6 +1212,10 @@ function HomelandPlotManageNewCtrl:refreshOrnamentGridSingle(ornamentInfo)
 	local imgFrameBatchUWidget = objectReference:GetRefValue("imgFrameBatchUWidget")
 	local imgBgRoundUWidget = objectReference:GetRefValue("imgBgRoundUWidget")
 	local facilityInfo = pg.me.space.facility[ornamentInfo.ornamentId]
+	local lockUWidget = objectReference:GetRefValue("lockUWidget")
+
+	lockUWidget:SetActive(facilityInfo ~= nil and facilityInfo.lockedPets ~= nil and #facilityInfo.lockedPets > 0)
+
 	local isElectricLink = Utils.getHomeFacilityType(ornamentInfo.homeId) == Const.HOMELAND_FACILITY_TYPE.ElectricLink
 	local canUpgrade = self.model:canHomeObjectUpgrade(ornamentInfo.homeId)
 
@@ -1442,6 +1454,10 @@ function HomelandPlotManageNewCtrl:changeSelectornamen(ornamentInfo)
 		return
 	end
 
+	if self.multipleMode == Const.HOMELAND_MULTIPLE_MODE.Formula then
+		self.plotDetailManage.plotDetailRecipe:resetRecipeState()
+	end
+
 	self:exitOrnamentGridMultipleMode()
 	self.view.plotManageUContainer:SetActive(ornamentInfo ~= nil)
 	self.view.quickActionsUWidget:SetActive(ornamentInfo == nil)
@@ -1527,6 +1543,25 @@ function HomelandPlotManageNewCtrl:onLevelUpSucc(info)
 	if self.plotDetailManage then
 		self.plotDetailManage:refreshPlotDetailInfo(info.ornamentId)
 	end
+end
+
+function HomelandPlotManageNewCtrl:onPetWorkLockChanged(ornamentId)
+	local grid = self.ornamentTable and self.ornamentTable[ornamentId]
+
+	if grid and grid.obj then
+		local facility = pg.space.facility[ornamentId]
+		local refs = grid.obj:GetComponent("ObjectReference")
+
+		refs:GetRefValue("lockUWidget"):SetActive(facility ~= nil and facility.lockedPets ~= nil and #facility.lockedPets > 0)
+	end
+
+	local detail = self.plotDetailManage
+
+	if detail and detail.selectType == 1 and detail.ornamentInfo and not detail.plotDetailManage:refreshPetWorkLocks(ornamentId, detail.ornamentInfo) then
+		detail:refreshPlotDetailInfo(detail.ornamentInfo.ornamentId)
+	end
+
+	self:refreshConsoleBarState()
 end
 
 function HomelandPlotManageNewCtrl:onFacilityAllocateChanged(ornamentId)
@@ -1628,6 +1663,16 @@ end
 
 function HomelandPlotManageNewCtrl:onHide()
 	return
+end
+
+function HomelandPlotManageNewCtrl:closePanel()
+	if self.selectOrnamen ~= nil then
+		self:changeSelectornamen(nil)
+	elseif self.multipleMode ~= Const.HOMELAND_MULTIPLE_MODE.Normal then
+		self:exitOrnamentGridMultipleMode()
+	else
+		self:close()
+	end
 end
 
 function HomelandPlotManageNewCtrl:close()

@@ -1,48 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday",
 		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday",
 		agenttype = "PuppetAgent",
 		version = 12,
 		properties = {},
 		pars = {
 			{
 				name = "bubbleCount",
-				type = "int",
+				const = 0,
 				value = "0",
-				const = 0
+				type = "int"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Wait",
-						id = "2",
-						properties = {
-							{
-								Time = {
-									const = 0
-								}
-							}
-						},
-						attachments = {},
-						children = {}
-					}
-				},
-				{
-					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -82,8 +67,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "4",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -101,15 +86,15 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "5",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "6",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -131,8 +116,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "7",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -154,22 +139,22 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 										},
 										{
 											node = {
-												class = "Selector",
 												id = "8",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "9",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "10",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -191,8 +176,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "12",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -232,8 +217,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Compute",
 																		id = "13",
+																		class = "Compute",
 																		properties = {
 																			{
 																				Operator = "Sub"
@@ -263,8 +248,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "11",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -289,8 +274,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "14",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -326,8 +311,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "15",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -363,22 +348,22 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 										},
 										{
 											node = {
-												class = "Selector",
 												id = "16",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "17",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "20",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -400,8 +385,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "21",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -411,8 +396,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "22",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -427,8 +412,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "24",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -471,8 +456,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "23",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -487,8 +472,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "25",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -549,8 +534,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "42",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -565,8 +550,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "45",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -606,8 +591,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "43",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -622,8 +607,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "44",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -669,15 +654,15 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "19",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "29",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -699,8 +684,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "30",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -710,8 +695,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "31",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -726,15 +711,15 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "33",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "35",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -774,8 +759,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "37",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -821,8 +806,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "32",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -837,15 +822,15 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "34",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "36",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -885,8 +870,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "38",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -926,8 +911,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "39",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -973,8 +958,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "46",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -989,8 +974,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "49",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1030,8 +1015,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "47",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1046,8 +1031,8 @@ local ST_Monster_AutoCombat_Test_Helgon_DMG_Reduction_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "48",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {

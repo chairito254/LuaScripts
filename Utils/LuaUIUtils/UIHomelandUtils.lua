@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIHomelandUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIHomelandUtils.lua
 
+local Const = require("Common.Const.Const")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ItemData = require("Data.item_data")
 local PetData = require("Data.pet_data")
@@ -17,8 +18,103 @@ local HomelandFacilityDataReverse = require("Data.homeland_facility_data_reverse
 local HomelandFormulaDataReverse = require("Data.homeland_formula_data_reverse")
 local HomeObjectData = require("Data.home_object_data")
 local FlyFeedbackConst = require("Common.Const.FlyFeedbackConst")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 
 return function(LuaUIUtils)
+	function LuaUIUtils.getFacilityPetSlots(space, ornamentId)
+		local slots = {}
+
+		for _, petId in ipairs(space.facilityAllocationInfo[ornamentId] or EMPTY_TABLE) do
+			local allocation = space.allocation[petId]
+
+			if space.pets[petId] and allocation and allocation.ornamentId == ornamentId and not Const.HOMELAND_IGNORE_WORK_TYPE[allocation.opId] then
+				slots[allocation.posIndex] = petId
+			end
+		end
+
+		local facility = space.facility[ornamentId]
+
+		if facility and facility.lockedPets then
+			for posIndex, petId in pairs(facility.lockedPets) do
+				if space.pets[petId] then
+					slots[posIndex] = petId
+				end
+			end
+		end
+
+		return slots
+	end
+
+	function LuaUIUtils.showPetWorkLockTip(petId, locked)
+		local pet = pg.me:getPetInfo(petId)
+
+		if not pet then
+			return
+		end
+
+		local key = locked and "HOMELAND_PET_WORK_LOCKED" or "HOMELAND_PET_WORK_UNLOCKED"
+		local name = LuaUIUtils.getPetNameByPetInfo(pet)
+
+		pg.global.ui.tips:showTextTip(ClientTextUtils.getFormatText(pg.getGameString(key), name))
+	end
+
+	function LuaUIUtils.togglePetWorkLock(ornamentId, posIndex, petId)
+		local space = pg.space
+		local facility = space.facility[ornamentId]
+
+		if not facility or not space:isSelfHomeland(pg.me) then
+			return
+		end
+
+		local locked = facility.lockedPets and facility.lockedPets[posIndex] == petId
+
+		if not locked and not HomeLandUtils.canLockPetWork(space, ornamentId) then
+			return
+		end
+
+		space:setHomePetWorkLocked(petId, ornamentId, posIndex, not locked, function(success)
+			if success and pg.space == space then
+				LuaUIUtils.showPetWorkLockTip(petId, not locked)
+			end
+		end)
+	end
+
+	function LuaUIUtils.renderPetWorkLock(button, objectReference, data, ornamentId)
+		local container = objectReference:GetRefValue("petLockUContainer")
+		local editable = ornamentId and data.canToggleLock
+		local visible = editable or data.workLocked == true
+
+		if not visible then
+			if container.gameObject.activeSelf then
+				container:SetActive(false)
+				UIContainerAsyncUtils.hide(container)
+			end
+
+			return
+		end
+
+		container:SetActive(true)
+
+		local space = pg.space
+
+		local function isCurrent()
+			return pg.space == space and NotNil(button) and button.dataFromUList == data
+		end
+
+		UIContainerAsyncUtils.load(container, nil, isCurrent, function(content)
+			content.gameObject:SetActiveEx(true)
+			content:TryChangePage("Lock", data.workLocked and 1 or 0)
+
+			content.visibility = editable and CS.XGUI.EVisibility.Visible or CS.XGUI.EVisibility.HitTestInvisible
+			content.interactable = editable == true
+			content.luaClick = editable and function()
+				if isCurrent() and container.content == content and content.gameObject.activeInHierarchy then
+					LuaUIUtils.togglePetWorkLock(ornamentId, data.posIndex, data.petId)
+				end
+			end or nil
+		end)
+	end
+
 	function LuaUIUtils.appendHomelandRewardFlyItems(coinGeneral, items, defaultTargetPosition, funcList)
 		local iconType = LuaUIUtils.ITEM_ICON_TYPE.ICON_NORMAL
 		local iconCountRatio = FlyFeedbackConst.HARVEST.ICON_COUNT_RATIO
@@ -114,12 +210,17 @@ return function(LuaUIUtils)
 
 		local facilityIds = HomelandFacilityDataReverse[itemId]
 		local matchedHomeObjectCfg
+		local facilityLevel = formulaInfo and formulaInfo.facilityLevel
 
 		for _, v in ipairs(facilityIds or EMPTY_TABLE) do
 			local homeObjectCfg = HomeObjectData[v]
 
 			if homeObjectCfg then
 				matchedHomeObjectCfg = homeObjectCfg
+
+				local _, defaultFacilityLevel = Utils.getHomeOrnamentCurLevelInfo(v)
+
+				facilityLevel = facilityLevel or defaultFacilityLevel
 
 				break
 			end
@@ -167,7 +268,7 @@ return function(LuaUIUtils)
 
 			resultInfo = {}
 
-			local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData)
+			local outputMap = HomeLandUtils.getFormulaOutputMap(formulaData, facilityLevel)
 
 			if next(outputMap) then
 				for outputItemId, outputItemNum in pairs(outputMap) do

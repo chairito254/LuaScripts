@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolvePetShow\\PetEvolvePetShowCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolvePetShow\\PetEvolvePetShowCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local PetData = require("Data.pet_data")
@@ -189,8 +189,8 @@ function PetEvolvePetShowCtrl:refreshConsoleBarState()
 		close = context.active and context.canClose
 	end
 
-	self.view.keyListConsoleBar:SetState("PET_EVOLVE_SHOW_SKIP", skip, true)
-	self.view.keyListConsoleBar:SetState("PET_EVOLVE_SHOW_CLOSE", close, true)
+	self.view.tipsTouchAnyConsoleBar:SetState("PET_EVOLVE_SHOW_SKIP", skip, true)
+	self.view.tipsTouchAnyConsoleBar:SetState("PET_EVOLVE_SHOW_CLOSE", close, true)
 end
 
 function PetEvolvePetShowCtrl:checkCommonQuit()

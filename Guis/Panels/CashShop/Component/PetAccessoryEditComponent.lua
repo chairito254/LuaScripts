@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\PetAccessoryEditComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\PetAccessoryEditComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -11,19 +11,19 @@ local OPERATION_CONFIG = {
 			displayName = 55295756,
 			subOps = {
 				{
-					displayName = 59381762,
 					tIndex = 0,
-					opName = 1
+					opName = 1,
+					displayName = 59381762
 				},
 				{
-					displayName = 56026640,
 					tIndex = 0,
-					opName = 2
+					opName = 2,
+					displayName = 56026640
 				},
 				{
-					displayName = 47151758,
 					tIndex = 0,
-					opName = 3
+					opName = 3,
+					displayName = 47151758
 				}
 			}
 		},
@@ -31,19 +31,19 @@ local OPERATION_CONFIG = {
 			displayName = 41352984,
 			subOps = {
 				{
-					displayName = 57605298,
 					tIndex = 0,
-					opName = 5
+					opName = 5,
+					displayName = 57605298
 				},
 				{
-					displayName = 35417729,
 					tIndex = 0,
-					opName = 6
+					opName = 6,
+					displayName = 35417729
 				},
 				{
-					displayName = 41352984,
 					tIndex = 0,
-					opName = 7
+					opName = 7,
+					displayName = 41352984
 				}
 			}
 		},
@@ -51,9 +51,9 @@ local OPERATION_CONFIG = {
 			displayName = 65641329,
 			subOps = {
 				{
-					displayName = 65641329,
 					tIndex = 0,
-					opName = 8
+					opName = 8,
+					displayName = 65641329
 				}
 			}
 		}
@@ -148,6 +148,8 @@ function PetAccessoryEditComponent:deactivateBindings()
 end
 
 function PetAccessoryEditComponent:setSelectedPetAccessory(accessoryId, genId, slotIdx)
+	require("Utils.PetAccessoryConfigUtils").cancel(self)
+
 	self.selectedPetAccessoryId = accessoryId
 	self.selectedGenId = genId
 	self.selectedSlotIdx = slotIdx or 1
@@ -158,6 +160,18 @@ function PetAccessoryEditComponent:hasSelectedPetAccessory()
 end
 
 function PetAccessoryEditComponent:showAdjustPanel(accessoryId, genId, slotIdx)
+	local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
+	local avatarComponent = self.avatarComponent
+	local petId = avatarComponent and avatarComponent.curPetId
+
+	if PetAccessoryConfigUtils.defer(self, "edit", function()
+		self:showAdjustPanel(accessoryId, genId, slotIdx)
+	end, function()
+		return self.ctrl and not self.ctrl:checkUIClosing() and self.avatarComponent == avatarComponent and avatarComponent and avatarComponent.curPetId == petId
+	end) then
+		return false
+	end
+
 	self:_ensureBindings()
 
 	if self.ctrl and self.ctrl.view and self.ctrl.view.rootUComponent then
@@ -192,6 +206,8 @@ function PetAccessoryEditComponent:showAdjustPanel(accessoryId, genId, slotIdx)
 end
 
 function PetAccessoryEditComponent:hideAdjustPanel()
+	require("Utils.PetAccessoryConfigUtils").cancel(self)
+
 	if self.ctrl and self.ctrl.view and self.ctrl.view.rootUComponent then
 		self.ctrl.view.rootUComponent:TryChangePage("showAdjust", 0)
 	end
@@ -204,6 +220,8 @@ function PetAccessoryEditComponent:clearOperationList()
 end
 
 function PetAccessoryEditComponent:resetEditContext()
+	require("Utils.PetAccessoryConfigUtils").cancel(self)
+
 	self.editing = false
 	self._undoStack = {}
 	self._redoStack = {}

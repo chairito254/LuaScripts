@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RobEggCollectionDisplayModelUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RobEggCollectionDisplayModelUtils.lua
 
 local RobEggItemOut = require("Data.rob_egg_item_out")
 local RobEggAccessoryData = require("Data.rob_egg_accessory_data")

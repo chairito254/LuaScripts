@@ -1,13 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\MatchConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\MatchConst.lua
 
 local RoomConst = require("Common.Const.RoomConst")
 local MatchConst = {}
 
 MatchConst = {
-	MATCH_STATUS_IN_AGAIN = 3,
-	MATCH_STATUS_IN_MARKSUCC = 2,
-	MATCH_STATUS_INIT = 1,
-	MatchTypeDungeon = 203,
 	MatchTypeTeam = 202,
 	MatchTypeSingle = 201,
 	MatchTypeRobEgg = 102,
@@ -28,49 +24,53 @@ MatchConst = {
 	MATCH_STATUS_IN_MODIFYTEAM = 6,
 	MATCH_STATUS_IN_REPLY = 5,
 	MATCH_STATUS_IN_INVITE = 4,
+	MATCH_STATUS_IN_AGAIN = 3,
+	MATCH_STATUS_IN_MARKSUCC = 2,
+	MATCH_STATUS_INIT = 1,
+	MatchTypeDungeon = 203,
 	INVITEPVP1V1 = {
+		ST_INIT = 0,
 		ST_AGAIN = 5,
 		ST_MARK = 4,
 		ST_MATCH = 3,
 		ST_PREPARE = 2,
-		ST_INVITE = 1,
-		ST_INIT = 0
+		ST_INVITE = 1
 	},
 	INVITE_RESULT = {
+		CHECK_FAILED = 1,
 		SUCCESS = 0,
-		TIME_OUT = 2,
-		CHECK_FAILED = 1
+		TIME_OUT = 2
 	},
 	CONTRACT_BATTLE = {
-		ST_PVP_UNLOCK = 7,
-		ST_PLAYER_OFFLINE = 9,
-		ST_PLAYER_DEAD = 8,
-		ST_INIT = 1,
-		ST_OTHER_INTERFACE = 6,
-		ST_IN_BATTLE = 5,
 		ST_IN_DIALOGUEPRO = 4,
 		ST_IN_DUNGEON = 3,
+		ST_PLAYER_OFFLINE = 9,
+		ST_INIT = 1,
+		ST_PLAYER_DEAD = 8,
+		ST_PVP_UNLOCK = 7,
+		ST_OTHER_INTERFACE = 6,
+		ST_IN_BATTLE = 5,
 		ST_IN_TEAM = 2
 	},
 	PvpCheckType = {
-		Matching = 2,
-		Formation = 1
+		Formation = 1,
+		Matching = 2
 	},
 	ErrorCode = {
-		SWITCH_CLOSE = 1,
-		NO_ALL_READY = 6,
-		PLAYER_NUM = 5,
 		NO_LEADER = 4,
 		INNER_ERR = 3,
-		MATCHING = 2
+		MATCHING = 2,
+		SWITCH_CLOSE = 1,
+		NO_ALL_READY = 6,
+		PLAYER_NUM = 5
 	},
 	SuitType = {
-		FirstTeam = 2,
-		Regular = 1
+		Regular = 1,
+		FirstTeam = 2
 	},
 	SuitCondition = {
-		Level = 1,
-		Power = 2
+		Power = 2,
+		Level = 1
 	},
 	MatchLogType = {
 		Reject = 3,
@@ -86,11 +86,11 @@ MatchConst.MAX_FIND_TIMES = 50
 MatchConst.ONCE_TICK_COUNT = 200
 MatchConst.TICK_OUT_TIME = 20
 MatchConst.MATCH_FILTER_CONDITION = {
+	MATCH_FILTER_CLASS_INFO = 100,
 	MATCH_FILTER_ROB_EGG_RANK = 3,
 	MATCH_FILTER_POWER = 2,
 	MATCH_FILTER_LEVEL = 1,
-	MATCH_FILTER_SCORE = 0,
-	MATCH_FILTER_CLASS_INFO = 100
+	MATCH_FILTER_SCORE = 0
 }
 MatchConst.CLASS_MATCH_TYPE = {
 	COUNTRY = 2,

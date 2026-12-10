@@ -1,43 +1,72 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ClientAbilityConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ClientAbilityConst.lua
 
 local AbilityConst = require("Common.Const.AbilityConst")
+local Const = require("Common.Const.Const")
 local ClientAbilityConst = {}
 
+ClientAbilityConst.HIT_ACTION_FRAME_LIMIT = {
+	[Const.VIDEO_QUALITY.LOW] = 1,
+	[Const.VIDEO_QUALITY.MID] = 1,
+	[Const.VIDEO_QUALITY.HIGH] = 2,
+	[Const.VIDEO_QUALITY.TOP] = -1
+}
+ClientAbilityConst.HIT_ACTION_KIND = {
+	MODEL_SHAKE = 5,
+	HIT_SHAKE = 4,
+	HIT_SOUND = 3,
+	HIT_ANIM = 2,
+	BUNDLE = 1
+}
+ClientAbilityConst.HIT_ACTION_PRIORITY = {
+	PAWN = 1,
+	OTHER = 5,
+	BOSS = 4,
+	TARGET_MAIN = 3,
+	MAIN_SIDE = 2
+}
+ClientAbilityConst.HIT_SUB = {
+	SOUND = 3,
+	BLUR = 2,
+	SHAKE = 1,
+	MODEL_SHAKE = 6,
+	ANIM = 5,
+	RIPPLE = 4
+}
 ClientAbilityConst.MESH_HIT_BOX_COLOR = {
-	b = 0,
 	g = 0,
-	a = 0.4196078431372549,
-	r = 1
+	b = 0,
+	r = 1,
+	a = 0.4196078431372549
 }
 ClientAbilityConst.MESH_GROUND_SWEEP_COLOR = {
-	b = 0,
 	g = 1,
-	a = 0.4196078431372549,
-	r = 0
+	b = 0,
+	r = 0,
+	a = 0.4196078431372549
 }
 ClientAbilityConst.MESH_HIT_BODY_COLOR = {
-	b = 0,
 	g = 1,
-	a = 0.4196078431372549,
-	r = 0
+	b = 0,
+	r = 0,
+	a = 0.4196078431372549
 }
 ClientAbilityConst.MESH_RB_COLLIDER_COLOR = {
-	b = 1,
 	g = 0,
-	a = 0.4196078431372549,
-	r = 0
+	b = 1,
+	r = 0,
+	a = 0.4196078431372549
 }
 ClientAbilityConst.MESH_COMBAT_COLLIDER_COLOR = {
-	b = 0,
 	g = 0.45,
-	a = 0.12549019607843137,
-	r = 1
+	b = 0,
+	r = 1,
+	a = 0.12549019607843137
 }
 ClientAbilityConst.MESH_RB_CATCH_COLLIDER_COLOR = {
-	b = 1,
 	g = 1,
-	a = 0.4196078431372549,
-	r = 0
+	b = 1,
+	r = 0,
+	a = 0.4196078431372549
 }
 ClientAbilityConst.HIT_BOX_PART_ANIS = {
 	[AbilityConst.HIT_BOX_PART_TYPE.Head] = "Hit_Shake_Head",
@@ -53,9 +82,9 @@ ClientAbilityConst.HIT_BOX_PART_ANIS = {
 	[AbilityConst.HIT_BOX_PART_TYPE.Extra4] = "Hit_Shake_Extra4"
 }
 ClientAbilityConst.ATTRIBUTE_SHOW_TYPE = {
-	FLOAT = 2,
 	PERCENT = 1,
-	INT = 0
+	INT = 0,
+	FLOAT = 2
 }
 ClientAbilityConst.SOUND_RANGE_TYPE = {
 	Projectile = 2,
@@ -89,9 +118,10 @@ ClientAbilityConst.ROOT_MOTION_SCALE_KEYS = {
 	DEFAULT = 1,
 	DUMMY_CLONE = 2
 }
+ClientAbilityConst.DEFAULT_MOTION_WARP_MAX_SPEED = 50
 ClientAbilityConst.ProjectileSweepShape = {
-	Box = 1,
-	Sphere = 0
+	Sphere = 0,
+	Box = 1
 }
 ClientAbilityConst.IndicatorType = {
 	AimWalk = 3,
@@ -99,14 +129,19 @@ ClientAbilityConst.IndicatorType = {
 	SelectPos = 1
 }
 ClientAbilityConst.EFFECT_POST_FOLLOW_TYPE = {
-	RotationTowardsAimPos = 0,
-	CustomTransformPosAndStickGround = 1
+	CustomTransformPosAndStickGround = 1,
+	RotationTowardsAimPos = 0
 }
 ClientAbilityConst.TIMELINE_FAST_FORWARD_SKIP_ACTIONS = {
-	applyHitCameraImpulse = true,
-	playCameraPerlinNoiseImpulse = true,
-	playCameraImpulseAnim = true,
 	playCameraImpulse = true,
+	playCameraImpulseAnim = true,
+	playCameraPerlinNoiseImpulse = true,
+	applyHitCameraImpulse = true,
+	fadeFovCameraAnimOnVelocityChange = true,
+	resetLockOnCameraExtraYAngle = true,
+	lockOnCameraSetExtraYAngle = true,
+	resetCameraDistanceScale = true,
+	setCameraDistanceScale = true,
 	playCameraImpulseById = true,
 	cancelCameraLockOnTarget = true,
 	cameraLockOnTarget = true,
@@ -122,12 +157,7 @@ ClientAbilityConst.TIMELINE_FAST_FORWARD_SKIP_ACTIONS = {
 	playSoundAtPos = true,
 	playHitSound = true,
 	stopSoundStr = true,
-	playSoundStr = true,
-	fadeFovCameraAnimOnVelocityChange = true,
-	resetLockOnCameraExtraYAngle = true,
-	lockOnCameraSetExtraYAngle = true,
-	resetCameraDistanceScale = true,
-	setCameraDistanceScale = true
+	playSoundStr = true
 }
 
 return ClientAbilityConst

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\AbilityLoadingMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\AbilityLoadingMap.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -7,6 +7,10 @@ local Time = require("Core.Common.Time")
 local AbilityLoadingMap = class.LiteClass("AbilityLoadingMap", CustomDict)
 
 function AbilityLoadingMap:onEnterSpace(owner)
+	owner._abilityLoadingLeftSpace = nil
+
+	self:stopLoading(owner)
+
 	local abilityMgr = pg.global.abilityMgr
 	local now = Time.secondCache
 
@@ -47,51 +51,81 @@ function AbilityLoadingMap:onAddAbility(abilityId)
 	end
 end
 
+function AbilityLoadingMap:stopLoading(owner)
+	if self.timerId ~= 0 then
+		owner:removeTimer(self.timerId)
+
+		self.timerId = 0
+	end
+
+	self.nextLoadingTime = math.maxFloat
+	self.nextLoadingAbilityId = 0
+end
+
+function AbilityLoadingMap:onLeaveSpace(owner)
+	owner._abilityLoadingLeftSpace = true
+
+	self:stopLoading(owner)
+end
+
+function AbilityLoadingMap:onTimeScaleChanged(owner, oldScale)
+	local now = Time.secondCache
+
+	for abilityId, info in pairs(self) do
+		if owner.abilityMap[abilityId] and info.cnt < info.maxCnt then
+			local remaining = info:getRemainingTime(info.cd, oldScale, now)
+
+			info:setRemainingTime(remaining, info.cd, owner.authoritativeBehaviorTimeScale, now)
+		end
+	end
+
+	self:loading(owner)
+end
+
 function AbilityLoadingMap:loading(owner)
-	if not owner.space then
+	self:stopLoading(owner)
+
+	local scale = owner.authoritativeBehaviorTimeScale
+
+	if not owner.space or owner.isAbilityComDestroyed or owner._abilityLoadingLeftSpace or scale == 0 then
 		return
 	end
 
-	if not owner.abilityMap[self.nextLoadingAbilityId] then
-		self.nextLoadingTime = math.maxFloat
-	end
-
-	local nextLoadingTime = self.nextLoadingTime
 	local now = Time.secondCache
-	local nextLoadingAbilityId
+	local nextRemaining = math.maxFloat
+	local nextAbilityId
 
-	for abilityId, abilityLoadingInfo in pairs(self) do
-		if (type(abilityLoadingInfo) == "table" or type(abilityLoadingInfo) == "userdata") and abilityLoadingInfo.cnt < abilityLoadingInfo.maxCnt then
-			local time = abilityLoadingInfo.lastTime + abilityLoadingInfo.cd
+	for abilityId, info in pairs(self) do
+		if owner.abilityMap[abilityId] and info.cnt < info.maxCnt then
+			local remaining = info:getRemainingTime(info.cd, scale, now)
 
-			if time < nextLoadingTime then
-				nextLoadingTime = time
-				nextLoadingAbilityId = abilityId
+			if remaining < nextRemaining then
+				nextRemaining = remaining
+				nextAbilityId = abilityId
 			end
 		end
 	end
 
-	local delay = math.max(0, nextLoadingTime - now)
+	if not nextAbilityId then
+		return
+	end
 
-	if nextLoadingAbilityId then
-		if self.timerId ~= 0 then
-			owner:removeTimer(self.timerId)
+	self.nextLoadingAbilityId = nextAbilityId
+	self.nextLoadingTime = now + nextRemaining / scale
+	self.timerId = owner:addTimer(nextRemaining / scale, function()
+		self.timerId = 0
+
+		local info = self[nextAbilityId]
+		local currentScale = owner.authoritativeBehaviorTimeScale
+
+		if owner.space and not owner.isAbilityComDestroyed and not owner._abilityLoadingLeftSpace and owner.abilityMap[nextAbilityId] and info and info.cnt < info.maxCnt and currentScale > 0 and info:getRemainingTime(info.cd, currentScale, Time.secondCache) <= 0 then
+			info:setRemainingTime(info.cd, info.cd, currentScale, Time.secondCache)
+
+			info.cnt = math.min(info.cnt + 1, info.maxCnt)
 		end
 
-		self.nextLoadingTime = nextLoadingTime
-		self.nextLoadingAbilityId = nextLoadingAbilityId
-		self.timerId = owner:addTimer(delay, function()
-			self.timerId = 0
-
-			local abilityLoadingInfo = self[self.nextLoadingAbilityId]
-
-			self[self.nextLoadingAbilityId].lastTime = Time.secondCache
-			abilityLoadingInfo.cnt = math.min(abilityLoadingInfo.cnt + 1, abilityLoadingInfo.maxCnt)
-			self.nextLoadingTime = math.maxFloat
-
-			self:loading(owner)
-		end)
-	end
+		self:loading(owner)
+	end)
 end
 
 function AbilityLoadingMap:onAbilityStart(abilityId, owner)
@@ -101,14 +135,14 @@ function AbilityLoadingMap:onAbilityStart(abilityId, owner)
 		abilityLoadingInfo.cnt = abilityLoadingInfo.cnt - 1
 
 		if abilityLoadingInfo.cnt + 1 == abilityLoadingInfo.maxCnt then
-			abilityLoadingInfo.lastTime = Time.secondCache
+			abilityLoadingInfo:setRemainingTime(abilityLoadingInfo.cd, abilityLoadingInfo.cd, owner.authoritativeBehaviorTimeScale, Time.secondCache)
 		end
 
 		self:loading(owner)
 	end
 end
 
-function AbilityLoadingMap:addLoadedCnt(abilityId, addCnt)
+function AbilityLoadingMap:addLoadedCnt(abilityId, addCnt, owner)
 	local abilityLoadingInfo = self[abilityId]
 
 	if not abilityLoadingInfo then
@@ -116,6 +150,8 @@ function AbilityLoadingMap:addLoadedCnt(abilityId, addCnt)
 	end
 
 	abilityLoadingInfo.cnt = math.min(abilityLoadingInfo.cnt + addCnt, abilityLoadingInfo.maxCnt)
+
+	self:loading(owner)
 end
 
 return AbilityLoadingMap

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("FishingCaptureModel")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local UIModel = require("Guis.UIModel")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local ItemConst = require("Common.Const.ItemConst")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
 local Utils = require("Common.Utils.Utils")
 local SceneUtils = require("Common.Utils.SceneUtils")
@@ -17,13 +18,10 @@ local DEFAULT_MODE = 1
 
 function FishingCaptureModel:ctor()
 	self._selectedMode = DEFAULT_MODE
-	self._openInfo = nil
 	self._entranceType = FishingCaptureConst.EntranceType.Weekly
 end
 
 function FishingCaptureModel:setOpenInfo(info)
-	self._openInfo = info
-
 	local entranceType = info and tonumber(info.entranceType)
 
 	if entranceType ~= FishingCaptureConst.EntranceType.Final then
@@ -31,6 +29,8 @@ function FishingCaptureModel:setOpenInfo(info)
 	end
 
 	self._entranceType = entranceType
+	self.returnPhase = entranceType == FishingCaptureConst.EntranceType.Final and info.returnPhase or nil
+	self.npcGlobalId = info and info.npcGlobalId
 end
 
 function FishingCaptureModel:getEntranceType()
@@ -39,6 +39,16 @@ end
 
 function FishingCaptureModel:isWeeklyEntrance()
 	return self._entranceType == FishingCaptureConst.EntranceType.Weekly
+end
+
+function FishingCaptureModel:getEntranceBackgroundUrl(defaultUrl)
+	if self:isWeeklyEntrance() then
+		return defaultUrl
+	end
+
+	local phase = self.returnPhase or ActivityUtils.getOprActivityPhase(ActivityConst.EventType.FishingCapture, pg.me)
+
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Node_Event_GameDungeonInfo_BossCatch_Bg2", phase)
 end
 
 function FishingCaptureModel:getEntranceStatePage()
@@ -58,6 +68,10 @@ function FishingCaptureModel:getSelectedMode()
 end
 
 function FishingCaptureModel:getActivityInfo()
+	if self.returnPhase then
+		return ClientActivityUtils.getFishingCaptureReturnConfig(self.returnPhase)
+	end
+
 	return ActivityUtils.getFishingCaptureConfig(nil, pg.me)
 end
 
@@ -226,7 +240,8 @@ function FishingCaptureModel:getElementList()
 end
 
 function FishingCaptureModel:getActivityEventId()
-	local isOpen, activityId = ActivityUtils.isOprActivityTabOpenByType(ActivityConst.EventType.FishingCapture, pg.me)
+	local eventType = self.returnPhase and ActivityConst.EventType.FishingCaptureReturn or ActivityConst.EventType.FishingCapture
+	local isOpen, activityId = ActivityUtils.isOprActivityTabOpenByType(eventType, pg.me)
 
 	if not isOpen then
 		return nil
@@ -264,14 +279,30 @@ function FishingCaptureModel:getTicketCount()
 end
 
 function FishingCaptureModel:checkEnterCondition()
-	if self:getActivityInfo() == nil or not ActivityUtils.isOprActivityTabOpenByType(ActivityConst.EventType.FishingCapture, pg.me) then
+	local eventId = self:getActivityEventId()
+
+	if not eventId or not self:getActivityInfo() then
 		return false, pg.getGameString("FUNC_NOT_AVAILABLE")
 	end
 
 	if not self:isWeeklyEntrance() then
-		local fishingData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
+		local completed
 
-		if fishingData and fishingData.irisRewardReceived == true then
+		if self.returnPhase then
+			local progress = pg.me:getFishingCaptureReturnProgress(eventId, self.returnPhase)
+
+			if not progress or progress.craftedCount <= 0 then
+				return false, pg.getGameString("FUNC_NOT_AVAILABLE")
+			end
+
+			completed = progress.contractCompleted
+		else
+			local fishingData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
+
+			completed = fishingData and fishingData.irisRewardReceived
+		end
+
+		if completed then
 			return false, pg.getGameString("FC_IRIS_LIMIT_TEXT")
 		end
 

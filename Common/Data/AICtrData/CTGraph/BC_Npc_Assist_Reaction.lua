@@ -1,8 +1,27 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Npc_Assist_Reaction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Npc_Assist_Reaction.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 16
+
 local _C = CTHelper.SafeCall
+
+local function _doBehaviourTail_0(flow, nodeId, value0, value1, value2, value3, value4, value5, value6)
+	local agent = flow.__agent
+
+	agent:clearSubTreeLocalParams()
+	agent:addSubTreeLocalParam("CurrentDistToTarget", value0)
+	agent:addSubTreeLocalParam("tActorId", value1)
+	agent:addSubTreeLocalParam("tSkillID", value2)
+	agent:addSubTreeLocalParam("maxSkillDist", value3)
+	agent:addSubTreeLocalParam("skillStopDist", value4)
+	agent:addSubTreeLocalParam("CurrentBoxDistToTarget", value5)
+	agent:addSubTreeLocalParam("tMaxAttackDist", value6)
+	flow:setContinue(nodeId)
+
+	return true
+end
 
 function _M.executeTickLodTrigger(flow)
 	return _M._to_33_0(flow)
@@ -20,6 +39,10 @@ function _M.executeContinue(flow, nodeId)
 	if nodeId == 60 then
 		return true
 	end
+
+	if nodeId == 64 then
+		return true
+	end
 end
 
 function _M.checkInterrupt(flow, nodeId)
@@ -33,6 +56,10 @@ function _M.checkInterrupt(flow, nodeId)
 
 	if nodeId == 60 then
 		return _M._get_59_2(flow)
+	end
+
+	if nodeId == 64 then
+		return _M._get_75_1(flow)
 	end
 end
 
@@ -79,6 +106,8 @@ function _M._to_33_0(flow)
 	if _2 then
 		return _M._to_60_0(flow)
 	end
+
+	return _M._to_64_0(flow)
 end
 
 function _M._to_44_0(flow)
@@ -94,17 +123,7 @@ function _M._to_44_0(flow)
 
 		local _1 = _M._get_46_1(flow)
 
-		flow.__agent:clearSubTreeLocalParams()
-		flow.__agent:addSubTreeLocalParam("CurrentDistToTarget", 0)
-		flow.__agent:addSubTreeLocalParam("tActorId", _1)
-		flow.__agent:addSubTreeLocalParam("tSkillID", 0)
-		flow.__agent:addSubTreeLocalParam("maxSkillDist", 0)
-		flow.__agent:addSubTreeLocalParam("skillStopDist", 0)
-		flow.__agent:addSubTreeLocalParam("CurrentBoxDistToTarget", 0)
-		flow.__agent:addSubTreeLocalParam("tMaxAttackDist", 0)
-		flow:setContinue(44)
-
-		return true
+		return _doBehaviourTail_0(flow, 44, 0, _1, 0, 0, 0, 0, 0)
 	else
 		flow:setActiveFail()
 	end
@@ -124,6 +143,26 @@ function _M._to_60_0(flow)
 		flow:setContinue(60)
 
 		return true
+	else
+		flow:setActiveFail()
+	end
+end
+
+function _M._to_64_0(flow)
+	if flow.__isAdditive then
+		return
+	end
+
+	local _0 = _M._get_67_2(flow)
+	local _1 = _M.checkInterrupt(flow, 64)
+
+	if _0 and not _1 then
+		flow:setActive()
+		_C(64, "DoBehaviour", flow, "PBT_TransferTarget")
+
+		local _2 = _M._get_74_1(flow)
+
+		return _doBehaviourTail_0(flow, 64, 0, _2, 0, 0, 0, 0, 0)
 	else
 		flow:setActiveFail()
 	end
@@ -214,6 +253,81 @@ function _M._get_62_2(flow)
 	local _0 = _C(63, "GetSelfId", flow)
 
 	return _C(62, "GetRemainingTimeOfBuff", flow, _0, 4003032)
+end
+
+function _M._get_67_2(flow)
+	local _3 = _C(77, "GetSelfId", flow)
+	local _2 = _C(80, "GetPetData", flow, _3, "functionId", true, "")
+	local _0 = _2 == "BREAK"
+
+	if not _0 then
+		return false
+	end
+
+	local _1 = _M._get_68_1(flow)
+
+	if not _1 then
+		return false
+	end
+
+	return true
+end
+
+function _M._get_68_1(flow)
+	local _0 = _M._get_74_1(flow)
+
+	return _C(68, "CheckEntityExist", flow, _0)
+end
+
+function _M._get_70_2(flow)
+	return flow:getCache(70, "__iterItem")
+end
+
+function _M._get_70_3(flow)
+	local _0 = _C(69, "GetAoiEntityTableByLevel", flow, 0, 50, 12)
+	local _1 = flow:getTempList()
+
+	for k, v in pairs(_0) do
+		flow:setCache(70, "__iterItem", v)
+
+		if _M._get_72_2(flow) then
+			_1[#_1 + 1] = v
+		end
+	end
+
+	return _1
+end
+
+function _M._get_72_2(flow)
+	local _0 = _M._get_70_2(flow)
+
+	return _C(72, "HasEntityTag", flow, _0, "TE_Wild_Assist_Robot1")
+end
+
+function _M._get_73_1(flow)
+	local _0 = _M._get_70_3(flow)
+
+	return _C(73, "SelectOneByRandom", flow, _0)
+end
+
+function _M._get_74_1(flow)
+	local _0 = flow:getCache(74, "target")
+
+	if _0 ~= nil then
+		return _0
+	end
+
+	_0 = _M._get_73_1(flow)
+
+	flow:setCache(74, "target", _0)
+
+	return _0
+end
+
+function _M._get_75_1(flow)
+	local _0 = _M._get_68_1(flow)
+
+	return not _0
 end
 
 return _M

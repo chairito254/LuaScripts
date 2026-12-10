@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73500619.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73500619.lua
 
 return {
-	dialogueId = 73500619,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 73500619,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -28,9 +28,9 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				speedVInput = 1.25,
 				moveTypeVInput = 2,
 				staticIdVInput = 72084386,
+				speedVInput = 1.25,
 				targetEulerAngleVInput = {
 					0,
 					44.6,
@@ -44,28 +44,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							time = 0,
-							value = 0,
+							inTangent = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							inTangent = 0
+							time = 0,
+							value = 0
 						},
 						{
-							time = 1,
-							value = 1,
+							inTangent = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							inTangent = 1
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -76,8 +75,8 @@ return {
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

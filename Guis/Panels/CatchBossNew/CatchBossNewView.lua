@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBossNew\\CatchBossNewView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBossNew\\CatchBossNewView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CatchBossNewView")
 local Class = require("Core.Framework.Class")
@@ -23,7 +23,9 @@ function CatchBossNewView:findObjects()
 	self.bossRewardsUList = objectReference:GetRefValue("bossRewardsUList")
 	self.ballTxtCatchUSDFText = objectReference:GetRefValue("ballTxtCatchUSDFText")
 	self.btnCancelUButton = objectReference:GetRefValue("btnCancelUButton")
+	self.btnCancelRayBoxRectTransform = objectReference:GetRefValue("btnCancelRayBoxRectTransform")
 	self.btnConfirmUButton = objectReference:GetRefValue("btnConfirmUButton")
+	self.btnConfirmRayBoxRectTransform = objectReference:GetRefValue("btnConfirmRayBoxRectTransform")
 	self.btnCancelTxtNameUSDFText = objectReference:GetRefValue("btnCancelTxtNameUSDFText")
 	self.btnConfirmTxtNameUSDFText = objectReference:GetRefValue("btnConfirmTxtNameUSDFText")
 	self.consumeUWidget = objectReference:GetRefValue("consumeUWidget")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\CommonWaitingSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\CommonWaitingSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -28,9 +28,11 @@ function CommonWaitingSystem:showForSeconds(seconds, text, callback)
 		return nil, "invalidDuration"
 	end
 
+	local now = Time.getTickSecond()
 	local record = {
 		system = self,
-		deadline = Time.getTickSecond() + duration,
+		deadline = now + duration,
+		showAt = now + BatchRequestWaiting.SHOW_DELAY_SECONDS,
 		callback = callback
 	}
 
@@ -43,7 +45,7 @@ function CommonWaitingSystem:showForSeconds(seconds, text, callback)
 	return record
 end
 
-function CommonWaitingSystem:openUntilClosed(text, onReady, onClosed)
+function CommonWaitingSystem:openUntilClosed(text, onReady, onClosed, totalCount)
 	if self._active then
 		return nil, "busy"
 	end
@@ -60,7 +62,8 @@ function CommonWaitingSystem:openUntilClosed(text, onReady, onClosed)
 			state = "ready"
 		},
 		onReady = onReady,
-		callback = onClosed
+		callback = onClosed,
+		totalCount = totalCount
 	}
 
 	self._active = record
@@ -70,6 +73,14 @@ function CommonWaitingSystem:openUntilClosed(text, onReady, onClosed)
 	end)
 
 	return record
+end
+
+function CommonWaitingSystem:updateProgress(handle, processedCount)
+	if handle == nil or self._active ~= handle then
+		return false
+	end
+
+	return BatchRequestWaiting.updateProgress(handle, processedCount)
 end
 
 function CommonWaitingSystem:isReady(handle)
@@ -113,6 +124,8 @@ function CommonWaitingSystem:onTick()
 		return
 	end
 
+	local now = Time.getTickSecond()
+
 	if record.task then
 		if record.ready and not self:isReady(record) then
 			self:_finish("waitingClosed", record)
@@ -120,7 +133,7 @@ function CommonWaitingSystem:onTick()
 			return
 		end
 
-		local ready, reason = BatchRequestWaiting.checkReady(record, Time.getTickSecond())
+		local ready, reason = BatchRequestWaiting.checkReady(record, now)
 
 		if ready == false then
 			self:_finish(reason, record)
@@ -136,7 +149,7 @@ function CommonWaitingSystem:onTick()
 		return
 	end
 
-	if Time.getTickSecond() >= record.deadline then
+	if now >= record.deadline then
 		self:_finish("timeout")
 
 		return
@@ -144,7 +157,11 @@ function CommonWaitingSystem:onTick()
 
 	if (record.openFailed or record.openCallbackReceived) and not BatchRequestWaiting.isOwned(record) then
 		self:_finish("waitingClosed")
+
+		return
 	end
+
+	BatchRequestWaiting.tryShow(record, now, record.showAt)
 end
 
 function CommonWaitingSystem:onClear()

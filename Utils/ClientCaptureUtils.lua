@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientCaptureUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientCaptureUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Utils = require("Common.Utils.Utils")
@@ -225,12 +225,12 @@ function ClientCaptureUtils.getSfxByRate(rate)
 end
 
 local proxy2Context = {
-	TrapBall = "TrapBallContext",
-	MagicBall = "MagicCatchContext",
-	CatchBall = "CameraThrowContext",
-	FishingCaptureBall = "CameraThrowContext",
 	BigBall = "DriveBallContext",
-	BagItem = "ParabolaThrowContext"
+	MagicBall = "MagicCatchContext",
+	BagItem = "ParabolaThrowContext",
+	FishingCaptureBall = "CameraThrowContext",
+	TrapBall = "TrapBallContext",
+	CatchBall = "CameraThrowContext"
 }
 
 function ClientCaptureUtils.getThrowContext(player, itemId)
@@ -345,12 +345,15 @@ function ClientCaptureUtils.getParticleConfig(puppetEnt, ballEnt, catchBallFinal
 	return config
 end
 
-function ClientCaptureUtils.fillCatchBallHitConfig(config, ball)
+function ClientCaptureUtils.fillCatchBallHitConfig(config, ball, syncedFinalPos)
 	local ballHitPos = ball.ballHitPos
 	local hitEntity = pg.getEntityByActorId(ball.hitEntityActorId)
 
-	if ballHitPos and hitEntity and hitEntity.eModel and not config.FinalPos then
+	if ballHitPos and hitEntity and hitEntity.eModel and (not config.FinalPos or syncedFinalPos) then
 		local finalPos, lorR = ClientCaptureUtils.getBallFinalPos(hitEntity, ball.ballStartPos, ballHitPos, ball.finalPosOffset)
+
+		finalPos = syncedFinalPos or finalPos
+
 		local dissolveConfig = ClientCaptureUtils.getParticleConfig(hitEntity, ball, finalPos)
 
 		config.BallStartPos = ball.ballStartPos

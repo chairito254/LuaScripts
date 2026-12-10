@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientCombatEntityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientCombatEntityComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -14,7 +14,7 @@ local AttributeConst = require("Common.Const.AttributeConst")
 local PlayableConst = require("Common.Const.PlayableConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local EffectConst = require("Const.EffectConst")
 local UIConst = require("Const.UIConst")
 local EModelUtils = require("Entities.Utils.EModelUtils")
@@ -39,8 +39,7 @@ local AbilityUtils = require("Common.Utils.AbilityUtils")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local FishingCaptureTimeData = require("Data.fishing_capture_time_data")
-local ActivityConst = require("Common.Const.ActivityConst")
-local ActivityUtils = require("Common.Utils.ActivityUtils")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local Time = require("Core.Common.Time")
 local ToBool = ToBool
 local Vector3 = Vector3
@@ -54,13 +53,6 @@ local AirWallProgressDisengage = CS.FunPlus.WorldX.Physx.AirWallProgressDisengag
 local DEAD_CAMERA_UI_WHITE_LIST = {
 	[UIConst.UI_ID_DAMAGE_NUMBER] = true
 }
-local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE = 0.25
-local DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD = 0.1
-local LAYER_EGG_UNDERPLACE_SCENE = 20
-local HUGE_EGG_HIT_KNOCKBACK_WALL_MASK = bit.bor(bit.lshift(1, ClientConst.LayerDefine.LAYER_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_AIR_WALL), bit.lshift(1, ClientConst.LayerDefine.LAYER_NO_CLIMBING_SCENE), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOCLIMB), bit.lshift(1, ClientConst.LayerDefine.LAYER_NOACROSS), bit.lshift(1, LAYER_EGG_UNDERPLACE_SCENE))
-local HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK = CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_LAYERS
-local HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO = 0.5
-local HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN = 0.01
 local ClientCombatEntityComponent = class.Component("ClientCombatEntityComponent")
 
 local function tryResetMaterialByRevive(ent)
@@ -306,8 +298,8 @@ function ClientCombatEntityComponent:onUpdateProgressDisengage(progress)
 
 	if self.progressDisengage == nil then
 		self.progressDisengage = {
-			duration = 5,
 			state = 1,
+			duration = 5,
 			progress = progress,
 			title = title
 		}
@@ -385,10 +377,10 @@ function ClientCombatEntityComponent:enableControlBoneScaleRate()
 end
 
 function ClientCombatEntityComponent:applyModelScale(scale)
-	local entityConfigData = self:getConfigData()
+	local entityConfigData = self:getConfigData() or EMPTY_TABLE
 
-	self.bodySize = entityConfigData.bodySize * scale
-	self.bodyHeight = entityConfigData.bodyHeight * scale
+	self.bodySize = (entityConfigData.bodySize or 1) * scale
+	self.bodyHeight = (entityConfigData.bodyHeight or 1) * scale
 
 	local hitBoxHeightDown = 0
 
@@ -541,20 +533,31 @@ function ClientCombatEntityComponent:onLeaveCombat()
 end
 
 function ClientCombatEntityComponent:onPetSummon()
-	if Utils.isSupportPet(self) then
-		local master = self:getMasterEntity()
+	self:refreshSupportPetPresentation()
+end
 
-		if master and master:isControllingExploreEnt() then
-			return
-		end
+function ClientCombatEntityComponent:refreshSupportPetPresentation()
+	local active = Utils.isSupportPet(self, true)
 
+	if active == (self._supportPetPresentation == true) then
+		return
+	end
+
+	self._supportPetPresentation = active
+
+	if active then
 		self:playSupportPetFresnelEffect(true)
 		AIUtils.pauseBt(self, AiConst.PauseBtReason.SupportPet)
+	else
+		self:playSupportPetFresnelEffect(false)
+		AIUtils.resumeBt(self, AiConst.PauseBtReason.SupportPet)
 	end
 end
 
 function ClientCombatEntityComponent:onPetUnSummon()
-	if Utils.isSupportPet(self) then
+	if self._supportPetPresentation then
+		self._supportPetPresentation = nil
+
 		AIUtils.resumeBt(self, AiConst.PauseBtReason.SupportPet)
 	end
 end
@@ -781,6 +784,8 @@ function ClientCombatEntityComponent:waitForRevive(reason, srcActorId)
 	if self.space and self.space:isBossRushEnv() then
 		self.reviveInfo.title = pg.getGameString("BOSS_RUSH_DEAD_TITLE")
 		self.reviveInfo.tip = pg.getGameString("BOSS_RUSH_DEAD_TIP")
+	elseif self.space and self.space:isNpcDuel() then
+		self.reviveInfo.title, self.reviveInfo.tip = pg.me:getNpcDuelFailStr()
 	end
 
 	pg.global.ui.deadPanel:open(self.reviveInfo)
@@ -964,8 +969,7 @@ function ClientCombatEntityComponent:onLifeDead()
 				})
 				AnimationUtils.playAnimationState(self, CharacterStateConst.LOCOMOTION)
 			elseif Utils.isSelfInSpaceFishingCaptureDungeon(pg.me) then
-				local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
-				local phase = activityData and activityData:getCurPhase()
+				local phase = ClientActivityUtils.getFishingCaptureUIPhase()
 				local config = FishingCaptureActivityData and FishingCaptureActivityData[phase]
 				local captTime = config and config.captTime or 999
 				local transTime = config and config.transTime or 10
@@ -1101,8 +1105,8 @@ function ClientCombatEntityComponent:onLifeRevival(oldState)
 	self:refreshTimeScale(true)
 	self:stopAllAnimation()
 
-	if self.characterState == CharacterStateConst.IDLE and Utils.isAIEntity(self) and self.eModel then
-		self.eModel:ReEnterStateSelf(Const.COMPONENT_AI_CONTROLLER)
+	if self.characterState == CharacterStateConst.IDLE then
+		self:playRawAnimation(PlayableConst.Idle, 0, nil, nil, nil, PlayableConst.AnimationLayer.HUMAN_LAYER_BASE)
 	else
 		AnimationUtils.playAnimationState(self, CharacterStateConst.IDLE, nil, false)
 	end
@@ -1185,15 +1189,18 @@ function ClientCombatEntityComponent:onLifeFakeDead()
 end
 
 function ClientCombatEntityComponent:onLifeFallen()
-	self:checkFallen()
-	self:stopAllAnimation()
+	if not self.fallenEggMode then
+		self:checkFallen()
+		self:stopAllAnimation()
 
-	if self.characterState == CharacterStateConst.FALLENSTANDUP then
-		AnimationUtils.playAnimationState(self, CharacterStateConst.IDLE)
+		if self.characterState == CharacterStateConst.FALLENSTANDUP then
+			AnimationUtils.playAnimationState(self, CharacterStateConst.IDLE)
+		end
+
+		AnimationUtils.playAnimationState(self, CharacterStateConst.FALLEN)
 	end
 
-	AnimationUtils.playAnimationState(self, CharacterStateConst.FALLEN)
-	self:ensureAndExecuteTplComMethod(UIConst.TOPLOGO_COMPONENT.TEAM_MATE, "setStateType", UIConst.TOPLOGO_TEAM_MATE_STATE.FALLEN)
+	self:ensureAndExecuteTplComMethod(UIConst.TOPLOGO_COMPONENT.TEAM_MATE, "setStateType", self:FALLEN_AID_ST() and UIConst.TOPLOGO_TEAM_MATE_STATE.AID or UIConst.TOPLOGO_TEAM_MATE_STATE.FALLEN)
 
 	if self == pg.me then
 		facade:SendMessageCommand(MessageName.ENTER_LIFE_FALLEN)
@@ -1311,6 +1318,15 @@ function ClientCombatEntityComponent:showFirstKillBossToast(bossStaticId)
 end
 
 function ClientCombatEntityComponent:handleKillBossPerformance(bossEntity, killerEntity, hasKilled, hitPos)
+	local bossPos = bossEntity and not bossEntity.destroyed and bossEntity:getPositionAgentPosition()
+	local killerPos = killerEntity and not killerEntity.destroyed and killerEntity:getPositionAgentPosition()
+
+	if not bossPos or not killerPos or not self.space then
+		self.isKillBossFrameFreezing = nil
+
+		return
+	end
+
 	local killBossFreezeScale = SysConfigData.killBossFreezeScale or 0.1
 	local killBossFreezeDuration = SysConfigData.killBossFreezeDuration or 3
 	local killBossCameraOffsetAngle = SysConfigData.killBossCameraOffsetAngle or 45
@@ -1318,8 +1334,6 @@ function ClientCombatEntityComponent:handleKillBossPerformance(bossEntity, kille
 
 	self.space.timeScaleMgr:startGlobalFreeze(killBossFreezeScale, 0, 0, killBossFreezeDuration, AbilityConst.GLOBAL_FREEZE_REASON.BOSS_KILL)
 
-	local bossPos = bossEntity:getPositionAgentPosition()
-	local killerPos = killerEntity:getPositionAgentPosition()
 	local targetPos = hitPos or bossPos
 	local midPoint = (killerPos + targetPos) * 0.5
 	local playerHeight, _ = pg.me:getCameraHeightInfo()
@@ -1485,10 +1499,11 @@ function ClientCombatEntityComponent:RPC_SC_TeammateShowReviveBlackScreen(uid, r
 	end
 end
 
-function ClientCombatEntityComponent:RPC_SC_TeammateNotifyLifeStateChanged(uid, newv)
+function ClientCombatEntityComponent:RPC_SC_TeammateNotifyLifeStateChanged(uid, newv, fallenEggMode)
 	facade:sendMsgToUI(MessageName.TEAM_PLAYER_STATE_CHANGED, {
 		uid = uid,
-		state = newv
+		state = newv,
+		fallenEggMode = fallenEggMode
 	})
 end
 
@@ -1734,111 +1749,15 @@ function ClientCombatEntityComponent:EVENT_OnHit(srcActorId, abilityId)
 	end
 end
 
-function ClientCombatEntityComponent:tryHandleHugeEggHitKnockback(srcActorId, isFromThorns)
-	local player = Utils.isPet(self) and self:getMasterEntity() or self
-
-	if not player.isControllingEgg or not player:isControllingEgg() then
-		return
-	end
-
-	local eggEnt = player:getCurControllingEgg()
-
-	if not eggEnt or eggEnt.subType ~= Const.ROB_EGG_TYPE.SUPER_BIG then
-		return
-	end
-
-	if isFromThorns or player ~= pg.me then
-		return true
-	end
-
-	local now = player:getGameTime()
-	local knockbackCd = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_CD or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_CD
-
-	if player.lastHugeEggHitKnockbackTime and knockbackCd > now - player.lastHugeEggHitKnockbackTime then
-		return true
-	end
-
-	local thornsCd = AbilitySettingGlobalConstData.thornsCollisionCd or 0.1
-	local isThornsKnockback = player.lastThornsCollisionTime and thornsCd > now - player.lastThornsCollisionTime
-
-	if isThornsKnockback or player:THORNS_HIT_ST() or not eggEnt.eModel or not eggEnt:hasEModelComponent(Const.COMPONENT_IDX_PHYSX) then
-		return true
-	end
-
-	local sourceEntity = srcActorId and pg.getEntityByActorId(srcActorId)
-
-	if not sourceEntity or sourceEntity.space ~= player.space then
-		return true
-	end
-
-	local direction = eggEnt:getHitPosition() - sourceEntity:getPosition()
-
-	direction.y = 0
-
-	local distance = SysConfigData.ROB_HUGE_EGG_HIT_KNOCKBACK_DISTANCE or DEFAULT_HUGE_EGG_HIT_KNOCKBACK_DISTANCE
-
-	if distance <= 0 or direction:SqrMagnitude() <= 0.0001 then
-		return true
-	end
-
-	Vector3.SetNormalize(direction)
-
-	distance = self:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, distance)
-
-	if distance <= 0 then
-		player.lastHugeEggHitKnockbackTime = now
-
-		return true
-	end
-
-	local fromPos = eggEnt:getPosition()
-	local toPos = fromPos + direction:Mul(distance)
-
-	player.lastHugeEggHitKnockbackTime = now
-
-	eggEnt:forceSetPosEx(toPos.x, toPos.y, toPos.z, false)
-
-	return true
-end
-
-function ClientCombatEntityComponent:getHugeEggHitKnockbackSafeDistance(eggEnt, direction, desiredDistance)
-	local radius, height = eggEnt:getEggPhysxData()
-
-	if not radius or not height then
-		return 0
-	end
-
-	local center = eggEnt:getHitPosition()
-	local rightX, rightZ = -direction.z, direction.x
-	local capsuleHalfSegment = math.max(height * 0.5 - radius, 0)
-	local capsuleAxis = eggEnt:getRotation():MulVec3(Vector3.constUp)
-	local frontRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * direction.x + capsuleAxis.z * direction.z)
-	local sideRadius = radius + capsuleHalfSegment * math.abs(capsuleAxis.x * rightX + capsuleAxis.z * rightZ)
-	local sideOffset = sideRadius * HUGE_EGG_HIT_KNOCKBACK_RAY_SIDE_RATIO
-	local safeDistance = desiredDistance
-
-	for lane = -1, 1 do
-		local laneSideOffset = sideOffset * lane
-		local centerOrigin = Vector3.New(center.x + rightX * laneSideOffset, center.y, center.z + rightZ * laneSideOffset)
-		local hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance + frontRadius + HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, HUGE_EGG_HIT_KNOCKBACK_WALL_MASK)
-
-		if hit then
-			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - frontRadius - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
-		end
-
-		hitInfo, hit = PhysicsUtils.getRaycastInfo(centerOrigin, direction, desiredDistance, HUGE_EGG_HIT_KNOCKBACK_TERRAIN_MASK)
-
-		if hit then
-			safeDistance = math.min(safeDistance, math.max(hitInfo.distance - HUGE_EGG_HIT_KNOCKBACK_WALL_MARGIN, 0))
-		end
-	end
-
-	return safeDistance
-end
-
 function ClientCombatEntityComponent:onFallenAidEndTimeChange(old, new)
 	if self.updateStateCache then
 		self:updateStateCache("FALLEN_AID_ST")
+	end
+
+	if self.fallenEggMode then
+		self:refreshFallenEggAidUI()
+
+		return
 	end
 
 	if new ~= 0 then
@@ -1894,8 +1813,14 @@ function ClientCombatEntityComponent:on_gmMode_changed(oldv, newv)
 		self:updateStateCache("GM_OBSERVE_ST")
 	end
 
-	if self == pg.me and pg.global.ui:checkUIShow(UIConst.UI_ID_HUD_V2) then
-		pg.global.ui.hudV2:changeGmBtnVisible(self.gmMode == Const.SHOW_GM_PANEL)
+	if self == pg.me then
+		if oldv == Const.NO_COST_MODE ~= (newv == Const.NO_COST_MODE) then
+			self:notifyStaminaCostModeChanged()
+		end
+
+		if pg.global.ui:checkUIShow(UIConst.UI_ID_HUD_V2) then
+			pg.global.ui.hudV2:changeGmBtnVisible(self.gmMode == Const.SHOW_GM_PANEL)
+		end
 	end
 
 	if newv == Const.OBSERVE_MODE then

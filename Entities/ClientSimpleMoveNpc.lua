@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleMoveNpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientSimpleMoveNpc.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -10,7 +10,7 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local PuppetData = require("Data.puppet_data")
 local NpcAvatarData = require("Data.npc_avatar_data")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local AddressDataConst = require("Const.AddressDataConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
@@ -40,7 +40,7 @@ local ClientPosRotComponent = require("Entities.SpaceEntities.CommonComponent.Cl
 local ClientEModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientEModelComponent")
 local ClientLODComponent = require("Entities.SpaceEntities.CommonComponent.ClientLODComponent")
 local ClientNpcComponent = require("Entities.SpaceEntities.CommonComponent.ClientNpcComponent")
-local Utils = require("Utils.Utils")
+local Utils = require("Common.Utils.Utils")
 local Vector3 = Vector3
 local ClientSimpleMoveNpcEntityComponents = {
 	ClientPosRotComponent,

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetModel.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -23,17 +23,17 @@ local UIConst = require("Const.UIConst")
 local TimerManager = require("Core.Timer.TimerManager")
 
 AccessoryPetPresetModel.OUTFIT_TAB = {
-	PREVIEW = "Preview",
-	NOW = "Now",
-	LOCKED = "Locked",
 	NORMAL = "Normal",
-	EMPTY = "Empty"
+	PREVIEW = "Preview",
+	EMPTY = "Empty",
+	NOW = "Now",
+	LOCKED = "Locked"
 }
 AccessoryPetPresetModel.CONTENT_TAB = {
-	HAVE = "Have",
 	LOCKED = "Locked",
 	EMPTY_NO_WORD = "EmptyNoWord",
-	EMPTY = "Empty"
+	EMPTY = "Empty",
+	HAVE = "Have"
 }
 AccessoryPetPresetModel.OP_TYPE = {
 	SAVE_TO_EMPTY = 2,
@@ -149,6 +149,8 @@ function AccessoryPetPresetModel:refreshPresetData(item)
 
 		if not string.isNilOrEmpty(preset.customName) then
 			item.name = preset.customName
+		else
+			item.name = ClientTextUtils.concatByLanguage(pg.getGameString("APPEARANCE_OUTFIT"), tostring(item.slot))
 		end
 	else
 		item.state = self.OUTFIT_TAB.LOCKED

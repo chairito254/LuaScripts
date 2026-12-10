@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDecompose\\HomelandCollectionCropDecomposeView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCropDecompose\\HomelandCollectionCropDecomposeView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandCollectionCropDecomposeView")
 local Class = require("Core.Framework.Class")
@@ -27,6 +27,8 @@ function HomelandCollectionCropDecomposeView:findObjects()
 	self.inputTextUSDFText = objectReference:GetRefValue("inputTextUSDFText")
 	self.btnAllSelectedUButton = objectReference:GetRefValue("btnAllSelectedUButton")
 	self.txtAllUSDFText = objectReference:GetRefValue("txtAllUSDFText")
+	self.bgBlurUIBlurEffect = objectReference:GetRefValue("bgBlurUIBlurEffect")
+	self.numSelectorUNumSelector = objectReference:GetRefValue("numSelectorUNumSelector")
 end
 
 function HomelandCollectionCropDecomposeView:registerObjects()

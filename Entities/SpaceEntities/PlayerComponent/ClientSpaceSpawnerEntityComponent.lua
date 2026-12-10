@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientSpaceSpawnerEntityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientSpaceSpawnerEntityComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
 local logger = LoggerManager.getLogger("ClientSpaceSpawnerEntityComponent")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local GlobalData = require("Core.Client.GlobalData")
 local Utils = require("Common.Utils.Utils")
 local ClientSpaceSpawnerEntityComponent = class.Component("ClientSpaceSpawnerEntityComponent")
@@ -24,7 +24,7 @@ function ClientSpaceSpawnerEntityComponent:onEnterSpace()
 end
 
 function ClientSpaceSpawnerEntityComponent:on_hideShowEntityDict_entry_added(k, v)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if not ent then
 		return
@@ -39,14 +39,18 @@ function ClientSpaceSpawnerEntityComponent:on_hideShowEntityDict_entry_deleted(k
 		logger:info("on_hideShowEntityDict_entry_delete>>", k)
 	end
 
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
+
+	if not ent then
+		return
+	end
 
 	ent:postComponentMethod("EVENT_OnHideShowEntityDictChange")
 	ent:refreshServerVisible()
 end
 
 function ClientSpaceSpawnerEntityComponent:on_hideShowEntityDict_item_changed(oldVal, newVal, k)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if not ent then
 		return
@@ -58,7 +62,7 @@ end
 
 function ClientSpaceSpawnerEntityComponent:refreshShowEntityDictVisible()
 	for k, v in pairs(self.hideShowEntityDict) do
-		local ent = self.space:getEntityByStaticId(k)
+		local ent = self.space and self.space:getEntityByStaticId(k)
 
 		if ent then
 			ent:refreshServerVisible()
@@ -67,7 +71,7 @@ function ClientSpaceSpawnerEntityComponent:refreshShowEntityDictVisible()
 end
 
 function ClientSpaceSpawnerEntityComponent:on_hideShowEntityInfo_entry_added(k, v)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if not ent then
 		return
@@ -82,14 +86,18 @@ function ClientSpaceSpawnerEntityComponent:on_hideShowEntityInfo_entry_deleted(k
 		logger:info("on_hideShowEntityInfo_entry_delete>>", k)
 	end
 
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
+
+	if not ent then
+		return
+	end
 
 	ent:postComponentMethod("EVENT_OnHideShowEntityDictChange")
 	ent:refreshServerVisible()
 end
 
 function ClientSpaceSpawnerEntityComponent:on_hideShowEntityInfo_item_changed(oldVal, newVal, k)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if not ent then
 		return
@@ -102,7 +110,7 @@ end
 function ClientSpaceSpawnerEntityComponent:refreshShowEntityInfoVisible()
 	if self.hideShowEntityInfo and type(self.hideShowEntityInfo) == "table" then
 		for k, v in pairs(self.hideShowEntityInfo) do
-			local ent = self.space:getEntityByStaticId(k)
+			local ent = self.space and self.space:getEntityByStaticId(k)
 
 			if ent then
 				ent:refreshServerVisible()
@@ -112,7 +120,7 @@ function ClientSpaceSpawnerEntityComponent:refreshShowEntityInfoVisible()
 end
 
 function ClientSpaceSpawnerEntityComponent:on_specialNpcDict_entry_deleted(k, v)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if ent and ent.refreshIsNpcEntity then
 		ent:refreshIsNpcEntity()
@@ -120,7 +128,7 @@ function ClientSpaceSpawnerEntityComponent:on_specialNpcDict_entry_deleted(k, v)
 end
 
 function ClientSpaceSpawnerEntityComponent:on_specialNpcDict_entry_added(k, v)
-	local ent = self.space:getEntityByStaticId(k)
+	local ent = self.space and self.space:getEntityByStaticId(k)
 
 	if ent then
 		ent.isNpcEntity = true

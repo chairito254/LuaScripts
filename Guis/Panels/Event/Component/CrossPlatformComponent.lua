@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CrossPlatformComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CrossPlatformComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ActivityConst = require("Common.Const.ActivityConst")
@@ -14,7 +14,7 @@ function CrossPlatformComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.taskUList = self.objectReference:GetRefValue("taskUList")
 end
 

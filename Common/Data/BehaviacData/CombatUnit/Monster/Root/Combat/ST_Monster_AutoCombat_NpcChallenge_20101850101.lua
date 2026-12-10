@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20101850101.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20101850101.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_20101850101 = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20101850101",
-		agenttype = "PuppetAgent",
 		version = 142,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20101850101",
 		properties = {},
 		pars = {
 			{
-				name = "skillStopDist",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "skillStopDist"
 			},
 			{
-				name = "tPlayer",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "tPlayer"
 			},
 			{
-				name = "FirstSneakDone",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "FirstSneakDone"
 			},
 			{
-				name = "",
-				const = 0,
 				type = "int",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = ""
 			},
 			{
-				name = "CurrentDistToTarget",
-				const = 0,
 				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				name = "CurrentDistToTarget"
 			}
 		},
 		attachments = {},
@@ -362,10 +362,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20101850101 = {
 															attachments = {
 																{
 																	effector = false,
-																	id = "356",
-																	transition = false,
-																	class = "Precondition",
 																	precondition = true,
+																	transition = false,
+																	id = "356",
+																	class = "Precondition",
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -526,10 +526,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20101850101 = {
 															attachments = {
 																{
 																	effector = false,
-																	id = "453",
-																	transition = false,
-																	class = "Precondition",
 																	precondition = true,
+																	transition = false,
+																	id = "453",
+																	class = "Precondition",
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -701,10 +701,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20101850101 = {
 															attachments = {
 																{
 																	effector = false,
-																	id = "453",
-																	transition = false,
-																	class = "Precondition",
 																	precondition = true,
+																	transition = false,
+																	id = "453",
+																	class = "Precondition",
 																	properties = {
 																		{
 																			BinaryOperator = "And"

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91382952.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91382952.lua
 
 return {
 	dialogueId = 91382952,
@@ -30,6 +30,8 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					showHud = true,
+					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
@@ -38,13 +40,18 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
-					hideMarkShare = true,
 					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
+					hideMarkShare = true,
+					hideTopLogo = true,
+					blockCameraZoom = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -52,14 +59,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true
+						callFriends = true
 					}
 				}
 			},
@@ -137,6 +137,8 @@ return {
 				}
 			},
 			fields = {
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 201873,
 				matchAudioDuration = true,
 				duration = 3,
@@ -144,10 +146,12 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				anim = "Behav_Happy",
-				skipTime = 0,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {
@@ -202,6 +206,8 @@ return {
 				}
 			},
 			fields = {
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 201873,
 				matchAudioDuration = true,
 				duration = 3.75,
@@ -209,10 +215,12 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				anim = "Behav_Happy",
-				skipTime = 0,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {
@@ -267,6 +275,8 @@ return {
 				}
 			},
 			fields = {
+				anim = "Behav_Happy",
+				activePanelAnim = false,
 				npcId = 201873,
 				matchAudioDuration = true,
 				duration = 6.62,
@@ -274,10 +284,12 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 2,
-				anim = "Behav_Happy",
-				skipTime = 0,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {

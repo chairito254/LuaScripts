@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\FixedCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\FixedCameraMode.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -24,6 +24,14 @@ function FixedCameraMode:onCtor()
 	self.fovCurveModifier = CameraFovCurveModifier()
 
 	self:addCameraModifier(self.fovCurveModifier, 13)
+end
+
+function FixedCameraMode:onDestroy()
+	self.cameraMode.luaOnFinishBlend = nil
+	self.finishBlendCb = nil
+	self.cancelBlendCb = nil
+	self.cameraShakeModifier = nil
+	self.fovCurveModifier = nil
 end
 
 function FixedCameraMode:playFovCurveAnim(fovCurve, blendInTime, duration, blendOutTime)

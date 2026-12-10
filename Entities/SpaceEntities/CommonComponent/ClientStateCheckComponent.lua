@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientStateCheckComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientStateCheckComponent.lua
 
 local Lume = require("Core.Common.lume")
 local ConflictTypes = require("Common.ConflictTypes")
@@ -7,9 +7,10 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local Const = require("Common.Const.Const")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local StateCheckComponent = require("Common.Components.StateCheckComponent")
+local StateConflictData = require("Data.state_conflict_data")
 local CharacterStateConstImp = require("Common.Const.CharacterStateConstImp")
 local InputCommand = require("GameApp.Input.InputCommand")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local TagMask = CS.FunPlus.WorldX.Animations.TagMask
 local Time = require("Core.Common.Time")
 local MessageName = require("Const.MessageName")
@@ -27,9 +28,12 @@ local AnimationUtils = require("Common.Utils.AnimationUtils")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
 local ClientAbilityConst = require("Const.ClientAbilityConst")
 local CommonSwitch = require("Common.CommonSwitch")
+local RobEggConst = require("Common.Const.RobEggConst")
+local CccGlobalConst = require("Data.ccc_global_const_data")
+local AiConst = require("Common.Const.AiConst")
 local AfkCancelStage = {
-	Requested = 1,
-	AwaitingCameraCheck = 2
+	AwaitingCameraCheck = 2,
+	Requested = 1
 }
 local ClientStateCheckComponent = class.Component("ClientStateCheckComponent", StateCheckComponent)
 
@@ -51,6 +55,16 @@ function ClientStateCheckComponent:checkMove(excludeStates, excludeCancelStates)
 			ignoreStates = excludeStates
 		else
 			ignoreStates = AbilityConst.SKILL_HIT_BACK_SWING_IGNORE_STS
+		end
+	elseif self.fallenEggMode then
+		if excludeStates then
+			for state, _ in pairs(RobEggConst.FALLEN_EGG_MOVE_EXCLUDE_STATES) do
+				excludeStates[state] = true
+			end
+
+			ignoreStates = excludeStates
+		else
+			ignoreStates = RobEggConst.FALLEN_EGG_MOVE_EXCLUDE_STATES
 		end
 	else
 		ignoreStates = excludeStates
@@ -142,7 +156,8 @@ function ClientStateCheckComponent:checkJump()
 		excludeCancel = excludeCancelSurf
 	end
 
-	local ret = self:checkStatus(ConflictTypes.CT_JUMP, nil, nil, nil, excludeCancel)
+	local exclude = self.fallenEggMode and RobEggConst.FALLEN_EGG_EXCLUDE_STATES or nil
+	local ret = self:checkStatus(ConflictTypes.CT_JUMP, nil, exclude, nil, excludeCancel)
 
 	return ret
 end
@@ -160,7 +175,7 @@ function ClientStateCheckComponent:checkEnterAfk()
 
 	local ret = self:checkStatus(ConflictTypes.CT_ENTER_AFK)
 
-	return ret and not ClientUtils.isFullScreenUI() and not self:isInCombat() and self.isInControl
+	return ret and not self:isFullScreenBlockingAfk() and not self:isInCombat() and self.isInControl
 end
 
 function ClientStateCheckComponent:checkEnterAfkActionState()
@@ -174,7 +189,11 @@ function ClientStateCheckComponent:checkEnterAfkActionState()
 		return false
 	end
 
-	return not self:isInCombat() and not ClientUtils.isFullScreenUI()
+	return not self:isInCombat() and not self:isFullScreenBlockingAfk()
+end
+
+function ClientStateCheckComponent:isFullScreenBlockingAfk()
+	return ClientUtils.isFullScreenUI() and not ClientUtils.isInPowerSaveMode()
 end
 
 function ClientStateCheckComponent:checkEnterAfkStateConflict()
@@ -336,6 +355,8 @@ function ClientStateCheckComponent:checkDash(showLog, ignoreCancelStates)
 		ignoreStates = AbilityConst.SKILL_CANCELLABLE_IGNORE_STS
 	elseif self:HIT_BACKSWING_ST() then
 		ignoreStates = AbilityConst.SKILL_HIT_BACK_SWING_IGNORE_STS
+	elseif self.fallenEggMode then
+		ignoreStates = RobEggConst.FALLEN_EGG_EXCLUDE_STATES
 	end
 
 	local ret = self:checkStatus(ConflictTypes.CT_DASH, showLog, ignoreStates, nil, ignoreCancelStates)
@@ -373,6 +394,10 @@ function ClientStateCheckComponent:onDisableFlyChanged(ov, nv)
 	end
 
 	if not self.eModel then
+		if self.setExitFloatInputCommand then
+			self:setExitFloatInputCommand()
+		end
+
 		return
 	end
 
@@ -383,8 +408,13 @@ function ClientStateCheckComponent:onDisableFlyChanged(ov, nv)
 			curController:onFlyDisabled()
 		end
 
-		self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightUp, false)
-		self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightDown, false)
+		if self.setExitFloatInputCommand then
+			self:setExitFloatInputCommand()
+		else
+			self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightUp, false)
+			self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.StraightDown, false)
+		end
+
 		self.eModel:SetInputCommand(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, InputCommand.FlyCharging, false)
 	end
 
@@ -513,10 +543,6 @@ function ClientStateCheckComponent:checkExploreControlPet(noCancel, showLog)
 	end
 
 	if self:isForbidControlPet() then
-		return false
-	end
-
-	if self:isControllingSupportPet() then
 		return false
 	end
 
@@ -1278,8 +1304,10 @@ function ClientStateCheckComponent:_cancel_ABILITY_ST(event)
 	if self:ABILITY_ST() and self:checkCanCancelUltimate(event) then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1292,8 +1320,10 @@ function ClientStateCheckComponent:_cancel_SKILL_ST(event)
 	if self:SKILL_ST() then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1306,8 +1336,10 @@ function ClientStateCheckComponent:_cancel_ATTACK_ST(event)
 	if self:ATTACK_ST() then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1320,8 +1352,10 @@ function ClientStateCheckComponent:_cancel_CAST_ST(event, parentState)
 	if self:CAST_ST() then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1334,8 +1368,10 @@ function ClientStateCheckComponent:_cancel_COMBO_ST(event, parentState)
 	if self:COMBO_ST() then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1348,8 +1384,10 @@ function ClientStateCheckComponent:_cancel_BACKSWING_ST(event, parentState)
 	if self:BACKSWING_ST() then
 		self:cancelAbilityAnimation(event)
 
-		if (not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event)) and self.serverMsg then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
+		if self.serverMsg then
+			local combatContextId, timelineId, targetTimeStep = self:getStateCancelCombatTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		end
 
 		if self.actorTimeline and self.actorTimeline.stopCombatActionTimeline then
@@ -1410,6 +1448,12 @@ function ClientStateCheckComponent:_cancel_SKILL_MOTION_ST(event)
 	if self:SKILL_MOTION_ST() then
 		self:_cancel_ABILITY_ST(event)
 		self:_backToDefault()
+	end
+end
+
+function ClientStateCheckComponent:_cancel_RIDING_ST()
+	if self:RIDING_ST() then
+		self:dismountVehicle(self.onVehicleActorId)
 	end
 end
 
@@ -1476,6 +1520,15 @@ end
 function ClientStateCheckComponent:_cancel_TAKE_ROOT_IN_ST()
 	if self:TAKE_ROOT_IN_ST() then
 		AnimationUtils.forceChangeState(self, CharacterStateConst.LOCOMOTION)
+	end
+end
+
+function ClientStateCheckComponent:_cancel_TAKE_ST()
+	local carrier = self
+	local passenger = pg.getEntity(carrier.passengerId)
+
+	if passenger and carrier.isMainAuthority then
+		carrier:serverMsg("RPC_CS_CancelAttachPassenger", passenger.actorId, Const.DetachReason.Cancelled)
 	end
 end
 
@@ -1579,7 +1632,11 @@ function ClientStateCheckComponent:EVENT_OnCharacterStateChange(oldState, newSta
 	self.fakeConflictCheckState = nil
 
 	if CommonSwitch.StateCheckCacheMode then
-		self:refreshCharGroup(oldState, newState)
+		if oldState == CharacterStateConst.NONE then
+			self:refreshStateGroup("char")
+		else
+			self:refreshCharGroup(oldState, newState)
+		end
 	end
 
 	if self == pg.game.camera.targetPlayer then
@@ -1616,6 +1673,54 @@ end
 function ClientStateCheckComponent:notifyBuffTagChange(changelist, newVal)
 	if CommonSwitch.StateCheckCacheMode then
 		self:refreshBuffByChange(changelist, newVal)
+	end
+
+	if Lume.findInList(changelist, AbilityConst.BUFF_TAG_PHY_FROZEN) then
+		if newVal then
+			self:tryEnterPhyFrozen()
+		else
+			self:exitPhyFrozen()
+		end
+	end
+end
+
+function ClientStateCheckComponent:tryEnterPhyFrozen()
+	if not self.eModel or not self.actorBuff or not self.actorBuff.hasTag or not self.actorBuff:hasTag(AbilityConst.BUFF_TAG_PHY_FROZEN) then
+		return false
+	end
+
+	local event = ConflictTypes.CT_PHY_FROZEN
+
+	if not StateConflictData[event] or not self:checkStatus(event, false, nil, true) then
+		return false
+	end
+
+	self:setEntityCacheVal("PhyFrozenStateData", {
+		CccGlobalConst.phyFrozenMaxVelocity or 45,
+		CccGlobalConst.phyFrozenDrag or 0.1
+	})
+	self:changeToState(CharacterStateConst.PHYFROZEN)
+
+	if not self:isServerLateState() then
+		self:checkStatus_cancel(event)
+	end
+
+	if self.pauseBt then
+		self:pauseBt(AiConst.PauseBtReason.PhyFrozen)
+	end
+
+	return true
+end
+
+function ClientStateCheckComponent:isServerLateState()
+	return self:SPECIAL_DEFENSE_ST()
+end
+
+function ClientStateCheckComponent:exitPhyFrozen()
+	self:_cancel_PHY_FROZEN_ST()
+
+	if self.resumeBt then
+		self:resumeBt(AiConst.PauseBtReason.PhyFrozen)
 	end
 end
 
@@ -1673,7 +1778,7 @@ end
 
 function ClientStateCheckComponent:_cancel_HIT_L_ST()
 	if self:HIT_L_ST() and self.authority == Const.AUTHORITY_MASTER then
-		self.actorTimeline.baseTimeline:stopTimeline()
+		self.actorTimeline:stopTimeline(AbilityConst.ACTION_TIMELINE_LAYER_BASE)
 		self:stopAnimation(PlayableConst.Hit_L)
 
 		if self.setStateCacheValue then
@@ -1694,7 +1799,7 @@ end
 
 function ClientStateCheckComponent:_cancel_HIT_H_ST()
 	if self:HIT_H_ST() and self.authority == Const.AUTHORITY_MASTER then
-		self.actorTimeline.baseTimeline:stopTimeline()
+		self.actorTimeline:stopTimeline(AbilityConst.ACTION_TIMELINE_LAYER_BASE)
 		self:stopAnimation(PlayableConst.Hit_H)
 
 		if self.setStateCacheValue then
@@ -1910,7 +2015,7 @@ function ClientStateCheckComponent:FORCE_LOCK_CAMERA_ST()
 end
 
 function ClientStateCheckComponent:_cancel_FALLEN_AID_ST()
-	if self ~= pg.pawn then
+	if self.fallenEggMode or self ~= pg.pawn then
 		return
 	end
 
@@ -1979,6 +2084,26 @@ function ClientStateCheckComponent:cancelAbilityIndicator()
 	self:_cancel_ABILITY_INDICATOR_SEL_POS_ST()
 	self:_cancel_ABILITY_INDICATOR_AIM_ST()
 	self:_cancel_ABILITY_INDICATOR_AIM_WALK_ST()
+end
+
+function ClientStateCheckComponent:_cancel_PHY_FROZEN_ST()
+	if self.characterState == CharacterStateConst.PHYFROZEN then
+		self:_backToDefault()
+	end
+end
+
+function ClientStateCheckComponent:getStateCancelCombatTimelineParams()
+	if self.getStopCombatActionTimelineParams then
+		return self:getStopCombatActionTimelineParams()
+	end
+
+	local timeline = self.actorTimeline and self.actorTimeline.baseTimeline
+	local combatContext = timeline and timeline.isPlaying and timeline.timelineParams and timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_COMBAT and timeline.combatContext
+	local combatContextId = combatContext and combatContext.id or 0
+	local timelineId = combatContext and timeline.timelineId or 0
+	local targetTimeStep = combatContext and timeline.curTimeStep or 0
+
+	return combatContextId, timelineId, targetTimeStep
 end
 
 return ClientStateCheckComponent

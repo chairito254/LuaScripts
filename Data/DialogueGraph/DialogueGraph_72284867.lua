@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72284867.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72284867.lua
 
 return {
 	startNodeId = 1,
@@ -724,6 +724,9 @@ return {
 			inputs = {
 				blendTimeVInput = 1.6
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -773,10 +776,10 @@ return {
 				audioEventVInput = "ui_photo_shutter"
 			},
 			fields = {
-				enableFadeOut = false,
 				enableFadeIn = false,
 				fadeOutTime = 0,
-				fadeInTime = 0
+				fadeInTime = 0,
+				enableFadeOut = false
 			},
 			flowIn = {
 				Play = 0
@@ -891,8 +894,8 @@ return {
 						typeName = "GlitchComponent",
 						parameters = {
 							m_GlitchSeed = {
-								overrideState = true,
 								valueType = "vector3",
+								overrideState = true,
 								value = {
 									z = 1.2,
 									y = 1.5,
@@ -900,46 +903,46 @@ return {
 								}
 							},
 							m_GlitchStrength = {
-								overrideState = true,
 								value = 2,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_GlitchSpeed = {
-								overrideState = true,
 								value = 8,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_JitterSpeed = {
-								overrideState = true,
 								value = 2,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_GlitchDirectionStrength = {
-								overrideState = true,
 								valueType = "vector2",
+								overrideState = true,
 								value = {
-									y = -0.25,
-									x = 1
+									x = 1,
+									y = -0.25
 								}
 							},
 							m_GlitchBlockNum = {
-								overrideState = true,
 								valueType = "vector4",
+								overrideState = true,
 								value = {
-									w = 30,
 									z = 11,
 									y = 12,
-									x = 8
+									x = 8,
+									w = 30
 								}
 							},
 							m_GlitchBlockClip = {
-								overrideState = true,
 								value = 0.7,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_RGBSPlit = {
-								overrideState = true,
 								valueType = "vector3",
+								overrideState = true,
 								value = {
 									z = 0.2,
 									y = 0.1,
@@ -947,22 +950,22 @@ return {
 								}
 							},
 							m_GhostFactor = {
-								overrideState = true,
 								value = 0.8,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							},
 							m_Noisy_Tilling = {
-								overrideState = true,
 								valueType = "vector2",
+								overrideState = true,
 								value = {
-									y = 0.7,
-									x = 0.04
+									x = 0.04,
+									y = 0.7
 								}
 							},
 							m_NoisyOffset = {
-								overrideState = true,
 								value = 0,
-								valueType = "float"
+								valueType = "float",
+								overrideState = true
 							}
 						}
 					}

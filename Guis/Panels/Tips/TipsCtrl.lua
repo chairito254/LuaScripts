@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\TipsCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UICtrl = require("Guis.UICtrl")
@@ -37,7 +37,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("TipsCtrl")
 local ClientSwitch = require("Common.ClientSwitch")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local GmToolUtils = require("Utils.GmToolUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -59,7 +59,7 @@ local HomelandConfigData = require("Data.homeland_config_data")
 local ItemDebugData = require("Data.item_debug_data")
 local ClientRepo = require("Core.Client.ClientRepo")
 local SysConfigData = require("Data.sys_config_data")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local EventArkCarnData = require("Data.event_ark_carn_data")
 local LevelData = require("Data.level_data")
@@ -80,6 +80,7 @@ local WORLD_RACE_TIPS_WHITELIST = {
 	WorldRaceCountdown = true,
 	GrabEggWaitingInfo = true,
 	CountDownBeat = true,
+	CommercialPop = true,
 	ControlPanel = true,
 	WorldRankingTips = true,
 	WorldRaceEnd = true
@@ -89,6 +90,14 @@ local CUTSCENE_SUSPEND_HIDE_KEYS = {
 }
 
 TipsCtrl.messages = {
+	[MessageName.UI_ON_OPEN] = {
+		"onRuleTextLinkPanelChanged",
+		true
+	},
+	[MessageName.UI_ON_CLOSE] = {
+		"onRuleTextLinkPanelChanged",
+		true
+	},
 	[MessageName.POPUP_INFO_TIP_SWITCH_CHANGED] = {
 		"onPopupInfoTipSwitchChanged",
 		true
@@ -241,6 +250,10 @@ TipsCtrl.messages = {
 		"refreshBossTitle",
 		false
 	},
+	[MessageName.HEALTH_BAR_VISIBILITY_CHANGED] = {
+		"refreshBossTitle",
+		false
+	},
 	[MessageName.PLAYER_ONTELEPORT] = {
 		"refreshBossTitle",
 		false
@@ -287,6 +300,10 @@ TipsCtrl.messages = {
 	},
 	[MessageName.HEALTH_POINT_CHANGE] = {
 		"refreshHealthPoint",
+		true
+	},
+	[MessageName.PET_RECOVERABLE_HP_MAX_RATIO_CHANGED] = {
+		"onRecoverableHpMaxRatioChange",
 		true
 	},
 	[MessageName.ENT_ELEMENT_CHANGE] = {
@@ -368,6 +385,10 @@ TipsCtrl.messages = {
 	[MessageName.UI_ON_VISIBLE_CHANGE] = {
 		"onUIVisibleChanged",
 		false
+	},
+	[MessageName.TIMESCALE_CHANGE] = {
+		"onTimeViolentTimeScaleChanged",
+		true
 	},
 	[MessageName.ECS_MAX_AMOUNT_CHANGE] = {
 		"onEcsMaxAmountChange",
@@ -504,8 +525,8 @@ end
 
 function TipsCtrl:showRainbowPetAppear(templateId, duration)
 	self:pushAreaManagerData({
-		tIndex = 2,
 		itemKey = "NormalText",
+		tIndex = 2,
 		areaType = TipAreaConst.AREAS.A3,
 		templateId = templateId,
 		duration = duration or 2
@@ -1345,8 +1366,8 @@ end
 
 function TipsCtrl:showIconTextTip(text, duration, state, extractionTimePage)
 	local args = {
-		iconText = true,
 		itemKey = "NormalText",
+		iconText = true,
 		areaType = TipAreaConst.AREAS.A3,
 		desc = text,
 		duration = duration,
@@ -1489,6 +1510,22 @@ function TipsCtrl:showMarqueeText(text, duration, speed)
 	end
 end
 
+function TipsCtrl:tryAddUniqueMarqueeText(text, id, speed)
+	local marquee = self.marquee
+
+	if not marquee or marquee.curRunningMarqueeId == id then
+		return
+	end
+
+	for _, queuedId in ipairs(marquee.textIdQueue) do
+		if queuedId == id then
+			return
+		end
+	end
+
+	marquee:addMarqueeText(text, id, speed)
+end
+
 function TipsCtrl:addMarqueeText(text, id, speed)
 	if self.marquee then
 		id = id or false
@@ -1579,6 +1616,10 @@ function TipsCtrl:isPoiForbidden()
 	end
 
 	if space and type(space.isNpcDuel) == "function" and space:isNpcDuel() then
+		return true
+	end
+
+	if pg.game.npcDuel and pg.game.npcDuel:isLeavingNpcDuel() then
 		return true
 	end
 
@@ -1849,11 +1890,24 @@ function TipsCtrl:showBatchRequestRewards(completedItemDict, source, details)
 		return false
 	end
 
-	return self:showPropsObtainTips({
+	if self:showPropsObtainTips({
 		isBatchRequestReward = true,
 		itemList = itemList,
 		source = source
-	}) == true
+	}) ~= true then
+		return false
+	end
+
+	if self.itemBatch then
+		self.itemBatch:handleExtraTip({
+			{
+				completedItemDict or EMPTY_TABLE,
+				source
+			}
+		}, ItemBatchComponent.BatchType.Add)
+	end
+
+	return true
 end
 
 function TipsCtrl:showSpecialReplaceItem(data)
@@ -1956,6 +2010,16 @@ end
 
 function TipsCtrl:refreshTimeViolentCountDownData(uniqueId, extraData)
 	self.areaManager:refreshAreaItem(TipAreaConst.AREAS.TOP, "TimeViolent", uniqueId, extraData)
+end
+
+function TipsCtrl:onTimeViolentTimeScaleChanged()
+	local manager = self.areaManager
+
+	if manager and manager:hasAreaItem(TipAreaConst.AREAS.TOP, "TimeViolent") then
+		local item = manager:getAreaItem(TipAreaConst.AREAS.TOP, "TimeViolent")
+
+		item:refreshTimePause()
+	end
 end
 
 function TipsCtrl:hideTimeViolentCountDown(uniqueId)
@@ -2184,6 +2248,13 @@ end
 function TipsCtrl:questComplete(data)
 	data.areaType = TipAreaConst.AREAS.A1
 	data.itemKey = "QuestComplete"
+
+	self:pushAreaManagerData(data)
+end
+
+function TipsCtrl:questSectionAccept(data)
+	data.areaType = TipAreaConst.AREAS.A1
+	data.itemKey = "QuestSectionAccept"
 
 	self:pushAreaManagerData(data)
 end
@@ -2788,10 +2859,34 @@ function TipsCtrl:openCommonPopUpTipById(id)
 	self:openCommonPopUpTip(data)
 end
 
+function TipsCtrl:onRuleTextLinkPanelChanged(uid)
+	if uid == UIConst.UI_ID_TEXT_LINK and self.view.textLinkHotkeyWidget then
+		self:setRulePopupModal(true, true)
+	end
+end
+
+function TipsCtrl:setRulePopupModal(open, useTextLinkHotkey)
+	if not useTextLinkHotkey and not self.view.textLinkHotkeyWidget then
+		self:componentSetIsModel("PopupTip", open)
+
+		return
+	end
+
+	local container = self.view.textInfoUContainer
+
+	self.view.textLinkHotkeyWidget = open and useTextLinkHotkey and container or nil
+
+	local showRule = not self.view.textLinkHotkeyWidget or not self.adapter:containPanel(UIConst.UI_ID_TEXT_LINK)
+
+	container.gameObject:SetActiveEx(showRule)
+	self:componentSetIsModel("PopupTip", open and showRule)
+	self.adapter:refreshTextLinkHotkeyContext()
+end
+
 function TipsCtrl:openCommonPopUpTip(data, onClose)
-	self:componentSetIsModel("PopupTip", true)
+	self:setRulePopupModal(true, data and data.useTextLinkHotkey)
 	self.popupTip:openPopupTipInfo(data, function()
-		self:componentSetIsModel("PopupTip", false)
+		self:setRulePopupModal(false)
 
 		if onClose then
 			onClose()
@@ -3005,6 +3100,18 @@ function TipsCtrl:setShortCurKeyVisible_BigWhiteBall(isShow)
 	end
 end
 
+function TipsCtrl:setShortCutKeyVisibleByFlag(flag, visible)
+	if self.areaManager == nil or flag == nil then
+		return
+	end
+
+	local item = self.areaManager:getAreaItem(TipAreaConst.AREAS.CF, "ShortCutKey")
+
+	if item then
+		item:setHideFlag(flag, not visible)
+	end
+end
+
 function TipsCtrl:getBossTitleItem()
 	if self.areaManager == nil then
 		return nil
@@ -3208,6 +3315,14 @@ function TipsCtrl:refreshHealthPoint(info)
 	end
 end
 
+function TipsCtrl:onRecoverableHpMaxRatioChange(data)
+	local component = self:getBossTitleItem()
+
+	if component and component.onRecoverableHpMaxRatioChange then
+		component:onRecoverableHpMaxRatioChange(data)
+	end
+end
+
 function TipsCtrl:refreshBossStage()
 	local component = self:getBossTitleItem()
 
@@ -3352,7 +3467,8 @@ function TipsCtrl:showCompletionPrompt(data)
 		areaType = TipAreaConst.AREAS.B,
 		templateId = data.templateId,
 		eventId = data.eventId,
-		pointNum = data.pointNum
+		pointNum = data.pointNum,
+		duration = data.duration
 	}
 
 	self:pushAreaManagerData(completionPromptInfo)
@@ -3360,6 +3476,22 @@ end
 
 function TipsCtrl:hideCompletionPrompt()
 	self.areaManager:hideAreaItem(TipAreaConst.AREAS.B, "CompletionPrompt")
+end
+
+function TipsCtrl:showWeeklyBossCompletionPrompt(data)
+	return self:pushAreaManagerData({
+		hidePoints = true,
+		itemKey = "CompletionPrompt",
+		type = 2,
+		areaType = TipAreaConst.AREAS.B,
+		taskIcon = data.taskIcon,
+		templateId = data.templateId,
+		eventId = data.eventId,
+		pointNum = data.pointNum,
+		duration = data.duration,
+		overrideTitle = self.model:getWeeklyBossCompletionPromptTitle(data.eventId),
+		overrideName = data.taskTitle and pg.getFormatText(pg.getGameString("FC_WEEK_TASKDOWN"), data.taskTitle) or nil
+	})
 end
 
 function TipsCtrl:refreshCarnCompletionPrompt()
@@ -3415,8 +3547,8 @@ end
 function TipsCtrl:showCarnCompletionPrompt(name, clickCallback)
 	local title = ClientActivityUtils.getEventTitle(ActivityConst.EventType.ArkCarn)
 	local completionPromptInfo = {
-		type = 1,
 		itemKey = "CompletionPrompt",
+		type = 1,
 		areaType = TipAreaConst.AREAS.B,
 		overrideTitle = title,
 		overrideName = name,
@@ -3649,14 +3781,16 @@ function TipsCtrl:hideWorldRaceThunderCloudCountdown()
 	end
 end
 
-function TipsCtrl:showControlPanel(endTime, title, direction, startTime)
+function TipsCtrl:showControlPanel(endTime, title, direction, startTime, progressGetter, waitAIHelperId)
 	local data = {
 		itemKey = "ControlPanel",
 		areaType = TipAreaConst.AREAS.BI,
 		endTime = endTime or Time.realSecondCache + 3,
 		title = title,
 		direction = direction or 0,
-		startTime = startTime
+		startTime = startTime,
+		progressGetter = progressGetter,
+		waitAIHelperId = waitAIHelperId
 	}
 
 	self:pushAreaManagerData(data)

@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\InfoPlayerShowTitlesUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerMain\\Component\\InfoPlayerShowTitlesUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local AddressDataConst = require("Const.AddressDataConst")
+local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local UICardRenderUtils = require("Guis.Utils.UICardRenderUtils")
 local InfoPlayerShowTitlesUIComponent = Class.LightClass("InfoPlayerShowTitlesUIComponent")
 
@@ -15,7 +16,7 @@ end
 
 function InfoPlayerShowTitlesUIComponent:getFollowHeight(entity)
 	local configData = entity:getConfigData()
-	local scale = entity.curModelScale or 1
+	local scale = (entity.curModelScale or 1) * PhotographyStudioUtils.getStudioEntityScale(entity)
 
 	if configData.topLogoHeight and configData.topLogoHeight > 0 then
 		return configData.topLogoHeight * scale

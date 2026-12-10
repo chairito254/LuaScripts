@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TimeSwitch\\TimeSwitchCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TimeSwitch\\TimeSwitchCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -11,11 +11,16 @@ local HotkeyConst = require("Const.HotkeyConst")
 local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
 local SysConfigData = require("Data.sys_config_data")
+local TimeUtils = require("Common.Utils.TimeUtils")
 local TimeSwitchCtrl = Class.LightClass("TimeSwitchCtrl", UICtrl)
 
 TimeSwitchCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
+		true
+	},
+	[MessageName.LOGIC_TIME_UPDATE] = {
+		"refreshLogicTime",
 		true
 	}
 }
@@ -33,10 +38,10 @@ local TIME_NAME = {
 	[Const.TimePeriod.Night] = "TIME_NIGHT"
 }
 local ANI_NAME = {
-	NOON_2_DUSK = "VX_Pb_TimeSwitch_Switch_2",
 	DUSK_2_NIGHT = "VX_Pb_TimeSwitch_Switch_3",
-	MORNING_2_NOON = "VX_Pb_TimeSwitch_Switch_1",
-	NIGHT_2_MORNING = "VX_Pb_TimeSwitch_Switch_4"
+	NOON_2_DUSK = "VX_Pb_TimeSwitch_Switch_2",
+	NIGHT_2_MORNING = "VX_Pb_TimeSwitch_Switch_4",
+	MORNING_2_NOON = "VX_Pb_TimeSwitch_Switch_1"
 }
 local ANI_NAME_LOOP = {
 	[Const.TimePeriod.Morning] = ANI_NAME.MORNING_2_NOON,
@@ -90,6 +95,90 @@ function TimeSwitchCtrl:onOpen(info)
 	pg.game.audio:triggerEvent("SFX_UI_TimePass01")
 	ClientTextUtils.setText(self.view.txtCurTimeDesc, string.format(pg.getGameString("TIME_DISPLAY"), pg.getGameString(TIME_NAME[timePeriod])))
 	self:setTimeBtnState(timePeriod)
+	self:refreshArkDayNight(true)
+end
+
+function TimeSwitchCtrl:refreshLogicTime()
+	if self.arkDayNightTimer then
+		self:killTimer(self.arkDayNightTimer)
+
+		self.arkDayNightTimer = nil
+	end
+
+	if self.timeUWidget then
+		local timePeriod = pg.game.weather:getTimePeriod()
+
+		if timePeriod == Const.TimePeriod.Night then
+			UIUtils.PlayAnimation(self.timeUWidget, "VX_Pb_TimeSwitch_Switch_FunMenu_2")
+		else
+			UIUtils.PlayAnimation(self.timeUWidget, "VX_Pb_TimeSwitch_Switch_FunMenu_1")
+		end
+	end
+
+	self:refreshArkDayNight(false)
+end
+
+function TimeSwitchCtrl:refreshArkDayNight(isInit)
+	local timePeriod = pg.game.weather:getTimePeriod()
+
+	if pg.me and pg.me.space and pg.me.space.sceneId == 501 then
+		if isInit then
+			self.view.uIPbTimeSwitchUComponent:TryChangePage("Time", 1)
+		end
+
+		self.view.time2UContainer:LoadDefaultUrlManually(function(widget)
+			local arkTimeObjectReference = widget:GetComponent("ObjectReference")
+
+			self.arkTimeUComponent = arkTimeObjectReference:GetRefValue("rootUComponent")
+			self.pointerRectTransform = arkTimeObjectReference:GetRefValue("pointerRectTransform")
+			self.timeUWidget = arkTimeObjectReference:GetRefValue("timeUWidget")
+
+			self.arkTimeUComponent:TryChangePage("Time", timePeriod == Const.TimePeriod.Day and 0 or 1)
+
+			if timePeriod == Const.TimePeriod.Night then
+				ClientTextUtils.setText(self.view.txtCurTimeDesc, pg.getGameString("ARK_NIGHT_TIME"))
+			else
+				ClientTextUtils.setText(self.view.txtCurTimeDesc, pg.getGameString("ARK_DAY_TIME"))
+			end
+
+			self:refreshArkDayNightTime()
+
+			self.arkDayNightTimer = self:startTimer(function()
+				self:refreshArkDayNightTime()
+			end, 1, true)
+		end)
+	elseif isInit then
+		self.view.uIPbTimeSwitchUComponent:TryChangePage("Time", 0)
+	end
+end
+
+function TimeSwitchCtrl:refreshArkDayNightTime()
+	local timePeriod = pg.game.weather:getTimePeriod()
+	local scale = SysConfigData.ARK_DAY_NIGHT_SCALE or 12
+	local periodSeconds = 12 * Const.SECONDS_ONE_HOUR / scale
+	local localSeconds = TimeUtils.getSecsFromDayBegOfLocalArea()
+	local elapsed = (localSeconds - 6 * Const.SECONDS_ONE_HOUR + Const.SECONDS_ONE_DAY) % Const.SECONDS_ONE_DAY
+	local remainSeconds = periodSeconds - elapsed % periodSeconds
+	local isNightCycle = math.floor(elapsed / periodSeconds) % 2 == 1
+	local switchText = pg.getGameString("ARK_SWITCH_DAY_TIME")
+
+	if isNightCycle then
+		self.pointerRectTransform.localEulerAngles = CS.UnityEngine.Vector3(0, 0, 90 + remainSeconds / periodSeconds * 180)
+	else
+		self.pointerRectTransform.localEulerAngles = CS.UnityEngine.Vector3(0, 0, -90 + remainSeconds / periodSeconds * 180)
+	end
+
+	if timePeriod ~= Const.TimePeriod.Night then
+		switchText = pg.getGameString("ARK_SWITCH_NIGHT_TIME")
+	end
+
+	local leftHours = math.floor(remainSeconds / Const.SECONDS_ONE_HOUR)
+
+	if leftHours > 0 then
+		ClientTextUtils.setText(self.view.txtLeftTimeUBaseText, pg.getFormatText(switchText, TimeUtils.timeToFormatString2(remainSeconds)))
+	else
+		ClientTextUtils.setText(self.view.txtLeftTimeUBaseText, pg.getFormatText(switchText, TimeUtils.timeToFormatString(remainSeconds)))
+	end
 end
 
 function TimeSwitchCtrl:startSwitchAnim()
@@ -194,6 +283,13 @@ function TimeSwitchCtrl:addListener()
 				self:choseTimeConfirm(timePeriodIndex)
 			end
 		end
+	end
+
+	function self.view.btnInfoUButton.luaRenderTooltip(button, popup)
+		local objectReference = popup:GetComponent("ObjectReference")
+		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+
+		ClientTextUtils.setText(txtNameUSDFText, pg.getGameString("ARK_DAYNIGHT_TIP"))
 	end
 end
 

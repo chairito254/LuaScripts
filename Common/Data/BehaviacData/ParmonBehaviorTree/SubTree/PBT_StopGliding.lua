@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_StopGliding.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_StopGliding.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_StopGliding = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_StopGliding",
 		version = 11,
 		useForRoute = true,
 		agenttype = "WxAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_StopGliding",
 		properties = {},
 		pars = {
 			{
 				value = "false",
-				name = "exitGlidingImmediate",
 				const = false,
-				type = "bool"
+				type = "bool",
+				name = "exitGlidingImmediate"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "4",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Selector",
 						id = "5",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "6",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -64,8 +64,8 @@ local PBT_StopGliding = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "7",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -87,15 +87,15 @@ local PBT_StopGliding = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "9",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "8",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -126,8 +126,8 @@ local PBT_StopGliding = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "10",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -164,15 +164,15 @@ local PBT_StopGliding = {
 				},
 				{
 					node = {
-						class = "Selector",
 						id = "2",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "3",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -202,8 +202,8 @@ local PBT_StopGliding = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "1",
+									class = "Action",
 									properties = {
 										{
 											Method = {

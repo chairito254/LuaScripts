@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\GraphContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\GraphContext.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -372,6 +372,10 @@ function GraphContext:_addContextTimerInner(k, time, handler)
 	self.timers[k] = timerId
 	self.timersRevert[timerId] = k
 	self.timerId2Handler[timerId] = handler
+
+	if self.space.ultimateTimeFreezeStart then
+		self:stopGameTime()
+	end
 end
 
 function GraphContext:addContextRepeatTimer(k, time, flowNode, funcName)
@@ -399,6 +403,10 @@ function GraphContext:_addContextRepeatTimerInner(k, time, handler, leftMs)
 	self.repeatTimersRevert[timerId] = k
 	self.timerId2Handler[timerId] = handler
 	self.repeatTimerId2Interval[timerId] = time
+
+	if self.space.ultimateTimeFreezeStart then
+		self:stopGameTime()
+	end
 end
 
 function GraphContext:getTimer(k)

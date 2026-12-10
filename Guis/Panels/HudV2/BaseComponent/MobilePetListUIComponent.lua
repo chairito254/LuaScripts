@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobilePetListUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobilePetListUIComponent.lua
 
 local PetListUIComponent = require("Guis.Panels.HudV2.BaseComponent.PetListUIComponent")
 local Class = require("Core.Framework.Class")
@@ -93,7 +93,7 @@ function MobilePetListUIComponent:refreshPetListOnCombatPetChange(curIndex)
 end
 
 function MobilePetListUIComponent:refreshQuickSwitchPetTeamVisible(formCntDirty)
-	local visible = self:getQuickSwitchPetTeamVisible(formCntDirty)
+	local visible = self:getQuickSwitchPetTeamVisible(formCntDirty) and not self.quickSwitchPetTeamPanelOpened
 
 	if visible ~= self.showQuickSwitchPetTeam then
 		self.showQuickSwitchPetTeam = visible
@@ -106,32 +106,30 @@ function MobilePetListUIComponent:initQuickSwitchPetTeamView()
 	self:refreshQuickSwitchPetTeamVisible(true)
 
 	function self.mobileQuickSwitchUButton.luaClick()
-		if self.mobileQuickSelectPanelOpened then
+		if not self:openQuickSwitchPetTeamPanel() then
 			return
 		end
 
-		self:openQuickSwitchPetTeamPanel()
-
-		self.mobileQuickSelectPanelOpened = true
-
 		if not self.registerNonAoiEvent then
-			self.panelTeamComponent:EnableListenNonAOI(function()
-				if self.mobileQuickSelectPanelOpened then
+			self.panelTeamSelUContainer:EnableListenNonAOI(function()
+				if self.quickSwitchPetTeamPanelOpened then
 					self:onTriggerCloseQuickSwitchPanel(false)
 				end
 			end)
 
 			self.registerNonAoiEvent = true
 		end
+	end
+end
 
-		LuaUIUtils.setUIViewVisible(self.mobileQuickSwitchUButton, false)
+function MobilePetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIndex)
+	if self.registerNonAoiEvent then
+		self.panelTeamSelUContainer:DisableListenNonAOI()
 
-		self.showQuickSwitchPetTeam = false
+		self.registerNonAoiEvent = false
 	end
 
-	if self.quickSwitchPetTeamUList ~= nil then
-		self:setQuickSwitchPetTeamList()
-	end
+	PetListUIComponent.onTriggerCloseQuickSwitchPanel(self, isSelect, formationIndex)
 end
 
 function MobilePetListUIComponent:setQuickSwitchPetTeamList()
@@ -140,20 +138,12 @@ function MobilePetListUIComponent:setQuickSwitchPetTeamList()
 	end
 
 	function self.quickSwitchPetTeamUList.luaSelectedChanged(uList)
-		self.quickSwitchPetTeamUList:RefreshList()
+		self:onQuickSwitchPetTeamSelectionChanged(uList)
 	end
 
 	function self.quickSwitchPetTeamUList.luaClick(button, data)
 		self:onTriggerCloseQuickSwitchPanel(true, data.index)
 	end
-end
-
-function MobilePetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIndex)
-	PetListUIComponent.onTriggerCloseQuickSwitchPanel(self, isSelect, formationIndex)
-
-	self.mobileQuickSelectPanelOpened = false
-
-	self:refreshQuickSwitchPetTeamVisible()
 end
 
 function MobilePetListUIComponent:playShowAnim()

@@ -1,86 +1,86 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_IrilyNew01.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_IrilyNew01.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_IrilyNew01 = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_IrilyNew01",
 		agenttype = "PuppetAgent",
 		version = 70,
+		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_IrilyNew01",
 		properties = {},
 		pars = {
 			{
 				type = "int",
 				const = 0,
-				name = "creations",
-				value = "0"
+				value = "0",
+				name = "creations"
 			},
 			{
 				type = "float",
 				const = 0,
-				name = "disToTgtForSkillMon",
-				value = "0"
+				value = "0",
+				name = "disToTgtForSkillMon"
 			},
 			{
 				type = "float",
 				const = 0,
-				name = "selfhp",
-				value = "0"
+				value = "0",
+				name = "selfhp"
 			},
 			{
 				type = "bool",
 				const = false,
-				name = "hasUsedEx",
-				value = "false"
+				value = "false",
+				name = "hasUsedEx"
 			},
 			{
 				type = "float",
 				const = 0,
-				name = "goBackDist",
-				value = "0"
+				value = "0",
+				name = "goBackDist"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Slj",
-				value = "0"
+				value = "0",
+				name = "Slj"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Rclj",
-				value = "0"
+				value = "0",
+				name = "Rclj"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Cc",
-				value = "0"
+				value = "0",
+				name = "Cc"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Ydfh",
-				value = "0"
+				value = "0",
+				name = "Ydfh"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Qgsx",
-				value = "0"
+				value = "0",
+				name = "Qgsx"
 			},
 			{
 				type = "int",
 				const = 0,
-				name = "Zzdm",
-				value = "0"
+				value = "0",
+				name = "Zzdm"
 			},
 			{
 				type = "float",
 				const = 0,
-				name = "disToBornPos",
-				value = "0"
+				value = "0",
+				name = "disToBornPos"
 			}
 		},
 		attachments = {},

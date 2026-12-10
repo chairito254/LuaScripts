@@ -1,153 +1,153 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat = {
 	behavior = {
-		useForRoute = false,
+		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat",
 		version = 372,
-		agenttype = "PetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = false,
-				value = "false",
+				name = "tShow50PCBubble",
 				type = "bool",
-				name = "tShow50PCBubble"
+				value = "false"
 			},
 			{
 				const = false,
-				value = "false",
+				name = "tShow20PCBubble",
 				type = "bool",
-				name = "tShow20PCBubble"
+				value = "false"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "CurrentDistToTarget",
 				type = "float",
-				name = "CurrentDistToTarget"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "CurrentEP",
 				type = "float",
-				name = "CurrentEP"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "CurrentHpPercent",
 				type = "float",
-				name = "CurrentHpPercent"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "Weight_JumpBack",
 				type = "int",
-				name = "Weight_JumpBack"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "Weight_RunBack",
 				type = "int",
-				name = "Weight_RunBack"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "Weight_Skill",
 				type = "int",
-				name = "Weight_Skill"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "Weight_CommonAttack",
 				type = "int",
-				name = "Weight_CommonAttack"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "Weight_NothingToDo",
 				type = "int",
-				name = "Weight_NothingToDo"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "maxSkillDist",
 				type = "float",
-				name = "maxSkillDist"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "skillStopDist",
 				type = "float",
-				name = "skillStopDist"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "goBackDist",
 				type = "float",
-				name = "goBackDist"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tNewTargetForCatchMode",
 				type = "int",
-				name = "tNewTargetForCatchMode"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "CurrentBoxDistToTarget",
 				type = "float",
-				name = "CurrentBoxDistToTarget"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tAngryPrepare",
 				type = "int",
-				name = "tAngryPrepare"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tDrowningDepth",
 				type = "float",
-				name = "tDrowningDepth"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tFlyHeight",
 				type = "float",
-				name = "tFlyHeight"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tVerticalDistToTgt",
 				type = "float",
-				name = "tVerticalDistToTgt"
+				value = "0"
 			},
 			{
 				const = "0",
-				value = "0",
+				name = "tSkillPlan",
 				type = "string",
-				name = "tSkillPlan"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				name = "tSkillUsed",
 				type = "int",
-				name = "tSkillUsed"
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "569",
 			class = "Sequence",
+			id = "569",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "687",
 						class = "Compute",
+						id = "687",
 						properties = {
 							{
 								Operator = "Mul"
@@ -179,8 +179,8 @@ local PBT_AutoCombat = {
 				},
 				{
 					node = {
-						id = "686",
 						class = "Assignment",
+						id = "686",
 						properties = {
 							{
 								CastRight = "false"
@@ -202,8 +202,8 @@ local PBT_AutoCombat = {
 				},
 				{
 					node = {
-						id = "570",
 						class = "DecoratorLoop",
+						id = "570",
 						properties = {
 							{
 								Count = {
@@ -221,8 +221,8 @@ local PBT_AutoCombat = {
 						children = {
 							{
 								node = {
-									id = "10",
 									class = "Parallel",
+									id = "10",
 									properties = {
 										{
 											ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -241,22 +241,22 @@ local PBT_AutoCombat = {
 									children = {
 										{
 											node = {
-												id = "464",
 												class = "Sequence",
+												id = "464",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "117",
 															class = "Sequence",
+															id = "117",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "465",
 																		class = "Assignment",
+																		id = "465",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -278,8 +278,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "116",
 																		class = "Assignment",
+																		id = "116",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -315,8 +315,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "550",
 																		class = "Assignment",
+																		id = "550",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -352,8 +352,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "121",
 																		class = "Assignment",
+																		id = "121",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -380,8 +380,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "118",
 																		class = "Assignment",
+																		id = "118",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -408,8 +408,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "229",
 																		class = "Assignment",
+																		id = "229",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -431,8 +431,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "252",
 																		class = "Assignment",
+																		id = "252",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -454,8 +454,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "249",
 																		class = "Assignment",
+																		id = "249",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -477,8 +477,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "250",
 																		class = "Assignment",
+																		id = "250",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -500,8 +500,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "251",
 																		class = "Assignment",
+																		id = "251",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -523,8 +523,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "458",
 																		class = "Assignment",
+																		id = "458",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -546,8 +546,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "1123",
 																		class = "Assignment",
+																		id = "1123",
 																		properties = {
 																			{
 																				CastRight = "false"
@@ -572,29 +572,29 @@ local PBT_AutoCombat = {
 													},
 													{
 														node = {
-															id = "6",
 															class = "Selector",
+															id = "6",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "11",
 																		class = "Sequence",
+																		id = "11",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "51",
 																					class = "Or",
+																					id = "51",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "53",
 																								class = "Condition",
+																								id = "53",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -621,8 +621,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "54",
 																								class = "Condition",
+																								id = "54",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -649,8 +649,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "52",
 																								class = "Condition",
+																								id = "52",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -680,8 +680,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "12",
 																					class = "Assignment",
+																					id = "12",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -708,15 +708,15 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "304",
 																					class = "Selector",
+																					id = "304",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "14",
 																								class = "Condition",
+																								id = "14",
 																								properties = {
 																									{
 																										Operator = "NotEqual"
@@ -738,8 +738,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "15",
 																								class = "Action",
+																								id = "15",
 																								properties = {
 																									{
 																										Method = {
@@ -770,22 +770,22 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "455",
 																		class = "Sequence",
+																		id = "455",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "1573",
 																					class = "Selector",
+																					id = "1573",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "450",
 																								class = "Condition",
+																								id = "450",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -815,16 +815,16 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1577",
 																								class = "Sequence",
+																								id = "1577",
 																								properties = {},
 																								attachments = {
 																									{
+																										class = "Precondition",
 																										effector = false,
 																										transition = false,
 																										id = "1578",
 																										precondition = true,
-																										class = "Precondition",
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -859,8 +859,8 @@ local PBT_AutoCombat = {
 																								children = {
 																									{
 																										node = {
-																											id = "1576",
 																											class = "Action",
+																											id = "1576",
 																											properties = {
 																												{
 																													Method = {
@@ -891,15 +891,15 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "517",
 																					class = "IfElse",
+																					id = "517",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "516",
 																								class = "Condition",
+																								id = "516",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -929,8 +929,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "462",
 																								class = "Action",
+																								id = "462",
 																								properties = {
 																									{
 																										Method = {
@@ -958,15 +958,15 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "519",
 																								class = "IfElse",
+																								id = "519",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "452",
 																											class = "Condition",
+																											id = "452",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -996,8 +996,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "518",
 																											class = "Action",
+																											id = "518",
 																											properties = {
 																												{
 																													Method = {
@@ -1025,8 +1025,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "520",
 																											class = "Noop",
+																											id = "520",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -1043,22 +1043,22 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "345",
 																		class = "Sequence",
+																		id = "345",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "319",
 																					class = "And",
+																					id = "319",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "317",
 																								class = "Condition",
+																								id = "317",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1088,15 +1088,15 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "318",
 																								class = "Or",
+																								id = "318",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "320",
 																											class = "Condition",
+																											id = "320",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1123,8 +1123,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "321",
 																											class = "Condition",
+																											id = "321",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1157,8 +1157,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "341",
 																					class = "Assignment",
+																					id = "341",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1185,15 +1185,15 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "338",
 																					class = "IfElse",
+																					id = "338",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "340",
 																								class = "Condition",
+																								id = "340",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1215,22 +1215,22 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "337",
 																								class = "Selector",
+																								id = "337",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "323",
 																											class = "Sequence",
+																											id = "323",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "344",
 																														class = "Assignment",
+																														id = "344",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -1266,8 +1266,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "342",
 																														class = "Condition",
+																														id = "342",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1289,8 +1289,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "343",
 																														class = "Action",
+																														id = "343",
 																														properties = {
 																															{
 																																Method = {
@@ -1327,8 +1327,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "1556",
 																											class = "SelectorProbability",
+																											id = "1556",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1338,8 +1338,8 @@ local PBT_AutoCombat = {
 																											children = {
 																												{
 																													node = {
-																														id = "1544",
 																														class = "DecoratorWeight",
+																														id = "1544",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1354,16 +1354,16 @@ local PBT_AutoCombat = {
 																														children = {
 																															{
 																																node = {
-																																	id = "1555",
 																																	class = "Sequence",
+																																	id = "1555",
 																																	properties = {},
 																																	attachments = {
 																																		{
+																																			class = "Precondition",
 																																			effector = false,
 																																			transition = false,
 																																			id = "104",
 																																			precondition = true,
-																																			class = "Precondition",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -1404,15 +1404,15 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1548",
 																																				class = "Selector",
+																																				id = "1548",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1545",
 																																							class = "Action",
+																																							id = "1545",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1449,8 +1449,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1549",
 																																							class = "Noop",
+																																							id = "1549",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -1461,8 +1461,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1554",
 																																				class = "Action",
+																																				id = "1554",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1493,8 +1493,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1553",
 																														class = "DecoratorWeight",
+																														id = "1553",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1509,16 +1509,16 @@ local PBT_AutoCombat = {
 																														children = {
 																															{
 																																node = {
-																																	id = "1547",
 																																	class = "Sequence",
+																																	id = "1547",
 																																	properties = {},
 																																	attachments = {
 																																		{
+																																			class = "Precondition",
 																																			effector = false,
 																																			transition = false,
 																																			id = "109",
 																																			precondition = true,
-																																			class = "Precondition",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -1559,15 +1559,15 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1551",
 																																				class = "Selector",
+																																				id = "1551",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1546",
 																																							class = "Action",
+																																							id = "1546",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1604,8 +1604,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1552",
 																																							class = "Noop",
+																																							id = "1552",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -1616,8 +1616,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1550",
 																																				class = "Action",
+																																				id = "1550",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1654,8 +1654,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "339",
 																								class = "Assignment",
+																								id = "339",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -1683,15 +1683,15 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "259",
 																		class = "Sequence",
+																		id = "259",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "303",
 																					class = "Condition",
+																					id = "303",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -1718,8 +1718,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "264",
 																					class = "Condition",
+																					id = "264",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -1746,15 +1746,15 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "557",
 																					class = "And",
+																					id = "557",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "553",
 																								class = "Condition",
+																								id = "553",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1784,8 +1784,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "555",
 																								class = "Condition",
+																								id = "555",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1815,8 +1815,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "556",
 																								class = "Condition",
+																								id = "556",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1849,8 +1849,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "266",
 																					class = "Assignment",
+																					id = "266",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1877,22 +1877,22 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "1579",
 																					class = "Selector",
+																					id = "1579",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "309",
 																								class = "IfElse",
+																								id = "309",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "267",
 																											class = "Condition",
+																											id = "267",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1914,15 +1914,15 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "525",
 																											class = "Sequence",
+																											id = "525",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "688",
 																														class = "Action",
+																														id = "688",
 																														properties = {
 																															{
 																																Method = {
@@ -1956,15 +1956,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "293",
 																														class = "Selector",
+																														id = "293",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1543",
 																																	class = "SelectorProbability",
+																																	id = "1543",
 																																	properties = {
 																																		{
 																																			UntilSuccessOrEnd = false
@@ -1974,8 +1974,8 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1531",
 																																				class = "DecoratorWeight",
+																																				id = "1531",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -1990,16 +1990,16 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1542",
 																																							class = "Sequence",
+																																							id = "1542",
 																																							properties = {},
 																																							attachments = {
 																																								{
+																																									class = "Precondition",
 																																									effector = false,
 																																									transition = false,
 																																									id = "104",
 																																									precondition = true,
-																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2040,15 +2040,15 @@ local PBT_AutoCombat = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1535",
 																																										class = "Selector",
+																																										id = "1535",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1532",
 																																													class = "Action",
+																																													id = "1532",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -2085,8 +2085,8 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1536",
 																																													class = "Noop",
+																																													id = "1536",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {}
@@ -2097,8 +2097,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1541",
 																																										class = "Action",
+																																										id = "1541",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2129,8 +2129,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1540",
 																																				class = "DecoratorWeight",
+																																				id = "1540",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -2145,16 +2145,16 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1534",
 																																							class = "Sequence",
+																																							id = "1534",
 																																							properties = {},
 																																							attachments = {
 																																								{
+																																									class = "Precondition",
 																																									effector = false,
 																																									transition = false,
 																																									id = "109",
 																																									precondition = true,
-																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2195,15 +2195,15 @@ local PBT_AutoCombat = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1538",
 																																										class = "Selector",
+																																										id = "1538",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1533",
 																																													class = "Action",
+																																													id = "1533",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -2240,8 +2240,8 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1539",
 																																													class = "Noop",
+																																													id = "1539",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {}
@@ -2252,8 +2252,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1537",
 																																										class = "Action",
+																																										id = "1537",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2287,22 +2287,22 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1581",
 																																	class = "Selector",
+																																	id = "1581",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "269",
 																																				class = "Sequence",
+																																				id = "269",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "275",
 																																							class = "Condition",
+																																							id = "275",
 																																							properties = {
 																																								{
 																																									Operator = "LessEqual"
@@ -2338,8 +2338,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "270",
 																																							class = "Action",
+																																							id = "270",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2376,8 +2376,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1582",
 																																				class = "Action",
+																																				id = "1582",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -2408,8 +2408,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "524",
 																														class = "Action",
+																														id = "524",
 																														properties = {
 																															{
 																																Method = {
@@ -2437,8 +2437,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "310",
 																											class = "Assignment",
+																											id = "310",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2463,8 +2463,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1580",
 																								class = "Noop",
+																								id = "1580",
 																								properties = {},
 																								attachments = {},
 																								children = {}
@@ -2478,15 +2478,15 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "1491",
 																		class = "Sequence",
+																		id = "1491",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "1501",
 																					class = "Condition",
+																					id = "1501",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -2513,8 +2513,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "1513",
 																					class = "Condition",
+																					id = "1513",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -2547,15 +2547,15 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "1511",
 																					class = "And",
+																					id = "1511",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1508",
 																								class = "Condition",
+																								id = "1508",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2585,8 +2585,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1509",
 																								class = "Condition",
+																								id = "1509",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2616,8 +2616,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1510",
 																								class = "Condition",
+																								id = "1510",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2650,8 +2650,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "1492",
 																					class = "Assignment",
+																					id = "1492",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -2678,22 +2678,22 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "1502",
 																					class = "IfElse",
+																					id = "1502",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1514",
 																								class = "Or",
+																								id = "1514",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1494",
 																											class = "Condition",
+																											id = "1494",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2715,8 +2715,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "1515",
 																											class = "Condition",
+																											id = "1515",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2741,29 +2741,29 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1506",
 																								class = "Sequence",
+																								id = "1506",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1500",
 																											class = "Selector",
+																											id = "1500",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1495",
 																														class = "Sequence",
+																														id = "1495",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1504",
 																																	class = "Assignment",
+																																	id = "1504",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -2799,8 +2799,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1497",
 																																	class = "Condition",
+																																	id = "1497",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -2822,8 +2822,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1496",
 																																	class = "Action",
+																																	id = "1496",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2860,8 +2860,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1530",
 																														class = "SelectorProbability",
+																														id = "1530",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -2871,8 +2871,8 @@ local PBT_AutoCombat = {
 																														children = {
 																															{
 																																node = {
-																																	id = "1519",
 																																	class = "DecoratorWeight",
+																																	id = "1519",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -2887,16 +2887,16 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1518",
 																																				class = "Sequence",
+																																				id = "1518",
 																																				properties = {},
 																																				attachments = {
 																																					{
+																																						class = "Precondition",
 																																						effector = false,
 																																						transition = false,
 																																						id = "104",
 																																						precondition = true,
-																																						class = "Precondition",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -2937,15 +2937,15 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1523",
 																																							class = "Selector",
+																																							id = "1523",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1520",
 																																										class = "Action",
+																																										id = "1520",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2982,8 +2982,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1524",
 																																										class = "Noop",
+																																										id = "1524",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -2994,8 +2994,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1525",
 																																							class = "Action",
+																																							id = "1525",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3026,8 +3026,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1529",
 																																	class = "DecoratorWeight",
+																																	id = "1529",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -3042,16 +3042,16 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1522",
 																																				class = "Sequence",
+																																				id = "1522",
 																																				properties = {},
 																																				attachments = {
 																																					{
+																																						class = "Precondition",
 																																						effector = false,
 																																						transition = false,
 																																						id = "109",
 																																						precondition = true,
-																																						class = "Precondition",
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -3092,15 +3092,15 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1527",
 																																							class = "Selector",
+																																							id = "1527",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1521",
 																																										class = "Action",
+																																										id = "1521",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -3137,8 +3137,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1528",
 																																										class = "Noop",
+																																										id = "1528",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -3149,8 +3149,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1526",
 																																							class = "Action",
+																																							id = "1526",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3190,8 +3190,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1503",
 																								class = "Assignment",
+																								id = "1503",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -3219,15 +3219,15 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "624",
 																		class = "Sequence",
+																		id = "624",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "623",
 																					class = "Condition",
+																					id = "623",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -3257,22 +3257,22 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "640",
 																					class = "IfElse",
+																					id = "640",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "641",
 																								class = "And",
+																								id = "641",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "635",
 																											class = "Condition",
+																											id = "635",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -3302,8 +3302,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "642",
 																											class = "Condition",
+																											id = "642",
 																											properties = {
 																												{
 																													Operator = "LessEqual"
@@ -3336,22 +3336,22 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1411",
 																								class = "Selector",
+																								id = "1411",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1412",
 																											class = "Sequence",
+																											id = "1412",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1414",
 																														class = "Action",
+																														id = "1414",
 																														properties = {
 																															{
 																																Method = {
@@ -3397,8 +3397,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1413",
 																														class = "Action",
+																														id = "1413",
 																														properties = {
 																															{
 																																Method = {
@@ -3438,15 +3438,15 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "1419",
 																											class = "Sequence",
+																											id = "1419",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1420",
 																														class = "Condition",
+																														id = "1420",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -3482,15 +3482,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1416",
 																														class = "IfElse",
+																														id = "1416",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1417",
 																																	class = "Condition",
+																																	id = "1417",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -3520,8 +3520,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1418",
 																																	class = "Action",
+																																	id = "1418",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -3579,8 +3579,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1415",
 																																	class = "Action",
+																																	id = "1415",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -3626,15 +3626,15 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "689",
 																								class = "Sequence",
+																								id = "689",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "690",
 																											class = "Assignment",
+																											id = "690",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -3664,22 +3664,22 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "645",
 																											class = "IfElse",
+																											id = "645",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "653",
 																														class = "And",
+																														id = "653",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "636",
 																																	class = "Condition",
+																																	id = "636",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -3701,8 +3701,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "678",
 																																	class = "Condition",
+																																	id = "678",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -3727,15 +3727,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "679",
 																														class = "IfElse",
+																														id = "679",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "652",
 																																	class = "Condition",
+																																	id = "652",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -3757,15 +3757,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "661",
 																																	class = "Sequence",
+																																	id = "661",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "691",
 																																				class = "Compute",
+																																				id = "691",
 																																				properties = {
 																																					{
 																																						Operator = "Add"
@@ -3792,8 +3792,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "659",
 																																				class = "Action",
+																																				id = "659",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3821,8 +3821,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "658",
 																																				class = "Action",
+																																				id = "658",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3880,8 +3880,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "660",
 																																				class = "Action",
+																																				id = "660",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3915,15 +3915,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "680",
 																																	class = "Sequence",
+																																	id = "680",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "682",
 																																				class = "Action",
+																																				id = "682",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3981,8 +3981,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "681",
 																																				class = "Action",
+																																				id = "681",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4025,22 +4025,22 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "664",
 																														class = "Selector",
+																														id = "664",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "627",
 																																	class = "Sequence",
+																																	id = "627",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "677",
 																																				class = "Action",
+																																				id = "677",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4086,8 +4086,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "628",
 																																				class = "Action",
+																																				id = "628",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4127,15 +4127,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "665",
 																																	class = "IfElse",
+																																	id = "665",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "663",
 																																				class = "Condition",
+																																				id = "663",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -4165,8 +4165,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "669",
 																																				class = "Action",
+																																				id = "669",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4224,8 +4224,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "671",
 																																				class = "Action",
+																																				id = "671",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4280,22 +4280,22 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "436",
 																		class = "Selector",
+																		id = "436",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "18",
 																					class = "Selector",
+																					id = "18",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1443",
 																								class = "ReferencedBehavior",
+																								id = "1443",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -4305,22 +4305,22 @@ local PBT_AutoCombat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "goBackDist",
 																												Type = "Self",
+																												Name = "goBackDist",
 																												Value = {
 																													field = "goBackDist"
 																												}
 																											},
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
@@ -4334,22 +4334,22 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "737",
 																								class = "Selector",
+																								id = "737",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "129",
 																											class = "Sequence",
+																											id = "129",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "130",
 																														class = "Condition",
+																														id = "130",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -4371,8 +4371,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "152",
 																														class = "Assignment",
+																														id = "152",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -4417,8 +4417,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "154",
 																														class = "Condition",
+																														id = "154",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -4448,8 +4448,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "728",
 																														class = "Action",
+																														id = "728",
 																														properties = {
 																															{
 																																Method = {
@@ -4492,15 +4492,15 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "158",
 																											class = "Sequence",
+																											id = "158",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "157",
 																														class = "Condition",
+																														id = "157",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -4522,8 +4522,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "156",
 																														class = "Assignment",
+																														id = "156",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -4568,8 +4568,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "159",
 																														class = "Condition",
+																														id = "159",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -4599,8 +4599,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "729",
 																														class = "Action",
+																														id = "729",
 																														properties = {
 																															{
 																																Method = {
@@ -4643,22 +4643,22 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "163",
 																											class = "Sequence",
+																											id = "163",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "166",
 																														class = "And",
+																														id = "166",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "162",
 																																	class = "Condition",
+																																	id = "162",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -4680,8 +4680,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "253",
 																																	class = "Condition",
+																																	id = "253",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -4711,8 +4711,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "161",
 																														class = "Assignment",
+																														id = "161",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -4757,8 +4757,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "164",
 																														class = "Condition",
+																														id = "164",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -4788,8 +4788,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "732",
 																														class = "Action",
+																														id = "732",
 																														properties = {
 																															{
 																																Method = {
@@ -4832,22 +4832,22 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "735",
 																											class = "Sequence",
+																											id = "735",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "745",
 																														class = "Sequence",
+																														id = "745",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1407",
 																																	class = "Condition",
+																																	id = "1407",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -4880,8 +4880,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "749",
 																																	class = "Condition",
+																																	id = "749",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -4917,15 +4917,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "768",
 																														class = "Sequence",
+																														id = "768",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "733",
 																																	class = "Condition",
+																																	id = "733",
 																																	properties = {
 																																		{
 																																			Operator = "LessEqual"
@@ -4947,15 +4947,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "770",
 																																	class = "Selector",
+																																	id = "770",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "771",
 																																				class = "Condition",
+																																				id = "771",
 																																				properties = {
 																																					{
 																																						Operator = "Less"
@@ -4982,8 +4982,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "769",
 																																				class = "Condition",
+																																				id = "769",
 																																				properties = {
 																																					{
 																																						Operator = "GreaterEqual"
@@ -5016,8 +5016,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1153",
 																														class = "Action",
+																														id = "1153",
 																														properties = {
 																															{
 																																Method = {
@@ -5051,8 +5051,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "748",
 																														class = "Action",
+																														id = "748",
 																														properties = {
 																															{
 																																Method = {
@@ -5080,8 +5080,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "767",
 																														class = "Action",
+																														id = "767",
 																														properties = {
 																															{
 																																Method = {
@@ -5112,22 +5112,22 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "772",
 																								class = "Selector",
+																								id = "772",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1280",
 																											class = "Sequence",
+																											id = "1280",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1279",
 																														class = "Condition",
+																														id = "1279",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -5157,15 +5157,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1202",
 																														class = "IfElse",
+																														id = "1202",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1334",
 																																	class = "Condition",
+																																	id = "1334",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -5198,22 +5198,22 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1274",
 																																	class = "Selector",
+																																	id = "1274",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1218",
 																																				class = "Sequence",
+																																				id = "1218",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "781",
 																																							class = "Assignment",
+																																							id = "781",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -5258,8 +5258,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1275",
 																																							class = "Condition",
+																																							id = "1275",
 																																							properties = {
 																																								{
 																																									Operator = "NotEqual"
@@ -5281,15 +5281,15 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1175",
 																																							class = "Sequence",
+																																							id = "1175",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1168",
 																																										class = "Assignment",
+																																										id = "1168",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -5316,8 +5316,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1169",
 																																										class = "Assignment",
+																																										id = "1169",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -5344,15 +5344,15 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1170",
 																																										class = "IfElse",
+																																										id = "1170",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1171",
 																																													class = "Condition",
+																																													id = "1171",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -5374,15 +5374,15 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1172",
 																																													class = "Sequence",
+																																													id = "1172",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "1173",
 																																																class = "Action",
+																																																id = "1173",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5440,8 +5440,8 @@ local PBT_AutoCombat = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "1200",
 																																																class = "Action",
+																																																id = "1200",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5484,8 +5484,8 @@ local PBT_AutoCombat = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "1329",
 																																																class = "Action",
+																																																id = "1329",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5522,15 +5522,15 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1330",
 																																													class = "Sequence",
+																																													id = "1330",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "1201",
 																																																class = "Action",
+																																																id = "1201",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5573,8 +5573,8 @@ local PBT_AutoCombat = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "1331",
 																																																class = "Action",
+																																																id = "1331",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5620,22 +5620,22 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1214",
 																																				class = "Selector",
+																																				id = "1214",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1204",
 																																							class = "Sequence",
+																																							id = "1204",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1208",
 																																										class = "Assignment",
+																																										id = "1208",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -5671,8 +5671,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1209",
 																																										class = "Condition",
+																																										id = "1209",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -5694,8 +5694,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1205",
 																																										class = "Action",
+																																										id = "1205",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5732,15 +5732,15 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1206",
 																																							class = "Sequence",
+																																							id = "1206",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1213",
 																																										class = "DecoratorAlwaysSuccess",
+																																										id = "1213",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -5750,8 +5750,8 @@ local PBT_AutoCombat = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1210",
 																																													class = "SelectorProbability",
+																																													id = "1210",
 																																													properties = {
 																																														{
 																																															UntilSuccessOrEnd = false
@@ -5761,8 +5761,8 @@ local PBT_AutoCombat = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "1211",
 																																																class = "DecoratorWeight",
+																																																id = "1211",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -5777,15 +5777,15 @@ local PBT_AutoCombat = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "1311",
 																																																			class = "Sequence",
+																																																			id = "1311",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "1310",
 																																																						class = "Action",
+																																																						id = "1310",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -5819,8 +5819,8 @@ local PBT_AutoCombat = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						id = "1207",
 																																																						class = "Action",
+																																																						id = "1207",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -5863,8 +5863,8 @@ local PBT_AutoCombat = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "1215",
 																																																class = "DecoratorWeight",
+																																																id = "1215",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -5879,15 +5879,15 @@ local PBT_AutoCombat = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "1313",
 																																																			class = "Sequence",
+																																																			id = "1313",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "1312",
 																																																						class = "Action",
+																																																						id = "1312",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -5921,8 +5921,8 @@ local PBT_AutoCombat = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						id = "1212",
 																																																						class = "Action",
+																																																						id = "1212",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -5971,8 +5971,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1216",
 																																										class = "Action",
+																																										id = "1216",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6006,15 +6006,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1283",
 																																	class = "Sequence",
+																																	id = "1283",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "841",
 																																				class = "DecoratorAlwaysSuccess",
+																																				id = "841",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -6024,22 +6024,22 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "798",
 																																							class = "Sequence",
+																																							id = "798",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "839",
 																																										class = "Selector",
+																																										id = "839",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "786",
 																																													class = "Condition",
+																																													id = "786",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -6066,8 +6066,8 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "787",
 																																													class = "Condition",
+																																													id = "787",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -6097,8 +6097,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "778",
 																																										class = "Action",
+																																										id = "778",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6126,8 +6126,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "783",
 																																										class = "Action",
+																																										id = "783",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6158,22 +6158,22 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "790",
 																																				class = "Selector",
+																																				id = "790",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "791",
 																																							class = "Sequence",
+																																							id = "791",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "796",
 																																										class = "Assignment",
+																																										id = "796",
 																																										properties = {
 																																											{
 																																												CastRight = "false"
@@ -6209,8 +6209,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "797",
 																																										class = "Condition",
+																																										id = "797",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -6232,8 +6232,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "792",
 																																										class = "Action",
+																																										id = "792",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6270,15 +6270,15 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "794",
 																																							class = "Sequence",
+																																							id = "794",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1197",
 																																										class = "DecoratorAlwaysSuccess",
+																																										id = "1197",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -6288,8 +6288,8 @@ local PBT_AutoCombat = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1186",
 																																													class = "SelectorProbability",
+																																													id = "1186",
 																																													properties = {
 																																														{
 																																															UntilSuccessOrEnd = false
@@ -6299,8 +6299,8 @@ local PBT_AutoCombat = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "1187",
 																																																class = "DecoratorWeight",
+																																																id = "1187",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -6315,15 +6315,15 @@ local PBT_AutoCombat = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "1314",
 																																																			class = "Sequence",
+																																																			id = "1314",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "1315",
 																																																						class = "Action",
+																																																						id = "1315",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -6357,8 +6357,8 @@ local PBT_AutoCombat = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						id = "795",
 																																																						class = "Action",
+																																																						id = "795",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -6401,8 +6401,8 @@ local PBT_AutoCombat = {
 																																														},
 																																														{
 																																															node = {
-																																																id = "1188",
 																																																class = "DecoratorWeight",
+																																																id = "1188",
 																																																properties = {
 																																																	{
 																																																		DecorateWhenChildEnds = "false"
@@ -6417,15 +6417,15 @@ local PBT_AutoCombat = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			id = "1316",
 																																																			class = "Sequence",
+																																																			id = "1316",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						id = "1317",
 																																																						class = "Action",
+																																																						id = "1317",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -6459,8 +6459,8 @@ local PBT_AutoCombat = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						id = "1189",
 																																																						class = "Action",
+																																																						id = "1189",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -6509,8 +6509,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "793",
 																																										class = "Action",
+																																										id = "793",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6550,15 +6550,15 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "1351",
 																											class = "Sequence",
+																											id = "1351",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1350",
 																														class = "Condition",
+																														id = "1350",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -6588,22 +6588,22 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "1352",
 																														class = "Selector",
+																														id = "1352",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1353",
 																																	class = "Sequence",
+																																	id = "1353",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1354",
 																																				class = "Condition",
+																																				id = "1354",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -6636,8 +6636,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1356",
 																																				class = "Assignment",
+																																				id = "1356",
 																																				properties = {
 																																					{
 																																						CastRight = "false"
@@ -6682,8 +6682,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1357",
 																																				class = "Condition",
+																																				id = "1357",
 																																				properties = {
 																																					{
 																																						Operator = "NotEqual"
@@ -6705,15 +6705,15 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1365",
 																																				class = "Sequence",
+																																				id = "1365",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1358",
 																																							class = "Assignment",
+																																							id = "1358",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -6740,8 +6740,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1359",
 																																							class = "Assignment",
+																																							id = "1359",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -6768,15 +6768,15 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1360",
 																																							class = "IfElse",
+																																							id = "1360",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1361",
 																																										class = "Condition",
+																																										id = "1361",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -6798,15 +6798,15 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1362",
 																																										class = "Sequence",
+																																										id = "1362",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1363",
 																																													class = "Action",
+																																													id = "1363",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -6864,8 +6864,8 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1366",
 																																													class = "Action",
+																																													id = "1366",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -6908,8 +6908,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1364",
 																																										class = "Action",
+																																										id = "1364",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6958,15 +6958,15 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1371",
 																																	class = "Sequence",
+																																	id = "1371",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1404",
 																																				class = "Condition",
+																																				id = "1404",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -6996,22 +6996,22 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1377",
 																																				class = "IfElse",
+																																				id = "1377",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1376",
 																																							class = "Or",
+																																							id = "1376",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1374",
 																																										class = "Condition",
+																																										id = "1374",
 																																										properties = {
 																																											{
 																																												Operator = "Less"
@@ -7033,8 +7033,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1375",
 																																										class = "Condition",
+																																										id = "1375",
 																																										properties = {
 																																											{
 																																												Operator = "Greater"
@@ -7059,15 +7059,15 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1378",
 																																							class = "Sequence",
+																																							id = "1378",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1379",
 																																										class = "Action",
+																																										id = "1379",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -7125,8 +7125,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1380",
 																																										class = "Action",
+																																										id = "1380",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -7169,8 +7169,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1381",
 																																							class = "Action",
+																																							id = "1381",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -7206,11 +7206,11 @@ local PBT_AutoCombat = {
 																																							},
 																																							attachments = {
 																																								{
+																																									class = "Precondition",
 																																									effector = false,
 																																									transition = false,
 																																									id = "356",
 																																									precondition = true,
-																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -7245,22 +7245,22 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1383",
 																																	class = "Sequence",
+																																	id = "1383",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1385",
 																																				class = "And",
+																																				id = "1385",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1386",
 																																							class = "Condition",
+																																							id = "1386",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -7293,8 +7293,8 @@ local PBT_AutoCombat = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "1401",
 																																							class = "Condition",
+																																							id = "1401",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -7327,8 +7327,8 @@ local PBT_AutoCombat = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "1388",
 																																				class = "DecoratorAlwaysSuccess",
+																																				id = "1388",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -7338,23 +7338,23 @@ local PBT_AutoCombat = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "1396",
 																																							class = "Sequence",
+																																							id = "1396",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "1390",
 																																										class = "Sequence",
+																																										id = "1390",
 																																										properties = {},
 																																										attachments = {
 																																											{
+																																												class = "Effector",
 																																												effector = true,
 																																												transition = false,
 																																												id = "1288",
 																																												precondition = false,
-																																												class = "Effector",
 																																												properties = {
 																																													{
 																																														Operator = "Invalid"
@@ -7381,8 +7381,8 @@ local PBT_AutoCombat = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1389",
 																																													class = "Action",
+																																													id = "1389",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -7410,15 +7410,15 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1395",
 																																										class = "Selector",
+																																										id = "1395",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "1393",
 																																													class = "Condition",
+																																													id = "1393",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -7445,8 +7445,8 @@ local PBT_AutoCombat = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "1403",
 																																													class = "Condition",
+																																													id = "1403",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -7476,8 +7476,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1391",
 																																										class = "Action",
+																																										id = "1391",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -7505,8 +7505,8 @@ local PBT_AutoCombat = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "1392",
 																																										class = "Action",
+																																										id = "1392",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -7540,16 +7540,16 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "1368",
 																																	class = "Sequence",
+																																	id = "1368",
 																																	properties = {},
 																																	attachments = {
 																																		{
+																																			class = "Effector",
 																																			effector = true,
 																																			transition = false,
 																																			id = "1288",
 																																			precondition = false,
-																																			class = "Effector",
 																																			properties = {
 																																				{
 																																					Operator = "Invalid"
@@ -7576,8 +7576,8 @@ local PBT_AutoCombat = {
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "1369",
 																																				class = "Action",
+																																				id = "1369",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -7611,8 +7611,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "1332",
 																											class = "DecoratorAlwaysFailure",
+																											id = "1332",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -7622,8 +7622,8 @@ local PBT_AutoCombat = {
 																											children = {
 																												{
 																													node = {
-																														id = "1327",
 																														class = "Noop",
+																														id = "1327",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -7637,8 +7637,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1152",
 																								class = "ReferencedBehavior",
+																								id = "1152",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -7648,148 +7648,148 @@ local PBT_AutoCombat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "tShow50PCBubble",
 																												Type = "Self",
+																												Name = "tShow50PCBubble",
 																												Value = {
 																													field = "tShow50PCBubble"
 																												}
 																											},
 																											{
-																												Name = "tShow20PCBubble",
 																												Type = "Self",
+																												Name = "tShow20PCBubble",
 																												Value = {
 																													field = "tShow20PCBubble"
 																												}
 																											},
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentEP",
 																												Type = "Self",
+																												Name = "CurrentEP",
 																												Value = {
 																													field = "CurrentEP"
 																												}
 																											},
 																											{
-																												Name = "CurrentHpPercent",
 																												Type = "Self",
+																												Name = "CurrentHpPercent",
 																												Value = {
 																													field = "CurrentHpPercent"
 																												}
 																											},
 																											{
-																												Name = "Weight_JumpBack",
 																												Type = "Self",
+																												Name = "Weight_JumpBack",
 																												Value = {
 																													field = "Weight_JumpBack"
 																												}
 																											},
 																											{
-																												Name = "Weight_RunBack",
 																												Type = "Self",
+																												Name = "Weight_RunBack",
 																												Value = {
 																													field = "Weight_RunBack"
 																												}
 																											},
 																											{
-																												Name = "Weight_Skill",
 																												Type = "Self",
+																												Name = "Weight_Skill",
 																												Value = {
 																													field = "Weight_Skill"
 																												}
 																											},
 																											{
-																												Name = "Weight_CommonAttack",
 																												Type = "Self",
+																												Name = "Weight_CommonAttack",
 																												Value = {
 																													field = "Weight_CommonAttack"
 																												}
 																											},
 																											{
-																												Name = "Weight_NothingToDo",
 																												Type = "Self",
+																												Name = "Weight_NothingToDo",
 																												Value = {
 																													field = "Weight_NothingToDo"
 																												}
 																											},
 																											{
-																												Name = "maxSkillDist",
 																												Type = "Self",
+																												Name = "maxSkillDist",
 																												Value = {
 																													field = "maxSkillDist"
 																												}
 																											},
 																											{
-																												Name = "skillStopDist",
 																												Type = "Self",
+																												Name = "skillStopDist",
 																												Value = {
 																													field = "skillStopDist"
 																												}
 																											},
 																											{
-																												Name = "goBackDist",
 																												Type = "Self",
+																												Name = "goBackDist",
 																												Value = {
 																													field = "goBackDist"
 																												}
 																											},
 																											{
-																												Name = "tNewTargetForCatchMode",
 																												Type = "Self",
+																												Name = "tNewTargetForCatchMode",
 																												Value = {
 																													field = "tNewTargetForCatchMode"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "tAngryPrepare",
 																												Type = "Self",
+																												Name = "tAngryPrepare",
 																												Value = {
 																													field = "tAngryPrepare"
 																												}
 																											},
 																											{
-																												Name = "tDrowningDepth",
 																												Type = "Self",
+																												Name = "tDrowningDepth",
 																												Value = {
 																													field = "tDrowningDepth"
 																												}
 																											},
 																											{
-																												Name = "tFlyHeight",
 																												Type = "Self",
+																												Name = "tFlyHeight",
 																												Value = {
 																													field = "tFlyHeight"
 																												}
 																											},
 																											{
-																												Name = "tVerticalDistToTgt",
 																												Type = "Self",
+																												Name = "tVerticalDistToTgt",
 																												Value = {
 																													field = "tVerticalDistToTgt"
 																												}
 																											},
 																											{
-																												Name = "tSkillPlan",
 																												Type = "Self",
+																												Name = "tSkillPlan",
 																												Value = {
 																													field = "tSkillPlan"
 																												}
 																											},
 																											{
-																												Name = "tSkillUsed",
 																												Type = "Self",
+																												Name = "tSkillUsed",
 																												Value = {
 																													field = "tSkillUsed"
 																												}
@@ -7803,8 +7803,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "1453",
 																								class = "ReferencedBehavior",
+																								id = "1453",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -7814,15 +7814,15 @@ local PBT_AutoCombat = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
@@ -7839,22 +7839,22 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "442",
 																					class = "IfElse",
+																					id = "442",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "445",
 																								class = "And",
+																								id = "445",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "417",
 																											class = "Condition",
+																											id = "417",
 																											properties = {
 																												{
 																													Operator = "Greater"
@@ -7876,8 +7876,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "402",
 																											class = "Condition",
+																											id = "402",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -7907,8 +7907,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "415",
 																											class = "Condition",
+																											id = "415",
 																											properties = {
 																												{
 																													Operator = "Less"
@@ -7933,22 +7933,22 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "584",
 																								class = "Sequence",
+																								id = "584",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "593",
 																											class = "IfElse",
+																											id = "593",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "592",
 																														class = "Condition",
+																														id = "592",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -7970,15 +7970,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "596",
 																														class = "Sequence",
+																														id = "596",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "605",
 																																	class = "Action",
+																																	id = "605",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -8036,8 +8036,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "604",
 																																	class = "Assignment",
+																																	id = "604",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -8062,8 +8062,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "594",
 																														class = "Noop",
+																														id = "594",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -8074,8 +8074,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "599",
 																											class = "Condition",
+																											id = "599",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -8111,8 +8111,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "595",
 																											class = "Action",
+																											id = "595",
 																											properties = {
 																												{
 																													Method = {
@@ -8146,15 +8146,15 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "601",
 																											class = "IfElse",
+																											id = "601",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "602",
 																														class = "Condition",
+																														id = "602",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -8176,15 +8176,15 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "603",
 																														class = "Sequence",
+																														id = "603",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "597",
 																																	class = "Action",
+																																	id = "597",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -8224,8 +8224,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "600",
 																																	class = "Assignment",
+																																	id = "600",
 																																	properties = {
 																																		{
 																																			CastRight = "false"
@@ -8250,8 +8250,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "598",
 																														class = "Noop",
+																														id = "598",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -8262,22 +8262,22 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "589",
 																											class = "Selector",
+																											id = "589",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "588",
 																														class = "Sequence",
+																														id = "588",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "590",
 																																	class = "Condition",
+																																	id = "590",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -8304,8 +8304,8 @@ local PBT_AutoCombat = {
 																															},
 																															{
 																																node = {
-																																	id = "586",
 																																	class = "Action",
+																																	id = "586",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -8351,8 +8351,8 @@ local PBT_AutoCombat = {
 																												},
 																												{
 																													node = {
-																														id = "587",
 																														class = "Action",
+																														id = "587",
 																														properties = {
 																															{
 																																Method = {
@@ -8398,8 +8398,8 @@ local PBT_AutoCombat = {
 																									},
 																									{
 																										node = {
-																											id = "591",
 																											class = "Action",
+																											id = "591",
 																											properties = {
 																												{
 																													Method = {
@@ -8439,15 +8439,15 @@ local PBT_AutoCombat = {
 										},
 										{
 											node = {
-												id = "1348",
 												class = "Sequence",
+												id = "1348",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "1349",
 															class = "DecoratorAlwaysSuccess",
+															id = "1349",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -8457,15 +8457,15 @@ local PBT_AutoCombat = {
 															children = {
 																{
 																	node = {
-																		id = "1346",
 																		class = "Sequence",
+																		id = "1346",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "98",
 																					class = "Condition",
+																					id = "98",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -8492,8 +8492,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "99",
 																					class = "Assignment",
+																					id = "99",
 																					properties = {
 																						{
 																							CastRight = "true"
@@ -8515,8 +8515,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "94",
 																					class = "Condition",
+																					id = "94",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -8543,8 +8543,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "95",
 																					class = "Assignment",
+																					id = "95",
 																					properties = {
 																						{
 																							CastRight = "true"
@@ -8572,29 +8572,29 @@ local PBT_AutoCombat = {
 													},
 													{
 														node = {
-															id = "80",
 															class = "Selector",
+															id = "80",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "87",
 																		class = "Sequence",
+																		id = "87",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "100",
 																					class = "And",
+																					id = "100",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "101",
 																								class = "Condition",
+																								id = "101",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -8621,8 +8621,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "102",
 																								class = "Condition",
+																								id = "102",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -8647,8 +8647,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "93",
 																					class = "Action",
+																					id = "93",
 																					properties = {
 																						{
 																							Method = {
@@ -8682,8 +8682,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "92",
 																					class = "Assignment",
+																					id = "92",
 																					properties = {
 																						{
 																							CastRight = "true"
@@ -8708,22 +8708,22 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "89",
 																		class = "Sequence",
+																		id = "89",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "103",
 																					class = "And",
+																					id = "103",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "104",
 																								class = "Condition",
+																								id = "104",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -8750,8 +8750,8 @@ local PBT_AutoCombat = {
 																						},
 																						{
 																							node = {
-																								id = "105",
 																								class = "Condition",
+																								id = "105",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -8776,8 +8776,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "96",
 																					class = "Action",
+																					id = "96",
 																					properties = {
 																						{
 																							Method = {
@@ -8811,8 +8811,8 @@ local PBT_AutoCombat = {
 																			},
 																			{
 																				node = {
-																					id = "97",
 																					class = "Assignment",
+																					id = "97",
 																					properties = {
 																						{
 																							CastRight = "true"
@@ -8837,8 +8837,8 @@ local PBT_AutoCombat = {
 																},
 																{
 																	node = {
-																		id = "91",
 																		class = "Noop",
+																		id = "91",
 																		properties = {},
 																		attachments = {},
 																		children = {}

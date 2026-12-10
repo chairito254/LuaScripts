@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MonthCard\\MonthCardSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\MonthCard\\MonthCardSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -134,7 +134,7 @@ function MonthCardSystem:refreshDailyPopupQueue()
 	local tips = pg.global.ui.tips
 
 	if tips and tips.dispatcher then
-		tips.dispatcher:refreshMonthCardPopup()
+		tips.dispatcher:syncCdnConfig()
 	end
 end
 

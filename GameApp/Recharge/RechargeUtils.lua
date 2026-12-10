@@ -1,13 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Recharge\\RechargeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Recharge\\RechargeUtils.lua
 
 local RechargeConst = require("GameApp.Recharge.RechargeConst")
 local StringEx = require("Core.Framework.String")
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local RechargeData = require("Data.shopmall_recharge_data")
+local ShopmallGiftData = require("Data.shopmall_gift_data")
 local UIConst = require("Const.UIConst")
 local logger = require("Core.Log.LoggerManager").getLogger("RechargeCtrl")
 local ItemConst = require("Common.Const.ItemConst")
 local CommonSwitch = require("Common.CommonSwitch")
+local NoticeDef = require("Common.NoticeDef")
 local ClientUtils = require("Utils.ClientUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ShopConstantData = require("Data.shopmall_constant_data")
@@ -142,8 +144,18 @@ function RechargeUtils.openJapanLegalInfo(addressKey)
 	pg.global.sdkManager:openUrl("RechargeUtils", "ShopConstantData." .. addressKey, address)
 end
 
+function RechargeUtils.getPayProductsTable()
+	local recharge = pg.game and pg.game.recharge
+
+	if recharge then
+		recharge:tryInitFunStore()
+	end
+
+	return csSDKManager:GetPayProductsTable()
+end
+
 function RechargeUtils.getSDKProductInfo(productId)
-	local products = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local products = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	if not products then
 		return nil
@@ -160,7 +172,7 @@ end
 
 function RechargeUtils.getAllSDKProducts()
 	local result = {}
-	local products = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local products = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	if not products then
 		return result
@@ -208,7 +220,7 @@ function RechargeUtils.getProductConfigInfo(productId)
 end
 
 function RechargeUtils.isEmptyStore()
-	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	for k, v in pairs(allsdkProducts) do
 		return false
@@ -218,7 +230,7 @@ function RechargeUtils.isEmptyStore()
 end
 
 function RechargeUtils.getAllProductRechargeDisplayInfo()
-	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	logger:info("RechargeUtils getAllProductRechargeDisplayInfo = %s", inspect(allsdkProducts))
 
@@ -254,8 +266,6 @@ end
 
 function RechargeUtils.openQuickPay(args)
 	if not CommonSwitch.ShopMall_Recharge then
-		local NoticeDef = require("Common.NoticeDef")
-
 		pg.global.showBubbleMessage(NoticeDef.HOME_REDEEM_LACK)
 
 		return
@@ -281,6 +291,12 @@ function RechargeUtils.openQuickPay(args)
 	end
 
 	if needCount <= hadCount then
+		return
+	end
+
+	if pg.space and pg.space:isRogueEnv() then
+		pg.global.showBubbleMessageById(NoticeDef.SHOP_BUY_COSTITEM_NOT_ENOUGH)
+
 		return
 	end
 
@@ -348,7 +364,7 @@ end
 function RechargeUtils.getProductsInfo(rechargeType, gearType)
 	rechargeType = rechargeType or RechargeConst.RECHARGE_TYPE.MONTHCAR
 
-	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or csSDKManager:GetPayProductsTable()
+	local allsdkProducts = UNITY_EDITOR and RechargeUtils.getTestSDKProducts() or RechargeUtils.getPayProductsTable()
 
 	if not allsdkProducts then
 		return nil
@@ -366,6 +382,35 @@ function RechargeUtils.getProductsInfo(rechargeType, gearType)
 			}
 
 			return data
+		end
+	end
+end
+
+function RechargeUtils.getGiftPackProductInfo(giftPackId)
+	local giftData = ShopmallGiftData[giftPackId]
+
+	if not giftData or giftData.giftPackType ~= 4 then
+		return nil
+	end
+
+	local relatedCashTier = giftData.relatedCashTier
+
+	if not relatedCashTier then
+		logger:error("getGiftPackProductInfo missing relatedCashTier, giftPackId=%s", giftPackId)
+
+		return nil
+	end
+
+	for _, info in pairs(RechargeUtils.getAllSDKProducts()) do
+		local cfg, id = RechargeUtils.getProductConfigInfo(info.product_id)
+
+		if cfg and cfg.type == relatedCashTier[1] and cfg.giftPackId == relatedCashTier[2] then
+			return {
+				productId = info.product_id,
+				packageId = id,
+				cfgInfo = cfg,
+				sdkInfo = info
+			}
 		end
 	end
 end
@@ -458,113 +503,123 @@ function RechargeUtils.getTestSDKProducts()
 	local sdkProducts = {
 		{
 			amount = "6.00",
+			channel_product_id = "com.x.yimoo.1.1.6",
 			description = "6个元宝(测试数据)",
-			price = "CNY6.00",
-			displayName = "6元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.6",
+			price = "CNY6.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.6"
+			displayName = "6元宝(测试数据)"
 		},
 		{
 			amount = "30.00",
+			channel_product_id = "com.x.yimoo.1.1.30",
 			description = "30个元宝(测试数据)",
-			price = "CNY30.00",
-			displayName = "30元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.30",
+			price = "CNY30.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.30"
+			displayName = "30元宝(测试数据)"
 		},
 		{
 			amount = "98.00",
+			channel_product_id = "com.x.yimoo.1.1.98",
 			description = "98个元宝(测试数据)",
-			price = "CNY98.00",
-			displayName = "98元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.98",
+			price = "CNY98.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.98"
+			displayName = "98元宝(测试数据)"
 		},
 		{
 			amount = "198.00",
+			channel_product_id = "com.x.yimoo.1.1.1980",
 			description = "198个元宝(测试数据)",
-			price = "CNY198.00",
-			displayName = "198元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.1980",
+			price = "CNY198.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.1980"
+			displayName = "198元宝(测试数据)"
 		},
 		{
 			amount = "328.00",
+			channel_product_id = "com.x.yimoo.1.1.3280",
 			description = "328个元宝(测试数据)",
-			price = "CNY328.00",
-			displayName = "328元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.3280",
+			price = "CNY328.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.3280"
+			displayName = "328元宝(测试数据)"
 		},
 		{
 			amount = "648.00",
+			channel_product_id = "com.x.yimoo.1.1.6480",
 			description = "648个元宝(测试数据)",
-			price = "CNY648.00",
-			displayName = "648元宝(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.1.6480",
+			price = "CNY648.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.1.6480"
+			displayName = "648元宝(测试数据)"
 		},
 		{
 			amount = "30.00",
+			channel_product_id = "com.x.yimoo.1.2.30",
 			description = "月卡(测试数据)",
-			price = "CNY30.00",
-			displayName = "月卡(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.2.30",
+			price = "CNY30.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.2.30"
+			displayName = "月卡(测试数据)"
 		},
 		{
 			amount = "30.00",
+			channel_product_id = "com.x.aniimos.gppay.30",
 			description = "海外测试月卡(测试数据)",
-			price = "CNY30.00",
-			displayName = "海外测试月卡(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.aniimos.gppay.30",
+			price = "CNY30.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.aniimos.gppay.30"
+			displayName = "海外测试月卡(测试数据)"
 		},
 		{
 			amount = "68.00",
+			channel_product_id = "com.x.yimoo.1.3.68",
 			description = "战令礼包(测试数据)",
-			price = "CNY68.00",
-			displayName = "战令礼包(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.3.68",
+			price = "CNY68.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.3.68"
+			displayName = "战令礼包(测试数据)"
 		},
 		{
 			amount = "128.00",
+			channel_product_id = "com.x.yimoo.1.3.128",
 			description = "同行随从礼包(测试数据)",
-			price = "CNY128.00",
-			displayName = "同行随从礼包(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.3.128",
+			price = "CNY128.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.3.128"
+			displayName = "同行随从礼包(测试数据)"
 		},
 		{
 			amount = "60.00",
+			channel_product_id = "com.x.yimoo.1.3.60",
 			description = "商品来自SDK(测试数据)",
-			price = "CNY60.00",
-			displayName = "商品来自SDK(测试数据)",
-			currency_symbol = "￥",
 			product_id = "com.x.yimoo.1.3.60",
+			price = "CNY60.00",
+			currency_symbol = "￥",
 			currency = "CNY",
-			channel_product_id = "com.x.yimoo.1.3.60"
+			displayName = "商品来自SDK(测试数据)"
+		},
+		{
+			amount = "6.00",
+			channel_product_id = "com.x.yimmo.tongyong.2.4.6",
+			description = "直购礼包(测试数据)",
+			product_id = "com.x.yimmo.tongyong.2.4.6",
+			price = "CNY6.00",
+			currency_symbol = "￥",
+			currency = "CNY",
+			displayName = "直购礼包(测试数据)"
 		}
 	}
 

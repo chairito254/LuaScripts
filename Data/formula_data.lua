@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\formula_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\formula_data.lua
 
 local data = {
 	{
@@ -557,6 +557,33 @@ local data = {
 			end
 		end
 	},
+	[1128] = {
+		formula = function(type, T1, T2, T_env, alpha, sita)
+			local C_fire1 = 96
+			local C_fire2 = 96
+			local C_ice1 = 96
+			local C_ice2 = 96
+			local beta_fire1 = 0
+			local beta_fire2 = 0
+			local beta_ice1 = 0
+			local beta_ice2 = 0
+			local result = 0
+
+			if type == 1 then
+				if T1 <= T_env then
+					result = (T_env - T1) * beta_fire1 * alpha / sita + C_fire1 * alpha / sita
+				elseif T_env <= T2 then
+					result = (T_env - T2) * beta_fire2 * alpha / sita + C_fire2 * alpha / sita
+				end
+			elseif T_env <= T1 then
+				result = (T1 - T_env) * beta_ice1 * alpha / sita + C_ice1 * alpha / sita
+			elseif T2 <= T_env then
+				result = (T2 - T_env) * beta_ice2 * alpha / sita + C_ice2 * alpha / sita
+			end
+
+			return result
+		end
+	},
 	[1129] = {
 		formula = function(result, difficulty, enemy, boss)
 			local stage
@@ -835,10 +862,10 @@ local data = {
 				{
 					{
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -947,30 +974,30 @@ local data = {
 							},
 							waves = {
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 1,
 									weight = 1,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 700034
 								}
 							}
 						},
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
@@ -1028,32 +1055,32 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								}
 							}
 						}
 					},
 					{
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1162,39 +1189,39 @@ local data = {
 							},
 							waves = {
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 2,
 									weight = 2,
-									itemId = 700034,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 700034
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 700034
 								}
 							}
 						},
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
@@ -1252,41 +1279,41 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								}
 							}
 						}
 					},
 					{
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1395,48 +1422,48 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 2,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 2,
+									itemId = 700034
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 2,
 									weight = 4,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 3,
-									itemId = 700034,
 									qualityLeapChance = 0.7,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 3,
+									itemId = 700034
 								},
 								{
-									baseQuality = 2,
-									weight = 2,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 2,
+									itemId = 2
 								}
 							}
 						},
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
@@ -1494,50 +1521,50 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 1,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 1,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 2,
 									weight = 2,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								}
 							}
 						}
 					},
 					{
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								2
@@ -1646,57 +1673,57 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 10,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 10,
+									itemId = 700034
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 2,
 									weight = 20,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 15,
-									itemId = 700034,
+									itemId = 700034
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 10,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								},
 								{
-									baseQuality = 3,
-									weight = 25,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 3,
+									weight = 25,
+									itemId = 700034
 								}
 							}
 						},
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.4,
-							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
@@ -1754,58 +1781,58 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 2,
-									weight = 1,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 1,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 2,
 									weight = 1,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 1,
+									itemId = 2
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 2,
 									weight = 2,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 2.5,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 2.5,
+									itemId = 2
 								},
 								{
-									baseQuality = 2,
-									weight = 2.5,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 2,
+									weight = 2.5,
+									itemId = 2
 								}
 							}
 						}
@@ -1814,10 +1841,10 @@ local data = {
 				{
 					[4] = {
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.7,
-							waveJitter = 0.2,
 							rewardOrder = {
 								700034,
 								110908,
@@ -1941,66 +1968,66 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 3,
-									weight = 1,
-									itemId = 700034,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 3,
 									weight = 1,
-									itemId = 2,
+									itemId = 700034
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 3,
+									weight = 1,
+									itemId = 2
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 6,
 									weight = 1,
-									itemId = 110908,
+									itemId = 110908
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 3,
 									weight = 1,
-									itemId = 700034,
+									itemId = 700034
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 3,
 									weight = 1,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 6,
 									weight = 1,
-									itemId = 110908,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 110908
 								}
 							}
 						},
 						{
+							waveJitter = 0.2,
 							defaultPointMax = 5,
 							defaultPointMin = 2,
 							qualityLeapChance = 0.7,
-							waveJitter = 0.2,
 							rewardOrder = {
 								2
 							},
@@ -2058,58 +2085,58 @@ local data = {
 							},
 							waves = {
 								{
-									baseQuality = 3,
-									weight = 1.5,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 3,
 									weight = 1.5,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
-								},
-								{
+									pointMin = false,
 									baseQuality = 3,
 									weight = 1.5,
-									itemId = 2,
+									itemId = 2
+								},
+								{
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 3,
+									weight = 1.5,
+									itemId = 2
 								},
 								{
+									qualityLeapChance = false,
+									splitJitter = 0.2,
+									pointMax = false,
+									pointMin = false,
 									baseQuality = 3,
 									weight = 2,
-									itemId = 2,
-									qualityLeapChance = false,
-									splitJitter = 0.2,
-									pointMax = false,
-									pointMin = false
+									itemId = 2
 								},
 								{
-									baseQuality = 3,
-									weight = 2.5,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 3,
+									weight = 2.5,
+									itemId = 2
 								},
 								{
-									baseQuality = 3,
-									weight = 2.5,
-									itemId = 2,
 									qualityLeapChance = false,
 									splitJitter = 0.2,
 									pointMax = false,
-									pointMin = false
+									pointMin = false,
+									baseQuality = 3,
+									weight = 2.5,
+									itemId = 2
 								}
 							}
 						}
@@ -2310,8 +2337,8 @@ local data = {
 
 				for pointIndex = 1, pointCount do
 					pointEntries[pointIndex] = {
-						minimum = 1,
-						weight = 1
+						weight = 1,
+						minimum = 1
 					}
 				end
 
@@ -2457,24 +2484,24 @@ local data = {
 			local evoEV = evoEVTable[evoStage] or 0
 			local levelMilestones = {
 				{
-					points = 5,
-					level = 45
+					level = 45,
+					points = 5
 				},
 				{
-					points = 10,
-					level = 55
+					level = 55,
+					points = 10
 				},
 				{
-					points = 10,
-					level = 60
+					level = 60,
+					points = 10
 				},
 				{
-					points = 12,
-					level = 65
+					level = 65,
+					points = 12
 				},
 				{
-					points = 15,
-					level = 70
+					level = 70,
+					points = 15
 				}
 			}
 			local levelEV = 0
@@ -2503,7 +2530,7 @@ local data = {
 		end
 	},
 	[3001] = {
-		formula = function(atk, def, bpAtk, casterLevel, instantDamageV, instantDmgRate, power, additionDamageV, epDamageRate, elementDamageFactor, criticalDamageRatio, elementDamageAddRatio, sameElementDamageRatio, abilityAdvantageRatio, instantDamageFix, takenDmgIncRateV, takenDmgDecRateV, takenDmgDecFix, dmgBreakAddRatio, finalTakenDmgIncRateV, finalTakenDmgDecRateV, skillDamageRatio, pvpDmg, playTakenDmgIncRateV, playTakenDmgDecRateV, allTakenDmgIncRateV, allTakenDmgDecRateV, oneTakenDmgIncRateV, oneTakenDmgDecRateV, lvModifyDmgIncFixRate, lvModifyDmgIncDecRate, robEggDmg, isPvp)
+		formula = function(atk, def, bpAtk, casterLevel, instantDamageV, instantDmgRate, power, additionDamageV, epDamageRate, elementDamageFactor, criticalDamageRatio, elementDamageAddRatio, sameElementDamageRatio, abilityAdvantageRatio, instantDamageFix, takenDmgIncRateV, takenDmgDecRateV, takenDmgDecFix, dmgBreakAddRatio, finalTakenDmgIncRateV, finalTakenDmgDecRateV, skillDamageRatio, pvpDmg, playTakenDmgIncRateV, playTakenDmgDecRateV, allTakenDmgIncRateV, allTakenDmgDecRateV, oneTakenDmgIncRateV, oneTakenDmgDecRateV, lvModifyDmgIncFixRate, lvModifyDmgIncDecRate, robEggDmg, cpModifyDmgIncFixRate, cpModifyDmgIncDecRate, isPvp)
 			local pvpFactor = 1
 
 			if isPvp == 1 then
@@ -2512,7 +2539,7 @@ local data = {
 
 			local finalAtk = math.max(atk, 0)
 
-			return math.max((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(3, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * math.max(0.2, 1 + finalTakenDmgIncRateV - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) + (instantDamageFix - takenDmgDecFix), 0) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate) * robEggDmg
+			return math.max((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(4, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * math.max(0.2, 1 + finalTakenDmgIncRateV - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) + (instantDamageFix - takenDmgDecFix), 0) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate) * (1 + cpModifyDmgIncFixRate) * math.max(0.2, 1 - cpModifyDmgIncDecRate) * robEggDmg
 		end
 	},
 	[3002] = {
@@ -2897,10 +2924,10 @@ local data = {
 		end
 	},
 	[3023] = {
-		formula = function(dmgPercent, bpAtkCur, bpDefCur, bpDamFixRate, bpRate, bpAtkRatio, bpReduceRate, bpAddRatio, instantDamageV, instantDmgRate, power, bpPower, additionDamageV, epDamageRate, elementDamageFactor, criticalDamageRatio, elementDamageAddRatio, sameElementDamageRatio, abilityAdvantageRatio, instantDamageFix, takenDmgIncRateV, takenDmgDecRateV, takenDmgDecFix, dmgBreakAddRatio, finalTakenDmgIncRateV, finalTakenDmgDecRateV, skillDamageRatio, pvpDmg, playTakenDmgIncRateV, playTakenDmgDecRateV, allTakenDmgIncRateV, allTakenDmgDecRateV, oneTakenDmgIncRateV, oneTakenDmgDecRateV, lvModifyDmgIncFixRate, lvModifyDmgIncDecRate, robEggDmg, playBp, isPvp)
+		formula = function(dmgPercent, bpAtkCur, bpDefCur, bpDamFixRate, bpRate, bpAtkRatio, bpReduceRate, bpAddRatio, instantDamageV, instantDmgRate, power, bpPower, additionDamageV, epDamageRate, elementDamageFactor, criticalDamageRatio, elementDamageAddRatio, sameElementDamageRatio, abilityAdvantageRatio, instantDamageFix, takenDmgIncRateV, takenDmgDecRateV, takenDmgDecFix, dmgBreakAddRatio, finalTakenDmgIncRateV, finalTakenDmgDecRateV, skillDamageRatio, pvpDmg, playTakenDmgIncRateV, playTakenDmgDecRateV, allTakenDmgIncRateV, allTakenDmgDecRateV, oneTakenDmgIncRateV, oneTakenDmgDecRateV, lvModifyDmgIncFixRate, lvModifyDmgIncDecRate, robEggDmg, playBp, cpModifyDmgIncFixRate, cpModifyDmgIncDecRate, isPvp)
 			local result
 
-			result = math.max((bpAtkCur - bpDefCur) * (instantDamageV + instantDmgRate * power / 10) * bpRate * bpDamFixRate * bpAtkRatio * math.max(0.2, bpAddRatio + bpReduceRate - 1) * math.max(1, elementDamageFactor) * abilityAdvantageRatio * math.min(3, criticalDamageRatio) * elementDamageAddRatio * epDamageRate * (1 + playBp), 0) * math.pow(robEggDmg, 0.5) * math.pow((1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate), 0.5)
+			result = math.max((bpAtkCur - bpDefCur) * (instantDamageV + instantDmgRate * power / 10) * bpRate * bpDamFixRate * bpAtkRatio * math.max(0.2, bpAddRatio + bpReduceRate - 1) * math.max(1, elementDamageFactor) * abilityAdvantageRatio * math.min(4, criticalDamageRatio) * elementDamageAddRatio * epDamageRate * (1 + playBp), 0) * math.pow(robEggDmg, 0.5) * math.pow((1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate), 0.5) * math.pow((1 + cpModifyDmgIncFixRate) * math.max(0.2, 1 - cpModifyDmgIncDecRate), 0.5)
 
 			return result
 		end
@@ -3671,7 +3698,7 @@ local data = {
 
 			local finalAtk = math.max(atk, 0.9 * bpAtk)
 
-			return math.max(((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(3, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * (1 + finalTakenDmgIncRateV) * (1 - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) + (instantDamageFix - takenDmgDecFix)) * eggUse, 0.05) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate)
+			return math.max(((math.max(finalAtk - def, 0.1 * finalAtk) * (instantDamageV + instantDmgRate * power / 10) + additionDamageV) * elementDamageFactor * sameElementDamageRatio * abilityAdvantageRatio * epDamageRate * elementDamageAddRatio * skillDamageRatio * math.min(4, criticalDamageRatio) * math.max(0.2, 1 + takenDmgIncRateV - takenDmgDecRateV) * dmgBreakAddRatio * math.max(0.2, pvpDmg) * (1 + finalTakenDmgIncRateV) * (1 - finalTakenDmgDecRateV) * math.max(0.2, 1 + allTakenDmgIncRateV) * math.max(0.2, 1 - allTakenDmgDecRateV) * math.max(0.2, 1 + oneTakenDmgIncRateV) * math.max(0.2, 1 - oneTakenDmgDecRateV) + (instantDamageFix - takenDmgDecFix)) * eggUse, 0.05) * pvpFactor * math.max(0.2, 1 + playTakenDmgIncRateV) * math.max(0.2, 1 - playTakenDmgDecRateV) * (1 + lvModifyDmgIncFixRate) * math.max(0.2, 1 - lvModifyDmgIncDecRate)
 		end
 	},
 	[3068] = {
@@ -4544,6 +4571,28 @@ local data = {
 	[3513] = {
 		formula = function(lv, atk)
 			return 7 * math.min(60, lv) + 0.3 * atk
+		end
+	},
+	[3530] = {
+		formula = function(standardCP, maxCP, petCP)
+			if petCP < standardCP then
+				return 0
+			elseif maxCP <= petCP then
+				return 0.3
+			end
+
+			return 0.1 + 0.2 * (petCP - standardCP) / (maxCP - standardCP)
+		end
+	},
+	[3531] = {
+		formula = function(standardCP, maxCP, petCP)
+			if petCP <= standardCP then
+				return 0
+			elseif maxCP <= petCP then
+				return 0
+			end
+
+			return 0 * (petCP - standardCP) / (maxCP - standardCP)
 		end
 	},
 	[3601] = {

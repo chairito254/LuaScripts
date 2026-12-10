@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientTeamComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientTeamComponent.lua
 
 local M = {}
 local EventConst = require("Common.Const.EventConst")
@@ -117,8 +117,8 @@ function M:beforeJoinSpeechChannel(options)
 
 	if type(options) == "table" and options.notifyDenied == true then
 		PlatformCommunicationService:notifyOutgoingCommunicationDenied(PlatformCommunicationService.Channel.Voice, "team_speech_join", {
-			deniedTipKey = "PLATFORM_SOCIAL_VOICE_PRIVILEGE_DENIED",
-			notifyUser = true
+			notifyUser = true,
+			deniedTipKey = "PLATFORM_SOCIAL_VOICE_PRIVILEGE_DENIED"
 		})
 	end
 
@@ -166,8 +166,6 @@ end
 
 function M:destroy()
 	M.unbindVoicePolicyListener(self)
-
-	self.pendingPlatformEnterWorldInviteIdentityQueries = nil
 end
 
 function M:onLeaveTeam()
@@ -226,39 +224,8 @@ function M:RPC_SC_SyncDungeonTeamInfo(dungeonTeamInfo)
 	end
 end
 
-function M.sendPlatformInvite(sendFn, uid, playerInfo, context)
-	local handled = sendFn(playerInfo)
-
-	if handled ~= true then
-		logger:error("%s platform invite failed uid=%s currentFamily=%s targetFamily=%s hasPlatformUserId=%s", tostring(context), tostring(uid), tostring(PlatformIdentityUtils.getCurrentPlatformFamily()), tostring(PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)), tostring(not string.isNilOrEmpty(PlatformIdentityUtils.resolvePlatformUserId(playerInfo))))
-	end
-
-	return handled == true
-end
-
 function M.getPlayerInfoByUid(uid)
 	return pg and pg.game and pg.game.chat and pg.game.chat.getPlayerInfo and pg.game.chat:getPlayerInfo(uid) or nil
-end
-
-function M.isKnownPlatformFamily(family)
-	return not string.isNilOrEmpty(family) and family ~= PlatformIdentityUtils.UnknownFamily and family ~= (PlatformIdentityUtils.Family and PlatformIdentityUtils.Family.Other)
-end
-
-function M.isSameLocalPlatformFamilyTarget(playerInfo)
-	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
-	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)
-
-	return M.isKnownPlatformFamily(currentFamily) and M.isKnownPlatformFamily(targetFamily) and currentFamily == targetFamily
-end
-
-function M.consumeTeamInviteWhenMissingPlatformFamily(uid, playerInfo, context, isCandidate)
-	if not isCandidate then
-		return false
-	end
-
-	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)
-
-	return targetFamily ~= PlatformIdentityUtils.Family.Other and not M.isKnownPlatformFamily(targetFamily)
 end
 
 function M.sendTeamInvite(playerInfo, extraInfo)
@@ -273,86 +240,6 @@ function M.sendEnterWorldInvite(playerInfo, inviteType)
 	return PlatformShellInviteService:sendShellActivityInvite(PlatformShellConst.TokenType.InviteEnterWorld, playerInfo, {
 		inviteWorldType = inviteType or Const.InviteWorldType.NORMAL_INVITE
 	})
-end
-
-function M.getEnterWorldInviteIdentityQueryKey(uid, inviteType)
-	return string.format("%s:%s", tostring(uid or ""), tostring(inviteType or Const.InviteWorldType.NORMAL_INVITE))
-end
-
-function M.hasCompletePlatformInviteIdentity(playerInfo)
-	return M.isKnownPlatformFamily(PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)) and not string.isNilOrEmpty(PlatformIdentityUtils.resolvePlatformUserId(playerInfo))
-end
-
-function M:sendInGameEnterWorldInvite(uid, inviteType)
-	self:serverMsg("RPC_CS_InviteSinglePlayer", uid, {
-		type = inviteType or Const.InviteWorldType.NORMAL_INVITE
-	})
-end
-
-function M:finishEnterWorldInviteIdentityQuery(queryContext, queriedPlayerInfo, succeeded)
-	local pendingQueries = self.pendingPlatformEnterWorldInviteIdentityQueries
-
-	if not pendingQueries or pendingQueries[queryContext.key] ~= queryContext then
-		return
-	end
-
-	pendingQueries[queryContext.key] = nil
-
-	local playerInfo = queriedPlayerInfo or M.getPlayerInfoByUid(queryContext.uid)
-	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
-	local targetFamily = PlatformIdentityUtils.resolvePlayerInfoFamily(playerInfo)
-	local targetPlatformUserId = PlatformIdentityUtils.resolvePlatformUserId(playerInfo)
-
-	logger:info("invite enter world identity resolved uid=%s inviteType=%s querySucceeded=%s currentFamily=%s targetFamily=%s hasPlatformUserId=%s", tostring(queryContext.uid), tostring(queryContext.inviteType), tostring(succeeded == true), tostring(currentFamily or ""), tostring(targetFamily or ""), tostring(not string.isNilOrEmpty(targetPlatformUserId)))
-
-	if targetFamily == currentFamily and not string.isNilOrEmpty(targetPlatformUserId) then
-		M.sendPlatformInvite(function(targetInfo)
-			return M.sendEnterWorldInvite(targetInfo, queryContext.inviteType)
-		end, queryContext.uid, playerInfo, queryContext.context)
-
-		return
-	end
-
-	if targetFamily ~= currentFamily and (targetFamily == PlatformIdentityUtils.Family.Other or M.isKnownPlatformFamily(targetFamily)) then
-		M.sendInGameEnterWorldInvite(self, queryContext.uid, queryContext.inviteType)
-
-		return
-	end
-
-	logger:error("invite enter world identity unresolved, suppress game invite uid=%s inviteType=%s querySucceeded=%s currentFamily=%s targetFamily=%s hasPlatformUserId=%s", tostring(queryContext.uid), tostring(queryContext.inviteType), tostring(succeeded == true), tostring(currentFamily or ""), tostring(targetFamily or ""), tostring(not string.isNilOrEmpty(targetPlatformUserId)))
-	PlatformNoticeUtils.showTextTipById(NoticeDef.TEAM_INVITE_MEMBER_OFFLINE)
-end
-
-function M:queryAndSendEnterWorldInviteByPlatformIdentity(uid, inviteType, context)
-	if not PlatformShellInviteService or type(PlatformShellInviteService.isSupported) ~= "function" or PlatformShellInviteService:isSupported() ~= true or not pg or not pg.me or type(pg.me.queryPlayerInfo) ~= "function" then
-		return false
-	end
-
-	self.pendingPlatformEnterWorldInviteIdentityQueries = self.pendingPlatformEnterWorldInviteIdentityQueries or {}
-
-	local key = M.getEnterWorldInviteIdentityQueryKey(uid, inviteType)
-
-	if self.pendingPlatformEnterWorldInviteIdentityQueries[key] then
-		logger:debug("invite enter world identity query already pending uid=%s inviteType=%s", tostring(uid), tostring(inviteType))
-
-		return true
-	end
-
-	local queryContext = {
-		key = key,
-		uid = tostring(uid or ""),
-		inviteType = inviteType or Const.InviteWorldType.NORMAL_INVITE,
-		context = context
-	}
-
-	self.pendingPlatformEnterWorldInviteIdentityQueries[key] = queryContext
-
-	logger:info("invite enter world identity missing, query before route uid=%s inviteType=%s currentFamily=%s", tostring(queryContext.uid), tostring(queryContext.inviteType), tostring(PlatformIdentityUtils.getCurrentPlatformFamily() or ""))
-	pg.me:queryPlayerInfo(queryContext.uid, nil, true, function(playerInfo, succeeded)
-		M.finishEnterWorldInviteIdentityQuery(self, queryContext, playerInfo, succeeded)
-	end)
-
-	return true
 end
 
 function M.sendEnterWorldRequest(playerInfo)
@@ -370,14 +257,12 @@ function M.sendSpaceFollowRequestInvite(playerInfo)
 end
 
 function M:consumeSpaceFollowRequestWhenInTeam(uid, playerInfo)
-	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
-
-	if self ~= pg.me or not PlatformIdentityUtils.isConsoleFamily(currentFamily) or not M.isSameLocalPlatformFamilyTarget(playerInfo) or not self:isInTeam() or self:isUidTeamMember(uid) then
+	if self ~= pg.me or not self:isInTeam() or self:isUidTeamMember(uid) or not PlatformShellInviteService.canHandleShellInvite(playerInfo) then
 		return false
 	end
 
 	PlatformNoticeUtils.showBubbleMessageById(NoticeDef.ERROR_REPEAT_JOIN_TEAM)
-	logger:info("space follow request blocked while in team uid=%s currentFamily=%s", tostring(uid), tostring(currentFamily or ""))
+	logger:info("space follow request blocked while in team uid=%s currentFamily=%s", tostring(uid), tostring(PlatformIdentityUtils.getCurrentPlatformFamily()))
 
 	return true
 end
@@ -386,18 +271,14 @@ function M.sendQuickTeamSpaceFollowInvite(playerInfo)
 	return PlatformShellInviteService:sendShellActivityInvite(PlatformShellConst.TokenType.InviteQuickSpaceFollow, playerInfo)
 end
 
-function M.sendByPlatformFriend(uid, sendFn, context, extraInfo)
+function M.sendByPlatformFriend(uid, sendFn)
 	local playerInfo = M.getPlayerInfoByUid(uid)
 
-	if PlatformIdentityUtils.isPlatformFriend(playerInfo) then
-		M.sendPlatformInvite(function(targetInfo)
-			return sendFn(targetInfo, extraInfo)
-		end, uid, playerInfo, context)
-
-		return true
+	if not PlatformIdentityUtils.isPlatformFriend(playerInfo) then
+		return false
 	end
 
-	return false
+	return sendFn(playerInfo) == true
 end
 
 function M:consumeTeamInviteForInvalidMatchStatus()
@@ -410,17 +291,8 @@ function M:consumeTeamInviteForInvalidMatchStatus()
 	return true
 end
 
-function M:sendTeamInviteByPlatformFriend(uid, extraInfo)
-	if not PlatformIdentityUtils.isCurrentConsoleFamily() then
-		return false, false
-	end
-
-	local playerInfo = M.getPlayerInfoByUid(uid)
-	local isPlatformFriend = PlatformIdentityUtils.isPlatformFriend(playerInfo)
-	local shouldConsume = M.consumeTeamInviteWhenMissingPlatformFamily(uid, playerInfo, "inviteTeamMemberByPlatformFriend", isPlatformFriend)
-	local handled = isPlatformFriend and M.isSameLocalPlatformFamilyTarget(playerInfo)
-
-	if not shouldConsume and not handled then
+function M:sendTeamInviteToTarget(playerInfo, extraInfo)
+	if not PlatformShellInviteService.canHandleShellInvite(playerInfo) then
 		return false, false
 	end
 
@@ -428,72 +300,27 @@ function M:sendTeamInviteByPlatformFriend(uid, extraInfo)
 		return true, false
 	end
 
-	if shouldConsume then
-		return true, false
+	local dispatched = M.sendTeamInvite(playerInfo, extraInfo) == true
+
+	return dispatched, dispatched
+end
+
+function M:sendTeamInviteByPlatformFriend(uid, extraInfo)
+	local playerInfo = M.getPlayerInfoByUid(uid)
+
+	if not PlatformIdentityUtils.isPlatformFriend(playerInfo) then
+		return false, false
 	end
 
-	local dispatched = M.sendPlatformInvite(function(targetInfo)
-		return M.sendTeamInvite(targetInfo, extraInfo)
-	end, uid, playerInfo, "inviteTeamMemberByPlatformFriend")
-
-	return true, dispatched
+	return M.sendTeamInviteToTarget(self, playerInfo, extraInfo)
 end
 
 function M:sendTeamInviteBySamePlatformFamily(uid, extraInfo)
-	if not PlatformIdentityUtils.isCurrentConsoleFamily() then
-		return false, false
-	end
-
-	local playerInfo = M.getPlayerInfoByUid(uid)
-	local hasPlatformUserId = not string.isNilOrEmpty(PlatformIdentityUtils.resolvePlatformUserId(playerInfo))
-	local shouldConsume = M.consumeTeamInviteWhenMissingPlatformFamily(uid, playerInfo, "inviteTeamMemberBySamePlatformFamily", hasPlatformUserId)
-	local handled = M.isSameLocalPlatformFamilyTarget(playerInfo)
-
-	if not shouldConsume and not handled then
-		return false, false
-	end
-
-	if M.consumeTeamInviteForInvalidMatchStatus(self) then
-		return true, false
-	end
-
-	if shouldConsume then
-		return true, false
-	end
-
-	local dispatched = M.sendPlatformInvite(function(targetInfo)
-		return M.sendTeamInvite(targetInfo, extraInfo)
-	end, uid, playerInfo, "inviteTeamMemberBySamePlatformFamily")
-
-	return true, dispatched
+	return M.sendTeamInviteToTarget(self, M.getPlayerInfoByUid(uid), extraInfo)
 end
 
-function M.sendBySamePlatformFamily(uid, sendFn, context, extraInfo)
-	local playerInfo = M.getPlayerInfoByUid(uid)
-
-	if PlatformIdentityUtils.isSamePlatformFamilyUser(playerInfo) then
-		M.sendPlatformInvite(function(targetInfo)
-			return sendFn(targetInfo, extraInfo)
-		end, uid, playerInfo, context)
-
-		return true
-	end
-
-	return false
-end
-
-function M.canHandleOfflineShellInvite(playerInfo)
-	if not PlatformShellInviteService or type(PlatformShellInviteService.isSupported) ~= "function" or PlatformShellInviteService:isSupported() ~= true then
-		return false
-	end
-
-	local platformUserId = PlatformIdentityUtils.resolvePlatformUserId(playerInfo)
-
-	if string.isNilOrEmpty(platformUserId) then
-		return false
-	end
-
-	return PlatformIdentityUtils.isPlatformFriend(playerInfo) == true or PlatformIdentityUtils.isSamePlatformFamilyUser(playerInfo) == true
+function M.sendBySamePlatformFamily(uid, sendFn)
+	return sendFn(M.getPlayerInfoByUid(uid)) == true
 end
 
 function M:inviteTeamMemberByPlatformFriend(uid, extraInfo)
@@ -505,11 +332,11 @@ function M:inviteTeamMemberBySamePlatformFamily(uid, extraInfo)
 end
 
 function M:requestJoinTeamByPlatformFriend(uid)
-	return M.sendByPlatformFriend(uid, M.sendTeamRequestJoinInvite, "requestJoinTeamByPlatformFriend")
+	return M.sendByPlatformFriend(uid, M.sendTeamRequestJoinInvite)
 end
 
 function M:requestJoinTeamBySamePlatformFamily(uid)
-	return M.sendBySamePlatformFamily(uid, M.sendTeamRequestJoinInvite, "requestJoinTeamBySamePlatformFamily")
+	return M.sendBySamePlatformFamily(uid, M.sendTeamRequestJoinInvite)
 end
 
 function M:beforeAcceptTeamInvite(uid)
@@ -682,69 +509,27 @@ function M:beforeRequestEnterWorld(uid)
 end
 
 function M:requestEnterWorldByPlatformFriend(uid)
-	return M.sendByPlatformFriend(uid, function(playerInfo)
-		return M.sendEnterWorldRequest(playerInfo)
-	end, "requestEnterWorldByPlatformFriend")
+	return M.sendByPlatformFriend(uid, M.sendEnterWorldRequest)
 end
 
 function M:requestEnterWorldBySamePlatformFamily(uid)
-	return M.sendBySamePlatformFamily(uid, function(playerInfo)
-		return M.sendEnterWorldRequest(playerInfo)
-	end, "requestEnterWorldBySamePlatformFamily")
+	return M.sendBySamePlatformFamily(uid, M.sendEnterWorldRequest)
 end
 
 function M:inviteEnterWorldByPlatformFriend(uid, inviteType)
-	inviteType = inviteType or Const.InviteWorldType.NORMAL_INVITE
-
-	local playerInfo = M.getPlayerInfoByUid(uid)
-
-	if not PlatformIdentityUtils.isPlatformFriend(playerInfo) then
-		return false
-	end
-
-	if M.isSameLocalPlatformFamilyTarget(playerInfo) and not string.isNilOrEmpty(PlatformIdentityUtils.resolvePlatformUserId(playerInfo)) then
-		M.sendPlatformInvite(function(targetInfo)
-			return M.sendEnterWorldInvite(targetInfo, inviteType)
-		end, uid, playerInfo, "inviteEnterWorldByPlatformFriend")
-
-		return true
-	end
-
-	if PlatformIdentityUtils.getCurrentPlatformFamily() ~= PlatformIdentityUtils.Family.Xbox or M.hasCompletePlatformInviteIdentity(playerInfo) then
-		return false
-	end
-
-	return M.queryAndSendEnterWorldInviteByPlatformIdentity(self, uid, inviteType, "inviteEnterWorldByPlatformFriend")
+	return M.sendByPlatformFriend(uid, function(playerInfo)
+		return M.sendEnterWorldInvite(playerInfo, inviteType)
+	end)
 end
 
 function M:inviteEnterWorldBySamePlatformFamily(uid, inviteType)
-	inviteType = inviteType or Const.InviteWorldType.NORMAL_INVITE
-
-	local handled = M.sendBySamePlatformFamily(uid, function(playerInfo)
+	return M.sendBySamePlatformFamily(uid, function(playerInfo)
 		return M.sendEnterWorldInvite(playerInfo, inviteType)
-	end, "inviteEnterWorldBySamePlatformFamily")
-
-	if handled then
-		return true
-	end
-
-	local currentFamily = PlatformIdentityUtils.getCurrentPlatformFamily()
-
-	if currentFamily ~= PlatformIdentityUtils.Family.Xbox then
-		return false
-	end
-
-	local playerInfo = M.getPlayerInfoByUid(uid)
-
-	if M.hasCompletePlatformInviteIdentity(playerInfo) then
-		return false
-	end
-
-	return M.queryAndSendEnterWorldInviteByPlatformIdentity(self, uid, inviteType, "inviteEnterWorldBySamePlatformFamily")
+	end)
 end
 
 function M:canHandleOfflineInviteEnterWorld(uid, inviteType, playerInfo)
-	return M.canHandleOfflineShellInvite(playerInfo)
+	return PlatformShellInviteService.canHandleShellInvite(playerInfo) == true
 end
 
 function M:reqSpaceFollowByPlatformFriend(uid)
@@ -754,41 +539,29 @@ function M:reqSpaceFollowByPlatformFriend(uid)
 		return false
 	end
 
-	if M.consumeSpaceFollowRequestWhenInTeam(self, uid, playerInfo) then
-		return true
-	end
-
-	return M.sendByPlatformFriend(uid, M.sendSpaceFollowRequestInvite, "reqSpaceFollowByPlatformFriend")
+	return M.consumeSpaceFollowRequestWhenInTeam(self, uid, playerInfo) or M.sendSpaceFollowRequestInvite(playerInfo) == true
 end
 
 function M:reqSpaceFollowBySamePlatformFamily(uid)
 	local playerInfo = M.getPlayerInfoByUid(uid)
 
-	if not PlatformIdentityUtils.isSamePlatformFamilyUser(playerInfo) then
-		return false
-	end
-
-	if M.consumeSpaceFollowRequestWhenInTeam(self, uid, playerInfo) then
-		return true
-	end
-
-	return M.sendBySamePlatformFamily(uid, M.sendSpaceFollowRequestInvite, "reqSpaceFollowBySamePlatformFamily")
+	return M.consumeSpaceFollowRequestWhenInTeam(self, uid, playerInfo) or M.sendSpaceFollowRequestInvite(playerInfo) == true
 end
 
 function M:quickInviteSpaceFollowByPlatformFriend(uid)
-	return M.sendByPlatformFriend(uid, M.sendQuickTeamSpaceFollowInvite, "quickInviteSpaceFollowByPlatformFriend")
+	return M.sendByPlatformFriend(uid, M.sendQuickTeamSpaceFollowInvite)
 end
 
 function M:quickInviteSpaceFollowBySamePlatformFamily(uid)
-	return M.sendBySamePlatformFamily(uid, M.sendQuickTeamSpaceFollowInvite, "quickInviteSpaceFollowBySamePlatformFamily")
+	return M.sendBySamePlatformFamily(uid, M.sendQuickTeamSpaceFollowInvite)
 end
 
 function M:inviteSpaceFollowByPlatformFriend(uid)
-	return M.sendByPlatformFriend(uid, M.sendSpaceFollowInvite, "inviteSpaceFollowByPlatformFriend")
+	return M.sendByPlatformFriend(uid, M.sendSpaceFollowInvite)
 end
 
 function M:inviteSpaceFollowBySamePlatformFamily(uid)
-	return M.sendBySamePlatformFamily(uid, M.sendSpaceFollowInvite, "inviteSpaceFollowBySamePlatformFamily")
+	return M.sendBySamePlatformFamily(uid, M.sendSpaceFollowInvite)
 end
 
 function M.getSpaceFollowToastName(action, uid, playerInfo, rawName)

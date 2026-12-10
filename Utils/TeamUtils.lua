@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\TeamUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\TeamUtils.lua
 
 local AppearanceCustomOne = require("CustomTypes.AppearanceCustomOne")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -12,6 +12,8 @@ local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
 local TeamFuncData = require("Data.team_func_data")
 local Utils = require("Common.Utils.Utils")
+local lume = require("Core.Common.lume")
+local AbilityUtils = require("Common.Utils.AbilityUtils")
 local TeamUtils = {}
 
 TeamUtils.TEAM_FORMATION_EFFECT = "Eff_UI_TeamFormation"
@@ -21,6 +23,53 @@ TeamUtils.teamMemberTooltipEffectInfos = setmetatable({}, {
 
 local COME_TO_PLAYER_NEAR_DISTANCE = 5
 local COME_TO_PLAYER_NEAR_DISTANCE_SQR = COME_TO_PLAYER_NEAR_DISTANCE * COME_TO_PLAYER_NEAR_DISTANCE
+
+function TeamUtils.getTeamInfoForFormationPreview(teamInfo)
+	local me = pg.me
+
+	if not me or not me:isInQuickLinkFormation() and not me.quickLinkFormationRequest or not teamInfo or not teamInfo.membersInfo or not teamInfo.membersInfo[me.uid] then
+		return teamInfo
+	end
+
+	local request = me.quickLinkFormationRequest
+	local petIds = me:getSavedPetFormation(request and request.index)
+	local petInfoList = {}
+
+	for i = 1, math.min(#petIds, Utils.getCombatPetMaxNum(me.combatMode)) do
+		local petId = petIds[i]
+		local pet = me:getPetInfo(petId, true)
+
+		if pet then
+			local jewelry = me.petJewelryInfos[petId]
+
+			petInfoList[i] = {
+				cp = pet:getCpValue(),
+				templateId = pet.templateId,
+				level = pet.level,
+				label = pet.label,
+				petAppearance = jewelry and compressToStr(table.tostring(jewelry:getRawTable())) or "",
+				name = pet.customName,
+				coreAbilityId = AbilityUtils.getCoreAbilityIdByPetInfo(pet),
+				selectTransmogScheme = me.petTransmogInfoMap:getSelectedSchemeRaw(petId),
+				shinyStyle = pet.shinyStyle
+			}
+		end
+	end
+
+	local preview = lume.clone(teamInfo)
+
+	preview.membersInfo = lume.clone(teamInfo.membersInfo)
+	preview.membersInfo[me.uid] = lume.clone(teamInfo.membersInfo[me.uid])
+	preview.membersInfo[me.uid].petInfoList = petInfoList
+
+	if teamInfo.prepareInfos and teamInfo.prepareInfos[me.uid] then
+		preview.prepareInfos = lume.clone(teamInfo.prepareInfos)
+		preview.prepareInfos[me.uid] = lume.clone(teamInfo.prepareInfos[me.uid])
+		preview.prepareInfos[me.uid].petInfoList = petInfoList
+	end
+
+	return preview
+end
 
 function TeamUtils.isPlayerWithinMeetRange(playerId)
 	local targetEnt = pg.getEntityByUid(playerId)

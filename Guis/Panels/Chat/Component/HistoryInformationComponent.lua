@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\HistoryInformationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\HistoryInformationComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local HistoryInformationComponent = Class.LightClass("HistoryInformationComponen
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local Const = require("Common.Const.Const")
+local UIConst = require("Const.UIConst")
 
 function HistoryInformationComponent:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
@@ -38,11 +39,12 @@ function HistoryInformationComponent:initView()
 	function self.historyListUlist.luaRenderItem(button, index, data)
 		local objectReference = button:GetComponent("ObjectReference")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+		local extraInfo = data.extraInfo
 
-		if data.extraInfo and (data.extraInfo[Const.CHAT_EXTRA_TYPE.Item] or data.extraInfo[Const.CHAT_EXTRA_TYPE.Pet] or data.extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard]) then
+		if extraInfo and (extraInfo[Const.CHAT_EXTRA_TYPE.Item] or extraInfo[Const.CHAT_EXTRA_TYPE.PositionCard] or pg.game.chat:getPetCardSnapshot(extraInfo)) then
 			ClientTextUtils.setText(txtNameUSDFText, pg.getFormatText(pg.getGameString("HYPER_LINK"), data.textContent))
 		else
-			ClientTextUtils.setText(txtNameUSDFText, data.textContent)
+			ClientTextUtils.setText(txtNameUSDFText, pg.game.chat:filterLockedHelpLinks(data.textContent))
 		end
 
 		function button.luaClick(navConfirm)
@@ -50,15 +52,29 @@ function HistoryInformationComponent:initView()
 				return
 			end
 
-			self.selectedMessageData = data
+			local function sendSelected()
+				self.selectedMessageData = data
 
-			local text = self.selectedMessageData.textContent
-			local subType = self.selectedMessageData.subType
-			local extraInfo = self.selectedMessageData.extraInfo
-			local curSelectedChannelData = self.view.channelListUList.selectedItem
+				local text = data.originalPetText or data.textContent
+				local subType = data.subType
+				local extraInfo = data.extraInfo
+				local curSelectedChannelData = self.view.channelListUList.selectedItem
 
-			pg.game.chat:sendMessage(text, subType, curSelectedChannelData.type, curSelectedChannelData.channelId or curSelectedChannelData.playerId, extraInfo)
-			self.btnCloseUButton.luaClick()
+				pg.game.chat:sendMessage(text, subType, curSelectedChannelData.type, curSelectedChannelData.channelId or curSelectedChannelData.playerId, extraInfo)
+				self.btnCloseUButton.luaClick()
+			end
+
+			if data.needPetConfirm then
+				pg.global.ui:open(UIConst.UI_ID_COMMON_CONFIRM, {
+					title = pg.getGameString("WARNING"),
+					desc = data.textContent,
+					okCb = sendSelected
+				})
+
+				return
+			end
+
+			sendSelected()
 		end
 	end
 end
@@ -85,20 +101,53 @@ function HistoryInformationComponent:refreshHistoryInformationList(selectedChann
 
 				if not alreadyHave then
 					local textContent = msg.textContent
+					local petLabel, petLevel
 
 					if msg.subType == pg.game.chat.subMessageType.Audio then
 						textContent = pg.game.chat:getAudioMessageText(msg)
 					else
 						textContent = pg.game.chat:getTextContentFromExtraInfo(msg.extraInfo) or textContent
+
+						local pet = pg.game.chat:getPetCardSnapshot(msg.extraInfo)
+
+						if pet then
+							petLabel = textContent
+							petLevel = tonumber(pet.level)
+						end
 					end
 
 					table.insert(historyList, {
 						textContent = textContent,
+						originalPetText = msg.extraInfo and msg.extraInfo[Const.CHAT_EXTRA_TYPE.Pet] and msg.textContent,
+						petLabel = petLabel,
+						petLevel = petLevel,
 						subType = msg.subType,
 						timeStamp = msg.timeStamp,
 						extraInfo = msg.extraInfo
 					})
 				end
+			end
+		end
+	end
+
+	local petLabelCount = {}
+
+	for _, historyInfo in pairs(historyList) do
+		local label = historyInfo.petLabel
+
+		if label then
+			petLabelCount[label] = (petLabelCount[label] or 0) + 1
+		end
+	end
+
+	for _, historyInfo in pairs(historyList) do
+		local label = historyInfo.petLabel
+
+		if label and petLabelCount[label] > 1 then
+			historyInfo.needPetConfirm = true
+
+			if historyInfo.petLevel then
+				historyInfo.textContent = ClientTextUtils.concatByLanguage(historyInfo.textContent, ClientTextUtils.formatShortLevel(historyInfo.petLevel))
 			end
 		end
 	end
@@ -112,6 +161,13 @@ function HistoryInformationComponent:refreshHistoryInformationList(selectedChann
 end
 
 function HistoryInformationComponent:checkHistoryTextEqual(msg1, msg2)
+	local firstPet = msg1.extraInfo and msg1.extraInfo[Const.CHAT_EXTRA_TYPE.Pet]
+	local secondPet = msg2.extraInfo and msg2.extraInfo[Const.CHAT_EXTRA_TYPE.Pet]
+
+	if firstPet ~= nil or secondPet ~= nil then
+		return firstPet == secondPet and msg1.subType == msg2.subType and (msg1.originalPetText or msg1.textContent) == (msg2.originalPetText or msg2.textContent)
+	end
+
 	if msg1.extraInfo and msg2.extraInfo then
 		local text1 = msg1.subType == pg.game.chat.subMessageType.Audio and pg.game.chat:getAudioMessageText(msg1) or pg.game.chat:getTextContentFromExtraInfo(msg1.extraInfo) or msg1.textContent
 		local text2 = msg2.subType == pg.game.chat.subMessageType.Audio and pg.game.chat:getAudioMessageText(msg2) or pg.game.chat:getTextContentFromExtraInfo(msg2.extraInfo) or msg2.textContent

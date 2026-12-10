@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEntityCacheValComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientEntityCacheValComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -8,7 +8,7 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local ClientEntityCacheValComponent = Class.Component("ClientEntityCacheValComponent")
 
 function ClientEntityCacheValComponent:init(dict)
-	self.serverEntityCacheVal = dict.serverEntityCacheVal
+	self.serverEntityCacheVal = dict.serverEntityCacheVal or {}
 end
 
 function ClientEntityCacheValComponent:EVENT_EnterScene()
@@ -20,25 +20,47 @@ function ClientEntityCacheValComponent:EVENT_EnterScene()
 end
 
 function ClientEntityCacheValComponent:RPC_SC_SyncEntityCacheValNumber(key, val)
-	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-		self.logger:debug("RPC_SC_SyncEntityCacheValNumber", key, val)
-	end
+	self:setServerEntityCacheVal(key, val)
+end
 
+function ClientEntityCacheValComponent:setServerEntityCacheVal(key, val)
 	local oldVal = EntityCacheValueUtils.getCacheValue(self, key)
 
-	EntityCacheValueUtils.innerSetCacheValue(self, key, val)
-	self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, val, oldVal)
+	if EntityCacheValueUtils.innerSetCacheValue(self, key, val) then
+		self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, val, oldVal)
+	end
+end
+
+function ClientEntityCacheValComponent:RPC_SC_SyncEntityCacheVal(key, payload)
+	self:setServerEntityCacheVal(key, payload[1])
+end
+
+function ClientEntityCacheValComponent:syncAllServerEntityCacheVal(cacheVals)
+	local oldCacheVals = self.serverEntityCacheVal
+
+	self.serverEntityCacheVal = cacheVals
+
+	for key, oldVal in pairs(oldCacheVals) do
+		if self.serverEntityCacheVal[key] == nil then
+			self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, nil, oldVal)
+		end
+	end
+
+	for key, val in pairs(self.serverEntityCacheVal) do
+		self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, val, oldCacheVals[key])
+	end
+end
+
+function ClientEntityCacheValComponent:RPC_SC_SyncAllEntityCacheVal(cacheVals)
+	self:syncAllServerEntityCacheVal(cacheVals)
 end
 
 function ClientEntityCacheValComponent:RPC_SC_SyncRemoveEntityCacheVal(key)
-	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-		self.logger:debug("RPC_SC_SyncRemoveEntityCacheVal", key)
-	end
-
 	local oldVal = EntityCacheValueUtils.getCacheValue(self, key)
 
-	EntityCacheValueUtils.innerRemoveCacheValue(self, key)
-	self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, nil, oldVal)
+	if EntityCacheValueUtils.innerRemoveCacheValue(self, key) then
+		self:postComponentMethod("EVENT_OnEntityCacheValChanged", key, nil, oldVal)
+	end
 end
 
 return ClientEntityCacheValComponent

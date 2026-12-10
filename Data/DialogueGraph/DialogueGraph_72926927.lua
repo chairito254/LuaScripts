@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72926927.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72926927.lua
 
 return {
+	dialogueId = 72926927,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 72926927,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -59,6 +59,7 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
 				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
@@ -68,7 +69,10 @@ return {
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -124,29 +128,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							value = 0,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 0,
+							weightedMode = 0,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							value = 0
 						},
 						{
-							inTangent = 1,
-							value = 1,
-							outWeight = 0,
-							weightedMode = 0,
 							time = 1,
+							weightedMode = 0,
+							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							value = 1
 						}
 					}
 				}
@@ -206,8 +209,8 @@ return {
 		{
 			kind = 30,
 			fields = {
-				executeOnce = false,
-				portCount = 2
+				portCount = 2,
+				executeOnce = false
 			},
 			flowIn = {
 				["0"] = 0

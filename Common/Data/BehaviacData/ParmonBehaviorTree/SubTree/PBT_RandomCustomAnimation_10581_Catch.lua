@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10581_Catch.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10581_Catch.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RandomCustomAnimation_10581_Catch = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_10581_Catch",
 		version = 7,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				name = "tFollowTgtId",
-				const = 0,
+				type = "int",
 				value = "0",
-				type = "int"
+				const = 0
 			}
 		},
 		attachments = {},

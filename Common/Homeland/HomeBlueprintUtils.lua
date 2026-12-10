@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomeBlueprintUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomeBlueprintUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local HomelandConfigData = require("Data.homeland_config_data")
@@ -89,8 +89,24 @@ local function _isPlanBlueprintKind(blueprintKind)
 	return tonumber(blueprintKind) == HomeBlueprintConst.BLUEPRINT_KIND.PLAN
 end
 
-local function _getKindConfigValue(blueprintKind, combinationKey, planKey, config)
-	local key = _isPlanBlueprintKind(blueprintKind) and planKey or combinationKey
+local function _isPlotBlueprintKind(blueprintKind)
+	return tonumber(blueprintKind) == HomeBlueprintConst.BLUEPRINT_KIND.PLOT
+end
+
+function HomeBlueprintUtils.isPlotBlueprintKind(blueprintKind)
+	return _isPlotBlueprintKind(blueprintKind)
+end
+
+local function _getKindConfigValue(blueprintKind, combinationKey, planKey, plotKey, config)
+	local key
+
+	if _isPlotBlueprintKind(blueprintKind) then
+		key = plotKey
+	elseif _isPlanBlueprintKind(blueprintKind) then
+		key = planKey
+	else
+		key = combinationKey
+	end
 
 	return _getConfigValue(key, config)
 end
@@ -190,7 +206,7 @@ function HomeBlueprintUtils.validateCoverImageKeys(coverImageKeys, blueprintKind
 		end
 	end
 
-	local maxCount = _getKindConfigValue(blueprintKind, "maxBlueprintCoverImageCount", "maxPlanBlueprintCoverImageCount", config)
+	local maxCount = _getKindConfigValue(blueprintKind, "maxBlueprintCoverImageCount", "maxPlanBlueprintCoverImageCount", "maxPlotBlueprintCoverImageCount", config)
 
 	if maxCount and maxCount < #ret then
 		return false, "too_many_cover_images"
@@ -236,9 +252,9 @@ end
 function HomeBlueprintUtils.getUploadBlueprintLimit(player, blueprintKind, config)
 	blueprintKind, config = _normalizeKindConfigArgs(blueprintKind, config)
 
-	local limit = tonumber(_getKindConfigValue(blueprintKind, "maxUploadBlueprintCount", "maxUploadPlanBlueprintCount", config)) or 0
+	local limit = tonumber(_getKindConfigValue(blueprintKind, "maxUploadBlueprintCount", "maxUploadPlanBlueprintCount", "maxUploadPlotBlueprintCount", config)) or 0
 
-	if not _isPlanBlueprintKind(blueprintKind) then
+	if not _isPlanBlueprintKind(blueprintKind) and not _isPlotBlueprintKind(blueprintKind) then
 		local extra = player and tonumber(player.homeBlueprintUploadLimitExtra) or 0
 
 		if extra and extra > 0 then
@@ -252,9 +268,9 @@ end
 function HomeBlueprintUtils.getSavedOtherBlueprintLimit(player, blueprintKind, config)
 	blueprintKind, config = _normalizeKindConfigArgs(blueprintKind, config)
 
-	local limit = tonumber(_getKindConfigValue(blueprintKind, "maxSavedOtherBlueprintCount", "maxSavedOtherPlanBlueprintCount", config)) or 0
+	local limit = tonumber(_getKindConfigValue(blueprintKind, "maxSavedOtherBlueprintCount", "maxSavedOtherPlanBlueprintCount", "maxSavedOtherPlotBlueprintCount", config)) or 0
 
-	if not _isPlanBlueprintKind(blueprintKind) then
+	if not _isPlanBlueprintKind(blueprintKind) and not _isPlotBlueprintKind(blueprintKind) then
 		local extra = player and tonumber(player.homeBlueprintSaveLimitExtra) or 0
 
 		if extra and extra > 0 then
@@ -272,7 +288,7 @@ function HomeBlueprintUtils.validateText(name, desc, blueprintKind, config)
 		return false, "invalid_name"
 	end
 
-	local maxNameLength = _getKindConfigValue(blueprintKind, "maxBlueprintNameLength", "maxPlanBlueprintNameLength", config) * 2
+	local maxNameLength = _getKindConfigValue(blueprintKind, "maxBlueprintNameLength", "maxPlanBlueprintNameLength", "maxPlotBlueprintNameLength", config) * 2
 
 	if maxNameLength < _textLen(name) then
 		return false, "name_too_long"
@@ -282,7 +298,7 @@ function HomeBlueprintUtils.validateText(name, desc, blueprintKind, config)
 		return false, "invalid_desc"
 	end
 
-	local maxDescLength = _getKindConfigValue(blueprintKind, "maxBlueprintDescLength", "maxPlanBlueprintDescLength", config) * 2
+	local maxDescLength = _getKindConfigValue(blueprintKind, "maxBlueprintDescLength", "maxPlanBlueprintDescLength", "maxPlotBlueprintDescLength", config) * 2
 
 	if maxDescLength < _textLen(desc or "") then
 		return false, "desc_too_long"
@@ -317,7 +333,7 @@ function HomeBlueprintUtils.countRequireItems(ornaments)
 	return ret
 end
 
-function HomeBlueprintUtils.buildSnapshot(ornamentMap, buildExtraData, ornamentIdList, rootYawAngle)
+function HomeBlueprintUtils.buildSnapshot(ornamentMap, buildExtraData, ornamentIdList, rootYawAngle, anchorPos3)
 	if type(ornamentIdList) ~= "table" or #ornamentIdList <= 0 then
 		return false, "empty_selection"
 	end
@@ -358,7 +374,7 @@ function HomeBlueprintUtils.buildSnapshot(ornamentMap, buildExtraData, ornamentI
 	end
 
 	local count = #ornamentIdList
-	local anchor = {
+	local anchor = anchorPos3 or {
 		sum[1] / count,
 		minY or 0,
 		sum[3] / count
@@ -550,6 +566,14 @@ function HomeBlueprintUtils.buildSystemBlueprintData(systemData)
 				comfortValue = comfortValue + (tonumber(homeData.comfortValue) or 0)
 			end
 
+			if doc.attachData or doc.wallHoleData then
+				local extra = doc.buildExtraData or {}
+
+				extra.attachData = doc.attachData or extra.attachData or {}
+				extra.wallHoleRows = doc.wallHoleData or extra.wallHoleRows or {}
+				doc.buildExtraData = extra
+			end
+
 			doc.ornaments = ornaments
 			doc.loadValue = loadValue
 			doc.comfortValue = comfortValue
@@ -561,6 +585,35 @@ function HomeBlueprintUtils.buildSystemBlueprintData(systemData)
 	end
 
 	return ret
+end
+
+function HomeBlueprintUtils.buildWallHoleRows(buildExtraData, idMap)
+	local rows = {}
+
+	for wallId, sources in pairs(buildExtraData.wallHoleData or EMPTY_TABLE) do
+		for holeId, code in pairs(sources) do
+			if not idMap then
+				rows[#rows + 1] = {
+					wallId,
+					holeId,
+					code
+				}
+			else
+				local wallRef, holeRef = idMap[wallId], idMap[holeId]
+				local attach = buildExtraData.attachData[holeId]
+
+				if wallRef and holeRef and attach and (attach.slotId or 0) == 0 and idMap[attach.parentId] then
+					rows[#rows + 1] = {
+						wallRef,
+						holeRef,
+						code
+					}
+				end
+			end
+		end
+	end
+
+	return #rows > 0 and rows or nil
 end
 
 function HomeBlueprintUtils.remapBuildExtraData(buildExtraData, idMap)
@@ -593,6 +646,21 @@ function HomeBlueprintUtils.remapBuildExtraData(buildExtraData, idMap)
 				parentId = idMap[parentId] or 0
 			}
 		end
+	end
+
+	if buildExtraData and buildExtraData.wallHoleRows then
+		local holes = {}
+
+		for _, row in ipairs(buildExtraData.wallHoleRows) do
+			local wallId, holeId = idMap[row[1]], idMap[row[2]]
+
+			if wallId and holeId then
+				holes[holeId] = holes[holeId] or {}
+				holes[holeId][wallId] = row[3]
+			end
+		end
+
+		ret.wallHoleData = holes
 	end
 
 	return ret

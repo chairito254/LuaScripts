@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\MsHttpProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\MsHttpProxy.lua
 
 local json = require("json")
 local base64 = require("base64")
@@ -49,8 +49,8 @@ function MsHttpProxy:callService(serviceName, methodName, args, callback, option
 			SafeCallback(callback, retStatus)
 		elseif not reply.body or reply.body == "" then
 			local retStatus = {
-				status = false,
-				errmsg = "http resp body nil"
+				errmsg = "http resp body nil",
+				status = false
 			}
 
 			SafeCallback(callback, retStatus)

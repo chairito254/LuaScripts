@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\SocialMediaShareService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\SocialMediaShareService.lua
 
 local Utils = require("Common.Utils.Utils")
 local SocialMediaShareData = require("Data.social_media_share_data")
@@ -6,10 +6,10 @@ local CONFIG_TYPE = {
 	Image = 1
 }
 local CONFIG_PLATFORM = {
-	Mobile = 1,
 	Xbox = 4,
 	PlayStation = 3,
-	PC = 2
+	PC = 2,
+	Mobile = 1
 }
 local configCache = {}
 local SocialMediaShareService = {

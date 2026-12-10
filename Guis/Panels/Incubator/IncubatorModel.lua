@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Incubator\\IncubatorModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Incubator\\IncubatorModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("IncubatorModel")
 local Class = require("Core.Framework.Class")
@@ -246,8 +246,8 @@ function IncubatorModel:getInfoByItem(item)
 		}
 	elseif Utils.isNormalPetEgg(item.id) then
 		ret = {
-			isNormalEgg = true,
 			isHatching = false,
+			isNormalEgg = true,
 			genId = item.genID,
 			id = item.id,
 			count = item.count,

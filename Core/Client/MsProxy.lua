@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\MsProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\MsProxy.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
@@ -215,7 +215,7 @@ function MsProxy:_getGateInfoCb(retStatus, response)
 			end
 		end
 	else
-		logger:error("getGateInfo to micro-service gate failed: %s", self.msGateAddr)
+		logger:info("getGateInfo to micro-service gate failed: %s", self.msGateAddr)
 	end
 end
 

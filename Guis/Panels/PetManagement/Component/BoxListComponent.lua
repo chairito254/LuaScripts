@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\BoxListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\BoxListComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -118,7 +118,7 @@ function BoxListComponent:refreshBoxList()
 	self.boxList:SetList(boxSequence)
 	self.boxListAlter:SetList(boxSequence)
 
-	local parent = self.boxList.transform:Find("View")
+	local parent = self.boxList.content.transform.parent
 
 	self.topSliderUButton.transform.parent = parent
 	self.botSliderUButton.transform.parent = parent
@@ -126,7 +126,7 @@ function BoxListComponent:refreshBoxList()
 	self.topSliderUButton.transform:SetSiblingIndex(0)
 	self.botSliderUButton.transform:SetSiblingIndex(0)
 
-	parent = self.boxListAlter.transform:Find("View")
+	parent = self.boxListAlter.content.transform.parent
 	self.topAlterSliderUButton.transform.parent = parent
 	self.botAlterSliderUButton.transform.parent = parent
 

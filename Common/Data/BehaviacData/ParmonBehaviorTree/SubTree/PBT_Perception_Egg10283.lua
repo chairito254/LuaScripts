@@ -1,52 +1,52 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Egg10283.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Perception_Egg10283.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Perception_Egg10283 = {
 	behavior = {
-		useForRoute = false,
 		version = 71,
+		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Perception_Egg10283",
 		properties = {},
 		pars = {
 			{
-				name = "tSensorTgtId",
 				const = 0,
 				type = "int",
+				name = "tSensorTgtId",
 				value = "0"
 			},
 			{
-				name = "tLeaveTimeOut",
 				const = 0,
 				type = "float",
+				name = "tLeaveTimeOut",
 				value = "0"
 			},
 			{
-				name = "tSpeedRateType",
 				type = "SpeedRateType",
+				name = "tSpeedRateType",
 				value = "Mid",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				name = "tSpeed",
 				const = 3.5,
 				type = "float",
+				name = "tSpeed",
 				value = "3.5"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "83",
+			class = "Sequence",
 			properties = {},
 			attachments = {
 				{
+					transition = false,
+					id = "5",
 					class = "Effector",
 					effector = true,
 					precondition = false,
-					transition = false,
-					id = "5",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -73,8 +73,8 @@ local PBT_Perception_Egg10283 = {
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "87",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -96,8 +96,8 @@ local PBT_Perception_Egg10283 = {
 				},
 				{
 					node = {
-						class = "Condition",
 						id = "86",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -119,8 +119,8 @@ local PBT_Perception_Egg10283 = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "88",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -156,8 +156,8 @@ local PBT_Perception_Egg10283 = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "104",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -175,15 +175,15 @@ local PBT_Perception_Egg10283 = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "106",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "105",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -219,15 +219,15 @@ local PBT_Perception_Egg10283 = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "101",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "91",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Greater"
@@ -249,8 +249,8 @@ local PBT_Perception_Egg10283 = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "93",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -284,7 +284,7 @@ local PBT_Perception_Egg10283 = {
 																				const = BaseEnum.PathFindType.Auto
 																			},
 																			{
-																				const = BaseEnum.SpeedRateType.Slow
+																				const = BaseEnum.SpeedRateType.Mid
 																			},
 																			{
 																				const = 0
@@ -308,15 +308,15 @@ local PBT_Perception_Egg10283 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "100",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "102",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -350,8 +350,8 @@ local PBT_Perception_Egg10283 = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "103",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -367,7 +367,7 @@ local PBT_Perception_Egg10283 = {
 																							const = 3
 																						},
 																						{
-																							const = BaseEnum.SpeedRateType.Slow
+																							const = BaseEnum.SpeedRateType.Mid
 																						},
 																						{
 																							const = 3.5

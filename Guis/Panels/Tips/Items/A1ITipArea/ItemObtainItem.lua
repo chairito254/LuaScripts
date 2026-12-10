@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1ITipArea\\ItemObtainItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1ITipArea\\ItemObtainItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -149,28 +149,28 @@ end
 function ItemObtainItem:GMPushData(data)
 	data.itemList = {
 		{
-			itemCount = 100,
-			itemId = 1000
+			itemId = 1000,
+			itemCount = 100
 		},
 		{
-			itemCount = 200,
-			itemId = 1001
+			itemId = 1001,
+			itemCount = 200
 		},
 		{
-			itemCount = 300,
-			itemId = 1002
+			itemId = 1002,
+			itemCount = 300
 		},
 		{
-			itemCount = 400,
-			itemId = 1003
+			itemId = 1003,
+			itemCount = 400
 		},
 		{
-			itemCount = 500,
-			itemId = 1004
+			itemId = 1004,
+			itemCount = 500
 		},
 		{
-			itemCount = 600,
-			itemId = 1005
+			itemId = 1005,
+			itemCount = 600
 		}
 	}
 end

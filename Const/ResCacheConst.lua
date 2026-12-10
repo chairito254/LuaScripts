@@ -1,27 +1,27 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ResCacheConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ResCacheConst.lua
 
 local ResCacheConst = {}
 
 ResCacheConst.CACHE_TYPE = {
+	PARTICLE = 3,
 	UI = 2,
-	DEFAULT = 1,
-	PARTICLE = 3
+	DEFAULT = 1
 }
 ResCacheConst.RES_POLICY = {
 	["$UI_Node_PetHead_Manage160.prefab"] = {
+		maxIdle = 24,
 		cacheType = 2,
-		minReserve = 2,
-		maxIdle = 24
+		minReserve = 2
 	},
 	["$Eff_Hit_Dark_Slash.prefab"] = {
+		maxIdle = 16,
 		cacheType = 3,
-		minReserve = 6,
-		maxIdle = 16
+		minReserve = 6
 	},
 	["$Eff_Hit_ShakeCamera_01.prefab"] = {
+		maxIdle = 12,
 		cacheType = 3,
-		minReserve = 4,
-		maxIdle = 12
+		minReserve = 4
 	}
 }
 

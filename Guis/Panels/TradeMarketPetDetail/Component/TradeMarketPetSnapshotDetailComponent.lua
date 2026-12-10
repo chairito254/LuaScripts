@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketPetDetail\\Component\\TradeMarketPetSnapshotDetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketPetDetail\\Component\\TradeMarketPetSnapshotDetailComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -13,10 +13,10 @@ local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local TradeMarketPetSnapshotDetailComponent = Class.LightClass("TradeMarketPetSnapshotDetailComponent", UIComponent)
 local PET_INFO_PAGE = {
-	EMPTY = 3,
 	INFO = 2,
 	SKILL = 1,
-	ATTRIBUTE = 0
+	ATTRIBUTE = 0,
+	EMPTY = 3
 }
 
 local function getAbilityId(ability)
@@ -232,9 +232,10 @@ function TradeMarketPetSnapshotDetailComponent:getPetSkillPresetName(petData)
 	local presetIndex = petData.curAbilityPreset or 1
 	local presetMap = petData.abilityPresetMap or {}
 	local presetInfo = presetMap[presetIndex] or presetMap[tostring(presetIndex)]
+	local presetName = ClientTextUtils.removeRichText(presetInfo and presetInfo.name)
 
-	if presetInfo and not string.isNilOrEmpty(presetInfo.name) then
-		return presetInfo.name
+	if not string.isNilOrEmpty(presetName) then
+		return presetName
 	end
 
 	return ClientTextUtils.concatByLanguage(pg.getGameString("ABILITY_PLAN"), presetIndex)

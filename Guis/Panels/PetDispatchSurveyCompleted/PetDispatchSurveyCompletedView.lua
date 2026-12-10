@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchSurveyCompleted\\PetDispatchSurveyCompletedView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchSurveyCompleted\\PetDispatchSurveyCompletedView.lua
 
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -30,7 +30,7 @@ function PetDispatchSurveyCompletedView:findObjects()
 	self.txtNumBeforeUSDFText = objectReference:GetRefValue("txtNumBeforeUSDFText")
 	self.txtNumAfterUSDFText = objectReference:GetRefValue("txtNumAfterUSDFText")
 	self.imgPicLUImage = objectReference:GetRefValue("imgPicLUImage")
-	self.tipsTouchAnyConsoleUWidget = objectReference:GetRefValue("tipsTouchAnyConsoleUWidget")
+	self.tipsTouchAnyConsoleBar = objectReference:GetRefValue("tipsTouchAnyConsoleBar")
 end
 
 function PetDispatchSurveyCompletedView:registerObjects()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientWaterStorageComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientWaterStorageComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -10,7 +10,7 @@ local ElementBuffData = require("Data.element_buff_data")
 local PetData = require("Data.pet_data")
 local PetProtoTypeData = require("Data.pet_prototype_data")
 local AbilityParamData = require("Data.ability_param_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Time = require("Core.Common.Time")
 local WATER_FEEDBACK_PENDING_SECONDS = 5
 local WATER_INITIALIZE_RETRY_SECONDS = 0.2
@@ -69,7 +69,7 @@ function ClientWaterStorageComponent:EVENT_onBindBuffChange(buffChangeData)
 		return
 	end
 
-	if not self.maxWater then
+	if (self.maxWater or 0) <= 0 then
 		return
 	end
 
@@ -93,21 +93,22 @@ function ClientWaterStorageComponent:buildConfigData()
 		return false
 	end
 
-	self.maxWater = petProtoTypeData.maxWater
+	self.maxWater = self.actorCombatAttribute and self.actorCombatAttribute:getMaxWater()
 	self.canUseVal = petProtoTypeData.waterMinRuling
 	self.defaultAddVal = petProtoTypeData.selfRecover
 	self.inBuffAddVal = petProtoTypeData.waterRecover
 	self.waterConfigData = nil
 
-	return true
+	return (petProtoTypeData.water_max or 0) <= 0 or (self.maxWater or 0) > 0
 end
 
 function ClientWaterStorageComponent:getWaterConfigData()
+	local maxWater = self.actorCombatAttribute and self.actorCombatAttribute:getMaxWater()
 	local config = self.waterConfigData
 
-	if not config or config.maxWater ~= self.maxWater or config.costVal ~= self.canUseVal or config.addVal ~= self.defaultAddVal or config.extraAddVal ~= self.inBuffAddVal then
+	if not config or config.maxWater ~= maxWater or config.costVal ~= self.canUseVal or config.addVal ~= self.defaultAddVal or config.extraAddVal ~= self.inBuffAddVal then
 		config = {
-			maxWater = self.maxWater,
+			maxWater = maxWater,
 			costVal = self.canUseVal,
 			addVal = self.defaultAddVal,
 			extraAddVal = self.inBuffAddVal
@@ -164,7 +165,7 @@ function ClientWaterStorageComponent:computeExploreAddVal()
 end
 
 function ClientWaterStorageComponent:onUpdateExplore()
-	if not self._waterStorageReady or self._waterStorageAttribute ~= self.actorCombatAttribute or self._waterStorageOwner ~= pg.me or self._waterStorageDestroyed or not self._waterStorageOwner or not self._waterStorageOwner:isPetWaterStorageSessionReady() then
+	if not self._waterStorageReady or self._waterStorageAttribute ~= self.actorCombatAttribute or self._waterStorageOwner ~= pg.me or self._waterStorageDestroyed or not self._waterStorageOwner or self._waterStorageOwner.destroyed or self._waterStorageOwner.isDestroyed then
 		self:tryInitializeWaterStorage()
 
 		return
@@ -203,14 +204,12 @@ function ClientWaterStorageComponent:isFullExploreValue()
 end
 
 function ClientWaterStorageComponent:onWaterCurChange(old, new)
-	if not self._waterStorageReady or self._waterStorageAttribute ~= self.actorCombatAttribute or self._waterStorageOwner ~= pg.me or self._waterStorageDestroyed or not self._waterStorageOwner or not self._waterStorageOwner:isPetWaterStorageSessionReady() then
+	if not self._waterStorageReady or self._waterStorageAttribute ~= self.actorCombatAttribute or self._waterStorageOwner ~= pg.me or self._waterStorageDestroyed or not self._waterStorageOwner or self._waterStorageOwner.destroyed or self._waterStorageOwner.isDestroyed then
 		return
 	end
 
 	self.curVal = new
-	self._waterStorageValue = new
 
-	self._waterStorageOwner:setPetCurWater(self.id, new, self.maxWater)
 	self:checkExploreTimer()
 	self:publishWaterStorageSnapshot("value_changed", old, new)
 end
@@ -255,29 +254,6 @@ function ClientWaterStorageComponent:isFastRecovery()
 	return false
 end
 
-function ClientWaterStorageComponent:recordExplore()
-	local owner = self._waterStorageOwner
-
-	if owner == nil or self._waterStorageValue == nil or not owner:isPetWaterStorageSessionReady() then
-		return
-	end
-
-	if not owner:isInAnyFormation(self.id) then
-		owner:setPetCurWater(self.id, 0, self.maxWater)
-	elseif self:isDead() then
-		owner:setPetCurWater(self.id, nil)
-	else
-		owner:setPetCurWater(self.id, self._waterStorageValue, self.maxWater)
-	end
-end
-
-function ClientWaterStorageComponent:recoveryExplore(owner, attribute)
-	local maxVal = attribute:getMaxWater()
-	local saveVal = owner:getPetCurWater(self.id, maxVal)
-
-	attribute:setCurWater(math.max(0, math.min(maxVal, saveVal)))
-end
-
 function ClientWaterStorageComponent:destroy()
 	self._waterStorageDestroyed = true
 	self._waterStorageReady = false
@@ -303,10 +279,7 @@ function ClientWaterStorageComponent:destroy()
 		ClientUtils.tryWithLogErrorEx(self.removeTimer, self, timerId)
 	end
 
-	ClientUtils.tryWithLogErrorEx(self.recordExplore, self)
-
 	self._waterStorageOwner = nil
-	self._waterStorageValue = nil
 end
 
 function ClientWaterStorageComponent:unbindWaterStorageNotify()
@@ -324,7 +297,7 @@ end
 function ClientWaterStorageComponent:getWaterStorageSnapshot()
 	local attribute = self.actorCombatAttribute
 	local maxValue = attribute and attribute:getMaxWater() or 0
-	local ready = self._waterStorageReady == true and attribute == self._waterStorageAttribute and self._waterStorageOwner ~= nil and self._waterStorageOwner == pg.me and self._waterStorageOwner:isPetWaterStorageSessionReady() and maxValue > 0
+	local ready = self._waterStorageReady == true and attribute == self._waterStorageAttribute and self._waterStorageOwner ~= nil and self._waterStorageOwner == pg.me and not self._waterStorageOwner.destroyed and not self._waterStorageOwner.isDestroyed and maxValue > 0
 	local feedback = self._waterStorageFeedback
 
 	if feedback and Time.getTickSecond() >= feedback.expiresAt then
@@ -464,7 +437,7 @@ function ClientWaterStorageComponent:tryInitializeWaterStorage()
 	local owner = pg.me
 	local attribute = self.actorCombatAttribute
 
-	if self._waterStorageReady and self._waterStorageAttribute == attribute and self._waterStorageOwner == owner and owner and owner:isPetWaterStorageSessionReady() then
+	if self._waterStorageReady and self._waterStorageAttribute == attribute and self._waterStorageOwner == owner and owner and not owner.destroyed and not owner.isDestroyed and attribute:getMaxWater() > 0 then
 		return true
 	end
 
@@ -479,23 +452,19 @@ function ClientWaterStorageComponent:tryInitializeWaterStorage()
 		self.exploreRecoveryTimer = nil
 	end
 
-	if self._waterStorageOwner and self._waterStorageOwner ~= owner then
+	if self._waterStorageOwner and self._waterStorageOwner ~= owner or owner and (owner.destroyed or owner.isDestroyed) then
 		self:cancelWaterStorageInitializeRetry()
 
 		return false
 	end
 
-	if not owner or not owner:isPetWaterStorageSessionReady() or self.masterId ~= nil and self.masterId ~= owner.id or not attribute or not self:buildConfigData() then
+	if not owner or self.masterId ~= nil and self.masterId ~= owner.id or not attribute or not self:buildConfigData() then
 		self:scheduleWaterStorageInitializeRetry()
 
 		return false
 	end
 
 	if not self.maxWater or self.maxWater <= 0 then
-		owner:setPetCurWater(self.id, nil)
-
-		self._waterStorageValue = nil
-
 		self:cancelWaterStorageInitializeRetry()
 
 		return false
@@ -536,9 +505,6 @@ function ClientWaterStorageComponent:tryInitializeWaterStorage()
 end
 
 function ClientWaterStorageComponent:initializeWaterStorage(owner, attribute)
-	attribute:setMaxWater(self.maxWater)
-	self:recoveryExplore(owner, attribute)
-
 	self._waterStorageAttribute = attribute
 
 	local notifyId
@@ -553,14 +519,11 @@ function ClientWaterStorageComponent:initializeWaterStorage(owner, attribute)
 	self:computeExploreAddVal()
 	self:bindExploreBuffChangeEvent()
 
+	self.curVal = attribute:getCurWater()
+	self._waterStorageOwner = owner
 	self._waterStorageReady = true
 
 	self:checkExploreTimer()
-
-	self._waterStorageOwner = owner
-	self._waterStorageValue = attribute:getCurWater()
-
-	owner:setPetCurWater(self.id, self._waterStorageValue, self.maxWater)
 end
 
 function ClientWaterStorageComponent:scheduleWaterStorageInitializeRetry()

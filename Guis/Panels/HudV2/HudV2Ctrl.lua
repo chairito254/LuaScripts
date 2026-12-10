@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2Ctrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2Ctrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HudV2Ctrl")
 local MessageName = require("Const.MessageName")
@@ -17,11 +17,12 @@ local Utils = require("Common.Utils.Utils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local PhotoUIComponent = require("Guis.Panels.HudV2.BaseComponent.PhotoUIComponent")
+local HudMusicianComponent = require("Guis.Panels.HudV2.HudMusicianComponent")
 local FuncIdConfigData = require("Data.func_index_config_data")
 local RedDotConst = require("Const.RedDotConst")
 local ConflictTypes = require("Common.ConflictTypes")
 local HotkeyConst = require("Const.HotkeyConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MapAreaConfigData = require("Data.map_area_config_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local BuffConfigData = require("Data.buff_config_data")
@@ -53,6 +54,11 @@ local CAMP_VEHICLE_CONFLICT_COMPONENTS = {
 	HudSplicingCfg.componentName.mobileHpFuse,
 	HudSplicingCfg.componentName.aimMobile,
 	HudSplicingCfg.componentName.mobileAddonBtn,
+	HudSplicingCfg.componentName.mobileBallBtn
+}
+local MUSIC_HUD_HIDE_REASON = "MusicMode"
+local MUSIC_HUD_COMPONENTS = {
+	HudSplicingCfg.componentName.funcList,
 	HudSplicingCfg.componentName.mobileBallBtn
 }
 local UICtrl = require("Guis.UICtrl")
@@ -173,6 +179,7 @@ function HudV2Ctrl:onCreate(info)
 	self.needShowAddPetData = {}
 	self.needShowAddItemData = {}
 	self._baseComponentVisibleStateByReason = {}
+	self.musicianComponent = HudMusicianComponent.new(self)
 end
 
 function HudV2Ctrl:addListener()
@@ -180,6 +187,12 @@ function HudV2Ctrl:addListener()
 end
 
 function HudV2Ctrl:onDestroy()
+	local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+	if wheelCtrl and wheelCtrl.closeWheel then
+		wheelCtrl:closeWheel()
+	end
+
 	if self._sneakModeActive then
 		pg.global.cameraMgr:StopSneakMode(0)
 	end
@@ -324,6 +337,7 @@ function HudV2Ctrl:onOpen(info)
 	end
 
 	self:splicingViewComponent(hudName)
+	self.musicianComponent:onHudOpen()
 
 	if pg.me and pg.me.life == Const.LIFE_FALLEN then
 		self:onEnterFallen()
@@ -453,6 +467,17 @@ function HudV2Ctrl:getHudName()
 	else
 		return HudSplicingCfg.HudType.World
 	end
+end
+
+function HudV2Ctrl:getCurrentGamepadLayout()
+	local musicMainCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_MUSIC_MAIN)
+	local musicLayout = musicMainCtrl and musicMainCtrl.getGamepadHudLayout and musicMainCtrl:getGamepadHudLayout()
+
+	if musicLayout then
+		return musicLayout
+	end
+
+	return self.LD
 end
 
 function HudV2Ctrl:hideBaseComponent(hudTypeName, whiteList, reason)
@@ -635,8 +660,9 @@ function HudV2Ctrl:showUIDAndVersion()
 			local netHandler = ClientRepo.netHandler
 			local soulSession = netHandler and netHandler.gateClientSoul and netHandler.gateClientSoul.session
 			local protocol = soulSession and (soulSession.useKcp and "KCP" or "TCP") or "N/A"
+			local jitStatus = jit.status() and "jitOn" or "jitOff"
 
-			displayText = string.format("%s | %s", displayText, protocol)
+			displayText = string.format("%s | %s | %s", displayText, protocol, jitStatus)
 		end
 
 		ClientTextUtils.setText(self.view.uIDUSDFText, displayText)
@@ -816,10 +842,13 @@ function HudV2Ctrl:openPetPanel()
 		pg.global.ui:open(UIConst.UI_ID_CATCH_ROGUE_PET_BAG)
 	elseif pg.me.space:isHomeland() then
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-			subTab = 3
+			subTab = 3,
+			enableQuickLinkFormation = true
 		})
 	else
-		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT)
+		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+			enableQuickLinkFormation = true
+		})
 	end
 end
 
@@ -1224,12 +1253,19 @@ function HudV2Ctrl:showPlayerDuelInCombat(bol)
 end
 
 function HudV2Ctrl:onSceneLoaded()
+	local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+	if wheelCtrl and wheelCtrl.closeWheel then
+		wheelCtrl:closeWheel()
+	end
+
 	if pg.me and pg.me.inTeammateView then
 		pg.me.inTeammateView = false
 	end
 
 	pg.global.refreshRedDotState(RedDotConst.RedDotPath.FUNC_MENU)
 	self:refreshAllComponents()
+	self:refreshMusicButtonVisible()
 end
 
 function HudV2Ctrl:refreshAllComponents()
@@ -1578,23 +1614,13 @@ function HudV2Ctrl:getEscBtnVisible()
 	return true
 end
 
-function HudV2Ctrl:checkCanOpenGamepadMenu()
+function HudV2Ctrl:checkCanOpenGamepadMenu(useLDWheel)
+	if not useLDWheel and pg.me and pg.me:isMusicModeActive() then
+		return false
+	end
+
 	local playerSpace = pg.me and pg.me.space
 
-	if not self:checkCanOpenGamepadMenuInScene(playerSpace) then
-		return false
-	end
-
-	local orderData = playerSpace and GamepadMenuItemOrderData[playerSpace.sceneId]
-
-	if orderData and orderData.isHide == 1 then
-		return false
-	end
-
-	return true
-end
-
-function HudV2Ctrl:checkCanOpenGamepadMenuInScene(playerSpace)
 	if BossRushUtils.isInBossRushBattleLevel() then
 		return false
 	end
@@ -1607,7 +1633,43 @@ function HudV2Ctrl:checkCanOpenGamepadMenuInScene(playerSpace)
 		return false
 	end
 
+	local orderData = playerSpace and GamepadMenuItemOrderData[playerSpace.sceneId]
+
+	if orderData and orderData.isHide == 1 then
+		return false
+	end
+
 	return true
+end
+
+function HudV2Ctrl:isMusicWheelOpen()
+	local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+	return wheelCtrl and wheelCtrl:isOpenState() == true
+end
+
+function HudV2Ctrl:setMusicWheelOpen(isOpen)
+	local wheelCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LD_WHEEL)
+
+	if not wheelCtrl and isOpen then
+		wheelCtrl = pg.global.ui:__innerRequireCtrl(UIConst.UI_ID_LD_WHEEL)
+	end
+
+	if not wheelCtrl and not isOpen then
+		return false
+	end
+
+	if not wheelCtrl then
+		pg.global.ui:open(UIConst.UI_ID_LD_WHEEL)
+
+		return true
+	end
+
+	if isOpen then
+		return wheelCtrl:openWheel()
+	end
+
+	return wheelCtrl:closeWheel()
 end
 
 function HudV2Ctrl:setGamepadMenuLongPressProgress(value)
@@ -1854,8 +1916,8 @@ function HudV2Ctrl:refreshSneakHint()
 		local displayText = isMobileInteract and pg.getGameString("GLIDE_TIPS_MOBILE") or pg.getGameString("GLIDE_TIPS")
 
 		pg.global.ui.tips:pushAreaManagerData({
-			duration = 99999,
 			itemKey = "UnderTips",
+			duration = 99999,
 			areaType = TipAreaConst.AREAS.B,
 			displayText = displayText
 		})
@@ -2050,6 +2112,12 @@ function HudV2Ctrl:canPlaySeasonEntryFly(sourcePosition)
 	local funcList = self.RU and self.RU.funcList
 
 	return funcList and funcList:canPlaySeasonEntryFly(sourcePosition) == true
+end
+
+function HudV2Ctrl:refreshMusicButtonVisible()
+	if self.musicianComponent then
+		self.musicianComponent:refreshMusicButtonVisible()
+	end
 end
 
 return HudV2Ctrl

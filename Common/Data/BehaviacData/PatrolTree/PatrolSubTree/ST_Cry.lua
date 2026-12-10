@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Cry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Cry.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Cry = {
 	behavior = {
 		version = 25,
-		name = "PatrolTree/PatrolSubTree/ST_Cry",
 		agenttype = "CombatAgent",
+		name = "PatrolTree/PatrolSubTree/ST_Cry",
 		useForRoute = true,
 		properties = {},
 		pars = {
 			{
+				name = "cryTimeOut",
 				value = "0",
 				type = "float",
-				name = "cryTimeOut",
 				const = 0
 			},
 			{
+				name = "tIsLoop",
 				value = "false",
 				type = "bool",
-				name = "tIsLoop",
 				const = false
 			}
 		},

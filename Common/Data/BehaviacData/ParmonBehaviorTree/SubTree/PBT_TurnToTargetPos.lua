@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TurnToTargetPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TurnToTargetPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_TurnToTargetPos = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/PBT_TurnToTargetPos",
-		useForRoute = false,
 		version = 5,
+		useForRoute = false,
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
+				type = "float",
 				name = "tTargetAtYawDegree",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "3:0|0|0",
-				name = "tTargetPos",
 				type = "vector<float>",
+				name = "tTargetPos",
+				value = "3:0|0|0",
 				const = {
 					0,
 					0,

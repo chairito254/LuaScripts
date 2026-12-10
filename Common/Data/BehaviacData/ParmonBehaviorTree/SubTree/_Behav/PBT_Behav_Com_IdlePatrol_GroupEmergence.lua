@@ -1,37 +1,37 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_IdlePatrol_GroupEmergence.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_IdlePatrol_GroupEmergence.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_IdlePatrol_GroupEmergence = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "WxAgent",
 		version = 15,
+		agenttype = "WxAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_IdlePatrol_GroupEmergence",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "int",
+				name = "tNoIdleSpProb",
 				const = 0,
-				name = "tNoIdleSpProb"
+				value = "0",
+				type = "int"
 			},
 			{
+				name = "SpeedRateType",
 				value = "Slow",
 				type = "SpeedRateType",
-				name = "SpeedRateType",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
-				value = "1",
-				type = "float",
+				name = "Speed",
 				const = 1,
-				name = "Speed"
+				value = "1",
+				type = "float"
 			},
 			{
+				name = "tBornPos",
 				value = "0:",
 				type = "vector<float>",
-				name = "tBornPos",
 				const = {}
 			}
 		},

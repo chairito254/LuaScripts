@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\TopLogo\\TopLogoSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\TopLogo\\TopLogoSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,7 +9,7 @@ local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
 local Lume = require("Core.Common.lume")
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local Queue = require("Core.Framework.Queue")
 local HotkeyConst = require("Const.HotkeyConst")

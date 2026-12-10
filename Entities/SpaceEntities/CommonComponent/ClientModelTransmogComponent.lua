@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientModelTransmogComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientModelTransmogComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -88,13 +88,10 @@ function ClientModelTransmogComponent:initTransmogStateEffects()
 	self.transmogStateEffectData = TransmogStateEffectData[tonumber(templateId) or templateId]
 	self.transmogStateEffectIds = {}
 	self.transmogStateEffectStateMaps = {}
-	self.transmogStateEffectRPCStates = {}
 
 	if not self.transmogStateEffectData then
 		return
 	end
-
-	local rpcStateMap = {}
 
 	for effectKey, effectInfo in pairs(self.transmogStateEffectData) do
 		local effectStateMap = {}
@@ -106,41 +103,9 @@ function ClientModelTransmogComponent:initTransmogStateEffects()
 
 			if state then
 				effectStateMap[state] = true
-				rpcStateMap[state] = true
 			end
 		end
 	end
-
-	for state, _ in pairs(rpcStateMap) do
-		table.insert(self.transmogStateEffectRPCStates, state)
-	end
-
-	table.sort(self.transmogStateEffectRPCStates)
-	self:registerTransmogStateRPCStates()
-end
-
-function ClientModelTransmogComponent:registerTransmogStateRPCStates()
-	if self.transmogStateEffectRPCRegistered or not self.addDynamicRPCState then
-		return
-	end
-
-	if #self.transmogStateEffectRPCStates == 0 then
-		return
-	end
-
-	self:addDynamicRPCState(nil, self.transmogStateEffectRPCStates)
-
-	self.transmogStateEffectRPCRegistered = true
-end
-
-function ClientModelTransmogComponent:unregisterTransmogStateRPCStates()
-	if not self.transmogStateEffectRPCRegistered or not self.removeDynamicRPCState then
-		return
-	end
-
-	self:removeDynamicRPCState(nil, self.transmogStateEffectRPCStates)
-
-	self.transmogStateEffectRPCRegistered = nil
 end
 
 function ClientModelTransmogComponent:isTransmogStateEffectResourcesMatched(resources)
@@ -338,32 +303,31 @@ function ClientModelTransmogComponent:EVENT_OnMergeAppearanceData(configData, ex
 		extraData.partItems = {}
 	end
 
-	local hat = self.transmogData[AppearancePointEnum.Hat]
+	local function applyPart(point)
+		local part = self.transmogData[point]
 
-	if hat then
-		extraData.partItems[AppearancePointEnum.Hat] = {
-			isAvatarWearPart = false,
-			resId = hat.resId
-		}
+		if not part then
+			return
+		end
+
+		if part.extraMountSkeleton then
+			extraData.subSkeletonParts = extraData.subSkeletonParts or {}
+			extraData.subSkeletonParts[point] = part
+		end
+
+		if part.resId then
+			extraData.partItems[point] = {
+				isAvatarWearPart = false,
+				resId = part.resId
+			}
+		end
 	end
 
-	local coat = self.transmogData[AppearancePointEnum.Coat]
-
-	if coat then
-		extraData.partItems[AppearancePointEnum.Coat] = {
-			isAvatarWearPart = false,
-			resId = coat.resId
-		}
-	end
-
-	local wing = self.transmogData[AppearancePointEnum.Wing]
-
-	if wing then
-		extraData.partItems[AppearancePointEnum.Wing] = {
-			isAvatarWearPart = false,
-			resId = wing.resId
-		}
-	end
+	applyPart(AppearancePointEnum.Hat)
+	applyPart(AppearancePointEnum.Coat)
+	applyPart(AppearancePointEnum.Wing)
+	applyPart(AppearancePointEnum.TransSuitEx)
+	applyPart(AppearancePointEnum.TransSuit01)
 end
 
 function ClientModelTransmogComponent:getDyeConfig()
@@ -930,7 +894,8 @@ function ClientModelTransmogComponent:playTransmogEffects()
 				local extInfo = {
 					duration = -1,
 					mountType = EffectConst.MountType.Model,
-					followType = EffectConst.FollowType.FollowPosRot
+					followType = EffectConst.FollowType.FollowPosRot,
+					loadCallback = self.onPreviewMountEffectLoaded
 				}
 
 				if effectInfo.effectBone and effectInfo.effectBone ~= "" then
@@ -1007,19 +972,15 @@ function ClientModelTransmogComponent:preDestroy()
 	self:stopAllTransmogStateEffects()
 end
 
-function ClientModelTransmogComponent:destroy()
-	self:unregisterTransmogStateRPCStates()
-end
-
 function ClientModelTransmogComponent:testTransmog()
 	local data = {
 		[AppearancePointEnum.Hat] = {
-			resId = "$E_P_Parmon_Suit_10213_Body_01_A_01.prefab",
 			isLight = true,
+			resId = "$E_P_Parmon_Suit_10213_Body_01_A_01.prefab",
 			effects = {
 				{
-					effectResId = "$Eff_Parmon_Suit_10213_Hat_04_B_01.prefab",
-					effectBone = "Bone Wing"
+					effectBone = "Bone Wing",
+					effectResId = "$Eff_Parmon_Suit_10213_Hat_04_B_01.prefab"
 				}
 			}
 		},

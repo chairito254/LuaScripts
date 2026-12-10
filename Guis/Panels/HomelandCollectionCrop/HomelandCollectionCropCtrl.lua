@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCrop\\HomelandCollectionCropCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandCollectionCrop\\HomelandCollectionCropCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandCollectionCropCtrl")
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -51,6 +52,13 @@ HomelandCollectionCropCtrl.messages = {
 		true
 	}
 }
+
+function HomelandCollectionCropCtrl:getViewResId(info)
+	local seasonId = info and info.seasonId or pg.me and pg.me.homeSeasonId or 0
+	local resourceConfig = HomeSeasonSkinResourceData[seasonId]
+
+	return resourceConfig and resourceConfig.cropPrefab
+end
 
 function HomelandCollectionCropCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -133,8 +141,10 @@ function HomelandCollectionCropCtrl:addListener()
 end
 
 function HomelandCollectionCropCtrl:hasDecomposableCrop()
+	local collectedMap = pg.me.homeSeasonMutationCollectedMap or {}
+
 	for itemId, collectionInfo in pairs(HomeSeasonMutationCollectionData) do
-		if collectionInfo.seasonId == self.seasonId then
+		if collectionInfo.seasonId == self.seasonId and collectedMap[itemId] ~= nil then
 			local itemCount = ClientUtils.getItemCountById(itemId)
 
 			if pg.me:isInSelfHomeland() then

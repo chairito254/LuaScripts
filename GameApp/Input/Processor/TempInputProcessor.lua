@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\TempInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\TempInputProcessor.lua
 
 local CommonConst = require("Common.Const.Const")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -26,25 +26,23 @@ function TempInputProcessor:onInit()
 	self.actionMapKey = HotkeyConst.INPUT_MAP_ACTION_KEY.Temp
 end
 
-function TempInputProcessor:handleActionTriggered(inputInfo, actionName, phase)
-	actionName = actionName or inputInfo.actionName
-
+function TempInputProcessor:handleActionTriggered(inputInfo, actionName, phaseId, blocked, x, y)
 	if actionName == "OpenDebugPanel" then
-		return self:handleOpenDebugPanelAction(inputInfo)
+		return self:handleOpenDebugPanelAction(inputInfo, phaseId)
 	elseif actionName == "BugReport" then
-		return self:handleBugReportAction(inputInfo)
+		return self:handleBugReportAction(inputInfo, phaseId)
 	elseif actionName == "SavePhotoParam" then
-		return self:handleSavePhotoParamAction(inputInfo)
+		return self:handleSavePhotoParamAction(inputInfo, phaseId)
 	elseif actionName == "OpenPV" then
-		return self.handleOpenPVPanelAction(inputInfo)
+		return self.handleOpenPVPanelAction(inputInfo, phaseId)
 	elseif actionName == "OpenDof" then
-		return self.handleCameraDofAction(inputInfo)
+		return self.handleCameraDofAction(inputInfo, phaseId)
 	elseif actionName == "HiddenUI" then
-		return self.handleHiddenUIAction(inputInfo)
+		return self.handleHiddenUIAction(inputInfo, phaseId)
 	elseif actionName == "TeleportWithMouse" then
-		return self:handleTeleportWithMouseAction(inputInfo)
+		return self:handleTeleportWithMouseAction(inputInfo, phaseId)
 	else
-		return BaseInputProcessor.handleActionTriggered(self, inputInfo, actionName, phase)
+		return BaseInputProcessor.handleActionTriggered(self, inputInfo, actionName, phaseId, blocked, x, y)
 	end
 end
 
@@ -60,12 +58,12 @@ function TempInputProcessor:handleChangeEntityModelViewAction(inputInfo)
 	return
 end
 
-function TempInputProcessor:handleTeleportWithMouseAction(inputInfo)
+function TempInputProcessor:handleTeleportWithMouseAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info("@zq TempInputProcessor onInit")
 		end
@@ -79,23 +77,23 @@ function TempInputProcessor:handleTeleportWithMouseAction(inputInfo)
 				ClientUtils.teleportPos(pos)
 			end
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleTeleportWithPositionAction(inputInfo)
+function TempInputProcessor:handleTeleportWithPositionAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if (UNITY_EDITOR or GmToolUtils.quickMoveEnabled) and pg.me ~= nil then
 			local pos = pg.me.eModel:TeleportWithPosition(CommonConst.COMPONENT_INDEX_MAIN_PLAYER)
 
 			ClientUtils.teleportPos(pos)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
@@ -120,42 +118,42 @@ function TempInputProcessor:switchScenes(scene1, scene2)
 	end
 end
 
-function TempInputProcessor:handleSwitchSceneAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSwitchSceneAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if UNITY_EDITOR then
 			self:switchScenes(251, 100)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSwitchTrainingSceneAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSwitchTrainingSceneAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self:switchScenes(259, 100)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleExploreTutorialLevelAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleExploreTutorialLevelAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self:switchScenes(104, 100)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleBattleTutorialLevel1Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleBattleTutorialLevel1Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self:switchScenes(105, 100)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSwitchGMAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSwitchGMAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			local flag = 0
 
@@ -171,7 +169,7 @@ function TempInputProcessor:handleSwitchGMAction(inputInfo)
 				pg.me:doGmCmd("setGmMode", flag)
 			end
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
@@ -188,8 +186,8 @@ function TempInputProcessor:handleTestAction(inputInfo)
 	return
 end
 
-function TempInputProcessor:handleSwitchAvatarAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSwitchAvatarAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		local me = pg.me
 		local templateIds = {
 			5,
@@ -213,77 +211,77 @@ function TempInputProcessor:handleSwitchAvatarAction(inputInfo)
 
 			me:onConfigDataChange()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSwitchDrawSpeedLineAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSwitchDrawSpeedLineAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			Switch.EnableDrawSpeedCurve = not Switch.EnableDrawSpeedCurve
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSummonMonster0Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSummonMonster0Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:doGmCmd("createPuppet", 9999, 2)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSummonMonster1Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSummonMonster1Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:doGmCmd("createPuppet", 10000, 2)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSummonMonster2Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleSummonMonster2Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:doGmCmd("createPuppet", 10001, 2)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleChangeWeapon1Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleChangeWeapon1Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:ChangeWeaponByID("Claymore_01_None", 1)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleChangeWeapon2Action(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleChangeWeapon2Action(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:ChangeWeaponByID("Claymore_01_Fire", 1)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleRefreshAllScriptsAction(inputInfo)
+function TempInputProcessor:handleRefreshAllScriptsAction(inputInfo, phaseId)
 	if pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType) and not pg.game.input:isUsingGamepad() then
 		return true
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if UNITY_EDITOR then
 			if pg.game.input:isUsingGamepad() then
 				pg.global.inputMgr.gamepadDebug = not pg.global.inputMgr.gamepadDebug
@@ -294,34 +292,34 @@ function TempInputProcessor:handleRefreshAllScriptsAction(inputInfo)
 			ClientUtils.reloadRecentFiles()
 			pg.global.abilityMgr:clear()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleOpenDebugPanelAction(inputInfo)
+function TempInputProcessor:handleOpenDebugPanelAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_CONFIG) then
 			pg.global.ui:close(UIConst.UI_ID_CONFIG)
 			pg.global.ui:open(UIConst.UI_ID_CONFIG_TOPPING)
 		else
 			pg.global.ui:open(UIConst.UI_ID_CONFIG)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleBugReportAction(inputInfo)
+function TempInputProcessor:handleBugReportAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_CONFIG_TOPPING) then
 			pg.global.ui:close(UIConst.UI_ID_CONFIG_TOPPING)
 		end
@@ -332,37 +330,37 @@ function TempInputProcessor:handleBugReportAction(inputInfo)
 				selectedIndex = GmToolUtils.FuncTabLabel.BugReport
 			})
 		end)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleLoseConnectTestAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleLoseConnectTestAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		pg.me:doGmCmd2("loseConnectTest", {
 			5
 		})
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleDelentrAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleDelentrAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:doGmCmd("killEntInRange", 5, 0)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleMiddleViewAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleMiddleViewAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.game.camera:middleView()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
@@ -371,72 +369,72 @@ function TempInputProcessor:handleSlomoAction(inputInfo)
 	return
 end
 
-function TempInputProcessor:handleToggleGameFullScreenAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleToggleGameFullScreenAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.global.gameMgr:IsFullScreenWindow() then
 			pg.global.gameMgr:SetBorderWindow()
 		else
 			pg.global.gameMgr:SetFullScreenWindow()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleGamepadCaptureScreenAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleGamepadCaptureScreenAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if not pg.game.setting:getEnableGamepadDebugCapture() then
 			return true
 		end
 
 		pgUtils.CaptureScreenShot()
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleGamepadCaptureScreenActionCanceled(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleGamepadCaptureScreenActionCanceled(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if not pg.game.setting:getEnableGamepadDebugCapture() then
 			return true
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleQuickSwitchPetSkillGMAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function TempInputProcessor:handleQuickSwitchPetSkillGMAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.me ~= nil then
 			pg.me:doGmCmd("quickSwitchCurPetSkill")
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor:handleSavePhotoParamAction(inputInfo)
+function TempInputProcessor:handleSavePhotoParamAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_PHOTO) then
 			pg.global.ui:open(UIConst.UI_ID_CONFIG, {
 				selectedIndex = GmToolUtils.FuncTabLabel.Photo
 			})
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor.handleOpenPVPanelAction(inputInfo)
+function TempInputProcessor.handleOpenPVPanelAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.global.ui:checkUIOpen(UIConst.UI_ID_CONFIG_TOPPING) then
 			pg.global.ui:close(UIConst.UI_ID_CONFIG_TOPPING)
 		end
@@ -444,17 +442,17 @@ function TempInputProcessor.handleOpenPVPanelAction(inputInfo)
 		pg.global.ui:open(UIConst.UI_ID_CONFIG, {
 			selectedIndex = GmToolUtils.FuncTabLabel.PVHelper
 		})
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor.handleCameraDofAction(inputInfo)
+function TempInputProcessor.handleCameraDofAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		GmToolUtils.GmDofState = not GmToolUtils.GmDofState
 		GmToolUtils.GmDofObj = pg.game.camera:setDofEnable("GM", GmToolUtils.GmDofState)
 
@@ -462,17 +460,17 @@ function TempInputProcessor.handleCameraDofAction(inputInfo)
 			pgUtils.SetDofPriority(GmToolUtils.GmDofObj, 10)
 			CS.FunPlus.WorldX.Utils.Utils.EnableDofUpdate(GmToolUtils.GmDofObj)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function TempInputProcessor.handleHiddenUIAction(inputInfo)
+function TempInputProcessor.handleHiddenUIAction(inputInfo, phaseId)
 	if not TempInputProcessor.checkHasGM() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		local flag = CS.XGUI.UWidget.uiCamera.enabled
 
 		if flag then
@@ -482,7 +480,7 @@ function TempInputProcessor.handleHiddenUIAction(inputInfo)
 		else
 			CS.XGUI.UWidget.uiCamera.enabled = true
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end

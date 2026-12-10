@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Rogue_Sneak_10161.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Rogue_Sneak_10161.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 	behavior = {
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Rogue_Sneak_10161",
 		useForRoute = false,
 		version = 130,
 		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Rogue_Sneak_10161",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentDistToTarget",
 				type = "float",
-				name = "CurrentDistToTarget"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "CurrentBoxDistToTarget",
 				type = "float",
-				name = "CurrentBoxDistToTarget"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "goBackDist",
 				type = "float",
-				name = "goBackDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "skillStopDist",
 				type = "float",
-				name = "skillStopDist"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tWeight_Group_SideWalk",
 				type = "int",
-				name = "tWeight_Group_SideWalk"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tWeight_Group_Wait",
 				type = "int",
-				name = "tWeight_Group_Wait"
+				value = "0"
 			},
 			{
-				value = "0",
 				const = 0,
+				name = "tWeight_Group_Angry",
 				type = "int",
-				name = "tWeight_Group_Angry"
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "334",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -74,15 +74,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 			children = {
 				{
 					node = {
-						class = "IfElse",
 						id = "314",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "333",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "LessEqual"
@@ -109,15 +109,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "312",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "337",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -142,8 +142,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "423",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -163,8 +163,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "332",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -189,8 +189,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "408",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -215,8 +215,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "417",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -244,15 +244,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 							},
 							{
 								node = {
-									class = "IfElse",
 									id = "390",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "388",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "GreaterEqual"
@@ -279,15 +279,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "391",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Action",
 															id = "424",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -307,8 +307,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "393",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -333,8 +333,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "422",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -362,15 +362,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "315",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "316",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -392,8 +392,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "317",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -415,8 +415,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "318",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -452,8 +452,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "319",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -489,15 +489,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "442",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "443",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -524,15 +524,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "444",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Action",
 																					id = "445",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -557,8 +557,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "447",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -592,15 +592,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "341",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "340",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -622,15 +622,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "448",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "426",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -688,15 +688,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "449",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "450",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -736,8 +736,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "451",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -768,15 +768,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "410",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "409",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -803,15 +803,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "411",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "413",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -836,8 +836,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "394",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -847,8 +847,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "395",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -863,8 +863,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "405",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -904,8 +904,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "396",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -920,8 +920,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "406",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -961,8 +961,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "397",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -977,8 +977,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "404",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1018,8 +1018,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "398",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1034,8 +1034,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "403",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1075,8 +1075,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "399",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1091,8 +1091,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "401",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1132,8 +1132,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "400",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1148,8 +1148,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "402",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1195,15 +1195,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "358",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "321",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1213,8 +1213,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "322",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1229,8 +1229,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "326",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1273,8 +1273,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "323",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1289,15 +1289,15 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "IfElse",
 																																	id = "452",
+																																	class = "IfElse",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "453",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -1319,8 +1319,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "438",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1360,8 +1360,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "437",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1410,8 +1410,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "454",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1421,8 +1421,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "455",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1437,8 +1437,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "465",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1478,8 +1478,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "456",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1494,8 +1494,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "466",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1535,8 +1535,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "457",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1551,8 +1551,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "464",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1592,8 +1592,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "458",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1608,8 +1608,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "463",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1649,8 +1649,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "459",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1665,8 +1665,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "461",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1706,8 +1706,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "460",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1722,8 +1722,8 @@ local ST_Monster_AutoCombat_Rogue_Sneak_10161 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "462",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {

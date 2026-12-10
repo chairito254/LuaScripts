@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\CustomMapMarkDebugUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\CustomMapMarkDebugUtils.lua
 
 local MapHelper = require("GameApp.Map.MapHelper")
 local CustomMapMarkHelper = require("GameApp.Map.CustomMapMarkHelper")
@@ -86,9 +86,9 @@ end
 function CustomMapMarkDebugUtils.scan(markMap)
 	local rows = {}
 	local stats = {
-		total = 0,
 		unchecked = 0,
-		suspect = 0
+		suspect = 0,
+		total = 0
 	}
 
 	for sceneId, marks in pairs(markMap) do

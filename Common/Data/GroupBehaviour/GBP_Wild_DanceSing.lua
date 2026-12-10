@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_DanceSing.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_DanceSing.lua
 
 local data = {
-	behavID = "BP_Wild_GroupBehav_DanceSing",
 	CDAfterEnd = 0,
+	behavID = "BP_Wild_GroupBehav_DanceSing",
 	roleList = {
 		{
 			roleType = "dancer1",

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_ProtectEgg_CheckEgg.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_ProtectEgg_CheckEgg.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,34 +6,34 @@ local PBT_Wild_GrabEggs_ProtectEgg_CheckEgg = {
 	behavior = {
 		version = 19,
 		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_ProtectEgg_CheckEgg",
-		agenttype = "CombatAgent",
 		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "EggActorId",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "tWaitTime",
-				const = 0
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "19",
 			class = "Sequence",
+			id = "19",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "26",
 						class = "Action",
+						id = "26",
 						properties = {
 							{
 								Method = {
@@ -59,15 +59,15 @@ local PBT_Wild_GrabEggs_ProtectEgg_CheckEgg = {
 				},
 				{
 					node = {
-						id = "21",
 						class = "Sequence",
+						id = "21",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "13",
 									class = "Action",
+									id = "13",
 									properties = {
 										{
 											Method = {
@@ -125,8 +125,8 @@ local PBT_Wild_GrabEggs_ProtectEgg_CheckEgg = {
 							},
 							{
 								node = {
-									id = "20",
 									class = "Action",
+									id = "20",
 									properties = {
 										{
 											Method = {
@@ -160,8 +160,8 @@ local PBT_Wild_GrabEggs_ProtectEgg_CheckEgg = {
 							},
 							{
 								node = {
-									id = "23",
 									class = "Assignment",
+									id = "23",
 									properties = {
 										{
 											CastRight = "true"
@@ -191,8 +191,8 @@ local PBT_Wild_GrabEggs_ProtectEgg_CheckEgg = {
 							},
 							{
 								node = {
-									id = "24",
 									class = "Action",
+									id = "24",
 									properties = {
 										{
 											Method = {

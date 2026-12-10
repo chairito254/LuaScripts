@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PhotoStudioEditComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PhotoStudioEditComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -39,9 +39,9 @@ PhotoStudioEditComponent.messages = {
 	}
 }
 PhotoStudioEditComponent.TINDEX = {
+	STUDIO = 0,
 	ADDABLE = 2,
-	LOCKED = 1,
-	STUDIO = 0
+	LOCKED = 1
 }
 PhotoStudioEditComponent.TAG = {
 	MINE = 0,
@@ -305,8 +305,11 @@ function PhotoStudioEditComponent:cleanupStudioPreview(scene, restoreBackground)
 	scene:restorePhotographyStudioMainPlayerPreview(restoreBackground)
 
 	local curEntityId = scene:getCurEntityId()
+	local entity = curEntityId and scene:getEntity(curEntityId)
 
-	if curEntityId then
+	if entity then
+		entity.studioPlayerExpressionId = nil
+
 		scene:applyStudioPlayerPose(curEntityId, nil)
 		scene:applyStudioPlayerGaze(curEntityId, nil)
 		self:restoreSelfEntityTransform(scene)
@@ -697,6 +700,14 @@ function PhotoStudioEditComponent:onStudioContentChanged(message)
 			self:renderStudioItem(button, data)
 		end
 	end
+
+	if self.isPageActive and not self.editingStudioUid and self.selectedStudioUid == studioUid and not pg.me:isStudioMaster(studioUid) then
+		local scene = self:getAvatarScene()
+
+		if scene then
+			self:applyStudioPreview(scene, studioUid, content)
+		end
+	end
 end
 
 function PhotoStudioEditComponent:onListSelectChanged()
@@ -709,10 +720,10 @@ function PhotoStudioEditComponent:onListSelectChanged()
 	self:previewSelectedStudio()
 end
 
-function PhotoStudioEditComponent:previewSelectedStudio()
+function PhotoStudioEditComponent:previewSelectedStudio(openEditor)
 	local scene = self:getAvatarScene()
 
-	if not scene or not self.isPageActive or self.ctrl.curComponentName ~= "photoStudioEdit" then
+	if not scene or not self.isPageActive or self.editingStudioUid or self.ctrl.curComponentName ~= "photoStudioEdit" then
 		return
 	end
 
@@ -733,30 +744,62 @@ function PhotoStudioEditComponent:previewSelectedStudio()
 
 	scene:setCurrentPhotographyStudioUid(studioUid)
 
+	local function apply(content)
+		self:applyStudioPreview(scene, studioUid, content, openEditor)
+
+		if openEditor then
+			self:openStudioEditor(studioUid)
+		end
+	end
+
 	local content = pg.me:getCachedPhotographyStudioContent(studioUid)
 
 	if content then
-		self:applyStudioPreview(scene, studioUid, content)
+		apply(content)
 	else
-		pg.me:fetchStudioContent(studioUid, function(fetched)
-			if fetched and not self.isDestroyed and self.isPageActive and self.ctrl.curComponentName == "photoStudioEdit" and self.previewRequestId == requestId and self.selectedStudioUid == studioUid then
-				self:applyStudioPreview(scene, studioUid, fetched)
+		pg.me:fetchStudioContent(studioUid, function(fetched, ok)
+			if ok and not self.isDestroyed and self.isPageActive and self.ctrl.curComponentName == "photoStudioEdit" and self.previewRequestId == requestId and self.selectedStudioUid == studioUid then
+				apply(fetched or {})
 			end
 		end)
 	end
 end
 
-function PhotoStudioEditComponent:applyStudioPreview(scene, studioUid, content)
-	local curEntityId = scene:getCurEntityId()
-	local memberSet = self:getStudioMemberSet(studioUid)
-	local settings = {
-		applyAppearance = PhotographyStudioSettingService.getApplyAppearance(),
-		applyMakeup = PhotographyStudioSettingService.getApplyMakeup(),
-		applyFace = PhotographyStudioSettingService.getApplyFace()
-	}
-	local entity = scene:getEntity(curEntityId)
+function PhotoStudioEditComponent:getMainPlayerPreviewData(studioUid, content, entity, openEditor)
+	if not openEditor and not pg.me:isStudioMaster(studioUid) then
+		local players = content.players or EMPTY_TABLE
+		local saved = players[pg.me.uid] or players[tostring(pg.me.uid)]
 
-	if entity and entity.eModel then
+		if type(saved) ~= "table" then
+			return
+		end
+
+		local model = saved.model or EMPTY_TABLE
+		local appearance = saved.appearance
+
+		if type(saved.curShow) == "table" and (type(appearance) ~= "table" or not next(appearance)) then
+			local curShow = PhotographyStudioUtils.deserializeJsonSafeTable(saved.curShow)
+
+			appearance = PhotographyStudioUtils.serializeAppearanceFromCustomShow(curShow.customShow)
+		end
+
+		return {
+			templateId = saved.templateId or model.templateId or pg.me.templateId,
+			avatarPresetKey = saved.avatarPresetKey or model.avatarPresetKey or pg.me.avatarPresetKey,
+			avatarConfig = saved.avatarConfig or model.avatarConfig or "",
+			curShow = saved.curShow,
+			appearance = appearance,
+			jewelryLastInfos = saved.jewelryLastInfos
+		}
+	end
+
+	local settings = PhotographyStudioSettingService.getProfileDisplay()
+
+	if not settings.applyAppearance and not settings.applyMakeup and not settings.applyFace then
+		return
+	end
+
+	if entity and entity.eModel and not entity.studioMainPlayerOriginalState then
 		local ok, customData = pcall(AvatarUtils.getCustomDataStringForSave)
 
 		if ok and not string.isNilOrEmpty(customData) then
@@ -764,15 +807,20 @@ function PhotoStudioEditComponent:applyStudioPreview(scene, studioUid, content)
 		end
 	end
 
-	local mainPlayerData
+	return PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, settings)
+end
 
-	if settings.applyAppearance or settings.applyMakeup or settings.applyFace then
-		mainPlayerData = PhotographyStudioUtils.buildStudioPreviewPlayerData(content, scene:getEntity(curEntityId), settings)
-	else
+function PhotoStudioEditComponent:applyStudioPreview(scene, studioUid, content, openEditor)
+	local curEntityId = scene:getCurEntityId()
+	local memberSet = self:getStudioMemberSet(studioUid)
+	local mainPlayerData = self:getMainPlayerPreviewData(studioUid, content, scene:getEntity(curEntityId), openEditor)
+
+	if not mainPlayerData then
 		scene:restorePhotographyStudioMainPlayerPreview()
 	end
 
 	local common = scene:applyPhotographyStudioFullPreview(studioUid, content, {
+		applyStudioOwnerDisplay = true,
 		mainPlayerUid = pg.me.uid,
 		mainEntityId = curEntityId,
 		memberSet = memberSet,
@@ -1061,8 +1109,8 @@ function PhotoStudioEditComponent:confirmImportedStudioLockedAssets(targetStudio
 		itemList[#itemList + 1] = {
 			assetId,
 			1,
-			ownNum = 1,
-			hideNum = true
+			hideNum = true,
+			ownNum = 1
 		}
 	end
 
@@ -1120,10 +1168,18 @@ function PhotoStudioEditComponent:onClickEdit()
 		return
 	end
 
-	self:openStudioEditor(studioUid)
+	if pg.me:isStudioMaster(studioUid) then
+		self:openStudioEditor(studioUid)
+	else
+		self:previewSelectedStudio(true)
+	end
 end
 
 function PhotoStudioEditComponent:openStudioEditor(studioUid)
+	if not pg.me:isStudioMaster(studioUid) then
+		self.editingStudioUid = studioUid
+	end
+
 	pg.global.ui:open(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_EDIT, {
 		studioUid = studioUid,
 		switchStudioCb = function(targetStudioUid)
@@ -1136,13 +1192,15 @@ function PhotoStudioEditComponent:openStudioEditor(studioUid)
 			pg.global.ui:close(UIConst.UI_ID_PHOTOGRAPHY_STUDIO_EDIT)
 		end
 	}, nil, function()
+		self.editingStudioUid = nil
+
 		local targetStudioUid = self.pendingEditStudioUid
 
 		self.pendingEditStudioUid = nil
 
 		if targetStudioUid and pg.me:getStudioInfo(targetStudioUid) then
 			self:selectStudioByUid(targetStudioUid)
-			self:openStudioEditor(targetStudioUid)
+			self:onClickEdit()
 
 			return
 		end

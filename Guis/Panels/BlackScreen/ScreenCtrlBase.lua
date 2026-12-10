@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BlackScreen\\ScreenCtrlBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BlackScreen\\ScreenCtrlBase.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -691,7 +691,14 @@ function ScreenCtrlBase:onRefreshDialogItem(btn, index, data)
 
 	ani:Play()
 
-	local nameText = btn:Find("TxtName"):GetComponent("UBaseText")
+	local objectReference = btn:GetComponent("ObjectReference")
+	local nameText = objectReference:GetRefValue("txtNameUSDFText")
+
+	if data and data.plainText then
+		ClientTextUtils.setText(nameText, data.plainText)
+
+		return
+	end
 
 	ClientTextUtils.setText(nameText, LuaUIUtils.getReplacedDialogueText(data.chat))
 end

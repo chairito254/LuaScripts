@@ -1,16 +1,27 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CharacterStateConstMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CharacterStateConstMap.lua
 
 local CharacterStateConstMap = {
-	CLIMBACROSS = 176,
-	MAGNESIS = 171,
-	THROWING = 168,
-	SURF = 151,
-	LATERALATTACK = 145,
-	SPECIALRIDE = 140,
-	HOOKSPRINT = 131,
-	SKILLMOTION = 124,
-	FOURWAY = 121,
-	CROUCHING = 104,
+	FISHINGCAPTURE = 245,
+	CARRY = 238,
+	DIGEGG = 233,
+	EGGMODE = 229,
+	AID = 225,
+	FALLEN = 216,
+	BEGG = 208,
+	WALKINGATTACK = 205,
+	SKILLTHROWING = 202,
+	DRUMMING = 192,
+	CLIMBACROSS = 184,
+	MAGNESIS = 179,
+	THROWING = 176,
+	LATERALATTACK = 159,
+	SPECIALRIDE = 154,
+	HOOKSPRINT = 145,
+	SKILLMOTION = 138,
+	CROUCHING = 121,
+	BEATTACH = 84,
+	FOURWAY = 81,
+	SURF = 75,
 	CLIMBWATERFALL = 68,
 	STATICLOCOMOTION = 66,
 	PERFORM = 62,
@@ -31,17 +42,7 @@ local CharacterStateConstMap = {
 	AIRING = 10,
 	SPEEDBURST = 2,
 	LOCOMOTION = 1,
-	NONE = 0,
-	FISHINGCAPTURE = 237,
-	CARRY = 230,
-	DIGEGG = 225,
-	EGGMODE = 221,
-	AID = 217,
-	FALLEN = 208,
-	BEGG = 200,
-	WALKINGATTACK = 197,
-	SKILLTHROWING = 194,
-	DRUMMING = 184
+	NONE = 0
 }
 
 return CharacterStateConstMap

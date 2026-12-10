@@ -1,15 +1,14 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\BaseCollectionRewardComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\BaseCollectionRewardComponent.lua
 
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local RedDotConst = require("Const.RedDotConst")
 local RobEggBookGroupData = require("Data.egg_book_group_data")
 local RobEggBookRewardData = require("Data.egg_book_reward_data")
 local BaseCollectionRewardComponent = Class.LightClass("BaseCollectionRewardComponent")
-local BASE_CASE_ID = 1001
 
 function BaseCollectionRewardComponent:ctor(rootTransform, ctrl, model)
 	self.rootTransform = rootTransform
@@ -68,7 +67,7 @@ function BaseCollectionRewardComponent:renderRewardItem(item, index, data)
 
 		if rewardStatus == Const.REWARD_STATUS_CANREWARD then
 			function rewardItem.luaClick()
-				self:tryGetReward(data.level)
+				self:tryGetReward(data.level, data.caseId)
 			end
 		else
 			function rewardItem.luaClick()
@@ -137,6 +136,7 @@ function BaseCollectionRewardComponent:buildRewardItemData(level, rewardInfo, pr
 	local levelProgress = math.max(0, currentPoint - prePoint)
 	local levelNeed = needPoint - prePoint
 	local itemData = {
+		caseId = progressData.caseId,
 		level = level,
 		needPoint = needPoint,
 		currentPoint = currentPoint,
@@ -223,7 +223,7 @@ function BaseCollectionRewardComponent:setFinalRewardItem(rewardInfo, progressDa
 
 			if rewardStatus == Const.REWARD_STATUS_CANREWARD then
 				function rewardItem.luaClick()
-					self:tryGetReward(level)
+					self:tryGetReward(level, progressData.caseId)
 				end
 			else
 				function rewardItem.luaClick()
@@ -251,8 +251,12 @@ function BaseCollectionRewardComponent:refreshProgressText()
 	end
 end
 
+function BaseCollectionRewardComponent:getCaseId()
+	return self.ctrl:getCaseId()
+end
+
 function BaseCollectionRewardComponent:getRewardConfig()
-	local groupCfg = RobEggBookGroupData[BASE_CASE_ID]
+	local groupCfg = RobEggBookGroupData[self:getCaseId()]
 
 	if not groupCfg or not groupCfg.reward then
 		return {}
@@ -267,24 +271,26 @@ function BaseCollectionRewardComponent:getRewardConfig()
 	return rewardCfg
 end
 
-function BaseCollectionRewardComponent:getBaseShowCase()
+function BaseCollectionRewardComponent:getShowCase()
 	if not pg.me or not pg.me.showCases then
 		return nil
 	end
 
-	local showCase = pg.me.showCases[BASE_CASE_ID]
+	local showCase = pg.me.showCases[self:getCaseId()]
 
 	return showCase
 end
 
 function BaseCollectionRewardComponent:getProgressData()
-	local showCase = self:getBaseShowCase()
+	local caseId = self:getCaseId()
+	local showCase = self:getShowCase()
 
 	if not showCase then
 		return {
+			level = 0,
 			totalPoint = 0,
 			currentPoint = 0,
-			level = 0,
+			caseId = caseId,
 			rewardStatus = {}
 		}
 	end
@@ -321,6 +327,7 @@ function BaseCollectionRewardComponent:getProgressData()
 	end
 
 	return {
+		caseId = caseId,
 		level = currentLevel,
 		currentPoint = currentPoint,
 		totalPoint = maxPoint,
@@ -349,14 +356,18 @@ function BaseCollectionRewardComponent:getRewardStatus(level, progressData)
 	end
 end
 
-function BaseCollectionRewardComponent:tryGetReward(level)
-	if not level then
+function BaseCollectionRewardComponent:tryGetReward(level, caseId)
+	if not level or not caseId or not self.ctrl then
 		return
 	end
 
-	pg.me:serverMsg("RPC_CS_GetShowCaseReward", BASE_CASE_ID, level, function(noticeId)
+	pg.me:serverMsg("RPC_CS_GetShowCaseReward", caseId, level, function(noticeId)
 		if noticeId == 0 or noticeId == nil then
 			TimerManager.addTimer(0.1, function()
+				if not self.ctrl then
+					return
+				end
+
 				self:refresh()
 
 				if self.ctrl and self.ctrl.refreshCollectionEntryRedDots then

@@ -1,9 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CharacterStateConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\CharacterStateConst.lua
 
 local CharacterStateConst = require("Common.Const.CharacterStateConstImp")
 local PlayableConst = require("Common.Const.PlayableConst")
 local ToBool = ToBool
 local MidStateMap = {
+	FLYRISE = true,
+	BEATTACHOUT = true,
+	BEATTACHIN = true,
+	CARRYOUT = true,
+	CARRYIN = true,
+	SPECIALMOVEOUT = true,
 	SPECIALMOVEIN = true,
 	SNEAKOUTBYHIT = true,
 	SNEAKIN = true,
@@ -18,9 +24,7 @@ local MidStateMap = {
 	MIMICRYIN = true,
 	GROUNDOUT = true,
 	GROUNDIN = true,
-	FLYCHARGING = true,
-	FLYRISE = true,
-	SPECIALMOVEOUT = true
+	FLYCHARGING = true
 }
 local NeedResetAIStateMap = {
 	"GLIDING",
@@ -166,70 +170,6 @@ function CharacterStateConst.getDefaultState(characterState)
 	local parentState = CharacterStateConst.getParentState(characterState)
 
 	return characterStateDefaultState[parentState] or CharacterStateConst.IDLE
-end
-
-local characterParentStateRPCMap = {
-	[CharacterStateConst.SPEEDBURST] = false,
-	[CharacterStateConst.FLYING] = false,
-	[CharacterStateConst.CLOUD] = false,
-	[CharacterStateConst.TAKEROOT] = false,
-	[CharacterStateConst.SNEAKIN] = false,
-	[CharacterStateConst.SNEAKOUT] = false,
-	[CharacterStateConst.SNEAKOUTBYHIT] = false,
-	[CharacterStateConst.SNEAK] = false,
-	[CharacterStateConst.SWIMMING] = false,
-	[CharacterStateConst.CLIMBING] = false,
-	[CharacterStateConst.GLIDING] = false,
-	[CharacterStateConst.DASH] = false,
-	[CharacterStateConst.RUN] = false,
-	[CharacterStateConst.SPRINT] = false,
-	[CharacterStateConst.SPRINTSTOP] = false,
-	[CharacterStateConst.SPRINTTURN] = false,
-	[CharacterStateConst.AIRING] = false,
-	[CharacterStateConst.APPEARDASH] = false,
-	[CharacterStateConst.CLIMBWATERFALL] = false,
-	[CharacterStateConst.LAND] = false,
-	[CharacterStateConst.MOUNTING] = false,
-	[CharacterStateConst.NORMALATTACK] = false,
-	[CharacterStateConst.PATHFINDING] = false,
-	[CharacterStateConst.SKATEBOARD] = false,
-	[CharacterStateConst.SKILL] = false,
-	[CharacterStateConst.SKILLMOTION] = false,
-	[CharacterStateConst.SURF] = false
-}
-
-function CharacterStateConst.getRPCState(ent, state)
-	if CharacterStateConst.isMimicryState(state) then
-		return state
-	end
-
-	local dynamicRPCState = ent.dynamicRPCStateMap and ent.dynamicRPCStateMap[state]
-
-	if dynamicRPCState then
-		return state
-	end
-
-	if characterParentStateRPCMap[state] ~= nil then
-		return state
-	end
-
-	if ent.dynamicParentRPCStateMap and ent.dynamicParentRPCStateMap[state] then
-		return state
-	end
-
-	local parentState = ToBool(CharacterStateConst[state].parent) and CharacterStateConst[state].parent or state
-
-	if ent.dynamicParentRPCStateMap and ent.dynamicParentRPCStateMap[parentState] then
-		return parentState
-	end
-
-	local syncChildState = characterParentStateRPCMap[parentState]
-
-	if syncChildState == nil then
-		return nil
-	end
-
-	return syncChildState and state or parentState
 end
 
 local MidStateMap2Transition = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTrapComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTrapComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,6 +19,7 @@ end
 function ClientTrapComponent:init(dict)
 	self.enterTriggerMaps = {}
 	self.triggerCompMap = {}
+	self.creationTrapBinding = nil
 	self.continuousTriggerMap = {}
 	self.removingTriggerIds = {}
 	self.isDestroyingTrapComponent = false
@@ -28,6 +29,7 @@ end
 
 function ClientTrapComponent:destroy()
 	self.isDestroyingTrapComponent = true
+	self.creationTrapBinding = nil
 
 	for _, physxComponent in pairs(self.triggerCompMap) do
 		if NotNil(physxComponent) then
@@ -53,6 +55,11 @@ function ClientTrapComponent:addTrigger(id, shapeKind, offsetXYZ, shapeArgs, isP
 
 	if Utils.isCreation(self) and not isCreationStandAlone and self:isCreationColliderTrigger() then
 		physxComponent = self:getEModelMonoComponent(Const.COMPONENT_IDX_PHYSX)
+		self.creationTrapBinding = {
+			id = id,
+			callback = triggerCallback,
+			physxComponent = physxComponent
+		}
 		self.eModel.triggerCallback = triggerCallback
 		self.triggerCompMap[id] = physxComponent
 
@@ -120,12 +127,17 @@ function ClientTrapComponent:delTrigger(uid, physxComponent, isNotifyLeaveWhenEx
 	self.removingTriggerIds[uid] = true
 	self.triggerCompMap[uid] = nil
 
+	if self.creationTrapBinding and self.creationTrapBinding.id == uid then
+		self.creationTrapBinding = nil
+	end
+
 	if physxComponent ~= nil then
 		physxComponent:SetContinuousTriggerEnabled(false, self.eModel)
 
 		local ownPhysxComponent = self:getEModelMonoComponent(Const.COMPONENT_IDX_PHYSX)
 
 		if physxComponent == ownPhysxComponent then
+			self.creationTrapBinding = nil
 			self.eModel.triggerCallback = nil
 		else
 			PhysxComponent.RemoveTrigger(physxComponent)
@@ -204,6 +216,32 @@ function ClientTrapComponent:leaveTrigger(id, actorId)
 	if self.isAbilityPortal then
 		self:leavePortalTrigger(actorId)
 	end
+end
+
+function ClientTrapComponent:restoreCreationTrapBinding()
+	local binding = self.creationTrapBinding
+
+	if not binding or self.isDestroyingTrapComponent or self.removingTriggerIds[binding.id] then
+		return false
+	end
+
+	if not NotNil(self.eModel) or not NotNil(binding.physxComponent) or not self:isCreationColliderTrigger() or self.triggerCompMap[binding.id] ~= binding.physxComponent then
+		return false
+	end
+
+	local ownPhysxComponent = self:getEModelMonoComponent(Const.COMPONENT_IDX_PHYSX)
+
+	if ownPhysxComponent ~= binding.physxComponent or self.eModel.triggerCallback ~= nil then
+		return false
+	end
+
+	self.eModel.triggerCallback = binding.callback
+
+	if self.continuousTriggerMap[binding.id] then
+		ownPhysxComponent:SetContinuousTriggerEnabled(true, self.eModel)
+	end
+
+	return true
 end
 
 return ClientTrapComponent

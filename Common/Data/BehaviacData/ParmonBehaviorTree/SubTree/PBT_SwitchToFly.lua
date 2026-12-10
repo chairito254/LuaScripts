@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SwitchToFly.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SwitchToFly.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SwitchToFly = {
 	behavior = {
-		version = 6,
-		name = "ParmonBehaviorTree/SubTree/PBT_SwitchToFly",
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_SwitchToFly",
+		version = 6,
 		properties = {},
 		pars = {
 			{
+				name = "tFlyHeight",
 				value = "3",
-				type = "float",
 				const = 3,
-				name = "tFlyHeight"
+				type = "float"
 			},
 			{
+				name = "tMaxTime",
 				value = "5",
-				type = "float",
 				const = 5,
-				name = "tMaxTime"
+				type = "float"
 			}
 		},
 		attachments = {},

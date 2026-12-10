@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Gameplay_FogForestWitchin.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Gameplay_FogForestWitchin.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 	behavior = {
-		useForRoute = false,
-		version = 22,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Gameplay_FogForestWitchin",
+		version = 22,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				value = "7",
 				type = "float",
+				value = "7",
 				const = 7
 			},
 			{
 				name = "goBackDist",
-				value = "0",
 				type = "float",
+				value = "0",
 				const = 0
 			},
 			{
 				name = "tgtNoAuth",
-				value = "0",
 				type = "int",
+				value = "0",
 				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "164",
 			class = "DecoratorLoop",
+			id = "164",
 			properties = {
 				{
 					Count = {
@@ -50,15 +50,15 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 			children = {
 				{
 					node = {
-						id = "165",
 						class = "Sequence",
+						id = "165",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "163",
 									class = "Assignment",
+									id = "163",
 									properties = {
 										{
 											CastRight = "false"
@@ -80,8 +80,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 							},
 							{
 								node = {
-									id = "212",
 									class = "Assignment",
+									id = "212",
 									properties = {
 										{
 											CastRight = "false"
@@ -103,29 +103,29 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 							},
 							{
 								node = {
-									id = "174",
 									class = "Selector",
+									id = "174",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "157",
 												class = "Sequence",
+												id = "157",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "213",
 															class = "Selector",
+															id = "213",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "211",
 																		class = "Condition",
+																		id = "211",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -158,8 +158,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 																},
 																{
 																	node = {
-																		id = "214",
 																		class = "Condition",
+																		id = "214",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -195,22 +195,22 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 													},
 													{
 														node = {
-															id = "175",
 															class = "Selector",
+															id = "175",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "177",
 																		class = "Sequence",
+																		id = "177",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "167",
 																					class = "Action",
+																					id = "167",
 																					properties = {
 																						{
 																							Method = {
@@ -264,11 +264,11 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 																					},
 																					attachments = {
 																						{
-																							class = "Precondition",
 																							transition = false,
-																							id = "173",
+																							class = "Precondition",
 																							effector = false,
 																							precondition = true,
+																							id = "173",
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -297,8 +297,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 																			},
 																			{
 																				node = {
-																					id = "166",
 																					class = "Action",
+																					id = "166",
 																					properties = {
 																						{
 																							Method = {
@@ -338,8 +338,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 																			},
 																			{
 																				node = {
-																					id = "215",
 																					class = "Action",
+																					id = "215",
 																					properties = {
 																						{
 																							Method = {
@@ -370,8 +370,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 																},
 																{
 																	node = {
-																		id = "176",
 																		class = "True",
+																		id = "176",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -385,8 +385,8 @@ local ST_Monster_AutoCombat_Gameplay_FogForestWitchin = {
 										},
 										{
 											node = {
-												id = "168",
 												class = "Action",
+												id = "168",
 												properties = {
 													{
 														Method = {

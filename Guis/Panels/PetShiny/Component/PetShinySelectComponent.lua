@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetShiny\\Component\\PetShinySelectComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetShiny\\Component\\PetShinySelectComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -241,8 +241,8 @@ function PetShinySelectComponent:initPetTemplate(content)
 		end,
 		selectPetId = self.browsePetId,
 		ctrlConfig = {
-			isForbidFavoriteBtn = true,
-			isForbidUBtnDrag = true
+			isForbidUBtnDrag = true,
+			isForbidFavoriteBtn = true
 		}
 	})
 

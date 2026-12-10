@@ -1,146 +1,146 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\151001\\PBT_BotPet_AutoCombat_ENERGY_151001.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\151001\\PBT_BotPet_AutoCombat_ENERGY_151001.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_ENERGY_151001 = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/NPC/BotPet/151001/PBT_BotPet_AutoCombat_ENERGY_151001",
 		agenttype = "PetAgent",
+		name = "CombatUnit/NPC/BotPet/151001/PBT_BotPet_AutoCombat_ENERGY_151001",
 		version = 330,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = false,
 				value = "false",
-				type = "bool",
-				name = "tShow50PCBubble"
+				name = "tShow50PCBubble",
+				type = "bool"
 			},
 			{
 				const = false,
 				value = "false",
-				type = "bool",
-				name = "tShow20PCBubble"
+				name = "tShow20PCBubble",
+				type = "bool"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "CurrentDistToTarget"
+				name = "CurrentDistToTarget",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "CurrentEP"
+				name = "CurrentEP",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "CurrentHpPercent"
+				name = "CurrentHpPercent",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "Weight_JumpBack"
+				name = "Weight_JumpBack",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "Weight_RunBack"
+				name = "Weight_RunBack",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "Weight_Skill"
+				name = "Weight_Skill",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "Weight_CommonAttack"
+				name = "Weight_CommonAttack",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "Weight_NothingToDo"
+				name = "Weight_NothingToDo",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "maxSkillDist"
+				name = "maxSkillDist",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "skillStopDist"
+				name = "skillStopDist",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "goBackDist"
+				name = "goBackDist",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "tNewTargetForCatchMode"
+				name = "tNewTargetForCatchMode",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "CurrentBoxDistToTarget"
+				name = "CurrentBoxDistToTarget",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "tAngryPrepare"
+				name = "tAngryPrepare",
+				type = "int"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "tDrowningDepth"
+				name = "tDrowningDepth",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "tFlyHeight"
+				name = "tFlyHeight",
+				type = "float"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "float",
-				name = "tVerticalDistToTgt"
+				name = "tVerticalDistToTgt",
+				type = "float"
 			},
 			{
 				const = "0",
 				value = "0",
-				type = "string",
-				name = "tSkillPlan"
+				name = "tSkillPlan",
+				type = "string"
 			},
 			{
 				const = 0,
 				value = "0",
-				type = "int",
-				name = "tSkillUsed"
+				name = "tSkillUsed",
+				type = "int"
 			},
 			{
 				const = "0",
 				value = "0",
-				type = "string",
-				name = "tCurrentTactics"
+				name = "tCurrentTactics",
+				type = "string"
 			}
 		},
 		attachments = {},

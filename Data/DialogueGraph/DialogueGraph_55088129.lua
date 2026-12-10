@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_55088129.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_55088129.lua
 
 return {
+	startNodeId = 1,
 	dialogueId = 55088129,
 	schema = 1,
-	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,20 +29,19 @@ return {
 			kind = 14,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 4
+					nodeId = 4,
+					portId = "EntityID"
 				},
 				targetEulerAngleVInput = {
-					portId = "Value",
-					nodeId = 6
+					nodeId = 6,
+					portId = "Value"
 				},
 				targetPositionVInput = {
-					portId = "Value",
-					nodeId = 5
+					nodeId = 5,
+					portId = "Value"
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = false,
 				setPosition = true
 			},
@@ -52,8 +51,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -68,8 +67,8 @@ return {
 			kind = 9,
 			valueIn = {
 				staticIdVInput = {
-					portId = "Value",
-					nodeId = 3
+					nodeId = 3,
+					portId = "Value"
 				}
 			},
 			fields = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonClueSeekTip\\CommonClueSeekTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonClueSeekTip\\CommonClueSeekTipCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CommonClueSeekTipCtrl")
 local MessageName = require("Const.MessageName")
@@ -149,6 +149,13 @@ function CommonClueSeekTipCtrl:refreshClueSeekInfo()
 
 	ClientTextUtils.setText(self.view.textUBaseText, tips)
 	self.view.btnDetailUButton:SetActive(showToSeeBtn)
+
+	if data.param then
+		function self.view.btnDetailUButton.luaClick()
+			LuaUIUtils.doItemSourceEvents(data.param)
+			self:close()
+		end
+	end
 end
 
 return CommonClueSeekTipCtrl

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\MechanismBallFeature.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\MechanismBallFeature.lua
 
 local Class = require("Core.Framework.Class")
 local iFeature = require("Entities.SpaceEntities.DynamicFeature.iFeature")
@@ -6,7 +6,7 @@ local SysConfigData = require("Data.sys_config_data")
 local LuaTimeline = require("GameApp.Timeline.LuaTimeline")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MechanismBallFeature = Class.LiteClass("MechanismBallFeature", iFeature)
 
 function MechanismBallFeature:ctor()

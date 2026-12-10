@@ -1,69 +1,69 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideToChest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideToChest.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_GuideToChest = {
 	behavior = {
-		version = 15,
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_GuideToChest",
+		version = 15,
 		agenttype = "PetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "int",
 				name = "tTargetActorId",
+				type = "int",
 				value = "0"
 			},
 			{
 				const = 0,
-				type = "float",
 				name = "tStopDist",
+				type = "float",
 				value = "0"
 			},
 			{
 				const = 0,
-				type = "float",
 				name = "tMaxTimeout",
+				type = "float",
 				value = "0"
 			},
 			{
 				const = false,
-				type = "bool",
 				name = "tFaceTarget",
+				type = "bool",
 				value = "false"
 			},
 			{
 				const = 0,
-				type = "float",
 				name = "tSpeed",
+				type = "float",
 				value = "0"
 			},
 			{
-				type = "MoveUpdateLevel",
 				name = "tMoveUpdateLevel",
+				type = "MoveUpdateLevel",
 				value = "VeryFast",
 				const = BaseEnum.MoveUpdateLevel.VeryFast
 			},
 			{
-				type = "PathFindType",
 				name = "tPathFindType",
+				type = "PathFindType",
 				value = "Auto",
 				const = BaseEnum.PathFindType.Auto
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "2",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -100,8 +100,8 @@ local PBT_Pet_GuideToChest = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "1",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -135,8 +135,8 @@ local PBT_Pet_GuideToChest = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "0",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -179,8 +179,8 @@ local PBT_Pet_GuideToChest = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "4",
+						class = "Action",
 						properties = {
 							{
 								Method = {

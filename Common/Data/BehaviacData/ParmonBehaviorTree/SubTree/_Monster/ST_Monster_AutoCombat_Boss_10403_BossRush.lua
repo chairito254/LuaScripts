@@ -1,140 +1,140 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10403_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10403_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10403_BossRush = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10403_BossRush",
+		agenttype = "PuppetAgent",
 		version = 258,
 		properties = {},
 		pars = {
 			{
 				name = "disToTgtForSkillMon",
-				value = "0",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "goBackDist",
-				value = "0",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tPlayer",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "Attack",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "Attackttimes",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "thq1",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "sidewalk",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "walkback",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "buff",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "thq2",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "shq",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "lxq",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "qfdj",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "lxdj",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "bbq",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs1",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs3",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs4",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs5",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "fs6",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},

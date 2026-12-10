@@ -1,43 +1,43 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10201_SingGrass\\PBT_Wild_10201_MimicryOutAndLeave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10201_SingGrass\\PBT_Wild_10201_MimicryOutAndLeave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10201_MimicryOutAndLeave = {
 	behavior = {
+		version = 15,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10201_SingGrass/PBT_Wild_10201_MimicryOutAndLeave",
 		useForRoute = false,
-		version = 15,
 		agenttype = "WxAgent",
 		properties = {},
 		pars = {
 			{
 				name = "tCharacterState",
-				type = "string",
 				const = "",
+				type = "string",
 				value = ""
 			},
 			{
 				name = "tTgtId",
-				type = "int",
 				const = 0,
+				type = "int",
 				value = "0"
 			},
 			{
 				name = "tTargetAtYawDegree",
-				type = "float",
 				const = 0,
+				type = "float",
 				value = "0"
 			},
 			{
 				name = "tInstant",
-				type = "bool",
 				const = false,
+				type = "bool",
 				value = "false"
 			},
 			{
 				name = "tAnimationKey",
-				type = "string",
 				const = "",
+				type = "string",
 				value = ""
 			}
 		},

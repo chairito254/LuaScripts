@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\BallUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\BallUIComponent.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
@@ -111,8 +111,87 @@ function BallUIComponent:scheduleItemInventoryRefresh()
 
 		self._itemInventoryRefreshPending = false
 
-		self:refreshInfo()
+		self:refreshInventoryInfo()
 	end)
+end
+
+function BallUIComponent:getBallListGameId()
+	return Utils.isPlayerInSpaceCatchRogueDungeon(pg.me) and pg.me:getCatchRogueCurGameId() or false
+end
+
+function BallUIComponent:canRefreshInventoryCounts(propList)
+	if not self.curItemList or #self.curItemList ~= #propList or self.ballListGameId ~= self:getBallListGameId() then
+		return false
+	end
+
+	local selectedItem = self.curSelectCastItem
+
+	if #propList > 0 then
+		if not self:checkCurItemValid(propList) or self.loopList.selectedIndex ~= self:getCurIndex() - 1 then
+			return false
+		end
+	elseif selectedItem then
+		return false
+	end
+
+	local savedItemId = pg.global.prefsCacheUtils:getInt(ClientConst.PrefKey.CatchSelectItemId, nil)
+
+	for index, itemInfo in ipairs(propList) do
+		local oldItem = self.curItemList[index]
+
+		if oldItem.itemId ~= itemInfo.itemId or oldItem.icon ~= itemInfo.icon or oldItem.name ~= itemInfo.name then
+			return false
+		end
+
+		if itemInfo.itemId == savedItemId and (not selectedItem or selectedItem.itemId ~= savedItemId) then
+			return false
+		end
+	end
+
+	return true
+end
+
+function BallUIComponent:refreshInventoryInfo()
+	local propList = self.model:getCapturePropInfos()
+
+	if not self:canRefreshInventoryCounts(propList) then
+		self:refreshInfo(false, propList)
+
+		return
+	end
+
+	if self.isOpen then
+		self:refreshListItemCounts()
+	end
+
+	if self.curSelectCastItem then
+		local count = ClientUtils.getItemCountById(self.curSelectCastItem.itemId)
+
+		if self.displayedBallCount ~= count then
+			ClientTextUtils.setText(self.curBallUSDFText, count)
+
+			self.displayedBallCount = count
+		end
+	end
+
+	self:refreshUIVisible()
+end
+
+function BallUIComponent:refreshListItemCounts()
+	for index, itemInfo in ipairs(self.curItemList) do
+		local found, itemNode = self.loopList:TryGetChildAt(index - 1)
+		local itemRefs = found and itemNode.customData
+
+		if itemRefs and itemRefs.displayedItemId == itemInfo.itemId then
+			local count = ClientUtils.getItemCountById(itemInfo.itemId)
+
+			if itemRefs.displayedCount ~= count then
+				ClientTextUtils.setText(itemRefs.num, count)
+
+				itemRefs.displayedCount = count
+			end
+		end
+	end
 end
 
 function BallUIComponent:onShow()
@@ -157,10 +236,14 @@ function BallUIComponent:findObjects()
 end
 
 function BallUIComponent:initView()
-	self:refreshInfo()
+	self:refreshInfo(true)
 
 	function self.loopList.luaRenderItem(button, index, data)
 		self:setListItemNodeData(button, index, data)
+	end
+
+	function self.loopList.luaClick(button, data)
+		self:onBallListItemClick(button, data)
 	end
 
 	self.keyHotKeyContent:SetHotKeyPaths(NORMAL_CATCH_KEY)
@@ -211,7 +294,7 @@ function BallUIComponent:initView()
 		end
 	end
 
-	self:refreshNormalPlatformInfo()
+	self:refreshNormalPlatformInfo(self.curItemList)
 end
 
 function BallUIComponent:handleSwitchCatchModeAction(enable)
@@ -284,9 +367,9 @@ function BallUIComponent:onCatchModeChangeGamePad(enable)
 	end
 end
 
-function BallUIComponent:refreshItemList()
-	local propList = self.model:getCapturePropInfos()
-
+function BallUIComponent:refreshItemList(propList)
+	propList = propList or self.model:getCapturePropInfos()
+	self.ballListGameId = self:getBallListGameId()
 	self.curItemList = {}
 
 	table.mergeList(self.curItemList, propList)
@@ -297,19 +380,13 @@ function BallUIComponent:refreshItemList()
 
 	self.loopList:SetList(self.curItemList)
 
-	if not self:checkCurItemValid() then
-		local itemIdx = self:_getDefaultIndex()
+	local savedIndex = self:_getSavedItemIndex(propList)
 
-		self:selectItem(itemIdx)
-	else
-		self:refreshSelectItemData()
+	if not self:checkCurItemValid(propList) then
+		self:selectItem(savedIndex or 1, true)
+	elseif savedIndex then
+		self.curSelectCastItem = propList[savedIndex]
 	end
-
-	self:refreshLocalSelectData()
-end
-
-function BallUIComponent:_getDefaultIndex()
-	return 1
 end
 
 function BallUIComponent:getItemList()
@@ -324,7 +401,7 @@ function BallUIComponent:checkItemIndexValid(itemIndex)
 	return itemIndex > 0 and itemIndex <= #self.curItemList
 end
 
-function BallUIComponent:selectItem(itemIndex)
+function BallUIComponent:selectItem(itemIndex, deferDisplayRefresh)
 	if self:_isInCaptureMode() then
 		return 0
 	end
@@ -333,7 +410,7 @@ function BallUIComponent:selectItem(itemIndex)
 
 	itemIndex = math.clamp(itemIndex, 1, #self.curItemList)
 
-	if self:realSelectItem(itemIndex) then
+	if self:realSelectItem(itemIndex, deferDisplayRefresh) then
 		return itemIndex
 	end
 
@@ -352,7 +429,7 @@ function BallUIComponent:getCurIndex()
 	return 0
 end
 
-function BallUIComponent:realSelectItem(itemIndex)
+function BallUIComponent:realSelectItem(itemIndex, deferDisplayRefresh)
 	itemIndex = math.clamp(itemIndex, 1, #self.curItemList)
 
 	local newCastItem = self.curItemList[itemIndex]
@@ -367,7 +444,10 @@ function BallUIComponent:realSelectItem(itemIndex)
 
 	self.curSelectCastItem = newCastItem
 
-	self:refreshSelectItemData()
+	if not deferDisplayRefresh then
+		self:refreshSelectItemData()
+	end
+
 	pg.global.prefsCacheUtils:setInt(ClientConst.PrefKey.CatchSelectItemId, newCastItem.itemId)
 
 	if self.curSelectCastItem == nil or self.curSelectCastItem.itemId == nil then
@@ -381,26 +461,28 @@ function BallUIComponent:realSelectItem(itemIndex)
 	return true
 end
 
-function BallUIComponent:refreshNormalPlatformInfo()
-	self:refreshLocalSelectData()
-	self:refreshSelectItemData()
+function BallUIComponent:refreshNormalPlatformInfo(propList)
+	propList = propList or self.model:getCapturePropInfos()
 
-	if not self:checkCurItemValid() then
-		self:selectItem(1)
-	else
-		self:refreshSelectItemData()
+	local savedIndex = self:_getSavedItemIndex(propList)
+
+	if savedIndex then
+		self.curSelectCastItem = propList[savedIndex]
 	end
+
+	if not self:checkCurItemValid(propList) then
+		self:selectItem(1, true)
+	end
+
+	self:refreshSelectItemData()
 end
 
-function BallUIComponent:refreshLocalSelectData()
+function BallUIComponent:_getSavedItemIndex(propList)
 	local selectItemId = pg.global.prefsCacheUtils:getInt(ClientConst.PrefKey.CatchSelectItemId, nil)
-	local propList = self.model:getCapturePropInfos()
 
 	for index, data in ipairs(propList) do
 		if data.itemId == selectItemId then
-			self.curSelectCastItem = data
-
-			break
+			return index
 		end
 	end
 end
@@ -473,7 +555,7 @@ function BallUIComponent:getUIVisible()
 	return true
 end
 
-function BallUIComponent:checkCurItemValid()
+function BallUIComponent:checkCurItemValid(propList)
 	if self.curSelectCastItem and self.curSelectCastItem.itemId then
 		local itemId = self.curSelectCastItem.itemId
 		local count = ClientUtils.getItemCountById(itemId)
@@ -482,7 +564,7 @@ function BallUIComponent:checkCurItemValid()
 			return false
 		end
 
-		local itemList = self.model:getCapturePropInfos()
+		local itemList = propList or self.model:getCapturePropInfos()
 
 		for _, itemInfo in ipairs(itemList) do
 			if itemInfo.itemId == itemId then
@@ -518,14 +600,18 @@ function BallUIComponent:refreshThrowItemInfo(itemId)
 	self.throwItemComponent:refreshItemView(itemId)
 end
 
-function BallUIComponent:refreshInfo()
+function BallUIComponent:refreshInfo(deferDisplayRefresh, propList)
 	if self:_isInCaptureMode() then
 		return
 	end
 
-	self:refreshItemList()
+	self:refreshItemList(propList)
 	self:refreshOpenState()
-	self:refreshSelectItemData()
+
+	if not deferDisplayRefresh then
+		self:refreshSelectItemData()
+	end
+
 	self:refreshUIVisible()
 end
 
@@ -588,6 +674,10 @@ function BallUIComponent:switchOpen(isOpen, mode)
 
 	if self.isOpen ~= open then
 		self.isOpen = open
+
+		if open then
+			self:refreshListItemCounts()
+		end
 
 		self:refreshOpenState()
 	end
@@ -669,10 +759,26 @@ function BallUIComponent:switchNextItem()
 end
 
 function BallUIComponent:setListItemNodeData(itemNode, index, itemInfo)
-	local orc = itemNode:GetComponent("ObjectReference")
-	local itemIcon = orc:GetRefValue("itemIcon")
-	local iNumb = orc:GetRefValue("num")
-	local exclusiveUWidget = orc:GetRefValue("exclusiveUWidget")
+	local itemRefs = itemNode.customData
+
+	if not itemRefs then
+		local orc = itemNode:GetComponent("ObjectReference")
+
+		itemRefs = {
+			itemIcon = orc:GetRefValue("itemIcon"),
+			num = orc:GetRefValue("num"),
+			exclusiveUWidget = orc:GetRefValue("exclusiveUWidget")
+		}
+		itemNode.customData = itemRefs
+		itemNode.luaClick = nil
+	end
+
+	local itemIcon = itemRefs.itemIcon
+	local iNumb = itemRefs.num
+	local exclusiveUWidget = itemRefs.exclusiveUWidget
+
+	itemRefs.displayedItemId = nil
+	itemRefs.displayedCount = nil
 
 	if itemInfo.empty then
 		itemNode:TryChangePage("PC_NULL", 1)
@@ -689,6 +795,9 @@ function BallUIComponent:setListItemNodeData(itemNode, index, itemInfo)
 
 		ClientTextUtils.setText(iNumb, count)
 
+		itemRefs.displayedItemId = itemInfo.itemId
+		itemRefs.displayedCount = count
+
 		if Utils.isPlayerInSpaceCatchRogueDungeon(pg.me) then
 			local curGameId = pg.me:getCatchRogueCurGameId()
 			local gameBallItemIds = curGameId and CatchRoguePhaseData[curGameId].gameBallType
@@ -701,16 +810,18 @@ function BallUIComponent:setListItemNodeData(itemNode, index, itemInfo)
 		else
 			exclusiveUWidget:SetActive(false)
 		end
+	end
+end
 
-		function itemNode.luaClick()
-			if self.isOpen then
-				local curIndex = index + 1
+function BallUIComponent:onBallListItemClick(itemNode, itemInfo)
+	if not self.isOpen or itemInfo.empty or not itemInfo.itemId then
+		return
+	end
 
-				self:selectItem(curIndex)
-			end
-		end
-	else
-		itemNode.luaClick = nil
+	local index = self.loopList:GetChildIndex(itemNode)
+
+	if index >= 0 then
+		self:selectItem(index + 1)
 	end
 end
 
@@ -718,6 +829,9 @@ function BallUIComponent:setItemNodeData(itemInfo)
 	if not itemInfo then
 		self.btnProp:TryChangePage("NullBall", 1)
 		ClientTextUtils.setText(self.curBallUSDFText, 0)
+
+		self.displayedBallCount = 0
+
 		ClientTextUtils.setText(self.txtNumCur, "")
 
 		return
@@ -727,7 +841,12 @@ function BallUIComponent:setItemNodeData(itemInfo)
 
 	self.iconCur.url = LuaUIUtils.getIconByItemId(itemInfo.itemId)
 
-	ClientTextUtils.setText(self.curBallUSDFText, ClientUtils.getItemCountById(itemInfo.itemId))
+	local count = ClientUtils.getItemCountById(itemInfo.itemId)
+
+	ClientTextUtils.setText(self.curBallUSDFText, count)
+
+	self.displayedBallCount = count
+
 	ClientTextUtils.setText(self.txtNumCur, pg.getLocalizationText(itemInfo.name))
 end
 
@@ -738,7 +857,7 @@ function BallUIComponent:onQuickBallChange()
 
 	self:refreshInfo()
 
-	if not self:checkCurItemValid() then
+	if not self:checkCurItemValid(self.curItemList) then
 		self:selectItem(1)
 	end
 end

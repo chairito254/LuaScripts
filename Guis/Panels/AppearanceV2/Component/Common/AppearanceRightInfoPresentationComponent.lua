@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoPresentationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoPresentationComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemData = require("Data.item_data")
+local ItemConst = require("Common.Const.ItemConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local AppearancePointData = require("Data.appearance_point_data")
 local ItemTypeShowData = require("Data.item_type_show_data")
@@ -15,8 +16,8 @@ AppearanceRightInfoPresentationComponent.BUTTON_GROUP_PAGE = {
 	none = 5
 }
 AppearanceRightInfoPresentationComponent.THUMBNAIL_SCROLL_INSETS = {
-	contentTop = 12,
-	bottom = 220
+	bottom = 220,
+	contentTop = 12
 }
 
 function AppearanceRightInfoPresentationComponent:onCtor(rightInfo)
@@ -94,9 +95,43 @@ function AppearanceRightInfoPresentationComponent:refreshSuitButton(show)
 	ClientTextUtils.setText(text, AppearanceRightInfoConfig.getText(action))
 	self.suitButton:TryChangePage("IconSwitch", action == "unequipExtras" and 0 or 1)
 
-	local icon = self.suitButton.transform:Find("Widget/ImgSuit"):GetComponent("UImage")
+	local icon = self.rightInfo.view:getWardrobeRefs().suitIconUImage
 
 	icon.url = action == "unequipExtras" and "$UI_AllCreation_Popup_Works_Uninstall.png" or "$UI_AllCreation_Popup_Works_Suit3.png"
+end
+
+local function setGlassLabelText(content)
+	local text = content:GetComponent("ObjectReference"):GetRefValue("textUSDFText")
+
+	ClientTextUtils.setText(text, pg.getGameString("LOTTERY_REWARD_RARITY_6"))
+end
+
+function AppearanceRightInfoPresentationComponent:refreshThumbnailGlass(container, visible)
+	container:SetActive(visible)
+
+	if not visible then
+		return
+	end
+
+	if NotNil(container.content) then
+		setGlassLabelText(container.content)
+	elseif self.loadingGlassContainer ~= container then
+		self.loadingGlassContainer = container
+
+		container:LoadDefaultUrlManually(function(content)
+			if self.loadingGlassContainer ~= container then
+				return
+			end
+
+			self.loadingGlassContainer = nil
+
+			if NotNil(content) then
+				setGlassLabelText(content)
+			else
+				container:SetActive(false)
+			end
+		end)
+	end
 end
 
 function AppearanceRightInfoPresentationComponent:refreshHeader()
@@ -116,7 +151,11 @@ function AppearanceRightInfoPresentationComponent:refreshHeader()
 		self.thumbnailLogo.url = logo
 	end
 
-	self.thumbnailLogoGroup.gameObject:SetActiveEx(self.showThumbnail and hasLogo)
+	local showLogo = self.showThumbnail and hasLogo
+
+	self.thumbnailLogoGroup.gameObject:SetActiveEx(showLogo)
+	self.wardrobe:TryChangePage("Quality", item.quality or 0)
+	self:refreshThumbnailGlass(refs.labelGlassUContainer, showLogo and item.quality == ItemConst.ITEM_QUALITY.RAINBOW)
 	ClientTextUtils.setText(self.details:GetRefValue("textNameUSDFText"), extra.name or "")
 
 	local partId = LuaUIUtils.getClothesPrimarySlot(self.rightInfo.itemId)
@@ -196,6 +235,8 @@ end
 function AppearanceRightInfoPresentationComponent:clearView()
 	self:clearWardrobe()
 
+	self.loadingGlassContainer = nil
+
 	if NotNil(self.thumbnailLayout) then
 		self.thumbnailLayout.gameObject:SetActiveEx(false)
 	end
@@ -203,6 +244,7 @@ function AppearanceRightInfoPresentationComponent:clearView()
 	if NotNil(self.wardrobe) then
 		local refs = self.rightInfo.view:getWardrobeRefs()
 
+		refs.labelGlassUContainer:SetActive(false)
 		refs.itemDesc:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, false)
 		refs.sourceListUList:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, false)
 	end
@@ -283,7 +325,7 @@ function AppearanceRightInfoPresentationComponent:bindWardrobe(wardrobe)
 	self.suitButton = refs.btnSuitUButton
 	self.details = refs.productDetailsObjectReference
 	self.collapseButton = self.details:GetRefValue("btnTriangleUButton")
-	self.headerArrow = self.collapseButton.transform:Find("Arrow"):GetComponent("UImage")
+	self.headerArrow = refs.headerArrowUImage
 	self.headerArrowFlip = self.headerArrow.flipType
 	self.thumbnailLayout = refs.thumbnailLayoutULayoutBox
 	self.thumbnailTitle = refs.thumbnailTitleULayoutBox
@@ -294,7 +336,7 @@ function AppearanceRightInfoPresentationComponent:bindWardrobe(wardrobe)
 	self.nativeScroll = refs.nativeScroll
 	self.nativeInfoTitle = self.nativeScroll.transform.parent
 	self.nativeInfoContainer = self.nativeInfoTitle.parent.gameObject
-	self.nativeInfoButtons = self.nativeInfoContainer.transform:Find("VBBtn")
+	self.nativeInfoButtons = refs.nativeInfoButtonsRectTransform
 
 	assert(NotNil(self.nativeInfoButtons), "[WardrobeNew] Missing Information/VBBtn")
 
@@ -307,11 +349,11 @@ function AppearanceRightInfoPresentationComponent:bindWardrobe(wardrobe)
 	self.nativeHeader = self.details:GetComponent("UWidget")
 	self.nativeHeaderLeftStates = {}
 
-	for _, name in ipairs({
-		"Quality",
-		"Text3"
+	for _, key in ipairs({
+		"headerQualityRectTransform",
+		"headerTypeRectTransform"
 	}) do
-		local child = self.nativeHeader.transform:Find(name)
+		local child = refs[key]
 
 		if NotNil(child) then
 			self.nativeHeaderLeftStates[#self.nativeHeaderLeftStates + 1] = {
@@ -698,10 +740,11 @@ function AppearanceRightInfoPresentationComponent:refreshTabSelection()
 
 		tab:TryChangePage("button", tab.targetState, true)
 
-		local background = tab.transform:Find("ImgBgSelected")
+		local refs = self.rightInfo.view:getWardrobeRefs()
+		local background = refs["tab0" .. page .. "SelectedBackgroundUWidget"]
 
 		if NotNil(background) then
-			local widget = background:GetComponent("UWidget")
+			local widget = background
 
 			widget:SetForceActive(CS.XGUI.ForceActiveSource.Business, selected)
 			widget:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, not selected)

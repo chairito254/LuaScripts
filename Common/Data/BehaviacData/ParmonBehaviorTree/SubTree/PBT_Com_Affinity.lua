@@ -1,34 +1,34 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Affinity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Affinity.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_Affinity = {
 	behavior = {
-		version = 10,
-		name = "ParmonBehaviorTree/SubTree/PBT_Com_Affinity",
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_Com_Affinity",
 		agenttype = "CombatAgent",
+		version = 10,
 		properties = {},
 		pars = {
 			{
+				type = "int",
 				value = "0",
 				const = 0,
-				name = "tTgtId",
-				type = "int"
+				name = "tTgtId"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "31",
 			class = "Sequence",
+			id = "31",
 			properties = {},
 			attachments = {
 				{
-					transition = false,
-					id = "5",
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					transition = false,
+					id = "5",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -55,8 +55,8 @@ local PBT_Com_Affinity = {
 			children = {
 				{
 					node = {
-						id = "30",
 						class = "Action",
+						id = "30",
 						properties = {
 							{
 								Method = {
@@ -84,8 +84,8 @@ local PBT_Com_Affinity = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {
@@ -119,8 +119,8 @@ local PBT_Com_Affinity = {
 				},
 				{
 					node = {
-						id = "1",
 						class = "Action",
+						id = "1",
 						properties = {
 							{
 								Method = {
@@ -157,8 +157,8 @@ local PBT_Com_Affinity = {
 				},
 				{
 					node = {
-						id = "6",
 						class = "Action",
+						id = "6",
 						properties = {
 							{
 								Method = {
@@ -198,22 +198,22 @@ local PBT_Com_Affinity = {
 				},
 				{
 					node = {
-						id = "16",
 						class = "Sequence",
+						id = "16",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "29",
 									class = "Sequence",
+									id = "29",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "27",
 												class = "Action",
+												id = "27",
 												properties = {
 													{
 														Method = {
@@ -238,16 +238,16 @@ local PBT_Com_Affinity = {
 										},
 										{
 											node = {
-												id = "28",
 												class = "Sequence",
+												id = "28",
 												properties = {},
 												attachments = {
 													{
-														transition = false,
-														id = "113",
 														class = "Precondition",
 														effector = false,
 														precondition = true,
+														transition = false,
+														id = "113",
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -276,11 +276,11 @@ local PBT_Com_Affinity = {
 														}
 													},
 													{
-														transition = false,
-														id = "117",
 														class = "Precondition",
 														effector = false,
 														precondition = true,
+														transition = false,
+														id = "117",
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -318,11 +318,11 @@ local PBT_Com_Affinity = {
 														}
 													},
 													{
-														transition = false,
-														id = "119",
 														class = "Effector",
 														effector = true,
 														precondition = false,
+														transition = false,
+														id = "119",
 														properties = {
 															{
 																Operator = "Invalid"
@@ -346,8 +346,8 @@ local PBT_Com_Affinity = {
 												children = {
 													{
 														node = {
-															id = "14",
 															class = "Action",
+															id = "14",
 															properties = {
 																{
 																	Method = {
@@ -411,8 +411,8 @@ local PBT_Com_Affinity = {
 							},
 							{
 								node = {
-									id = "19",
 									class = "Parallel",
+									id = "19",
 									properties = {
 										{
 											ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -431,8 +431,8 @@ local PBT_Com_Affinity = {
 									children = {
 										{
 											node = {
-												id = "17",
 												class = "DecoratorAlwaysSuccess",
+												id = "17",
 												properties = {
 													{
 														DecorateWhenChildEnds = "false"
@@ -442,8 +442,8 @@ local PBT_Com_Affinity = {
 												children = {
 													{
 														node = {
-															id = "12",
 															class = "Action",
+															id = "12",
 															properties = {
 																{
 																	Method = {
@@ -480,16 +480,16 @@ local PBT_Com_Affinity = {
 										},
 										{
 											node = {
-												id = "15",
 												class = "Sequence",
+												id = "15",
 												properties = {},
 												attachments = {
 													{
-														transition = false,
-														id = "35",
 														class = "Precondition",
 														effector = false,
 														precondition = true,
+														transition = false,
+														id = "35",
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -530,11 +530,11 @@ local PBT_Com_Affinity = {
 														}
 													},
 													{
-														transition = false,
-														id = "103",
 														class = "Effector",
 														effector = true,
 														precondition = false,
+														transition = false,
+														id = "103",
 														properties = {
 															{
 																Operator = "Invalid"
@@ -553,8 +553,8 @@ local PBT_Com_Affinity = {
 												children = {
 													{
 														node = {
-															id = "8",
 															class = "SelectorProbability",
+															id = "8",
 															properties = {
 																{
 																	UntilSuccessOrEnd = true
@@ -564,8 +564,8 @@ local PBT_Com_Affinity = {
 															children = {
 																{
 																	node = {
-																		id = "9",
 																		class = "DecoratorWeight",
+																		id = "9",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -580,8 +580,8 @@ local PBT_Com_Affinity = {
 																		children = {
 																			{
 																				node = {
-																					id = "10",
 																					class = "Action",
+																					id = "10",
 																					properties = {
 																						{
 																							Method = {
@@ -618,8 +618,8 @@ local PBT_Com_Affinity = {
 																},
 																{
 																	node = {
-																		id = "7",
 																		class = "DecoratorWeight",
+																		id = "7",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -634,8 +634,8 @@ local PBT_Com_Affinity = {
 																		children = {
 																			{
 																				node = {
-																					id = "11",
 																					class = "Action",
+																					id = "11",
 																					properties = {
 																						{
 																							Method = {
@@ -675,8 +675,8 @@ local PBT_Com_Affinity = {
 													},
 													{
 														node = {
-															id = "26",
 															class = "Action",
+															id = "26",
 															properties = {
 																{
 																	Method = {
@@ -704,8 +704,8 @@ local PBT_Com_Affinity = {
 													},
 													{
 														node = {
-															id = "13",
 															class = "Action",
+															id = "13",
 															properties = {
 																{
 																	Method = {
@@ -739,8 +739,8 @@ local PBT_Com_Affinity = {
 													},
 													{
 														node = {
-															id = "25",
 															class = "Action",
+															id = "25",
 															properties = {
 																{
 																	Method = {
@@ -765,8 +765,8 @@ local PBT_Com_Affinity = {
 													},
 													{
 														node = {
-															id = "23",
 															class = "SelectorProbability",
+															id = "23",
 															properties = {
 																{
 																	UntilSuccessOrEnd = true
@@ -776,8 +776,8 @@ local PBT_Com_Affinity = {
 															children = {
 																{
 																	node = {
-																		id = "20",
 																		class = "DecoratorWeight",
+																		id = "20",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -792,8 +792,8 @@ local PBT_Com_Affinity = {
 																		children = {
 																			{
 																				node = {
-																					id = "21",
 																					class = "Action",
+																					id = "21",
 																					properties = {
 																						{
 																							Method = {
@@ -830,8 +830,8 @@ local PBT_Com_Affinity = {
 																},
 																{
 																	node = {
-																		id = "18",
 																		class = "DecoratorWeight",
+																		id = "18",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -846,8 +846,8 @@ local PBT_Com_Affinity = {
 																		children = {
 																			{
 																				node = {
-																					id = "22",
 																					class = "Action",
+																					id = "22",
 																					properties = {
 																						{
 																							Method = {
@@ -887,8 +887,8 @@ local PBT_Com_Affinity = {
 													},
 													{
 														node = {
-															id = "24",
 															class = "Action",
+															id = "24",
 															properties = {
 																{
 																	Method = {

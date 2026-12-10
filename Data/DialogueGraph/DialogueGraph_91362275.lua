@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91362275.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91362275.lua
 
 return {
 	schema = 1,
@@ -29,23 +29,21 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideAllUI = true,
-					disableSpaceFollow = true,
-					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
+					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
-					blockCameraZoom = true,
 					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
+					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
 					toplogoComList = {
-						petExchange = true,
-						petChat = true,
 						npc = true,
 						multiPlayer = true,
 						combat = true,
@@ -59,7 +57,9 @@ return {
 						teamSpeech = true,
 						quest = true,
 						photo = true,
-						petFertility = true
+						petFertility = true,
+						petExchange = true,
+						petChat = true
 					}
 				}
 			},
@@ -107,8 +107,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendExponentVInput = 1,
 				fovVInput = 46,
+				blendExponentVInput = 1,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -126,14 +126,14 @@ return {
 				}
 			},
 			fields = {
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
 				cameraId = 91281900,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4
 			},
 			flowIn = {
 				In = 0
@@ -150,16 +150,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5000054,
 				matchAudioDuration = true,
 				duration = 2,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -213,16 +217,20 @@ return {
 				}
 			},
 			fields = {
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5000054,
 				matchAudioDuration = true,
 				duration = 2,
-				disableCamera = false
+				disableCamera = false,
+				chatType = 3,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -253,16 +261,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				playableStateVInput = "Story_Greet02",
 				animationLayerVInput = 4,
-				staticIdVInput = 91281829,
-				playableStateVInput = "Story_Greet02"
+				staticIdVInput = 91281829
 			},
 			fields = {
-				templateId = 5000053,
-				processingTime = 4.667,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2
+				entityType = 2,
+				templateId = 5000053,
+				processingTime = 4.667
 			},
 			flowIn = {
 				In = 0,
@@ -273,15 +281,15 @@ return {
 			kind = 5,
 			inputs = {
 				playableStateVInput = "Story_GiveSmile_Start",
-				staticIdVInput = 91281829,
-				playStartLoopEndVInput = true
+				playStartLoopEndVInput = true,
+				staticIdVInput = 91281829
 			},
 			fields = {
-				templateId = 5000053,
-				processingTime = 4.667,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
+				templateId = 5000053,
+				processingTime = 4.667,
 				aniStateList = {
 					"Story_GiveSmile_Start",
 					"Story_GiveSmile_Loop",

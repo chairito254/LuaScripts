@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Core\\SceneAdapter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Core\\SceneAdapter.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -21,6 +21,11 @@ local SceneUtils = require("Common.Utils.SceneUtils")
 local SysConfigData = require("Data.sys_config_data")
 local CoreConst = require("Core.Common.Const")
 local TeleportData = require("Data.teleport_data")
+local LoadingSceneTask = require("GameApp.Loading.LoadingSceneTask")
+local SceneResourceTask = require("GameApp.Loading.SceneResourceTask")
+local SceneDCTask = require("GameApp.Loading.SceneDCTask")
+local EModelUtils = require("Entities.Utils.EModelUtils")
+local SandboxLoadingTask = require("GameApp.Loading.SandboxLoadingTask")
 local SceneUIPreloadConst = require("Const.SceneUIPreloadConst")
 local SceneAdapter = Class.OldLightClass("SceneAdapter", nil, true)
 
@@ -57,8 +62,22 @@ function SceneAdapter:onSpaceCreated(space)
 end
 
 function SceneAdapter:onSpaceDestroy(space)
+	local bagCtrl = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_GRAB_EGGS_BAG)
+
+	if bagCtrl then
+		bagCtrl:releaseSceneView(space)
+	end
+
 	if self.sceneUIPreloadSpace == space then
 		self:releaseSceneUIResources()
+	end
+
+	local loadingInst = pg.game.loading.current
+
+	if loadingInst and loadingInst.loadingSpace == space then
+		self.waitLoadAddedSceneId = nil
+
+		pg.game.loading:cancel()
 	end
 
 	pg.game:onSpaceDestroy(space)
@@ -138,7 +157,332 @@ function SceneAdapter:loadScene(newSceneId, portalPos)
 
 	self:setVoxelReadyCallback()
 	self:startEntWaitTimer()
-	pg.game.loading:enterSingleLoading(newSceneId)
+	self:enterSingleLoading(newSceneId)
+end
+
+function SceneAdapter:beginSceneLoading(sceneId, loadingSpace, reloadSpace)
+	local context = {
+		sceneId = sceneId,
+		loadingSpace = loadingSpace
+	}
+	local previous = pg.game.loading.current
+	local task = previous and previous.sandboxTask
+	local taskSpace = reloadSpace or loadingSpace
+
+	if taskSpace and task and not task.started and not task.finished and task.space == taskSpace and previous.sceneId == sceneId then
+		previous.sandboxTask = nil
+		context.sandboxTask = task
+	end
+
+	function context.onCancel()
+		if context.sandboxRegistrationTimer then
+			TimerManager.removeTimer(context.sandboxRegistrationTimer)
+
+			context.sandboxRegistrationTimer = nil
+		end
+
+		if context.sandboxTask then
+			context.sandboxTask:stop()
+		end
+
+		context.sandboxCompleted = nil
+
+		if context.resourcesPrepared then
+			pg.game.loading:applyRuntimeLoadingBudgets()
+
+			if context.unloadSuppressed then
+				pg.global.resMgr:SetSceneLoadingUnloadSuppressed(false)
+			end
+		end
+
+		if context.resourceTask then
+			pg.game.audio:playBgm(nil, AudioConst.BgmPriority.Scene)
+		end
+	end
+
+	pg.game.loading:begin(context)
+
+	return context
+end
+
+function SceneAdapter:prepareSameSceneLoading(sceneId, space)
+	local context = self:beginSceneLoading(sceneId, space)
+
+	context.sameScenePrepared = true
+
+	if context.sandboxTask then
+		return context
+	end
+
+	context.sandboxRegistrationPending = true
+	context.sandboxRegistrationTimer = TimerManager.addTimer(SandboxLoadingTask.TIMEOUT, function()
+		if pg.game.loading.current ~= context or not context.sandboxRegistrationPending then
+			return
+		end
+
+		context.sandboxRegistrationPending = false
+		context.sandboxRegistrationTimer = nil
+
+		logger:error("Sandbox registration timed out; continue scene loading", sceneId)
+		self:tryStartSandboxLoading(context)
+	end)
+
+	return context
+end
+
+function SceneAdapter:addSandboxLoadingTask(space)
+	local context = pg.game.loading.current
+
+	if not context or context.offline or not context.blocking or context.waitingForUnload or context.sandboxSettled or context.sceneId ~= space.sceneId or context.loadingSpace and context.loadingSpace ~= space then
+		return false
+	end
+
+	context.sandboxRegistrationPending = false
+
+	if context.sandboxRegistrationTimer then
+		TimerManager.removeTimer(context.sandboxRegistrationTimer)
+
+		context.sandboxRegistrationTimer = nil
+	end
+
+	if not space.pendingInitialSandboxData or next(space.pendingInitialSandboxData) == nil then
+		self:tryStartSandboxLoading(context)
+
+		return false
+	end
+
+	if context.sandboxTask then
+		return context.sandboxTask.space == space
+	end
+
+	context.sandboxTask = SandboxLoadingTask.new(space)
+
+	self:tryStartSandboxLoading(context)
+
+	return true
+end
+
+function SceneAdapter:tryStartSandboxLoading(context)
+	if pg.game.loading.current ~= context or context.sandboxRegistrationPending or not context.sandboxCompleted then
+		return
+	end
+
+	local completed = context.sandboxCompleted
+
+	context.sandboxCompleted = nil
+
+	local function finish()
+		context.sandboxSettled = true
+
+		completed()
+	end
+
+	if context.sandboxTask and not context.sandboxTask.finished then
+		context.sandboxTask:start(finish)
+	else
+		finish()
+	end
+end
+
+function SceneAdapter:createSandboxLoadingTask(context)
+	return {
+		weight = 0.1,
+		start = function(_, completed)
+			context.sandboxCompleted = completed
+
+			self:tryStartSandboxLoading(context)
+		end,
+		getProgress = function()
+			local progress = context.sandboxTask and context.sandboxTask:getProgress() or 0
+
+			return context.resourceTask and progress or 0.9 + progress * 0.1
+		end
+	}
+end
+
+function SceneAdapter:finishSameSceneLoading(context, completed)
+	pg.game.loading:start(context, {
+		self:createSandboxLoadingTask(context)
+	}, completed)
+end
+
+function SceneAdapter:createSceneUnloadTask(context)
+	return {
+		start = function(_, completed)
+			context.waitingForUnload = true
+
+			pg.game.loading:setBlocking(context, true)
+
+			if pg.global.resMgr.FinishSceneLoadingUnload ~= nil then
+				pg.global.resMgr:FinishSceneLoadingUnload(function()
+					if pg.game.loading.current ~= context then
+						return
+					end
+
+					context.unloadSuppressed = false
+
+					completed()
+				end)
+			else
+				pg.global.resMgr:SetSceneLoadingUnloadSuppressed(false)
+
+				context.unloadSuppressed = false
+
+				completed()
+			end
+		end
+	}
+end
+
+function SceneAdapter:enterSingleLoading(sceneId, mode, pos, requireEnvRefresh)
+	local context = pg.game.loading.current
+
+	if mode ~= "reload" or not context or not context.sameScenePrepared or context.sceneId ~= sceneId or context.loadingSpace ~= pg.space then
+		local reloadSpace = mode == "reload" and pg.space or nil
+
+		context = self:beginSceneLoading(sceneId, nil, reloadSpace)
+	end
+
+	context.sameScenePrepared = false
+
+	self:prepareSceneLoadingResources(context)
+
+	local resourceTask = SceneResourceTask(sceneId, mode, pos, requireEnvRefresh)
+
+	context.resourceTask = resourceTask
+
+	local function failLoading()
+		if pg.game.loading.current ~= context then
+			return
+		end
+
+		pg.game.loading:cancel()
+		self:onSceneLoaded(sceneId, false, mode == "reload")
+		require("Utils.GmToolUtils").OnSceneLoadedDo()
+	end
+
+	resourceTask.onFailed = failLoading
+
+	local tasks
+
+	if mode == "reload" then
+		resourceTask.weight = 0.9
+		tasks = {
+			resourceTask
+		}
+	else
+		local loadingTask = LoadingSceneTask(function(success)
+			self:onLoadingSceneLoaded(sceneId, success)
+		end)
+		local dcTask = SceneDCTask(resourceTask)
+
+		context.loadingSceneTask = loadingTask
+		loadingTask.onFailed = failLoading
+		loadingTask.weight = 0.09
+		resourceTask.weight = 0.801
+		dcTask.weight = 0.009
+		tasks = {
+			loadingTask,
+			resourceTask,
+			dcTask
+		}
+	end
+
+	tasks[#tasks + 1] = self:createSandboxLoadingTask(context)
+
+	local pvpTask = pg.game.pvp:createLoadingTask(context)
+
+	if pvpTask then
+		tasks[#tasks + 1] = pvpTask
+	end
+
+	tasks[#tasks + 1] = self:createSceneUnloadTask(context)
+
+	pg.game.loading:start(context, tasks, function()
+		if pvpTask then
+			self:onSceneLoaded(sceneId, true)
+		else
+			if not resourceTask.success then
+				logger:error("failed to load scene", sceneId)
+			end
+
+			self:onSceneLoaded(sceneId, resourceTask.success, mode == "reload", resourceTask.success == true)
+			require("Utils.GmToolUtils").OnSceneLoadedDo()
+		end
+	end)
+end
+
+function SceneAdapter:prepareSceneLoadingResources(context)
+	local resMgr = pg.global.resMgr
+
+	context.resourcesPrepared = true
+	context.unloadSuppressed = true
+
+	pg.game.loading:applySceneLoadingBudgets()
+	resMgr:SetSceneLoadingUnloadSuppressed(true)
+end
+
+function SceneAdapter:positionOfflinePlayer(sceneId, player)
+	local pos = Vector3(0, 0, 0)
+	local portalData = SceneUtils.getScenePortalData(sceneId)
+	local portal = portalData[SceneData[sceneId].bornTpId]
+	local d = portal and portal.markPosition
+
+	if d then
+		pos.x, pos.y, pos.z = d[1], d[2], d[3]
+	end
+
+	EModelUtils.setAgentPosition(player, pos)
+	player.eModel:ClearGravityMask(Const.COMPONENT_MOTION, ClientConst.GravityMask.GMMove)
+end
+
+function SceneAdapter:enterOfflineScene(sceneId, player, onSceneLoaded)
+	local context = self:beginSceneLoading(sceneId)
+
+	context.offline = true
+
+	pg.game.loading:setBlocking(context, false)
+
+	local resourceTask = SceneResourceTask(sceneId, "offline")
+	local dcTask = SceneDCTask(resourceTask)
+
+	context.resourceTask = resourceTask
+	resourceTask.weight = 0.99
+	dcTask.weight = 0.01
+
+	pg.game.loading:start(context, {
+		resourceTask,
+		dcTask
+	}, function()
+		if not resourceTask.success then
+			if onSceneLoaded then
+				onSceneLoaded(false)
+			end
+
+			return
+		end
+
+		self:positionOfflinePlayer(sceneId, player)
+
+		if onSceneLoaded then
+			onSceneLoaded(resourceTask.success)
+		end
+
+		pg.me.offlineIsReady = true
+	end)
+
+	local whiteList = {}
+
+	whiteList[UIConst.UI_ID_HUD_V2] = true
+	whiteList[UIConst.UI_ID_FEED_GAME_ENTRY] = true
+	whiteList[UIConst.UI_ID_CAPTURE_BALL] = true
+	whiteList[UIConst.UI_ID_THROW_PANEL] = true
+	whiteList[UIConst.UI_ID_TIPS] = true
+	whiteList[UIConst.UI_ID_HUD_MOBILE_OPERATE] = true
+	whiteList[UIConst.UI_ID_PET_FIRST_SHOW] = true
+	whiteList[UIConst.UI_ID_COMMON_CONFIRM] = true
+
+	pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.CLIENT_UTILS, whiteList)
 end
 
 function SceneAdapter:prepareSceneUIResources(sceneId)
@@ -193,9 +537,19 @@ function SceneAdapter:loadAddedScene(newSceneId, portalPos, force, requireEnvRef
 		self:showLoadingPanel(newSceneId)
 	end
 
+	local raceLoading
+
+	if isWorldRace then
+		raceLoading = self:prepareSameSceneLoading(newSceneId, pg.space)
+	end
+
 	self.waitLoadAddedSceneId = newSceneId
 
 	TimerManager.addNextFrameCb(function()
+		if raceLoading and pg.game.loading.current ~= raceLoading then
+			return
+		end
+
 		self.waitLoadAddedSceneId = nil
 
 		if self.curScene:isSameScript(newSceneId) then
@@ -221,17 +575,31 @@ function SceneAdapter:loadAddedScene(newSceneId, portalPos, force, requireEnvRef
 			end
 		end
 
+		if isWorldRace and not triggeredReload then
+			self:finishSameSceneLoading(raceLoading, function()
+				if self.curSpace ~= raceLoading.loadingSpace or not self.curScene or self.curScene.sceneId ~= newSceneId then
+					return
+				end
+
+				pg.game:onSceneReset(self.curScene.sceneId, self.curScene.sceneName)
+
+				local space = self.curSpace
+
+				if self.isSceneReady and space and space.tryShowBlackScreenBeforeHideLoading and ClientUtils.shouldPlayWorldRaceTrackShowcase() and space:tryShowBlackScreenBeforeHideLoading(CallbackHandler(self, "hideLoadingPanel")) then
+					return
+				end
+
+				self:hideLoadingPanel()
+			end)
+
+			return
+		end
+
 		if self.curScene and not triggeredReload then
 			pg.game:onSceneReset(self.curScene.sceneId, self.curScene.sceneName)
 		end
 
 		if needShowLoading and not triggeredReload then
-			local space = self.curSpace
-
-			if isWorldRace and self.isSceneReady and space and space.sceneId == newSceneId and space.tryShowBlackScreenBeforeHideLoading and ClientUtils.shouldPlayWorldRaceTrackShowcase() and space:tryShowBlackScreenBeforeHideLoading(CallbackHandler(self, "hideLoadingPanel")) then
-				return
-			end
-
 			self:hideLoadingPanel()
 		end
 	end)
@@ -375,7 +743,7 @@ function SceneAdapter:reloadCurrentScene(pos, requireEnvRefresh)
 		self.isSceneReady = false
 
 		self:startEntWaitTimer()
-		pg.game.loading:enterSingleReloading(newSceneId, pos, requireEnvRefresh)
+		self:enterSingleLoading(newSceneId, "reload", pos, requireEnvRefresh)
 
 		return true
 	end
@@ -466,6 +834,14 @@ function SceneAdapter:cancelSceneRevealFrameCb()
 	end
 end
 
+local function resetWorldFogLightingHistory()
+	local resetHistory = CS.XRender.Modules.AVolumetric.VolumetricManager.TryResetFogLightingHistory
+
+	if type(resetHistory) == "function" and pg.global.cameraMgr then
+		resetHistory(pg.global.cameraMgr.worldCameraInst)
+	end
+end
+
 function SceneAdapter:prepareSceneReveal()
 	self:cancelSceneRevealFrameCb()
 	pg.global.ui:enableMainCamera(true)
@@ -488,6 +864,8 @@ function SceneAdapter:prepareSceneReveal()
 		if not self.isSceneReady or not self.curScene or self.curScene.sceneId ~= sceneId then
 			return
 		end
+
+		pcall(resetWorldFogLightingHistory)
 
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info("[@airfeng][loading] Scene reveal warmup finished: sceneId=%s, frameCount=%d.", tostring(sceneId), SceneAdapter.SCENE_REVEAL_FRAME_COUNT)
@@ -669,10 +1047,10 @@ function SceneAdapter:dumpSceneReadyBlockers(sceneId, source)
 	local loading = pg.game and pg.game.loading or nil
 	local loadingFinished = loading and loading:isFinished()
 	local loadingProgress = loading and loading:getProgress() or nil
-	local loadingInst = loading and loading.singleLoadingInst or nil
-	local loadingSceneId = loadingInst and loadingInst.sceneId or nil
-	local request = loadingInst and loadingInst.request or nil
-	local loadingRequest = loadingInst and loadingInst.loadingRequest or nil
+	local context = loading and loading.current or nil
+	local loadingSceneId = context and context.sceneId or nil
+	local request = context and context.resourceTask and context.resourceTask.request or nil
+	local loadingRequest = context and context.loadingSceneTask and context.loadingSceneTask.request or nil
 	local requestProgress = request and request.progress or nil
 	local loadingRequestProgress = loadingRequest and loadingRequest.progress or nil
 	local requestDone
@@ -802,7 +1180,7 @@ function SceneAdapter:showLoadingPanel(sceneId)
 end
 
 function SceneAdapter:tryHideLoadingPanel()
-	if not self.isSceneReady or self.deferSceneReveal or self.sceneRevealFrameCb then
+	if not self.isSceneReady or self.deferSceneReveal or self.sceneRevealFrameCb or not pg.game.loading:isFinished() then
 		return false
 	end
 
@@ -889,7 +1267,8 @@ function SceneAdapter:cancelExitLoadingGuard()
 end
 
 function SceneAdapter:getLoadingProgress()
-	local request = pg.game.loading:getRequest()
+	local context = pg.game.loading.current
+	local request = context and context.resourceTask and context.resourceTask.request
 
 	if request ~= nil then
 		return request.progress

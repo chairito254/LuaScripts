@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\FuncMenuCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\FuncMenuCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -66,11 +66,11 @@ local FuncMenuVipComponent = require("Guis.Panels.FuncMenu.Component.FuncMenuVip
 local TimeUtils = require("Common.Utils.TimeUtils")
 
 FuncMenuCtrl.ButtonState = {
-	Empty = 0,
 	UnLocking = 4,
 	Forbidden = 3,
 	UnLock = 2,
-	Lock = 1
+	Lock = 1,
+	Empty = 0
 }
 
 local WRIST_WATCH_ANIMATION_RETRY_MAX_SECONDS = 1.5
@@ -220,16 +220,16 @@ function FuncMenuCtrl:onCreate(info)
 	}
 	self.size2Ani = {
 		[0] = {
-			open = "VX_Node_FunMenu_Item_In",
-			close = "VX_Node_FunMenu_Item_Out"
+			close = "VX_Node_FunMenu_Item_Out",
+			open = "VX_Node_FunMenu_Item_In"
 		},
 		{
-			open = "VX_Node_FunMenu_Item_In",
-			close = "VX_Node_FunMenu_Item_Out"
+			close = "VX_Node_FunMenu_Item_Out",
+			open = "VX_Node_FunMenu_Item_In"
 		},
 		{
-			open = "VX_Node_FunMenu_Item_In",
-			close = "VX_Node_FunMenu_Item_Out"
+			close = "VX_Node_FunMenu_Item_Out",
+			open = "VX_Node_FunMenu_Item_In"
 		}
 	}
 	self.closeAni = "VX_Pb_FunMenu_New_Out"
@@ -730,10 +730,10 @@ end
 
 function FuncMenuCtrl:setPlayerIcon()
 	local data = {
-		isLock = false,
 		showAvatarFrame = true,
 		showAvatar = true,
 		isEquip = false,
+		isLock = false,
 		avatarIconId = pg.me.headIcon,
 		avatarFrameIconId = pg.me.headFrame
 	}
@@ -821,7 +821,7 @@ function FuncMenuCtrl:applySignalContainer(container, show, page, hideTrafficTex
 		end
 
 		if hideTrafficText then
-			local textNode = content:GetChild("TxtTraffic")
+			local textNode = content:GetComponent("ObjectReference"):GetRefValue("txtTrafficUSDFText")
 
 			if textNode then
 				textNode.gameObject:SetActiveEx(false)
@@ -1754,9 +1754,9 @@ function FuncMenuCtrl:getFixedFuncListData()
 		for i = funcSize % self.rowSize + 1, self.rowSize do
 			table.insert(funcListData, {
 				size = 0,
+				isEmpty = true,
 				tIndex = 0,
-				id = -1,
-				isEmpty = true
+				id = -1
 			})
 
 			funcSize = funcSize + 1
@@ -1766,9 +1766,9 @@ function FuncMenuCtrl:getFixedFuncListData()
 	for i = funcSize + 1, self.screenSize do
 		table.insert(funcListData, {
 			size = 0,
+			isEmpty = true,
 			tIndex = 0,
-			id = -1,
-			isEmpty = true
+			id = -1
 		})
 	end
 
@@ -1788,23 +1788,11 @@ function FuncMenuCtrl:initBottomFuncList()
 		selectedIcon.url = data.icon
 		button.gameObject.name = data["function"]
 
-		local isFuncForbidden = data.id and LuaUIUtils.checkFuncIdForbidden(data.id) or data.switchClosed
+		local isFuncForbidden = data.id and LuaUIUtils.checkFuncIdForbidden(data.id)
 
 		table.insert(self.bottonFuncListEle, button)
 
 		function button.luaClick()
-			if data.switchClosed then
-				local text = pg.getGameString("FUNC_SWITCH_CLOSED_TIP")
-
-				if text == nil or text == "" or text == "FUNC_SWITCH_CLOSED_TIP" then
-					text = "需要配表<FUNC_SWITCH_CLOSED_TIP>"
-				end
-
-				pg.global.showBubbleMessageRaw(text)
-
-				return
-			end
-
 			if data.id then
 				local isForbidden, tip = LuaUIUtils.checkFuncIdForbidden(data.id)
 
@@ -1956,11 +1944,7 @@ function FuncMenuCtrl:takePhoto()
 end
 
 function FuncMenuCtrl:bossRush()
-	if pg.me.curBossRushCycleId == 0 and pg.me.nextBossRushCycleId == 0 then
-		pg.global.ui.tips:showTextTip(pg.getGameString("BOSS_RUSH_END_TIP"))
-	else
-		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_MAIN)
-	end
+	pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_MAIN)
 end
 
 function FuncMenuCtrl:help()
@@ -2056,8 +2040,8 @@ function FuncMenuCtrl:quitNormal()
 	local quitQrCodeUrl, quitQrCodeTip = pg.global.ui.login.model:getQuitQrCodeUrlAndTip()
 
 	pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("QUIT_GAME_WARNING"), okCb, nil, cancelCb, true, nil, {
-		pauseGame = true,
 		escSpecial = true,
+		pauseGame = true,
 		okBtnDesc = pg.getGameString("EXIT_GAME_IMMEDIATELY"),
 		cancelBtnDesc = pg.getGameString("EXIT_GAME_BACK_TO_LOGIN"),
 		nextBtnDesc = pg.getGameString("EXIT_GAME_CANCEL"),
@@ -2135,7 +2119,7 @@ function FuncMenuCtrl:shop(data)
 			}
 		})
 	elseif pg.me and pg.me:isInFishingCapture() then
-		local config = ActivityUtils.getFishingCaptureConfig(nil, pg.me)
+		local config = ActivityUtils.getFishingCaptureConfig(ClientActivityUtils.getFishingCaptureUIPhase(), pg.me)
 		local shopId = config and config.shopIdInside
 
 		if shopId then

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetCommonUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetCommonUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local PetCommonUtils = {}
@@ -15,11 +15,11 @@ local LABEL_VALUE = {
 }
 
 PetCommonUtils.FUNCTION_ID_ORDER = {
-	ENERGY = 1,
 	HEAL = 2,
 	SUP = 3,
 	BREAK = 4,
-	DPS = 5
+	DPS = 5,
+	ENERGY = 1
 }
 
 function PetCommonUtils.getLabelScore(label, templateId)

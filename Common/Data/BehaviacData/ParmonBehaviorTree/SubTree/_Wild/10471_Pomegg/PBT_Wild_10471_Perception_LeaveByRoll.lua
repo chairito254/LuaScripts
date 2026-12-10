@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10471_Pomegg\\PBT_Wild_10471_Perception_LeaveByRoll.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10471_Pomegg\\PBT_Wild_10471_Perception_LeaveByRoll.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10471_Perception_LeaveByRoll = {
 	behavior = {
-		version = 47,
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_Wild/10471_Pomegg/PBT_Wild_10471_Perception_LeaveByRoll",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10471_Pomegg/PBT_Wild_10471_Perception_LeaveByRoll",
+		version = 47,
 		properties = {},
 		pars = {
 			{
 				type = "int",
+				value = "0",
 				const = 0,
-				name = "tSensorTgtId",
-				value = "0"
+				name = "tSensorTgtId"
 			},
 			{
 				type = "float",
+				value = "0",
 				const = 0,
-				name = "tLeaveTimeOut",
-				value = "0"
+				name = "tLeaveTimeOut"
 			},
 			{
 				type = "SpeedRateType",
-				name = "tSpeedRateType",
 				value = "Fast",
+				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Fast
 			},
 			{
 				type = "float",
+				value = "0",
 				const = 0,
-				name = "tSpeed",
-				value = "0"
+				name = "tSpeed"
 			}
 		},
 		attachments = {},
@@ -42,11 +42,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 			properties = {},
 			attachments = {
 				{
-					precondition = false,
-					transition = false,
 					id = "5",
+					transition = false,
 					class = "Effector",
 					effector = true,
+					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"
@@ -70,11 +70,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 					}
 				},
 				{
-					precondition = false,
-					transition = false,
 					id = "112",
+					transition = false,
 					class = "Effector",
 					effector = true,
+					precondition = false,
 					properties = {
 						{
 							Operator = "Invalid"
@@ -689,11 +689,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 												},
 												attachments = {
 													{
-														precondition = false,
-														transition = false,
 														id = "77",
+														transition = false,
 														class = "Effector",
 														effector = true,
+														precondition = false,
 														properties = {
 															{
 																Operator = "Invalid"
@@ -763,11 +763,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 															},
 															attachments = {
 																{
-																	precondition = false,
-																	transition = false,
 																	id = "76",
+																	transition = false,
 																	class = "Effector",
 																	effector = true,
+																	precondition = false,
 																	properties = {
 																		{
 																			Operator = "Invalid"
@@ -851,11 +851,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 															properties = {},
 															attachments = {
 																{
-																	precondition = false,
-																	transition = false,
 																	id = "119",
+																	transition = false,
 																	class = "Effector",
 																	effector = true,
+																	precondition = false,
 																	properties = {
 																		{
 																			Operator = "Invalid"
@@ -877,11 +877,11 @@ local PBT_Wild_10471_Perception_LeaveByRoll = {
 																	}
 																},
 																{
-																	precondition = false,
-																	transition = false,
 																	id = "120",
+																	transition = false,
 																	class = "Effector",
 																	effector = true,
+																	precondition = false,
 																	properties = {
 																		{
 																			Operator = "Invalid"

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\RobEggSpriteUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\RobEggSpriteUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
@@ -21,10 +21,6 @@ local equip_dur_color = SysConfigData.GRABEGG_EQUIP_DUR_COLOR
 local RobEggSpriteUIComponent = Class.LightClass("RobEggSpriteUIComponent", HudBaseComponent)
 
 RobEggSpriteUIComponent.messages = {
-	[MessageName.SCENE_LOADED] = {
-		"refreshVisible",
-		true
-	},
 	[MessageName.GRAB_EGG_EQUIP_SHOW_INFO_CHANGED] = {
 		"refreshFromEquipShowInfo",
 		true
@@ -73,7 +69,18 @@ function RobEggSpriteUIComponent:initView()
 end
 
 function RobEggSpriteUIComponent:refreshVisible()
+	self.isRobEgg = pg.space ~= nil and pg.space:isGrabEgg()
+
+	if not self.transform then
+		if self.isRobEgg then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
 	LuaUIUtils.setUIVisible(self.transform, self.isRobEgg)
+	self.skillButton:setExternalVisible(self.isMobile and self.isRobEgg)
 
 	if self.isRobEgg then
 		self:refreshFromEquipShowInfo()

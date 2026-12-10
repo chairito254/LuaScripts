@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientFriendComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformClientFriendComponent.lua
 
 local M = {}
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PlatformShellInviteService = require("SDK.Platform.PlatformShellInviteService")
 local PlatformShellConst = require("Common.Const.PlatformShellConst")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")

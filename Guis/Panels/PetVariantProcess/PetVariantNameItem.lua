@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantProcess\\PetVariantNameItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantProcess\\PetVariantNameItem.lua
 
 local Const = require("Common.Const.Const")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -64,6 +64,7 @@ function PetVariantNameItem:_findObjects(transform)
 	self.onlineIDUContainer = objectReference:GetRefValue("onlineIDUContainer")
 	self.controlUWidget = objectReference:GetRefValue("controlUWidget")
 	self.likabilityUWidget = objectReference:GetRefValue("likabilityUWidget")
+	self.topLogoBuffUButton = objectReference:GetRefValue("topLogoBuffUButton")
 end
 
 function PetVariantNameItem:_initView()
@@ -86,6 +87,11 @@ function PetVariantNameItem:_initView()
 	self:_setObjectActive(self.onlineIDUContainer, false)
 	self:_setObjectActive(self.controlUWidget, false)
 	self:_setObjectActive(self.likabilityUWidget, false)
+
+	if self.topLogoBuffUButton then
+		self:_setObjectActive(self.topLogoBuffUButton, false)
+	end
+
 	self:_refreshVariantPage(true)
 	self:_setVisible(false)
 end

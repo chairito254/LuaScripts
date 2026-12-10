@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\WorldRace\\WorldRaceRaceInfoUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\WorldRace\\WorldRaceRaceInfoUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("WorldRaceRaceInfoUIComponent")
 local Class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -114,14 +115,6 @@ function WorldRaceRaceInfoUIComponent:initView()
 	self.evaluateB:SetActive(false)
 	self:_refreshPhaseVisible(space and space.status)
 
-	if self.starBarUContainer:CheckURLLoaded() then
-		self:_onStarBarLoaded(self.starBarUContainer.content)
-	else
-		self.starBarUContainer:LoadDefaultUrlManually(function(item)
-			self:_onStarBarLoaded(item)
-		end)
-	end
-
 	if self.isSingleWorldRace then
 		self:refreshRaceInfo(space.getWorldRaceSingleUISnapshot and space:getWorldRaceSingleUISnapshot() or nil)
 	else
@@ -139,8 +132,11 @@ function WorldRaceRaceInfoUIComponent:initView()
 			self.arrowKeyHotKeyContent:SetHotKeyPaths(actionPath)
 
 			self.arrowLongPressHandle = self.ctrl.ctrl:bindGamepadLongPress({
+				loadOnDemand = true,
 				path = actionPath,
 				obj = self.btnArrowUButton.gameObject,
+				owner = self,
+				canLoadProgress = self.canLoadRankingProgress,
 				hotKeyContent = self.arrowKeyHotKeyContent,
 				func = function()
 					self.btnArrowUButton.luaClick()
@@ -159,6 +155,13 @@ function WorldRaceRaceInfoUIComponent:initView()
 
 		self:refreshMultiRanking()
 	end
+end
+
+function WorldRaceRaceInfoUIComponent:canLoadRankingProgress()
+	local status = pg.space and pg.space.status
+	local visiblePhase = status == DungeonConst.STATUS.PLAYING or status == DungeonConst.STATUS.REWARD or status == DungeonConst.STATUS.CLOSE
+
+	return self._worldRaceInfoAlive and self._worldRaceViewReady and not self.isSingleWorldRace and not self._worldRaceLocalFinished and visiblePhase
 end
 
 function WorldRaceRaceInfoUIComponent:onInputDeviceChanged()
@@ -217,6 +220,7 @@ function WorldRaceRaceInfoUIComponent:refreshMultiRanking()
 
 	self:_tryShowCakeTooltip()
 	self.btnArrowUButton:SetActive(not self._worldRaceLocalFinished)
+	self.ctrl.ctrl:refreshGamepadLongPress(self.arrowLongPressHandle)
 
 	if self._worldRaceLocalFinished then
 		self:_setMultiRankingExpanded(true)
@@ -352,8 +356,38 @@ function WorldRaceRaceInfoUIComponent:_renderMultiRankingItem(button, data)
 	end
 end
 
+function WorldRaceRaceInfoUIComponent:loadStarBar()
+	if self.starRootUComponent or self.starBarLoading then
+		return
+	end
+
+	if self.starBarUContainer:CheckURLLoaded() then
+		self:_onStarBarLoaded(self.starBarUContainer.content)
+
+		return
+	end
+
+	self.starBarLoading = true
+
+	self.starBarUContainer:LoadDefaultUrlManually(function(item)
+		self:_onStarBarLoaded(item)
+	end)
+end
+
 function WorldRaceRaceInfoUIComponent:_onStarBarLoaded(item)
-	if not self._worldRaceInfoAlive or not self._worldRaceViewReady or IsNil(item) or self.starBarUContainer.content ~= item then
+	self.starBarLoading = false
+
+	if not self._worldRaceInfoAlive or not self._worldRaceViewReady then
+		return
+	end
+
+	if IsNil(item) then
+		logger:error("Failed to load world race star bar, component, url: ", self.compName, self.starBarUContainer.defaultUrl)
+
+		return
+	end
+
+	if self.starBarUContainer.content ~= item then
 		return
 	end
 
@@ -488,6 +522,8 @@ function WorldRaceRaceInfoUIComponent:_refreshPhaseVisible(status)
 	self.starBarUContainer:SetActive(isPlaying)
 
 	if isPlaying then
+		self:loadStarBar()
+
 		if not self._worldRaceTimeTimer then
 			self:_refreshRaceTime()
 
@@ -524,6 +560,8 @@ function WorldRaceRaceInfoUIComponent:_refreshPhaseVisible(status)
 			self:_clearMultiRankFeedback()
 		end
 	end
+
+	self.ctrl.ctrl:refreshGamepadLongPress(self.arrowLongPressHandle)
 end
 
 function WorldRaceRaceInfoUIComponent:_refreshRaceTime()

@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Idle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Idle.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Idle = {
 	behavior = {
-		version = 5,
-		name = "PatrolTree/PatrolSubTree/ST_Idle",
 		useForRoute = true,
+		name = "PatrolTree/PatrolSubTree/ST_Idle",
 		agenttype = "CombatAgent",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				name = "idleTimeout",
 				type = "float",
-				const = 4,
-				value = "4"
+				value = "4",
+				name = "idleTimeout",
+				const = 4
 			}
 		},
 		attachments = {},

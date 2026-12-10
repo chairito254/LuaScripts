@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformUGCSpaceEntryFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformUGCSpaceEntryFilterService.lua
 
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -10,9 +10,9 @@ local PlatformUGCSpaceEntryFilterService = {}
 
 PlatformUGCSpaceEntryFilterService.REASON_UGC_DESTINATION_OWNER_MISSING = "ugc_destination_owner_missing"
 PlatformUGCSpaceEntryFilterService.Decision = {
-	Allow = "allow",
 	Unknown = "unknown",
-	Block = "block"
+	Block = "block",
+	Allow = "allow"
 }
 PlatformUGCSpaceEntryFilterService.REASON_CURRENT_NON_CONSOLE_FAMILY = "current_non_console_family"
 PlatformUGCSpaceEntryFilterService.REASON_NON_UGC_DESTINATION = "non_ugc_destination"

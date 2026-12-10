@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\CircularQueue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\CircularQueue.lua
 
 local CircularQueue = {}
 
@@ -12,10 +12,10 @@ function CircularQueue.new(size, fixedCapacity)
 	end
 
 	local instance = {
-		head = 1,
 		counter = 0,
 		count = 0,
 		tail = 1,
+		head = 1,
 		data = {},
 		capacity = size,
 		fixedCapacity = fixedCapacity == true

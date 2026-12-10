@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\FuncMenuModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\FuncMenuModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -106,13 +106,11 @@ function FuncMenuModel:getBottomFuncListData()
 		end
 
 		local showLock = false
-		local switchClosed = funcName ~= nil and CommonSwitch[funcName] == false
 
-		if (self:isFuncSwitchOpen(funcName) or switchClosed) and (funcName == nil or pg.me:checkFunctionUnlock(funcName) or showLock) then
+		if self:isFuncSwitchOpen(funcName) and (funcName == nil or pg.me:checkFunctionUnlock(funcName) or showLock) then
 			local data = Utils.deepCopyTable(item)
 
 			data.id = id
-			data.switchClosed = switchClosed
 			bottomListData[#bottomListData + 1] = data
 			data.tIndex = tIndex
 		end

@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Ripzor_Shadow.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Ripzor_Shadow.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Ripzor_Shadow = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Ripzor_Shadow",
+		useForRoute = false,
 		version = 36,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
@@ -3028,10 +3028,10 @@ local ST_Monster_AutoCombat_Boss_Ripzor_Shadow = {
 																																	attachments = {
 																																		{
 																																			id = "135",
-																																			class = "Precondition",
 																																			transition = false,
 																																			effector = false,
 																																			precondition = true,
+																																			class = "Precondition",
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -3429,10 +3429,10 @@ local ST_Monster_AutoCombat_Boss_Ripzor_Shadow = {
 																											attachments = {
 																												{
 																													id = "135",
-																													class = "Precondition",
 																													transition = false,
 																													effector = false,
 																													precondition = true,
+																													class = "Precondition",
 																													properties = {
 																														{
 																															BinaryOperator = "And"
@@ -3527,10 +3527,10 @@ local ST_Monster_AutoCombat_Boss_Ripzor_Shadow = {
 																																							attachments = {
 																																								{
 																																									id = "104",
-																																									class = "Precondition",
 																																									transition = false,
 																																									effector = false,
 																																									precondition = true,
+																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -3637,10 +3637,10 @@ local ST_Monster_AutoCombat_Boss_Ripzor_Shadow = {
 																																							attachments = {
 																																								{
 																																									id = "109",
-																																									class = "Precondition",
 																																									transition = false,
 																																									effector = false,
 																																									precondition = true,
+																																									class = "Precondition",
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"

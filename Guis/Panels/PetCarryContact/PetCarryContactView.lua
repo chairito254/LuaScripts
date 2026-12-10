@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryContact\\PetCarryContactView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryContact\\PetCarryContactView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetCarryContactView")
 local Class = require("Core.Framework.Class")
@@ -34,10 +34,7 @@ function PetCarryContactView:registerObjects()
 	self.leftTipsBtnInfoUButton = objectReference:GetRefValue("leftTipsBtnInfoUButton")
 	self.leftTipsBtnInfoUSDFText = objectReference:GetRefValue("leftTipsBtnInfoUSDFText")
 	self.txtExclusiveUSDFText = objectReference:GetRefValue("txtExclusiveUSDFText")
-
-	local carryTs = self.transform:Find("SafeBoxMobile/Window/Left/Carry")
-
-	self.carryUComponent = carryTs:GetComponent("UComponent")
+	self.carryUComponent = objectReference:GetRefValue("carryUComponent")
 end
 
 function PetCarryContactView:initView()

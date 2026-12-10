@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\PetHatchReproTest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\PetHatchReproTest.lua
 
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
@@ -9,8 +9,8 @@ local weakValueMeta = {
 	__mode = "v"
 }
 local MODES = {
-	boxFull = true,
-	missingPet = true
+	missingPet = true,
+	boxFull = true
 }
 
 local function canRun()
@@ -124,6 +124,7 @@ function PetHatchReproTest.intercept(player, soulEggEvolution, runToken, chooseE
 
 		if mode == "missingPet" then
 			player:RPC_SC_OnEggHatched("__pet_hatch_repro_missing__", eggItemId)
+			reply(NoticeDef.SUCCESS, "__pet_hatch_repro_missing__")
 		end
 	end)
 

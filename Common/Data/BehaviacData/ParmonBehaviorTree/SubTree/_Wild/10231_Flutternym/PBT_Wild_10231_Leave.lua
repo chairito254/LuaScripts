@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10231_Flutternym\\PBT_Wild_10231_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10231_Flutternym\\PBT_Wild_10231_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10231_Leave = {
 	behavior = {
-		useForRoute = false,
 		version = 8,
-		agenttype = "CombatAgent",
+		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10231_Flutternym/PBT_Wild_10231_Leave",
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
@@ -43,15 +43,15 @@ local PBT_Wild_10231_Leave = {
 		},
 		attachments = {},
 		node = {
-			class = "IfElse",
 			id = "11",
+			class = "IfElse",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Condition",
 						id = "10",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "Equal"
@@ -84,8 +84,8 @@ local PBT_Wild_10231_Leave = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "16",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -122,15 +122,15 @@ local PBT_Wild_10231_Leave = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "13",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "14",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -170,8 +170,8 @@ local PBT_Wild_10231_Leave = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "17",
+									class = "Action",
 									properties = {
 										{
 											Method = {

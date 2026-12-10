@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\ShaderEffectShareData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\ShaderEffectShareData.lua
 
 local LuaCSharpArr = require("Utils.LuaCSharpArr")
 local inx2Getter = {
@@ -130,52 +130,52 @@ shareDataCreator.schema = {
 	count = 14,
 	fields = {
 		recipeName = {
-			slot = 1,
-			kind = "string"
+			kind = "string",
+			slot = 1
 		},
 		presetName = {
-			slot = 2,
-			kind = "string"
+			kind = "string",
+			slot = 2
 		},
 		duration = {
-			slot = 3,
-			kind = "double"
+			kind = "double",
+			slot = 3
 		},
 		disableWhenFinished = {
-			slot = 4,
-			kind = "bool"
+			kind = "bool",
+			slot = 4
 		},
 		changeMatResId = {
-			slot = 5,
-			kind = "string"
+			kind = "string",
+			slot = 5
 		},
 		startValue = {
-			slot = 6,
-			kind = "double"
+			kind = "double",
+			slot = 6
 		},
 		endValue = {
-			slot = 7,
-			kind = "double"
+			kind = "double",
+			slot = 7
 		},
 		border = {
-			slot = 8,
-			kind = "double"
+			kind = "double",
+			slot = 8
 		},
 		loopCnt = {
-			slot = 9,
-			kind = "int"
+			kind = "int",
+			slot = 9
 		},
 		vec0 = {
-			slot = 10,
-			kind = "vec3"
+			kind = "vec3",
+			slot = 10
 		},
 		floatParam0 = {
-			slot = 13,
-			kind = "double"
+			kind = "double",
+			slot = 13
 		},
 		isWorldPosition = {
-			slot = 14,
-			kind = "bool"
+			kind = "bool",
+			slot = 14
 		}
 	}
 }

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DungeonInvitePopup\\DungeonInvitePopupCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DungeonInvitePopup\\DungeonInvitePopupCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -57,10 +57,14 @@ function DungeonInvitePopupCtrl:initInviteList()
 
 		playerName = _h and _h.renderInvitePlayerName and _h.renderInvitePlayerName(self, data, playerInfo, playerName) or playerName
 
-		ClientTextUtils.setText(button.transform:Find("TxtName"):GetComponent("UBaseText"), playerName)
+		local objectReference = button:GetComponent("ObjectReference")
+
+		ClientTextUtils.setText(objectReference:GetRefValue("txtNameUSDFText"), playerName)
 		button:TryChangePage("Invite", data.hasInvite)
 
-		button.transform:Find("Invite/BtnInvite"):GetComponent("UButton").luaClick = function()
+		local btnInvite = objectReference:GetRefValue("btnInviteUButton")
+
+		function btnInvite.luaClick()
 			pg.game.chat:teamHandle(data.Uid)
 
 			data.hasInvite = 1

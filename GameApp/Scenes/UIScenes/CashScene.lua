@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\CashScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\CashScene.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local ClientModelUtils = require("Utils.ClientModelUtils")
@@ -12,6 +12,7 @@ local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local ClientSimpleVirtualPet = require("Entities.ClientSimpleVirtualPet")
 local ClientVirtualEntityUtils = require("Utils.ClientVirtualEntityUtils")
+local CashShopStainPreviewService = require("Guis.Panels.CashShop.CashShopStainPreviewService")
 local ClientCashShopFurniturePreviewEntity = require("Entities.ClientCashShopFurniturePreviewEntity")
 local ShopConstantData = require("Data.shopmall_constant_data")
 local Utils = require("Common.Utils.Utils")
@@ -78,16 +79,16 @@ end
 
 CashScene.LIGHT_TYPE = {
 	PET = "pet",
-	BOY = "boy",
-	GIRL = "girl"
+	GIRL = "girl",
+	BOY = "boy"
 }
 CashScene.SCENE_IMAGE_PATH = "Assets/Res_BranchSync/Environment/UIscene/"
 CashScene.SCENE_IMAGE_BASE_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_B379FB01"
 CashScene.SCENE_IMAGE_TOP_MATERIAL = "MI_LVUIMall_BackGround_Tanglang_Transparent_2B0C1510"
 CashScene.PREVIEW_MIRROR_TYPE = {
+	FURNITURE = "furniture",
 	PLAYER = "player",
-	PET = "pet",
-	FURNITURE = "furniture"
+	PET = "pet"
 }
 CashScene.DEFAULT_PET_SELECTION_POSITION = {
 	-0.49,
@@ -581,12 +582,22 @@ function CashScene:_configurePreviewMirrorEntity(mirrorEntity, mirrorType)
 	self:applyHairLayerCount(mirrorEntity)
 end
 
+local DEFAULT_PLAYER_MIRROR_STAIN_PLAN = {
+	clothesBySlot = {}
+}
+
+function CashScene:_getPreviewMirrorStainPlan(sourceEntity, mirrorType)
+	return sourceEntity._cashShopStainPreview or mirrorType == CashScene.PREVIEW_MIRROR_TYPE.PLAYER and sourceEntity._cashShopFaceUndyedActive and DEFAULT_PLAYER_MIRROR_STAIN_PLAN or nil
+end
+
 function CashScene:_createPlayerPreviewMirror(sourceEntity)
-	return ClientVirtualEntityUtils.copySimpleVirtualPlayerFrom({
+	local plan = self:_getPreviewMirrorStainPlan(sourceEntity, CashScene.PREVIEW_MIRROR_TYPE.PLAYER)
+	local entity = ClientVirtualEntityUtils.copySimpleVirtualPlayerFrom({
 		isIgnoreEffectLod = true,
 		syncLoad = true,
 		copyEntity = sourceEntity,
-		cashShopStainPreviewSource = sourceEntity._cashShopStainPreview and sourceEntity
+		cashShopStainPreviewSource = plan and sourceEntity,
+		cashShopMirrorStainPlan = plan
 	}, function(mirrorEntity)
 		if self._previewMirrorEntity ~= mirrorEntity then
 			return
@@ -595,12 +606,18 @@ function CashScene:_createPlayerPreviewMirror(sourceEntity)
 		self:_syncPreviewMirrorTransform()
 		self:_startPreviewMirrorBindRetry()
 	end)
+
+	if plan == DEFAULT_PLAYER_MIRROR_STAIN_PLAN and entity then
+		CashShopStainPreviewService.apply(entity)
+	end
+
+	return entity
 end
 
 function CashScene:_createPetPreviewMirror(sourceEntity)
 	local initInfo = {
-		isIgnoreEffectLod = true,
 		syncLoad = true,
+		isIgnoreEffectLod = true,
 		modelNeedBones = true,
 		templateId = sourceEntity.templateId,
 		configData = sourceEntity.configData or PetData[sourceEntity.templateId],
@@ -690,12 +707,14 @@ function CashScene:_refreshPreviewMirrorAppearance()
 		return
 	end
 
-	if mirrorEntity._cashShopStainPreview and not sourceEntity._cashShopStainPreview then
-		require("Guis.Panels.CashShop.CashShopStainPreviewService").clear(mirrorEntity)
+	local plan = self:_getPreviewMirrorStainPlan(sourceEntity, self._previewMirrorType)
+
+	if mirrorEntity._cashShopStainPreview and not plan then
+		CashShopStainPreviewService.clear(mirrorEntity)
 	end
 
-	mirrorEntity._cashShopStainPreview = sourceEntity._cashShopStainPreview
-	mirrorEntity._cashShopStainPreviewSource = sourceEntity._cashShopStainPreview and sourceEntity
+	mirrorEntity._cashShopStainPreview = plan
+	mirrorEntity._cashShopStainPreviewSource = plan and sourceEntity
 
 	mirrorModelView.modelInfo:CopyFrom(sourceModelView.modelInfo)
 	AppearanceEffectUtils.copyAppearanceInfo(mirrorEntity, sourceEntity)
@@ -716,7 +735,7 @@ function CashScene:_refreshPreviewMirrorAppearance()
 	ClientModelUtils.refreshModels(mirrorEntity, mirrorModelView)
 
 	if mirrorEntity._cashShopStainPreview then
-		require("Guis.Panels.CashShop.CashShopStainPreviewService").apply(mirrorEntity)
+		CashShopStainPreviewService.apply(mirrorEntity)
 	end
 end
 
@@ -829,8 +848,8 @@ function CashScene:showSuitPowerInteractionMirrors(playerEntity, petEntity)
 	self.entityRootMirrorTransform.gameObject:SetActiveEx(true)
 
 	local initInfo = {
-		isIgnoreEffectLod = true,
 		syncLoad = true,
+		isIgnoreEffectLod = true,
 		modelNeedBones = true,
 		templateId = petEntity.templateId,
 		configData = petEntity.configData or PetData[petEntity.templateId],

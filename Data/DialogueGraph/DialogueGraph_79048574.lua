@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79048574.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_79048574.lua
 
 return {
 	schema = 1,
@@ -42,17 +42,21 @@ return {
 				}
 			},
 			fields = {
+				chatType = 9,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
 				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
-				chatType = 9,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "EnvBehav_ScreenShowStart",
-				skipTime = 0.5,
-				portCount = 1,
-				npcStaticId = -1,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -107,17 +111,21 @@ return {
 				}
 			},
 			fields = {
+				chatType = 9,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "EnvBehav_ScreenShowLoop",
+				activePanelAnim = false,
 				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
-				chatType = 9,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "EnvBehav_ScreenShowLoop",
-				skipTime = 0.5,
-				portCount = 1,
-				npcStaticId = -1,
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowLoop",
 					[2] = {
@@ -172,17 +180,21 @@ return {
 				}
 			},
 			fields = {
+				chatType = 9,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
+				anim = "IdleSpecial",
+				activePanelAnim = false,
 				npcId = 401050,
 				matchAudioDuration = true,
 				duration = 5,
 				disableCamera = false,
-				chatType = 9,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "IdleSpecial",
-				skipTime = 0.5,
-				portCount = 1,
-				npcStaticId = -1,
 				animCfg = {
 					[1] = "IdleSpecial",
 					[2] = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PowerSave\\PowerSaveSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PowerSave\\PowerSaveSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -12,7 +12,6 @@ PowerSaveSystem.STATE_TRACKING = 1
 PowerSaveSystem.STATE_OPENING = 2
 PowerSaveSystem.STATE_ACTIVE = 3
 PowerSaveSystem.EXIT_DELAY_SECONDS = 0.05
-PowerSaveSystem.STANDBY_SCREEN_BRIGHTNESS = 0.15
 PowerSaveSystem.STANDBY_TARGET_FRAME_RATE = 10
 
 function PowerSaveSystem:onCtor()
@@ -20,9 +19,9 @@ function PowerSaveSystem:onCtor()
 	self.hasFocus = false
 	self.idleStartTime = Time.realSecondCache
 	self.exitTimerId = nil
-	self.savedScreenBrightness = nil
 	self.standbyFrameRateApplied = false
 	self.gmBlockEnter = false
+	self.holdAfkUntilInputIdle = false
 end
 
 function PowerSaveSystem:onInit()
@@ -89,7 +88,31 @@ function PowerSaveSystem:canTrackIdle()
 	return self:getIdleTrackBlockReason() == nil
 end
 
+function PowerSaveSystem:isInPowerSaveMode()
+	if self.state ~= PowerSaveSystem.STATE_TRACKING then
+		return true
+	end
+
+	return pg.global.ui and pg.global.ui:checkUIOpen(UIConst.UI_ID_STANDBY) == true
+end
+
+function PowerSaveSystem:shouldKeepAfkOnInput()
+	return self:isInPowerSaveMode() or self.holdAfkUntilInputIdle == true
+end
+
+function PowerSaveSystem:refreshAfkInputHold()
+	if not self.holdAfkUntilInputIdle or self:isInPowerSaveMode() then
+		return
+	end
+
+	if not self:hasAnyInput() then
+		self.holdAfkUntilInputIdle = false
+	end
+end
+
 function PowerSaveSystem:onTick()
+	self:refreshAfkInputHold()
+
 	local hasInput = self:hasAnyInput()
 
 	if self.state ~= PowerSaveSystem.STATE_TRACKING then
@@ -121,26 +144,6 @@ function PowerSaveSystem:onTick()
 	end
 
 	self:enterPowerSaveMode()
-end
-
-function PowerSaveSystem:applyStandbyBrightness()
-	if self.savedScreenBrightness ~= nil then
-		return
-	end
-
-	local screen = CS.UnityEngine.Screen
-
-	self.savedScreenBrightness = screen.brightness
-	screen.brightness = PowerSaveSystem.STANDBY_SCREEN_BRIGHTNESS
-end
-
-function PowerSaveSystem:restoreScreenBrightness()
-	if self.savedScreenBrightness == nil then
-		return
-	end
-
-	CS.UnityEngine.Screen.brightness = self.savedScreenBrightness
-	self.savedScreenBrightness = nil
 end
 
 function PowerSaveSystem:applyStandbyFrameRate()
@@ -187,8 +190,6 @@ function PowerSaveSystem:enterPowerSaveMode()
 		end
 
 		self.state = PowerSaveSystem.STATE_ACTIVE
-
-		self:applyStandbyBrightness()
 	end, function()
 		self:onStandbyClosed()
 	end)
@@ -199,6 +200,7 @@ function PowerSaveSystem:requestExit()
 		return
 	end
 
+	self.holdAfkUntilInputIdle = true
 	self.exitTimerId = self:startTimer(function()
 		self.exitTimerId = nil
 
@@ -215,14 +217,9 @@ function PowerSaveSystem:exitPowerSaveMode(closeUI)
 	self.state = PowerSaveSystem.STATE_TRACKING
 
 	self:resetIdleTimer()
+	self:restoreStandbyFrameRate()
 
 	local standbyStillOpen = closeUI and pg.global.ui and pg.global.ui:checkUIOpen(UIConst.UI_ID_STANDBY)
-
-	if not standbyStillOpen then
-		self:restoreScreenBrightness()
-	end
-
-	self:restoreStandbyFrameRate()
 
 	if standbyStillOpen then
 		local ctrl = pg.global.ui.tryGetCtrlByUid and pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_STANDBY)
@@ -234,8 +231,6 @@ function PowerSaveSystem:exitPowerSaveMode(closeUI)
 end
 
 function PowerSaveSystem:onStandbyClosed()
-	self:restoreScreenBrightness()
-
 	if self.state ~= PowerSaveSystem.STATE_TRACKING then
 		self:exitPowerSaveMode(false)
 	end

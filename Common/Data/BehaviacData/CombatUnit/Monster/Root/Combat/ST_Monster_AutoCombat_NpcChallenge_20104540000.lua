@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20104540000.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20104540000.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_20104540000 = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "PetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20104540000",
 		version = 55,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentDistToTarget"
+				name = "CurrentDistToTarget",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentBoxDistToTarget"
+				name = "CurrentBoxDistToTarget",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "SkillStopBoxDist"
+				name = "SkillStopBoxDist",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 15,
 				value = "15",
-				name = "attackWeight"
+				name = "attackWeight",
+				const = 15
 			},
 			{
 				type = "int",
-				const = 15,
 				value = "15",
-				name = "skillWeight"
+				name = "skillWeight",
+				const = 15
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Defense"
+				name = "Defense",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "SkillCd"
+				name = "SkillCd",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "Currentsp"
+				name = "Currentsp",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "goBackDist"
+				name = "goBackDist",
+				const = 0
 			}
 		},
 		attachments = {},
@@ -237,10 +237,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20104540000 = {
 												attachments = {
 													{
 														transition = false,
-														effector = false,
-														precondition = true,
 														id = "453",
+														precondition = true,
 														class = "Precondition",
+														effector = false,
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -1093,10 +1093,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20104540000 = {
 																														attachments = {
 																															{
 																																transition = false,
-																																effector = false,
-																																precondition = true,
 																																id = "356",
+																																precondition = true,
 																																class = "Precondition",
+																																effector = false,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -1648,10 +1648,10 @@ local ST_Monster_AutoCombat_NpcChallenge_20104540000 = {
 												attachments = {
 													{
 														transition = false,
-														effector = false,
-														precondition = true,
 														id = "453",
+														precondition = true,
 														class = "Precondition",
+														effector = false,
 														properties = {
 															{
 																BinaryOperator = "And"

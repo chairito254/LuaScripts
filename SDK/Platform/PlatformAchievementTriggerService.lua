@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementTriggerService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementTriggerService.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("SDK.Platform.PlatformLogger")
@@ -6,7 +6,7 @@ local Const = require("Common.Const.Const")
 local TriggerConst = require("Common.Const.TriggerConst")
 local TriggerUtils = require("Common.Utils.TriggerUtils")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PlayerTitleData = require("Data.player_title_data")
 local LevelData = require("Data.level_data")
 local PetHandbookConfigData = require("Data.pet_handbook_config_data")
@@ -38,16 +38,16 @@ PlatformAchievementTriggerService.PERIODIC_EVALUATION_INTERVAL = 1
 PlatformAchievementTriggerService.FAILED_RETRY_INTERVAL = 5
 PlatformAchievementTriggerService.TEMP_DISABLED_TRIGGER_RULES = {}
 PlatformAchievementTriggerService.state = {
+	bindingComplete = false,
+	nextEvaluateAt = 0,
+	dirty = false,
+	initialized = false,
 	_loggedFirstEvaluation = false,
 	_warnedNoPlayer = false,
 	initialStateSynced = false,
 	baselineSnapshotted = false,
 	submittedForUserId = "",
 	evaluationBlocked = false,
-	bindingComplete = false,
-	nextEvaluateAt = 0,
-	dirty = false,
-	initialized = false,
 	boundAchievements = {},
 	lastSubmittedPercent = {},
 	lastSubmittedAbsolute = {},
@@ -300,6 +300,27 @@ function PlatformAchievementTriggerService.countPetBallHatchingSlots(player)
 	return totalCount
 end
 
+function PlatformAchievementTriggerService.getAllBossRushSeasonTotalStar(player)
+	local totalStar = 0
+	local seasonData = player.curBossRushSeasonData
+
+	if seasonData then
+		for cycleId, cycleData in seasonData:items() do
+			if type(cycleId) == "number" and cycleId > 0 and cycleData.bossBestGrade then
+				for _, grade in pairs(cycleData.bossBestGrade) do
+					totalStar = totalStar + (grade or 0)
+				end
+			end
+		end
+	end
+
+	for _, star in pairs(player.bossRushAllSeasonGrade or EMPTY_TABLE) do
+		totalStar = totalStar + (star or 0)
+	end
+
+	return totalStar
+end
+
 function PlatformAchievementTriggerService.evaluateClientFallbackTriggerValue(trigger, arg, player)
 	if trigger == TriggerConst.TRIGGER_TARGET_HOME_UNLOCK then
 		return player.isHomelandUnlock and player.isHomeCampUnlocked and 1 or 0
@@ -370,6 +391,10 @@ function PlatformAchievementTriggerService.evaluateClientFallbackTriggerValue(tr
 		end
 
 		return count
+	end
+
+	if trigger == TriggerConst.TRIGGER_TARGET_BOSS_RUSH_RANKS then
+		return PlatformAchievementTriggerService.getAllBossRushSeasonTotalStar(player)
 	end
 
 	return nil
@@ -825,7 +850,7 @@ function PlatformAchievementTriggerService.handlePhotoSaved(payload)
 		PlatformAchievementTriggerService.updateModuleCounterByEventKey("human_pet_photo", 1)
 	end
 
-	if payload.isPhotoStudio == true and PlatformAchievementTriggerService.tableCount(payload.friendPlayerUidsInView) > 0 then
+	if PlatformAchievementTriggerService.tableCount(payload.friendPlayerUidsInView) > 0 then
 		PlatformAchievementTriggerService.updateModuleCounterByEventKey("studio_friend_photo", 1)
 	end
 end
@@ -839,7 +864,7 @@ function PlatformAchievementTriggerService.handleTakePhoto(payload)
 		PlatformAchievementTriggerService.updateModuleCounterByEventKey("human_pet_photo", 1)
 	end
 
-	if payload.isPhotoStudio == true and PlatformAchievementTriggerService.tableCount(payload.friendPlayerUidsInView) > 0 then
+	if PlatformAchievementTriggerService.tableCount(payload.friendPlayerUidsInView) > 0 then
 		PlatformAchievementTriggerService.updateModuleCounterByEventKey("studio_friend_photo", 1)
 	end
 end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetJewelryOssCache.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetJewelryOssCache.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,9 +6,9 @@ local TimerManager = require("Core.Timer.TimerManager")
 local logger = LoggerManager.getLogger("PetJewelryOssCache")
 local RESOURCE_TYPE = "pet_jewelry"
 local STATE = {
-	READY = 2,
 	LOADING = 1,
-	NONE = 0
+	NONE = 0,
+	READY = 2
 }
 local PetJewelryOssCache = {
 	state = STATE.NONE,
@@ -21,8 +21,9 @@ end
 
 local function checkOwner()
 	local self = PetJewelryOssCache
+	local now = getKey()
 
-	if self.state ~= STATE.NONE and self.ownerKey ~= getKey() then
+	if self.state ~= STATE.NONE and self.ownerKey ~= now then
 		self.state = STATE.NONE
 		self.data = nil
 		self.waiters = {}
@@ -163,6 +164,35 @@ function PetJewelryOssCache.get(petId, accessoryId)
 	return petData[tostring(accessoryId)]
 end
 
+local function isSameAccessory(configId, accessoryId)
+	if configId == nil or configId == 0 or configId == "" then
+		return true
+	end
+
+	if configId == accessoryId then
+		return true
+	end
+
+	local left = tonumber(configId)
+	local right = tonumber(accessoryId)
+
+	return left ~= nil and left == right
+end
+
+local function isUsableSlotTransform(slotFallback, accessoryId)
+	if type(slotFallback) ~= "table" then
+		return false
+	end
+
+	local scale = tonumber(slotFallback.scale)
+
+	if not scale or scale <= 0 then
+		return false
+	end
+
+	return isSameAccessory(slotFallback.configId, accessoryId)
+end
+
 function PetJewelryOssCache.getSavedTransform(petId, accessoryId, slotFallback)
 	if petId == nil or accessoryId == nil then
 		return nil
@@ -171,7 +201,17 @@ function PetJewelryOssCache.getSavedTransform(petId, accessoryId, slotFallback)
 	checkOwner()
 
 	if PetJewelryOssCache.state == STATE.READY then
-		return PetJewelryOssCache.get(petId, accessoryId)
+		local saved = PetJewelryOssCache.get(petId, accessoryId)
+
+		if saved then
+			return saved
+		end
+
+		if isUsableSlotTransform(slotFallback, accessoryId) then
+			return slotFallback
+		end
+
+		return nil
 	end
 
 	return slotFallback

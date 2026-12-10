@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91034354.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91034354.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91034354,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,20 +29,20 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					hideInteractionSign = false,
+					showHud = false,
+					hideAllUI = false,
 					disableSpaceFollow = true,
+					applyStateConflict = false,
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
 					exitCatchMode = false,
 					resetAllActions = false,
 					blockEvent = false,
 					modeType = 0,
-					enhanceAmbientIntensity = false,
-					hideAllUI = false,
-					showHud = false,
 					blockCameraZoom = false,
 					hideTopLogo = false,
-					hideMarkShare = false,
-					hideInteractionSign = false,
-					applyStateConflict = false,
-					pauseNearbyMonsterAI = false
+					hideMarkShare = false
 				}
 			},
 			flowIn = {
@@ -197,7 +197,11 @@ return {
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -231,7 +235,11 @@ return {
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0
@@ -276,8 +284,8 @@ return {
 				}
 			},
 			fields = {
-				ignoreGravity = false,
-				entityId = -843769488
+				entityId = -843769488,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -300,8 +308,8 @@ return {
 				}
 			},
 			fields = {
-				ignoreGravity = false,
-				entityId = -1665452988
+				entityId = -1665452988,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -328,7 +336,6 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = true,
 				setPosition = true
 			},

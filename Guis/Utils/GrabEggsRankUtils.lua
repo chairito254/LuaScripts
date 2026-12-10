@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\GrabEggsRankUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\GrabEggsRankUtils.lua
 
 local TimeUtils = require("Common.Utils.TimeUtils")
 local LocalizedDateTimeUtils = require("Utils.LocalizedDateTimeUtils")
@@ -6,16 +6,15 @@ local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local EggRankBaseData = require("Data.egg_rank_base_data")
 local EggRankRewardData = require("Data.egg_rank_reward_data")
-local SeasonStageData = require("Data.season_stage_data")
-local Utils = require("Common.Utils.Utils")
+local RobEggSeasonUtils = require("Common.Utils.RobEggSeasonUtils")
 local ClientConst = require("Const.ClientConst")
 local SysConfigData = require("Data.sys_config_data")
 local GrabEggsRankUtils = {}
 
 GrabEggsRankUtils.LEVEL_STATE = {
+	LOCKED = 1,
 	UNLOCK = 0,
-	DONE = 2,
-	LOCKED = 1
+	DONE = 2
 }
 
 local ROMAN_NUMERALS = {
@@ -26,11 +25,11 @@ local ROMAN_NUMERALS = {
 	"V"
 }
 local ROMAN_SUFFIXES = {
+	II = "Ⅱ",
 	I = "Ⅰ",
 	V = "Ⅴ",
 	IV = "Ⅳ",
-	III = "Ⅲ",
-	II = "Ⅱ"
+	III = "Ⅲ"
 }
 
 local function getSortedNumericKeys(data)
@@ -281,40 +280,14 @@ local function getSeasonDateText(timestamp)
 	return LocalizedDateTimeUtils.format(TimeUtils.getAreaDateTable(timestamp), "date")
 end
 
-local function getSeasonTimeRange(seasonData)
-	local startTime, endTime
+function GrabEggsRankUtils.getSeasonDisplayInfo(now)
+	local seasonInfo = RobEggSeasonUtils.getCurrentSeasonInfo(now)
 
-	for _, config in pairs(seasonData or EMPTY_TABLE) do
-		local stageStartTime = Utils.getConfigTimeOfArea(config, "startDayTime")
-		local stageEndTime = Utils.getConfigTimeOfArea(config, "endDayTime")
-
-		if stageStartTime and (not startTime or stageStartTime < startTime) then
-			startTime = stageStartTime
-		end
-
-		if stageEndTime and (not endTime or endTime < stageEndTime) then
-			endTime = stageEndTime
-		end
-	end
-
-	return startTime, endTime
-end
-
-function GrabEggsRankUtils.getSeasonDisplayInfo()
-	local seasonStage = Utils.getCurrentSeasonStage()
-
-	if not seasonStage then
+	if not seasonInfo then
 		return
 	end
 
-	local seasonData = SeasonStageData[seasonStage.seasonId]
-	local config = seasonData and seasonData[seasonStage.stageId]
-
-	if not config then
-		return
-	end
-
-	local startTime, endTime = getSeasonTimeRange(seasonData)
+	local startTime, endTime = seasonInfo.startTime, seasonInfo.endTime
 	local timeText = ""
 
 	if startTime and endTime then
@@ -322,14 +295,55 @@ function GrabEggsRankUtils.getSeasonDisplayInfo()
 	end
 
 	return {
-		seasonId = seasonStage.seasonId,
-		stageId = seasonStage.stageId,
-		numText = string.format("S%d", seasonStage.seasonId),
-		name = pg.getGameString("GRAB_EGG_SEASON_NAME"),
+		seasonId = seasonInfo.seasonId,
+		stageId = seasonInfo.stageId,
+		numText = string.format("S%d", seasonInfo.seasonId),
+		name = RobEggSeasonUtils.getSeasonName(seasonInfo.seasonId),
 		startTime = startTime,
 		endTime = endTime,
-		timeText = timeText
+		timeText = timeText,
+		countdownVisible = seasonInfo.countdownVisible == true,
+		countdownText = RobEggSeasonUtils.getCountdownText(now),
+		mainBanner = seasonInfo.mainBanner,
+		dailyBoxBanner = seasonInfo.dailyBoxBanner,
+		logoUrl = RobEggSeasonUtils.getSeasonLogo(seasonInfo.seasonId)
 	}
+end
+
+function GrabEggsRankUtils.getSeasonCountdownBgImage(countdownWidget)
+	if IsNil(countdownWidget) then
+		return
+	end
+
+	local objectReference = countdownWidget.transform:GetComponent("ObjectReference")
+
+	return objectReference and objectReference:GetRefValue("bgUImage")
+end
+
+function GrabEggsRankUtils.refreshSeasonCountdownBackground(image, seasonInfo)
+	if IsNil(image) or not seasonInfo or not seasonInfo.countdownVisible then
+		return
+	end
+
+	local url = string.format("$UI_Img_GrabEggs_Season_Time_Bg_S%d.png", seasonInfo.seasonId)
+
+	if image.url == url then
+		return
+	end
+
+	local resMgr = pg.global.resMgr
+
+	if not resMgr:CheckAssetExist(url) then
+		url = "$UI_Img_GrabEggs_Season_Time_Bg_S1.png"
+
+		if not resMgr:CheckAssetExist(url) then
+			return
+		end
+	end
+
+	if image.url ~= url then
+		image.url = url
+	end
 end
 
 local function getClaimKey(bigRank, smallRank, param)
@@ -353,9 +367,24 @@ local function isRewardReached(bigRank, rewardLevel, param)
 	return (player and player.eggStar or 0) >= (param or 0)
 end
 
+local function getSeasonRewardConfig(config, seasonId)
+	local selectedSeason, selectedConfig = -math.huge, EMPTY_TABLE
+
+	for configuredSeason, reward in pairs(config) do
+		if type(configuredSeason) == "number" and (type(reward) == "table" or type(reward) == "userdata") and configuredSeason <= seasonId and selectedSeason < configuredSeason then
+			selectedSeason, selectedConfig = configuredSeason, reward
+		end
+	end
+
+	return selectedConfig
+end
+
 function GrabEggsRankUtils.getRewardNodes()
 	local nodes = {}
-	local rewardFlag = getPlayer() and getPlayer().rankRewardFlag or {}
+	local player = getPlayer()
+	local seasonId = player and player.curRobEggSeasonId or 0
+	local rewardFlag = player and player.rankRewardFlag or EMPTY_TABLE
+	local onceRewardFlag = player and player.onceRewardFlag or EMPTY_TABLE
 
 	for _, bigRank in ipairs(getSortedNumericKeys(EggRankRewardData)) do
 		local bigRankData = EggRankRewardData[bigRank]
@@ -364,11 +393,37 @@ function GrabEggsRankUtils.getRewardNodes()
 			local rewardLevelData = bigRankData[rewardLevel]
 
 			for _, param in ipairs(getSortedNumericKeys(rewardLevelData)) do
-				local config = rewardLevelData[param]
+				local config = getSeasonRewardConfig(rewardLevelData[param], seasonId)
 				local claimKey = getClaimKey(bigRank, rewardLevel, param)
-				local claimed = isFlagSet(rewardFlag and rewardFlag[claimKey])
 				local reached = isRewardReached(bigRank, rewardLevel, param)
+				local rewardGroups = {}
+				local dropIds = {}
+				local claimed = true
 
+				for _, group in ipairs({
+					{
+						firstReward = false,
+						dropIds = config.Raward or config.Reward or EMPTY_TABLE,
+						claimed = isFlagSet(rewardFlag[claimKey])
+					},
+					{
+						firstReward = true,
+						dropIds = config.uniqueReward or EMPTY_TABLE,
+						claimed = isFlagSet(onceRewardFlag[claimKey])
+					}
+				}) do
+					if #group.dropIds > 0 then
+						group.reached = reached
+						rewardGroups[#rewardGroups + 1] = group
+						claimed = claimed and group.claimed
+
+						for _, dropId in ipairs(group.dropIds) do
+							dropIds[#dropIds + 1] = dropId
+						end
+					end
+				end
+
+				claimed = #rewardGroups > 0 and claimed
 				nodes[#nodes + 1] = {
 					key = claimKey,
 					claimKey = claimKey,
@@ -376,7 +431,8 @@ function GrabEggsRankUtils.getRewardNodes()
 					rewardLevel = rewardLevel,
 					smallRank = rewardLevel,
 					param = param,
-					dropIds = config.Raward or config.Reward or {},
+					dropIds = dropIds,
+					rewardGroups = rewardGroups,
 					reached = reached,
 					claimed = claimed,
 					levelState = claimed and GrabEggsRankUtils.LEVEL_STATE.DONE or reached and GrabEggsRankUtils.LEVEL_STATE.UNLOCK or GrabEggsRankUtils.LEVEL_STATE.LOCKED
@@ -393,7 +449,7 @@ function GrabEggsRankUtils.isRewardNodeClaimable(node)
 end
 
 function GrabEggsRankUtils.isRewardItemClaimable(reward)
-	return reward ~= nil and GrabEggsRankUtils.isRewardNodeClaimable(reward.rankRewardNode)
+	return reward ~= nil and GrabEggsRankUtils.isRewardNodeClaimable(reward.rankRewardGroup or reward.rankRewardNode)
 end
 
 function GrabEggsRankUtils.hasClaimableReward(rewardNodes)
@@ -420,29 +476,42 @@ end
 
 function GrabEggsRankUtils.expandRewardItems(nodes)
 	local result = {}
+	local seasonalRewards = {}
 
 	for _, node in ipairs(nodes or EMPTY_TABLE) do
-		local canClaim = GrabEggsRankUtils.isRewardNodeClaimable(node)
-		local rewardState = ClientConst.RewardState.NotAchieved
+		for _, group in ipairs(node.rewardGroups or {
+			node
+		}) do
+			local firstReward = group.firstReward == true
+			local target = firstReward and result or seasonalRewards
+			local canClaim = GrabEggsRankUtils.isRewardNodeClaimable(group)
+			local rewardState = ClientConst.RewardState.NotAchieved
 
-		if node.claimed then
-			rewardState = ClientConst.RewardState.Claimed
-		elseif canClaim then
-			rewardState = ClientConst.RewardState.ReadyToClaim
-		end
+			if group.claimed then
+				rewardState = ClientConst.RewardState.Claimed
+			elseif canClaim then
+				rewardState = ClientConst.RewardState.ReadyToClaim
+			end
 
-		for _, dropId in ipairs(node.dropIds or EMPTY_TABLE) do
-			local rewards = LuaUIUtils.getRewardItemByDropId(dropId, node.claimed, canClaim) or {}
+			for _, dropId in ipairs(group.dropIds or EMPTY_TABLE) do
+				local rewards = LuaUIUtils.getRewardItemByDropId(dropId, group.claimed, canClaim, group.firstReward) or {}
 
-			for _, reward in ipairs(rewards) do
-				reward.rankRewardNode = node
-				reward.hasGet = node.claimed
-				reward.canGet = canClaim
-				reward.state = rewardState
-				reward.showRedDot = canClaim
-				result[#result + 1] = reward
+				for _, reward in ipairs(rewards) do
+					reward.rankRewardNode = node
+					reward.rankRewardGroup = group
+					reward.hasGet = group.claimed
+					reward.canGet = canClaim
+					reward.state = rewardState
+					reward.showRedDot = canClaim
+					reward.firstReward = firstReward
+					target[#target + 1] = reward
+				end
 			end
 		end
+	end
+
+	for _, reward in ipairs(seasonalRewards) do
+		result[#result + 1] = reward
 	end
 
 	return result
@@ -708,6 +777,23 @@ local function getBigRankScoreRange(targetBigRank)
 	end
 
 	return bigRankStartScore or 0, score, smallRankStartScores
+end
+
+function GrabEggsRankUtils.getStarCountFromRankScore(rank, totalScore)
+	if not rank or totalScore == nil or rank.point <= 0 then
+		return
+	end
+
+	local _, _, smallRankStartScores = getBigRankScoreRange(rank.bigRank)
+
+	for index, smallRank in ipairs(GrabEggsRankUtils.getSmallRankKeys(rank.bigRank)) do
+		if smallRank == rank.smallRank then
+			local baseScore = math.max(0, smallRankStartScores[index] - rank.point)
+			local stars = math.max(0, math.floor((totalScore - baseScore) / rank.point))
+
+			return rank.isTopRank and stars or math.min(stars, rank.upNumber)
+		end
+	end
 end
 
 local function getBigRankProgressValue(eggAllScore, nextBigRankStartScore, smallRankStartScores, currentSmallRankIndex)

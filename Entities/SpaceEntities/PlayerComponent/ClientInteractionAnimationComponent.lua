@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientInteractionAnimationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientInteractionAnimationComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -482,6 +482,8 @@ function ClientInteractionAnimationComponent:disableMoveAction(disable, enableMo
 	if self ~= pg.me then
 		return
 	end
+
+	self:disableMotion(ClientConst.DISABLE_MOTION_KEY.SOCIAL_ACTION, disable and not enableMoveOnly)
 
 	if disable and enableMoveOnly then
 		self:setMoveOnlyInputActionEnabled(false)

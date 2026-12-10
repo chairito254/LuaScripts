@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Behav_Com_LeaveWithCry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Behav_Com_LeaveWithCry.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_LeaveWithCry = {
 	behavior = {
-		version = 7,
-		name = "ParmonBehaviorTree/SubTree/PBT_Behav_Com_LeaveWithCry",
-		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Behav_Com_LeaveWithCry",
+		version = 7,
+		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},

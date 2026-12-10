@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\GrabEggsModeModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\GrabEggsModeModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsModeModel")
@@ -16,17 +16,15 @@ local RedDotConst = require("Const.RedDotConst")
 local SysConfigData = require("Data.sys_config_data")
 local EggRankBaseData = require("Data.egg_rank_base_data")
 local EggRankDailyBoxData = require("Data.egg_rank_daily_box_data")
-local RobEggTalentData = require("Data.rob_egg_talent_data")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local GrabEggsCalcinationRedDotUtils = require("Utils.GrabEggsCalcinationRedDotUtils")
 local RobEggConst = require("Common.Const.RobEggConst")
 local CommonSwitch = require("Common.CommonSwitch")
-local RobEggBookCollectionData = require("Data.egg_book_Collection_data")
-local RobEggBookGroupData = require("Data.egg_book_group_data")
-local RobEggBookRewardData = require("Data.egg_book_reward_data")
+local GrabEggsCollectionRedDotUtils = require("Utils.GrabEggsCollectionRedDotUtils")
 local Utils = require("Common.Utils.Utils")
 local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
+local RobEggSeasonUtils = require("Common.Utils.RobEggSeasonUtils")
 local CustomTriggerData = require("Data.custom_trigger_data")
 local DIFFICULT_TEXT = {
 	"DUNGEON_DIFFICUITY_1",
@@ -47,7 +45,6 @@ local ROMAN_NUMERALS = {
 	"IX",
 	"X"
 }
-local BASE_COLLECTION_CASE_ID = 1001
 local CHAOS_DIFFICULT_LV = 6
 
 local function isDifficultLvVisible(sceneId, difficultLv)
@@ -331,8 +328,8 @@ end
 
 function GrabEggsModeModel:checkRobEggCanEnter(sceneId, hardLv)
 	local result = {
-		lackRank = false,
 		lackTime = false,
+		lackRank = false,
 		lackConditions = {},
 		hardLv = hardLv
 	}
@@ -402,6 +399,16 @@ function GrabEggsModeModel:checkRobEggCanEnter(sceneId, hardLv)
 	end
 
 	return canEnter, result, TimeLimit
+end
+
+function GrabEggsModeModel:getSeasonEntryClosedText(sceneId)
+	if sceneId ~= ConstData.ROB_EGG_SCENE_ID and sceneId ~= ConstData.ROB_EGG_SCENE_CLIP_ID then
+		return nil
+	end
+
+	if RobEggSeasonUtils.isEntryClosed() then
+		return RobEggSeasonUtils.getEntryClosedText()
+	end
 end
 
 function GrabEggsModeModel:getModeMinHardLv(sceneId)
@@ -787,74 +794,7 @@ function GrabEggsModeModel:redDot_GetCalcinationState()
 end
 
 function GrabEggsModeModel:redDot_GetCollectionState()
-	local player = pg.me
-
-	if not player then
-		return RedDotConst.RedDotStyle.NONE
-	end
-
-	local showCase = player.showCases and player.showCases[BASE_COLLECTION_CASE_ID]
-
-	if showCase and self:hasCollectionReward(showCase) then
-		return RedDotConst.RedDotStyle.REWARD
-	end
-
-	if self:hasCollectionSlotPlaceTip(showCase) then
-		return RedDotConst.RedDotStyle.POINT
-	end
-
-	return RedDotConst.RedDotStyle.NONE
-end
-
-function GrabEggsModeModel:hasCollectionReward(showCase)
-	local groupCfg = RobEggBookGroupData[BASE_COLLECTION_CASE_ID]
-	local rewardCfg = groupCfg and RobEggBookRewardData[groupCfg.reward]
-
-	if not rewardCfg then
-		return false
-	end
-
-	local currentPoint = showCase.allPoint or 0
-	local rewardRecord = showCase.rewardRecord or {}
-
-	for nodeId, nodeCfg in pairs(rewardCfg) do
-		if currentPoint >= (nodeCfg.nodePoint or 0) and (rewardRecord[nodeId] or 0) <= 0 then
-			return true
-		end
-	end
-
-	return false
-end
-
-function GrabEggsModeModel:hasCollectionSlotPlaceTip(showCase)
-	local warehouse = ItemUtils.getTypedBag(pg.me, ItemConst.INV_TYPE_ROB_EGG_WAREHOUSE)
-
-	if not warehouse then
-		return false
-	end
-
-	local bagItemIds = {}
-
-	for _, item in warehouse:items() do
-		if item and item.id then
-			bagItemIds[item.id] = true
-		end
-	end
-
-	for slotId, slotCfg in pairs(RobEggBookCollectionData) do
-		local placedItem = showCase and showCase[slotId]
-		local hasPlacedItem = placedItem and placedItem.id and placedItem.id > 0
-
-		if slotCfg.collectGroup == BASE_COLLECTION_CASE_ID and not hasPlacedItem then
-			for _, itemId in ipairs(slotCfg.itemId or EMPTY_TABLE) do
-				if bagItemIds[itemId] then
-					return true
-				end
-			end
-		end
-	end
-
-	return false
+	return GrabEggsCollectionRedDotUtils.getState()
 end
 
 function GrabEggsModeModel:redDot_GetMultiModeState()
@@ -922,39 +862,7 @@ function GrabEggsModeModel:redDot_GetTalentBtnState()
 		return false
 	end
 
-	for id, cfg in pairs(RobEggTalentData) do
-		if cfg.isBroadcast ~= 1 and not pg.me:getTalentIsUnlockByTalentId(id) then
-			local prereqsMet = true
-
-			if cfg.prerequisite then
-				for _, preId in ipairs(cfg.prerequisite) do
-					if not pg.me:getTalentIsUnlockByTalentId(preId) then
-						prereqsMet = false
-
-						break
-					end
-				end
-			end
-
-			if prereqsMet and (cfg.baseCost or 0) <= pg.me:getMoneyNum(ItemConst.ITEM_SPECIAL_MONEY_ROBEGG) then
-				local itemsOk = true
-
-				for _, pair in ipairs(cfg.itemCost or EMPTY_TABLE) do
-					if pg.me:getItemCountById(pair[1]) < pair[2] then
-						itemsOk = false
-
-						break
-					end
-				end
-
-				if itemsOk then
-					return true
-				end
-			end
-		end
-	end
-
-	return false
+	return pg.global.ui.grabEggsTalent.model:hasAvailableTalent()
 end
 
 function GrabEggsModeModel:getCurrentRank()

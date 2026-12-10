@@ -1,159 +1,159 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_SHERRO.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_SHERRO.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 	behavior = {
 		useForRoute = false,
-		version = 370,
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151007_SHERRO",
 		agenttype = "PetAgent",
+		version = 370,
 		properties = {},
 		pars = {
 			{
-				value = "false",
 				type = "bool",
+				const = false,
 				name = "tShow50PCBubble",
-				const = false
+				value = "false"
 			},
 			{
-				value = "false",
 				type = "bool",
+				const = false,
 				name = "tShow20PCBubble",
-				const = false
+				value = "false"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "CurrentDistToTarget",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "CurrentEP",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "CurrentHpPercent",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "Weight_JumpBack",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "Weight_RunBack",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "skillCount",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "Weight_CommonAttack",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "Weight_NothingToDo",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "maxSkillDist",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "skillStopDist",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "goBackDist",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "tNewTargetForCatchMode",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "CurrentBoxDistToTarget",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "tAngryPrepare",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "tDrowningDepth",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "tFlyHeight",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "float",
+				const = 0,
 				name = "tVerticalDistToTgt",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "string",
+				const = "0",
 				name = "tSkillPlan",
-				const = "0"
+				value = "0"
 			},
 			{
-				value = "0",
 				type = "int",
+				const = 0,
 				name = "tSkillUsed",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "",
 				type = "string",
+				const = "",
 				name = "tCurrentTactics",
-				const = ""
+				value = ""
 			}
 		},
 		attachments = {},
 		node = {
-			id = "569",
 			class = "Sequence",
+			id = "569",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "687",
 						class = "Compute",
+						id = "687",
 						properties = {
 							{
 								Operator = "Mul"
@@ -185,8 +185,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 				},
 				{
 					node = {
-						id = "686",
 						class = "Assignment",
+						id = "686",
 						properties = {
 							{
 								CastRight = "false"
@@ -208,8 +208,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 				},
 				{
 					node = {
-						id = "570",
 						class = "DecoratorLoop",
+						id = "570",
 						properties = {
 							{
 								Count = {
@@ -227,22 +227,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 						children = {
 							{
 								node = {
-									id = "464",
 									class = "Sequence",
+									id = "464",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "117",
 												class = "Sequence",
+												id = "117",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "1461",
 															class = "Assignment",
+															id = "1461",
 															properties = {
 																{
 																	CastRight = "false"
@@ -264,8 +264,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "116",
 															class = "Assignment",
+															id = "116",
 															properties = {
 																{
 																	CastRight = "false"
@@ -301,8 +301,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "550",
 															class = "Assignment",
+															id = "550",
 															properties = {
 																{
 																	CastRight = "false"
@@ -338,8 +338,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "121",
 															class = "Assignment",
+															id = "121",
 															properties = {
 																{
 																	CastRight = "false"
@@ -366,8 +366,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "118",
 															class = "Assignment",
+															id = "118",
 															properties = {
 																{
 																	CastRight = "false"
@@ -394,8 +394,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "229",
 															class = "Assignment",
+															id = "229",
 															properties = {
 																{
 																	CastRight = "false"
@@ -417,8 +417,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "252",
 															class = "Assignment",
+															id = "252",
 															properties = {
 																{
 																	CastRight = "false"
@@ -440,8 +440,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "249",
 															class = "Assignment",
+															id = "249",
 															properties = {
 																{
 																	CastRight = "false"
@@ -463,8 +463,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "251",
 															class = "Assignment",
+															id = "251",
 															properties = {
 																{
 																	CastRight = "false"
@@ -486,8 +486,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "458",
 															class = "Assignment",
+															id = "458",
 															properties = {
 																{
 																	CastRight = "false"
@@ -509,8 +509,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "1123",
 															class = "Assignment",
+															id = "1123",
 															properties = {
 																{
 																	CastRight = "false"
@@ -532,8 +532,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "1607",
 															class = "Assignment",
+															id = "1607",
 															properties = {
 																{
 																	CastRight = "false"
@@ -558,22 +558,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 										},
 										{
 											node = {
-												id = "6",
 												class = "Selector",
+												id = "6",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "624",
 															class = "Sequence",
+															id = "624",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "623",
 																		class = "Condition",
+																		id = "623",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -603,22 +603,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																},
 																{
 																	node = {
-																		id = "640",
 																		class = "IfElse",
+																		id = "640",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "641",
 																					class = "And",
+																					id = "641",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "635",
 																								class = "Condition",
+																								id = "635",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -648,8 +648,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "642",
 																								class = "Condition",
+																								id = "642",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -682,15 +682,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																			},
 																			{
 																				node = {
-																					id = "638",
 																					class = "Sequence",
+																					id = "638",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "649",
 																								class = "Action",
+																								id = "649",
 																								properties = {
 																									{
 																										Method = {
@@ -748,8 +748,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "648",
 																								class = "Action",
+																								id = "648",
 																								properties = {
 																									{
 																										Method = {
@@ -789,15 +789,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																			},
 																			{
 																				node = {
-																					id = "689",
 																					class = "Sequence",
+																					id = "689",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "690",
 																								class = "Assignment",
+																								id = "690",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -827,22 +827,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "645",
 																								class = "IfElse",
+																								id = "645",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "653",
 																											class = "And",
+																											id = "653",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "636",
 																														class = "Condition",
+																														id = "636",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -864,8 +864,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "678",
 																														class = "Condition",
+																														id = "678",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -890,15 +890,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "679",
 																											class = "IfElse",
+																											id = "679",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "652",
 																														class = "Condition",
+																														id = "652",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -920,15 +920,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "661",
 																														class = "Sequence",
+																														id = "661",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "691",
 																																	class = "Compute",
+																																	id = "691",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -955,8 +955,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "659",
 																																	class = "Action",
+																																	id = "659",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -984,8 +984,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "658",
 																																	class = "Action",
+																																	id = "658",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1043,8 +1043,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "660",
 																																	class = "Action",
+																																	id = "660",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1078,15 +1078,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "680",
 																														class = "Sequence",
+																														id = "680",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "682",
 																																	class = "Action",
+																																	id = "682",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1144,8 +1144,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "681",
 																																	class = "Action",
+																																	id = "681",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1188,22 +1188,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "664",
 																											class = "Selector",
+																											id = "664",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "627",
 																														class = "Sequence",
+																														id = "627",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "677",
 																																	class = "Action",
+																																	id = "677",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1249,8 +1249,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "628",
 																																	class = "Action",
+																																	id = "628",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1290,15 +1290,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "665",
 																														class = "IfElse",
+																														id = "665",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "663",
 																																	class = "Condition",
+																																	id = "663",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -1328,8 +1328,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "669",
 																																	class = "Action",
+																																	id = "669",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1387,8 +1387,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "671",
 																																	class = "Action",
+																																	id = "671",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1443,36 +1443,36 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 													},
 													{
 														node = {
-															id = "436",
 															class = "Selector",
+															id = "436",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "1593",
 																		class = "Selector",
+																		id = "1593",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "1510",
 																					class = "Sequence",
+																					id = "1510",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1532",
 																								class = "Or",
+																								id = "1532",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1506",
 																											class = "Condition",
+																											id = "1506",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1505,8 +1505,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1533",
 																											class = "Condition",
+																											id = "1533",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -1536,15 +1536,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "1346",
 																								class = "Sequence",
+																								id = "1346",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1347",
 																											class = "Condition",
+																											id = "1347",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -1571,8 +1571,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1351",
 																											class = "Assignment",
+																											id = "1351",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -1594,15 +1594,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1643",
 																											class = "IfElse",
+																											id = "1643",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1644",
 																														class = "Condition",
+																														id = "1644",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1624,8 +1624,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1642",
 																														class = "Action",
+																														id = "1642",
 																														properties = {
 																															{
 																																Method = {
@@ -1665,15 +1665,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1645",
 																														class = "Sequence",
+																														id = "1645",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1646",
 																																	class = "Action",
+																																	id = "1646",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1731,8 +1731,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "1647",
 																																	class = "Action",
+																																	id = "1647",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1784,29 +1784,29 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																			},
 																			{
 																				node = {
-																					id = "18",
 																					class = "Selector",
+																					id = "18",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "1540",
 																								class = "Sequence",
+																								id = "1540",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1581",
 																											class = "And",
+																											id = "1581",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1640",
 																														class = "Condition",
+																														id = "1640",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -1839,8 +1839,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1609",
 																														class = "Condition",
+																														id = "1609",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -1870,8 +1870,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1591",
 																											class = "Assignment",
+																											id = "1591",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -1893,8 +1893,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1590",
 																											class = "Assignment",
+																											id = "1590",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -1921,8 +1921,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1589",
 																											class = "Assignment",
+																											id = "1589",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -1949,15 +1949,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1588",
 																											class = "IfElse",
+																											id = "1588",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1586",
 																														class = "Condition",
+																														id = "1586",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -1979,15 +1979,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1584",
 																														class = "Sequence",
+																														id = "1584",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1585",
 																																	class = "Action",
+																																	id = "1585",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2045,8 +2045,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "1587",
 																																	class = "Action",
+																																	id = "1587",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2089,8 +2089,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1583",
 																														class = "Action",
+																														id = "1583",
 																														properties = {
 																															{
 																																Method = {
@@ -2136,15 +2136,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "1547",
 																								class = "Sequence",
+																								id = "1547",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "1651",
 																											class = "Condition",
+																											id = "1651",
 																											properties = {
 																												{
 																													Operator = "Greater"
@@ -2177,8 +2177,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1556",
 																											class = "Assignment",
+																											id = "1556",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2223,8 +2223,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1654",
 																											class = "Condition",
+																											id = "1654",
 																											properties = {
 																												{
 																													Operator = "NotEqual"
@@ -2246,8 +2246,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1549",
 																											class = "Assignment",
+																											id = "1549",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2274,8 +2274,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1553",
 																											class = "Assignment",
+																											id = "1553",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2302,15 +2302,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "1550",
 																											class = "IfElse",
+																											id = "1550",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "1551",
 																														class = "Condition",
+																														id = "1551",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -2332,15 +2332,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1548",
 																														class = "Sequence",
+																														id = "1548",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "1546",
 																																	class = "Action",
+																																	id = "1546",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2398,8 +2398,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																															},
 																															{
 																																node = {
-																																	id = "1552",
 																																	class = "Action",
+																																	id = "1552",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2442,8 +2442,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "1545",
 																														class = "Action",
+																														id = "1545",
 																														properties = {
 																															{
 																																Method = {
@@ -2489,8 +2489,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "1649",
 																								class = "ReferencedBehavior",
+																								id = "1649",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
@@ -2500,15 +2500,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Type = "Self",
 																												Name = "CurrentDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Type = "Self",
 																												Name = "CurrentBoxDistToTarget",
+																												Type = "Self",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
@@ -2528,22 +2528,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																},
 																{
 																	node = {
-																		id = "442",
 																		class = "IfElse",
+																		id = "442",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "445",
 																					class = "And",
+																					id = "445",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "417",
 																								class = "Condition",
+																								id = "417",
 																								properties = {
 																									{
 																										Operator = "Greater"
@@ -2565,8 +2565,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "402",
 																								class = "Condition",
+																								id = "402",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2596,8 +2596,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "415",
 																								class = "Condition",
+																								id = "415",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -2622,22 +2622,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																			},
 																			{
 																				node = {
-																					id = "584",
 																					class = "Sequence",
+																					id = "584",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "593",
 																								class = "IfElse",
+																								id = "593",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "592",
 																											class = "Condition",
+																											id = "592",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2659,15 +2659,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "596",
 																											class = "Sequence",
+																											id = "596",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "605",
 																														class = "Action",
+																														id = "605",
 																														properties = {
 																															{
 																																Method = {
@@ -2725,8 +2725,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "604",
 																														class = "Assignment",
+																														id = "604",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2751,8 +2751,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "594",
 																											class = "Noop",
+																											id = "594",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -2763,8 +2763,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "599",
 																								class = "Condition",
+																								id = "599",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -2800,8 +2800,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "595",
 																								class = "Action",
+																								id = "595",
 																								properties = {
 																									{
 																										Method = {
@@ -2835,15 +2835,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "601",
 																								class = "IfElse",
+																								id = "601",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "602",
 																											class = "Condition",
+																											id = "602",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2865,15 +2865,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "603",
 																											class = "Sequence",
+																											id = "603",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "597",
 																														class = "Action",
+																														id = "597",
 																														properties = {
 																															{
 																																Method = {
@@ -2913,8 +2913,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "600",
 																														class = "Assignment",
+																														id = "600",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -2939,8 +2939,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "598",
 																											class = "Noop",
+																											id = "598",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -2951,22 +2951,22 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "589",
 																								class = "Selector",
+																								id = "589",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "588",
 																											class = "Sequence",
+																											id = "588",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "590",
 																														class = "Condition",
+																														id = "590",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2993,8 +2993,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																												},
 																												{
 																													node = {
-																														id = "586",
 																														class = "Action",
+																														id = "586",
 																														properties = {
 																															{
 																																Method = {
@@ -3040,8 +3040,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																									},
 																									{
 																										node = {
-																											id = "587",
 																											class = "Action",
+																											id = "587",
 																											properties = {
 																												{
 																													Method = {
@@ -3087,8 +3087,8 @@ local PBT_BotPet_AutoCombat_DPS_151007_SHERRO = {
 																						},
 																						{
 																							node = {
-																								id = "591",
 																								class = "Action",
+																								id = "591",
 																								properties = {
 																									{
 																										Method = {

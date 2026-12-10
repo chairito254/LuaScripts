@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientCatchBall.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientCatchBall.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -456,6 +456,21 @@ function ClientCatchBall:_playCaptureResultPresentation(entityId, result)
 	local timelineId = self:_getCaptureResultTimelineId()
 
 	self:_logLuckyOwnerPresentationStart(entityId, timelineId, effectPlan)
+
+	local luckyFinalPos
+
+	if self:_isLuckyRewardEffect() then
+		local finalPos = self:getConfigData().FinalPos
+
+		if finalPos then
+			luckyFinalPos = {
+				finalPos.x,
+				finalPos.y,
+				finalPos.z
+			}
+		end
+	end
+
 	self:playTimeline(timelineId, pg.getEntity(entityId), "onLuaNoticeFinished")
 
 	if effectPlan ~= nil then
@@ -475,7 +490,8 @@ function ClientCatchBall:_playCaptureResultPresentation(entityId, result)
 		},
 		timelineId,
 		self.luckyResult,
-		self.rainbowEnergyLevel
+		self.rainbowEnergyLevel,
+		luckyFinalPos
 	})
 end
 

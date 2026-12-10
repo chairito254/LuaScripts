@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Test\\PBT_Test_TurnToPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Test\\PBT_Test_TurnToPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Test_TurnToPos = {
 	behavior = {
-		useForRoute = false,
 		version = 13,
+		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Test/PBT_Test_TurnToPos",
 		properties = {},
 		pars = {
 			{
-				type = "int",
+				value = "0",
 				const = 0,
 				name = "tSensorTgtId",
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "vector<float>",
-				name = "tSensorTgtPos",
 				value = "0:",
+				name = "tSensorTgtPos",
+				type = "vector<float>",
 				const = {}
 			}
 		},

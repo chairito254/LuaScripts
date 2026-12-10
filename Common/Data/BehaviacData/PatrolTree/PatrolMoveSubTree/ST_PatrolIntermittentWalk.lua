@@ -1,58 +1,58 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolIntermittentWalk.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolIntermittentWalk.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolIntermittentWalk = {
 	behavior = {
-		version = 6,
 		useForRoute = false,
 		agenttype = "WxAgent",
 		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolIntermittentWalk",
+		version = 6,
 		properties = {},
 		pars = {
 			{
 				type = "vector<float>",
-				value = "0:",
 				name = "patrolPos",
+				value = "0:",
 				const = {}
 			},
 			{
-				const = 0,
 				type = "float",
-				value = "0",
-				name = "patrolMaxTime"
+				name = "patrolMaxTime",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
 				type = "float",
-				value = "0",
-				name = "tPatrolSpeed"
+				name = "tPatrolSpeed",
+				const = 0,
+				value = "0"
 			},
 			{
 				type = "SpeedRateType",
-				value = "Slow",
 				name = "tBehaviorSpeedRateType",
+				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "9",
 						class = "IfElse",
+						id = "9",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "11",
 									class = "Condition",
+									id = "11",
 									properties = {
 										{
 											Operator = "Equal"
@@ -74,15 +74,15 @@ local ST_PatrolIntermittentWalk = {
 							},
 							{
 								node = {
-									id = "2",
 									class = "IfElse",
+									id = "2",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Condition",
+												id = "4",
 												properties = {
 													{
 														Operator = "Equal"
@@ -109,8 +109,8 @@ local ST_PatrolIntermittentWalk = {
 										},
 										{
 											node = {
-												id = "7",
 												class = "Action",
+												id = "7",
 												properties = {
 													{
 														Method = {
@@ -130,8 +130,8 @@ local ST_PatrolIntermittentWalk = {
 										},
 										{
 											node = {
-												id = "8",
 												class = "Action",
+												id = "8",
 												properties = {
 													{
 														Method = {
@@ -162,8 +162,8 @@ local ST_PatrolIntermittentWalk = {
 							},
 							{
 								node = {
-									id = "12",
 									class = "Noop",
+									id = "12",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -174,15 +174,15 @@ local ST_PatrolIntermittentWalk = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Selector",
+						id = "3",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "6",
 									class = "Action",
+									id = "6",
 									properties = {
 										{
 											Method = {
@@ -231,8 +231,8 @@ local ST_PatrolIntermittentWalk = {
 							},
 							{
 								node = {
-									id = "5",
 									class = "True",
+									id = "5",
 									properties = {},
 									attachments = {},
 									children = {}

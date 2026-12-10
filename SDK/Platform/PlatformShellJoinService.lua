@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellJoinService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformShellJoinService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -39,12 +39,12 @@ PlatformShellJoinService.PS5_TEAM_INVITATION_FAILURE_NOTICES = {
 }
 PlatformShellJoinService.TEAM_FUNCTION_NAME = Const.FUNCTION_NAME.TEAM
 PlatformShellJoinService.CONNECTION_STRING_LOG_SAFE_FIELDS = {
+	tokenType = true,
 	inviteWorldType = true,
 	contextType = true,
 	clusterName = true,
 	clusterId = true,
-	serverId = true,
-	tokenType = true
+	serverId = true
 }
 
 local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
@@ -56,12 +56,12 @@ local function clearActivityForDroppedEnterWorldToken(sourceReason, tokenType)
 end
 
 PlatformShellJoinService.state = {
-	multiplayerPrivilegeRequestId = 0,
-	selectedPreLoginConnectionString = "",
-	ownerUserId = "",
 	multiplayerPrivilegeUiPending = false,
 	initialized = false,
 	delayPremiumFeatureSessionUntilPlayerEnterScene = false,
+	multiplayerPrivilegeRequestId = 0,
+	selectedPreLoginConnectionString = "",
+	ownerUserId = "",
 	pendingTokens = {},
 	pendingMultiplayerPrivilegeEvents = {}
 }
@@ -1382,7 +1382,7 @@ function PlatformShellJoinService:_processOneConnectString(connectionString)
 	local config = PlatformShellTokenUtils.getAcceptTokenConfig(tokenType)
 
 	if not config then
-		logger:warn("PlatformShellJoinService._processPendingTokens branch=missing_token_config connectionString=%s", connectionStringLog)
+		logger:error("PlatformShellJoinService missing invite accept config tokenType=%s", tokenType)
 		PlatformShellJoinService.removePendingToken(connectionString)
 
 		return

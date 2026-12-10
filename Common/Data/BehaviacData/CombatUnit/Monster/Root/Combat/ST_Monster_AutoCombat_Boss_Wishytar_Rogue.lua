@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Rogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wishytar_Rogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wishytar_Rogue = {
 	behavior = {
 		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wishytar_Rogue",
-		agenttype = "PuppetAgent",
 		version = 7,
+		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wishytar_Rogue",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "int",
 				name = "dashWeight",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "swordWeight",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "attackWeight",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			},
 			{
-				value = "1",
-				type = "int",
 				name = "moveWeight",
-				const = 1
+				const = 1,
+				type = "int",
+				value = "1"
 			}
 		},
 		attachments = {},

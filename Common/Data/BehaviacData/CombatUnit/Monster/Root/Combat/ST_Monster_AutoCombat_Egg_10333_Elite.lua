@@ -1,133 +1,133 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10333_Elite.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10333_Elite.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10333_Elite = {
 	behavior = {
-		version = 152,
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10333_Elite",
+		version = 152,
+		agenttype = "PuppetAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "float",
 				name = "disToTgtForSkillMon",
-				const = 0
-			},
-			{
 				value = "0",
 				type = "float",
+				const = 0
+			},
+			{
 				name = "goBackDist",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "MeleeA1",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "MeleeA2",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "RangedA1",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "RangedA2",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "RangedB1",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "RangedB2",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "MeleeB1",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "MeleeB2",
+				value = "50",
+				type = "int",
 				const = 50
 			},
 			{
-				value = "50",
-				type = "int",
 				name = "MeleeB3",
-				const = 50
-			},
-			{
-				value = "0",
-				type = "int",
-				name = "RangedC1",
-				const = 0
-			},
-			{
-				value = "20",
-				type = "int",
-				name = "RangedC2",
-				const = 20
-			},
-			{
-				value = "20",
-				type = "int",
-				name = "RangedC3",
-				const = 20
-			},
-			{
-				value = "0",
-				type = "int",
-				name = "Ex1",
-				const = 0
-			},
-			{
 				value = "50",
 				type = "int",
-				name = "Ex2",
 				const = 50
 			},
 			{
+				name = "RangedC1",
+				value = "0",
+				type = "int",
+				const = 0
+			},
+			{
+				name = "RangedC2",
+				value = "20",
+				type = "int",
+				const = 20
+			},
+			{
+				name = "RangedC3",
+				value = "20",
+				type = "int",
+				const = 20
+			},
+			{
+				name = "Ex1",
+				value = "0",
+				type = "int",
+				const = 0
+			},
+			{
+				name = "Ex2",
+				value = "50",
+				type = "int",
+				const = 50
+			},
+			{
+				name = "Ex3",
 				value = "100",
 				type = "int",
-				name = "Ex3",
 				const = 100
 			},
 			{
+				name = "hasUsedEx",
 				value = "false",
 				type = "bool",
-				name = "hasUsedEx",
 				const = false
 			},
 			{
+				name = "wyv",
 				value = "0",
 				type = "int",
-				name = "wyv",
 				const = 0
 			},
 			{
+				name = "RangeA3",
 				value = "50",
 				type = "int",
-				name = "RangeA3",
 				const = 50
 			}
 		},

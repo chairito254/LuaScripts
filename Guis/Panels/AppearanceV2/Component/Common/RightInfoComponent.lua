@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\RightInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\RightInfoComponent.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -63,19 +63,19 @@ RightInfoComponent.DETAIL_PAGE_INDEX = {
 	setting = 0
 }
 RightInfoComponent.BTN_TYPE_PAGE_INDEX = {
+	none = 3,
 	accessoryAdjust = 2,
 	accessory = 1,
-	normal = 0,
-	none = 3
+	normal = 0
 }
 RightInfoComponent.TAB_PAGE_INDEX = {
 	form = 2,
 	info = 1
 }
 RightInfoComponent.INFO_KIND = {
+	CLOTH = 1,
 	HAIR = 3,
-	ACCESSORY = 2,
-	CLOTH = 1
+	ACCESSORY = 2
 }
 RightInfoComponent.TEXT_KEY = AppearanceFacePresetService.TEXT_KEY
 
@@ -92,9 +92,7 @@ function RightInfoComponent:onCtor()
 end
 
 function RightInfoComponent:getCurrentBody()
-	local presetData = self.presetKey and pg.game.avatar:getAvatarPresetData(self.presetKey)
-
-	return presetData and presetData.body
+	return self.ctrl:getPreviewBody()
 end
 
 function RightInfoComponent:findObjects()
@@ -371,9 +369,9 @@ function RightInfoComponent:onBuyButtonClick(purchaseInfo)
 	local tipTop = string.format(tipFormat, costItemId, costCountText)
 
 	pg.global.ui.commonUseConfirm:open({
+		type = 1,
 		muteCheckEnough = true,
 		hideCurrency = false,
-		type = 1,
 		title = pg.getGameString("SHOP_BUY"),
 		tipTop = tipTop,
 		data = rewardItems,
@@ -861,6 +859,7 @@ end
 
 function RightInfoComponent:showFaceOption(wardrobe, data, extra)
 	self.presentationComponent:clearView()
+	wardrobe:TryChangePage("Quality", data.quality or 0)
 
 	self.faceOption = data
 	self.itemId = nil
@@ -1191,8 +1190,8 @@ end
 
 function RightInfoComponent:renderAffinitySection(row, entries)
 	local refs = row:GetComponent("ObjectReference")
-	local title = refs and refs:GetRefValue("titleUSDFText") or row.transform:Find("Title"):GetComponent("USDFText")
-	local list = refs and refs:GetRefValue("listUList") or row.transform:Find("List"):GetComponent("UList")
+	local title = refs:GetRefValue("titleUSDFText")
+	local list = refs:GetRefValue("listUList")
 
 	ClientTextUtils.setText(title, pg.getGameString("APPEARANCE_PLAYER_PET_PRIVILEGE"))
 
@@ -1464,7 +1463,7 @@ end
 function RightInfoComponent:renderSetList(list, itemId, wardrobe)
 	local sets = {}
 	local content = self.contentComponent
-	local suitId = content:resolveSuitId(itemId)
+	local suitId = content:resolveSuitId(itemId, self:getCurrentBody())
 
 	if suitId then
 		local section = content:buildSection(itemId, content.SECTION_KIND.suit, content:buildSuitItems(suitId), self.isClothesSuit)
@@ -1519,7 +1518,7 @@ function RightInfoComponent:renderSetList(list, itemId, wardrobe)
 
 		data.data, data.collapsible, data.expanded = section.data, section.collapsible, section.expanded
 
-		local drop = button.transform:Find("BtnDrop"):GetComponent("UButton")
+		local drop = refs:GetRefValue("btnDropUButton")
 
 		drop.luaClick = nil
 
@@ -1530,11 +1529,11 @@ function RightInfoComponent:renderSetList(list, itemId, wardrobe)
 		end or nil
 
 		button.luaClick = openSuit
-		button.transform:Find("Line/ImgBtn"):GetComponent("UButton").luaClick = openSuit
+		refs:GetRefValue("lineArrowUButton").luaClick = openSuit
 
 		button:TryChangePage("BtnDrop", data.expanded and 0 or 1)
 
-		drop.transform:Find("Arrow").localEulerAngles = CS.UnityEngine.Vector3(0, 0, data.expanded and 180 or 0)
+		refs:GetRefValue("dropArrowRectTransform").localEulerAngles = CS.UnityEngine.Vector3(0, 0, data.expanded and 180 or 0)
 
 		if data.collapsible then
 			function drop.luaClick()
@@ -1781,7 +1780,7 @@ function RightInfoComponent:refreshClothes(entity, isPreview)
 
 	appearanceCustomizationComponent.formModelComponent:prune(AppearanceData)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = entity:getAppearanceConfigId(partId, true, true)
 		local data = AppearanceData[clothesId]
 		local resource = data and appearanceCustomizationComponent.formModelComponent:resolveResource(clothesId, data)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossBreakComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossBreakComp.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -10,6 +10,7 @@ local SysConfigData = require("Data.sys_config_data")
 local RectUtil = require("Guis.Panels.Tips.Items.TopTipArea.BossTitleRectUtil")
 local DoTweenAnimMgr = DoTweenAnimMgr
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local BuffUIUtils = require("Utils.BuffUIUtils")
 local Prof = require("Guis.Panels.Tips.Items.TopTipArea.BossTitleProfiler")
 local BREAK_FX_RETRACT_TWEEN_ID = "bossBreakFxRetract"
 local BREAK_FXVX_USER1 = CS.XGUI.EInvokeTime.User1
@@ -60,15 +61,6 @@ function BossBreakComp:ctor(owner)
 	self.breakStateCutoffLower, self.breakStateCutoffUpper = getOrderedCutoffs(SysConfigData.BREAK_STATE_CUTOFF)
 	self.breakVibrationCutoffLower, self.breakVibrationCutoffUpper = getOrderedCutoffs(SysConfigData.BREAK_VIBRATION_CUTOFF)
 	self.breakBigDmgRatio = (SysConfigData.BREAK_FXVX_BIG_DMG_THRESHOLD or BREAK_FXVX_BIG_DMG_THRESHOLD) / 100
-
-	function self.breakFxTweenUpdate(t)
-		Prof.count("breakTweenUpdate")
-		RectUtil.applyRectByRatio(self.breakFxVXUImage, self.allHpWidth, self.breakFxVXRectSizeY, t, self.breakFxCurrentRatio, self.breakFxVXRectPosY)
-	end
-
-	function self.breakFxTweenComplete()
-		self.vXBreakHandleUWidget:SetActiveFastest(false)
-	end
 
 	function self.revertBreakState()
 		self.revertBreakStateTimer = nil
@@ -176,49 +168,38 @@ function BossBreakComp:refreshBreakBar(data, isIgnoreHpLock)
 
 		if info.breakBuffFreezeTime ~= 0 then
 			setWidgetActive(self, self.breakingCountDownUCountDown, "breakingCountDownVisible", true)
-			self.breakingCountDownUCountDown:Play(math.max(info.breakEndTime - info.breakBuffFreezeTime, 0.01))
-			self.breakingCountDownUCountDown:Stop()
+			BuffUIUtils.updateBreakCountDown(self.breakingCountDownUCountDown, info)
 
 			self.owner.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
 			self.breakCountDownBarBreak.hp = 0
-		else
+		elseif ToBool(info.breakRecoverEndTime) then
 			local now = pg.me:getGameTime()
 
-			if ToBool(info.breakRecoverEndTime) then
-				if self.owner.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER then
-					self.vxCountdownAnimation:Play("VX_Node_HUD_HP_BOSS_Break_Loop_Disappear")
-					self.dmgBoostUWidget:InvokeCallback(DMG_BREAK_COUNT_DOWN_END_INDEX)
-				end
-
-				self.owner.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER
-
-				local startTime = info.breakRecoverEndTime - info.breakRecoverTime
-				local curVale = math.max(0.01, now - startTime)
-
-				self:setBp(0, 0, info.breakRecoverTime)
-
-				if info.breakRecoverFreezeTime == 0 then
-					self.barBreakCountdown:Play(curVale, math.max(info.breakRecoverTime, 0.01))
-				else
-					self.barBreakCountdown:Play(math.max(info.breakRecoverEndTime - info.breakRecoverFreezeTime, 0.01), math.max(info.breakRecoverTime, 0.01))
-					self.breakingCountDownUCountDown:Stop()
-				end
-			else
-				setWidgetActive(self, self.breakingCountDownUCountDown, "breakingCountDownVisible", true)
-
-				if self.owner.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK then
-					self.vxCountdownAnimation:Play("VX_Node_HUD_HP_BOSS_Break_Loop")
-				end
-
-				self:setBp(0, 0, info.breakTime)
-
-				local countDownTime = math.max(math.min(info.breakTime, info.breakEndTime - now), 0.01)
-
-				self.breakingCountDownUCountDown:Play(countDownTime)
-
-				self.owner.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
-				self.breakCountDownBarBreak.hp = 0
+			if self.owner.breakState ~= UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER then
+				self.vxCountdownAnimation:Play("VX_Node_HUD_HP_BOSS_Break_Loop_Disappear")
+				self.dmgBoostUWidget:InvokeCallback(DMG_BREAK_COUNT_DOWN_END_INDEX)
 			end
+
+			self.owner.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK_RECOVER
+
+			local startTime = info.breakRecoverEndTime - info.breakRecoverTime
+			local curVale = math.max(0.01, now - startTime)
+
+			self:setBp(0, 0, info.breakRecoverTime)
+
+			if info.breakRecoverFreezeTime == 0 then
+				self.barBreakCountdown:Play(curVale, math.max(info.breakRecoverTime, 0.01))
+			else
+				self.barBreakCountdown:Play(math.max(info.breakRecoverEndTime - info.breakRecoverFreezeTime, 0.01), math.max(info.breakRecoverTime, 0.01))
+				self.breakingCountDownUCountDown:Stop()
+			end
+		else
+			setWidgetActive(self, self.breakingCountDownUCountDown, "breakingCountDownVisible", true)
+			self:setBp(0, 0, info.breakTime)
+			BuffUIUtils.updateBreakCountDown(self.breakingCountDownUCountDown, info)
+
+			self.owner.breakState = UIConst.BLOOD_BREAK_STATE.STATE_BREAK
+			self.breakCountDownBarBreak.hp = 0
 		end
 	elseif self.owner.breakState then
 		self.owner.breakState = nil
@@ -264,7 +245,15 @@ function BossBreakComp:refreshSuperArmorState(entity, force)
 
 	self.isSuperArmor = newState
 
-	self.owner.rootComponent:TryChangePage("LockState", newState and 1 or 0)
+	if newState then
+		if self.breakLockRootUWidget then
+			self.breakLockRootUWidget:SetActiveFastest(true)
+		end
+
+		self.owner.rootComponent:TryChangePage("LockState", 1)
+	else
+		self.owner.rootComponent:TryChangePage("LockState", 0)
+	end
 end
 
 function BossBreakComp:onSuperArmorHit(entity)
@@ -372,9 +361,7 @@ function BossBreakComp:onBreakBarDamage(preValue, curValue, maxValue)
 		self.owner.rootComponent:InvokeCallback(BREAK_FXVX_CUSTOM6)
 	end
 
-	self.breakFxCurrentRatio = curRatio
-
-	RectUtil.startRetractTween(self.breakFxVXUImage, BREAK_FX_RETRACT_TWEEN_ID, topRatio, curRatio, BREAK_FXVX_TWEEN_SECOND, 0, self.breakFxTweenUpdate, self.breakFxTweenComplete)
+	DoTweenAnimMgr.DoRectRetract(self.breakFxVXUImage, LuaUIUtils.TweenId(BREAK_FX_RETRACT_TWEEN_ID), topRatio, curRatio, self.allHpWidth, self.breakFxVXRectSizeY, self.breakFxVXRectPosY, BREAK_FXVX_TWEEN_SECOND, self.vXBreakHandleUWidget)
 	Prof.endSample()
 end
 
@@ -408,13 +395,16 @@ function BossBreakComp:reset()
 	if self.owner.rootComponent then
 		self.owner.rootComponent:TryChangePage("Break", 0)
 		self.owner.rootComponent:TryChangePage("LockState", 0)
+
+		if self.breakLockRootUWidget then
+			self.breakLockRootUWidget:SetActiveFastest(false)
+		end
 	end
 
 	setWidgetActive(self, self.imgHandleUWidget, "imgHandleVisible", true, true)
 	setWidgetActive(self, self.hpUWidget, "hpVisible", true, true)
 	setWidgetActive(self, self.breakingCountDownUCountDown, "breakingCountDownVisible", false, true)
 
-	self.breakFxCurrentRatio = nil
 	self.isSuperArmor = false
 end
 

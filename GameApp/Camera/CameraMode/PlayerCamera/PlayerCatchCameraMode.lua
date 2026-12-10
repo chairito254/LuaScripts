@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerCatchCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerCatchCameraMode.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -11,7 +11,7 @@ local Const = require("Common.Const.Const")
 local sysConfigData = require("Data.sys_config_data")
 local CastItemData = require("Data.cast_item_data")
 local ItemEffectData = require("Data.item_effect_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Vector3 = Vector3
 local CameraData = require("Data.camera_data")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")

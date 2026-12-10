@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseQuery.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseQuery.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -236,10 +236,10 @@ function PetWarehouseQuery:matches(card, filter, forms, hasForms)
 	end
 
 	local statusValid, statusCount = matchesGroup(filter, {
+		isInHomeland = false,
 		isInExplore = false,
 		isNotInBattle = true,
-		isInBattle = false,
-		isInHomeland = false
+		isInBattle = false
 	})
 
 	if not statusValid then

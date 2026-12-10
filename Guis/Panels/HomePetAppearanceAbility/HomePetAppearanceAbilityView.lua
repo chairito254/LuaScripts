@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomePetAppearanceAbility\\HomePetAppearanceAbilityView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomePetAppearanceAbility\\HomePetAppearanceAbilityView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -11,10 +11,10 @@ function HomePetAppearanceAbilityView:findObjects()
 	self.txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
 	self.scrollRectUScrollRect = objectReference:GetRefValue("scrollRectUScrollRect")
 
-	local contentTransform = self.scrollRectUScrollRect.content.transform
+	local contentObjectReference = self.scrollRectUScrollRect.content:GetComponent("ObjectReference")
 
-	self.txtDetailsUSDFText = contentTransform:Find("TxtDetails"):GetComponent("USDFText")
-	self.listAppearanceUList = contentTransform:Find("ListAppearance"):GetComponent("UList")
+	self.txtDetailsUSDFText = contentObjectReference:GetRefValue("txtDetailsUSDFText")
+	self.listAppearanceUList = contentObjectReference:GetRefValue("listAppearanceUList")
 end
 
 function HomePetAppearanceAbilityView:registerObjects()

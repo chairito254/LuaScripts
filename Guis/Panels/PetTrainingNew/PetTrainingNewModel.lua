@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\PetTrainingNewModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\PetTrainingNewModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -1486,9 +1486,9 @@ end
 
 function PetTrainingNewModel:getPetCarryInfo(petId)
 	local pCarryInfo = {
-		invId = 0,
+		genID = 0,
 		isEquipped = false,
-		genID = 0
+		invId = 0
 	}
 
 	self.carryPetInfo = pCarryInfo

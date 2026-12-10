@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Npc_Root.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Npc_Root.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -12,27 +12,27 @@ local SM_Npc_Root = {
 		pars = {
 			{
 				name = "tCurrentPlan",
-				type = "string",
+				value = "",
 				const = "",
-				value = ""
+				type = "string"
 			},
 			{
 				name = "tSubTreePath",
-				type = "string",
+				value = "",
 				const = "",
-				value = ""
+				type = "string"
 			},
 			{
 				name = "tRunPlan",
-				type = "bool",
+				value = "false",
 				const = false,
-				value = "false"
+				type = "bool"
 			},
 			{
 				name = "tCurrentPlanId",
-				type = "string",
+				value = "",
 				const = "",
-				value = ""
+				type = "string"
 			}
 		},
 		attachments = {},
@@ -49,11 +49,11 @@ local SM_Npc_Root = {
 						properties = {},
 						attachments = {
 							{
+								id = "13",
+								transition = false,
 								effector = false,
 								precondition = true,
 								class = "Precondition",
-								id = "13",
-								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -154,11 +154,11 @@ local SM_Npc_Root = {
 									properties = {},
 									attachments = {
 										{
+											id = "6",
+											transition = false,
 											effector = false,
 											precondition = true,
 											class = "Precondition",
-											id = "6",
-											transition = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -322,11 +322,11 @@ local SM_Npc_Root = {
 						},
 						attachments = {
 							{
+								id = "14",
+								transition = false,
 								effector = false,
 								precondition = true,
 								class = "Precondition",
-								id = "14",
-								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -350,11 +350,11 @@ local SM_Npc_Root = {
 								}
 							},
 							{
+								id = "15",
+								transition = false,
 								effector = false,
 								precondition = true,
 								class = "Precondition",
-								id = "15",
-								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"

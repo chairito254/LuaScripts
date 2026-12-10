@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91194020.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91194020.lua
 
 return {
-	dialogueId = 91194020,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91194020,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -51,8 +51,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 3304605,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -60,6 +60,10 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5150018,
 				matchAudioDuration = true,
@@ -68,8 +72,8 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -77,8 +81,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -94,14 +98,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -109,8 +113,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 3304606,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -118,6 +122,10 @@ return {
 				}
 			},
 			fields = {
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5150018,
 				matchAudioDuration = true,
@@ -126,8 +134,8 @@ return {
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1
 			},
 			flowIn = {
 				In = 0
@@ -135,8 +143,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "0",
-						nodeId = 6
+						nodeId = 6,
+						portId = "0"
 					}
 				}
 			}
@@ -144,8 +152,8 @@ return {
 		{
 			kind = 35,
 			fields = {
-				maxAwaitTime = -1,
-				portCount = 3
+				portCount = 3,
+				maxAwaitTime = -1
 			},
 			flowIn = {
 				["0"] = 0
@@ -153,8 +161,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -162,12 +170,12 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				cancelFocusToTargetVInput = true,
+				cancelBlendFovVInput = true,
 				fovBlendOutFuncVInput = "Linear",
 				cancelSetPlayerCamShoulderVInput = true,
 				cancelModifyYawSpeedRatioVInput = true,
-				cancelModifyPitchSpeedRatioVInput = true,
-				cancelFocusToTargetVInput = true,
-				cancelBlendFovVInput = true
+				cancelModifyPitchSpeedRatioVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -186,8 +194,8 @@ return {
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					portId = "BoneTransform",
-					nodeId = 15
+					nodeId = 15,
+					portId = "BoneTransform"
 				}
 			},
 			flowIn = {

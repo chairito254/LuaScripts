@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TriggerBlueprint.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_TriggerBlueprint.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_TriggerBlueprint = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_TriggerBlueprint",
+		useForRoute = true,
 		version = 6,
 		agenttype = "CombatAgent",
-		useForRoute = true,
-		name = "ParmonBehaviorTree/SubTree/PBT_TriggerBlueprint",
 		properties = {},
 		pars = {
 			{
 				type = "string",
+				name = "tEventName",
 				value = "",
-				const = "",
-				name = "tEventName"
+				const = ""
 			}
 		},
 		attachments = {},

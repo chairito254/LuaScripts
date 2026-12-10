@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\EventSeasonItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A1TipArea\\EventSeasonItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -8,6 +8,7 @@ local Time = require("Core.Common.Time")
 local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
 local Utils = require("Common.Utils.Utils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local ActivityPopUtils = require("Utils.ActivityPopUtils")
 local SeasonActivityData = require("Data.season_activity_data")
 local SEASON_POP_ANIMATION_DURATION = 3.2333333
 local EventSeasonItem = Class.LightClass("EventSeasonItem", BaseQueueItem)
@@ -31,6 +32,11 @@ function EventSeasonItem:tryPopupItem()
 	local data = self:dequeue()
 
 	self:addRunItem(data)
+
+	if self:recycleOutsideDisplayTime(data) then
+		return
+	end
+
 	self:initUContainer(data)
 end
 
@@ -49,11 +55,27 @@ function EventSeasonItem:refreshRemainTime()
 
 	local data = self.runList[1]
 
+	if data.removing or self:recycleOutsideDisplayTime(data) then
+		return
+	end
+
 	if data.endTime == nil or Time.realSecondCache < data.endTime then
 		return
 	end
 
 	self:recycleToast(data, false, true)
+end
+
+function EventSeasonItem:recycleOutsideDisplayTime(data)
+	if ActivityPopUtils.isInCdnPopTime(data.popConfig) then
+		return false
+	end
+
+	data.popSkipped = data.endTime == nil
+
+	self:recycleToast(data, true)
+
+	return true
 end
 
 function EventSeasonItem:recycleToast(data, force, playEntryFly)
@@ -77,7 +99,7 @@ function EventSeasonItem:onPopupFinished(data)
 	data.popFinishCb = nil
 
 	if finishCb then
-		finishCb()
+		finishCb(not data.popSkipped)
 	end
 end
 
@@ -96,6 +118,10 @@ function EventSeasonItem:initUContainer(data)
 end
 
 function EventSeasonItem:renderItem(item, data)
+	if self:recycleOutsideDisplayTime(data) then
+		return
+	end
+
 	data.endTime = Time.realSecondCache + (data.duration or SEASON_POP_ANIMATION_DURATION)
 
 	local objectReference = item:GetComponent("ObjectReference")
@@ -157,6 +183,12 @@ function EventSeasonItem:onRecycleStarted(data, target)
 end
 
 function EventSeasonItem:onRecycleFinished(data, reason)
+	if data.popSkipped then
+		self:onPopupFinished(data)
+
+		return
+	end
+
 	local sourcePosition = not self:isRecycleCancelled(reason) and data.recycleSourcePosition or nil
 
 	data.recycleSourcePosition = nil

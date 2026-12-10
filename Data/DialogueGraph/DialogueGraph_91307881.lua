@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91307881.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91307881.lua
 
 return {
 	schema = 1,
@@ -108,17 +108,21 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 91305192,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "Hit_H",
+				activePanelAnim = false,
+				npcId = 0,
+				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Hit_H",
 				skipTime = 0,
-				npcStaticId = 91305192,
-				npcId = 0,
-				matchAudioDuration = true,
-				portCount = 1,
 				animCfg = {
 					[1] = "Hit_H",
 					[2] = {
@@ -150,17 +154,21 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 91305196,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "Hit_H",
+				activePanelAnim = false,
+				npcId = 0,
+				matchAudioDuration = true,
 				duration = 3.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Hit_H",
 				skipTime = 0,
-				npcStaticId = 91305196,
-				npcId = 0,
-				matchAudioDuration = true,
-				portCount = 1,
 				animCfg = {
 					[1] = "Hit_H",
 					[2] = {
@@ -192,17 +200,21 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 91305192,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "Behav_Angry",
+				activePanelAnim = false,
+				npcId = 0,
+				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				anim = "Behav_Angry",
 				skipTime = 0,
-				npcStaticId = 91305192,
-				npcId = 0,
-				matchAudioDuration = true,
-				portCount = 1,
 				animCfg = {
 					[1] = "Behav_Angry",
 					[2] = {
@@ -234,16 +246,20 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				skipTime = 0,
+				activePanelAnim = false,
+				npcId = -1,
+				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -325,14 +341,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 200,
-				fStop = 4,
 				cameraId = 91310425,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4
 			},
 			flowIn = {
 				In = 0

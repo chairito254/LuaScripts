@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -26,14 +26,10 @@ function GrabEggsCalcinationView:findObjects()
 	self.levelInfoUWidget = objectReference:GetRefValue("levelInfoUWidget")
 
 	if self.levelInfoUWidget then
-		local levelTag = self.levelInfoUWidget.transform:Find("LevelTag")
-
-		if levelTag then
-			self.levelIconUImage = levelTag:Find("LevelIcon"):GetComponent("UImage")
-			self.levelBgUImage = levelTag:Find("LevelBg"):GetComponent("UImage")
-			self.levelIconUImage.forceSyncLoad = true
-			self.levelBgUImage.forceSyncLoad = true
-		end
+		self.levelIconUImage = objectReference:GetRefValue("levelTagIconUImage")
+		self.levelBgUImage = objectReference:GetRefValue("levelTagBgUImage")
+		self.levelIconUImage.forceSyncLoad = true
+		self.levelBgUImage.forceSyncLoad = true
 	end
 
 	self.textLVTitleUSDFText = objectReference:GetRefValue("textLVTitleUSDFText")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\AbilityDebugTool.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\AbilityDebugTool.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")
@@ -562,7 +562,7 @@ function AbilityDebugTool.getDebugTargetPosInfo(combatContext, actionData)
 end
 
 function AbilityDebugTool.getSepcialTargetInfoResult(combatContext, actionData)
-	if actionData.name == ActionConst.CLIENT_ACTIONS.COMBAT_ACTION_LOCK_TARGET then
+	if actionData.name == ActionConst.COMMON_ACTIONS.COMBAT_ACTION_LOCK_TARGET then
 		local lockTargetId = CombatActionTool.parseActorId(combatContext, actionData.lockTarget or AbilityConst.COMBAT_TARGET_TYPE_TARGET)
 
 		if ToBool(lockTargetId) then

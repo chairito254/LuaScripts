@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerStarRaise\\PlayerStarRaiseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerStarRaise\\PlayerStarRaiseCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local PlayerLevelData = require("Data.player_level_data")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioImport\\PhotographyStudioImportCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioImport\\PhotographyStudioImportCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -125,7 +125,9 @@ function PhotographyStudioImportCtrl:renderItem(button, data)
 		end
 	end
 
-	button:TryChangePage("Quality", itemConfig and itemConfig.quality or 0)
+	local quality = data.kind == PhotographyAssetRedDotUtils.AssetType.Background and 7 or itemConfig and itemConfig.quality or 0
+
+	button:TryChangePage("Quality", quality)
 	button:TryChangePage("TagState", ASSET_TAG_STATE[data.kind] or 3)
 
 	itemIconUImage.url = data.icon
@@ -219,8 +221,8 @@ function PhotographyStudioImportCtrl:applySourcePreview(cartItems, ownedOnly)
 
 	local owner = PhotoStudioImportUtils.getSourceOwner(previewContent)
 	local common = scene:applyPhotographyStudioFullPreview(self.sourceStudioUid, previewContent, {
-		showAllPlayers = true,
 		ignoreUnlock = true,
+		showAllPlayers = true,
 		mainPlayerUid = previewContent.masterUid,
 		mainEntityId = entityId,
 		mainPlayerData = owner

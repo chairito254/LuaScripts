@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\InteractAction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\InteractAction.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -22,8 +22,8 @@ end
 function InteractAction:startAction(interactId, entityId, interruptCallback)
 	local actionTime = InteractData[interactId] and InteractData[interactId].actionTime or 0
 
-	if self:hasAction() and LoggerManager.checkLogger(LoggerConst.WARN) then
-		logger:warn("repeated start action", interactId)
+	if self:hasAction() and LoggerManager.checkLogger(LoggerConst.INFO) then
+		logger:info("repeated start action", interactId)
 	end
 
 	self.end_ts = Time.secondCache + actionTime

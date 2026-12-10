@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76964047.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76964047.lua
 
 return {
 	dialogueId = 76964047,
@@ -57,9 +57,9 @@ return {
 		{
 			kind = 38,
 			inputs = {
+				entityIdVInput = "76707208",
 				moveTypeVInput = 2,
 				maxLimitTimeVInput = 5,
-				entityIdVInput = 76707208,
 				targetEulerAngleVInput = {
 					0,
 					192.13,
@@ -124,9 +124,9 @@ return {
 		{
 			kind = 38,
 			inputs = {
+				entityIdVInput = "76707249",
 				moveTypeVInput = 2,
 				maxLimitTimeVInput = 5,
-				entityIdVInput = 76707249,
 				targetEulerAngleVInput = {
 					0,
 					187.964,

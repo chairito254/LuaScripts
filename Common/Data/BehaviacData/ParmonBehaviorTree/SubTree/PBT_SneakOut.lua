@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakOut.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SneakOut.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SneakOut = {
 	behavior = {
-		agenttype = "WxAgent",
 		useForRoute = true,
-		name = "ParmonBehaviorTree/SubTree/PBT_SneakOut",
 		version = 5,
+		agenttype = "WxAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_SneakOut",
 		properties = {},
 		pars = {
 			{
-				const = false,
-				name = "tIsHit",
 				type = "bool",
-				value = "false"
+				const = false,
+				value = "false",
+				name = "tIsHit"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Action",
+			id = "1",
 			properties = {
 				{
 					Method = {

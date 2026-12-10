@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_LeaveAndStare_ToPuppet.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_LeaveAndStare_ToPuppet.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_LeaveAndStare_ToPuppet = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_LeaveAndStare_ToPuppet",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_LeaveAndStare_ToPuppet",
 		version = 265,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				const = 0,
+				type = "int",
 				name = "tTargetActorId",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "tStareCount",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "LeaveCount",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
-				name = "tStareCount",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				name = "tStareCount",
+				value = "0"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -11,8 +11,11 @@ local AudioConst = require("Const.AudioConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local lume = require("Core.Common.lume")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
 local MessageName = require("Const.MessageName")
 local NpcDuelData = require("Data.npc_duel_data")
+local NpcDuelPetRuleUtils = require("Common.Utils.NpcDuelPetRuleUtils")
+local NoticeDef = require("Common.NoticeDef")
 local NpcDuelStartCtrl = Class.LightClass("NpcDuelStartCtrl", UICtrl)
 local PetData = require("Data.pet_data")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
@@ -44,6 +47,10 @@ NpcDuelStartCtrl.messages = {
 	}
 }
 
+local function isPetBanned(cfg, templateId)
+	return not NpcDuelPetRuleUtils:isPetAllowed(tonumber(templateId), cfg.petAllowRules, cfg.petBanRules)
+end
+
 function NpcDuelStartCtrl:addListener()
 	function self.view.btnBackUButton.luaClick()
 		self:closePanel()
@@ -62,11 +69,22 @@ function NpcDuelStartCtrl:addListener()
 		self.petPreviewUISceneSuspended = true
 
 		self:deactivatePetPreviewUIScene()
+
+		local cfg = self:getNpcDuelCfg() or EMPTY_TABLE
+
 		pg.global.ui.petManagement:open({
 			isNpcDuelMode = true,
 			npcDuelId = self.curNpcDuelId,
-			npcDuelVariantId = self.curNpcDuelVariantId
-		}, nil, function()
+			npcDuelVariantId = self.curNpcDuelVariantId,
+			petBanTipsId = cfg.petBanTipId,
+			isPetBanned = function(templateId)
+				return isPetBanned(cfg, templateId)
+			end
+		}, function()
+			if pg.global.ui.petManagement:checkUIVisible() then
+				pg.game.audio:trySetState("bgm_battle_pvp_menu", "bgm_battle_pvp_secondary", "npcDuel")
+			end
+		end, function()
 			self.petPreviewUISceneSuspended = false
 
 			self:activatePetPreviewUIScene()
@@ -112,6 +130,27 @@ function NpcDuelStartCtrl:closePanel()
 end
 
 function NpcDuelStartCtrl:onClickStart()
+	local player = pg.me
+
+	if player:isInQuickLinkFormation() or player.quickLinkFormationRequest then
+		local view = self.view
+		local duelId, variantId = self.curNpcDuelId, self.curNpcDuelVariantId
+
+		player:requestSavedPetFormation(function(ok)
+			if ok and self.view == view and not self.closing and not self:checkUIClosing() and self.curNpcDuelId == duelId and self.curNpcDuelVariantId == variantId then
+				self:onClickStart()
+			end
+		end, "npcDuel")
+
+		return
+	end
+
+	local ret = NpcDuelPetRuleUtils:checkPetBattleRuleForNpcDuel(pg.me, self:getNpcDuelCfg())
+
+	if ret ~= NoticeDef.SUCCESS then
+		return
+	end
+
 	pg.me:startNpcDuel(function()
 		self.closePanelCommonDisabled = true
 
@@ -191,6 +230,7 @@ function NpcDuelStartCtrl:onOpen(info)
 		self:playInAnim()
 		pg.game.audio:playEvent("SFX_UI_Npcduel_Battleroom_Enter")
 		pg.game.audio:playBgm("bgm_battle_pvp_prepare", AudioConst.BgmPriority.Loading)
+		pg.game.audio:trySetState("bgm_battle_pvp_menu", "bgm_battle_pvp_menu", "npcDuel")
 	end, 1)
 
 	ClientTextUtils.setText(self.view.buttonStartUSDFText, ClientTextUtils.getGameString("NPCDUEL_START"))
@@ -209,6 +249,27 @@ function NpcDuelStartCtrl:onOpen(info)
 	self.view.btnRecommendUButton.gameObject:SetActiveEx(hasRecommendPet)
 	self.view.uIPbBattleRoomMain2UComponent:TryChangePage("TitleBar", hasRecommendPet and "Recommend" or "Normal")
 	LuaUIUtils.setRewardListByDropId(self.view.listRewardUList, firstRewardId, nil, false, false, true)
+
+	self.battleGameplayKey = cfg.BattleGameplay
+	self.battleGameplayDescKey = cfg.BattleGameplayDesc
+
+	if ToBool(self.battleGameplayKey) then
+		ClientTextUtils.setText(self.view.newModTagTextUSDFText, ClientTextUtils.getGameString(self.battleGameplayKey))
+
+		function self.view.newModTagUButton.luaRenderTooltip(btn, popup)
+			local objectReference = popup:GetComponent("ObjectReference")
+			local nameUSDFText = objectReference:GetRefValue("nameUSDFText")
+			local textUSDFText = objectReference:GetRefValue("textUSDFText")
+
+			ClientTextUtils.setText(nameUSDFText, ClientTextUtils.getGameString(self.battleGameplayKey))
+			ClientTextUtils.setText(textUSDFText, ClientTextUtils.getGameString(self.battleGameplayDescKey))
+		end
+
+		self.view.newModTagUButton.gameObject:SetActiveEx(true)
+	else
+		self.view.newModTagUButton.gameObject:SetActiveEx(false)
+	end
+
 	self:refreshLeftPlayer()
 	self:refreshRightPlayer()
 	self:refreshTopRecommendPet()
@@ -230,6 +291,7 @@ function NpcDuelStartCtrl:setViewVisible(visible)
 	end
 
 	if visible then
+		pg.game.audio:trySetState("bgm_battle_pvp_menu", "bgm_battle_pvp_menu", "npcDuel")
 		self:refreshLeftPlayer()
 		self:refreshTopRecommendPet()
 		self.uiScene:bgAnimToClamp()
@@ -445,25 +507,9 @@ function NpcDuelStartCtrl:getIsRecommendLv()
 		return true
 	end
 
-	local player = pg.me
-	local prepare = player and player.prepareFormationList and player.prepareFormationList[player.curPetFormationIndex]
+	local teamAvgLevel = pg.game.npcDuel:getPlayerTeamAvgLevel() or 0
 
-	if not prepare or not prepare.formation then
-		return false
-	end
-
-	local totalLevel, petCount = 0, 0
-
-	for _, petId in ipairs(prepare.formation) do
-		local pet = player:getPetInfo(petId)
-
-		if pet then
-			petCount = petCount + 1
-			totalLevel = totalLevel + (pet.level or 0)
-		end
-	end
-
-	return petCount > 0 and recommendedLevel <= totalLevel / petCount or false
+	return teamAvgLevel > 0 and recommendedLevel <= teamAvgLevel
 end
 
 function NpcDuelStartCtrl:renderElementButton(button, data)
@@ -484,7 +530,27 @@ function NpcDuelStartCtrl:refreshLeftPlayer()
 	ClientTextUtils.setText(self.view.left.textPlayerNameUSDFText, pg.me.playerName)
 	ClientTextUtils.setText(self.view.left.textPlayerNameSmallTextPlus, pg.me.playerName)
 
-	local petFormation = self.model:getCurPetFormation()
+	local petsData = self.model:getCurPetFormation().petsData or EMPTY_TABLE
+	local cfg = self:getNpcDuelCfg() or EMPTY_TABLE
+	local hasBan = false
+	local petCount = 0
+
+	for _, data in ipairs(petsData) do
+		if data.tIndex ~= 1 then
+			petCount = petCount + 1
+
+			local pet = pg.me:getPetInfo(data.id)
+
+			data.isBan = isPetBanned(cfg, pet and pet.templateId)
+			hasBan = hasBan or data.isBan
+		end
+	end
+
+	local needsMorePets = cfg.isCloneMode == 1 and petCount < self.MAX_FIGHT_PETS_COUNT
+	local disableTipKey = needsMorePets and "NPCDUEL_BATTLE_GAMEPLAY_COUNTNOTENOUGH" or "NPCDUEL_BATTLE_GAMEPLAY_BAN"
+
+	ClientTextUtils.setText(self.view.disableTipsUSDFText, ClientTextUtils.getGameString(disableTipKey))
+	self.view.buttonStartUButton:TryChangePage("DisableTips", (needsMorePets or hasBan) and 1 or 0)
 
 	function self.view.listLeftUList.luaRenderItem(button, index, data)
 		button.draggable = false
@@ -494,7 +560,7 @@ function NpcDuelStartCtrl:refreshLeftPlayer()
 		end
 	end
 
-	self.view.listLeftUList:SetList(petFormation.petsData)
+	self.view.listLeftUList:SetList(petsData)
 
 	local objectReference = self.view.left.nationLevelObjectReference:GetComponent("ObjectReference")
 	local bgUImage = objectReference:GetRefValue("bgUImage")
@@ -522,11 +588,18 @@ function NpcDuelStartCtrl:refreshRightPlayer()
 
 	local pets = pg.me.npcDuelBotInfo.petList
 	local petsData = {}
+	local npcDuelData = self:getNpcDuelCfg()
+	local isCloneMode = npcDuelData.isCloneMode == 1
 
 	for i = 1, NpcDuelStartCtrl.MAX_FIGHT_PETS_COUNT do
 		local pet = pets[i]
 
-		if pet then
+		if isCloneMode then
+			table.insert(petsData, {
+				tIndex = 2,
+				isCloneMode = isCloneMode
+			})
+		elseif pet then
 			local data = PetData[pet.templateId]
 
 			table.insert(petsData, {
@@ -547,6 +620,11 @@ function NpcDuelStartCtrl:refreshRightPlayer()
 
 		if data.tIndex == 0 then
 			self:renderNpcPetItem(button, index, data)
+		elseif data.tIndex == 2 then
+			local objectReference = button:GetComponent("ObjectReference")
+			local panelCPObjectReference = objectReference:GetRefValue("panelCPObjectReference")
+
+			panelCPObjectReference.gameObject:SetActiveEx(false)
 		end
 	end
 
@@ -555,7 +633,6 @@ function NpcDuelStartCtrl:refreshRightPlayer()
 	local objectReference = self.view.right.nationLevelObjectReference:GetComponent("ObjectReference")
 	local bgUImage = objectReference:GetRefValue("bgUImage")
 	local numUSDFText = objectReference:GetRefValue("numUSDFText")
-	local npcDuelData = self:getNpcDuelCfg()
 
 	if npcDuelData then
 		local badgeId = npcDuelData.badgeId
@@ -680,7 +757,7 @@ function NpcDuelStartCtrl:renderNpcPetItem(button, index, data)
 	local elementType = prototypeData.elementType or {}
 	local _, elementNames = LuaUIUtils.getElementInfo(petData.elementType, ElementNameToId[elementType[1]])
 
-	self:setElements(panelCPUContainer, level, elementNames)
+	self:setElements(panelCPUContainer, level, elementNames, button, data)
 	self:setPetInfoTooltip(button, function()
 		return PetManagementDataHelper.setUpPetInfo(previewPetInfo)
 	end, false)
@@ -697,9 +774,10 @@ function NpcDuelStartCtrl:renderPetItem(button, index, data, isPlayer)
 	local pet = pg.me:getPetInfo(data.id)
 	local level = pet and pet.level or 0
 
-	self:setElements(panelCPUContainer, level, data.elementNames)
+	self:setElements(panelCPUContainer, level, data.elementNames, button, data)
 	self:refreshHeadRecommendElement(recommendTransform, data.elementNames)
 	button:TryChangePage("Type", Utils.isLabelShiny(data.label) and 1 or 0)
+	button:TryChangePage("state", data.isBan and 1 or 0)
 	self:setPetInfoTooltip(button, function()
 		local petInfo = PetManagementDataHelper.setUpPetInfo(pet)
 
@@ -707,36 +785,13 @@ function NpcDuelStartCtrl:renderPetItem(button, index, data, isPlayer)
 	end, isPlayer)
 end
 
-function NpcDuelStartCtrl:setElements(panelCPUContainer, level, elementNames)
-	panelCPUContainer:LoadDefaultUrlManually()
+function NpcDuelStartCtrl:setElements(panelCPUContainer, level, elementNames, button, data)
+	local view = self.view
+	local duelId, variantId = self.curNpcDuelId, self.curNpcDuelVariantId
 
-	local objectReference1 = panelCPUContainer.content:GetComponent("ObjectReference")
-	local numCPUText = objectReference1:GetRefValue("numCPUSDFText")
-	local singleElement = objectReference1:GetRefValue("singleElement")
-	local doubleElement1 = objectReference1:GetRefValue("doubleElement1")
-	local doubleElement2 = objectReference1:GetRefValue("doubleElement2")
-
-	ClientTextUtils.setText(numCPUText, ClientTextUtils.formatShortLevel(level))
-
-	if #elementNames <= 0 then
-		panelCPUContainer.content.gameObject:SetActiveEx(false)
-	elseif #elementNames == 1 then
-		panelCPUContainer.content.gameObject:SetActiveEx(true)
-		panelCPUContainer.content:TryChangePage("DetailState", 0)
-
-		local element1 = elementNames[1].element
-
-		LuaUIUtils.setElementButtonNew(singleElement, element1)
-	else
-		panelCPUContainer.content.gameObject:SetActiveEx(true)
-		panelCPUContainer.content:TryChangePage("DetailState", 1)
-
-		local element1 = elementNames[1].element
-		local element2 = elementNames[2].element
-
-		LuaUIUtils.setElementButtonNew(doubleElement1, element1)
-		LuaUIUtils.setElementButtonNew(doubleElement2, element2)
-	end
+	PetCardAsyncUtils.renderCP(panelCPUContainer, ClientTextUtils.formatShortLevel(level), elementNames, function()
+		return self._isOpen and self.view == view and view and not view._destroyed and self.curNpcDuelId == duelId and self.curNpcDuelVariantId == variantId and NotNil(button) and button.dataFromUList == data
+	end)
 end
 
 function NpcDuelStartCtrl:renderPetInfoCard(petData, component, tooltipButton)
@@ -759,7 +814,7 @@ function NpcDuelStartCtrl:refreshHeadRecommendElement(recommendTransform, elemen
 	else
 		local element1 = elementNames[1].element
 		local element2 = elementNames[2].element
-		local showRec = self:IsRecommendElement(element1) and self:IsRecommendElement(element2)
+		local showRec = self:IsRecommendElement(element1) or self:IsRecommendElement(element2)
 
 		recommendTransform.gameObject:SetActiveEx(showRec)
 	end
@@ -805,6 +860,7 @@ function NpcDuelStartCtrl:refreshGroupSelector()
 	self:refreshCurGroupName()
 
 	function self.view.btnSwitchUSelector.luaRenderPopup(_, list)
+		local cfg = self:getNpcDuelCfg() or EMPTY_TABLE
 		local groupInfos = self.model:getGroupInfos()
 
 		lume.reverseInPlace(groupInfos)
@@ -863,22 +919,27 @@ function NpcDuelStartCtrl:refreshGroupSelector()
 				local objectReference = button1:GetComponent("ObjectReference")
 				local iconUImage = objectReference:GetRefValue("iconUImage")
 				local recommendRectTransform = objectReference:GetRefValue("recommendRectTransform")
-				local pet = pg.me:getPetInfo(data.id)
 
 				button1.draggable = false
 				button1.navForceNonInteractable = true
 
 				if data.empty then
 					button1:TryChangePage("state", 2)
+					button1:TryChangePage("Ban", 0)
 					LuaUIUtils.renderPetHeadFlashBgAndFrame(objectReference, false)
 				else
-					button1:TryChangePage("state", 0)
+					local pet = pg.me.pets[data.id]
+					local templateId = pet and pet.templateId
+					local isBan = isPetBanned(cfg, templateId)
+
+					button1:TryChangePage("state", isBan and 1 or 0)
+					button1:TryChangePage("Ban", isBan and 1 or 0)
 
 					local shinyStyle = data.shinyStyle or pet and pet.shinyStyle or 0
 
 					LuaUIUtils.renderPetHeadFlashBgAndFrame(objectReference, data.isShiny, shinyStyle)
 
-					local pData = PetData[pet.templateId] or {}
+					local pData = PetData[templateId] or {}
 					local _, elementNames = LuaUIUtils.getElementInfo(pData.elementType)
 
 					self:refreshHeadRecommendElement(recommendRectTransform, elementNames)
@@ -948,7 +1009,13 @@ function NpcDuelStartCtrl:refreshGroupSelector()
 end
 
 function NpcDuelStartCtrl:switchGroupToIdx(formationIndex)
-	pg.me:serverMsg("RPC_CS_SelectPrepareFormation", formationIndex)
+	local player = pg.me
+
+	if player:isInQuickLinkFormation() or player.quickLinkFormationRequest then
+		player:selectSavedPetFormation(formationIndex)
+	else
+		player:serverMsg("RPC_CS_SelectPrepareFormation", formationIndex)
+	end
 end
 
 function NpcDuelStartCtrl:refreshBuff()

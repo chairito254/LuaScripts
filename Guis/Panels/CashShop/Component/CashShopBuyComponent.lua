@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopBuyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopBuyComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -51,8 +51,8 @@ function CashShopBuyComponent:onShowBuyShopItemDetail(data)
 	local selectedCommodityId = commodityId
 
 	LuaUIUtils.renderShopItemInfo(self.itemInfoContainer, {
-		fromParamCount = true,
 		skipFoldHotkey = true,
+		fromParamCount = true,
 		itemId = itemId,
 		itemCount = ownNum,
 		shopItemNum = commodityInfo.num,

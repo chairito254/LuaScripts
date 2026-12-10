@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientTriggerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientTriggerComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -8,7 +8,7 @@ local lume = require("Core.Common.lume")
 local TimerManager = require("Core.Timer.TimerManager")
 local CTRPool = require("Common.AICt.CTRPool")
 local TriggerConst = require("Common.Const.TriggerConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Utils = require("Common.Utils.Utils")
 local TriggerUtils = require("Common.Utils.TriggerUtils")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")

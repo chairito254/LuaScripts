@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PhotoCamera\\PhotoCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PhotoCamera\\PhotoCameraMode.lua
 
 local CameraConst = require("GameApp.Camera.CameraConst")
 local Class = require("Core.Framework.Class")
@@ -156,9 +156,7 @@ function PhotoCameraMode:onRotateEnd()
 end
 
 function PhotoCameraMode:clearFollowType()
-	if self.isInFollowType then
-		self.cameraMode:ForceClearFollowType()
-	end
+	self.cameraMode:ForceClearFollowType()
 
 	self.isInFollowType = false
 end

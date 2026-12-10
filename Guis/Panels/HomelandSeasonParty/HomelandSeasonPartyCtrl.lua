@@ -1,14 +1,15 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonParty\\HomelandSeasonPartyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonParty\\HomelandSeasonPartyCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ItemSourceData = require("Data.item_source_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local HomelandSeasonPartyCtrl = Class.LightClass("HomelandSeasonPartyCtrl", UICtrl)
 
 HomelandSeasonPartyCtrl.messages = {
@@ -21,6 +22,13 @@ HomelandSeasonPartyCtrl.messages = {
 		true
 	}
 }
+
+function HomelandSeasonPartyCtrl:getViewResId(info)
+	local seasonId = pg.me and pg.me.homeSeasonId
+	local resourceConfig = HomeSeasonSkinResourceData[seasonId]
+
+	return resourceConfig and resourceConfig.activityPrefab
+end
 
 function HomelandSeasonPartyCtrl:onCreate(info)
 	self.moduleId = info and info.moduleId or nil

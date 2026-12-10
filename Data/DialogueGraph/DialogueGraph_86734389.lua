@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86734389.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86734389.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 86734389,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -71,29 +71,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
 							value = 0,
 							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0
 						},
 						{
-							inTangent = 1,
 							value = 1,
 							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1
 						}
 					}
 				}

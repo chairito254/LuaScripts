@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseDataAdapter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseDataAdapter.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -219,7 +219,8 @@ function PetWarehouseDataAdapter:collectBox(boxId, box, domain, boxes, locations
 		locked = playerLocked,
 		needUnlock = needUnlock,
 		tempLocked = tempLocked,
-		customName = box.customName or ""
+		customName = box.customName or "",
+		rawCustomName = box._rawCustomName or box.customName or ""
 	}
 
 	boxes[#boxes + 1] = boxRecord
@@ -330,12 +331,12 @@ function PetWarehouseDataAdapter:buildSnapshot(player)
 		petIdsByBoxSlot = {},
 		summaries = {},
 		usage = {
-			warehouseCapacity = 0,
-			warehouseUsed = 0,
-			bagEmpty = 0,
 			bagCapacity = 0,
 			bagUsed = 0,
-			warehouseEmpty = 0
+			warehouseEmpty = 0,
+			warehouseCapacity = 0,
+			warehouseUsed = 0,
+			bagEmpty = 0
 		}
 	}
 

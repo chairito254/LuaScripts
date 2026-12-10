@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\PetFertilityConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\PetFertilityConst.lua
 
 local AddressDataConst = require("Const.AddressDataConst")
 local UIConst = require("Const.UIConst")
@@ -7,28 +7,28 @@ local PetFertilityConst = {}
 
 PetFertilityConst.IsRecoverCatchBossNew = false
 PetFertilityConst.PetFertilityCubeIds = {
+	GeneralCubeItemId = 0,
 	ShineChampionItemId = 110006,
-	ChampionItemId = 110003,
-	GeneralCubeItemId = 0
+	ChampionItemId = 110003
 }
 PetFertilityConst.FxGroupKeys = {
 	[0] = PetFertilityConst.PetFertilityCubeIds.GeneralCubeItemId,
 	PetFertilityConst.PetFertilityCubeIds.ShineChampionItemId
 }
 PetFertilityConst.FxKeys = {
-	ChampionCubeOut = "ChampionCubeOut",
-	ChampionCubeIn = "ChampionCubeIn",
-	GeneralEggOut = "GeneralEggOut",
-	GeneralEggIn = "GeneralEggIn",
-	GeneralCubeOut = "GeneralCubeOut",
-	GeneralCubeIn = "GeneralCubeIn",
 	AllCubeSwitch = "AllCubeSwitch",
 	ShineChampionEggOut = "ShineChampionEggOut",
 	ShineChampionEggIn = "ShineChampionEggIn",
 	ShineChampionCubeOut = "ShineChampionCubeOut",
 	ShineChampionCubeIn = "ShineChampionCubeIn",
 	ChampionEggOut = "ChampionEggOut",
-	ChampionEggIn = "ChampionEggIn"
+	ChampionEggIn = "ChampionEggIn",
+	ChampionCubeOut = "ChampionCubeOut",
+	ChampionCubeIn = "ChampionCubeIn",
+	GeneralEggOut = "GeneralEggOut",
+	GeneralEggIn = "GeneralEggIn",
+	GeneralCubeOut = "GeneralCubeOut",
+	GeneralCubeIn = "GeneralCubeIn"
 }
 PetFertilityConst.FxResIds = {
 	[PetFertilityConst.FxKeys.GeneralCubeIn] = AddressDataConst.FERTILITY_CUBEFX_GENERAL_CUBE_IN,

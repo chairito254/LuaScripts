@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideToChestNoHappy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_GuideToChestNoHappy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_GuideToChestNoHappy = {
 	behavior = {
-		version = 7,
-		useForRoute = false,
 		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_GuideToChestNoHappy",
+		version = 7,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				const = 0,
+				name = "tTargetActorId",
 				value = "0",
-				name = "tTargetActorId"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0.2,
+				name = "tStopDist",
 				value = "0.2",
-				name = "tStopDist"
+				const = 0.2
 			},
 			{
 				type = "float",
-				const = 5,
+				name = "tMaxTimeout",
 				value = "5",
-				name = "tMaxTimeout"
+				const = 5
 			},
 			{
 				type = "bool",
-				const = false,
+				name = "tFaceTarget",
 				value = "false",
-				name = "tFaceTarget"
+				const = false
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "tSpeed",
 				value = "0",
-				name = "tSpeed"
+				const = 0
 			},
 			{
 				type = "MoveUpdateLevel",
-				value = "Once",
 				name = "tMoveUpdateLevel",
+				value = "Once",
 				const = BaseEnum.MoveUpdateLevel.Once
 			},
 			{
 				type = "PathFindType",
-				value = "Auto",
 				name = "tPathFindType",
+				value = "Auto",
 				const = BaseEnum.PathFindType.Auto
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Action",
 			id = "1",
+			class = "Action",
 			properties = {
 				{
 					Method = {

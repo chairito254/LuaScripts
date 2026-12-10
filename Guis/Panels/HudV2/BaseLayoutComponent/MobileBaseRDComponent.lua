@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseRDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\MobileBaseRDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("MobileBaseRDComponent")
 local Class = require("Core.Framework.Class")
@@ -39,7 +39,13 @@ function MobileBaseRDComponent:findObjects()
 end
 
 function MobileBaseRDComponent:initView()
-	return
+	self.ballBtn:refreshInfo()
+	self.exploreBtn:refreshHudExplorePageState()
+	self.mobileExplore:refreshSkillList()
+
+	if pg.me and pg.me.carryEnt then
+		self:onPlayerStartCarryEnt()
+	end
 end
 
 function MobileBaseRDComponent:bindComponent()
@@ -54,22 +60,22 @@ function MobileBaseRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.mobileSkill
 	})
 	self.mobileExplore = self:getBaseComponentCls(HudSplicingCfg.componentName.mobileExplore).new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.mobileExplore
 	})
 	self.ballBtn = BallBtnComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.mobileBallBtn
 	})
 	self.exploreBtn = ExploreBtnComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.exploreBtn
 	})
 	self.aim = AimUIComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiWorldNode.transform,
 		compName = HudSplicingCfg.componentName.aim
 	})
@@ -82,7 +88,7 @@ function MobileBaseRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.interactGesture
 	})
 	self.mobileCarryEntOperate = MobileCarryEntOperateUIComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.mobileCarryEntOperate
 	})
@@ -116,17 +122,24 @@ function MobileBaseRDComponent:setSkillVisible(visible)
 	end
 end
 
-function MobileBaseRDComponent:onExploreModeChanged(inExplore, exploreSkillOnly)
+function MobileBaseRDComponent:onExploreModeChanged(inExplore, exploreSkillOnly, normalAttackRefreshed)
 	if self.mobileSkill and self.mobileSkill.transform then
 		local isRacing = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
+		local visibilityRefreshed = self.mobileSkill:setExploreSkillOnly(exploreSkillOnly)
 
-		self.mobileSkill:setExploreSkillOnly(exploreSkillOnly)
-		self.mobileSkill:refreshSkillUIVisible()
+		if not visibilityRefreshed then
+			if self.mobileSkill.exploreFlyOverrideActive and pg.pawn and not pg.pawn:FLY_ST() then
+				self.mobileSkill:refreshSkillList()
+			else
+				self.mobileSkill:refreshSkillUIVisible()
+			end
+		end
+
 		LuaUIUtils.setUIViewVisible(self.mobileSkill.transform.gameObject, not inExplore or isRacing or exploreSkillOnly)
 	end
 
-	if self.mobile3C and self.mobile3C.onExploreModeChanged then
-		self.mobile3C:onExploreModeChanged(inExplore, exploreSkillOnly)
+	if self.mobile3C and self.mobile3C.transform and self.mobile3C.onExploreModeChanged then
+		self.mobile3C:onExploreModeChanged(inExplore, exploreSkillOnly or self.exploreBtn.exploreState == self.exploreBtn.EXPLORE_TYPE.Swim, normalAttackRefreshed)
 	end
 end
 
@@ -139,7 +152,7 @@ function MobileBaseRDComponent:isInExploreMode()
 end
 
 function MobileBaseRDComponent:notifyNormalAtkBtnStateChanged(visible)
-	if self.mobile3C and self.mobile3C.notifyNormalAtkBtnStateChanged then
+	if self.mobile3C and self.mobile3C.transform and self.mobile3C.notifyNormalAtkBtnStateChanged then
 		self.mobile3C:notifyNormalAtkBtnStateChanged(visible)
 	end
 end

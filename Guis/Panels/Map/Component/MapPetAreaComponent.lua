@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapPetAreaComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapPetAreaComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -322,6 +322,16 @@ function MapPetAreaComponent:RefreshWeather()
 	self.iconWeatherRectTransform.gameObject:SetActiveEx(self.model:hasSpecialPetInArea(smallAreaId))
 end
 
+function MapPetAreaComponent:dismissPanel()
+	local wasMarkDetail = self.smallAreaId and self.sidebar.mode == SIDEBAR_MODE_LEYLINE_CLUSTER
+
+	self:closePanel()
+
+	if wasMarkDetail then
+		self.ctrl:onLocationInfoCloseBtnClick()
+	end
+end
+
 function MapPetAreaComponent:closePanel()
 	if self.view then
 		self.view:setPetAreaFloatActive(false)
@@ -333,8 +343,16 @@ function MapPetAreaComponent:closePanel()
 		end
 	end
 
+	self.objectReference = nil
 	self.smallAreaCfg = nil
-	self.smallAreaId = nil
+
+	if self.smallAreaId then
+		self.smallAreaId = nil
+
+		if self.view and pg.me then
+			self.ctrl:refreshCoordinate()
+		end
+	end
 end
 
 function MapPetAreaComponent:setAreaHighLight(smallAreaId)
@@ -355,6 +373,10 @@ function MapPetAreaComponent:openFromLeylineCluster(spawnerId, spawnerTable)
 end
 
 function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, smallAreaIdParam, skipReachCheck)
+	if self.ctrl.enableMultiDeleteMode then
+		return false
+	end
+
 	if not skipReachCheck then
 		self.sidebar = {
 			mode = SIDEBAR_MODE_AREA
@@ -377,28 +399,7 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 			x, y = self.ctrl:getPointerPos(UnityInput.mousePosition)
 		end
 
-		local sceneId = pg.game.map:convertSceneId(self.ctrl.sceneId)
-		local allChildrenScenes = MapHelper.getAllChildrenScene(sceneId)
-		local newX = x
-		local newY = y
-
-		for _, sceneId1 in pairs(allChildrenScenes) do
-			local mapOffsetUI = MapHelper.getMapOffsetUI(sceneId1)
-
-			if mapOffsetUI then
-				newX = x - mapOffsetUI[1]
-				newY = y - mapOffsetUI[2]
-			end
-
-			smallAreaId = pg.game.map:inWhichBlock(sceneId1, true, {
-				x = newX,
-				y = newY
-			})
-
-			if smallAreaId then
-				break
-			end
-		end
+		smallAreaId = self.ctrl:getSmallAreaAtMapPos(x, y)
 	else
 		smallAreaId = pg.game.map.curBlockId
 	end
@@ -450,25 +451,31 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	self.smallAreaCfg = smallAreaCfg
 	self.smallAreaId = smallAreaId
 
+	self.ctrl:refreshCoordinate()
 	self.ctrl.mapMarkFilterComponent:closePanel()
+	self.ctrl:releaseLocationPresetImg()
 	self.view:setLocationInfoActive(false)
 	self.view:setTaskPerformanceActive(false)
 	self.ctrl:refreshMapLayerSwitchHotkeyVisible()
 	self.view.sortFilterUComponent.gameObject:SetActiveEx(false)
-
-	self.chooseListClick = false
-
 	self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 	self.view:setPetAreaFloatActive(true)
 	self.ctrl:refreshConsoleBarState()
 	self:setAreaHighLight(smallAreaId)
+	self.view:loadMapContainer(self.view.petAreaFloatUContainer, function(content)
+		local objectReference = NotNil(content) and content:GetComponent("ObjectReference") or nil
 
-	local objectReference = self.view:getPetAreaFloatObjectReference()
+		if NotNil(objectReference) then
+			self:renderPetAreaFloat(objectReference, smallAreaId)
+		else
+			self:dismissPanel()
+		end
+	end)
 
-	if IsNil(objectReference) then
-		return false
-	end
+	return true
+end
 
+function MapPetAreaComponent:renderPetAreaFloat(objectReference, smallAreaId)
 	self.objectReference = objectReference
 
 	local btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
@@ -553,12 +560,10 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	end
 
 	function btnCloseUButton.luaClick()
-		self:closePanel()
+		self:dismissPanel()
 	end
 
-	function bgCloseUButton.luaClick()
-		self:closePanel()
-	end
+	bgCloseUButton.luaClick = btnCloseUButton.luaClick
 
 	function self.buttonIconWeatherUButton.luaClick()
 		pg.global.setRedDot(RedDotConst.RedDotPath.FUNC_MENU_MAP_WEATHER_ICON, self.buttonIconWeatherUButton, false, RedDotConst.RedDotStyle.POINT)
@@ -584,7 +589,7 @@ function MapPetAreaComponent:setPetAreaProgressTipInfo(eventData, openWeather, s
 	end
 
 	function self.petListUList.luaRenderItem(button, index, data)
-		local list = button:GetChild("List"):GetComponent("UList")
+		local list = button:GetComponent("ObjectReference"):GetRefValue("listUList")
 
 		self.petLists[index + 1] = list
 
@@ -722,6 +727,10 @@ function MapPetAreaComponent:findFirstUnlockedLeylineCluster(smallAreaId)
 end
 
 function MapPetAreaComponent:applySidebar()
+	if IsNil(self.objectReference) then
+		return
+	end
+
 	if self.sidebar and self.sidebar.mode == SIDEBAR_MODE_LEYLINE_CLUSTER then
 		self:applyLeylineClusterSidebar()
 	else
@@ -831,7 +840,7 @@ function MapPetAreaComponent:applyLeylineClusterSidebar()
 end
 
 function MapPetAreaComponent:refreshCollectionView()
-	if not self.smallAreaId or not self.dadgeListUCentralList then
+	if IsNil(self.objectReference) or not self.smallAreaId or not self.dadgeListUCentralList then
 		return
 	end
 
@@ -846,7 +855,7 @@ function MapPetAreaComponent:getAreaPetProgress(areaId)
 	local smallAreas = MapAreaToSmallArea[areaId]
 
 	if not smallAreas then
-		return
+		return 0
 	end
 
 	local catchCount = 0
@@ -861,7 +870,7 @@ function MapPetAreaComponent:getAreaPetProgress(areaId)
 		end
 	end
 
-	return catchCount / totalCount
+	return totalCount > 0 and catchCount / totalCount or 0
 end
 
 function MapPetAreaComponent:getAreaPetProgressStr(areaId)
@@ -871,7 +880,7 @@ function MapPetAreaComponent:getAreaPetProgressStr(areaId)
 		progress = math.max(progress, 0.01)
 	end
 
-	return string.format("%d%%", progress * 100)
+	return ClientTextUtils.concatByLanguage(string.format("%d", progress * 100), "%")
 end
 
 function MapPetAreaComponent:getSmallAreaPetProgress(smallAreaId)
@@ -881,7 +890,7 @@ function MapPetAreaComponent:getSmallAreaPetProgress(smallAreaId)
 end
 
 function MapPetAreaComponent:getSmallAreaPetProgressStr(smallAreaId)
-	return string.format("%d%%", self:getSmallAreaPetProgress(smallAreaId) * 100)
+	return ClientTextUtils.concatByLanguage(string.format("%d", self:getSmallAreaPetProgress(smallAreaId) * 100), "%")
 end
 
 return MapPetAreaComponent

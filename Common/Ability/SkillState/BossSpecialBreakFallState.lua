@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\BossSpecialBreakFallState.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\BossSpecialBreakFallState.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -56,7 +56,9 @@ function BossSpecialBreakFallState:tick(deltaSeconds)
 		self.isInAir = false
 	end
 
-	if not self.isPlayEnd and self.owner.breakRecoverTime - self.owner:getGameTime() < self.aniFallEndLength then
+	local behaviorScale = self.owner.authoritativeBehaviorTimeScale or 1
+
+	if not self.isPlayEnd and behaviorScale > 0 and (self.owner.breakRecoverTime - self.owner:getGameTime()) * behaviorScale < self.aniFallEndLength then
 		if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 			CombatLogger.debug("playBreakFallEnd", self.owner.actorId, self.owner.breakRecoverTime - self.owner:getGameTime(), self.aniFallEndLength)
 		end

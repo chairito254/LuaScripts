@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Core\\GameApp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Core\\GameApp.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -62,6 +62,8 @@ local SeamlessSystem = require("GameApp.Seamless.SeamlessSystem")
 local ChallengeSystem = require("GameApp.Challenge.ChallengeSystem")
 local HomeSystem = require("GameApp.Home.HomeSystem")
 local HomeCarSystem = require("GameApp.Home.HomeCar.HomeCarSystem")
+local InstrumentPlacementSystem = require("GameApp.Instrument.InstrumentPlacementSystem")
+local MusicianPlayerSystem = require("GameApp.Musician.MusicianPlayerSystem")
 local TargetSystem = require("GameApp.Target.TargetSystem")
 local EcsSystem = require("GameApp.Ecs.EcsSystem")
 local MarqueeSystem = require("GameApp.Marquee.MarqueeSystem")
@@ -150,6 +152,27 @@ function GameApp:setGameState(gameState)
 end
 
 function GameApp:onGameStart()
+	local globalDeclare = require("Core.Framework.Global")
+	local json = require("json")
+
+	if not IsGLDeclared("ClientConfigJson") then
+		globalDeclare("ClientConfigJson", "{}")
+	else
+		ClientConfigJson = ClientConfigJson and ClientConfigJson:find("%S") and ClientConfigJson or "{}"
+	end
+
+	if not IsGLDeclared("SwitchConfigJson") then
+		globalDeclare("SwitchConfigJson", "{}")
+	else
+		SwitchConfigJson = SwitchConfigJson and SwitchConfigJson:find("%S") and SwitchConfigJson or "{}"
+	end
+
+	globalDeclare("ClientConfig")
+	globalDeclare("SwitchConfig")
+
+	ClientConfig = json.decode(ClientConfigJson)
+	SwitchConfig = json.decode(SwitchConfigJson)
+
 	if ClientConfigCloudEnable ~= "true" then
 		local UWAGPMManager = require("SDK.UWA.UWAGPMManager")
 
@@ -172,13 +195,16 @@ function GameApp:onGameStart()
 
 	clientXPartUtil.initSystem()
 	self:setGameState(ClientConst.GS_START)
+	pg.global.sdkManager:reportLoadingStep("boot_systems_create")
 	self:ctorAllSystem()
+	pg.global.sdkManager:reportLoadingStep("boot_systems_init")
 	self:initAllSystem()
 
 	self.tickId = TimerManager.addRepeatTimer(0, function()
 		self:tick()
 	end)
 
+	pg.global.sdkManager:reportLoadingStep("boot_ui_init")
 	pg.global.ui:init()
 	self:onAppFocus(Application.isFocused)
 
@@ -214,6 +240,7 @@ function GameApp:onGameStart()
 	end
 
 	RazerWyvrnUtils.init()
+	ClientUtils.applySteamDeckGamepadOverride()
 end
 
 function GameApp:tryEnterFeedScene(source)
@@ -312,10 +339,15 @@ end
 
 function GameApp:loadLoginSceneWithErrorTip()
 	local ok, err = xpcall(function()
+		pg.global.sdkManager:reportLoadingStep("boot_login_scene")
 		pg.global.scene:loadScene(ClientConst.SCENE_LOGIN_ID)
 	end, debug.traceback)
 
 	if not ok then
+		pg.global.sdkManager:reportLoadingStep("boot_error", "blocked", {
+			reason = "login_scene_failed",
+			error_code = err
+		})
 		ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), pg.getGameString("STARTUP_LOGIN_SCENE_FAILED"), function()
 			return
 		end, true)
@@ -564,6 +596,14 @@ function GameApp:ctorAllSystem2()
 	self.homeCar = HomeCarSystem("homeCar")
 
 	self:addSystem(self.homeCar, 0.1)
+
+	self.instrumentPlacement = InstrumentPlacementSystem("instrumentPlacement")
+
+	self:addSystem(self.instrumentPlacement)
+
+	self.musicianPlayerSystem = MusicianPlayerSystem("musicianPlayerSystem")
+
+	self:addSystem(self.musicianPlayerSystem)
 
 	self.ecs = EcsSystem("ecs")
 
@@ -839,8 +879,16 @@ function GameApp:onClear()
 end
 
 function GameApp:onLogin()
+	if not FREE_WALK then
+		pg.global.sdkManager:reportLoadingStep("login_managers_init")
+	end
+
 	appFacade.EnterGame()
 	self:setGameState(ClientConst.GS_LOGIN)
+
+	if not FREE_WALK then
+		pg.global.sdkManager:reportLoadingStep("login_systems_init")
+	end
 
 	for _, system in ipairs(self.systemRefs) do
 		system:onLogin()
@@ -928,6 +976,8 @@ function GameApp:onSpaceCreated(space)
 end
 
 function GameApp:onSpaceDestroy(space)
+	pg.global.abilityMgr:onAbilityManagerClear()
+
 	for _, system in ipairs(self.systemRefs) do
 		system:onSpaceDestroy(space)
 	end
@@ -1002,6 +1052,7 @@ function GameApp:notifyServerSceneLoaded(sceneId)
 end
 
 function GameApp:onSceneUnloaded(sceneId, sceneName)
+	pg.global.abilityMgr:onAbilityManagerClear()
 	pg.global.resMgr:ClearCache()
 	pg.global.gameMgr:OnSceneUnloaded(sceneId, sceneName)
 
@@ -1029,6 +1080,8 @@ function GameApp:onSceneUnloaded(sceneId, sceneName)
 end
 
 function GameApp:onStartReloadScene(sceneId, sceneName)
+	pg.global.abilityMgr:onAbilityManagerClear()
+
 	local entities = pg.getEntities()
 
 	for _, ent in pairs(entities) do
@@ -1125,6 +1178,7 @@ function GameApp:onTimePeriodChange(period)
 
 	pg.global.gameMgr:SetTimePeriod(period)
 	pg.game.audio:onTimePeriodChange(period)
+	clientLevelUtils.notifyEcsTemperature()
 
 	if pg.me then
 		pg.me:tryClientTriggerAll(TriggerConst.TRIGGER_IN_TIME_WEATHER_BLOCK)

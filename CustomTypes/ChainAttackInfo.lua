@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\ChainAttackInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\ChainAttackInfo.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -64,13 +64,15 @@ function ChainAttackInfo:resetTimeScale(casterEntity)
 end
 
 function ChainAttackInfo:getChainChanceDuration()
-	return self:getCurChainData().duration or 1
+	local chainData = self:getCurChainData()
+
+	return chainData and chainData.duration or 1
 end
 
 function ChainAttackInfo:getCurChainData()
 	local index = #self.petList
 
-	return ChainAttackBP[index] or {}
+	return ChainAttackBP[index]
 end
 
 function ChainAttackInfo:isInChain()
@@ -78,7 +80,9 @@ function ChainAttackInfo:isInChain()
 end
 
 function ChainAttackInfo:getDamageRatio()
-	return self:getCurChainData().damageRatio or 1
+	local chainData = self:getCurChainData()
+
+	return chainData and chainData.damageRatio or 1
 end
 
 function ChainAttackInfo:isInPlayerTeamChain()
@@ -98,47 +102,62 @@ end
 
 function ChainAttackInfo:triggerPlayerTeamExtremeChain(masterEntity, abilityId, combatContextId)
 	local actionData = ChainAttackBP[#self.teamChainPetList]
-	local elementType = pg.global.abilityMgr:getAbilityParamData(abilityId).elementType or 0
-	local actionIds = actionData.elementActionIdsMap[elementType]
+	local abilityParamData = pg.global.abilityMgr:getAbilityParamData(abilityId)
+
+	if not actionData or not abilityParamData then
+		return false
+	end
+
+	local elementType = abilityParamData.elementType or 0
+	local actionIds = actionData.elementActionIdsMap and actionData.elementActionIdsMap[elementType]
+
+	if not ToBool(actionIds) then
+		return false
+	end
+
 	local chainAttackCnt = #self.teamChainPetList
 
-	self:doPlayerTeamExtremeChainActions(masterEntity, actionIds, abilityId, combatContextId, self.lastLockedActorId, chainAttackCnt)
+	if not self:doPlayerTeamExtremeChainActions(masterEntity, actionIds, abilityId, combatContextId, self.lastLockedActorId, chainAttackCnt) then
+		return false
+	end
 
 	if pg.component == "game" then
 		masterEntity:allClientsMsgNoGC("RPC_SC_DoTeamExtremeChainActions", abilityId, combatContextId, self.lastLockedActorId, chainAttackCnt)
 	end
+
+	return true
 end
 
 function ChainAttackInfo:doPlayerTeamExtremeChainActions(masterEntity, actionIds, abilityId, combatContextId, lockedActorId, chainAttackCnt)
 	local lockedEntity = pg.getEntityByActorId(lockedActorId)
 
 	if not lockedEntity or lockedEntity:isDead() then
-		return
+		return false
 	end
 
-	if ToBool(actionIds) then
-		local damageData = ChainAttackDamageData[masterEntity.level] or {}
-		local chainAttackCombatContext = masterEntity:getCombatContextFromCache(AbilityConst.COMBAT_CONTEXT_TYPE_CHAIN_ATTACK, combatContextId)
+	local damageData = ChainAttackDamageData[masterEntity.level]
+	local chainAttackCombatContext = masterEntity:getCombatContextFromCache(AbilityConst.COMBAT_CONTEXT_TYPE_CHAIN_ATTACK, combatContextId)
 
-		chainAttackCombatContext:setConstCasterInfo(nil, masterEntity.actorId)
+	chainAttackCombatContext:setConstCasterInfo(nil, masterEntity.actorId)
 
-		chainAttackCombatContext.runtimeTargetInfo = pg.global.abilityMgr.runtimeTargetInfoPool:get(true)
+	chainAttackCombatContext.runtimeTargetInfo = pg.global.abilityMgr.runtimeTargetInfoPool:get(true)
 
-		chainAttackCombatContext.runtimeTargetInfo:initTarget(lockedActorId, lockedEntity:getPosition(), 1, 0)
+	chainAttackCombatContext.runtimeTargetInfo:initTarget(lockedActorId, lockedEntity:getPosition(), 1, 0)
 
-		chainAttackCombatContext.abilityId = abilityId
-		chainAttackCombatContext.abilityStoreType = 0
-		chainAttackCombatContext.overrideAtk = damageData.damage or 0
-		chainAttackCombatContext.isExtremeChainActions = true
-		chainAttackCombatContext.chainAttackCnt = chainAttackCnt
+	chainAttackCombatContext.abilityId = abilityId
+	chainAttackCombatContext.abilityStoreType = 0
+	chainAttackCombatContext.overrideAtk = damageData and damageData.damage or 0
+	chainAttackCombatContext.isExtremeChainActions = true
+	chainAttackCombatContext.chainAttackCnt = chainAttackCnt
 
-		chainAttackCombatContext:initNodeMap()
+	chainAttackCombatContext:initNodeMap()
 
-		chainAttackCombatContext.BPName = "chain_attack_BP"
+	chainAttackCombatContext.BPName = "chain_attack_BP"
 
-		pg.global.abilityMgr.combatAction:doActionIds(actionIds, chainAttackCombatContext)
-		masterEntity:returnCombatContext(chainAttackCombatContext, true)
-	end
+	pg.global.abilityMgr.combatAction:doActionIds(actionIds, chainAttackCombatContext)
+	masterEntity:returnCombatContext(chainAttackCombatContext, true)
+
+	return true
 end
 
 function ChainAttackInfo:getMaxPlayerTeamChainCnt()

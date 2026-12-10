@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10285_Rogue_2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10285_Rogue_2.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10285_Rogue_2 = {
 	behavior = {
-		version = 65,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10285_Rogue_2",
+		agenttype = "PuppetAgent",
+		version = 65,
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				name = "disToTgtForSkillMon",
-				type = "float"
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "goBackDist",
-				type = "float"
+				const = 0,
+				type = "float",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "334",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "336",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -58,8 +58,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "341",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -84,8 +84,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "335",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -103,15 +103,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 						children = {
 							{
 								node = {
-									class = "IfElse",
 									id = "342",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "343",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "GreaterEqual"
@@ -138,15 +138,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "344",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "345",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -173,15 +173,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "347",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "348",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -208,15 +208,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "352",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "353",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -243,15 +243,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "354",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "355",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -278,15 +278,15 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																						},
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "359",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "360",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -313,8 +313,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "361",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -354,8 +354,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "357",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -398,8 +398,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "358",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -442,8 +442,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "351",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -486,8 +486,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "349",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -530,8 +530,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "350",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -574,8 +574,8 @@ local ST_Monster_AutoCombat_10285_Rogue_2 = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "346",
+												class = "Action",
 												properties = {
 													{
 														Method = {

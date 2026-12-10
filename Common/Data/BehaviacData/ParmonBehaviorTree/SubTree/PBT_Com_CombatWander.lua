@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_CombatWander.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_CombatWander.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_CombatWander = {
 	behavior = {
+		version = 17,
 		useForRoute = false,
 		agenttype = "PetAgent",
-		version = 17,
 		name = "ParmonBehaviorTree/SubTree/PBT_Com_CombatWander",
 		properties = {},
 		pars = {
 			{
-				type = "string",
+				const = "",
 				value = "",
 				name = "tEmojiBubbleKey",
-				const = ""
+				type = "string"
 			},
 			{
-				type = "float",
+				const = 0,
 				value = "0",
 				name = "tEmojiBubbleTimeout",
-				const = 0
+				type = "float"
 			},
 			{
-				type = "float",
+				const = 0,
 				value = "0",
 				name = "tWaitTime",
-				const = 0
+				type = "float"
 			},
 			{
-				type = "float",
+				const = 0,
 				value = "0",
 				name = "tOccupyTime",
-				const = 0
+				type = "float"
 			},
 			{
-				type = "float",
+				const = 0,
 				value = "0",
 				name = "goBackDist",
-				const = 0
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -510,9 +510,9 @@ local PBT_Com_CombatWander = {
 																								properties = {},
 																								attachments = {
 																									{
+																										class = "Precondition",
 																										transition = false,
 																										id = "104",
-																										class = "Precondition",
 																										effector = false,
 																										precondition = true,
 																										properties = {
@@ -665,9 +665,9 @@ local PBT_Com_CombatWander = {
 																								properties = {},
 																								attachments = {
 																									{
+																										class = "Precondition",
 																										transition = false,
 																										id = "109",
-																										class = "Precondition",
 																										effector = false,
 																										precondition = true,
 																										properties = {

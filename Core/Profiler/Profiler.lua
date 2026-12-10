@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\Profiler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\Profiler.lua
 
 local vmProfiler = require("vmprofiler")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -7,9 +7,9 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local GameEngineMetrics = require("Core.Server.Monitoring.GameEngineMetrics")
 local logger = LoggerManager.getLogger("Profiler")
 local Profiler = {
+	openFileFlag = false,
 	outfile = "./profiler.txt",
 	gcTracingFlag = false,
-	openFileFlag = false,
 	output = io.stdout
 }
 

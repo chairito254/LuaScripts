@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FlyFollowTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FlyFollowTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_FlyFollowTarget = {
 	behavior = {
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_FlyFollowTarget",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_FlyFollowTarget",
 		version = 9,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				name = "tActorId",
 				type = "int",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "tActorId"
 			},
 			{
-				value = "0",
-				name = "Dist",
 				type = "float",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "Dist"
 			},
 			{
-				value = "0",
-				name = "Height",
 				type = "float",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "Height"
 			}
 		},
 		attachments = {},

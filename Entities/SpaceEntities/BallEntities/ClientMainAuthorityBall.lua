@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientMainAuthorityBall.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientMainAuthorityBall.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ClientBallBase = require("Entities.SpaceEntities.BallEntities.ClientBallBase")
@@ -112,8 +112,8 @@ end
 
 function ClientMainAuthorityBall:clientDestroy()
 	if self.clientDestroyed then
-		if pg.logError() then
-			self.logger:error("@capture clientDestroy failed!!! repeat destroy enter!!!", self.captureSessionId, self.ballUid, self.id, debug.traceback())
+		if pg.logDebug() then
+			self.logger:debug("@capture clientDestroy failed!!! repeat destroy enter!!!", self.captureSessionId, self.ballUid, self.id, debug.traceback())
 		end
 
 		return

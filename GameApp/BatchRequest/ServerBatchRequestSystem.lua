@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ServerBatchRequestSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ServerBatchRequestSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -17,13 +17,13 @@ function ServerBatchRequestSystem:onCtor()
 	self._active = nil
 	self._disconnected = false
 	self._stats = {
-		cleanupRuns = 0,
-		maxPending = 0,
 		timeouts = 0,
 		cleaned = 0,
 		finished = 0,
 		tracked = 0,
-		cleanupRemoved = 0
+		cleanupRemoved = 0,
+		cleanupRuns = 0,
+		maxPending = 0
 	}
 end
 
@@ -40,7 +40,9 @@ function ServerBatchRequestSystem:finishCallback(record, result, errorCode, erro
 end
 
 function ServerBatchRequestSystem:openWaiting()
-	if self._active or not next(self._pending) then
+	local _, request = next(self._pending)
+
+	if self._active or not request then
 		return true
 	end
 
@@ -50,8 +52,11 @@ function ServerBatchRequestSystem:openWaiting()
 		return false
 	end
 
+	local progress = request.progress
 	local record = {
-		system = self
+		system = self,
+		progressRecord = progress and request,
+		totalCount = progress and progress.totalCount
 	}
 
 	self._active = record
@@ -79,7 +84,7 @@ function ServerBatchRequestSystem:closeWaiting()
 	end
 end
 
-function ServerBatchRequestSystem:track(operationKey, player, callback, sendRequest, timeoutSeconds)
+function ServerBatchRequestSystem:track(operationKey, player, callback, sendRequest, timeoutSeconds, progress)
 	if operationKey == nil or not player or player.destroyed or player ~= pg.me or self._disconnected then
 		return nil, "unavailable"
 	end
@@ -88,13 +93,17 @@ function ServerBatchRequestSystem:track(operationKey, player, callback, sendRequ
 		return nil, "duplicate"
 	end
 
+	local now = Time.getTickSecond()
+
 	self._pending[operationKey] = {
 		operationKey = operationKey,
 		playerRef = setmetatable({
 			player
 		}, weakValueMeta),
-		deadline = Time.getTickSecond() + (sendRequest and Const.BATCH_REQUEST_UI_OPEN_TIMEOUT_SECONDS or (timeoutSeconds or ItemConst.USE_ITEM_BATCH_EXPIRE_SECONDS) + Const.BATCH_REQUEST_SERVER_RESULT_GRACE_SECONDS),
+		deadline = now + (sendRequest and Const.BATCH_REQUEST_UI_OPEN_TIMEOUT_SECONDS or (timeoutSeconds or ItemConst.USE_ITEM_BATCH_EXPIRE_SECONDS) + Const.BATCH_REQUEST_SERVER_RESULT_GRACE_SECONDS),
 		timeoutSeconds = timeoutSeconds,
+		progress = progress,
+		showAt = not sendRequest and now + BatchRequestWaiting.SHOW_DELAY_SECONDS or nil,
 		callback = callback,
 		sendRequest = sendRequest
 	}
@@ -130,12 +139,6 @@ function ServerBatchRequestSystem:sendReadyRequests(now)
 		return
 	end
 
-	if not active.readyObserved then
-		active.readyObserved = true
-
-		return
-	end
-
 	local ready = {}
 
 	for _, record in pairs(self._pending) do
@@ -155,6 +158,15 @@ function ServerBatchRequestSystem:sendReadyRequests(now)
 			record.sendRequest = nil
 			record.deadline = now + (record.timeoutSeconds or ItemConst.USE_ITEM_BATCH_EXPIRE_SECONDS) + Const.BATCH_REQUEST_SERVER_RESULT_GRACE_SECONDS
 
+			local progress = record.progress
+			local player = record.playerRef[1]
+
+			if progress and player and player == pg.me and not player.destroyed then
+				progress.initialCount = player:getItemCountById(progress.itemId, true)
+			end
+
+			record.showAt = Time.getTickSecond() + BatchRequestWaiting.SHOW_DELAY_SECONDS
+
 			local ok, callbackId = ClientUtils.tryWithLogError(sendRequest)
 
 			if not ok or not callbackId then
@@ -172,6 +184,13 @@ function ServerBatchRequestSystem:finish(operationKey, result, errorCode, errorA
 	end
 
 	self._pending[operationKey] = nil
+
+	local active = self._active
+
+	if active and active.progressRecord == record then
+		active.progressRecord = nil
+	end
+
 	self._stats.finished = self._stats.finished + 1
 
 	if reason == "timeout" then
@@ -259,6 +278,32 @@ function ServerBatchRequestSystem:onTick()
 	end
 
 	self:sendReadyRequests(now)
+
+	local active = self._active
+
+	if active and not self._disconnected then
+		local request = active.progressRecord
+		local progress = request and request.progress
+
+		if progress and progress.initialCount ~= nil and now > request.showAt then
+			local player = request.playerRef[1]
+
+			if player and player == pg.me and not player.destroyed then
+				local currentCount = player:getItemCountById(progress.itemId, true)
+				local processedCount = math.clamp(progress.initialCount - currentCount, 0, active.totalCount)
+
+				BatchRequestWaiting.updateProgress(active, processedCount)
+			end
+		end
+
+		if not active.waitingShown then
+			for _, record in pairs(self._pending) do
+				if BatchRequestWaiting.tryShow(active, now, record.showAt) then
+					break
+				end
+			end
+		end
+	end
 
 	local player = pg.me
 

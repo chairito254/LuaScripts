@@ -1,198 +1,143 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Loading\\LoadingSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Loading\\LoadingSystem.lua
 
-local LoggerManager = require("Core.Log.LoggerManager")
-local LoggerConst = require("Core.Log.LoggerConst")
-local MessageName = require("Const.MessageName")
-local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
-local SingleLoading = require("GameApp.Loading.SingleLoading")
-local GmToolUtils = require("Utils.GmToolUtils")
-local logger = LoggerManager.getLogger("LoadingSystem")
-local UIConst = require("Const.UIConst")
-local LOADING_SCENE_PROGRESS_WEIGHT = 0.1
+local SystemBase = require("GameApp.Core.SystemBase")
 local LoadingSystem = Class.LightClass("LoadingSystem", SystemBase)
+
+function LoadingSystem:applyRuntimeLoadingBudgets()
+	pg.global.resMgr:SetSceneLoadingBudgets(ClientConst.RUNTIME_ASYNC_QUEUE_NUM_PER_FRAME, ClientConst.RUNTIME_INSTANTIATE_QUEUE_TOTAL_PER_FRAME, ClientConst.RUNTIME_ASSET_THREAD_PRIORITY, ClientConst.RUNTIME_INSTANTIATE_INTEGRATION_TIME_MS)
+end
+
+function LoadingSystem:applySceneLoadingBudgets()
+	pg.global.resMgr:SetSceneLoadingBudgets(ClientConst.LOADING_ASYNC_QUEUE_NUM_PER_FRAME, ClientConst.LOADING_INSTANTIATE_QUEUE_TOTAL_PER_FRAME, ClientConst.LOADING_ASSET_THREAD_PRIORITY, ClientConst.LOADING_INSTANTIATE_INTEGRATION_TIME_MS)
+end
+
+function LoadingSystem:onInit()
+	self:applyRuntimeLoadingBudgets()
+end
+
+function LoadingSystem:onClear()
+	self:cancel()
+end
+
+function LoadingSystem:onDestroy()
+	self:cancel()
+end
 
 function LoadingSystem:getMessageBindMap()
 	return {}
 end
 
 function LoadingSystem:onCtor()
-	self.inSingleLoading = false
-	self.singleLoadingInst = nil
-	self.sameSceneLoadingInst = nil
-	self.curSceneId = ClientConst.SCENE_INIT_ID
-	self.pos = nil
-	self.instantiateQueueTotalPerFrameBeforeLoading = nil
+	self.current = nil
 end
 
-function LoadingSystem:setLoadingInstantiateQueueEnabled(enabled)
-	if enabled then
-		if self.instantiateQueueTotalPerFrameBeforeLoading == nil then
-			self.instantiateQueueTotalPerFrameBeforeLoading = pg.global.resMgr:GetInstantiateQueueTotalPerFrame()
+function LoadingSystem:begin(context)
+	self:cancel()
+
+	self.current = context
+	self.curSceneId = context.sceneId
+	context.blocking = true
+	context.index = 0
+end
+
+function LoadingSystem:start(context, tasks, completed)
+	if self.current ~= context or context.tasks then
+		return
+	end
+
+	context.tasks = tasks
+	context.completed = completed
+
+	self:advance(context)
+end
+
+function LoadingSystem:advance(context)
+	if self.current ~= context then
+		return
+	end
+
+	context.index = context.index + 1
+
+	local task = context.tasks[context.index]
+
+	if not task then
+		local completed = context.completed
+
+		context.finished = true
+
+		self:cancel()
+
+		if completed then
+			completed()
 		end
-
-		local limits = ClientConst.LOADING_INSTANTIATE_QUEUE_TOTAL_PER_FRAME
-		local totalPerFrame = limits.DEFAULT
-
-		if pg.global.platform:isConsole() then
-			totalPerFrame = limits.CONSOLE
-		elseif pg.global.platform:isMobile() then
-			totalPerFrame = limits.MOBILE
-		end
-
-		pg.global.resMgr:SetInstantiateQueueTotalPerFrame(totalPerFrame)
 
 		return
 	end
 
-	if self.instantiateQueueTotalPerFrameBeforeLoading ~= nil then
-		pg.global.resMgr:SetInstantiateQueueTotalPerFrame(self.instantiateQueueTotalPerFrameBeforeLoading)
+	local index = context.index
 
-		self.instantiateQueueTotalPerFrameBeforeLoading = nil
-	end
-end
-
-function LoadingSystem:enterSingleLoading(sceneId)
-	if LoggerManager.checkLogger(LoggerConst.INFO) then
-		logger:info("[loading] LoadingSystem:enterSingleLoading", sceneId)
-	end
-
-	self:setLoadingInstantiateQueueEnabled(true)
-	pg.global.resMgr:SetSceneLoadingUnloadSuppressed(true)
-
-	self.inSingleLoading = true
-	self.curSceneId = sceneId
-	self.pos = nil
-	self.isReloading = false
-	self.singleLoadingInst = SingleLoading(sceneId)
-
-	self.singleLoadingInst:startLoading()
-end
-
-function LoadingSystem:enterSingleReloading(sceneId, pos, requireEnvRefresh)
-	self:setLoadingInstantiateQueueEnabled(true)
-	pg.global.resMgr:SetSceneLoadingUnloadSuppressed(true)
-
-	self.inSingleLoading = true
-	self.curSceneId = sceneId
-	self.pos = pos
-	self.isReloading = true
-	self.singleLoadingInst = SingleLoading(sceneId)
-
-	self.singleLoadingInst:startReloading(pos, requireEnvRefresh)
-end
-
-function LoadingSystem:enterOfflineScene(sceneId, player, onSceneLoaded)
-	local loadingInst = SingleLoading(sceneId)
-
-	self.singleLoadingInst = loadingInst
-
-	loadingInst:enterOfflineScene(player, function(isSucc)
-		if self.singleLoadingInst == loadingInst then
-			self:exitSingleLoading()
-		end
-
-		if onSceneLoaded then
-			onSceneLoaded(isSucc)
+	task:start(function()
+		if self.current == context and context.index == index then
+			self:advance(context)
 		end
 	end)
-
-	local whiteList = {}
-
-	whiteList[UIConst.UI_ID_HUD_V2] = true
-	whiteList[UIConst.UI_ID_FEED_GAME_ENTRY] = true
-	whiteList[UIConst.UI_ID_CAPTURE_BALL] = true
-	whiteList[UIConst.UI_ID_THROW_PANEL] = true
-	whiteList[UIConst.UI_ID_TIPS] = true
-	whiteList[UIConst.UI_ID_HUD_MOBILE_OPERATE] = true
-	whiteList[UIConst.UI_ID_PET_FIRST_SHOW] = true
-	whiteList[UIConst.UI_ID_COMMON_CONFIRM] = true
-
-	pg.global.ui:hideAllUIByCustomKey(UIConst.UI_HIDE_KEY.CLIENT_UTILS, whiteList)
 end
 
-function LoadingSystem:onLoadingSceneLoaded(loadingInst, isSucc)
-	if loadingInst == self.singleLoadingInst then
-		pg.global.scene:onLoadingSceneLoaded(loadingInst.sceneId, isSucc)
-	end
-end
+function LoadingSystem:cancel()
+	local context = self.current
 
-function LoadingSystem:onProgressFinished()
-	if self.singleLoadingInst then
-		local sceneId = self.singleLoadingInst.sceneId
-
-		self:exitSingleLoading()
-		pg.global.scene:onSceneLoaded(sceneId, true)
-		pg.global.resMgr:SetSceneLoadingUnloadSuppressed(false)
-	end
-end
-
-function LoadingSystem:onFinishLoading(loadingInst, isSucc)
-	if loadingInst.sceneId == ClientConst.SCENE_PVP_Combat then
-		self.inSingleLoading = false
-
+	if not context then
 		return
 	end
 
-	if loadingInst == self.singleLoadingInst then
-		local deferSceneReveal = isSucc == true
+	self.current = nil
+	context.completed = nil
 
-		if not isSucc and LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("failed to load scene", loadingInst.sceneId)
+	for _, task in ipairs(context.tasks or {}) do
+		if task.cancel then
+			task:cancel()
 		end
-
-		self:exitSingleLoading()
-		pg.global.scene:onSceneLoaded(loadingInst.sceneId, isSucc, self.isReloading, deferSceneReveal)
-		pg.global.resMgr:SetSceneLoadingUnloadSuppressed(false)
 	end
 
-	GmToolUtils.OnSceneLoadedDo()
-end
-
-function LoadingSystem:exitSingleLoading()
-	self:setLoadingInstantiateQueueEnabled(false)
-
-	if not self.singleLoadingInst then
-		return
+	if context.onCancel then
+		context.onCancel()
 	end
-
-	self.singleLoadingInst:stopLoading()
-
-	self.singleLoadingInst = nil
-	self.inSingleLoading = false
 end
 
-function LoadingSystem:getRequest()
-	if self.singleLoadingInst then
-		return self.singleLoadingInst.request
+function LoadingSystem:setBlocking(context, blocking)
+	if self.current == context then
+		context.blocking = blocking
 	end
 end
 
 function LoadingSystem:getProgress()
-	if self.singleLoadingInst then
-		local request = self.singleLoadingInst.request
+	local context = self.current
 
-		if request then
-			local progress = tonumber(request.progress) or 0
+	if not context or not context.tasks then
+		return 0
+	end
 
-			return LOADING_SCENE_PROGRESS_WEIGHT + progress * (1 - LOADING_SCENE_PROGRESS_WEIGHT)
-		end
+	local total, progress = 0, 0
 
-		local loadingRequest = self.singleLoadingInst.loadingRequest
+	for index, task in ipairs(context.tasks) do
+		local weight = task.weight or 0
 
-		if loadingRequest then
-			local progress = tonumber(loadingRequest.progress) or 0
+		total = total + weight
 
-			return progress * LOADING_SCENE_PROGRESS_WEIGHT
+		if index < context.index then
+			progress = progress + weight
+		elseif index == context.index and task.getProgress then
+			progress = progress + weight * math.max(0, math.min(1, task:getProgress() or 0))
 		end
 	end
 
-	return 0
+	return total > 0 and progress / total or 0
 end
 
 function LoadingSystem:isFinished()
-	return not self.inSingleLoading
+	return not self.current or not self.current.blocking
 end
 
 return LoadingSystem

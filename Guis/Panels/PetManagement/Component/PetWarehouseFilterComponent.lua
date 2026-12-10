@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\PetWarehouseFilterComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\PetWarehouseFilterComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -27,13 +27,7 @@ function PetWarehouseFilterComponent:bind()
 	local owner = self.owner
 
 	self.panel = owner.transform:GetComponent("UComponent")
-
-	local node = owner.transform:Find("Panel/FilterSelect")
-
-	if NotNil(node) then
-		self.filterPanel = node:GetComponent("UComponent")
-	end
-
+	self.filterPanel = owner.objectReference:GetRefValue("filterSelectUComponent")
 	self.button = owner.objectReference:GetRefValue("btnFilterUButton")
 	self.countText = owner.objectReference:GetRefValue("txtFilterUSDFText")
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerStageInfo\\TowerStageInfoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerStageInfo\\TowerStageInfoCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -102,7 +102,9 @@ function TowerStageInfoCtrl:initUI()
 		button.gameObject.name = tostring(index + 1)
 
 		self:registerBtnDragEvent(button, data)
-		LuaUIUtils.renderPetHeadRound(button, data, index + 1)
+		LuaUIUtils.renderPetHeadRound(button, data, index + 1, {
+			addonOwner = self
+		})
 
 		button.interactable = false
 		button.draggable = false

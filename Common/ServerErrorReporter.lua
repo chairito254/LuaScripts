@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\ServerErrorReporter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\ServerErrorReporter.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -71,8 +71,8 @@ local function buildRequestBody(errorMsg, stackTrace)
 	return {
 		errors = {
 			{
-				batch_count = 1,
 				error_type = "code_error",
+				batch_count = 1,
 				error_from = "game_server",
 				error_time = TimeUtils.timeStampToUtcString(Time.secondCache),
 				error_message = truncate(errorMsg, MAX_MSG_BYTES),

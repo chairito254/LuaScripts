@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatAction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatAction.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -27,10 +27,12 @@ local AIUtils = require("Common.Utils.AIUtils")
 local EventBus = require("Common.Ability.Buff.EventBus")
 local EntityCacheValueUtils = require("Common.Utils.EntityCacheValueUtils")
 local ItemConst = require("Common.Const.ItemConst")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local ListPool = require("Common.Container.ListPool")
+local TablePool = require("Common.Container.TablePool")
 local ProjectileConst = require("Common.Const.ProjectileConst")
 local AiConst = require("Common.Const.AiConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local ProjectileParams = require("Common.Ability.Projectile.ProjectileParams")
 local BuffTagGroupData = require("Common.Data.SkillBPData.buff_tag_group_data")
@@ -247,14 +249,6 @@ function CombatAction:applyHitFrameFreeze(actionData, combatContext)
 	end
 
 	if targetEntity ~= nil then
-		if combatContext:timeline() == nil then
-			if LoggerManager.checkLogger(LoggerConst.ERROR) then
-				CombatLogger.error("@jqj ctx type errot, not COMBAT_CONTEXT_CLASS_FLAG_ActionTimelineBase")
-			end
-
-			return false
-		end
-
 		if targetEntity.startFrameFreeze then
 			targetEntity:startFrameFreeze(AbilityConst.FRAME_FREEZE_KEY_HIT, attackTimeScale, attackFrameFreeze)
 		end
@@ -297,7 +291,11 @@ function CombatAction:isType(actionData, combatContext)
 		isType = true
 	end
 
-	return isNot and not isType or isType
+	if isNot then
+		return not isType
+	end
+
+	return isType
 end
 
 function CombatAction:frameFreeze(actionData, combatContext, force)
@@ -422,7 +420,17 @@ function CombatAction:registerStopChargeEvent(actionData, combatContext)
 		return false
 	end
 
-	local abilityId = combatContext:timeline().timelineParams.srcAbilityId
+	local timeline = combatContext:timeline()
+
+	if not timeline then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			CombatLogger.error("registerStopChargeEvent, timeline not found")
+		end
+
+		return false
+	end
+
+	local abilityId = timeline.timelineParams.srcAbilityId
 
 	if not ToBool(abilityId) then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
@@ -560,7 +568,28 @@ function CombatAction:removeEvent(actionData, combatContext)
 		return false
 	end
 
+	if eventId == AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD then
+		local eventDataMap = targetEntity:getEntityCacheVal(eventId)
+		local eventDataList = eventDataMap and eventDataMap.eventDataList
+
+		if eventDataList then
+			for i = #eventDataList, 1, -1 do
+				local eventData = eventDataList[i]
+
+				if eventData and eventData.eventName and observer:isListening(targetEntity.subject, eventData.eventName) then
+					observer:unlisten(targetEntity.subject, eventData.eventName)
+				end
+			end
+		end
+
+		return
+	end
+
 	observer:unlisten(targetEntity.subject, eventId)
+end
+
+function CombatAction:removePawnMovedDistanceReachThresholdEvent(actionData, combatContext)
+	return self:removeEvent(actionData, combatContext)
 end
 
 function CombatAction:isFirstEnterBreak(actionData, combatContext)
@@ -605,7 +634,11 @@ function CombatAction:isInCharacterState(actionData, combatContext)
 		result = targetEntity.characterState == CharacterStateConst[actionData.stateName]
 	end
 
-	return isNot == true and not result or result
+	if isNot == true then
+		return not result
+	end
+
+	return result
 end
 
 function CombatAction:switchSkill(actionData, combatContext)
@@ -624,7 +657,7 @@ function CombatAction:switchSkill(actionData, combatContext)
 		return false
 	end
 
-	local now = targetEntity:getGameTime()
+	local now = targetEntity:getBuffTime()
 	local timeline = combatContext:timeline()
 	local buff = combatContext:buff()
 
@@ -650,13 +683,13 @@ function CombatAction:switchSkill(actionData, combatContext)
 	end
 
 	if targetEntity.switchSkill then
-		targetEntity:switchSkill(actionData.from, actionData.to, duration and now + duration)
+		targetEntity:switchSkill(actionData.from, actionData.to, duration and now + duration, true)
 	end
 
 	if actionData.recoverOnExit and abilityObj then
 		abilityObj:addExitCallback(function()
 			if targetEntity.switchSkill then
-				targetEntity:switchSkill(actionData.from, actionData.from, now)
+				targetEntity:switchSkill(actionData.from, actionData.from, now, true)
 			end
 		end)
 	elseif actionData.isAutoRecoverByDuration and rawDuration and targetEntity.startSwitchSkillRecoverTimer then
@@ -876,113 +909,89 @@ function CombatAction:actOnTargets(actionData, combatContext, overrideCenterPos,
 	Lume.clear(centerData)
 	Lume.clear(rotData)
 
-	local argsData
-
-	if #actionData.target > 1 and not ToBool(actionData.hitBoxId) then
-		local abilityId = combatContext.abilityId or 0
-
-		actionData.hitBoxId = "sameHitBox_" .. tostring(abilityId) .. "_" .. tostring(actionData.NodeID)
-
-		if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-			CombatLogger.debug("@hyj create sameHitBoxId for batch targets: ", actionData.hitBoxId, abilityId, actionData.NodeID)
-		end
-	end
-
+	combatContext.actOnTargetsBatchId = (combatContext.actOnTargetsBatchId or 0) + 1
 	combatContext.inActOnTargets = true
 	combatContext.actOnTargetsNodeId = actionData.NodeID
 
 	local center = Vector3.GetFromPool(0, 0, 0)
 	local rot = Quaternion.GetFromPool(0, 0, 0, 1)
+	local targetData = actionData.target[1] or actionData.target
 
-	for idx, tgt in ipairs(actionData.target) do
-		if not CombatActionTool.parseMultiTargetInfo(pg.global.abilityMgr, tgt, multiTargetsInfo, scale, combatContext) then
-			if LoggerManager.checkLogger(LoggerConst.ERROR) then
-				CombatLogger.error("@jqj parseMultiTargetInfo failed")
-			end
-
-			combatContext.multiTargetsInfo = nil
-			combatContext.targetIndex = nil
-			combatContext.inActOnTargets = false
-			combatContext.actOnTargetsNodeId = nil
-
-			pg.global.abilityMgr.multiTargetInfoPool:returnObject(multiTargetsInfo)
-			Vector3.returnToPool(center)
-			Quaternion.returnToPool(rot)
-
-			return false
-		end
-
-		combatContext.multiTargetsInfo = multiTargetsInfo
-		combatContext.targetIndex = idx
-
-		local conditionTypes = self:getConditionTypes(combatContext, actionData)
-		local maxRange
-
-		combatContext.ignoreMiss = actionData.ignoreMiss
-
-		center:Copy(overrideCenterPos or ownerEntity:getPosition())
-		rot:Copy(overrideRot or ownerEntity:getRotation())
-
-		if overrideCenterPos == nil and not CombatActionTool.parsePosition(combatContext, multiTargetsInfo.center, center) and actionData.noTargetOffsetXYZ then
-			local noTargetOffsetXYZ = actionData.noTargetOffsetXYZ
-
-			CombatActionTool.translatePointOffsetXYZ(center, ownerEntity:getPosition(), ownerEntity:getRotation(), noTargetOffsetXYZ[1] * scale, noTargetOffsetXYZ[2] * scale, noTargetOffsetXYZ[3] * scale)
-
-			local dist = Vector3.Distance(center, ownerEntity:getPosition())
-
-			maxRange = dist + multiTargetsInfo.maxRange + 5
-
-			if overrideRot == nil and actionData.noTargetOffsetRotation then
-				CombatActionTool.applyOffsetRotation(rot, actionData.noTargetOffsetRotation)
-			end
-		else
-			local dist = Vector3.Distance(center, ownerEntity:getPosition())
-
-			maxRange = dist + multiTargetsInfo.maxRange + 5
-
-			if overrideRot == nil then
-				CombatActionTool.parseRotationFromTo(combatContext, multiTargetsInfo.rotFrom, multiTargetsInfo.rotTo, rot)
-
-				local offsetXYZ = multiTargetsInfo.offsetXYZ
-
-				CombatActionTool.translatePointOffsetXYZ(center, center, rot, offsetXYZ[1] * scale, offsetXYZ[2] * scale, offsetXYZ[3] * scale)
-				CombatActionTool.applyOffsetRotation(rot, multiTargetsInfo.offsetRotation)
-			end
-		end
-
-		if ownerEntity.authority ~= Const.AUTHORITY_SIMULATED_PROXY or AbilityUtils.isServerPuppetCreation(ownerEntity) then
-			if pg.component == "client" then
-				self:actOnActors(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, actionData, center, rot, maxRange, tgt)
-			else
-				local serverHitTargetInfoList = self:actOnActors(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, actionData, center, rot, maxRange, tgt)
-
-				ownerEntity:waitOrTriggerClientNotifyHit(actionData, tgt, combatContext, serverHitTargetInfoList)
-			end
-		end
-
-		if pg.component == "client" then
-			self:actOnVoxel(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, center, rot, maxRange)
+	if not CombatActionTool.parseMultiTargetInfo(pg.global.abilityMgr, targetData, multiTargetsInfo, scale, combatContext) then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			CombatLogger.error("@jqj parseMultiTargetInfo failed")
 		end
 
 		combatContext.multiTargetsInfo = nil
-		combatContext.targetIndex = nil
+		combatContext.inActOnTargets = false
+		combatContext.actOnTargetsNodeId = nil
 
-		local cacheCenterDataIndex = (idx - 1) * 3
+		pg.global.abilityMgr.multiTargetInfoPool:returnObject(multiTargetsInfo)
+		Vector3.returnToPool(center)
+		Quaternion.returnToPool(rot)
 
-		for ci = 1, 3 do
-			centerData[cacheCenterDataIndex + ci] = center[ci]
+		return false
+	end
+
+	combatContext.multiTargetsInfo = multiTargetsInfo
+
+	local conditionTypes = self:getConditionTypes(combatContext, actionData)
+	local maxRange
+
+	combatContext.ignoreMiss = actionData.ignoreMiss
+
+	center:Copy(overrideCenterPos or ownerEntity:getPosition())
+	rot:Copy(overrideRot or ownerEntity:getRotation())
+
+	if overrideCenterPos == nil and not CombatActionTool.parsePosition(combatContext, multiTargetsInfo.center, center) and actionData.noTargetOffsetXYZ then
+		local noTargetOffsetXYZ = actionData.noTargetOffsetXYZ
+
+		CombatActionTool.translatePointOffsetXYZ(center, ownerEntity:getPosition(), ownerEntity:getRotation(), noTargetOffsetXYZ[1] * scale, noTargetOffsetXYZ[2] * scale, noTargetOffsetXYZ[3] * scale)
+
+		local dist = Vector3.Distance(center, ownerEntity:getPosition())
+
+		maxRange = dist + multiTargetsInfo.maxRange + 5
+
+		if overrideRot == nil and actionData.noTargetOffsetRotation then
+			CombatActionTool.applyOffsetRotation(rot, actionData.noTargetOffsetRotation)
 		end
+	else
+		local dist = Vector3.Distance(center, ownerEntity:getPosition())
 
-		local cacheRotDataIndex = (idx - 1) * 4
+		maxRange = dist + multiTargetsInfo.maxRange + 5
 
-		for ri = 1, 4 do
-			rotData[cacheRotDataIndex + ri] = rot[ri]
+		if overrideRot == nil then
+			CombatActionTool.parseRotationFromTo(combatContext, multiTargetsInfo.rotFrom, multiTargetsInfo.rotTo, rot)
+
+			local offsetXYZ = multiTargetsInfo.offsetXYZ
+
+			CombatActionTool.translatePointOffsetXYZ(center, center, rot, offsetXYZ[1] * scale, offsetXYZ[2] * scale, offsetXYZ[3] * scale)
+			CombatActionTool.applyOffsetRotation(rot, multiTargetsInfo.offsetRotation)
 		end
+	end
 
-		if idx > 1 then
-			argsData = argsData or {}
-			argsData[#argsData + 1] = Utils.deepCopyTable(multiTargetsInfo.shapeArgs)
+	if ownerEntity.authority ~= Const.AUTHORITY_SIMULATED_PROXY or AbilityUtils.isServerPuppetCreation(ownerEntity) then
+		if pg.component == "client" then
+			self:actOnActors(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, actionData, center, rot, maxRange, targetData)
+		elseif ownerEntity.authority == Const.AUTHORITY_MASTER or AbilityUtils.isServerPuppetCreation(ownerEntity) then
+			local serverHitTargetInfoList = self:actOnActors(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, actionData, center, rot, maxRange, targetData)
+
+			ownerEntity:waitOrTriggerClientNotifyHit(actionData, targetData, combatContext, serverHitTargetInfoList)
 		end
+	end
+
+	if pg.component == "client" then
+		self:actOnVoxel(ownerEntity, combatContext, multiTargetsInfo, conditionTypes, center, rot, maxRange)
+	end
+
+	combatContext.multiTargetsInfo = nil
+
+	for i = 1, 3 do
+		centerData[i] = center[i]
+	end
+
+	for i = 1, 4 do
+		rotData[i] = rot[i]
 	end
 
 	Vector3.returnToPool(center)
@@ -991,7 +1000,7 @@ function CombatAction:actOnTargets(actionData, combatContext, overrideCenterPos,
 	combatContext.inActOnTargets = false
 	combatContext.actOnTargetsNodeId = nil
 
-	return true, centerData, rotData, multiTargetsInfo, argsData
+	return true, centerData, rotData, multiTargetsInfo
 end
 
 function CombatAction:actOnTargetsSpreadAnnularSector(actionData, combatContext)
@@ -1043,10 +1052,6 @@ function CombatAction:checkDistanceLess(actionData, combatContext)
 	local pointA = Vector3.GetFromPool(0, 0, 0)
 
 	if not CombatActionTool.parsePosition(combatContext, actionData.targetA, pointA) then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			CombatLogger.error("parsePosition failed targetA: ", actionData.targetA)
-		end
-
 		Vector3.returnToPool(pointA)
 
 		return false
@@ -1180,6 +1185,13 @@ function CombatAction:getCacheVal(actionData, combatContext)
 	end
 
 	local key = self:getVal(actionData.key, combatContext)
+	local event = combatContext.eventData and combatContext.eventData[AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET]
+	local snapshot = event and event.targetCacheSnapshot
+
+	if snapshot and snapshot.actorId == ownerEntity.actorId and snapshot.values[key] ~= nil then
+		return snapshot.values[key]
+	end
+
 	local val = ownerEntity.getEntityCacheVal and ownerEntity:getEntityCacheVal(key)
 
 	if val == nil then
@@ -1199,7 +1211,19 @@ function CombatAction:setCacheVal(actionData, combatContext)
 
 	local value = self:getVal(actionData.val, combatContext)
 
-	return ownerEntity.setEntityCacheVal and ownerEntity:setEntityCacheVal(actionData.key, value)
+	if not ownerEntity.setEntityCacheVal then
+		return
+	end
+
+	local result = ownerEntity:setEntityCacheVal(actionData.key, value)
+	local event = combatContext.eventData and combatContext.eventData[AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET]
+	local snapshot = event and event.targetCacheSnapshot
+
+	if snapshot and snapshot.actorId == ownerEntity.actorId and snapshot.values[actionData.key] ~= nil then
+		snapshot.values[actionData.key] = ownerEntity:getEntityCacheVal(actionData.key)
+	end
+
+	return result
 end
 
 function CombatAction:getTargetPosition(actionData, combatContext)
@@ -1710,7 +1734,11 @@ end
 function CombatAction:getProperty(actionData, combatContext)
 	local data = self:doAction(actionData.data, combatContext)
 
-	return data and data[actionData.propertyName] or nil
+	if not Utils.isTable(data) then
+		return nil
+	end
+
+	return data[actionData.propertyName] or nil
 end
 
 function CombatAction:getTableItem(actionData, combatContext)
@@ -1729,6 +1757,74 @@ function CombatAction:getTableItem(actionData, combatContext)
 	end
 
 	return nil
+end
+
+function CombatAction:robEggFilterCollectionsByQuality(actionData, combatContext)
+	local collections = self:getVal(actionData.collections, combatContext)
+	local quality = self:getVal(actionData.quality, combatContext)
+	local filtered = {}
+
+	if type(collections) ~= "table" or type(quality) ~= "number" or quality < ItemConst.ITEM_QUALITY.WHITE or quality > ItemConst.ITEM_QUALITY.RAINBOW or quality % 1 ~= 0 then
+		return filtered
+	end
+
+	for _, actorId in ipairs(collections) do
+		if type(actorId) == "number" and actorId > 0 and actorId < math.huge and actorId % 1 == 0 then
+			local collection = pg.getEntityByActorId(actorId)
+
+			if collection and collection.isCollectItem and not collection.destroyed then
+				local itemCfg = ItemUtils.getRobEggInItemConfig(collection.itemid)
+
+				if itemCfg and itemCfg.quality == quality then
+					filtered[#filtered + 1] = actorId
+				end
+			end
+		end
+	end
+
+	return filtered
+end
+
+local function sumRobEggRobItems(self, actionData, combatContext, useWeight)
+	local items = self:getVal(actionData.items, combatContext)
+
+	if not Utils.isTable(items) then
+		return 0
+	end
+
+	local total = 0
+
+	for _, item in pairs(items) do
+		if Utils.isTable(item) then
+			local itemId, count = item.itemId, item.count
+
+			if type(itemId) == "number" and itemId > 0 and itemId < math.huge and itemId % 1 == 0 and type(count) == "number" and count > 0 and count < math.huge and count % 1 == 0 then
+				local unit
+
+				if useWeight then
+					unit = ItemUtils.getRobEggItemWeight(itemId)
+				else
+					local cfg = ItemUtils.getRobEggInItemConfig(itemId)
+
+					unit = cfg and cfg.sellPrice
+				end
+
+				if type(unit) == "number" and unit >= 0 and unit < math.huge then
+					total = total + unit * count
+				end
+			end
+		end
+	end
+
+	return total
+end
+
+function CombatAction:robEggGetRobItemsValue(actionData, combatContext)
+	return sumRobEggRobItems(self, actionData, combatContext, false)
+end
+
+function CombatAction:robEggGetRobItemsWeight(actionData, combatContext)
+	return sumRobEggRobItems(self, actionData, combatContext, true)
 end
 
 function CombatAction:registerCustomEvent(actionData, combatContext)
@@ -2208,28 +2304,25 @@ end
 function CombatAction:registerReceiveBeAttackedEvent(actionData, combatContext)
 	local owner = CombatActionTool.getRegisterEventSubjectEntity(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
 	local observer = CombatActionTool.getContextObserver(combatContext)
-	local isPvpEnv = owner.space and (owner.space:isPvpEnv() or owner.space.isPlayerDuel and owner.space:isPlayerDuel())
 	local interval = actionData.interval or 0
 	local lastTriggerTime = -1
 
 	if observer then
 		local copyCombatContext = combatContext:clone()
 
-		observer:listen(owner.subject, AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, function(eventCombatContext)
+		observer:listen(owner.subject, AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, function(eventCombatContext, fromServer)
 			if actionData.includeAbilities and not actionData.includeAbilities[eventCombatContext.abilityId] then
 				return
 			end
 
-			local now = owner:getGameTime()
+			if interval > 0 then
+				local now = owner:getGameTime()
 
-			if lastTriggerTime ~= -1 and now - lastTriggerTime < interval then
-				return
-			end
+				if not fromServer and lastTriggerTime ~= -1 and now - lastTriggerTime < interval then
+					return
+				end
 
-			lastTriggerTime = now
-
-			if pg.component == "game" and isPvpEnv then
-				owner:allClientsMsgNoGC("RPC_SC_NotifyReceiveDamage", AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, eventCombatContext.actorId, eventCombatContext:getRPCDynamicInfo())
+				lastTriggerTime = now
 			end
 
 			copyCombatContext:setEventData(AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, eventCombatContext)
@@ -2338,7 +2431,17 @@ function CombatAction:getProjectileRotation(actionData, combatContext)
 end
 
 function CombatAction:getProjectileCacheVal(actionData, combatContext)
-	if combatContext:projectile() then
+	if actionData.fromEventData and ToBool(combatContext.eventData) then
+		for _, eventCombatContext in pairs(combatContext.eventData) do
+			if type(eventCombatContext) == "table" and eventCombatContext.className == "CombatContext" then
+				local projectile = eventCombatContext:projectile()
+
+				if projectile and projectile.cacheValMap[actionData.key] ~= nil then
+					return projectile.cacheValMap[actionData.key]
+				end
+			end
+		end
+	elseif combatContext:projectile() then
 		return combatContext:projectile().cacheValMap[actionData.key]
 	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
 		CombatLogger.error("getProjectileCacheVal projectile not found", actionData.key)
@@ -2366,6 +2469,25 @@ function CombatAction:setProjectileCacheVal(actionData, combatContext)
 		local val = self:getVal(actionData.val, combatContext)
 
 		projectile.cacheValMap[actionData.key] = val
+
+		if pg.component == "game" then
+			local ownerEntity = projectile.owner
+
+			if ownerEntity and ownerEntity.authority == Const.AUTHORITY_MASTER then
+				local cacheData = TablePool.getTable()
+
+				cacheData.cacheVal = val
+
+				local valueMeta = getmetatable(val)
+
+				if valueMeta == Vector2 or valueMeta == Vector3 or valueMeta == Quaternion then
+					cacheData.valueType = valueMeta.class
+				end
+
+				ownerEntity:allClientsMsgNoGC("RPC_SC_SetProjectileCacheVal", projectile.instanceId, actionData.key, cacheData)
+				TablePool.returnTable(cacheData)
+			end
+		end
 
 		return true
 	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
@@ -2593,14 +2715,18 @@ function CombatAction:isPuppetLabel(actionData, combatContext)
 end
 
 function CombatAction:addEntityTimer(actionData, combatContext)
-	local owner = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+	local target = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
 
-	if not owner then
+	if not target or not target.entityTimer then
+		CombatActionTool.logDebug(combatContext, actionData, "addEntityTimer target has no entity timer", actionData.target)
+
 		return
 	end
 
-	if owner.abilityTimerMap[actionData.key] ~= nil then
-		CombatActionTool.logError(combatContext, actionData, "addEntityTimer key repeat", actionData.key)
+	local owner = CombatActionTool.getOwnerEntity(combatContext)
+
+	if not owner then
+		return
 	end
 
 	if owner.consumeAbilityItemCost and not owner:consumeAbilityItemCost(combatContext.castingCombatContextId) then
@@ -2608,6 +2734,11 @@ function CombatAction:addEntityTimer(actionData, combatContext)
 	end
 
 	local key = self:getVal(actionData.key, combatContext) or combatContext.BPName
+
+	if target.abilityTimerMap[key] ~= nil then
+		CombatActionTool.logDebug(combatContext, actionData, "addEntityTimer key repeat", key)
+	end
+
 	local duration = self:getVal(actionData.duration, combatContext)
 	local copyCombatContext = CombatContext.clone(combatContext)
 
@@ -2615,8 +2746,12 @@ function CombatAction:addEntityTimer(actionData, combatContext)
 		owner:addCombatContextRefCnt(combatContext)
 	end
 
-	local timerId = owner.addEntityTimer and owner:addEntityTimer(duration, function()
-		owner.abilityTimerMap[key] = nil
+	local timerId
+
+	timerId = target:addEntityTimer(duration, function()
+		if target.abilityTimerMap[key] == timerId then
+			target.abilityTimerMap[key] = nil
+		end
 
 		self:doActions(actionData, copyCombatContext)
 
@@ -2624,6 +2759,8 @@ function CombatAction:addEntityTimer(actionData, combatContext)
 			owner:returnCombatContext(combatContext)
 		end
 	end)
+	target.entityTimer.tasks[timerId].combatContext = combatContext
+	target.abilityTimerMap[key] = timerId
 
 	if owner.disableReturnAbilityConsumes then
 		owner:disableReturnAbilityConsumes(combatContext.id)
@@ -2632,25 +2769,21 @@ function CombatAction:addEntityTimer(actionData, combatContext)
 	if owner.addCastAbilitySp then
 		owner:addCastAbilitySp(combatContext.id)
 	end
-
-	owner.abilityTimerMap[key] = timerId
 end
 
 function CombatAction:removeEntityTimer(actionData, combatContext)
-	local owner = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+	local target = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
 
-	if not owner then
+	if not target or not target.abilityTimerMap then
 		return
 	end
 
-	if owner.abilityTimerMap[actionData.key] ~= nil then
-		if owner.removeEntityTimer then
-			owner:removeEntityTimer(owner.abilityTimerMap[actionData.key])
-		end
+	local timerId = target.abilityTimerMap[actionData.key]
 
-		if owner.returnCombatContext then
-			owner:returnCombatContext(combatContext)
-		end
+	if timerId then
+		target.abilityTimerMap[actionData.key] = nil
+
+		target:removeEntityTimer(timerId)
 	end
 end
 
@@ -2698,6 +2831,33 @@ end
 function CombatAction:sub(actionData, combatContext)
 	local lValue = self:getVal(actionData.lValue, combatContext) or 0
 	local rValue = self:getVal(actionData.rValue, combatContext) or 0
+	local lType, rType = type(lValue), type(rValue)
+	local lClass = lType == "table" and lValue.class
+	local rClass = rType == "table" and rValue.class
+
+	if lClass == "Vector3" or lClass == "Quaternion" then
+		lType = lClass
+	end
+
+	if rClass == "Vector3" or rClass == "Quaternion" then
+		rType = rClass
+	end
+
+	if lType ~= rType then
+		CombatActionTool.logError(combatContext, actionData, "sub operand type mismatch (lValue, rValue)", lType, rType)
+
+		local defaultType = (lType == "Vector3" or lType == "Quaternion") and lType or rType
+
+		if defaultType == "Vector3" then
+			local zero = Vector3(0, 0, 0)
+
+			return zero
+		elseif defaultType == "Quaternion" then
+			return Quaternion.identity
+		end
+
+		return 0
+	end
 
 	return lValue - rValue
 end
@@ -2882,6 +3042,9 @@ function CombatAction:registerCheckEnclosedRegionEvent(actionData, combatContext
 
 	local copyActionData = Utils.deepCopyTable(actionData)
 	local timerKey = AbilityConst.COMBAT_EVENT_ON_SKILL_MOVE_PATH_ENCLOSED
+
+	copyActionData.target = nil
+
 	local copyCombatContext = combatContext:clone()
 
 	observer:listen(targetEntity.subject, AbilityConst.COMBAT_EVENT_ON_SKILL_MOVE_PATH_ENCLOSED, function(combatHitResults)
@@ -3068,7 +3231,11 @@ function CombatAction:isInBurrow(actionData, combatContext)
 
 	local isInBurrow = targetEntity:BURROW_ST()
 
-	return isNot and not isInBurrow or isInBurrow
+	if isNot then
+		return not isInBurrow
+	end
+
+	return isInBurrow
 end
 
 function CombatAction:addTimerByTargetActorId(actionData, combatContext)
@@ -3249,7 +3416,11 @@ function CombatAction:isInCombat(actionData, combatContext)
 
 	local isInCombat = targetEntity:isInCombat()
 
-	return isNot and not isInCombat or isInCombat
+	if isNot then
+		return not isInCombat
+	end
+
+	return isInCombat
 end
 
 function CombatAction:checkGenderDifference(actionData, combatContext)
@@ -3353,9 +3524,15 @@ function CombatAction:registerRePressSkillSlot(actionData, combatContext)
 
 	if time == nil then
 		if combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_BUFF then
-			endTime = combatContext:buff().buffData.expiredTime
+			endTime = registerTime + combatContext:buff():getRemainingTime()
 		elseif combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_TIMELINE then
 			local timeline = combatContext:timeline()
+
+			if not timeline then
+				CombatActionTool.logError(combatContext, actionData, "timeline not found")
+
+				return false
+			end
 
 			endTime = timeline:getRemainingTime() + registerTime
 		else
@@ -3371,6 +3548,7 @@ function CombatAction:registerRePressSkillSlot(actionData, combatContext)
 
 	local copyCombatContext = combatContext:clone()
 	local noTriggerTime = actionData.noTriggerTime
+	local triggerStartTime = noTriggerTime and noTriggerTime > 0 and registerTime + noTriggerTime or nil
 	local overrideTagId = actionData.overrideTagId
 
 	abilityObject:getObserver():listen(owner.subject, AbilityConst.COMBAT_EVENT_ON_RE_PRESS_SKILL_SLOT, function(pressAbilityId)
@@ -3406,7 +3584,7 @@ function CombatAction:registerRePressSkillSlot(actionData, combatContext)
 	end)
 
 	if owner.setRePressAbilitySlotInfo then
-		owner:setRePressAbilitySlotInfo(abilityId, endTime, not ToBool(actionData.notShowCountDown))
+		owner:setRePressAbilitySlotInfo(abilityId, endTime, not ToBool(actionData.notShowCountDown), triggerStartTime)
 	end
 
 	if overrideTagId ~= nil and owner.notifyOverrideTagChange then
@@ -3873,7 +4051,7 @@ function CombatAction:burrow(actionData, combatContext)
 	local switchBurrowStateTime = actionData.switchBurrowStateTime
 
 	if switchBurrowStateTime then
-		ownerEntity:addTimer(switchBurrowStateTime, function()
+		ownerEntity:addTimeDilationTimer(switchBurrowStateTime, function()
 			if ownerEntity.characterState == CharacterStateConst.SNEAKIN then
 				ownerEntity.considerAsBurrowST = true
 			end
@@ -4314,9 +4492,19 @@ function CombatAction:registerPostAttackEvent(actionData, combatContext)
 	end
 
 	local owner = CombatActionTool.getRegisterEventSubjectEntity(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local onlyFirstReceive = ToBool(actionData.onlyFirstReceive)
 	local copyCombatContext = combatContext:clone()
+	local recivedContextMap = {}
 
 	abilityObject:getObserver():listen(owner.subject, AbilityConst.COMBAT_EVENT_ON_POST_ATTACK, function(eventCombatContext)
+		if onlyFirstReceive then
+			if recivedContextMap[eventCombatContext.castingCombatContextId] then
+				return
+			end
+
+			recivedContextMap[eventCombatContext.castingCombatContextId] = true
+		end
+
 		copyCombatContext:setEventData(AbilityConst.COMBAT_EVENT_ON_POST_ATTACK, eventCombatContext)
 		self:doActions(actionData, copyCombatContext)
 		copyCombatContext:clearEventData(AbilityConst.COMBAT_EVENT_ON_POST_ATTACK)
@@ -4334,17 +4522,10 @@ function CombatAction:getEventPostAttackTarget(actionData, combatContext)
 end
 
 function CombatAction:getHitImpulseDir(actionData, combatContext)
-	local timeline = combatContext:timeline()
+	local params = combatContext:getHitActionTimelineParam()
+	local direction = params and params.impulseDir or Vector3(0, 0, 0)
 
-	if not timeline then
-		return Vector3(0, 0, 0)
-	end
-
-	if timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT then
-		return timeline.timelineParams.hitParams.impulseDir or Vector3(0, 0, 0)
-	end
-
-	return Vector3(0, 0, 0)
+	return direction
 end
 
 function CombatAction:createFollowingPhantom(actionData, combatContext, callback, ent)
@@ -4737,10 +4918,6 @@ function CombatAction:registerReceiveDamageEvent(actionData, combatContext)
 		local copyCombatContext = combatContext:clone()
 
 		observer:listen(targetEntity.subject, eventName, function(eventCombatContext)
-			if pg.component == "game" then
-				targetEntity:allClientsMsgNoGC("RPC_SC_NotifyReceiveDamage", eventName, eventCombatContext.actorId, eventCombatContext:getRPCDynamicInfo())
-			end
-
 			copyCombatContext:setEventData(eventName, eventCombatContext)
 			self:doActions(actionData, copyCombatContext)
 			copyCombatContext:clearEventData(eventName)
@@ -4873,7 +5050,11 @@ function CombatAction:isInSpecialDefenseST(actionData, combatContext)
 
 	local isInSpecialDefenseST = targetEntity:SPECIAL_DEFENSE_ST()
 
-	return isNot and not isInSpecialDefenseST or isInSpecialDefenseST
+	if isNot then
+		return not isInSpecialDefenseST
+	end
+
+	return isInSpecialDefenseST
 end
 
 function CombatAction:reboundDash(actionData, combatContext)
@@ -4918,7 +5099,7 @@ end
 function CombatAction:hasShield(actionData, combatContext)
 	local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
 
-	if not targetEntity then
+	if not targetEntity or not targetEntity.shieldDataList then
 		return false
 	end
 
@@ -4983,10 +5164,6 @@ function CombatAction:getDistanceBetweenTarget(actionData, combatContext)
 	local pointA = Vector3.GetFromPool(0, 0, 0)
 
 	if not CombatActionTool.parsePosition(combatContext, actionData.targetA, pointA) then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			CombatLogger.error("parsePosition failed targetA: ", actionData.targetA)
-		end
-
 		Vector3.returnToPool(pointA)
 
 		return 0
@@ -4995,10 +5172,6 @@ function CombatAction:getDistanceBetweenTarget(actionData, combatContext)
 	local pointB = Vector3.GetFromPool(0, 0, 0)
 
 	if not CombatActionTool.parsePosition(combatContext, actionData.targetB, pointB) then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			CombatLogger.error("parsePosition failed targetB: ", actionData.targetB)
-		end
-
 		Vector3.returnToPool(pointA)
 		Vector3.returnToPool(pointB)
 
@@ -5743,7 +5916,7 @@ function CombatAction:registerAddBuffOnTargetEvent(actionData, combatContext)
 	local needCheckTemplateId = ToBool(buffTemplateIds)
 	local onlyCheckNewBuff = actionData.onlyCheckNewBuff
 
-	observer:listen(targetEntity.subject, AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET, function(combatContext, targetActorId, buffTemplateId, isNewAdd)
+	observer:listen(targetEntity.subject, AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET, function(combatContext, targetActorId, buffTemplateId, isNewAdd, targetCacheSnapshot)
 		if onlyCheckNewBuff and not isNewAdd then
 			return
 		end
@@ -5764,13 +5937,35 @@ function CombatAction:registerAddBuffOnTargetEvent(actionData, combatContext)
 			return
 		end
 
-		copyCombatContext:setEventData(AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET, {
+		local notificationContext = copyCombatContext
+		local previousEvent = notificationContext.eventData and notificationContext.eventData[AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET]
+		local snapshot
+
+		if targetCacheSnapshot then
+			snapshot = {
+				actorId = targetCacheSnapshot.actorId,
+				values = {}
+			}
+
+			for key, value in pairs(targetCacheSnapshot.values) do
+				snapshot.values[key] = value
+			end
+		end
+
+		notificationContext:setEventData(AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET, {
 			eventCombatContext = combatContext,
 			targetActorId = targetActorId,
-			buffTemplateId = buffTemplateId
+			buffTemplateId = buffTemplateId,
+			targetCacheSnapshot = snapshot
 		})
-		self:doActions(actionData, copyCombatContext)
-		copyCombatContext:clearEventData(AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET)
+
+		local ok, err = pcall(self.doActions, self, actionData, notificationContext)
+
+		notificationContext:setEventData(AbilityConst.COMBAT_EVENT_ON_ADD_BUFF_ON_TARGET, previousEvent)
+
+		if not ok then
+			error(err, 0)
+		end
 	end)
 
 	return true
@@ -5880,9 +6075,9 @@ function CombatAction:searchEntity(actionData, combatContext)
 	local checkValidPlayer = actionData.checkValidPlayer
 
 	if actionData.isRandom == true then
-		ent = AbilityUtils.searchRandomEntity(ownerEntity, radius, actionData.relation, heightDown, heightUp, actionData.filterCondition, actionData.checkValidLock, combatContext, checkValidPlayer)
+		ent = AbilityUtils.searchRandomEntity(ownerEntity, radius, actionData.relation, heightDown, heightUp, actionData.filterCondition, actionData.checkValidLock, combatContext, checkValidPlayer, actionData.searchInteractor)
 	else
-		ent = AbilityUtils.searchClosestEntity(ownerEntity, radius, actionData.relation, heightDown, heightUp, actionData.filterCondition, actionData.checkValidLock, combatContext, checkValidPlayer)
+		ent = AbilityUtils.searchClosestEntity(ownerEntity, radius, actionData.relation, heightDown, heightUp, actionData.filterCondition, actionData.checkValidLock, combatContext, checkValidPlayer, actionData.searchInteractor)
 	end
 
 	return ent and ent.actorId or 0
@@ -6340,6 +6535,12 @@ function CombatAction:registerPetEnterControlEvent(actionData, combatContext)
 end
 
 function CombatAction:registerPawnMovedDistanceReachThresholdEvent(actionData, combatContext)
+	local eventName = actionData.eventName
+
+	if not eventName then
+		return false
+	end
+
 	local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER))
 
 	if not targetEntity then
@@ -6362,41 +6563,111 @@ function CombatAction:registerPawnMovedDistanceReachThresholdEvent(actionData, c
 		return false
 	end
 
-	targetEntity:setEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD, {
-		hasMovedDistance = 0,
-		threshold = actionData.threshold,
-		onlyConsiderXZ = actionData.onlyConsiderXZ
-	})
+	local threshold = actionData.threshold
+	local onlyConsiderXZ = actionData.onlyConsiderXZ == true
+	local distanceMode = onlyConsiderXZ and AbilityConst.PAWN_MOVED_DISTANCE_MODE_XZ or AbilityConst.PAWN_MOVED_DISTANCE_MODE_XYZ
+	local eventDataMap = targetEntity:getEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
+	local distanceModeEventDataMap = eventDataMap and eventDataMap[threshold]
+	local eventData = distanceModeEventDataMap and distanceModeEventDataMap[distanceMode]
+
+	if not eventData then
+		eventData = TablePool.getTable()
+
+		if not eventDataMap then
+			eventDataMap = TablePool.getTable()
+			eventDataMap.eventDataList = ListPool.getList()
+
+			targetEntity:setEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD, eventDataMap)
+
+			if not Utils.checkClient() and targetEntity.enablePawnMovedDistancePositionCheck then
+				targetEntity:enablePawnMovedDistancePositionCheck()
+			end
+		end
+
+		if not distanceModeEventDataMap then
+			distanceModeEventDataMap = TablePool.getTable()
+			eventDataMap[threshold] = distanceModeEventDataMap
+		end
+
+		local eventDataList = eventDataMap.eventDataList
+
+		eventDataList[#eventDataList + 1] = eventData
+		eventData.eventName = eventName
+		eventData.threshold = threshold
+		eventData.onlyConsiderXZ = onlyConsiderXZ
+		eventData.hasMovedDistance = 0
+		eventData.refCount = 0
+		distanceModeEventDataMap[distanceMode] = eventData
+	end
+
+	eventData.refCount = eventData.refCount + 1
 
 	local copyCombatContext = combatContext:clone()
 
-	observer:listen(targetEntity.subject, AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD, function()
+	observer:listen(targetEntity.subject, eventData.eventName, function()
 		self:doActions(actionData, copyCombatContext)
-	end)
+	end, function()
+		local currentEventDataMap = targetEntity:getEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
 
-	if Utils.checkClient() and not Utils.isServerPuppet(targetEntity) then
-		local func = targetEntity.DC_OnKCCMove
+		if not currentEventDataMap then
+			return
+		end
 
-		if func then
-			targetEntity.onKCCMovedAbilityRefCnt = (targetEntity.onKCCMovedAbilityRefCnt or 0) + 1
+		local currentDistanceModeEventDataMap = currentEventDataMap[threshold]
 
-			local eModel = targetEntity.eModel
+		if not currentDistanceModeEventDataMap then
+			return
+		end
 
-			if eModel.onKCCMoved == nil then
-				function eModel.onKCCMoved(velocity)
-					func(targetEntity, velocity)
+		local currentEventData = currentDistanceModeEventDataMap[distanceMode]
+
+		if currentEventData ~= eventData then
+			return
+		end
+
+		currentEventData.refCount = currentEventData.refCount - 1
+
+		local hasEventData = true
+
+		if currentEventData.refCount <= 0 then
+			currentDistanceModeEventDataMap[distanceMode] = nil
+
+			local eventDataList = currentEventDataMap.eventDataList
+
+			for i = 1, #eventDataList do
+				if eventDataList[i] == currentEventData then
+					table.remove(eventDataList, i)
+
+					break
 				end
 			end
 
-			abilityObject:addExitCallback(function()
-				targetEntity.onKCCMovedAbilityRefCnt = math.max(targetEntity.onKCCMovedAbilityRefCnt - 1, 0)
+			hasEventData = #eventDataList > 0
 
-				if not targetEntity.beControlled and targetEntity.onKCCMovedAbilityRefCnt == 0 then
-					eModel.onKCCMoved = nil
-				end
-			end)
+			TablePool.returnTable(currentEventData)
 		end
-	end
+
+		if not next(currentDistanceModeEventDataMap) then
+			currentEventDataMap[threshold] = nil
+
+			TablePool.returnTable(currentDistanceModeEventDataMap)
+		end
+
+		if not hasEventData then
+			if not Utils.checkClient() and targetEntity.disablePawnMovedDistancePositionCheck then
+				targetEntity:disablePawnMovedDistancePositionCheck()
+			end
+
+			targetEntity:setEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD, nil)
+
+			local eventDataList = currentEventDataMap.eventDataList
+
+			currentEventDataMap.eventDataList = nil
+
+			ListPool.returnList(eventDataList)
+			TablePool.returnTable(currentEventDataMap)
+		end
+	end)
 end
 
 function CombatAction:getLevel(actionData, combatContext)
@@ -6492,6 +6763,12 @@ function CombatAction:checkReceiveProjectileAttack(actionData, combatContext)
 	end
 
 	return false
+end
+
+function CombatAction:isEntityExist(actionData, combatContext)
+	local actorId = self:getVal(actionData.actorId, combatContext)
+
+	return type(actorId) == "number" and actorId ~= 0 and pg.getEntityByActorId(actorId) ~= nil
 end
 
 function CombatAction:isTargetAlive(actionData, combatContext)
@@ -6707,6 +6984,9 @@ function CombatAction:setCombatActionTimeline(actionData, combatContext)
 			targetEntity:serverMsgNoGC("RPC_CS_SetCombatActionTimeline", combatActionTimelineParam, combatContext.id, combatContext.nodeStack or {})
 		else
 			targetEntity:allClientsMsgNoGC("RPC_SC_SetCombatActionTimeline", realTimelineId, realPlayRate, combatActionTimelineParam)
+
+			combatActionTimelineParam.skillDamageCalcModifier = combatContext.skillDamageCalcModifier
+			combatActionTimelineParam.curEpCost = combatContext.curEpCost
 		end
 	end
 
@@ -7619,10 +7899,18 @@ function CombatAction:getCombatContextAbilityId(actionData, combatContext)
 			return false
 		end
 
-		return eventCombatContext.abilityId or 0
+		combatContext = eventCombatContext
 	end
 
-	return combatContext.abilityId or 0
+	local abilityId = combatContext.abilityId or 0
+
+	if actionData.useFatherAbilityId then
+		local castEntity = CombatActionTool.getCasterEnt(combatContext) or pg.getEntityByActorId(combatContext.actorId)
+
+		return CombatActionTool.findFatherAbilityId(castEntity, abilityId) or abilityId
+	end
+
+	return abilityId
 end
 
 function CombatAction:checkAbilityAttackType(actionData, combatContext)
@@ -7672,7 +7960,7 @@ function CombatAction:registerAbilityBackswingForAbilityIds(actionData, combatCo
 	local timer
 
 	if duration and duration > 0 then
-		timer = ownerEntity:addTimer(duration, function()
+		timer = ownerEntity:addTimeDilationTimer(duration, function()
 			Lume.clear(ownerEntity.cancelAbilityByAbilityIdList)
 		end)
 	end
@@ -7687,7 +7975,7 @@ function CombatAction:registerAbilityBackswingForAbilityIds(actionData, combatCo
 		Lume.clear(ownerEntity.cancelAbilityByAbilityIdList)
 
 		if timer then
-			ownerEntity:removeTimer(timer)
+			ownerEntity:removeTimeDilationTimer(timer)
 		end
 	end)
 
@@ -8253,7 +8541,9 @@ function CombatAction:fastforwardTimeline(actionData, combatContext)
 			return false
 		end
 
-		ownerEntity:serverMsgNoGC("RPC_CS_FastForwardTimeline", combatContext.id, combatContext.nodeStack or {}, target.actorId, timelineId, time)
+		if timeline.isPlaying and timeline.playRate > 0 then
+			ownerEntity:serverMsgNoGC("RPC_CS_FastForwardTimeline", combatContext.id, combatContext.nodeStack or {}, target.actorId, timelineId, time)
+		end
 	else
 		target:allClientsMsgNoGC("RPC_SC_FastForwardTimeline", timelineId, time)
 	end
@@ -8580,7 +8870,7 @@ function CombatAction:registerAbilityDisableReturnEvent(actionData, combatContex
 	local copyCombatContext = combatContext:clone()
 
 	abilityObject:getObserver():listen(target.subject, AbilityConst.COMBAT_EVENT_ON_ABILITY_DISABLE_RETURN, function(eventCombatContext)
-		if CombatActionTool.isBlockTriggerAbilityEvent(copyCombatContext.abilityId, copyCombatContext.actorId, actionData) then
+		if CombatActionTool.isBlockTriggerAbilityEvent(eventCombatContext.abilityId, eventCombatContext.actorId, actionData) then
 			return
 		end
 
@@ -8602,6 +8892,19 @@ function CombatAction:getPetIntimacyLevel(actionData, combatContext)
 	local intimacy = targetEntity.actorCombatAttribute:getAttribValue(AttributeConst.fetter)
 
 	return PetIntimacyUtils.getLevelByIntimacy(intimacy)
+end
+
+function CombatAction:getRareAbilityId(actionData, combatContext)
+	local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+	local abilityId = AbilityUtils.getEquippedCoreAbilityId(targetEntity)
+
+	if abilityId == -1 then
+		return -1
+	end
+
+	local switchedId = targetEntity.switchSkillData[abilityId]
+
+	return ToBool(switchedId) and switchedId or abilityId
 end
 
 return CombatAction

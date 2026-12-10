@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72171587.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72171587.lua
 
 return {
 	schema = 1,
@@ -29,13 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
@@ -43,7 +36,21 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
 					toplogoComList = {
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true,
+						petExchange = true,
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
@@ -51,14 +58,7 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true,
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
-						petExchange = true
+						alert = true
 					}
 				}
 			},
@@ -178,9 +178,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = true,
 				setPosition = true,
-				reset = false
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -252,14 +251,14 @@ return {
 				}
 			},
 			fields = {
-				focalDistance = 175711.5,
-				fStop = 4,
-				cameraId = 72172132,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
-				openDof = false
+				openDof = false,
+				focalDistance = 175711.5,
+				fStop = 4,
+				cameraId = 72172132
 			},
 			flowIn = {
 				In = 0
@@ -285,11 +284,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 201410,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -312,8 +311,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -339,11 +338,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 201410,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -366,8 +365,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -393,11 +392,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 201410,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -420,8 +419,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -447,11 +446,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 201410,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -480,8 +479,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -506,6 +505,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},

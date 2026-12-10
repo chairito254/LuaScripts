@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\FocusTargetCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\FocusTargetCameraMode.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local CameraMode = require("GameApp.Camera.CameraMode.CameraMode")
@@ -8,25 +8,25 @@ local Class = require("Core.Framework.Class")
 local FocusTargetCameraMode = Class.OldLightClass("FocusTargetCameraMode", CameraMode)
 
 FocusTargetCameraMode.CameraPresetKey = {
-	FriendshipUp = 2,
-	PlayerInfo = 1
+	PlayerInfo = 1,
+	FriendshipUp = 2
 }
 FocusTargetCameraMode.CameraPreset = {
 	{
-		bvScreenPosX = 0.5,
 		yaw = 0,
 		pitch = 0,
 		fov = 20,
 		distance = 2.6,
-		bvScreenPosY = 0.1
+		bvScreenPosY = 0.1,
+		bvScreenPosX = 0.5
 	},
 	{
-		bvScreenPosX = 0.5,
 		yaw = 0,
 		pitch = 0,
 		fov = 30,
 		distance = 1.2,
-		bvScreenPosY = 0
+		bvScreenPosY = 0,
+		bvScreenPosX = 0.5
 	}
 }
 

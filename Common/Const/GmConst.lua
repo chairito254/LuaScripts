@@ -1,12 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GmConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\GmConst.lua
 
 local GmConst = {
 	RpcLogExclulde = {
-		RPC_CS_CharacterStateChange = true,
-		RPC_SC_Heartbeat = true,
-		RPC_CS_Heartbeat = true,
 		RPC_CS_SyncAIState = true,
-		RPC_CS_EcsUploadState = true
+		RPC_SC_Heartbeat = true,
+		RPC_CS_Heartbeat = true
 	}
 }
 

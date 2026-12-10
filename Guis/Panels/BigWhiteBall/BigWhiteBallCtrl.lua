@@ -1,7 +1,5 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BigWhiteBall\\BigWhiteBallCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BigWhiteBall\\BigWhiteBallCtrl.lua
 
-local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
-local HudDistanceConst = require("Const.HudDistanceConst")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local PetCharacterData = require("Data.pet_character_data")
@@ -10,13 +8,12 @@ local Time = require("Core.Common.Time")
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local SysConfigData = require("Data.sys_config_data")
 local Const = require("Common.Const.Const")
 local CastItemData = require("Data.cast_item_data")
 local ItemEffectData = require("Data.item_effect_data")
 local UIConst = require("Const.UIConst")
-local JoyStickDragRelay = require("Guis.Helper.JoyStickDragRelay")
 local BigWhiteBallCtrl = Class.LightClass("BigWhiteBallCtrl", UICtrl)
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local TEXT_EXIST_TIME = 3
@@ -45,7 +42,6 @@ end
 
 function BigWhiteBallCtrl:onDestroy()
 	UICtrl.onDestroy(self)
-	JoyStickDragRelay.popJoyStick(self)
 
 	local ui = pg.global.ui
 	local hudV2 = ui and ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_V2)
@@ -127,22 +123,13 @@ function BigWhiteBallCtrl:initMobileInteract()
 
 	local joystickRoot = operateUComponentRef:GetRefValue("joystickRootUWidget")
 
-	self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
-		group = HudDistanceConst.GROUPS[1]
-	})
+	self.joystick.enabled = false
+
+	LuaUIUtils.setUIViewVisible(joystickRoot, false)
+
 	self.cameraGestureGesture = operateUComponentRef:GetRefValue("cameraCtrlUWidget")
 
-	function self.joystick.luaValueChanged(x, y, z)
-		self:moveBall(x, y)
-	end
-
-	function self.cameraGestureGesture.luaDragUpdate(x, y)
-		pg.game.input:setViewAxisByFrameDeltaPixel(x, y)
-	end
-
-	function self.cameraGestureGesture.luaEndDrag()
-		pg.game.input:setViewAxisByDeltaPixel(0, 0)
-	end
+	self.cameraGestureGesture.gameObject:SetActiveEx(false)
 end
 
 function BigWhiteBallCtrl:setupKeyHintList()
@@ -161,6 +148,26 @@ function BigWhiteBallCtrl:onShow()
 	self.view.rootController:TryChangePage("MultiTerminal", 1)
 	self.view.rootController:TryChangePage("GuideLabel", 1)
 	self:setShortCurKeyVisible(false)
+	self:refreshDriveOperationVisible()
+end
+
+function BigWhiteBallCtrl:refreshDriveOperationVisible()
+	local visible = not self.holdBallEnt or not self.holdBallEnt.catching
+
+	if not visible then
+		if self.pressTimer then
+			self:killTimer(self.pressTimer)
+
+			self.pressTimer = nil
+		end
+
+		LuaUIUtils.setUIViewVisible(self.view.cDFinishTs, false)
+		LuaUIUtils.setUIViewVisible(self.view.barTime, false)
+		self:_setDriveInteractionEnabled(false)
+	end
+
+	LuaUIUtils.setUIViewVisible(self.view.keyHintList, visible)
+	LuaUIUtils.setUIViewVisible(self.view.pressCancelBtn, visible)
 end
 
 function BigWhiteBallCtrl:onHide()
@@ -205,7 +212,6 @@ function BigWhiteBallCtrl:enterBigBallCatch()
 	end, 0.1, true)
 
 	self.view.rootAnimation:Play("VX_Prefab_Hud_BigWhiteBallCtr_In")
-	JoyStickDragRelay.pushJoyStick(self, self.joystick)
 	pg.global.ui.hudV2:onSwitchBigDriveBallMode(true)
 end
 
@@ -215,8 +221,6 @@ function BigWhiteBallCtrl:exitBigBallCatch()
 	end
 
 	self.isInCatch = false
-
-	JoyStickDragRelay.popJoyStick(self)
 
 	if self.tickCatchTimer then
 		self:killTimer(self.tickCatchTimer)

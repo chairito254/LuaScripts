@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\SendAIMessageNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\SendAIMessageNode.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -38,8 +38,8 @@ function SendAIMessageNode:On_In_PortCalled(context, inputPortName)
 			AIControllerUtils.sendAIEvent(entity, "LevelMsgTrigger" .. msg, {
 				filtKey = msg
 			})
-		elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
-			self.logger:error("SendAIMessageNode entity nil. NodeId %s staticId %s msg %s", self.nodeId, staticId, msg)
+		elseif LoggerManager.checkLogger(LoggerConst.WARN) then
+			self.logger:warn("SendAIMessageNode entity nil. NodeId %s staticId %s msg %s", self.nodeId, staticId, msg)
 		end
 
 		self.flowOut_Out:call(context)

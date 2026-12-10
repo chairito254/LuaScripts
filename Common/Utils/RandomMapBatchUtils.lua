@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RandomMapBatchUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RandomMapBatchUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local SceneDataConst = require("Common.Const.SceneDataConst")
@@ -16,14 +16,15 @@ local pi = math.pi
 local cos = math.cos
 local sin = math.sin
 local sandBoxConfigType = {
-	Trap = 1,
-	NoSelect = 0,
-	KeyRoomPortal = 9,
 	Refresh = 8,
 	Monster = 5,
 	EggNest = 4,
+	Altar = 10,
+	KeyRoomPortal = 9,
 	LightSource = 3,
-	Reward = 2
+	Reward = 2,
+	Trap = 1,
+	NoSelect = 0
 }
 local RoomSceneId = 10000
 local _StockInitCacheData
@@ -46,15 +47,20 @@ local RandomMapBatchUtils = {
 	_CacheData = {},
 	_IdMap = {},
 	_AreaIdMap = {},
-	_KeyRoomPortalPositions = {}
+	_KeyRoomPortalPositions = {},
+	_AltarPositions = {}
 }
 
 RandomMapBatchUtils.scene_room_data = "scene_room_data"
 RandomMapBatchUtils.batchFullData = true
 RandomMapBatchUtils.sandBoxConfigType = sandBoxConfigType
+RandomMapBatchUtils.sandBoxTag = {
+	None = 0,
+	Underwater = 1
+}
 RandomMapBatchUtils.keyRoomPortalLevel = {
-	Entrance = 1,
-	Exit = 2
+	Exit = 2,
+	Entrance = 1
 }
 
 function RandomMapBatchUtils.isUndergroundScene(sceneId)
@@ -165,7 +171,7 @@ function RandomMapBatchUtils.getSceneSandboxCandidates(sceneId)
 		for _, sandboxId in ipairs(room.sandboxIds or EMPTY_TABLE) do
 			local conf = source[sandboxId]
 
-			if conf and conf.sandboxType ~= SandboxConst.SANDBOX_TYPE.SIMPLE and conf.sightLevel then
+			if conf and conf.sandBoxConfigType ~= sandBoxConfigType.Altar and conf.sandboxType ~= SandboxConst.SANDBOX_TYPE.SIMPLE and conf.sightLevel then
 				local position = {
 					conf.position[1],
 					conf.position[2],
@@ -236,6 +242,7 @@ function RandomMapBatchUtils.clearSceneCacheData(spaceId)
 	RandomMapBatchUtils._IdMap[spaceId] = nil
 	RandomMapBatchUtils._AreaIdMap[spaceId] = nil
 	RandomMapBatchUtils._KeyRoomPortalPositions[spaceId] = nil
+	RandomMapBatchUtils._AltarPositions[spaceId] = nil
 end
 
 function RandomMapBatchUtils.batchSceneData(sceneId, hardLv, sandboxIdsMap, spaceId)
@@ -537,6 +544,7 @@ function RandomMapBatchUtils.batchSceneDataFull(sceneId, cacheScene, roomDataMap
 
 					RandomMapBatchUtils.calculateNewPosition(rawData.position, offset, yaw)
 					RandomMapBatchUtils.offsetAreaPoints(rawData.areaPoints, offset, cosA, sinA)
+					RandomMapBatchUtils.offsetAreaAABB(rawData.areaAABB, offset, cosA, sinA)
 
 					resAreaData[newAreaId] = rawData
 
@@ -681,25 +689,25 @@ function RandomMapBatchUtils.batchSceneDataFull(sceneId, cacheScene, roomDataMap
 end
 
 local hardLvMap = {
-	Normal = 3,
-	Chaos = 6,
 	NightMare = 5,
-	Hard = 4
+	Hard = 4,
+	Normal = 3,
+	Chaos = 6
 }
 local sandBoxTrapEnum = {
-	T3 = 3,
-	T2 = 2,
 	T1 = 1,
-	T0 = 0
+	T0 = 0,
+	T3 = 3,
+	T2 = 2
 }
 local sandBoxRewardEnum = {
-	G1 = 1,
 	G0 = 0,
+	G1 = 1,
+	G2 = 2,
 	G3 = 3,
 	G4 = 4,
 	G5 = 5,
-	G6 = 6,
-	G2 = 2
+	G6 = 6
 }
 local sandBoxRewardOrder = {
 	"G6",
@@ -711,20 +719,20 @@ local sandBoxRewardOrder = {
 	"G0"
 }
 local sandBoxLightSourceEnum = {
-	L2 = 2,
 	L1 = 1,
-	L0 = 0
+	L0 = 0,
+	L2 = 2
 }
 local sandBoxMonsterEnum = {
+	M1 = 1,
+	M0 = 0,
 	M4 = 4,
 	M3 = 3,
-	M2 = 2,
-	M1 = 1,
-	M0 = 0
+	M2 = 2
 }
 local specialRewardRoomSuffixMap = {
-	uniquebuild = true,
-	uniquebulid = true
+	uniquebulid = true,
+	uniquebuild = true
 }
 
 local function isSpecialRewardRoom(roomData)
@@ -989,7 +997,7 @@ function RandomMapBatchUtils.cacheKeyRoomPortalPositions(roomDataMap, srcSandbox
 	}
 	local levels = RandomMapBatchUtils.keyRoomPortalLevel
 
-	for _, room in pairs(roomDataMap) do
+	for roomInstId, room in pairs(roomDataMap) do
 		for _, sourceSandboxId in ipairs(room.sandboxIds or EMPTY_TABLE) do
 			local data = srcSandboxData[sourceSandboxId]
 
@@ -999,6 +1007,8 @@ function RandomMapBatchUtils.cacheKeyRoomPortalPositions(roomDataMap, srcSandbox
 					data.position[2],
 					data.position[3]
 				}
+
+				position.staticId = RandomMapBatchUtils.queryId(roomInstId, sourceSandboxId)
 
 				RandomMapBatchUtils.calculateNewPosition(position, room.position or {
 					0,
@@ -1029,10 +1039,77 @@ function RandomMapBatchUtils.getKeyRoomPortalPositions(spaceId)
 				table.insert(result[level], {
 					position[1],
 					position[2],
-					position[3]
+					position[3],
+					staticId = position.staticId
 				})
 			end
 		end
+	end
+
+	return result
+end
+
+function RandomMapBatchUtils.cacheAltarPositions(roomDataMap, srcSandboxData, spaceId)
+	local srcSpawnerData = RandomMapBatchUtils.getSceneData(SceneDataConst.scene_spawner_data, nil, spaceId)
+	local srcEntityData = RandomMapBatchUtils.getSceneData(SceneDataConst.scene_entity_data, nil, spaceId)
+	local positions = {}
+
+	for _, room in pairs(roomDataMap) do
+		local yaw = room.yaw or 0
+		local collectedEntityIds = {}
+
+		for _, sourceSandboxId in ipairs(room.sandboxIds or EMPTY_TABLE) do
+			local data = srcSandboxData[sourceSandboxId]
+
+			if data and data.sandBoxConfigType == sandBoxConfigType.Altar then
+				for _, spawnerId in ipairs(data.spawners or EMPTY_TABLE) do
+					local spawner = srcSpawnerData[spawnerId] or EMPTY_TABLE
+
+					for _, group in ipairs(spawner.spawnGroups or EMPTY_TABLE) do
+						for _, entityId in ipairs(group.spawnIds or EMPTY_TABLE) do
+							local entity = srcEntityData[entityId]
+
+							if not collectedEntityIds[entityId] and entity and entity.position and #entity.position >= 3 then
+								local position = {
+									entity.position[1],
+									entity.position[2],
+									entity.position[3]
+								}
+
+								RandomMapBatchUtils.calculateNewPosition(position, room.position or {
+									0,
+									0,
+									0
+								}, yaw)
+
+								position.yaw = ((entity.yaw or 0) + yaw) % 360
+								positions[#positions + 1] = position
+								collectedEntityIds[entityId] = true
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if spaceId ~= nil then
+		RandomMapBatchUtils._AltarPositions[spaceId] = positions
+	end
+
+	return positions
+end
+
+function RandomMapBatchUtils.getAltarPositions(spaceId)
+	local result = {}
+
+	for _, position in ipairs(RandomMapBatchUtils._AltarPositions[spaceId] or EMPTY_TABLE) do
+		result[#result + 1] = {
+			position[1],
+			position[2],
+			position[3],
+			yaw = position.yaw or 0
+		}
 	end
 
 	return result
@@ -1074,7 +1151,7 @@ function RandomMapBatchUtils.filterSandbox(roomDataMap, srcSandboxData, hardLv, 
 				end
 
 				table.insert(roomInstToSandboxMap[roomInstId].other, sandboxId)
-			elseif boxConfigType ~= sandBoxConfigType.KeyRoomPortal then
+			elseif boxConfigType ~= sandBoxConfigType.KeyRoomPortal and boxConfigType ~= sandBoxConfigType.Altar then
 				if not roomInstToSandboxMap[roomInstId][boxConfigType] then
 					roomInstToSandboxMap[roomInstId][boxConfigType] = {}
 				end
@@ -1154,7 +1231,9 @@ function RandomMapBatchUtils.filterSandbox(roomDataMap, srcSandboxData, hardLv, 
 				resRoomSandBoxMap[roomInsId] = {}
 			end
 
-			table.insert(resRoomSandBoxMap[roomInsId], eggNest[1])
+			for _, sandboxId in ipairs(eggNest) do
+				table.insert(resRoomSandBoxMap[roomInsId], sandboxId)
+			end
 		end
 	end
 
@@ -1270,7 +1349,9 @@ function RandomMapBatchUtils.filterSandbox(roomDataMap, srcSandboxData, hardLv, 
 						resRoomSandBoxMap[roomInstId] = {}
 					end
 
-					table.insert(resRoomSandBoxMap[roomInstId], light[1])
+					for _, sandboxId in ipairs(light) do
+						table.insert(resRoomSandBoxMap[roomInstId], sandboxId)
+					end
 				end
 			end
 		end
@@ -1289,6 +1370,7 @@ function RandomMapBatchUtils.filterSandbox(roomDataMap, srcSandboxData, hardLv, 
 	end
 
 	RandomMapBatchUtils.cacheKeyRoomPortalPositions(roomDataMap, srcSandboxData, spaceId)
+	RandomMapBatchUtils.cacheAltarPositions(roomDataMap, srcSandboxData, spaceId)
 
 	return resRoomSandBoxMap
 end
@@ -1335,6 +1417,23 @@ function RandomMapBatchUtils.getRefreshSandboxesByMonsterLevels(spaceId, monster
 					table.insert(result, sandboxId)
 				end
 			end
+		end
+	end
+
+	return result
+end
+
+function RandomMapBatchUtils.getSandboxIdsByTag(spaceId, tag)
+	local result = {}
+	local cacheScene = RandomMapBatchUtils._CacheData[spaceId]
+
+	if not cacheScene then
+		return result
+	end
+
+	for sandboxId, data in pairs(cacheScene[SceneDataConst.scene_sandbox_data] or EMPTY_TABLE) do
+		if (data.sandBoxTag or RandomMapBatchUtils.sandBoxTag.None) == tag then
+			result[#result + 1] = sandboxId
 		end
 	end
 
@@ -1437,7 +1536,9 @@ function RandomMapBatchUtils.deploy(resRoomSandBoxMap, roomInsId, roomInstToSand
 		local tmpReward = roomInstToSandboxMap[roomInsId][sandBoxConfigType.Reward][rewardLevel]
 
 		if tmpReward and #tmpReward > 0 then
-			table.insert(resRoomSandBoxMap[roomInsId], tmpReward[1])
+			for _, sandboxId in ipairs(tmpReward) do
+				table.insert(resRoomSandBoxMap[roomInsId], sandboxId)
+			end
 		end
 	end
 
@@ -1454,7 +1555,9 @@ function RandomMapBatchUtils.deploy(resRoomSandBoxMap, roomInsId, roomInstToSand
 		local tempMonster = roomInstToSandboxMap[roomInsId][sandBoxConfigType.Monster][monsterType]
 
 		if tempMonster and #tempMonster > 0 then
-			table.insert(resRoomSandBoxMap[roomInsId], tempMonster[1])
+			for _, sandboxId in ipairs(tempMonster) do
+				table.insert(resRoomSandBoxMap[roomInsId], sandboxId)
+			end
 		end
 	end
 
@@ -1464,7 +1567,9 @@ function RandomMapBatchUtils.deploy(resRoomSandBoxMap, roomInsId, roomInstToSand
 		local tempTrap = roomInstToSandboxMap[roomInsId][sandBoxConfigType.Trap][trapType]
 
 		if tempTrap and #tempTrap > 0 then
-			table.insert(resRoomSandBoxMap[roomInsId], tempTrap[1])
+			for _, sandboxId in ipairs(tempTrap) do
+				table.insert(resRoomSandBoxMap[roomInsId], sandboxId)
+			end
 		end
 	end
 
@@ -1809,6 +1914,7 @@ function RandomMapBatchUtils.batchSceneAreaData(roomDataMap, copyHandler, spaceI
 
 				RandomMapBatchUtils.calculateNewPosition(rawData.position, offset, yaw)
 				RandomMapBatchUtils.offsetAreaPoints(rawData.areaPoints, offset, cosA, sinA)
+				RandomMapBatchUtils.offsetAreaAABB(rawData.areaAABB, offset, cosA, sinA)
 
 				resAreaData[newAreaId] = rawData
 			end
@@ -2109,6 +2215,22 @@ function RandomMapBatchUtils.offsetAreaPoints(areaPoints, offset, cosA, sinA)
 		areaPoints[i] = x * cosA + z * sinA + offset[1]
 		areaPoints[i + 1] = -x * sinA + z * cosA + offset[3]
 	end
+end
+
+function RandomMapBatchUtils.offsetAreaAABB(bounds, offset, cosA, sinA)
+	if not bounds or #bounds < 4 or not offset or #offset < 3 then
+		return
+	end
+
+	local centerX, centerZ = (bounds[1] + bounds[3]) * 0.5, (bounds[2] + bounds[4]) * 0.5
+	local halfX, halfZ = (bounds[3] - bounds[1]) * 0.5, (bounds[4] - bounds[2]) * 0.5
+	local worldX = centerX * cosA + centerZ * sinA + offset[1]
+	local worldZ = -centerX * sinA + centerZ * cosA + offset[3]
+	local worldHalfX = math.abs(cosA) * halfX + math.abs(sinA) * halfZ
+	local worldHalfZ = math.abs(sinA) * halfX + math.abs(cosA) * halfZ
+
+	bounds[1], bounds[2] = worldX - worldHalfX, worldZ - worldHalfZ
+	bounds[3], bounds[4] = worldX + worldHalfX, worldZ + worldHalfZ
 end
 
 function RandomMapBatchUtils.combineYaw(data, key, deltaYaw)

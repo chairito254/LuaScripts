@@ -1,93 +1,93 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10503.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10503.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10503 = {
 	behavior = {
+		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10503",
 		agenttype = "PuppetAgent",
 		version = 133,
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				name = "tSkill_ComboAttack",
 				const = 200,
-				value = "200",
-				type = "int"
+				type = "int",
+				value = "200"
 			},
 			{
 				name = "tSkill_15030110",
 				const = 200,
-				value = "200",
-				type = "int"
+				type = "int",
+				value = "200"
 			},
 			{
 				name = "tSkill_15030111",
 				const = 100,
-				value = "100",
-				type = "int"
+				type = "int",
+				value = "100"
 			},
 			{
 				name = "tSkill_15030112",
 				const = 100,
-				value = "100",
-				type = "int"
+				type = "int",
+				value = "100"
 			},
 			{
 				name = "tSkill_15030113",
 				const = 100,
-				value = "100",
-				type = "int"
+				type = "int",
+				value = "100"
 			},
 			{
 				name = "skillStopDist",
 				const = 0,
-				value = "0",
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tPlayer",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tSkill_15030310",
 				const = 100,
-				value = "100",
-				type = "int"
+				type = "int",
+				value = "100"
 			},
 			{
 				name = "tSkill_15030210",
 				const = 200,
-				value = "200",
-				type = "int"
+				type = "int",
+				value = "200"
 			},
 			{
 				name = "TimerStarted_1",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tSkill_Rest",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "198",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "152",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -109,8 +109,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "440",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -132,8 +132,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "494",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -176,8 +176,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -195,15 +195,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "4",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "8",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -225,8 +225,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "5",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -248,8 +248,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "6",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -285,8 +285,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "7",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -322,8 +322,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "251",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -345,15 +345,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "512",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "548",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -381,15 +381,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "514",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Action",
 																		id = "549",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -414,8 +414,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "513",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -458,15 +458,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "9",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "10",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -488,8 +488,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "542",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -529,15 +529,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "12",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "13",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -547,8 +547,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "15",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -563,22 +563,22 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "24",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "IfElse",
 																														id = "505",
+																														class = "IfElse",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "506",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -611,8 +611,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "Compute",
 																																	id = "507",
+																																	class = "Compute",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -639,8 +639,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "Compute",
 																																	id = "49",
+																																	class = "Compute",
 																																	properties = {
 																																		{
 																																			Operator = "Add"
@@ -670,8 +670,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "156",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -681,8 +681,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "157",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -697,22 +697,22 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "38",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "159",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "158",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -734,8 +734,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "146",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -793,8 +793,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Noop",
 																																										id = "160",
+																																										class = "Noop",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -805,8 +805,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "41",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -846,8 +846,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "488",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -869,8 +869,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "498",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -903,8 +903,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "165",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -919,15 +919,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "162",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "169",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -954,15 +954,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "153",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "149",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -989,15 +989,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "212",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Assignment",
 																																													id = "211",
+																																													class = "Assignment",
 																																													properties = {
 																																														{
 																																															CastRight = "false"
@@ -1024,8 +1024,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "120",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -1086,8 +1086,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Noop",
 																																										id = "154",
+																																										class = "Noop",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -1098,8 +1098,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "441",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -1109,8 +1109,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "442",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -1125,15 +1125,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "460",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "166",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1173,8 +1173,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "461",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1214,8 +1214,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "SelectorProbability",
 																																																id = "465",
+																																																class = "SelectorProbability",
 																																																properties = {
 																																																	{
 																																																		UntilSuccessOrEnd = false
@@ -1225,8 +1225,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "464",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -1241,8 +1241,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "448",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -1285,8 +1285,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "463",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -1301,8 +1301,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "True",
 																																																						id = "466",
+																																																						class = "True",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {}
@@ -1322,8 +1322,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "443",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -1338,15 +1338,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "462",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "447",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1386,8 +1386,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "446",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1427,8 +1427,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "SelectorProbability",
 																																																id = "469",
+																																																class = "SelectorProbability",
 																																																properties = {
 																																																	{
 																																																		UntilSuccessOrEnd = false
@@ -1438,8 +1438,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "468",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -1454,8 +1454,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "470",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -1498,8 +1498,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "467",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -1514,8 +1514,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "True",
 																																																						id = "471",
+																																																						class = "True",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {}
@@ -1538,8 +1538,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "499",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -1572,8 +1572,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "177",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -1588,15 +1588,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "175",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "171",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -1623,15 +1623,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "176",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "174",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -1658,15 +1658,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "213",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Assignment",
 																																													id = "214",
+																																													class = "Assignment",
 																																													properties = {
 																																														{
 																																															CastRight = "false"
@@ -1693,8 +1693,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "172",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -1755,8 +1755,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Noop",
 																																										id = "173",
+																																										class = "Noop",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -1767,8 +1767,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "170",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1808,8 +1808,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "490",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -1819,8 +1819,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "489",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -1835,8 +1835,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "493",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -1879,8 +1879,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "491",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -1895,8 +1895,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "True",
 																																													id = "492",
+																																													class = "True",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {}
@@ -1910,8 +1910,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "500",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -1944,8 +1944,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "453",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -1960,15 +1960,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "449",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "454",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -1995,15 +1995,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "450",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "455",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "LessEqual"
@@ -2030,15 +2030,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "451",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Assignment",
 																																													id = "456",
+																																													class = "Assignment",
 																																													properties = {
 																																														{
 																																															CastRight = "false"
@@ -2065,8 +2065,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "457",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -2127,8 +2127,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Noop",
 																																										id = "452",
+																																										class = "Noop",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -2139,8 +2139,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "458",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2180,8 +2180,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Compute",
 																																							id = "501",
+																																							class = "Compute",
 																																							properties = {
 																																								{
 																																									Operator = "Add"
@@ -2214,8 +2214,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "481",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -2230,15 +2230,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "495",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Assignment",
 																																							id = "496",
+																																							class = "Assignment",
 																																							properties = {
 																																								{
 																																									CastRight = "false"
@@ -2260,15 +2260,15 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "508",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "541",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -2301,8 +2301,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "True",
 																																										id = "510",
+																																										class = "True",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -2310,8 +2310,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "486",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -2372,8 +2372,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "17",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -2388,8 +2388,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																								children = {
 																									{
 																										node = {
-																											class = "False",
 																											id = "16",
+																											class = "False",
 																											properties = {},
 																											attachments = {},
 																											children = {}
@@ -2403,22 +2403,22 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "53",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "59",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "61",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -2443,22 +2443,22 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																						},
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "217",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "And",
 																											id = "228",
+																											class = "And",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "74",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "LessEqual"
@@ -2480,8 +2480,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "75",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -2506,8 +2506,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "218",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -2517,8 +2517,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "219",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2533,22 +2533,22 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "304",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Selector",
 																																				id = "431",
+																																				class = "Selector",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "302",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2588,8 +2588,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "305",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2626,8 +2626,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Compute",
 																																				id = "306",
+																																				class = "Compute",
 																																				properties = {
 																																					{
 																																						Operator = "Add"
@@ -2660,8 +2660,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "220",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2676,8 +2676,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "109",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2720,8 +2720,8 @@ local ST_Monster_AutoCombat_Boss_10503 = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "330",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {

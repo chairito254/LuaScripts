@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BadgeDetailModel")
 local Class = require("Core.Framework.Class")
@@ -14,8 +14,8 @@ function BadgeDetailModel:initData(groupId, badgeId, isOtherPlayer)
 
 		self.data = {
 			{
-				index = 1,
 				process = 1,
+				index = 1,
 				badgeId = badgeId,
 				badgeState = Const.BADGE_STATUS.Complete,
 				quality = cfgData.quality

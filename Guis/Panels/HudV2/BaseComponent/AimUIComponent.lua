@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\AimUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\AimUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("AimUIComponent")
 local Class = require("Core.Framework.Class")
@@ -34,6 +34,45 @@ AimUIComponent.messages = {
 	}
 }
 
+function AimUIComponent:onCtor(info)
+	self.aimState = AIM_STATE_NONE
+
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+		self:initHookSkillGamepadPatch()
+	end
+end
+
+function AimUIComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
+
 function AimUIComponent:findObjects()
 	return
 end
@@ -42,33 +81,107 @@ function AimUIComponent:initView()
 	self:initHookSkillGamepadPatch()
 
 	local objectReference = self.transform:GetComponent("ObjectReference")
-	local panelHookAimUContainer = objectReference:GetRefValue("panelHookAimUContainer")
 
-	panelHookAimUContainer:LoadDefaultUrlManually(function(content)
-		local panelHookAimReference = content:GetComponent("ObjectReference")
+	self.panelHookAimUContainer = objectReference:GetRefValue("panelHookAimUContainer")
 
-		self.panelHookAimUComponent = panelHookAimReference:GetRefValue("panelHookAimUComponent")
+	self:refreshAimView()
+end
+
+function AimUIComponent:refreshAimView()
+	local aimState = self.aimState or AIM_STATE_NONE
+
+	if not self.uWidget then
+		if aimState ~= AIM_STATE_NONE then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
+	self.uWidget:TryChangePage("AimState", aimState)
+
+	if aimState == AIM_STATE_HOOK_CLAW then
+		self:loadHookAimContent()
+		self:tryChangeHookStage(self.hookStageIndex or 0)
+	end
+end
+
+function AimUIComponent:loadHookAimContent()
+	if self.panelHookAimUComponent or self.hookContentLoading then
+		return
+	end
+
+	if self.panelHookAimUContainer:CheckURLLoaded() then
+		self:onHookAimContentLoaded(self.panelHookAimUContainer.content)
+
+		return
+	end
+
+	self.hookContentLoading = true
+
+	self.panelHookAimUContainer:LoadDefaultUrlManually(function(content)
+		self.hookContentLoading = false
+
+		if not self.view then
+			return
+		end
+
+		self:onHookAimContentLoaded(content)
 	end)
+end
+
+function AimUIComponent:onHookAimContentLoaded(content)
+	self.hookContentLoading = false
+
+	if IsNil(content) then
+		logger:error("Failed to load hook aim content, component, url: ", self.compName, self.panelHookAimUContainer.defaultUrl)
+
+		return
+	end
+
+	local objectReference = content:GetComponent("ObjectReference")
+
+	self.panelHookAimUComponent = objectReference:GetRefValue("panelHookAimUComponent")
+
+	if IsNil(self.panelHookAimUComponent) then
+		logger:error("Missing panelHookAimUComponent, component, url: ", self.compName, self.panelHookAimUContainer.defaultUrl)
+
+		return
+	end
+
+	if self.hookAimActive then
+		self:tryChangeHookStage(self.hookStageIndex or 0)
+	end
 end
 
 function AimUIComponent:setIsInAim(isInAim, abilityId, movableAimMode)
 	self.inAimAbilityId = abilityId
 	self.isInAim = isInAim
+	self.aimState = isInAim and AIM_STATE_SKILL or AIM_STATE_NONE
 
-	if NotNil(self.uWidget) then
-		self.uWidget:TryChangePage("AimState", isInAim and AIM_STATE_SKILL or AIM_STATE_NONE)
-		self:setAimControlAndTip(isInAim, movableAimMode)
-	end
+	self:setAimControlAndTip(isInAim, movableAimMode)
+	self:refreshAimView()
 end
 
 function AimUIComponent:onEnterHookSkillAim()
+	self.hookAimActive = true
+	self.hookStageIndex = 0
+
 	self:setAimControlAndTip(true)
-	self.uWidget:TryChangePage("AimState", AIM_STATE_HOOK_CLAW)
+
+	self.aimState = AIM_STATE_HOOK_CLAW
+
+	self:refreshAimView()
 end
 
 function AimUIComponent:onLeaveHookSkillAim()
+	self.hookAimActive = false
+
 	self:setAimControlAndTip(false)
-	self.uWidget:TryChangePage("AimState", AIM_STATE_NONE)
+
+	self.aimState = AIM_STATE_NONE
+
+	self:refreshAimView()
 end
 
 function AimUIComponent:setAimControlAndTip(isInSkillAim, movableAimMode)
@@ -83,14 +196,24 @@ function AimUIComponent:setAimControlAndTip(isInSkillAim, movableAimMode)
 end
 
 function AimUIComponent:onEnterHookNormalState()
+	if self.hookAimActive == nil then
+		self:onEnterHookSkillAim()
+	end
+
 	self:tryChangeHookStage(0)
 end
 
 function AimUIComponent:onEnterHookFocusState()
+	if self.hookAimActive == nil then
+		self:onEnterHookSkillAim()
+	end
+
 	self:tryChangeHookStage(1)
 end
 
 function AimUIComponent:tryChangeHookStage(stageIdx)
+	self.hookStageIndex = stageIdx
+
 	if not self.panelHookAimUComponent then
 		return
 	end
@@ -104,6 +227,12 @@ function AimUIComponent:tryChangeHookStage(stageIdx)
 end
 
 function AimUIComponent:onDestroy()
+	if NotNil(self.leftStickAimBinding) then
+		self.leftStickAimBinding.actionPath = nil
+		self.leftStickAimBinding.luaTrigger = nil
+		self.leftStickAimBinding = nil
+	end
+
 	self.isInSkillAim = false
 
 	self:refreshHookSkillGamepadInput()
@@ -115,8 +244,14 @@ function AimUIComponent:onDestroy()
 end
 
 function AimUIComponent:initHookSkillGamepadPatch()
-	local leftStickAimBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.transform.gameObject, "leftStickHookAim")
+	if self.leftStickAimBinding then
+		return
+	end
 
+	local host = self.transform or self.extInfo.parentTrans
+	local leftStickAimBinding = KeyBindingPro.GetOrAddKeyBindingByName(host.gameObject, "leftStickHookAim")
+
+	self.leftStickAimBinding = leftStickAimBinding
 	leftStickAimBinding.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickMove
 	leftStickAimBinding.isVirtual = true
 	leftStickAimBinding.priority = 1000000
@@ -126,7 +261,7 @@ function AimUIComponent:initHookSkillGamepadPatch()
 			return true
 		end
 
-		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo)
+		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo, HotkeyConst.INPUT_PHASE_ID[inputInfo.phase], inputInfo:GetValueVec2Ex())
 
 		return false
 	end

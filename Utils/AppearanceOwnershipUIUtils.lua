@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceOwnershipUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearanceOwnershipUIUtils.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local AppearanceOwnershipUIUtils = {}
@@ -6,10 +6,10 @@ local AppearanceOwnershipUIUtils = {}
 AppearanceOwnershipUIUtils.CHANGED = "APPEARANCE_OWNERSHIP_CHANGED"
 
 local TEXT_FALLBACK = {
-	APPEARANCE_EXPIRED_DEFAULT = "{0}已到期，自动更换成初始时装",
 	APPEARANCE_TEMPORARY_TRIAL = "试用",
-	APPEARANCE_TEMPORARY_DIY_FORBIDDEN = "限时外观不支持DIY",
-	APPEARANCE_TEMPORARY_EXPIRES = "{0}天{1}时{2}分后体验到期"
+	APPEARANCE_EXPIRED_DEFAULT = "{0}已到期，自动更换成初始时装",
+	APPEARANCE_TEMPORARY_EXPIRES = "{0}天{1}时{2}分后体验到期",
+	APPEARANCE_TEMPORARY_DIY_FORBIDDEN = "限时外观不支持DIY"
 }
 
 function AppearanceOwnershipUIUtils.getText(key)

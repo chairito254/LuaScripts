@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\BodyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\BodyComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -89,9 +89,9 @@ function BodyComponent:sortConfig()
 			{
 				key = "body_size",
 				operation = {
-					minValue = -100,
 					maxValue = 100,
 					tIndex = 0,
+					minValue = -100,
 					displayName = pg.getGameString("BODY_SIZE_TEXT_2")
 				}
 			}

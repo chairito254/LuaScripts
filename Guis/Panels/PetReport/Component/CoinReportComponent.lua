@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\Component\\CoinReportComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\Component\\CoinReportComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CoinReportComponent")
@@ -24,10 +24,10 @@ local VX_PHASE_2 = 2
 local ANIM_SHINY_TIME = "VX_Ani_PetManual_SubmitPetReport_GetFlash"
 local ANIM_SHINY_TIME_OUT = "VX_Ani_PetManual_SubmitPetReport_GetFlash_Out"
 local PET_GRID = {
-	paddingRight = 20,
 	paddingLeft = 30,
 	itemWidth = 246,
-	colSpacing = 50
+	colSpacing = 50,
+	paddingRight = 20
 }
 
 function CoinReportComponent:findObjects()
@@ -422,8 +422,8 @@ function CoinReportComponent:setPetListNewData(normalPets, shinyPets, colCount)
 		self:appendPetRows(listData, shinyPets, "shiny")
 
 		listData[#listData + 1] = {
-			tIndex = 1,
-			type = "divider"
+			type = "divider",
+			tIndex = 1
 		}
 	end
 

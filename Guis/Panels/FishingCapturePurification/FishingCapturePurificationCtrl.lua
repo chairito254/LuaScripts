@@ -1,14 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePurification\\FishingCapturePurificationCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePurification\\FishingCapturePurificationCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local HotkeyConst = require("Const.HotkeyConst")
-local ActivityUtils = require("Common.Utils.ActivityUtils")
-local ActivityConst = require("Common.Const.ActivityConst")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local FishingCapturePurificationCtrl = Class.LightClass("FishingCapturePurificationCtrl", UICtrl)
+
+function FishingCapturePurificationCtrl:getViewResId(info)
+	self.activityPhase = ClientActivityUtils.getFishingCaptureUIPhase(info)
+
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Pb_Even_BossCatch_Purification", self.activityPhase)
+end
 
 function FishingCapturePurificationCtrl:addListener()
 	function self.view.btnComfirmUButton.luaClick()
@@ -26,9 +31,7 @@ function FishingCapturePurificationCtrl:onOpen(info)
 
 	self.requestPending = false
 
-	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
-	local phase = activityData and activityData:getCurPhase()
-	local activityConfig = phase and FishingCaptureActivityData[phase]
+	local activityConfig = FishingCaptureActivityData[self.activityPhase]
 
 	if activityConfig and activityConfig.trainSupply then
 		ClientTextUtils.setText(self.view.textUBaseText, pg.getLocalizationText(activityConfig.trainSupply))

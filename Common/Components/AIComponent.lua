@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AIComponent.lua
 
 local Utils = require("Common.Utils.Utils")
 local behaviac = require("Common.AI.Behaviac.Init")
@@ -46,8 +46,8 @@ local AIComponent = class.Component("AIComponent")
 function AIComponent:ctor()
 	self.agent = nil
 	self.AI = {
-		valid = false,
 		ignoreAILod = 0,
+		valid = false,
 		btTickLock = false,
 		gmPause = false,
 		fsm = AIRunningFSM.new(self),

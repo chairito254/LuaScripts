@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceComponent\\ClientSpaceLogicTimeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceComponent\\ClientSpaceLogicTimeComponent.lua
 
 local Class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
@@ -12,7 +12,6 @@ local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
 local SysConfigData = require("Data.sys_config_data")
 local UIConst = require("Const.UIConst")
-local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientSpaceLogicTimeComponent = Class.Component("ClientSpaceLogicTimeComponent")
 
 function ClientSpaceLogicTimeComponent:ctor()
@@ -126,6 +125,8 @@ function ClientSpaceLogicTimeComponent:getTimePeriod()
 end
 
 function ClientSpaceLogicTimeComponent:destroy()
+	self.pendingSwitchCallback = nil
+
 	if self.logicMinTimerId then
 		self:removeTimer(self.logicMinTimerId)
 
@@ -148,6 +149,7 @@ function ClientSpaceLogicTimeComponent:destroy()
 end
 
 function ClientSpaceLogicTimeComponent:RPC_SC_OnTimePeriodChange(logicTime, timePeriod, curPeriodIndex, banLogicTimeTick, showAnim)
+	self.pendingSwitchCallback = nil
 	self.banLogicTimeTick = banLogicTimeTick
 	self.logicTime = logicTime
 	self.curPeriodIndex = curPeriodIndex
@@ -190,25 +192,25 @@ function ClientSpaceLogicTimeComponent:tryPlaySwitchAnim(timePeriod)
 		return false
 	end
 
-	self.switchAnimTimePeriod = timePeriod
+	local function applySwitch()
+		if self.pendingSwitchCallback ~= applySwitch or pg.space ~= self then
+			return
+		end
+
+		self.pendingSwitchCallback = nil
+
+		self:applyTimePeriod(timePeriod)
+	end
+
+	self.pendingSwitchCallback = applySwitch
 
 	pg.global.ui:open(UIConst.UI_ID_TIME_SWITCH, {
 		animOnly = true,
 		endTimePeriod = timePeriod,
-		onBlack = CallbackHandler(self, "applyPendingSwitchAnim")
-	}, nil, CallbackHandler(self, "applyPendingSwitchAnim"))
+		onBlack = applySwitch
+	}, nil, applySwitch)
 
 	return true
-end
-
-function ClientSpaceLogicTimeComponent:applyPendingSwitchAnim()
-	local timePeriod = self.switchAnimTimePeriod
-
-	self.switchAnimTimePeriod = nil
-
-	if timePeriod then
-		self:applyTimePeriod(timePeriod)
-	end
 end
 
 function ClientSpaceLogicTimeComponent:RPC_SC_TideChange()
@@ -235,11 +237,16 @@ function ClientSpaceLogicTimeComponent:setLogicTime(hour, min)
 	end
 end
 
-function ClientSpaceLogicTimeComponent:onRenderTimePeriodChange()
-	local hour, min = self:getLogicHourAndMin()
+function ClientSpaceLogicTimeComponent:onRenderTimePeriodChange(isInit)
+	local sceneData = SceneData[self.sceneId]
 
-	pg.game.weather:setTodTime(Const.TOD_TIME_KEY.SERVER_TIME, true, hour, min, pg.timePeriod)
-	pg.game.weather:refreshTideState()
+	if sceneData and sceneData.arkDayNightMode == 1 then
+		pg.game.weather:refreshArkDayNight(isInit)
+	else
+		local hour, min = self:getLogicHourAndMin()
+
+		pg.game.weather:setTodTime(Const.TOD_TIME_KEY.SERVER_TIME, true, hour, min, pg.timePeriod)
+	end
 end
 
 function ClientSpaceLogicTimeComponent:setTimePeriodClient(timePeriod)

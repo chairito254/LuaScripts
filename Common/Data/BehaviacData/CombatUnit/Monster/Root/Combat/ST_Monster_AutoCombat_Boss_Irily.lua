@@ -1,57 +1,57 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Irily.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Irily.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Irily = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Irily",
 		version = 26,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Irily",
 		properties = {},
 		pars = {
 			{
-				name = "creations",
 				const = 0,
 				type = "int",
+				name = "creations",
 				value = "0"
 			},
 			{
+				const = 0,
+				type = "float",
 				name = "disToTgtForSkillMon",
-				const = 0,
-				type = "float",
 				value = "0"
 			},
 			{
+				const = 0,
+				type = "float",
 				name = "selfhp",
-				const = 0,
-				type = "float",
 				value = "0"
 			},
 			{
-				name = "hasUsedEx",
 				const = false,
 				type = "bool",
+				name = "hasUsedEx",
 				value = "false"
 			},
 			{
-				name = "goBackDist",
 				const = 0,
 				type = "float",
+				name = "goBackDist",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "160",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "126",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -76,8 +76,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "203",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -99,8 +99,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "127",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -118,22 +118,22 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "159",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "128",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "133",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -155,8 +155,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "134",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "NotEqual"
@@ -178,8 +178,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "135",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -215,8 +215,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "136",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -252,15 +252,15 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "449",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "448",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -287,15 +287,15 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "468",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "469",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -317,15 +317,15 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "470",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "467",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -365,8 +365,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "Assignment",
 																								id = "466",
+																								class = "Assignment",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -391,8 +391,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																			},
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "454",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -402,8 +402,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "452",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -418,8 +418,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "451",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -462,8 +462,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "450",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -478,8 +478,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "453",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -522,8 +522,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "455",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -538,8 +538,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "456",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -582,8 +582,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "457",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -598,8 +598,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "458",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -642,8 +642,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "459",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -658,8 +658,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "460",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -702,8 +702,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "461",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -718,8 +718,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "464",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -762,8 +762,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "462",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -778,8 +778,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "463",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -828,15 +828,15 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "209",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "211",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -858,8 +858,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																			},
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "293",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -869,8 +869,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "294",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -885,8 +885,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "219",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -929,8 +929,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "391",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -945,8 +945,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "435",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -992,8 +992,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																			},
 																			{
 																				node = {
-																					class = "SelectorProbability",
 																					id = "298",
+																					class = "SelectorProbability",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -1003,8 +1003,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																					children = {
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "299",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1019,8 +1019,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "225",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1063,8 +1063,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "301",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1079,8 +1079,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "302",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1123,8 +1123,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "300",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1139,8 +1139,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "227",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1183,8 +1183,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "410",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1199,8 +1199,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "436",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1243,8 +1243,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "418",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1259,8 +1259,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "437",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1303,8 +1303,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "420",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1319,8 +1319,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "438",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1363,8 +1363,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "422",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1379,8 +1379,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "439",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1423,8 +1423,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "424",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1439,8 +1439,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "440",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1483,8 +1483,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "426",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1499,8 +1499,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "441",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1543,8 +1543,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "428",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1559,8 +1559,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "442",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1603,8 +1603,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																						},
 																						{
 																							node = {
-																								class = "DecoratorWeight",
 																								id = "445",
+																								class = "DecoratorWeight",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1619,8 +1619,8 @@ local ST_Monster_AutoCombat_Boss_Irily = {
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "446",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {

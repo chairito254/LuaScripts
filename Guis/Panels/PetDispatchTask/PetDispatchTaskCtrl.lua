@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchTask\\PetDispatchTaskCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchTask\\PetDispatchTaskCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("PetDispatchTaskCtrl")
@@ -211,7 +211,7 @@ function PetDispatchTaskCtrl:refreshPossiblyReward()
 	end
 
 	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.PetDispatch)
-	local phase = activityData and activityData.eventPhase or 1
+	local phase = activityData and activityData.activityBase.activityPhase or 1
 	local dropIds = PetDispatchUtils.getAdventureRewardDropIds(phase)
 	local rewards = {}
 

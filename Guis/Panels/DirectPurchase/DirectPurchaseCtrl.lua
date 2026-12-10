@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DirectPurchase\\DirectPurchaseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DirectPurchase\\DirectPurchaseCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -14,16 +14,16 @@ end
 
 local DIRECT_PURCHASE_BENEFITS = {
 	{
-		icon = "$UI_Img_Popup_DirectPurchase_Icon1.png",
-		textKey = "Office_pay_gift1"
+		textKey = "Office_pay_gift1",
+		icon = "$UI_Img_Popup_DirectPurchase_Icon1.png"
 	},
 	{
-		icon = "$UI_Img_Popup_DirectPurchase_Icon2.png",
-		textKey = "Office_pay_gift2"
+		textKey = "Office_pay_gift2",
+		icon = "$UI_Img_Popup_DirectPurchase_Icon2.png"
 	},
 	{
-		icon = "$UI_Img_Popup_DirectPurchase_Icon3.png",
-		textKey = "Office_pay_gift3"
+		textKey = "Office_pay_gift3",
+		icon = "$UI_Img_Popup_DirectPurchase_Icon3.png"
 	}
 }
 

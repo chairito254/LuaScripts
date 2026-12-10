@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031Scratch.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10031Scratch.lua
 
 local data = {
-	minHoldRoleNum = 1,
 	behavID = "BP_Wild_GroupBehav_10031Scratch",
 	GroupBehavVisionArea = "visionAreaLow",
 	CDAfterEnd = 2,
 	minStartRoleNum = 1,
+	minHoldRoleNum = 1,
 	roleList = {
 		{
 			roleType = "螳螂",
@@ -22,8 +22,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointManitisGoScratch",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointManitisGoScratch",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -38,8 +38,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

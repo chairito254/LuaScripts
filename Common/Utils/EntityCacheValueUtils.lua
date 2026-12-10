@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\EntityCacheValueUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\EntityCacheValueUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local ListPool = require("Common.Container.ListPool")
@@ -27,12 +27,30 @@ function EntityCacheValueUtils.setCacheValue(entity, key, value)
 
 		return true
 	elseif Utils.checkClient() then
-		entity:serverMsg("RPC_CS_SetEntityCacheValue", key, value)
+		if type(value) == "number" then
+			entity:serverMsg("RPC_CS_SetEntityCacheValue", key, value)
+		else
+			local payload = ListPool.getList()
+
+			payload[1] = value
+
+			entity:serverMsg("RPC_CS_SetEntityCacheValueAny", key, payload)
+			ListPool.returnList(payload)
+		end
 
 		return true
-	elseif type(value) == "number" then
+	else
 		if EntityCacheValueUtils.innerSetCacheValue(entity, key, value) then
-			entity:allClientsMsg("RPC_SC_SyncEntityCacheValNumber", key, value)
+			if type(value) == "number" then
+				entity:allClientsMsg("RPC_SC_SyncEntityCacheValNumber", key, value)
+			else
+				local payload = ListPool.getList()
+
+				payload[1] = value
+
+				entity:allClientsMsg("RPC_SC_SyncEntityCacheVal", key, payload)
+				ListPool.returnList(payload)
+			end
 		end
 
 		return true
@@ -42,7 +60,7 @@ function EntityCacheValueUtils.setCacheValue(entity, key, value)
 end
 
 function EntityCacheValueUtils.innerSetCacheValue(entity, key, value)
-	if entity and entity.serverEntityCacheVal and entity.serverEntityCacheVal[key] ~= value then
+	if entity and entity.serverEntityCacheVal and (entity.serverEntityCacheVal[key] ~= value or type(value) == "table") then
 		entity.serverEntityCacheVal[key] = value
 
 		return true
@@ -52,7 +70,7 @@ function EntityCacheValueUtils.innerSetCacheValue(entity, key, value)
 end
 
 function EntityCacheValueUtils.innerRemoveCacheValue(entity, key)
-	if entity and entity.serverEntityCacheVal and entity.serverEntityCacheVal[key] then
+	if entity and entity.serverEntityCacheVal and entity.serverEntityCacheVal[key] ~= nil then
 		entity.serverEntityCacheVal[key] = nil
 
 		return true
@@ -71,7 +89,7 @@ function EntityCacheValueUtils.removeCacheValue(entity, key)
 
 		return true
 	elseif EntityCacheValueUtils.innerRemoveCacheValue(entity, key) then
-		entity:clientMsg("RPC_SC_SyncRemoveEntityCacheVal", key)
+		entity:allClientsMsg("RPC_SC_SyncRemoveEntityCacheVal", key)
 
 		return true
 	end

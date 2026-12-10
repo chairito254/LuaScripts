@@ -1,43 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\OpDef.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\OpDef.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local OpDef = {}
 
 OpDef.OP = {
-	CS_CR_UpdateBalls = 301,
-	CS_CR_UpdateBallCount = 302,
-	CS_CR_GameEnter = 303,
-	CS_CR_GameStart = 304,
-	CS_CR_GameSave = 305,
-	CS_HC_DissolvePrivateLine = 521,
-	CS_HC_CreatePrivateLine = 520,
-	CS_HC_AcceptInvite = 515,
-	CS_HC_InviteFriend = 514,
-	CS_HC_ConfirmRelocate = 513,
-	CS_HC_RefreshAddOns = 512,
-	CS_HC_UpgradeReward = 511,
-	CS_HC_DispatchFinish = 510,
-	CS_HC_DispatchStop = 509,
-	CS_HC_Dispatch = 508,
-	CS_PR_PICK = 100,
-	SC_FC_SettleResult = 10805,
-	SC_FC_HeatUpdate = 10804,
-	SC_FC_CaptureSuccess = 10803,
-	SC_FC_ThrowResult = 10802,
-	SC_FC_BattleResult = 10801,
-	SC_FC_PhaseChange = 10800,
-	CS_FS_ForgeAPact = 806,
 	CS_FC_ExchangeTicket = 805,
-	CS_FC_Quit = 804,
-	CS_FC_ThrowBall = 803,
-	CS_FC_SkipBattle = 802,
-	CS_FC_StartBattle = 801,
-	CS_FC_Enter = 800,
-	SC_PC_HugInviteResult = 10603,
-	SC_PC_HugInvite = 10602,
-	SC_PC_OnDropCarry = 10601,
-	SC_PC_OnStartCarry = 10600,
-	CS_PC_InspectItem = 612,
+	CS_FS_ForgeAPact = 806,
+	SC_FC_PhaseChange = 10800,
+	SC_FC_BattleResult = 10801,
+	SC_FC_ThrowResult = 10802,
+	SC_FC_CaptureSuccess = 10803,
+	SC_FC_HeatUpdate = 10804,
+	SC_FC_SettleResult = 10805,
 	CS_PC_StrokePet = 611,
 	CS_PC_HugReply = 610,
 	CS_PC_BeHuggedPutDown = 609,
@@ -69,16 +43,16 @@ OpDef.OP = {
 	CS_HC_ChangeCarIndex = 524,
 	CS_HC_KickLineMember = 523,
 	CS_HC_SetLinePermission = 522,
-	CS_CR_UpdatePets = 300,
-	GP_PLAYER_PET_READY = 203,
-	GP_PLAYER_PET_DIE = 202,
-	GP_RECEIVE_HEAL = 201,
-	GP_TAKE_DAMAGE = 200,
-	SC_PR_LOADING_INFO = 10103,
-	SC_PR_CONFIRM_NOTIFY = 10102,
-	SC_PR_PICK_NOTIFY = 10101,
-	SC_PR_ROOM_INFO = 10100,
-	CS_PR_CONFIRM = 101,
+	CS_HC_DissolvePrivateLine = 521,
+	CS_HC_CreatePrivateLine = 520,
+	CS_HC_AcceptInvite = 515,
+	CS_HC_InviteFriend = 514,
+	CS_HC_ConfirmRelocate = 513,
+	CS_HC_RefreshAddOns = 512,
+	CS_HC_UpgradeReward = 511,
+	CS_HC_DispatchFinish = 510,
+	CS_HC_DispatchStop = 509,
+	CS_HC_Dispatch = 508,
 	CS_HC_ChangePets = 507,
 	CS_HC_Like = 506,
 	CS_HC_UpgradeCarComp = 505,
@@ -94,7 +68,33 @@ OpDef.OP = {
 	SC_CR_AddOnNotify = 10301,
 	SC_CR_SettleRequest = 10300,
 	CS_CR_GameNext = 307,
-	CS_CR_GameSettle = 306
+	CS_CR_GameSettle = 306,
+	CS_CR_GameSave = 305,
+	CS_CR_GameStart = 304,
+	CS_CR_GameEnter = 303,
+	CS_CR_UpdateBallCount = 302,
+	CS_CR_UpdateBalls = 301,
+	CS_CR_UpdatePets = 300,
+	GP_PLAYER_PET_READY = 203,
+	GP_PLAYER_PET_DIE = 202,
+	GP_RECEIVE_HEAL = 201,
+	GP_TAKE_DAMAGE = 200,
+	SC_PR_LOADING_INFO = 10103,
+	SC_PR_CONFIRM_NOTIFY = 10102,
+	SC_PR_PICK_NOTIFY = 10101,
+	SC_PR_ROOM_INFO = 10100,
+	CS_PR_CONFIRM = 101,
+	CS_PR_PICK = 100,
+	CS_FC_Quit = 804,
+	CS_FC_ThrowBall = 803,
+	CS_FC_SkipBattle = 802,
+	CS_FC_StartBattle = 801,
+	CS_FC_Enter = 800,
+	SC_PC_HugInviteResult = 10603,
+	SC_PC_HugInvite = 10602,
+	SC_PC_OnDropCarry = 10601,
+	SC_PC_OnStartCarry = 10600,
+	CS_PC_InspectItem = 612
 }
 OpDef.OP_needUnlockCamp = {
 	[OpDef.OP.CS_HC_ChangeCamp] = true,
@@ -671,7 +671,13 @@ OpDef.OP_PARAM_DEF = {
 			"是否同意被抱"
 		}
 	},
-	[OpDef.OP.CS_FC_Enter] = {},
+	[OpDef.OP.CS_FC_Enter] = {
+		returnPhase = {
+			"number",
+			"返场选择的原活动期数",
+			true
+		}
+	},
 	[OpDef.OP.CS_FC_StartBattle] = {},
 	[OpDef.OP.CS_FC_SkipBattle] = {},
 	[OpDef.OP.CS_FC_ThrowBall] = {
@@ -775,6 +781,11 @@ OpDef.OP_PARAM_DEF = {
 		cubeType = {
 			"number",
 			"立方类型，1传说立方，2赛季立方"
+		},
+		returnPhase = {
+			"number",
+			"返场选择的原活动期数",
+			true
 		}
 	},
 	[OpDef.OP.CS_HC_ChangeCarSkin] = {

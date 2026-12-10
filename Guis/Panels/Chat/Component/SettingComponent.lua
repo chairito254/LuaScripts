@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SettingComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SettingComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -8,6 +8,7 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
+local SparkConst = require("Common.Const.SparkConst")
 local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
 local SettingSelectorTextData = require("Data.setting_selector_text_data")
@@ -23,6 +24,7 @@ local WidgetTypeToTIndex = {
 	nil,
 	nil,
 	2,
+	1,
 	1
 }
 local CloseAllTextIndex = 42
@@ -170,6 +172,7 @@ function SettingComponent:getSettingData(cate)
 						tab = settingItem.tab,
 						name = settingItem.name,
 						widgetType = WidgetTypeToTIndex[settingItem.widgetType],
+						isSwitchWidget = settingItem.widgetType == 8,
 						optionType = settingItem.optionType,
 						funcParam = settingItem.funcParam,
 						widgetParam = settingItem.widgetParam,
@@ -188,6 +191,10 @@ function SettingComponent:getSettingData(cate)
 	end
 
 	return settingDatas
+end
+
+function SettingComponent:isSparkDisplaySetting(settingItem)
+	return settingItem.id == SparkConst.CHAT_SETTING_ITEM_ID and settingItem.tab == SparkConst.CHAT_SETTING_TAB
 end
 
 function SettingComponent:getVisibleSettingWidgetTxtList(settingItem)
@@ -218,12 +225,78 @@ function SettingComponent:renderTabItem(button, index, data)
 end
 
 function SettingComponent:renderSettingListItem(button, index, data)
+	local settingItem = data.items[1]
+
+	if settingItem.isSwitchWidget then
+		self:renderSwitchSettingListItem(button, index, data)
+
+		return
+	end
+
 	if data.tIndex == 0 then
 		self:renderCheckSettingListItem(button, index, data)
 	elseif data.tIndex == 2 then
 		self:renderCheckSettingCategoryItem(button, index, data)
 	else
 		self:renderCommonSettingListItem(button, index, data)
+	end
+end
+
+function SettingComponent:renderSwitchSettingListItem(button, index, data)
+	local settingItem = data.items[1]
+	local curSettingItemKey = pg.me.uid .. data.tab .. settingItem.id
+	local checkBoxState = self:getCheckSettingState(settingItem, curSettingItemKey)
+	local objectReference = button:GetComponent("ObjectReference")
+	local nullUButton = objectReference:GetRefValue("nullUButton")
+	local txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
+	local listCheckUList = objectReference:GetRefValue("listCheckUList")
+
+	nullUButton:SetActive(false)
+	ClientTextUtils.setText(txtTitleUSDFText, pg.getLocalizationText(data.tabName))
+
+	listCheckUList.groupType = settingItem.optionType
+	listCheckUList.luaSelectedChanged = nil
+
+	function listCheckUList.luaRenderItem(button2, index2, data2)
+		self:renderSwitchSettingItem(button2, settingItem, data2)
+	end
+
+	listCheckUList:SetList(self:buildCheckSettingItems(settingItem, checkBoxState))
+end
+
+function SettingComponent:renderSwitchSettingItem(button, settingItem, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+	local btnSwitchUButton = objectReference:GetRefValue("btnSwitchUButton")
+
+	ClientTextUtils.setText(txtNameUSDFText, pg.getLocalizationText(data.txt))
+
+	button.luaClick = nil
+	btnSwitchUButton.luaClick = nil
+	btnSwitchUButton.luaSelectChanged = nil
+	btnSwitchUButton.isSelected = data.selected == true
+
+	function btnSwitchUButton.luaSelectChanged(isSelected)
+		self:toggleSwitchSetting(button, btnSwitchUButton, settingItem, data, isSelected)
+	end
+end
+
+function SettingComponent:toggleSwitchSetting(button, switchButton, settingItem, data, isSelected)
+	button.isSelected = isSelected
+	data.selected = isSelected
+
+	local changedCheckBoxState = {}
+
+	if isSelected then
+		changedCheckBoxState[1] = data.id
+	end
+
+	local curSettingItemKey = pg.me.uid .. settingItem.tab .. settingItem.id
+
+	self:saveLocalCheckSetting(curSettingItemKey, nil, changedCheckBoxState, settingItem)
+
+	if self:isSparkDisplaySetting(settingItem) then
+		facade:SendMessageCommand(MessageName.PLAYER_SPARK_CHANGE)
 	end
 end
 
@@ -420,6 +493,21 @@ function SettingComponent:getCheckSettingState(settingItem, curSettingItemKey)
 		return checkBoxState
 	end
 
+	if self:isSparkDisplaySetting(settingItem) then
+		local checkBoxStateStr = pg.global.prefsCacheUtils:getString(curSettingItemKey, Utils.concatTableOrUserdata(settingItem.widgetDefaultValue, "|"))
+
+		checkBoxState = string.split(checkBoxStateStr, "|")
+
+		local showSpark = pg.global.prefsCacheUtils:getString(pg.me.uid .. SparkConst.SHOW_ICON_PREF_KEY, "1")
+		local sparkOption = tostring(SparkConst.SHOW_ICON_OPTION_ID)
+
+		if showSpark ~= "0" and not table.contains(checkBoxState, sparkOption) then
+			checkBoxState[#checkBoxState + 1] = sparkOption
+		end
+
+		return checkBoxState
+	end
+
 	local checkBoxStateStr = pg.global.prefsCacheUtils:getString(curSettingItemKey, Utils.concatTableOrUserdata(settingItem.widgetDefaultValue, "|"))
 
 	return string.split(checkBoxStateStr, "|")
@@ -433,7 +521,8 @@ function SettingComponent:buildCheckSettingItems(settingItem, checkBoxState)
 			checkItems[#checkItems + 1] = {
 				id = txt,
 				txt = SettingSelectorTextData[txt].name,
-				selected = table.contains(checkBoxState, tostring(txt))
+				selected = table.contains(checkBoxState, tostring(txt)),
+				tIndex = settingItem.isSwitchWidget and 1 or 0
 			}
 		end
 	end
@@ -467,7 +556,11 @@ function SettingComponent:handleCheckSettingChanged(settingItem, curSettingItemK
 		return
 	end
 
-	self:saveLocalCheckSetting(curSettingItemKey, nullUButton, changedCheckBoxState)
+	self:saveLocalCheckSetting(curSettingItemKey, nullUButton, changedCheckBoxState, settingItem)
+
+	if self:isSparkDisplaySetting(settingItem) then
+		facade:SendMessageCommand(MessageName.PLAYER_SPARK_CHANGE)
+	end
 end
 
 function SettingComponent:saveBusinessCheckSetting(settingItem, changedCheckBoxState)
@@ -532,16 +625,24 @@ function SettingComponent:commitPendingBusinessSettings()
 	pg.me:setPrivacy(acceptFriendApply, interactionScope, recommendEnabled)
 end
 
-function SettingComponent:saveLocalCheckSetting(curSettingItemKey, nullUButton, changedCheckBoxState)
+function SettingComponent:saveLocalCheckSetting(curSettingItemKey, nullUButton, changedCheckBoxState, settingItem)
 	if #changedCheckBoxState == 0 then
-		nullUButton:SetSelected(true)
+		if nullUButton ~= nil then
+			nullUButton:SetSelected(true)
+		end
 
 		changedCheckBoxState[#changedCheckBoxState + 1] = CloseAllTextIndex
-	else
+	elseif nullUButton ~= nil then
 		nullUButton:SetSelected(false)
 	end
 
 	pg.global.prefsCacheUtils:setString(curSettingItemKey, Utils.concatTableOrUserdata(changedCheckBoxState, "|"))
+
+	if self:isSparkDisplaySetting(settingItem) then
+		local showSpark = table.contains(changedCheckBoxState, SparkConst.SHOW_ICON_OPTION_ID)
+
+		pg.global.prefsCacheUtils:setString(pg.me.uid .. SparkConst.SHOW_ICON_PREF_KEY, showSpark and "1" or "0")
+	end
 end
 
 function SettingComponent:renderCommonSettingListItem(button, index, data)

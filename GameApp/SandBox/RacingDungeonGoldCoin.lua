@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\RacingDungeonGoldCoin.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\RacingDungeonGoldCoin.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local DungeonConst = require("Common.Const.DungeonConst")
+local Time = require("Core.Common.Time")
 local RacingDungeonGoldCoin = Class.LightClass("Sandbox.RacingDungeonGoldCoin", LevelItem)
 
 function RacingDungeonGoldCoin:onSandboxReady()
@@ -26,7 +27,7 @@ function RacingDungeonGoldCoin:onRacingDungeonPlayerEnter(actorId)
 		return false
 	end
 
-	self:serverMsg("RPC_CS_TryPickupCoins")
+	self:serverMsg("RPC_CS_TryPickupCoins", Time.getMillisecondUTC())
 
 	return true
 end

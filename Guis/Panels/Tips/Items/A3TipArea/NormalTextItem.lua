@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A3TipArea\\NormalTextItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A3TipArea\\NormalTextItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -15,9 +15,9 @@ local logger = LoggerManager.getLogger("TipsCtrl")
 local NormalTextItem = Class.LightClass("NormalTextItem", BaseQueueItem)
 
 NormalTextItem.TIP_MODE = {
-	RAINBOW_PET_TIP = 2,
 	TEXT_TIP = 1,
-	ICON_TIP = 0
+	ICON_TIP = 0,
+	RAINBOW_PET_TIP = 2
 }
 
 function NormalTextItem:onInit()
@@ -198,7 +198,7 @@ function NormalTextItem:refreshRainbowPetView(item, data)
 
 	LuaUIUtils.setRainbowPetAppearText(objRef:GetRefValue("textUSDFText"), data.templateId)
 
-	local cultivate = item.transform:Find("Cultivate")
+	local cultivate = objRef:GetRefValue("cultivateRectTransform")
 
 	if NotNil(cultivate) then
 		LuaUIUtils.renderRainbowPetIcon(cultivate, data.templateId)

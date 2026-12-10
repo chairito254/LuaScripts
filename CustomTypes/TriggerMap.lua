@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\TriggerMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\TriggerMap.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,6 +10,7 @@ local QuestConst = require("Common.Const.QuestConst")
 local Bitset = require("Common.Bitset")
 local TriggerConst = require("Common.Const.TriggerConst")
 local TriggerUtils = require("Common.Utils.TriggerUtils")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
 local ObjHelper = require("Common.ObjHelper")
 local TriggerData = require("Data.trigger_data")
@@ -172,8 +173,8 @@ function TriggerMap:_isTriggerBlockedForGuidance(ctdd)
 	return obj.isGuidancePlayer and ctdd.virtualPlayerEnable ~= 1
 end
 
-function TriggerMap:isCompleteOrMeetCondition(customDataId)
-	local ctdd = CustomTriggerData[customDataId]
+function TriggerMap:isCompleteOrMeetCondition(customDataId, currentOnly, conditionConfig)
+	local ctdd = conditionConfig or CustomTriggerData[customDataId]
 
 	if ctdd == nil then
 		return false
@@ -195,7 +196,51 @@ function TriggerMap:isCompleteOrMeetCondition(customDataId)
 		return false
 	end
 
-	return realSelf:isComplete(customDataId) or realSelf:checkMeetCustomTrigger(ctdd)
+	return not currentOnly and realSelf:isComplete(customDataId) or realSelf:checkMeetCustomTrigger(ctdd)
+end
+
+function TriggerMap:getConditionProgress(conditionId, index, condition)
+	return self:getCurrentValueByCondition(condition, TriggerConst.TRIGGER_REGTYPE_CUSTOM, conditionId, index), condition[TriggerConst.CUSTOM_TRIGGER_NUM_POS]
+end
+
+function TriggerMap:getItemRewardConditionConfig(conditionId, rewardId)
+	local config = CustomTriggerData[conditionId]
+
+	if not config then
+		return nil
+	end
+
+	local conditions
+
+	for index, condition in ipairs(config.condition or {}) do
+		if condition[TriggerConst.CUSTOM_TRIGGER_NAME_POS] == "COLLECT_SET" and condition[TriggerConst.CUSTOM_TRIGGER_TARGET_POS] == rewardId then
+			local convertedId = ItemUtils.getConditionConvertedItemId(self:getObj(), rewardId)
+
+			if convertedId ~= rewardId then
+				conditions = conditions or {
+					unpack(config.condition)
+				}
+				conditions[index] = {
+					unpack(condition, 1, TriggerConst.CUSTOM_TRIGGER_NUM_POS)
+				}
+				conditions[index][TriggerConst.CUSTOM_TRIGGER_TARGET_POS] = convertedId
+			end
+		end
+	end
+
+	if not conditions then
+		return config
+	end
+
+	local resolvedConfig = {}
+
+	for key, value in pairs(config) do
+		resolvedConfig[key] = value
+	end
+
+	resolvedConfig.condition = conditions
+
+	return resolvedConfig
 end
 
 local _emptyTable = {}

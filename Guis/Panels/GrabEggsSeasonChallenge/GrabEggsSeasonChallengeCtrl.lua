@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -50,21 +50,13 @@ end
 
 function GrabEggsSeasonChallengeCtrl:addListener()
 	local view = self.view
-	local buttons = view.widget:GetComponentsInChildren(typeof(CS.XGUI.UButton), true)
+	local backButton = view.btnBackUButton
 
-	for i = 0, buttons.Length - 1 do
-		if buttons[i].name == "BtnBack" then
-			local button = buttons[i]
-
-			function button.luaClick()
-				self:close()
-			end
-
-			self:bindCloseButton(button)
-
-			break
-		end
+	function backButton.luaClick()
+		self:close()
 	end
+
+	self:bindCloseButton(backButton)
 
 	function view.challengeUList.luaRenderItem(button, _, data)
 		if data.tIndex == 0 then
@@ -351,7 +343,7 @@ function GrabEggsSeasonChallengeCtrl:claimRewards(stage)
 		return
 	end
 
-	if not pg.me or stage and stage.seasonId ~= pg.me.seasonId then
+	if not pg.me or stage and stage.seasonId ~= pg.me.robEggChallengeSeasonId then
 		return
 	end
 

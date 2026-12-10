@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\PlayerEnhanceModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\PlayerEnhanceModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -38,20 +38,20 @@ PlayerEnhanceModel.PASSIVE_SKILL_ROW_COUNT = 6
 PlayerEnhanceModel.PASSIVE_SKILL_COL_COUNT = 7
 PlayerEnhanceModel.MAX_LEVEL = 6
 PlayerEnhanceModel.SKILL_STATE = {
+	CANT_UPGRADE_CONDITION_NOT_MEET = 5,
+	CANT_UPGRADE_LEVEL_INSUFFICIENT = 4,
+	CAN_UNLOCK = 3,
 	CANT_UNLOCK_CONDITION_NOT_MEET = 2,
 	CANT_UNLOCK_LEVEL_INSUFFICIENT = 1,
 	NEED_TURN_POSITIVE = 8,
 	MAX_LEVEL = 7,
-	CAN_UPGRADE = 6,
-	CANT_UPGRADE_CONDITION_NOT_MEET = 5,
-	CANT_UPGRADE_LEVEL_INSUFFICIENT = 4,
-	CAN_UNLOCK = 3
+	CAN_UPGRADE = 6
 }
 PlayerEnhanceModel.RANK_STATE = {
-	WAITING = 2,
 	CANT_UPGRADE = 1,
 	CAN_UPGRADE = 3,
-	MAX_RANK = 4
+	MAX_RANK = 4,
+	WAITING = 2
 }
 PlayerEnhanceModel.STATE_NAME = {
 	[PlayerEnhanceModel.SKILL_STATE.CANT_UNLOCK_LEVEL_INSUFFICIENT] = "UNLOCK_PLAYER_ENHANCE",
@@ -62,10 +62,10 @@ PlayerEnhanceModel.STATE_NAME = {
 	[PlayerEnhanceModel.SKILL_STATE.NEED_TURN_POSITIVE] = "TURN_POSITIVE"
 }
 PlayerEnhanceModel.SKILL_TYPE = {
+	COMBATS = 1,
 	SPECIAL = 4,
 	EXPLORE = 3,
-	PASSIVE = 2,
-	COMBATS = 1
+	PASSIVE = 2
 }
 PlayerEnhanceModel.SKILL_TYPE_NAME = {
 	[AbilityConst.SKILL_TYPE.COMBATS] = "PLAYER_SKILLS_1",
@@ -74,15 +74,15 @@ PlayerEnhanceModel.SKILL_TYPE_NAME = {
 	[AbilityConst.SKILL_TYPE.SPECIAL] = "PLAYER_SKILLS_4"
 }
 PlayerEnhanceModel.LEVEL_AWARD_STATE = {
+	HAS_RECEIVED = 3,
 	CAN_RECEIVE = 2,
-	LOCKED = 1,
-	HAS_RECEIVED = 3
+	LOCKED = 1
 }
 PlayerEnhanceModel.MODEL_STATE = {
+	SKILL_EQUIP = 3,
 	SKILL_TREE = 2,
 	MAIN_PAGE = 1,
-	BADGE_PAGE = 4,
-	SKILL_EQUIP = 3
+	BADGE_PAGE = 4
 }
 PlayerEnhanceModel.SKILL_TREE_COL = {
 	[AbilityConst.SKILL_TYPE.COMBATS] = {
@@ -178,8 +178,8 @@ function PlayerEnhanceModel:getTreeLearnPointDataList(type)
 				for id, num in pairs(cItems) do
 					if items[id] == nil then
 						items[id] = {
-							max = 0,
-							use = 0
+							use = 0,
+							max = 0
 						}
 					end
 
@@ -284,8 +284,8 @@ function PlayerEnhanceModel:getSkillDataWithLv(skillId, level)
 	end
 
 	local item = {
-		active = false,
 		isEmpty = false,
+		active = false,
 		id = skillId,
 		abilityType = cData.abilityType,
 		maxLv = cData.maxLv,
@@ -839,15 +839,17 @@ end
 
 function PlayerEnhanceModel:getSkillGroupName(index)
 	local fightScheme = pg.me.fightCustomAbilityIds[index]
+	local fightName = fightScheme and ClientTextUtils.removeRichText(fightScheme.name)
 
-	if fightScheme and not string.isNilOrEmpty(fightScheme.name) then
-		return fightScheme.name
+	if not string.isNilOrEmpty(fightName) then
+		return fightName
 	end
 
 	local exploreScheme = pg.me.exploreCustomAbilityIds[index]
+	local exploreName = exploreScheme and ClientTextUtils.removeRichText(exploreScheme.name)
 
-	if exploreScheme and not string.isNilOrEmpty(exploreScheme.name) then
-		return exploreScheme.name
+	if not string.isNilOrEmpty(exploreName) then
+		return exploreName
 	end
 
 	return ClientTextUtils.concatByLanguage(pg.getGameString(self:getDefaultGroupName()), index)
@@ -1353,8 +1355,8 @@ function PlayerEnhanceModel:getListTabData()
 	local data = {}
 
 	data[#data + 1] = {
-		tIndex = 0,
 		tabIndex = 0,
+		tIndex = 0,
 		tabName = pg.getGameString("PERSONAL_TAB_0"),
 		setRedDot = function(btn)
 			self:setMainTabRedDot(btn)
@@ -1363,8 +1365,8 @@ function PlayerEnhanceModel:getListTabData()
 
 	if badgeTabIsUnlock then
 		data[#data + 1] = {
-			tIndex = 1,
 			tabIndex = 1,
+			tIndex = 1,
 			tabName = pg.getGameString("PERSONAL_TAB_BADGE"),
 			setRedDot = function(btn)
 				self:setBadgeTabRedDot(btn)
@@ -1373,8 +1375,8 @@ function PlayerEnhanceModel:getListTabData()
 	end
 
 	data[#data + 1] = {
-		tIndex = 2,
 		tabIndex = 2,
+		tIndex = 2,
 		tabName = pg.getGameString("PERSONAL_TAB_1"),
 		setRedDot = function(btn)
 			self:setSkillEquipTabRedDot(btn)

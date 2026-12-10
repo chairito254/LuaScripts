@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlotManageNew\\HomelandPlotManageNewModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlotManageNew\\HomelandPlotManageNewModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandPlotManageNewModel")
@@ -26,9 +26,9 @@ local HomelandFacilityData = require("Data.homeland_facility_data")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 
 HomelandPlotManageNewModel.ENABLEUNLOCK_TYPE = {
+	Unlocked = 0,
 	CannotUnlock = 2,
-	Unlockable = 1,
-	Unlocked = 0
+	Unlockable = 1
 }
 HomelandPlotManageNewModel.UNIT_LENGTH = 180
 HomelandPlotManageNewModel.ZONE_WIDTH = 20
@@ -546,9 +546,11 @@ function HomelandPlotManageNewModel:getFormulaListInfo(ornamentId, homeTemplateI
 	return formulaListInfo
 end
 
-function HomelandPlotManageNewModel:getFormulaListDetailInfo(formulaId)
+function HomelandPlotManageNewModel:getFormulaListDetailInfo(formulaId, facilityLevel)
 	local formulaData = HomelandFormulaData[formulaId]
-	local formulaInfo = {}
+	local formulaInfo = {
+		facilityLevel = facilityLevel
+	}
 
 	if formulaData.pet then
 		formulaInfo.formulaType = 1
@@ -874,6 +876,10 @@ end
 function HomelandPlotManageNewModel:canHomeObjectPlacePet(homeId, facilityInfo)
 	if not homeId then
 		return false
+	end
+
+	if facilityInfo and facilityInfo.lockedPets and #facilityInfo.lockedPets > 0 then
+		return true
 	end
 
 	if not facilityInfo or facilityInfo.facilityState == 0 then

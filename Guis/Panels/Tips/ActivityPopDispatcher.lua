@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\ActivityPopDispatcher.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\ActivityPopDispatcher.lua
 
 local Class = require("Core.Framework.Class")
 local ActivityConst = require("Common.Const.ActivityConst")
@@ -23,7 +23,7 @@ function ActivityPopDispatcher:ctor()
 	self.currentEventId = nil
 	self.currentCdnKey = nil
 	self.currentCdnPlayer = nil
-	self.currentCdnConfig = nil
+	self.currentPopData = nil
 	self.currentCdnMarked = false
 	self.currentTarget = nil
 	self.currentFinished = true
@@ -49,6 +49,8 @@ function ActivityPopDispatcher:syncCdnConfig()
 	if not self.sessionStarted then
 		return
 	end
+
+	self:_refreshCurrentDisplayTime()
 
 	local pendingOnly = self.activityCandidates ~= nil
 
@@ -83,8 +85,28 @@ function ActivityPopDispatcher:syncCdnConfig()
 	self:_notifySeasonActivityPopPendingChanged()
 end
 
-function ActivityPopDispatcher:refreshMonthCardPopup()
-	self:syncCdnConfig()
+function ActivityPopDispatcher:_refreshCurrentDisplayTime()
+	local data = self.currentPopData
+
+	if not data then
+		return
+	end
+
+	if data.eventId then
+		local override = ActivityPopUtils.getActivityOverrides()[data.eventId]
+
+		data.startTime = override and override.startTime
+		data.endTime = override and override.endTime
+	elseif data.cdnKey and self.currentCdnPlayer == pg.me then
+		for _, record in ipairs(pg.me._cdnPopConfigs or {}) do
+			if record.cdnKey == data.cdnKey then
+				data.startTime, data.endTime = record.params.startTime, record.params.endTime
+				data.checkItems = record.params.checkItems
+
+				break
+			end
+		end
+	end
 end
 
 function ActivityPopDispatcher:_beginCurrent(eventId, target, popData)
@@ -93,11 +115,10 @@ function ActivityPopDispatcher:_beginCurrent(eventId, target, popData)
 	self.currentEventId = eventId
 	self.currentCdnKey = popData and popData.cdnKey
 	self.currentCdnPlayer = self.currentCdnKey and pg.me or nil
-	self.currentCdnConfig = self.currentCdnKey and popData or nil
+	self.currentPopData = popData
 	self.currentCdnMarked = false
 	self.currentTarget = target
 	self.currentCooldown = popData and popData.cooldown or target.cooldown
-	self.currentCooldownOwner = popData and popData.cooldown ~= nil and pg.me
 	self.currentFinished = false
 	self.currentMarked = false
 	self.waitingEventPanel = false
@@ -116,7 +137,7 @@ function ActivityPopDispatcher:_markCurrentPopped(serial)
 
 	self.currentMarked = true
 
-	ActivityPopUtils.markPopped(self.currentEventId, self.currentCooldown, self.currentCooldownOwner)
+	ActivityPopUtils.markPopped(self.currentEventId, self.currentCooldown)
 end
 
 function ActivityPopDispatcher:_finishCurrent(serial, shouldMark)
@@ -136,13 +157,13 @@ function ActivityPopDispatcher:_finishCurrent(serial, shouldMark)
 end
 
 function ActivityPopDispatcher:_markCurrentCommercialPopped(serial)
-	if not self:_isCurrent(serial) or self.currentCdnMarked or not self.currentCdnConfig then
+	if not self:_isCurrent(serial) or self.currentCdnMarked or not self.currentCdnKey then
 		return
 	end
 
 	self.currentCdnMarked = true
 
-	ActivityPopUtils.markCommercialPopped(self.currentCdnPlayer, self.currentCdnConfig)
+	ActivityPopUtils.markCommercialPopped(self.currentCdnPlayer, self.currentPopData)
 end
 
 function ActivityPopDispatcher:_resetCurrent()
@@ -150,11 +171,10 @@ function ActivityPopDispatcher:_resetCurrent()
 	self.currentEventId = nil
 	self.currentCdnKey = nil
 	self.currentCdnPlayer = nil
-	self.currentCdnConfig = nil
+	self.currentPopData = nil
 	self.currentCdnMarked = false
 	self.currentTarget = nil
 	self.currentCooldown = nil
-	self.currentCooldownOwner = nil
 	self.currentMarked = false
 	self.waitingEventPanel = false
 end
@@ -169,7 +189,7 @@ function ActivityPopDispatcher:_dispatchNext()
 
 		local popData = self.popQueue[self.currentIndex]
 
-		if popData.eventId then
+		if popData.eventId and self.activityCandidates then
 			self.activityCandidates[popData.eventId] = nil
 		end
 
@@ -227,7 +247,15 @@ function ActivityPopDispatcher:_notifySeasonActivityPopPendingChanged(force)
 end
 
 function ActivityPopDispatcher:_dispatchOne(popData)
+	if not ActivityPopUtils.isInCdnPopTime(popData) then
+		return false
+	end
+
 	if popData.target then
+		if popData.target == ActivityPopConst.PopTarget.MonthCardSelfie and not ActivityPopUtils.canShowMonthCardOrCommercialPopInCurrentScene() then
+			return false
+		end
+
 		local serial = self:_beginCurrent(nil, popData.target)
 
 		pg.global.ui:open(popData.target.uiId, nil, nil, function()
@@ -240,6 +268,10 @@ function ActivityPopDispatcher:_dispatchOne(popData)
 	local eventId = popData.eventId
 
 	if not eventId then
+		if not ActivityPopUtils.canShowMonthCardOrCommercialPopInCurrentScene() then
+			return false
+		end
+
 		if ActivityPopUtils.isCommercialInCooldown(pg.me, popData.cdnKey, popData.displayType, popData.Type) then
 			return false
 		end
@@ -329,6 +361,7 @@ function ActivityPopDispatcher:_dispatchLegacy(eventId, eventData, target, popDa
 		self:_finishCurrent(serial, false)
 	end, {
 		image = eventData.popID,
+		popConfig = popData,
 		hint = not hasOverride,
 		shownCb = hasOverride and function()
 			self:_markCurrentPopped(serial)

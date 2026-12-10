@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -53,9 +53,16 @@ function AppearanceOutfitView:renderContentList(button, data)
 	local rootUComponent = objectReference:GetRefValue("rootUComponent")
 	local slotUImage = objectReference:GetRefValue("slotUImage")
 	local emptySlotUImage = objectReference:GetRefValue("emptySlotUImage")
+	local lockTextUSDFText = objectReference:GetRefValue("lockTextUSDFText")
 
 	rootUComponent:TryChangePage("state", data.state)
 	rootUComponent:TryChangePage("Quality", data.quality)
+
+	if data.expired then
+		rootUComponent:TryChangePage("MaskState", 1)
+	else
+		rootUComponent:TryChangePage("MaskState", 0)
+	end
 
 	iconUImage.url = data.icon
 
@@ -77,6 +84,8 @@ function AppearanceOutfitView:renderContentList(button, data)
 	else
 		button.luaClick = nil
 	end
+
+	ClientTextUtils.setText(lockTextUSDFText, pg.getGameString("APPEARANCE_EXPIRED"))
 end
 
 return AppearanceOutfitView

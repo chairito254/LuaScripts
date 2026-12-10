@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\AvatarPreviewComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\AvatarPreviewComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -7,7 +7,7 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local UIConst = require("Const.UIConst")
 local CashShopConst = require("Const.CashShopConst")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local EffectConst = require("Const.EffectConst")
 local Utils = require("Common.Utils.Utils")
 local ItemConst = require("Common.Const.ItemConst")
@@ -37,10 +37,10 @@ local ClientSimpleVirtualPlayer = require("Entities.ClientSimpleVirtualPlayer")
 local ClientSimpleVirtualPet = require("Entities.ClientSimpleVirtualPet")
 local AppearanceJewelryInfo = require("CustomTypes.AppearanceJewelryInfo")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
+local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("TalentList")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
-local Animator = CS.UnityEngine.Animator
 local logger = require("Core.Log.LoggerManager").getLogger("CashShopAvatarPreviewComponent")
 local CAMERA_ZOOM_BINDING_NAMES = {
 	"cameraZoom",
@@ -86,12 +86,12 @@ AvatarPreviewComponent.messages = {
 }
 
 local APPEARANCE_TYPE = {
-	PERIPHERAL = 6,
 	SUIT = 5,
 	MAKEUP = 4,
 	HAIR = 3,
 	CLOTHES = 2,
-	ACCESSORY = 1
+	ACCESSORY = 1,
+	PERIPHERAL = 6
 }
 local DATA_TYPE_TO_ENUM = {
 	APPEARANCE_TYPE.ACCESSORY,
@@ -167,6 +167,7 @@ function AvatarPreviewComponent:isGamepadModelRotationBlocked()
 end
 
 function AvatarPreviewComponent:onDestroy()
+	PetAccessoryConfigUtils.cancel(self)
 	self:_cancelModelingPetLoadTimeout()
 
 	self._modelingPetLoadToken = (self._modelingPetLoadToken or 0) + 1
@@ -434,7 +435,7 @@ function AvatarPreviewComponent:_collectEquippedClothesStainSlotIds(entity)
 		slotIds[#slotIds + 1] = slotId
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId
 
 		if entity.getAppearanceConfigId then
@@ -455,7 +456,7 @@ function AvatarPreviewComponent:_collectEquippedClothesStainSlotIds(entity)
 	end
 
 	if #slotIds == 0 then
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			addSlot(partId)
 		end
 	end
@@ -980,7 +981,7 @@ function AvatarPreviewComponent:_clearPlayerPreview()
 			return
 		end
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			playerEntity:cancelCustomShowPreview(partId)
 		end
 
@@ -1011,7 +1012,7 @@ function AvatarPreviewComponent:_clearPlayerPreview()
 		return
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		entity:cancelCustomShowPreview(partId)
 	end
 
@@ -1157,7 +1158,7 @@ function AvatarPreviewComponent:refreshClothes()
 	local entity = self.avatarScene:getCurEntity()
 	local modelView = entity.eModel.modelModelView
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self:getPreviewAppearanceConfigId(entity, partId, true)
 		local data = AppearanceData[clothesId]
 
@@ -1184,7 +1185,7 @@ function AvatarPreviewComponent:equipSuit(suitId)
 
 	local hideMap = self:getSuitHideJewelryMap(suitData)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		entity:cancelCustomShowPreview(partId, true)
 	end
 
@@ -1224,7 +1225,7 @@ function AvatarPreviewComponent:unEquipSuit(suitId)
 		return
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		entity:cancelCustomShowPreview(partId)
 	end
 
@@ -1882,7 +1883,11 @@ function AvatarPreviewComponent:previewPetIdle(functionData)
 			return
 		end
 
-		local stateKey = Animator.StringToHash(functionData.petState)
+		local stateKey = PlayableConst[functionData.petState]
+
+		if not stateKey then
+			return
+		end
 
 		petEntity.eModel:SetOverrideIdleSpecial(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER, stateKey)
 		petEntity:playAnimation(functionData.petState)
@@ -1906,7 +1911,7 @@ function AvatarPreviewComponent:previewPlayerPetInteraction(functionData, waitPl
 	local playerAnimationKey = self:_getSuitPowerInteractionAnimationKey(actionData.res1, 1)
 	local petAnimationKey = self:_getSuitPowerInteractionAnimationKey(actionData.res2, 1)
 
-	if playerAnimationKey == 0 or petAnimationKey == 0 then
+	if not playerAnimationKey or not petAnimationKey or playerAnimationKey == 0 or petAnimationKey == 0 then
 		return false
 	end
 
@@ -2063,10 +2068,10 @@ function AvatarPreviewComponent:_getSuitPowerInteractionAnimationKey(animationNa
 	local animationName = Utils.isTable(animationNames) and animationNames[index] or nil
 
 	if not animationName or animationName == "" then
-		return 0
+		return nil
 	end
 
-	return PlayableConst[animationName] or Animator.StringToHash(animationName)
+	return PlayableConst[animationName]
 end
 
 function AvatarPreviewComponent:_getSuitPowerInteractionPosRot(actionData, index)
@@ -2179,18 +2184,18 @@ function AvatarPreviewComponent:_startSuitPowerInteraction(actionData, playerEnt
 	local selfAnimationKey = self:_getSuitPowerInteractionAnimationKey(actionData.res1, 1)
 	local petAnimationKey = self:_getSuitPowerInteractionAnimationKey(actionData.res2, 1)
 
-	if selfAnimationKey == 0 or petAnimationKey == 0 then
+	if not selfAnimationKey or not petAnimationKey or selfAnimationKey == 0 or petAnimationKey == 0 then
 		return false
 	end
 
 	local selfAnimationLoopKey = self:_getSuitPowerInteractionAnimationKey(actionData.res1, 2)
 	local petAnimationLoopKey = self:_getSuitPowerInteractionAnimationKey(actionData.res2, 2)
 
-	if selfAnimationLoopKey == 0 then
+	if not selfAnimationLoopKey or selfAnimationLoopKey == 0 then
 		selfAnimationLoopKey = selfAnimationKey
 	end
 
-	if petAnimationLoopKey == 0 then
+	if not petAnimationLoopKey or petAnimationLoopKey == 0 then
 		petAnimationLoopKey = petAnimationKey
 	end
 
@@ -2300,6 +2305,10 @@ function AvatarPreviewComponent:_prepareTemplateEntity(presetKey)
 end
 
 function AvatarPreviewComponent:hideAllEntities(keepEntityId)
+	PetAccessoryConfigUtils.cancel(self)
+
+	self._petPendingAccessorySlots = nil
+
 	if self._avatarStainEntity then
 		CashShopStainPreviewService.clear(self._avatarStainEntity)
 
@@ -2772,8 +2781,8 @@ function AvatarPreviewComponent:showTemplateAvatar(presetKey, animKey, onLoaded)
 	avatarMgr:InitWorkSpace(presetKey, templateId, GlobalData.UserName)
 
 	local initDict = {
-		needFacialHighLight = true,
 		useDefaultParts = true,
+		needFacialHighLight = true,
 		templateId = templateId,
 		avatarPresetKey = presetKey
 	}
@@ -3051,7 +3060,7 @@ function AvatarPreviewComponent:templateEquip(id)
 
 		local hideMap = self:getSuitHideJewelryMap(suitData)
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			entity:cancelCustomShow(partId, true)
 		end
 
@@ -3129,7 +3138,7 @@ function AvatarPreviewComponent:templateUnEquip(id)
 	elseif idType == APPEARANCE_TYPE.SUIT then
 		local suitData = AppearanceSuitData[id]
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			entity:cancelCustomShow(partId, true)
 		end
 
@@ -3169,7 +3178,7 @@ end
 function AvatarPreviewComponent:refreshTemplateClothes(entity)
 	local modelView = entity.eModel.modelModelView
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = entity:getAppearanceConfigId(partId)
 		local data = AppearanceData[clothesId]
 
@@ -3275,6 +3284,24 @@ function AvatarPreviewComponent:equipPetAccessory(accessoryId, slotIdx, skipRefr
 
 	local modelView = entity.eModel.modelModelView
 	local modelInfo = modelView.modelInfo
+	local petId, requestVersion = self.curPetId, self._previewRequestVersion
+
+	if PetAccessoryConfigUtils.defer(self, slotIdx, function()
+		self:equipPetAccessory(accessoryId, slotIdx, false)
+	end, function()
+		return self:_isPreviewRequestValid(requestVersion) and self.curPetId == petId and self:_getPetEntity() == entity and not entity.destroyed
+	end) then
+		self._petPendingAccessorySlots = self._petPendingAccessorySlots or {}
+		self._petPendingAccessorySlots[slotIdx] = true
+
+		return
+	end
+
+	if self._petPendingAccessorySlots then
+		self._petPendingAccessorySlots[slotIdx] = nil
+	end
+
+	PetAccessoryConfigUtils.finishPending(entity, "defaultAccessories")
 
 	self.petOriginalAccessMap = self.petOriginalAccessMap or {}
 	self._petPreviewSlots = self._petPreviewSlots or {}
@@ -3311,6 +3338,14 @@ function AvatarPreviewComponent:equipPetAccessory(accessoryId, slotIdx, skipRefr
 end
 
 function AvatarPreviewComponent:unEquipPetAccessory(slotIdx, skipRefresh)
+	slotIdx = slotIdx or 1
+
+	PetAccessoryConfigUtils.cancel(self, slotIdx)
+
+	if self._petPendingAccessorySlots then
+		self._petPendingAccessorySlots[slotIdx] = nil
+	end
+
 	local entity = self:_getPetEntity()
 
 	if not entity or not self.curPetId then
@@ -3360,6 +3395,12 @@ function AvatarPreviewComponent:unEquipPetAccessory(slotIdx, skipRefresh)
 end
 
 function AvatarPreviewComponent:clearPetAccessoryPreviewList(skipRefresh)
+	for slotIdx in pairs(self._petPendingAccessorySlots or {}) do
+		PetAccessoryConfigUtils.cancel(self, slotIdx)
+	end
+
+	self._petPendingAccessorySlots = nil
+
 	local slots = {}
 
 	for slotIdx in pairs(self._petPreviewSlots or {}) do
@@ -3425,6 +3466,12 @@ function AvatarPreviewComponent:applyPetAccessoryPreviewList(accessoryIds)
 end
 
 function AvatarPreviewComponent:clearAllPetAccessory()
+	for slotIdx in pairs(self._petPendingAccessorySlots or {}) do
+		PetAccessoryConfigUtils.cancel(self, slotIdx)
+	end
+
+	self._petPendingAccessorySlots = nil
+
 	local entity = self:_getPetEntity()
 
 	if not entity or not self.petAccessMap then

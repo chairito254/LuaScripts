@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FocusUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FocusUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("FocusUIComponent")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -52,6 +53,45 @@ FocusUIComponent.messages = {
 	}
 }
 
+function FocusUIComponent:onCtor(info)
+	self._parentVisible = true
+	self.lockModeActive = false
+
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function FocusUIComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
+
 function FocusUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
@@ -64,7 +104,6 @@ function FocusUIComponent:findObjects()
 	self.lockAnim = objectReference:GetRefValue("imageLockAnim")
 	self.lockWidget = self.lockAnim.transform:GetComponent("UWidget")
 	self.lockStrongActive = nil
-	self._parentVisible = true
 
 	local resistHighTxt = objectReference:GetRefValue("resistHighTxt")
 	local resistLowTxt = objectReference:GetRefValue("resistLowTxt")
@@ -100,17 +139,38 @@ function FocusUIComponent:onLockedTargetChange()
 	local player = pg.me
 
 	self.lockedEntity = pg.getEntityByActorId(player.lockedActorId)
+	self.lockArrowState = Utils.getLockState(player)
 
 	if not self.lockedEntity then
-		self:onLeaveLockMode()
+		self.lockModeActive = false
+	elseif self.lockArrowState ~= AbilityConst.LockState.None then
+		self.lockModeActive = true
+	else
+		return
+	end
+
+	if self.lockModeActive and not self.transform and self._parentVisible ~= false then
+		self:tryShowComponent()
 
 		return
 	end
 
-	self.lockArrowState = Utils.getLockState(player)
+	self:refreshFocusView(true, false, true)
+end
 
-	if self.lockArrowState ~= AbilityConst.LockState.None then
-		self:onEnterLockMode(true)
+function FocusUIComponent:refreshFocusView(refreshLockState, isChangePet, isChangePuppet)
+	if not self.transform then
+		return
+	end
+
+	if refreshLockState then
+		if self.lockModeActive then
+			self:onEnterLockMode(isChangePuppet)
+		else
+			self:onLeaveLockMode()
+		end
+	else
+		self:refreshResistAttachedToPuppet(isChangePet, isChangePuppet)
 	end
 end
 
@@ -160,6 +220,18 @@ end
 local _lockWorldPos = Vector3.zero
 
 function FocusUIComponent:startLockTick()
+	local target = self.lockedEntity
+
+	if not target or target.isDestroyed or not target.posRef then
+		self.lockedEntity = nil
+		self.lockModeActive = false
+		self.lockArrowState = AbilityConst.LockState.None
+
+		self:onLeaveLockMode()
+
+		return
+	end
+
 	Vector3.enableCreateFromCache()
 
 	local worldPos = self:getLockPosition()
@@ -277,7 +349,7 @@ end
 
 function FocusUIComponent:refreshResistOnCombatChanged(status)
 	if status == Const.COMBAT_STATUS_IN_COMBAT then
-		self:refreshResistAttachedToPuppet()
+		self:refreshFocusView(false)
 	end
 end
 
@@ -355,12 +427,14 @@ function FocusUIComponent:onPlayerCombatStatusUpdate(status)
 end
 
 function FocusUIComponent:onCombatPetChanged()
-	self:refreshResistAttachedToPuppet(true, false)
+	self:refreshFocusView(false, true, false)
 end
 
 function FocusUIComponent:onCatchModeChange(enable)
 	if enable then
-		self:onLeaveLockMode()
+		self.lockModeActive = false
+
+		self:refreshFocusView(true)
 	else
 		self:onLockedTargetChange()
 	end
@@ -384,6 +458,7 @@ end
 
 function FocusUIComponent:_suspendLockUI()
 	self._parentVisible = false
+	self.lockModeActive = false
 
 	if self.lockTimer then
 		cameraSystem:removeLateUpdateTimer(self.lockTimer)
@@ -395,20 +470,13 @@ function FocusUIComponent:_suspendLockUI()
 		TimerManager.removeTimer(self.resistTimer)
 
 		self.resistTimer = nil
-
-		self:hideResist()
 	end
 
-	self:stopFocusLinkLine()
-	self:SetStrongActive(false)
+	self:refreshFocusView(true)
 end
 
 function FocusUIComponent:_restoreLockUI()
 	self._parentVisible = true
-
-	if not self.transform then
-		return
-	end
 
 	self:onLockedTargetChange()
 end

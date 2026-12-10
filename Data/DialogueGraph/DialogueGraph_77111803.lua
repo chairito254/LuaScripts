@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77111803.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77111803.lua
 
 return {
 	startNodeId = 1,
@@ -120,8 +120,7 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -138,8 +137,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 77317978,
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				lookAtEntityStaticIdVInput = 77317978
 			},
 			flowIn = {
 				In = 0
@@ -148,9 +147,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				fovVInput = 38,
 				blendFuncVInput = "Cubic",
 				blendExponentVInput = 0,
-				fovVInput = 38,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -168,14 +167,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -192,10 +191,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				fovVInput = 40,
 				blendTimeVInput = 12,
 				blendFuncVInput = "Linear",
 				blendExponentVInput = 0,
-				fovVInput = 40,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -213,14 +212,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 0,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -269,9 +268,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				fovVInput = 52,
 				blendTimeVInput = 4,
 				blendExponentVInput = 0,
-				fovVInput = 52,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -289,14 +288,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 84439717,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -323,6 +322,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 2
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

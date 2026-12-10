@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GuideUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\GuideUtils.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -82,8 +82,8 @@ function GuideUtils.getFocusTarget(directionParams)
 		if type(targetPath) ~= "string" then
 			for i = 1, #targetPath do
 				if IsNil(targetTrans) then
-					if LoggerManager.checkLogger(LoggerConst.ERROR) then
-						logger:error("找不到对应的聚焦组件 ", inspect(targetPath))
+					if LoggerManager.checkLogger(LoggerConst.INFO) then
+						logger:info("<color=#DC143C>找不到对应的聚焦组件 ", inspect(targetPath), "/<color>")
 					end
 
 					return nil

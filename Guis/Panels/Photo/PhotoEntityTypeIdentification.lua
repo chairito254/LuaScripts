@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoEntityTypeIdentification.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoEntityTypeIdentification.lua
 
 local Utils = require("Common.Utils.Utils")
 local ClientConst = require("Const.ClientConst")
@@ -8,12 +8,12 @@ local lshift = Bitset.lshift
 local PhotoEntityTypeIdentification = {}
 
 PhotoEntityTypeIdentification.EntityType = {
-	OTHER_PET = 4,
-	SELF_PET = 3,
 	OTHER_PLAYER = 2,
 	SELF_PLAYER = 1,
 	WILD_MONSTER = 6,
-	NPC = 5
+	NPC = 5,
+	OTHER_PET = 4,
+	SELF_PET = 3
 }
 
 function PhotoEntityTypeIdentification.identifyEntityType(entity)

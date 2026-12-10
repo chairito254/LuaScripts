@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerLvReward\\PlayerLvRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerLvReward\\PlayerLvRewardCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlayerLvRewardCtrl")
 local MessageName = require("Const.MessageName")
@@ -332,16 +332,16 @@ function PlayerLvRewardCtrl:onRenderSelectItem(button, data)
 	ClientTextUtils.setText(btnRewardNameUSDFText, claimAllText)
 	ClientTextUtils.setText(reward1NameUSDFText, claimAllText)
 
-	local btnReward1Text = btnReward1.transform:Find("Btn/LayoutBox/TxtName")
+	local btnReward1Text = objectReference:GetRefValue("claimReward1USDFText")
 
 	if not IsNil(btnReward1Text) then
-		ClientTextUtils.setText(btnReward1Text:GetComponent("USDFText"), claimAllText)
+		ClientTextUtils.setText(btnReward1Text, claimAllText)
 	end
 
-	local btnReward2Text = btnReward2.transform:Find("Btn/TxtName")
+	local btnReward2Text = objectReference:GetRefValue("claimReward2USDFText")
 
 	if not IsNil(btnReward2Text) then
-		ClientTextUtils.setText(btnReward2Text:GetComponent("USDFText"), claimAllText)
+		ClientTextUtils.setText(btnReward2Text, claimAllText)
 	end
 
 	local subOc = content.gameObject:GetComponent("ObjectReference")

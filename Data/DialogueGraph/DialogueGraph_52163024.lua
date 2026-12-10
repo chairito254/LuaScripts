@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_52163024.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_52163024.lua
 
 return {
 	startNodeId = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					showHud = true,
+					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
@@ -41,9 +43,9 @@ return {
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
 					toplogoComList = {
+						quest = true,
+						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -56,9 +58,7 @@ return {
 						alert = true,
 						actionState = true,
 						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true
+						teamSpeech = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -85,26 +85,26 @@ return {
 			flowOut = {
 				["1"] = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				},
 				["3"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["4"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -131,14 +131,14 @@ return {
 				}
 			},
 			fields = {
+				visualizeDOF = false,
+				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
-				squeezeFactor = 1
+				cameraId = 0
 			},
 			flowIn = {
 				In = 0
@@ -160,14 +160,13 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 9,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 9
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = true,
-				setPosition = true
+				setPosition = true,
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -189,14 +188,13 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 10,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 10
 				}
 			},
 			fields = {
-				reset = false,
-				setRotation = true,
-				setPosition = true
+				setPosition = true,
+				setRotation = true
 			},
 			flowIn = {
 				In = 0
@@ -213,17 +211,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				npcStaticId = 51877810,
-				npcId = 300806,
-				matchAudioDuration = true,
-				duration = 6,
-				disableCamera = false,
 				chatType = 3,
+				disableCamera = false,
+				matchAudioDuration = true,
+				npcId = 300806,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 51877810,
+				animInName = "UI_Ani_Dialogue_Show",
+				duration = 6,
 				anim = "AI_IdleSpecial03",
+				activePanelAnim = false,
+				skipTime = 0,
 				animCfg = {
 					[1] = "AI_IdleSpecial03",
 					[2] = {
@@ -238,8 +240,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -255,17 +257,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0,
-				npcStaticId = 51877810,
-				npcId = -1,
-				matchAudioDuration = true,
-				duration = 7,
-				disableCamera = false,
 				chatType = 0,
+				disableCamera = false,
+				matchAudioDuration = true,
+				npcId = -1,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcStaticId = 51877810,
+				animInName = "UI_Ani_Dialogue_Show",
+				duration = 7,
 				anim = "Behav_Happy",
+				activePanelAnim = false,
+				skipTime = 0,
 				animCfg = {
 					[1] = "Behav_Happy",
 					[2] = {
@@ -280,8 +286,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

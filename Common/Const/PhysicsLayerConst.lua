@@ -1,6 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PhysicsLayerConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PhysicsLayerConst.lua
 
 local PhysicsLayerConst = {
+	eNoClimbingScene = 13,
+	eBigball = 12,
 	ePet = 11,
 	eEntity = 10,
 	eStackPhotoCamera = 9,
@@ -19,9 +21,7 @@ local PhysicsLayerConst = {
 	eEvolvPet = 23,
 	ePlayer = 22,
 	eTrigger = 21,
-	eItem = 20,
-	eNoClimbingScene = 13,
-	eBigball = 12
+	eItem = 20
 }
 
 return PhysicsLayerConst

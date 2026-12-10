@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopContainerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopContainerComponent.lua
 
 local Class = require("Core.Framework.Class")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -49,7 +49,7 @@ function CashShopContainerComponent:ctor(ctrl, refUContainer, categoryType)
 end
 
 function CashShopContainerComponent:findObjects()
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.btnEllipsesUButton = objectReference:GetRefValue("btnEllipsesUButton")
 	self.productInformationUComponent = objectReference:GetRefValue("productInformationUComponent")
@@ -631,21 +631,21 @@ function CashShopContainerComponent:_switchSubContainer(showType, callback)
 			callback()
 		end
 	elseif info.ref:CheckURLLoaded() then
-		self:_onSubContainerLoaded(info, groupContentVersion, callback)
+		self:_onSubContainerLoaded(info, info.ref.content, groupContentVersion, callback)
 	else
-		info.ref:LoadDefaultUrlManually(function()
-			self:_onSubContainerLoaded(info, groupContentVersion, callback)
+		info.ref:LoadDefaultUrlManually(function(content)
+			self:_onSubContainerLoaded(info, content, groupContentVersion, callback)
 		end)
 	end
 end
 
-function CashShopContainerComponent:_onSubContainerLoaded(info, groupContentVersion, callback)
-	if self._groupSwitchEmpty or self.ctrl.curComponent ~= self or self._groupContentVersion ~= groupContentVersion then
+function CashShopContainerComponent:_onSubContainerLoaded(info, content, groupContentVersion, callback)
+	if IsNil(content) or self._groupSwitchEmpty or self.ctrl.curComponent ~= self or self._groupContentVersion ~= groupContentVersion then
 		return
 	end
 
 	info.loaded = true
-	info.objectReference = info.ref.transform:GetChild(0):GetComponent("ObjectReference")
+	info.objectReference = content:GetComponent("ObjectReference")
 	info.listUList = info.objectReference:GetRefValue("listUList")
 
 	function info.listUList.luaRenderItem(button, index, data)
@@ -1126,6 +1126,23 @@ function CashShopContainerComponent:_showPreviewModel(itemId, onLoaded)
 
 	if self.productInformation and self.productInformation:isGiftAppearanceCommodity() and self.productInformation:hasGiftAppearanceForTarget(false) then
 		local shopAction = self:_getDefaultShopAction()
+		local choiceSuit = self.productInformation:getSelectedGiftChoiceSuitId()
+
+		if choiceSuit then
+			local gender = ClientCashShopUtils.getPlayerGender()
+			local suitId = self:_getGenderConvertedItemId(choiceSuit, gender)
+			local suit = AppearanceSuitData[suitId]
+
+			if suit and not string.isNilOrEmpty(suit.shopAction) then
+				shopAction = suit.shopAction
+			end
+
+			avatarComponent:showPlayerWithPreview(suitId, shopAction, onLoaded)
+
+			self._currentDisplayBody = gender
+
+			return
+		end
 
 		avatarComponent:showPlayer(shopAction, function()
 			avatarComponent:clearPreviewState("player")

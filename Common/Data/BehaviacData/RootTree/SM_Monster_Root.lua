@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Monster_Root.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\RootTree\\SM_Monster_Root.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local SM_Monster_Root = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "RootTree/SM_Monster_Root",
+		useForRoute = false,
 		version = 15,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
+				name = "tCurrentPlan",
 				type = "string",
-				value = "",
 				const = "",
-				name = "tCurrentPlan"
+				value = ""
 			},
 			{
+				name = "tSubTreePath",
 				type = "string",
-				value = "",
 				const = "",
-				name = "tSubTreePath"
+				value = ""
 			},
 			{
+				name = "tRunPlan",
 				type = "bool",
-				value = "false",
 				const = false,
-				name = "tRunPlan"
+				value = "false"
 			},
 			{
+				name = "tCurrentPlanId",
 				type = "string",
-				value = "",
 				const = "",
-				name = "tCurrentPlanId"
+				value = ""
 			}
 		},
 		attachments = {},

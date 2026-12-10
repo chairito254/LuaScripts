@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantProcess\\PetVariantProcessCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetVariantProcess\\PetVariantProcessCtrl.lua
 
 local Utils = require("Common.Utils.Utils")
 local UIConst = require("Const.UIConst")

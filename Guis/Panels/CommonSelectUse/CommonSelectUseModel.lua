@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonSelectUse\\CommonSelectUseModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonSelectUse\\CommonSelectUseModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -11,8 +11,8 @@ local Utils = require("Common.Utils.Utils")
 local CommonSelectUseModel = Class.LightClass("CommonSelectUseModel", UIModel)
 
 CommonSelectUseModel.MODE = {
-	LEVEL_UP = 0,
-	LEVEL_BREAKTHROUGH = 1
+	LEVEL_BREAKTHROUGH = 1,
+	LEVEL_UP = 0
 }
 
 function CommonSelectUseModel:parsePropData(data)

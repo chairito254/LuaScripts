@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementRuleConfig.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAchievementRuleConfig.lua
 
 local json = require("json")
 local logger = require("SDK.Platform.PlatformLogger")
@@ -12,12 +12,12 @@ local PlatformAchievementRuleConfig = {
 }
 
 PlatformAchievementRuleConfig.PLATFORM_ID = {
-	PlayStation = 1,
 	XHH = 6,
 	Google = 5,
 	Epic = 4,
 	Steam = 3,
-	Xbox = 2
+	Xbox = 2,
+	PlayStation = 1
 }
 
 function PlatformAchievementRuleConfig.getCurrentPlatformId()

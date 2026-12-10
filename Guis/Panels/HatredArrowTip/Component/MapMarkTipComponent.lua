@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HatredArrowTip\\Component\\MapMarkTipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HatredArrowTip\\Component\\MapMarkTipComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local ClientUtils = require("Utils.ClientUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local DefaultMapMarkData = require("Data.default_map_mark_data")
 local MapMarkResourceData = require("Data.map_mark_resource_data")
 local SceneData = require("Data.scene_data")
@@ -19,7 +19,7 @@ local SceneUtils = require("Common.Utils.SceneUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local logger = LoggerManager.getLogger("MapMarkTipComponent")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local MapUtils = require("Guis.Utils.MapUtils")
 local MapMarkTipComponent = Class.LightClass("MapMarkTipComponent", UIComponent)
 local UIConst = require("Const.UIConst")
@@ -52,12 +52,12 @@ local DUEL_TYPE = Const.MAP_CONST.TYPE.DUEL
 local BATTLE_ROOM_COMP = UIConst.TOPLOGO_COMPONENT.BATTLE_ROOM
 local ENABLE_DUEL_MARK_DEBUG = false
 local duelMarkDebug = {
-	projectionCalls = 0,
-	targetPosCalls = 0,
 	count = 0,
 	battleRoomPushEvents = 0,
 	suppressReads = 0,
-	suppressFlips = 0
+	suppressFlips = 0,
+	projectionCalls = 0,
+	targetPosCalls = 0
 }
 
 MapMarkTipComponent.PRELOAD_MAP_MARK_TIP_COUNT = 5
@@ -514,6 +514,11 @@ function MapMarkTipComponent:getMarkStatus(sceneId, markType, spawnerId)
 	end
 
 	local markInfo = self.mapMarkTipData[spawnerId] or pg.game.map:getMarkInfo(spawnerId)
+	local markStatusOverride = markInfo and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markInfo.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, markInfo.markConfigId)
+
+	if markStatusOverride ~= nil then
+		return markStatusOverride
+	end
 
 	if markInfo and markInfo.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
 		return MapHelper.getRainbowPetMarkStatus(spawnerId)
@@ -771,6 +776,10 @@ function MapMarkTipComponent:updateFrameThing()
 
 	local data = self._urlQueue:pop()
 
+	if data and data.refEntityId then
+		data = self.allyMarkTipData[data.refEntityId]
+	end
+
 	if data then
 		local questItem = self.mapMarkTipPools[data.spawnerId]
 
@@ -835,12 +844,19 @@ function MapMarkTipComponent:updateAllyMarkTip()
 			self:removeMapMarkTip(instanceId)
 		elseif entity then
 			local visualEnt = entity
+			local topLogoType = UIConst.TOPLOGO_COMPONENT.COMBAT
 
-			if entity.isControllingEgg and entity:isControllingEgg() then
+			if entity.fallenEggMode then
+				topLogoType = UIConst.TOPLOGO_COMPONENT.TEAM_MATE
+			elseif entity.isControllingEgg and entity:isControllingEgg() then
 				local eggEnt = entity:getCurControllingEgg()
 
 				if eggEnt then
-					visualEnt = eggEnt
+					if ToBool(eggEnt.fallenPlayerId) then
+						topLogoType = UIConst.TOPLOGO_COMPONENT.TEAM_MATE
+					else
+						visualEnt = eggEnt
+					end
 				end
 			elseif entity.isControllingPet and entity:isControllingPet() then
 				local petEnt = entity.getCurPetEntity and entity:getCurPetEntity()
@@ -850,7 +866,7 @@ function MapMarkTipComponent:updateAllyMarkTip()
 				end
 			end
 
-			local toplogo = visualEnt:getToplogoComponent(UIConst.TOPLOGO_COMPONENT.COMBAT)
+			local toplogo = visualEnt:getToplogoComponent(topLogoType)
 
 			if toplogo and toplogo:checkSelfVisible() and toplogo:checkFinalVisible() then
 				targetPos = nil
@@ -1139,7 +1155,7 @@ function MapMarkTipComponent:initRainbowPetMark(mark, spawnerId)
 		rect.localScale = iconTransform.localScale
 
 		LuaUIUtils.renderRainbowPetIcon(node.obj, MapHelper.getRainbowPetTemplateIdByPointId(spawnerId))
-	end, false, true, 0)
+	end, false, true, 2)
 end
 
 function MapMarkTipComponent:clearPvpNestMark(mark)
@@ -1205,7 +1221,7 @@ function MapMarkTipComponent:renderPvpNestMark(mark, spawnerId)
 		rect.localScale = iconTransform.localScale
 
 		GrabEggPvpNestMark.bind(node, node.obj)
-	end, false, true, 0)
+	end, false, true, 2)
 end
 
 function MapMarkTipComponent:updateUrl(mapMarkData, data)
@@ -1700,7 +1716,12 @@ function MapMarkTipComponent:updateData(mapMarkArrow, instanceId, data)
 
 		mapMarkArrow.rootCmp:TryChangePage("isPet", 0)
 
-		if MapHelper.IsPlayerDotStyle(data.relationStyle) then
+		if data.replaceIcon then
+			mapMarkArrow.rootCmp:TryChangePage("HintType", 0)
+			mapMarkArrow.icon.gameObject:SetActiveEx(true)
+
+			mapMarkArrow.icon.url = data.replaceIcon
+		elseif MapHelper.IsPlayerDotStyle(data.relationStyle) then
 			mapMarkArrow.rootCmp:TryChangePage("HintType", 0)
 			mapMarkArrow.icon.gameObject:SetActiveEx(true)
 
@@ -2028,9 +2049,15 @@ function MapMarkTipComponent:clearMarkTip(data)
 end
 
 function MapMarkTipComponent:setPlayerMarkState(instanceId, mapMarkData, force)
+	local allyData = self.allyMarkTipData[instanceId]
+
+	if allyData and allyData.replaceIcon then
+		return
+	end
+
 	local ent = pg.getEntity(instanceId)
 	local isFallen_ST = ent and ent:FALLEN_ST() or false
-	local isFALLEN_AID_ST = ent and ent:FALLEN_AID_ST() or false
+	local isFALLEN_AID_ST = ent and (ent.fallenEggMode or ent:FALLEN_AID_ST()) or false
 	local state = 0
 
 	if isFALLEN_AID_ST then
@@ -2041,10 +2068,10 @@ function MapMarkTipComponent:setPlayerMarkState(instanceId, mapMarkData, force)
 
 	if mapMarkData.playerMarkState == nil or mapMarkData.playerMarkState ~= state then
 		mapMarkData.playerMarkState = state
-	end
 
-	if mapMarkData.teammateUComponent then
-		mapMarkData.teammateUComponent:TryChangePage("State", state)
+		if mapMarkData.teammateUComponent then
+			mapMarkData.teammateUComponent:TryChangePage("State", state)
+		end
 	end
 
 	if mapMarkData.isFallenAID == nil or isFALLEN_AID_ST ~= mapMarkData.isFallenAID then
@@ -2060,31 +2087,35 @@ function MapMarkTipComponent:setPlayerMarkState(instanceId, mapMarkData, force)
 			local fallenAidDuration = ent.fallenAidEndTime - ent:getGameTime()
 
 			self:startSliderValueTimer(mapMarkData, function()
+				if ent.fallenEggMode then
+					return 1 - ent:getFallenEggAidRatio()
+				end
+
 				return (ent.fallenAidEndTime - ent:getGameTime()) / fallenAidDuration
 			end)
 		else
 			self:setPlayerMarkState(instanceId, mapMarkData, true)
 		end
-	elseif mapMarkData.isFallen == nil or isFallen_ST ~= mapMarkData.isFallen or force then
+	elseif not isFALLEN_AID_ST and (mapMarkData.isFallen == nil or isFallen_ST ~= mapMarkData.isFallen or force) then
 		if mapMarkData.markTimer then
 			self:killTimer(mapMarkData.markTimer)
 
 			mapMarkData.markTimer = nil
 		end
 
-		mapMarkData.isFallen = isFallen_ST
-
-		if mapMarkData.isFallen and mapMarkData.sliderUSlider then
+		if isFallen_ST and mapMarkData.sliderUSlider then
 			self:startSliderValueTimer(mapMarkData, function()
 				return ent.curHp / ent.maxHp
 			end)
 		end
 	end
 
+	mapMarkData.isFallen = isFallen_ST
+
 	local isInCallHelp = ent and ent:isInCallHelp() or false
 
 	if mapMarkData.isInCallHelp == nil or isInCallHelp ~= mapMarkData.isInCallHelp then
-		if mapMarkData.teammateUComponent then
+		if isInCallHelp and mapMarkData.teammateUComponent then
 			mapMarkData.teammateUComponent:InvokeCallback(CS.XGUI.EInvokeTime.User1)
 		end
 
@@ -2284,6 +2315,11 @@ function MapMarkTipComponent:onMapMarkAddEx(spawnerId)
 	end
 
 	local markConfigId = data.markConfigId
+
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	local defaultConfig = DefaultMapMarkData[markConfigId]
 	local enableHudShow = defaultConfig and defaultConfig.enableHudShow
 
@@ -2494,9 +2530,25 @@ end
 function MapMarkTipComponent:onMapMarkUpdate(info)
 	self:onMapMarkRemove(info.id)
 
-	if info.type == "addOrUpdate" then
-		self:onMapMarkAdd(info.id)
+	if info.type ~= "addOrUpdate" then
+		return
 	end
+
+	local map = pg.game.map
+	local mark = map:getMarkInfo(info.id)
+	local markStatusOverride = mark and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[mark.markConfigId] and map:getOperationTaskMarkStatus(info.id, mark.markConfigId)
+
+	if markStatusOverride ~= nil then
+		if markStatusOverride == Const.MAP_MARK_STATUS_HIDE or not mark.markPosition then
+			return
+		end
+
+		if not self.tracingMarkIds[info.id] and not map:checkTrackMarkExists(info.id) and not map.bindMap[info.id] and not map.tempMarkPointData[info.id] and not self.chunkLoaded[map:getChunkByPos(mark.markPosition)] and not map:isMarkTeamTrack(map.mainSceneId, info.id, true) then
+			return
+		end
+	end
+
+	self:onMapMarkAdd(info.id)
 end
 
 function MapMarkTipComponent:onTeamMarkChange()
@@ -2585,6 +2637,10 @@ function MapMarkTipComponent:onAllyChanged(data)
 	local isAdd = data.entryAdd
 	local refEntityId = data.refEntityId
 
+	if pg.me and refEntityId == pg.me.id then
+		return
+	end
+
 	if isAdd then
 		local ent = pg.getEntity(refEntityId)
 		local uid = getSpaceFollowUid(ent)
@@ -2622,7 +2678,16 @@ function MapMarkTipComponent:onAllyChanged(data)
 		local mapMarkIcon = mapMarkIconData and mapMarkIconData.icon or nil
 		local mapMarkDistance = DefaultMapMarkData[markType] and DefaultMapMarkData[markType].hudShowDistance
 		local hudShow = DefaultMapMarkData[markType] and DefaultMapMarkData[markType].hudShow
-		local markIcon = data.imgPath or mapMarkIcon
+		local mark = pg.game.map.tempMarkPointData[refEntityId]
+		local replaceIcon = data.replaceIcon
+
+		if mark then
+			replaceIcon = mark.replaceIcon
+		elseif replaceIcon == nil then
+			replaceIcon = GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(refEntityId)
+		end
+
+		local markIcon = replaceIcon or data.imgPath or mapMarkIcon
 
 		if MapHelper.IsPlayerDotStyle(data.relationStyle) then
 			markIcon = MapHelper.GetPlayerDotUrl(data.relationStyle)
@@ -2632,6 +2697,11 @@ function MapMarkTipComponent:onAllyChanged(data)
 		local minDis = showDistance[1] < 0 and -1 or showDistance[1]^2
 		local maxDis = showDistance[2] < 0 and -1 or showDistance[2]^2
 		local markConfigId = markType
+		local previous = self.allyMarkTipData[refEntityId]
+
+		if previous and previous.replaceIcon ~= replaceIcon then
+			self:removeMapMarkTip(refEntityId)
+		end
 
 		self.allyMarkTipData[refEntityId] = {
 			spawnerId = refEntityId,
@@ -2643,11 +2713,17 @@ function MapMarkTipComponent:onAllyChanged(data)
 			refEntityId = refEntityId,
 			showDistance = showDistance,
 			hudShow = hudShow,
-			relationStyle = data.relationStyle
+			relationStyle = data.relationStyle,
+			replaceIcon = replaceIcon
 		}
-		data.markConfigId = Const.MAP_MARK_ALLY
 
-		self:addMapMarkTip(refEntityId, data)
+		local tip = self.mapMarkTipPools[refEntityId]
+
+		if tip and not tip.taskId then
+			self:renderTeamTrackBadge(refEntityId, tip)
+		end
+
+		self:addMapMarkTip(refEntityId, self.allyMarkTipData[refEntityId])
 	else
 		if LoggerManager.checkLogger(LoggerConst.INFO) then
 			logger:info(string.format("@hyj onAllyRemoved: refEntityId = %s", refEntityId))
@@ -2763,6 +2839,7 @@ function MapMarkTipComponent:onTeamMarkTrackChange()
 				self:removeMapMarkTip(entityId)
 			elseif tip and not tip.taskId then
 				tip.teammateUComponent:TryChangePage("Teammate", order - 1)
+				self:renderTeamTrackBadge(entityId, tip)
 			end
 		end
 	end
@@ -2788,9 +2865,11 @@ function MapMarkTipComponent:onTeamMarkTrackChange()
 end
 
 function MapMarkTipComponent:renderTeamTrackBadge(spawnerId, mapMarkArrow)
-	local data = self.mapMarkTipData[spawnerId]
+	local data = self.allyMarkTipData[spawnerId] or self.mapMarkTipData[spawnerId]
 
 	if not data then
+		self:_clearTeamTrackBadge(mapMarkArrow)
+
 		return
 	end
 
@@ -2798,8 +2877,18 @@ function MapMarkTipComponent:renderTeamTrackBadge(spawnerId, mapMarkArrow)
 		return
 	end
 
+	local isTrack, firstTrackUid
+
 	if data.markConfigId == Const.MAP_MARK_ALLY then
-		return
+		firstTrackUid = GrabEggMapMarkUtils.getFallenEggPlayerMarkUid(spawnerId, data.replaceIcon)
+
+		if not firstTrackUid then
+			self:_clearTeamTrackBadge(mapMarkArrow)
+
+			return
+		end
+
+		isTrack = true
 	end
 
 	local parent = mapMarkArrow.upperDynamicLoadRectTransform
@@ -2840,7 +2929,9 @@ function MapMarkTipComponent:renderTeamTrackBadge(spawnerId, mapMarkArrow)
 		return
 	end
 
-	local isTrack, firstTrackUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, markType, spawnerId)
+	if not isTrack then
+		isTrack, firstTrackUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, markType, spawnerId)
+	end
 
 	if isTrack then
 		if mapMarkArrow._teamTrackObj then
@@ -2870,7 +2961,7 @@ function MapMarkTipComponent:renderTeamTrackBadge(spawnerId, mapMarkArrow)
 				mapMarkArrow._teamTrackTxtNum = objectReference and objectReference:GetRefValue("txtPlayerNum")
 				obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_TARCKLOC
 
-				self:_updateTeamTrackBadgeUI(mapMarkArrow, firstTrackUid)
+				self:renderTeamTrackBadge(spawnerId, mapMarkArrow)
 			end, false, false, 0)
 		end
 	else

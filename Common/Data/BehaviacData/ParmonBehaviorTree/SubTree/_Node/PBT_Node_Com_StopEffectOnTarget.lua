@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_StopEffectOnTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_StopEffectOnTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_StopEffectOnTarget = {
 	behavior = {
-		version = 8,
 		useForRoute = true,
+		version = 8,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_StopEffectOnTarget",
 		properties = {},
 		pars = {
 			{
-				type = "string",
 				value = "",
 				const = "",
-				name = "tEffectName"
+				name = "tEffectName",
+				type = "string"
 			},
 			{
-				type = "int",
 				value = "0",
 				const = 0,
-				name = "tTargetActorId"
+				name = "tTargetActorId",
+				type = "int"
 			}
 		},
 		attachments = {},

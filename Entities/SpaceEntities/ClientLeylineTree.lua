@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientLeylineTree.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientLeylineTree.lua
 
 local class = require("Core.Framework.Class")
 local ClientModelEntity = require("Entities.ClientModelEntity")
@@ -28,7 +28,7 @@ local Components = {
 	ClientSpecialStateRecoverComponent,
 	ClientNpcInteractComponent
 }
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 
 ClientLeylineTree.SHADOW_MISC = {
 	[200011] = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155008.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_155008.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,34 +11,34 @@ local PBT_BotPlayer_Combat_155008 = {
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				name = "tCurrentPet",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "float",
 				name = "tCurrentPetHpPercent",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float"
 			},
 			{
-				type = "int",
 				name = "tSwitchPetId",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "int",
 				name = "tTargetSkillId",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "int"
 			},
 			{
-				type = "float",
 				name = "tCurrentEp",
+				value = "0",
 				const = 0,
-				value = "0"
+				type = "float"
 			}
 		},
 		attachments = {},

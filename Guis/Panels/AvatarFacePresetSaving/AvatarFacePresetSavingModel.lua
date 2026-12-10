@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarFacePresetSaving\\AvatarFacePresetSavingModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarFacePresetSaving\\AvatarFacePresetSavingModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -49,16 +49,16 @@ function AvatarFacePresetSavingModel:getSlots()
 	if info.getSlots then
 		slots, err = info.getSlots(self.saveType)
 		slots = slots or {
+			total = 0,
 			used = 0,
 			full = false,
-			total = 0,
 			items = {}
 		}
 	else
 		slots = {
+			total = 0,
 			used = 0,
 			full = false,
-			total = 0,
 			items = {}
 		}
 	end

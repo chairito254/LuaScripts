@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMarket\\HomelandMarketCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMarket\\HomelandMarketCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandMarketCtrl")
 local MessageName = require("Const.MessageName")
@@ -64,28 +64,28 @@ function HomelandMarketCtrl:onCreate(info)
 	local itemTypeList = {}
 
 	table.insert(itemTypeList, {
-		tIndex = 0,
 		typeIndex = 0,
+		tIndex = 0,
 		name = pg.getGameString("ENTRY_ALL")
 	})
 	table.insert(itemTypeList, {
-		tIndex = 1,
 		typeIndex = 1,
+		tIndex = 1,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_SEEDS")
 	})
 	table.insert(itemTypeList, {
-		tIndex = 1,
 		typeIndex = 2,
+		tIndex = 1,
 		name = pg.getGameString("HOMELAND_RAW_MATERIALS")
 	})
 	table.insert(itemTypeList, {
-		tIndex = 1,
 		typeIndex = 3,
+		tIndex = 1,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_PROCESSED_PRODUCTS")
 	})
 	table.insert(itemTypeList, {
-		tIndex = 2,
 		typeIndex = 4,
+		tIndex = 2,
 		name = pg.getGameString("HOMELAND_WAREHOUSE_MUTATED_CROPS")
 	})
 	self.view.listTab3thUList:SetList(itemTypeList)
@@ -193,18 +193,18 @@ function HomelandMarketCtrl:getTabList()
 	local inventorySpecialIcon = HomelandConfigData.homeMarketInventorySpecialTabIcon or "$ui_item_1011.png"
 
 	table.insert(res, {
-		text = "HOMELAND_MARKET_INVENTORY",
 		tabIndex = 1,
 		func = "onInventoryClick",
 		isOpen = true,
+		text = "HOMELAND_MARKET_INVENTORY",
 		icon = inventoryIcon,
 		component = self.inventoryComponent
 	})
 	table.insert(res, {
-		text = "HOMELAND_MARKET_INVENTORY_SPECIAL",
 		tabIndex = 2,
 		func = "onInventory2Click",
 		isOpen = true,
+		text = "HOMELAND_MARKET_INVENTORY_SPECIAL",
 		icon = inventorySpecialIcon,
 		component = self.inventory2Component
 	})
@@ -314,9 +314,9 @@ function HomelandMarketCtrl:showItemDetail(data, itemCount, availableNum)
 
 	self.view.panelPropInfoUContainer:SetActive(true)
 	LuaUIUtils.renderShopItemInfo(self.view.panelPropInfoUContainer, {
+		skipFoldHotkey = true,
 		inheritSellPrice = true,
 		fromParamCount = true,
-		skipFoldHotkey = true,
 		itemId = data.itemId,
 		itemCount = itemCount,
 		uiStyle = UIConst.ITEM_INFO_STATE.SHOP,

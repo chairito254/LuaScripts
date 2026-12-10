@@ -1,14 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientHomelandUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientHomelandUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local ClientUtils = require("Utils.ClientUtils")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local HomeObjectData = require("Data.home_object_data")
 local HomeTypeData = require("Data.home_type_data")
 local RevertHomeObjectData = require("Data.revert_home_object_data")
+local RevertHomePlaceData = require("Data.revert_home_place_data")
 local ClientConst = require("Const.ClientConst")
 local RedDotConst = require("Const.RedDotConst")
 local PetData = require("Data.pet_data")
@@ -19,6 +21,8 @@ local ComposeData = require("Data.home_handbook_ornament_set_data")
 local FurnitureData = require("Data.home_handbook_homeland_data")
 local ComposeFurnitureData = require("Data.compose_furniture_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
+local HomePlotUtils = require("Common.Homeland.HomePlotUtils")
+local HomelandWishStarData = require("Common.Homeland.HomelandWishStarData")
 local ItemData = require("Data.item_data")
 local ItemSourceData = require("Data.item_source_data")
 local HomeItemReleaseData = require("Data.home_item_release_data")
@@ -30,9 +34,37 @@ local LotteryUtils = require("Utils.LotteryUtils")
 local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local ShopCommonHelper = require("Utils.ShopCommonHelper")
+local CommonSwitch = require("Common.CommonSwitch")
 local ClientHomelandUtils = {}
 
 ClientHomelandUtils.FURNITURE_NEW_ARRIVAL_TYPE_ID = 98
+ClientHomelandUtils.DEFAULT_VISIT_FURNITURE_LOAD_VALUE_LIMITS = {
+	200000,
+	300000,
+	500000,
+	700000
+}
+
+function ClientHomelandUtils.getVisitConfirmText(ownerUid, homelandLoadValue, confirmKey)
+	if IS_MOBILE and ownerUid ~= pg.me.uid and homelandLoadValue then
+		local defaults = ClientHomelandUtils.DEFAULT_VISIT_FURNITURE_LOAD_VALUE_LIMITS
+		local level = pg.game.setting:getVideoQualityRecommend()
+
+		if not defaults[level] then
+			level = Const.ClientPerformanceLevelDefault
+		end
+
+		local limits = HomeData.visitFurnitureLoadValueLimits
+		local limit = limits and limits[level] or defaults[level]
+
+		if limit < homelandLoadValue then
+			return pg.getGameString("HOMELAND_VISIT_LOAD_WARNING")
+		end
+	end
+
+	return confirmKey and pg.getGameString(confirmKey)
+end
+
 ClientHomelandUtils.HomelandUnlockType = {
 	Condition = 1,
 	None = 0,
@@ -164,6 +196,10 @@ function ClientHomelandUtils.isFurnitureAvailableInArea(itemId)
 	local areaNo = Utils.getServerArea()
 
 	return ShopCommonHelper.isConfigAvailableInArea(ItemData[itemId], areaNo) and ShopCommonHelper.isConfigAvailableInArea(HomeObjectData[itemId], areaNo)
+end
+
+function ClientHomelandUtils.isFurnitureBlacklisted(itemId)
+	return CommonSwitch.HOMELAND_FURNITURE_BLACKLIST[itemId] == true
 end
 
 function ClientHomelandUtils.getFurnitureReleaseFinishTime(itemId)
@@ -492,6 +528,35 @@ function ClientHomelandUtils.getFurniturePlacedCount(homeId)
 	return (pg.me.statHomelandOrnament[homeId] or 0) + (pg.me.statHomeCarOrnament[homeId] or 0)
 end
 
+function ClientHomelandUtils.getFurnitureBuyOwnedCount(homeId)
+	return pg.me:getItemCountById(homeId, true) + ItemUtils.getWareHouseItemCount(pg.me, homeId) + ClientHomelandUtils.getFurniturePlacedCount(homeId)
+end
+
+function ClientHomelandUtils.getFurnitureBuyQuota(homeId)
+	local objectInfo = HomeObjectData[homeId]
+	local limit = objectInfo.totalBuyMaxNum
+
+	if limit ~= nil and limit ~= 0 then
+		local owned = ClientHomelandUtils.getFurnitureBuyOwnedCount(homeId)
+
+		return math.max(limit - owned, 0), owned, limit
+	end
+
+	limit = pg.me:getOrnamentTotalMaxPlaceNum(homeId)
+
+	local used = 0
+
+	if objectInfo.placeId then
+		for _, relatedId in ipairs(RevertHomePlaceData[objectInfo.placeId]) do
+			used = used + ClientHomelandUtils.getFurnitureBuyOwnedCount(relatedId)
+		end
+	else
+		used = ClientHomelandUtils.getFurnitureBuyOwnedCount(homeId)
+	end
+
+	return math.max(limit - used, 0), used, limit, objectInfo.placeId
+end
+
 function ClientHomelandUtils.getFurnitureUpgradeChainOwnCount(homeId)
 	local facilityTypeId = Utils.getHomeOrnamentCurLevelInfo(homeId)
 
@@ -577,7 +642,7 @@ function ClientHomelandUtils.checkComposeFurnitureEnough(data)
 	return state
 end
 
-function ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSpace, isHomeCampPlan)
+function ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSpace, isHomeCampPlan, plotId)
 	local currentCounts = {}
 
 	for _, ornamentInfo in pairs(homeSpace and homeSpace.ornament or EMPTY_TABLE) do
@@ -592,6 +657,14 @@ function ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSp
 			canReuse = ornamentAreaId == areaId and Utils.checkHomeObjectEditable(homeId)
 		end
 
+		if canReuse and plotId then
+			canReuse = HomePlotUtils.isPositionInPlot(homeSpace, plotId, {
+				ornamentInfo.posX,
+				ornamentInfo.posY,
+				ornamentInfo.posZ
+			})
+		end
+
 		if canReuse then
 			currentCounts[homeId] = (currentCounts[homeId] or 0) + 1
 		end
@@ -600,7 +673,7 @@ function ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSp
 	return currentCounts
 end
 
-function ClientHomelandUtils.checkPlanFurnitureEnough(data, areaId, homeSpace, isHomeCampPlan)
+function ClientHomelandUtils.checkPlanFurnitureEnough(data, areaId, homeSpace, isHomeCampPlan, plotId)
 	local requiredCounts = {}
 	local upgradeChainRequiredCounts = {}
 	local upgradeChainHomeIds = {}
@@ -617,7 +690,7 @@ function ClientHomelandUtils.checkPlanFurnitureEnough(data, areaId, homeSpace, i
 		end
 	end
 
-	local currentCounts = ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSpace, isHomeCampPlan)
+	local currentCounts = ClientHomelandUtils.getPlanAreaReusableFurnitureCountMap(areaId, homeSpace, isHomeCampPlan, plotId)
 
 	for homeId, requiredCount in pairs(requiredCounts) do
 		local availableCount = ClientHomelandUtils.getFurnitureOwnCount(homeId) + (currentCounts[homeId] or 0)
@@ -984,9 +1057,11 @@ function ClientHomelandUtils.collectOrnamentEditGroupEntities(seedEntities, cont
 	return entities, entityMap, entityGroups
 end
 
-function ClientHomelandUtils.getHomeFormulaData(formulaId)
+function ClientHomelandUtils.getHomeFormulaData(formulaId, facilityLevel)
 	local formulaData = HomelandFormulaData[formulaId]
-	local formulaInfo = {}
+	local formulaInfo = {
+		facilityLevel = facilityLevel
+	}
 
 	if not formulaData then
 		return formulaInfo
@@ -1130,6 +1205,14 @@ function ClientHomelandUtils.showProduceAccelerateConfirm(itemNameText, confirmC
 	})
 end
 
+function ClientHomelandUtils.bindAreaManageRedDot(button)
+	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HOMELAND_AREA_MANAGE, button, function()
+		local snapshot = HomelandWishStarData.getSnapshot(pg.space or pg.me.space)
+
+		return snapshot.hasBottle and snapshot.isFull and RedDotConst.RedDotStyle.POINT or RedDotConst.RedDotStyle.NONE
+	end)
+end
+
 function ClientHomelandUtils.getFurnitureRedDotReadSnapshot()
 	local redDotInfo = pg.me:getClientInfo(Const.CLIENT_KEY.HOMELAND_FURNITURE_RED_DOT, FURNITURE_RED_DOT_READ_SNAPSHOT_KEY)
 
@@ -1147,7 +1230,7 @@ function ClientHomelandUtils.isFurnitureRedDotItemValid(itemId, itemFilter)
 end
 
 function ClientHomelandUtils.isFurnitureRedDotItemNew(readSnapshot, itemId)
-	if not ClientHomelandUtils.isFurnitureAvailableInArea(itemId) then
+	if ClientHomelandUtils.isFurnitureBlacklisted(itemId) or not ClientHomelandUtils.isFurnitureAvailableInArea(itemId) then
 		return false
 	end
 
@@ -1293,6 +1376,47 @@ function ClientHomelandUtils.getFurnitureHudRedDotState()
 	end
 
 	return RedDotConst.RedDotStyle.NONE
+end
+
+ClientHomelandUtils.SNAPSHOT_POSITION_TOLERANCE = 0.5
+ClientHomelandUtils.SNAPSHOT_ROTATION_TOLERANCE = 5
+ClientHomelandUtils.SNAPSHOT_FOV_TOLERANCE = 2
+
+function ClientHomelandUtils.getHomelandSnapshotView()
+	local camera = pg.global.cameraMgr
+	local layout = pg.me.space.ornamentCountData
+
+	if not layout or not camera or IsNil(camera.worldCameraInst) then
+		return nil
+	end
+
+	local x, y, z = camera:GetWorldCameraPositionEx()
+	local qx, qy, qz, qw = camera:GetWorldCameraRotationEx()
+
+	return {
+		x = x,
+		y = y,
+		z = z,
+		qx = qx,
+		qy = qy,
+		qz = qz,
+		qw = qw,
+		fov = camera:GetWorldCameraFov(),
+		layout = layout
+	}
+end
+
+function ClientHomelandUtils.isHomelandSnapshotViewUnchanged(previous)
+	local current = ClientHomelandUtils.getHomelandSnapshotView()
+
+	if not previous or not current or previous.layout ~= current.layout then
+		return false
+	end
+
+	local dx, dy, dz = current.x - previous.x, current.y - previous.y, current.z - previous.z
+	local dot = current.qx * previous.qx + current.qy * previous.qy + current.qz * previous.qz + current.qw * previous.qw
+
+	return dx * dx + dy * dy + dz * dz <= ClientHomelandUtils.SNAPSHOT_POSITION_TOLERANCE^2 and math.abs(dot) >= math.cos(math.rad(ClientHomelandUtils.SNAPSHOT_ROTATION_TOLERANCE) / 2) and math.abs(current.fov - previous.fov) <= ClientHomelandUtils.SNAPSHOT_FOV_TOLERANCE
 end
 
 return ClientHomelandUtils

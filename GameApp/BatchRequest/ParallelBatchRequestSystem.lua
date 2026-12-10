@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -15,14 +15,14 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("ParallelBatchRequestSystem")
 local ParallelBatchRequestSystem = Class.LightClass("ParallelBatchRequestSystem", SystemBase)
 local lateBatchReasons = {
-	totalTimeout = true,
-	disconnected = true,
-	sendFailed = true,
 	timeout = true,
 	waitingClosed = true,
 	callbackError = true,
 	playerDestroyed = true,
-	cancelled = true
+	cancelled = true,
+	totalTimeout = true,
+	disconnected = true,
+	sendFailed = true
 }
 local weakValueMeta = {
 	__mode = "v"

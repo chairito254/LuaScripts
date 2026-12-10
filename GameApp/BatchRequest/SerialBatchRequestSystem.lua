@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\SerialBatchRequestSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\SerialBatchRequestSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -16,16 +16,16 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("SerialBatchRequestSystem")
 local SerialBatchRequestSystem = Class.LightClass("SerialBatchRequestSystem", SystemBase)
 local discardRewardReasons = {
+	destroyed = true,
 	cleared = true,
-	logout = true,
-	destroyed = true
+	logout = true
 }
 local lateBatchReasons = {
-	sendFailed = true,
-	timeout = true,
 	waitingClosed = true,
 	totalTimeout = true,
-	disconnected = true
+	disconnected = true,
+	sendFailed = true,
+	timeout = true
 }
 local weakValueMeta = {
 	__mode = "v"
@@ -97,6 +97,23 @@ function SerialBatchRequestSystem:start(options)
 		onLateBatchFailed = options.onLateBatchFailed,
 		roundDeadline = Time.getTickSecond() + Const.BATCH_REQUEST_TOTAL_TIMEOUT_SECONDS
 	}
+	local onBatchCompleted = options.onBatchCompleted
+
+	if options.showProgress == true then
+		record.totalCount = optionsLen
+
+		local callback = onBatchCompleted
+
+		function onBatchCompleted(result, batch)
+			local processedCount = math.min(batch.index * size, record.totalCount)
+
+			BatchRequestWaiting.updateProgress(record, processedCount)
+
+			if callback then
+				callback(result, batch)
+			end
+		end
+	end
 
 	record.task = SerialBatchRequestTask({
 		items = Utils.deepCopyTable(options.items),
@@ -107,7 +124,7 @@ function SerialBatchRequestSystem:start(options)
 		nextBatchId = BatchRequestShared.nextClientBatch,
 		sendBatch = options.sendBatch,
 		shouldRetryError = options.shouldRetryError,
-		onBatchCompleted = options.onBatchCompleted,
+		onBatchCompleted = onBatchCompleted,
 		onFinished = function(summary)
 			self:finishTask(record, summary)
 		end

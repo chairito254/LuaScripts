@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetPropertyUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetPropertyUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Const = require("Common.Const.Const")
@@ -696,8 +696,8 @@ return function(PetManagementUtils)
 
 				if atomCfg then
 					previewFinalAttrsMap[#previewFinalAttrsMap + 1] = {
-						diffV = 0,
 						oldV = 0,
+						diffV = 0,
 						propId = atomPropId,
 						oldVDispTxt = "+" .. PetManagementUtils.m_getDisplayShowPropTxt(0, atomCfg.showType),
 						newVDispTxt = "+" .. PetManagementUtils.m_getDisplayShowPropTxt(atomPropVal, atomCfg.showType),
@@ -726,8 +726,8 @@ return function(PetManagementUtils)
 				local propValShowType = propInfo and propInfo[5]
 
 				previewFinalAttrsMap[#previewFinalAttrsMap + 1] = {
-					diffV = 0,
 					oldV = 0,
+					diffV = 0,
 					propId = newPropId,
 					oldVDispTxt = "+" .. PetManagementUtils.m_getDisplayShowPropTxt(0, propValShowType),
 					newVDispTxt = "+" .. PetManagementUtils.m_getDisplayShowPropTxt(addPropVal, propValShowType),

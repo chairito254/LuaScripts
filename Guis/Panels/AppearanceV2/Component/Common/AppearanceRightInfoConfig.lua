@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoConfig.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoConfig.lua
 
 local AppearanceRightInfoConfig = {}
 
 AppearanceRightInfoConfig.TEXT_KEY = {
-	cropTab = "APPEARANCE_CUT",
 	playerPetPrivilege = "",
-	detailsTab = "CONSOLE_BAR_DETAILS",
-	belongingSuit = "",
+	cropTab = "APPEARANCE_CUT",
 	peripherals = "",
+	detailsTab = "CONSOLE_BAR_DETAILS",
+	belongingSuit = "OUTFIT_SET_TITLE",
 	suitContents = "APPEARANCE_CLOTHES",
 	accessorySlotsFull = "",
 	confirmSuitReplace = "SEC_COMFIRM_SUIT",
@@ -16,9 +16,8 @@ AppearanceRightInfoConfig.TEXT_KEY = {
 	wearSuit = "WEAR_SUIT"
 }
 AppearanceRightInfoConfig.FALLBACK_TEXT = {
-	playerPetPrivilege = "人宠特权",
 	peripherals = "周边",
-	belongingSuit = "所属套装"
+	playerPetPrivilege = "人宠特权"
 }
 
 function AppearanceRightInfoConfig.getText(name)

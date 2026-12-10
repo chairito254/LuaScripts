@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PVP\\PVPSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PVP\\PVPSystem.lua
 
 local SystemBase = require("GameApp.Core.SystemBase")
 local Class = require("Core.Framework.Class")
@@ -43,6 +43,55 @@ function PVPSystem:isOne2Three()
 	return self.souDaCheMode == Const.SpaceBattleMode.OnePlusThree
 end
 
+function PVPSystem:createLoadingTask(context)
+	if context.sceneId ~= ClientConst.SCENE_PVP_Combat then
+		return
+	end
+
+	local task = {}
+
+	self.loadingTask = task
+	task.context = context
+
+	function task.start(_, completed)
+		task.completed = completed
+
+		pg.game.loading:setBlocking(context, false)
+
+		if task.ready then
+			self:onProgressFinished()
+		end
+	end
+
+	function task.cancel()
+		task.completed = nil
+
+		if self.loadingTask == task then
+			self.loadingTask = nil
+		end
+	end
+
+	return task
+end
+
+function PVPSystem:onProgressFinished()
+	local task = self.loadingTask
+
+	if not task or pg.game.loading.current ~= task.context then
+		return
+	end
+
+	task.ready = true
+
+	local completed = task.completed
+
+	task.completed = nil
+
+	if completed then
+		completed()
+	end
+end
+
 function PVPSystem:checkPvpState()
 	if not pg.me:isMatchStatusInDungeon() then
 		return
@@ -61,7 +110,7 @@ function PVPSystem:checkPvpState()
 			return
 		end
 
-		pg.game.loading:onProgressFinished()
+		self:onProgressFinished()
 		TimerManager.removeTimer(self.checkTimer)
 
 		self.checkTimer = nil

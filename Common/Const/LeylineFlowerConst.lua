@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\LeylineFlowerConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\LeylineFlowerConst.lua
 
 local Const = require("Common.Const.Const")
 local LeylineFlowerConst = {}
@@ -11,40 +11,40 @@ LeylineFlowerConst.FLOWER_STATE = {
 	Growing = 1
 }
 LeylineFlowerConst.FLOWER_BLOOM_TYPE = {
-	Normal = 0,
-	Rainbow = 1
+	Rainbow = 1,
+	Normal = 0
 }
 LeylineFlowerConst.FLOWER_AUDIO_EVENT = {
-	RainbowPetAppear = "SFX_UI_RainbowPet_Appear",
-	GrowLoop = "SFX_SceneObject_DaLiangFaSheng_Bud_Loop",
-	RainbowEnergyLevelUp = "SFX_UI_RainbowEnergy_LevelUp",
-	Grow = "SFX_SceneObject_DaLiangFaSheng_Sprout",
-	RainbowEnergyIncrease = "SFX_UI_RainbowEnergy_Incre",
 	RainbowPillar = "SFX_UI_RainbowPillar",
 	RainbowEnergyGet = "SFX_UI_RainbowEnergy_Get",
 	FlowersFade = "SFX_SceneObject_DaLiangFaSheng_FlowersFade",
 	EnergyBallLoop = "SFX_SceneObject_DaLiangFaSheng_EnergyBall_Loop",
 	BloomLoop = "SFX_SceneObject_DaLiangFaSheng_Bloom_Loop",
 	Bloom = "SFX_SceneObject_DaLiangFaSheng_Bloom",
-	BudLoop = "SFX_SceneObject_DaLiangFaSheng_Bud_Loop"
+	BudLoop = "SFX_SceneObject_DaLiangFaSheng_Bud_Loop",
+	RainbowPetAppear = "SFX_UI_RainbowPet_Appear",
+	GrowLoop = "SFX_SceneObject_DaLiangFaSheng_Bud_Loop",
+	RainbowEnergyLevelUp = "SFX_UI_RainbowEnergy_LevelUp",
+	Grow = "SFX_SceneObject_DaLiangFaSheng_Sprout",
+	RainbowEnergyIncrease = "SFX_UI_RainbowEnergy_Incre"
 }
 LeylineFlowerConst.RAINBOW_HUD_VX_CLIP = {
-	PetResult = "VX_Pop_Map_Tips02",
 	EnergyRushHandoff = "VX_Pop_Map_Tips04Lucky",
-	StageUpFeedback = "VX_Pop_Map_Tips_ProgressUp_Feedback",
-	EnergyNormal = "VX_Pop_Map_Tips01"
+	PetResult = "VX_Pop_Map_Tips02",
+	EnergyNormal = "VX_Pop_Map_Tips01",
+	StageUpFeedback = "VX_Pop_Map_Tips_ProgressUp_Feedback"
 }
 LeylineFlowerConst.FLOWER_RAINBOW_LEVEL = {
-	LEVEL3 = 3,
-	LEVEL2 = 2,
-	LEVEL1 = 1,
 	LEVEL6 = 6,
 	LEVEL5 = 5,
-	LEVEL4 = 4
+	LEVEL4 = 4,
+	LEVEL3 = 3,
+	LEVEL2 = 2,
+	LEVEL1 = 1
 }
 LeylineFlowerConst.RUMBLE_NAME = {
-	Bloom = "LeyLinesTree_Bloom",
-	AnimoAppear = "LeyLinesTree_Animo_Appear"
+	AnimoAppear = "LeyLinesTree_Animo_Appear",
+	Bloom = "LeyLinesTree_Bloom"
 }
 LeylineFlowerConst.RAINBOW_RUSH_RUMBLE_BY_STAGE = {
 	[LeylineFlowerConst.FLOWER_RAINBOW_LEVEL.LEVEL2] = "CommonLight",
@@ -81,29 +81,29 @@ LeylineFlowerConst.FLOWER_STATE_TO_MARK_STATUS = {
 	[LeylineFlowerConst.FLOWER_STATE.Fruiting] = LeylineFlowerConst.MAP_MARK_STATUS.Fruiting
 }
 LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID = 10415
-LeylineFlowerConst.LEYLINE_FLOWER_POINT_CONFIG_ID = 10410
+LeylineFlowerConst.LEYLINE_FLOWER_POINT_CONFIG_ID = Const.MAP_MARK_LEYLINE_FLOWER_CONFIG_ID
 LeylineFlowerConst.CULTIVATE_TIP_STATE = {
+	LeylineFlower = 2,
 	RainbowPet = 1,
-	RainbowEnergy = 0,
-	LeylineFlower = 2
+	RainbowEnergy = 0
 }
 LeylineFlowerConst.DEFAULT_RAINBOW_METEOROLOGY_ID = 1
 LeylineFlowerConst.DEFAULT_RAINBOW_METEOROLOGY_DURATION = 240
 LeylineFlowerConst.METEOROLOGY_RENEW_ADVANCE = 5
 LeylineFlowerConst.LUCKY_EVENT_RESULT = {
+	SuperSucess = 2,
+	Success = 1,
 	Fail = 0,
 	NoMeetCondition = -1,
-	SwitchClose = -2,
-	Success = 1,
-	SuperSucess = 2
+	SwitchClose = -2
 }
 LeylineFlowerConst.RAINBOW_PRESENT_REASON = {
-	Pick = 1,
 	BackToWorld = 6,
 	TreeMeteorology = 5,
 	Share = 4,
 	AreaLucky = 3,
-	Timeout = 2
+	Timeout = 2,
+	Pick = 1
 }
 LeylineFlowerConst.RAINBOW_SNAPSHOT_FIELDS = {
 	"oldStage",
@@ -114,9 +114,9 @@ LeylineFlowerConst.RAINBOW_SNAPSHOT_FIELDS = {
 	"newEnergy"
 }
 LeylineFlowerConst.TREE_UNLOCK_FUNC = {
+	CreatePlenty = 1,
 	FreeLance = 3,
-	ChangeMeteorology = 2,
-	CreatePlenty = 1
+	ChangeMeteorology = 2
 }
 
 return LeylineFlowerConst

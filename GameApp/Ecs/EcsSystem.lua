@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ecs\\EcsSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ecs\\EcsSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("EcsSystem")
@@ -12,7 +12,6 @@ local ClientConst = require("Const.ClientConst")
 local LevelData = require("Data.level_data")
 local AddressDataConst = require("Const.AddressDataConst")
 local EcsSyncClient = require("GameApp.Ecs.EcsSyncClient")
-local EcsSyncExchange = require("GameApp.Ecs.EcsSyncExchange")
 local EcsSystem = Class.LightClass("EcsSystem", SystemBase)
 local ecsTopLogoElementResIds = {
 	AddressDataConst.UI_Node_ECS_TopLogo_Element_Fire,
@@ -27,9 +26,10 @@ local ecsTopLogoElementResIds = {
 function EcsSystem:onCtor()
 	self.ecsShares = {}
 	self.lastSlowTickTime = 0
-	self.syncExchange = EcsSyncExchange.new()
-	self.sync = EcsSyncClient.new(self.syncExchange)
-	self.droppedEarlyFullStateSessionId = nil
+	self.sync = EcsSyncClient.new()
+	self.prefabCreationSession = {}
+	self.temperatureEntities = {}
+	self.nextTemperatureSampleTime = 0
 	self.farawayMovingEnts = {}
 	self.fireCache = EcsSkillCache.new("FlammableStart")
 	self.waterCache = EcsSkillCache.new("Flammablemeetwater")
@@ -39,67 +39,64 @@ function EcsSystem:onCtor()
 	appFacade.ecsMgr:ConfigureEcsTopLogoAssets(AddressDataConst.UI_Node_TopLogo_ElementProgress, ecsTopLogoElementResIds)
 end
 
+function EcsSystem:onClear()
+	self.prefabCreationSession = {}
+end
+
 function EcsSystem:onDestroy()
+	self.prefabCreationSession = nil
+	self.temperatureEntities = {}
+
 	if self.sync then
 		self.sync:shutdown()
-	end
-
-	if self.syncExchange then
-		self.syncExchange:destroy()
 	end
 end
 
 function EcsSystem:initializeSync(fullState)
+	local channel = self.sync.channel
+
+	if not channel or type(fullState) ~= "table" or channel:roomId() ~= fullState.syncSessionId or channel:token() ~= fullState.nativeUploadToken then
+		self.prefabCreationSession = {}
+	end
+
 	if not self.sync:initialize(fullState) then
-		logger:error("ECS initialization failed: invalid Space full state or shared exchange unavailable")
-	else
-		if self.droppedEarlyFullStateSessionId == fullState.syncSessionId then
-			self.sync:requestFullSync()
-		end
+		self.prefabCreationSession = {}
 
-		self.droppedEarlyFullStateSessionId = nil
+		logger:error("ECS initialization failed: invalid Space full state or native session unavailable")
 	end
 end
 
-function EcsSystem:registerSyncObject(syncObject, forceApply)
-	return self.sync:registerSyncObject(syncObject, forceApply)
+function EcsSystem:registerSyncObject(syncObject)
+	return self.sync:registerSyncObject(syncObject)
 end
 
-function EcsSystem:onUploadResult(uploadResult)
-	return self.sync:onUploadResult(uploadResult)
-end
+function EcsSystem:resumeNativeUploads(fullState)
+	local channel = self.sync.channel
 
-function EcsSystem:applyStateChanges(changes)
-	return self.sync:applyStateChanges(changes)
-end
-
-function EcsSystem:applyFullState(fullState)
-	if type(fullState) ~= "table" or type(fullState.syncSessionId) ~= "string" then
-		return false
+	if not channel or type(fullState) ~= "table" or channel:roomId() ~= fullState.syncSessionId or channel:token() ~= fullState.nativeUploadToken then
+		return self:initializeSync(fullState)
 	end
 
-	if not self.sync.enabled or fullState.syncSessionId ~= self.sync.syncSessionId then
-		self.droppedEarlyFullStateSessionId = fullState.syncSessionId
+	self.sync:resumeNativeUploads(fullState)
+end
 
-		return true
+function EcsSystem:canSimulate(ecsId)
+	return ecsId ~= nil and self.sync.enabled and self.sync.channel:canSimulate(ecsId)
+end
+
+function EcsSystem:notifyImpulse(ecsId)
+	if ecsId and self.sync.enabled then
+		return self.sync.channel:notifyImpulse(ecsId)
 	end
-
-	return self.sync:applyFullState(fullState)
 end
 
 function EcsSystem:requestFullSync(syncIds)
 	return self.sync:requestFullSync(syncIds)
 end
 
-function EcsSystem:onAuthorityChange(message)
-	return self.sync:onAuthorityChange(message)
-end
-
-function EcsSystem:queueBuffCountChange(actorId, element, layer, srcActorId)
-	return self.sync:queueBuffCountChange(actorId, element, layer, srcActorId)
-end
-
 function EcsSystem:shutdownSync()
+	self.prefabCreationSession = {}
+
 	self.sync:shutdown()
 end
 
@@ -144,6 +141,8 @@ function EcsSystem:onTick()
 		return
 	end
 
+	self:sampleTemperatures()
+
 	if Time.realSecondCache - self.lastSlowTickTime > 1 then
 		self.lastSlowTickTime = Time.realSecondCache
 
@@ -151,6 +150,37 @@ function EcsSystem:onTick()
 	end
 
 	self.sync:tick()
+end
+
+function EcsSystem:registerTemperatureEntity(entity)
+	self.temperatureEntities[entity.actorId] = entity
+	entity._temperatureReport = nil
+end
+
+function EcsSystem:unregisterTemperatureEntity(entity)
+	if self.temperatureEntities[entity.actorId] == entity then
+		self.temperatureEntities[entity.actorId] = nil
+	end
+
+	entity._temperatureReport = nil
+end
+
+function EcsSystem:sampleTemperatures()
+	local now = Time.realSecondCache
+
+	if now < self.nextTemperatureSampleTime or not pg.me or not self.sync.enabled then
+		return
+	end
+
+	self.nextTemperatureSampleTime = now + 1
+
+	for actorId, entity in pairs(self.temperatureEntities) do
+		if entity.destroyed or entity.isDestroyed or entity.space ~= pg.space then
+			self.temperatureEntities[actorId] = nil
+		else
+			entity:sampleEcsTemperature(self.sync, now)
+		end
+	end
 end
 
 function EcsSystem:onSlowTick()
@@ -200,26 +230,6 @@ function EcsSystem:onEcsSkillHit(targetEnt, ret, abilityId, elementType, srcActo
 	if skillCache then
 		skillCache:add(targetEnt, ret, abilityId, elementType, srcActorId)
 	end
-end
-
-function EcsSystem:getSkillCasterByElement(targetEnt, elementType)
-	local skillCache
-
-	if elementType == 0 then
-		skillCache = self.fireCache
-	elseif elementType == 1 then
-		skillCache = self.waterCache
-	elseif elementType == 2 then
-		skillCache = self.iceCache
-	elseif elementType == 3 then
-		skillCache = self.electricCache
-	end
-
-	if not skillCache then
-		return 0
-	end
-
-	return skillCache:findSkillCasterActorId(targetEnt)
 end
 
 local ECSConst = require("Const.ECSConst")

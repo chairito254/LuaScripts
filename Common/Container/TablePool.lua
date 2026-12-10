@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Container\\TablePool.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Container\\TablePool.lua
 
 local TablePool = {}
 local availableTablesCache = {
@@ -26,9 +26,9 @@ local poolCounts = {}
 local dirtyTables = {}
 local dirtyTableTypes = {}
 local dirtySlots = {
-	head = 1,
 	count = 0,
-	tail = 0
+	tail = 0,
+	head = 1
 }
 local dirtyFrameTableTypes = {}
 local dirtyFrameTableTypeCounts = {}
@@ -36,14 +36,14 @@ local frameSlotCapacity = 4
 local frameItems, frameNextSlots, freeSlots
 local freeSlotCount = frameSlotCapacity
 local activeSlots = {
-	head = 0,
 	count = 0,
-	tail = 0
+	tail = 0,
+	head = 0
 }
 local deferredSlots = {
-	head = 0,
 	count = 0,
-	tail = 0
+	tail = 0,
+	head = 0
 }
 local frameSlotUsedCount = 0
 local frameSlotHighWatermark = 0

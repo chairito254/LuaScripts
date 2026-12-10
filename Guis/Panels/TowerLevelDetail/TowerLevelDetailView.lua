@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerLevelDetail\\TowerLevelDetailView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerLevelDetail\\TowerLevelDetailView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TowerLevelDetailView")
 local Class = require("Core.Framework.Class")
@@ -9,24 +9,42 @@ local ElementType2PropertyValue = {
 	4,
 	0,
 	1,
-	[10] = 3,
-	[11] = 2
+	nil,
+	6,
+	nil,
+	nil,
+	nil,
+	nil,
+	3,
+	2
 }
 local ElementType2StartAnimName = {
 	[0] = "VX_Ani_Pb_Tower_LevelDetails_Dark_In",
 	"VX_Ani_Pb_Tower_LevelDetails_Elect_In",
 	"VX_Ani_Pb_Tower_LevelDetails_Fire_In",
 	"VX_Ani_Pb_Tower_LevelDetails_Glass_In",
-	[10] = "VX_Ani_Pb_Tower_LevelDetails_Earth_In",
-	[11] = "VX_Ani_Pb_Tower_LevelDetails_Water_In"
+	nil,
+	"VX_Ani_Pb_Tower_LevelDetails_Ice_In",
+	nil,
+	nil,
+	nil,
+	nil,
+	"VX_Ani_Pb_Tower_LevelDetails_Earth_In",
+	"VX_Ani_Pb_Tower_LevelDetails_Water_In"
 }
 local ElementType2StartEndName = {
 	[0] = "VX_Ani_Pb_Tower_LevelDetails_Dark_Out",
 	"VX_Ani_Pb_Tower_LevelDetails_Elect_Out",
 	"VX_Ani_Pb_Tower_LevelDetails_Fire_Out",
 	"VX_Ani_Pb_Tower_LevelDetails_Glass_Out",
-	[10] = "VX_Ani_Pb_Tower_LevelDetails_Earth_Out",
-	[11] = "VX_Ani_Pb_Tower_LevelDetails_Water_Out"
+	nil,
+	"VX_Ani_Pb_Tower_LevelDetails_Ice_Out",
+	nil,
+	nil,
+	nil,
+	nil,
+	"VX_Ani_Pb_Tower_LevelDetails_Earth_Out",
+	"VX_Ani_Pb_Tower_LevelDetails_Water_Out"
 }
 
 function TowerLevelDetailView:findObjects()
@@ -68,6 +86,8 @@ function TowerLevelDetailView:findObjects()
 	self.noticeToastObjectReference = objectReference:GetRefValue("noticeToastObjectReference")
 	self.buttonUButton = objectReference:GetRefValue("buttonUButton")
 	self.listInfoUList = objectReference:GetRefValue("listInfoUList")
+	self.textCPUBaseText = objectReference:GetRefValue("textCPUBaseText")
+	self.line2UWidget = objectReference:GetRefValue("line2UWidget")
 end
 
 function TowerLevelDetailView:registerObjects()

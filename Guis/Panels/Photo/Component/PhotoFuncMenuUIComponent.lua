@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncMenuUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncMenuUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -22,23 +22,30 @@ local PetPoseComp = require("Guis.Panels.Photo.Component.PhotoFuncPetPoseUICompo
 local TemplateComp = require("Guis.Panels.Photo.Component.PhotoFuncTemplateUIComponent")
 local WeatherComp = require("Guis.Panels.Photo.Component.PhotoFuncWeatherUIComponent")
 local GazeComp = require("Guis.Panels.Photo.Component.PhotoFuncGazeComponent")
+local HideComp = require("Guis.Panels.Photo.Component.PhotoFuncHideUIComponent")
 local AnimExpand = "VX_Node_Camera_Menu_EXpand"
 local AnimRecover = "VX_Node_Camera_Menu_Recover"
 local AnimMenuIn = "VX_Node_Camera_Menu_In"
 
 PhotoFuncMenuUIComponent.Funcs = {
-	DIY = 4,
-	Filter = 3,
-	Lighting = 2,
-	Lens = 1,
-	CameraMode = 0,
+	Hide = 10,
 	Gaze = 9,
 	Weather = 8,
 	Template = 7,
 	PetPose = 6,
-	PlayerPose = 5
+	PlayerPose = 5,
+	DIY = 4,
+	Filter = 3,
+	Lighting = 2,
+	Lens = 1,
+	CameraMode = 0
 }
 
+local MUSICIAN_BLOCKED_FUNCS = {
+	[PhotoFuncMenuUIComponent.Funcs.PlayerPose] = true,
+	[PhotoFuncMenuUIComponent.Funcs.PetPose] = true,
+	[PhotoFuncMenuUIComponent.Funcs.Gaze] = true
+}
 local PresetComponentOrder = {
 	PhotoFuncMenuUIComponent.Funcs.CameraMode,
 	PhotoFuncMenuUIComponent.Funcs.Lens,
@@ -48,17 +55,11 @@ local PresetComponentOrder = {
 	PhotoFuncMenuUIComponent.Funcs.PlayerPose,
 	PhotoFuncMenuUIComponent.Funcs.PetPose,
 	PhotoFuncMenuUIComponent.Funcs.Weather,
-	PhotoFuncMenuUIComponent.Funcs.Gaze
+	PhotoFuncMenuUIComponent.Funcs.Gaze,
+	PhotoFuncMenuUIComponent.Funcs.Hide
 }
 
 PhotoFuncMenuUIComponent.CurOpenMenuTabs = {
-	{
-		label = "PHOTO_TEMPLATE",
-		funcId = PhotoFuncMenuUIComponent.Funcs.Template
-	},
-	{
-		tIndex = 1
-	},
 	{
 		label = "PHOTO_CAMERA_FUNCTION",
 		funcId = PhotoFuncMenuUIComponent.Funcs.CameraMode
@@ -97,9 +98,17 @@ PhotoFuncMenuUIComponent.CurOpenMenuTabs = {
 	{
 		label = "PHOTO_GAZE",
 		funcId = PhotoFuncMenuUIComponent.Funcs.Gaze
+	},
+	{
+		label = "PHOTO_HIDE",
+		funcId = PhotoFuncMenuUIComponent.Funcs.Hide
 	}
 }
 
+local TemplateTab = {
+	label = "PHOTO_TEMPLATE",
+	funcId = PhotoFuncMenuUIComponent.Funcs.Template
+}
 local FuncAssetType = {
 	[PhotoFuncMenuUIComponent.Funcs.Lighting] = PhotographyAssetRedDotUtils.AssetType.Lighting,
 	[PhotoFuncMenuUIComponent.Funcs.Filter] = PhotographyAssetRedDotUtils.AssetType.Filter,
@@ -187,6 +196,8 @@ function PhotoFuncMenuUIComponent:findObjects()
 	self.panelAnimation = objectReference:GetRefValue("panelAnimation")
 	self.petPoseRootRectTransform = objectReference:GetRefValue("petPoseRootRectTransform")
 	self.menuAnimation = objectReference:GetRefValue("menuAnimation")
+	self.itemTemplateUButton = objectReference:GetRefValue("itemTemplateUButton")
+	self.hideUWidget = objectReference:GetRefValue("hideUWidget")
 end
 
 function PhotoFuncMenuUIComponent:initView()
@@ -224,6 +235,7 @@ function PhotoFuncMenuUIComponent:initView()
 		[self.Funcs.Weather] = WeatherComp.new(self, self.weatherUWidget),
 		[self.Funcs.Gaze] = GazeComp.new(self, self.gazeUComponent)
 	}
+	self.funcComps[self.Funcs.Hide] = HideComp.new(self, self.hideUWidget)
 
 	function self.funcTabUList.luaRenderItem(button, index, data)
 		local assetType = FuncAssetType[data.funcId]
@@ -253,28 +265,18 @@ function PhotoFuncMenuUIComponent:initView()
 	end
 
 	function self.funcTabUList.luaClick(button, data)
-		if not data.funcId then
-			return
-		end
-
-		if not self:checkFuncLock(data) then
-			self:showLockTip(data)
-
-			return
-		end
-
-		local lastTab = self.funcComps[self.curSelectTab]
-
-		if data.funcId ~= self.curSelectTab then
-			self:refreshFunc(data)
-		else
-			self:refreshFunc(nil)
-		end
-
-		if lastTab and lastTab.onDeselected then
-			lastTab:onDeselected()
-		end
+		self:onClickFunc(data)
 	end
+
+	function self.itemTemplateUButton.luaClick()
+		self:onClickFunc(TemplateTab)
+	end
+
+	self.itemTemplateUButton.buttonType = CS.XGUI.EButtonType.Default
+
+	self.itemTemplateUButton:SetSelected(false)
+	self.itemTemplateUButton:TryChangePage("FuncIcon", self.Funcs.Template)
+	self:refreshLockState()
 
 	local isNormalOrSelfie = self.ctrl:checkIsNormalOrSelfie()
 
@@ -434,7 +436,19 @@ function PhotoFuncMenuUIComponent:refreshDIYCanFocusStick()
 	end
 end
 
+function PhotoFuncMenuUIComponent:isMusicianPhotoFunctionBlocked(funcId)
+	if not MUSICIAN_BLOCKED_FUNCS[funcId] then
+		return false
+	end
+
+	return self.ctrl:isMusicianPerformanceActive() == true
+end
+
 function PhotoFuncMenuUIComponent:checkFuncLock(data)
+	if self:isMusicianPhotoFunctionBlocked(data.funcId) then
+		return false
+	end
+
 	if data.funcId == PhotoFuncMenuUIComponent.Funcs.Template then
 		return not self.ctrl:isHomelandMode()
 	elseif data.funcId == PhotoFuncMenuUIComponent.Funcs.PlayerPose then
@@ -470,16 +484,18 @@ end
 
 function PhotoFuncMenuUIComponent:refreshLockState()
 	self.funcTabUList:RefreshList()
+
+	local lockState = self:checkFuncLock(TemplateTab)
+
+	self.itemTemplateUButton:TryChangePage("Lock", lockState and 0 or 1)
+
+	self.itemTemplateUButton.visualInteractable = lockState
 end
 
 function PhotoFuncMenuUIComponent:showLockTip(data)
-	if data.funcId == PhotoFuncMenuUIComponent.Funcs.PlayerPose then
-		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
+	local isPlayerOrPetPose = data.funcId == PhotoFuncMenuUIComponent.Funcs.PlayerPose or data.funcId == PhotoFuncMenuUIComponent.Funcs.PetPose
 
-		return
-	end
-
-	if data.funcId == PhotoFuncMenuUIComponent.Funcs.PetPose then
+	if isPlayerOrPetPose or self:isMusicianPhotoFunctionBlocked(data.funcId) then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
 
 		return
@@ -577,6 +593,12 @@ function PhotoFuncMenuUIComponent:initFuncTabList(data, selectTab)
 	self.funcTabUList:SetList(data)
 	self.funcTabUList:DeselectAll()
 
+	if selectTab == self.Funcs.Template then
+		self:refreshFunc(TemplateTab)
+
+		return
+	end
+
 	for index, value in ipairs(data) do
 		if value.funcId and value.funcId == selectTab then
 			self.funcTabUList:SelectItem(index - 1)
@@ -587,12 +609,44 @@ function PhotoFuncMenuUIComponent:initFuncTabList(data, selectTab)
 	end
 end
 
+function PhotoFuncMenuUIComponent:onClickFunc(data)
+	if not data.funcId then
+		return
+	end
+
+	if not self:checkFuncLock(data) then
+		self:showLockTip(data)
+
+		return
+	end
+
+	local lastTab = self.funcComps[self.curSelectTab]
+
+	if data.funcId ~= self.curSelectTab then
+		self:refreshFunc(data)
+	else
+		self:refreshFunc(nil)
+	end
+
+	if lastTab and lastTab.onDeselected then
+		lastTab:onDeselected()
+	end
+end
+
 function PhotoFuncMenuUIComponent:refreshFunc(data)
+	local isTemplate = data and data.funcId == self.Funcs.Template
+
+	self.itemTemplateUButton:SetSelected(isTemplate == true)
+
+	if isTemplate then
+		self.funcTabUList:DeselectAll()
+	end
+
 	if not data then
 		self.curSelectTab = nil
 
 		ClientTextUtils.setText(self.titleUText, pg.getGameString(self.DefaultLabel))
-		self.view.cameraMenuPanelUComponent:TryChangePage("FunctionTab", 10)
+		self.view.cameraMenuPanelUComponent:TryChangePage("FunctionTab", 11)
 
 		return
 	end
@@ -686,14 +740,16 @@ function PhotoFuncMenuUIComponent:applyPreset(preset)
 	cameraModeComp:applyCameraModePreset(preset)
 
 	for index = 2, #PresetComponentOrder do
-		local comp = self.funcComps[PresetComponentOrder[index]]
+		local funcId = PresetComponentOrder[index]
 
-		if comp.applyPreset then
-			comp:applyPreset(preset)
+		if not self:isMusicianPhotoFunctionBlocked(funcId) then
+			local comp = self.funcComps[funcId]
+
+			if comp.applyPreset then
+				comp:applyPreset(preset)
+			end
 		end
 	end
-
-	cameraModeComp:applyVisibilityPreset(preset)
 end
 
 function PhotoFuncMenuUIComponent:saveToPreset(preset)
@@ -715,6 +771,10 @@ function PhotoFuncMenuUIComponent:saveToPreset(preset)
 end
 
 function PhotoFuncMenuUIComponent:tryTriggerAllPetsAction()
+	if self:isMusicianPhotoFunctionBlocked(self.Funcs.PetPose) then
+		return
+	end
+
 	self.funcComps[self.Funcs.PetPose]:tryTriggerAllPetsAction()
 end
 
@@ -827,9 +887,7 @@ function PhotoFuncMenuUIComponent:needBlockGamepad()
 end
 
 function PhotoFuncMenuUIComponent:getHiddenLensTabs()
-	return {
-		[LensComp.Tabs.EXPOSURE] = true
-	}
+	return nil
 end
 
 return PhotoFuncMenuUIComponent

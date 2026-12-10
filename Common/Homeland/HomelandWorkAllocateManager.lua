@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandWorkAllocateManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandWorkAllocateManager.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local HomelandFacilityData = require("Data.homeland_facility_data")
@@ -11,19 +11,45 @@ local Utils = require("Common.Utils.Utils")
 local HomeObjectData = require("Data.home_object_data")
 local HomelandOperateData = require("Data.homeland_operate_data")
 local PetData = require("Data.pet_data")
+local HomelandWeatherOperationData = require("Data.homeland_weather_operation_data")
 local HomelandWorkAllocateManager = Class.LightClass("HomelandWorkAllocateManager")
 
 function HomelandWorkAllocateManager:ctor(space)
 	self.space = space
 	self.tempCalcAllocateResult = {}
+	self.nextFreePetWorkRetryTs = nil
+	self.weatherAutoOperationId = nil
 end
 
 function HomelandWorkAllocateManager:destroy()
 	self.space = nil
 end
 
-function HomelandWorkAllocateManager:checkAndAllocateFreePetWork(directToWork, replaceableOrnamentId)
+function HomelandWorkAllocateManager:refreshWeatherAutoOperation()
+	self.weatherAutoOperationId = nil
+
+	if not self.space.ownerPlayer then
+		return
+	end
+
+	local weatherId = HomeLandUtils.getCurrentHomelandWeatherId(self.space.homelandWeatherInfoForecast)
+	local operationInfo = HomeLandUtils.getWeatherOperationInfo(HomelandWeatherOperationData, weatherId)
+
+	if operationInfo and operationInfo.workload ~= nil then
+		self.weatherAutoOperationId = operationInfo.workId
+	end
+end
+
+function HomelandWorkAllocateManager:checkAndAllocateFreePetWork(directToWork, replaceableOrnamentId, useRetryInterval)
+	local curTs = Time.getTickSecond()
+	local fullSearch = directToWork or not useRetryInterval or not self.nextFreePetWorkRetryTs or curTs >= self.nextFreePetWorkRetryTs
+
+	if not fullSearch and not replaceableOrnamentId then
+		return
+	end
+
 	local maxPassCount = 1
+	local weatherUpdated = false
 	local petsIterator = pairs
 	local petsIteratorState = self.space.pets
 
@@ -52,8 +78,24 @@ function HomelandWorkAllocateManager:checkAndAllocateFreePetWork(directToWork, r
 			if petEnt and (directToWork or HomeLandUtils.isHomePetInProduceArea(self.space, petId)) and petInfo and Utils.checkHomePetStateValid(petInfo, self.space) then
 				local currentAllocationInfo = self.space.allocation[petId]
 
-				if not currentAllocationInfo or currentAllocationInfo.opId == 0 then
-					local ornamentId, opId, posIndex = self:calcAndGetPetBestFitAllocateWork(petEnt, petId, nil, replaceableOrnamentId)
+				if not currentAllocationInfo or currentAllocationInfo.opId == 0 or currentAllocationInfo.opId == Const.HOMELAND_FACILITY_OP_TYPE.SPECIAL_AI_ACTION and HomeLandUtils.getPetWorkLock(self.space, petId) then
+					if not weatherUpdated then
+						self:refreshWeatherAutoOperation()
+
+						weatherUpdated = true
+					end
+
+					local ornamentId, opId, posIndex
+
+					if fullSearch then
+						ornamentId, opId, posIndex = self:calcAndGetPetBestFitAllocateWork(petEnt, petId, nil, replaceableOrnamentId, true)
+					elseif self:isWorkPetEntityValid(petEnt, petId, replaceableOrnamentId) then
+						opId, posIndex = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, replaceableOrnamentId, petId, replaceableOrnamentId, self.weatherAutoOperationId)
+
+						if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
+							ornamentId = replaceableOrnamentId
+						end
+					end
 
 					if ornamentId and opId then
 						local allocateOpId = Const.HOMELAND_FACILITY_OP_TYPE.MOVING
@@ -76,26 +118,38 @@ function HomelandWorkAllocateManager:checkAndAllocateFreePetWork(directToWork, r
 			break
 		end
 	end
+
+	if fullSearch then
+		self.nextFreePetWorkRetryTs = curTs + Const.HOMELAND_FREE_PET_WORK_RETRY_INTERVAL
+	end
 end
 
 function HomelandWorkAllocateManager:doAllocatePetWork(petId, ornamentId, opId, posIndex)
 	return self.space:allocatePetWork(petId, ornamentId, opId, posIndex)
 end
 
-function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, petId, forceRecalc, replaceableOrnamentId)
+function HomelandWorkAllocateManager:isWorkPetEntityValid(petEnt, petId, replaceableOrnamentId)
+	if petEnt.isHomePet and not petEnt.destroyed and petEnt.space == self.space then
+		return true
+	end
+
+	local now = Time.getTickSecond()
+
+	if now >= (self.space._nextInvalidPetWorkWarnTime or 0) then
+		self.space._nextInvalidPetWorkWarnTime = now + Const.SECONDS_ONE_MINUTE
+
+		local allocation = self.space.allocation[petId]
+
+		self.space.logger:warn("skip home pet work allocation, homelandKey=%s, spaceId=%s, petId=%s, entityType=%s, entitySpaceId=%s, destroyed=%s, ornamentId=%s, opId=%s", self.space.homelandKey, self.space.id, petId, petEnt:getClassType(), petEnt.space and petEnt.space.id, petEnt.destroyed, allocation and allocation.ornamentId or replaceableOrnamentId, allocation and allocation.opId)
+	end
+
+	return false
+end
+
+function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, petId, forceRecalc, replaceableOrnamentId, useCurrentWeather)
 	table.clear(self.tempCalcAllocateResult)
 
-	local currentAllocationInfo = self.space.allocation[petId]
-
-	if petEnt and (petEnt.destroyed or not petEnt.isHomePet or petEnt.space ~= self.space) then
-		local now = Time.getTickSecond()
-
-		if now >= (self.space._nextInvalidPetWorkWarnTime or 0) then
-			self.space._nextInvalidPetWorkWarnTime = now + Const.SECONDS_ONE_MINUTE
-
-			self.space.logger:warn("skip home pet work allocation, homelandKey=%s, spaceId=%s, petId=%s, entityType=%s, entitySpaceId=%s, destroyed=%s, ornamentId=%s, opId=%s", self.space.homelandKey, self.space.id, petId, petEnt:getClassType(), petEnt.space and petEnt.space.id, petEnt.destroyed, currentAllocationInfo and currentAllocationInfo.ornamentId or replaceableOrnamentId, currentAllocationInfo and currentAllocationInfo.opId)
-		end
-
+	if petEnt and not self:isWorkPetEntityValid(petEnt, petId, replaceableOrnamentId) then
 		return nil, nil, nil, true
 	end
 
@@ -103,7 +157,20 @@ function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, pe
 		return nil, nil, nil
 	end
 
+	local workLock = HomeLandUtils.getPetWorkLock(self.space, petId)
+
+	if workLock then
+		local opId = HomeLandUtils.getLockedPetWorkOperation(self.space, workLock.ornamentId, petId)
+
+		if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
+			return workLock.ornamentId, opId, workLock.posIndex
+		end
+
+		return nil, nil, nil
+	end
+
 	local allFacility = self.space.facility
+	local currentAllocationInfo = self.space.allocation[petId]
 
 	if not forceRecalc and currentAllocationInfo and currentAllocationInfo.opId ~= 0 then
 		return currentAllocationInfo.ornamentId, currentAllocationInfo.opId, currentAllocationInfo.posIndex
@@ -122,10 +189,15 @@ function HomelandWorkAllocateManager:calcAndGetPetBestFitAllocateWork(petEnt, pe
 
 	table.clear(petOperAbility)
 
-	local skipOperation = self.space.shouldSkipPetAutoOperation
+	if not useCurrentWeather then
+		self:refreshWeatherAutoOperation()
+	end
+
+	local petPrototypeId = petInfo and petInfo.templateId
+	local canTransport = HomeLandUtils.checkPetOperAbility(petPrototypeId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, petOperAbility)
 
 	for ornamentId, facilityInfo in pairs(allFacility) do
-		local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, ornamentId, petId, replaceableOrnamentId, skipOperation, petInfo, facilityInfo, petOperAbility)
+		local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, ornamentId, petId, replaceableOrnamentId, self.weatherAutoOperationId, petInfo, facilityInfo, petOperAbility, petPrototypeId, canTransport, true)
 
 		if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
 			local isOnlyCurrentPet = currentAllocationInfo and currentAllocationInfo.opId ~= 0 and currentAllocationInfo.ornamentId == ornamentId and curWorkCount == 1
@@ -272,8 +344,15 @@ function HomelandWorkAllocateManager:onHomeOperationFinished(petId, ornamentId)
 		elseif allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.GOTO_TRANSPORT then
 			self:doAllocatePetWork(petId, allocation.ornamentId, Const.HOMELAND_FACILITY_OP_TYPE.TRANSPORT, 1)
 		elseif allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.MOVING then
-			local skipOperation = not allocation.manual and self.space.shouldSkipPetAutoOperation or nil
-			local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, allocation.ornamentId, petId, nil, skipOperation)
+			local skipOperationId
+
+			if not allocation.manual then
+				self:refreshWeatherAutoOperation()
+
+				skipOperationId = self.weatherAutoOperationId
+			end
+
+			local opId, posIndex, isReplace, curWorkCount = HomeLandUtils.getHomePetOperIdAtFacilityPlus(self.space, allocation.ornamentId, petId, nil, skipOperationId)
 
 			if opId ~= Const.HOMELAND_FACILITY_OP_TYPE.NONE then
 				self:doAllocatePetWork(petId, allocation.ornamentId, opId, posIndex)

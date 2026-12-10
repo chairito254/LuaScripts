@@ -1,73 +1,73 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10212.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10212.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10212 = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10212",
-		useForRoute = false,
 		version = 63,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10212",
 		properties = {},
 		pars = {
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_ComboAttack",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120100",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120200",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120300",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
-				name = "skillStopDist",
+				value = "0",
 				type = "float",
-				value = "0",
+				name = "skillStopDist",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tPlayer",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120500",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120140",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tSkill_12120141",
-				type = "int",
-				value = "0",
 				const = 0
 			},
 			{
-				name = "tSkill_12120142",
-				type = "int",
 				value = "0",
+				type = "int",
+				name = "tSkill_12120142",
 				const = 0
 			}
 		},

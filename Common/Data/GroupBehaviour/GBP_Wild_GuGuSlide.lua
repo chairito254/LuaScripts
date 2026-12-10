@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GuGuSlide.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GuGuSlide.lua
 
 local data = {
-	behavID = "BP_Wild_GroupBehav_GuGuSlide",
-	CDAfterEnd = 0,
 	minStartRoleNum = 3,
 	minHoldRoleNum = 3,
+	behavID = "BP_Wild_GroupBehav_GuGuSlide",
+	CDAfterEnd = 0,
 	roleList = {
 		{
 			roleType = "GUGU_1",
@@ -99,8 +99,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -118,8 +118,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_Common02",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -133,8 +133,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -152,8 +152,8 @@ local data = {
 			timeout = 30,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_Common03",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -167,8 +167,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

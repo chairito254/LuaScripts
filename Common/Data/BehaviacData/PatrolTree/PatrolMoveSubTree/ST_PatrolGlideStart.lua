@@ -1,43 +1,43 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolGlideStart.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolGlideStart.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolGlideStart = {
 	behavior = {
-		version = 9,
-		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolGlideStart",
 		useForRoute = false,
+		version = 9,
 		agenttype = "WxAgent",
+		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolGlideStart",
 		properties = {},
 		pars = {
 			{
-				type = "vector<float>",
 				value = "0:",
+				type = "vector<float>",
 				name = "patrolPosList",
 				const = {}
 			},
 			{
-				type = "float",
 				value = "0",
 				const = 0,
+				type = "float",
 				name = "patrolMaxTime"
 			},
 			{
-				type = "SpeedRateType",
 				value = "Slow",
+				type = "SpeedRateType",
 				name = "tBehaviorSpeedRateType",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
-				type = "float",
 				value = "0",
 				const = 0,
+				type = "float",
 				name = "tPatrolSpeed"
 			},
 			{
-				type = "bool",
 				value = "false",
 				const = false,
+				type = "bool",
 				name = "tUseAccurateArrive"
 			}
 		},

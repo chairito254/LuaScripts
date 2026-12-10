@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAoiComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAoiComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -262,7 +262,7 @@ function ClientAoiComponent:refreshSyncFpsRange()
 		else
 			local isMainPlayerBall = self.isMainPlayerBall and self:isMainPlayerBall()
 
-			if self.inMainPlayerTrap or self.isMainPlayer or self.isMainPet or isMainPlayerBall or self.isRobSpaceEgg then
+			if self.inMainPlayerTrap or self.isMainPlayer or self.isMainPet or isMainPlayerBall or self.isRobSpaceEgg or self.isTrainFollowLeader then
 				self:setSyncFps(Const.CLIENT_POS_SYNC_HZ)
 			else
 				self:setSyncFps(0.2)

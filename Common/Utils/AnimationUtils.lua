@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AnimationUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AnimationUtils.lua
 
 local CommonConst = require("Common.Const.Const")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -425,17 +425,17 @@ function AnimationUtils.getAnimationStateInfo(controllerName, stateHash)
 	end
 end
 
-function AnimationUtils.packAnimationSyncMode2Transition(fadeTime, transitionType, offsetTime)
+function AnimationUtils.packAnimationSyncMode2Transition(fadeTime, transitionType, offsetTime, loop)
 	local mode2 = PlayableConst.PackType.Transition
 
 	mode2 = Bitset.bor(mode2, Bitset.lshift(AnimationUtils.PackFloat(fadeTime, 0, 1, Bitset.lshift(1, 10)), 1))
 	mode2 = Bitset.bor(mode2, Bitset.lshift(transitionType, 11))
 	mode2 = Bitset.bor(mode2, Bitset.lshift(AnimationUtils.PackFloat(offsetTime, 0, 1, Bitset.lshift(1, 10)), 13))
 
-	return mode2
+	return loop and Bitset.bor(mode2, Bitset.lshift(1, 31)) or mode2
 end
 
-function AnimationUtils.packAnimationSyncMode2State(normalizeTime, bsType, param1, param2)
+function AnimationUtils.packAnimationSyncMode2State(normalizeTime, bsType, param1, param2, loop)
 	local mode2 = PlayableConst.PackType.State
 
 	mode2 = Bitset.bor(mode2, Bitset.lshift(AnimationUtils.PackFloat(normalizeTime, 0, 1, Bitset.lshift(1, 10)), 1))
@@ -443,7 +443,7 @@ function AnimationUtils.packAnimationSyncMode2State(normalizeTime, bsType, param
 	mode2 = Bitset.bor(mode2, Bitset.lshift(AnimationUtils.PackFloat(param1, -1, 1, Bitset.lshift(1, 8)), 15))
 	mode2 = Bitset.bor(mode2, Bitset.lshift(AnimationUtils.PackFloat(param2, -1, 1, Bitset.lshift(1, 8)), 23))
 
-	return mode2
+	return loop and Bitset.bor(mode2, Bitset.lshift(1, 31)) or mode2
 end
 
 function AnimationUtils.PackFloat(value, min, max, map)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\Component\\LoginServerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Login\\Component\\LoginServerComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -99,7 +99,8 @@ function LoginServerComponent:addListener()
 	end
 
 	function self.serverListUList.luaRenderItem(button, index, data)
-		local txtName = button:Find("TxtName"):GetComponent("UBaseText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txtName = objectReference:GetRefValue("txtNameUSDFText")
 
 		if data.ClusterId == Const.LOGIN_DUMMY_CLUSTERID then
 			button:SetActiveQuickly(false)
@@ -120,7 +121,6 @@ function LoginServerComponent:addListener()
 			displayColor = Color.blue
 		end
 
-		local objectReference = button:GetComponent("ObjectReference")
 		local stateUComponent = objectReference:GetRefValue("stateUComponent")
 
 		stateUComponent:TryChangePage("State", data.Status)
@@ -271,7 +271,7 @@ function LoginServerComponent:refreshSelectedServer()
 	if self.overseaSDK then
 		ClientTextUtils.setText(self.view.overseaServerNameUSDFText, server.ClusterName)
 	else
-		local serverTxtName = self.view.serverSelectUButton:Find("Widget/TxtName"):GetComponent("UBaseText")
+		local serverTxtName = self.view.objectReference:GetRefValue("serverSelectNameUSDFText")
 
 		ClientTextUtils.setText(serverTxtName, server.ClusterName)
 		self.view.stateUComponent:TryChangePage("State", server.Status)

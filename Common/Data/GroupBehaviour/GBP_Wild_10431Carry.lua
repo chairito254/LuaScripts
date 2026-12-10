@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10431Carry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10431Carry.lua
 
 local data = {
+	behavID = "BP_Wild_GroupBehav_10431Carry",
 	GroupBehavVisionArea = "visionAreaLow",
 	CDAfterEnd = 0.1,
-	behavID = "BP_Wild_GroupBehav_10431Carry",
 	roleList = {
 		{
 			roleType = "领头蚁",
@@ -35,8 +35,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointGO",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointGO",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -51,8 +51,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -65,8 +65,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointGO",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointGO",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -81,8 +81,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointGO",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointGO",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -102,8 +102,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointDoPatrol1",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDoPatrol1",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -115,8 +115,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -129,8 +129,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointDoPatrol2",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDoPatrol2",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -142,8 +142,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointDoPatrol3",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDoPatrol3",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -160,8 +160,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointCarry01",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointCarry01",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -176,8 +176,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -190,8 +190,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointCarry02",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointCarry02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -206,8 +206,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointCarry03",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointCarry03",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -227,8 +227,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointBack01",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointBack01",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -240,8 +240,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -254,8 +254,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointBack02",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointBack02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -267,8 +267,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointBack03",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointBack03",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -285,8 +285,8 @@ local data = {
 			timeout = -1,
 			functions = {
 				{
-					para = "GBPMsg_ResPointDrop01",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDrop01",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -301,8 +301,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -315,8 +315,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointDrop02",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDrop02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -331,8 +331,8 @@ local data = {
 					}
 				},
 				{
-					para = "GBPMsg_ResPointDrop03",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPointDrop03",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {

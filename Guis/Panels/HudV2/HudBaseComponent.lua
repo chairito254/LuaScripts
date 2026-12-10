@@ -1,6 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudBaseComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudBaseComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("HudBaseComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local UIConst = require("Const.UIConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
@@ -59,7 +61,9 @@ function HudBaseComponent:ctor(ctrl, trans, extInfo)
 	if self.extInfo.isFixRoot then
 		self:_loadNodeRes()
 	elseif self.extInfo.isContainer and self.extInfo.isAutoLoad then
-		if self.uWidget:CheckURLLoaded() then
+		if self.extInfo.asyncContainer then
+			self:loadContainerRootAsync()
+		elseif self.uWidget:CheckURLLoaded() then
 			self:onRootNodeLoaded(self.uWidget.content.transform)
 		else
 			self.uWidget:LoadDefaultUrlManually(function(uwidget)
@@ -80,6 +84,21 @@ function HudBaseComponent:ctor(ctrl, trans, extInfo)
 			self:onRootNodeLoaded(item.transform)
 		end)
 	end
+end
+
+function HudBaseComponent:loadContainerRootAsync()
+	local ctrl, view, container = self.ctrl, self.view, self.uWidget
+	local owner = ctrl
+
+	while owner and owner.ctrl do
+		owner = owner.ctrl
+	end
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return owner and owner._isOpen and owner.view == view and self.ctrl == ctrl and self.view == view and view and not view._destroyed and self.uWidget == container
+	end, function(content)
+		self:onRootNodeLoaded(content.transform)
+	end)
 end
 
 function HudBaseComponent:addPrefabWithPathAsync(parent, resID, callback, urgent, ignoreWhileNoParent, priority)
@@ -200,6 +219,18 @@ function HudBaseComponent:_loadNodeRes()
 
 	if resId then
 		self:addPrefabWithPathAsync(self.view[parentNode].transform, resId, function(item)
+			self._resLoading = false
+
+			if not self.view then
+				return
+			end
+
+			if IsNil(item) then
+				logger:error("Failed to load HUD component resource, component, url, parentNode: ", self.compName, resId, parentNode)
+
+				return
+			end
+
 			self:onRootNodeLoaded(item.transform)
 		end)
 	else

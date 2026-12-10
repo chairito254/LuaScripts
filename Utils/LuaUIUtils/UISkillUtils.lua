@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UISkillUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UISkillUtils.lua
 
 local ElementPropData = require("Data.element_prop_data")
 local PetData = require("Data.pet_data")
@@ -6,7 +6,6 @@ local SkillData = require("Data.player_skill_data")
 local ClientConst = require("Const.ClientConst")
 local Utils = require("Common.Utils.Utils")
 local lume = require("Core.Common.lume")
-local TimerManager = require("Core.Timer.TimerManager")
 local ClientUtils = require("Utils.ClientUtils")
 local AbilityConst = require("Common.Const.AbilityConst")
 local SkillTreeData = require("Data.player_skill_tree_data")
@@ -17,32 +16,11 @@ local AbilityParamData = require("Data.ability_param_data")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
 local UIStringPool = require("Guis.Utils.UIStringPool")
 local UIConst = require("Const.UIConst")
-local skillCoreTagDelayTimers = setmetatable({}, {
-	__mode = "k"
-})
 local ToBool = ToBool
 
 return function(LuaUIUtils)
 	local function setSkillTooltipText(uBaseText, text, tooltipComponent)
 		LuaUIUtils.customSetText(uBaseText, text, true, nil, tooltipComponent)
-	end
-
-	function LuaUIUtils.setSkillTipButton(button, data)
-		local icon = button:Find("Icon"):GetComponent("UImage")
-		local skillIconBg = button:Find("Bg"):GetComponent("UImage")
-		local elementBtn = button:Find("ElementTag"):GetComponent("UButton")
-		local elementType = data.elementType
-
-		if type(elementType) == "number" then
-			elementType = ElementPropData[elementType].name
-		end
-
-		LuaUIUtils.setElementButtonNew(elementBtn, elementType)
-
-		skillIconBg.url = LuaUIUtils.getSkillElementIcon(elementType)
-		icon.url = data.skillIcon
-
-		button:TryChangePage("particle", data.rare)
 	end
 
 	function LuaUIUtils.setSkillTipButton2(button, data)
@@ -275,29 +253,53 @@ return function(LuaUIUtils)
 		data.actionPath = actionPath
 	end
 
-	function LuaUIUtils.getRealSkillCost(skillData, pet, coreAbilityId)
+	function LuaUIUtils.getRealSkillCost(skillData, pet, coreAbilityId, costData)
 		local curAbilityData = skillData
 		local abilityMap = pet.abilityMap or {}
-		local abilityInfo = abilityMap[coreAbilityId]
 		local switchInfo = pet.abilitySwitchInfo[coreAbilityId]
-		local curAbilityId = switchInfo and switchInfo[1] or coreAbilityId
+		local curAbilityId = coreAbilityId
+		local costEntity = pet
 
 		if switchInfo then
 			local toAbilityId = switchInfo[1]
 			local isChange = switchInfo[2]
 
 			if isChange and toAbilityId then
-				curAbilityData = LuaUIUtils.getSkillInfByAbilityId(toAbilityId)
-				abilityInfo = abilityMap[toAbilityId]
+				curAbilityId = toAbilityId
+				curAbilityData = nil
+				costEntity = nil
 			end
 		end
 
+		if curAbilityData == nil then
+			curAbilityData = costData or {}
+			curAbilityData.cost = nil
+			curAbilityData.abilityType = nil
+			curAbilityData.abilityParamData = nil
+
+			if curAbilityId ~= 0 and curAbilityId ~= nil then
+				local abilityTemplateData = pg.global.abilityMgr:getAbilityTemplate(curAbilityId)
+				local abilityParamId = pg.global.abilityMgr:getAbilityParamId(curAbilityId)
+				local abilityParamData = AbilityParamData[abilityParamId] or {}
+
+				curAbilityData.abilityType = abilityTemplateData.abilityType
+				curAbilityData.abilityParamData = abilityParamData
+
+				if curAbilityData.abilityType == AbilityConst.ULTIMATE_ABILITY then
+					curAbilityData.cost = AbilityUtils.getAbilityParamSpCost(abilityParamData, costEntity)
+				else
+					curAbilityData.cost = AbilityUtils.getAbilityParamEpCost(abilityParamData, costEntity)
+				end
+			end
+		end
+
+		local abilityInfo = abilityMap[curAbilityId]
 		local enough = true
 		local abilityCost = curAbilityData.cost
 		local abilityParamData = curAbilityData.abilityParamData or {}
 
 		if abilityInfo then
-			local curAbilityCost = abilityInfo:getCurEpCost(pet)
+			local curAbilityCost = abilityInfo:getCurEpCostForUI(pet)
 
 			if curAbilityCost then
 				local curEnergy = ClientUtils.getSkillEnergyByType(curAbilityData)
@@ -769,7 +771,7 @@ return function(LuaUIUtils)
 		local attributeDefValList = {
 			powerVal,
 			costVal,
-			breakVal .. "%",
+			ClientTextUtils.concatByLanguage(breakVal, "%"),
 			ClientTextUtils.concatByLanguage(cdVal, secondStr)
 		}
 		local allAttributeList = {
@@ -787,9 +789,9 @@ return function(LuaUIUtils)
 			},
 			{
 				nameKey = "PETSKILL_BREAK",
-				diffUnit = "%",
 				valStr = formatFunc(attributeDefValList[3]),
-				compareVal = getCompareVal(attributeDefValList[3], breakVal)
+				compareVal = getCompareVal(attributeDefValList[3], breakVal),
+				diffUnit = ClientTextUtils.concatByLanguage("", "%")
 			},
 			{
 				nameKey = "PETSKILL_CD",
@@ -846,19 +848,6 @@ return function(LuaUIUtils)
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 		local elementUButton = objectReference:GetRefValue("elementUButton")
 		local skillNameUWidget = objectReference:GetRefValue("skillNameUWidget")
-		local coreTagChildName = "SkillName/TagCore"
-		local coreTagChildT = button.transform:Find(coreTagChildName)
-		local coreTagChildGo = coreTagChildT and coreTagChildT.gameObject
-
-		if skillCoreTagDelayTimers[button] then
-			TimerManager.removeTimer(skillCoreTagDelayTimers[button])
-
-			skillCoreTagDelayTimers[button] = nil
-		end
-
-		if NotNil(coreTagChildGo) then
-			coreTagChildGo:SetActiveEx(false)
-		end
 
 		button:TryChangePage("State", 0)
 		button:TryChangePage("Element", 0)
@@ -875,21 +864,6 @@ return function(LuaUIUtils)
 
 		button:SetActive(true)
 
-		local petPrototypeId = petInfo and petInfo.petPrototypeId
-		local paramId = AbilityUtils.getAbilityParamId(data and data.abilityId)
-		local isCore = false
-
-		if paramId and petPrototypeId then
-			isCore = ToInt(AbilityUtils.isRareAbilityByParamId(paramId, petPrototypeId)) == 1
-		end
-
-		skillCoreTagDelayTimers[button] = TimerManager.addTimer(0.1, function()
-			skillCoreTagDelayTimers[button] = nil
-
-			if NotNil(coreTagChildGo) then
-				coreTagChildGo:SetActiveEx(isCore)
-			end
-		end)
 		button.enabledTooltip = data.enabledTooltip ~= false
 
 		button:TryChangePage("State", 1)

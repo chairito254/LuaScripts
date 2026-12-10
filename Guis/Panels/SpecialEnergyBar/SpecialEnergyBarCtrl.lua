@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialEnergyBar\\SpecialEnergyBarCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialEnergyBar\\SpecialEnergyBarCtrl.lua
 
 local AttributeConst = require("Common.Const.AttributeConst")
 local Const = require("Common.Const.Const")

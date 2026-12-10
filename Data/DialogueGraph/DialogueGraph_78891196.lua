@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78891196.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78891196.lua
 
 return {
 	schema = 1,
@@ -113,11 +113,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 401056,
 				processingTime = 0.75,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 401056
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -182,11 +182,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 401056,
 				processingTime = 0.75,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 401056
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -259,11 +259,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 401056,
 				processingTime = 0.75,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 401056
+				entityType = 2
 			},
 			flowIn = {
 				In = 0

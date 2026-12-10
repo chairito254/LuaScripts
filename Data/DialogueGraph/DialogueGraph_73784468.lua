@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73784468.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73784468.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 73784468,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -65,8 +65,11 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideMarkShare = false,
+					blockEvent = false,
+					modeType = 0,
 					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
 					hideInteractionSign = false,
 					showHud = false,
 					hideAllUI = false,
@@ -75,10 +78,7 @@ return {
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = false,
 					exitCatchMode = false,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 0,
-					hideTopLogo = false
+					resetAllActions = false
 				}
 			},
 			flowIn = {
@@ -115,14 +115,14 @@ return {
 				}
 			},
 			fields = {
-				cameraId = 0,
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 0,
-				fStop = 4
+				fStop = 4,
+				cameraId = 0,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -147,6 +147,10 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				portCount = 3,
 				npcStaticId = -1,
@@ -232,6 +236,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -247,9 +254,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				isFadeInVInput = true,
+				durationVInput = 0.1,
 				staticIdVInput = 2,
-				durationVInput = 0.1
+				isFadeInVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -266,9 +273,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				isFadeInVInput = true,
+				durationVInput = 0.1,
 				staticIdVInput = 1,
-				durationVInput = 0.1
+				isFadeInVInput = true
 			},
 			flowIn = {
 				In = 0

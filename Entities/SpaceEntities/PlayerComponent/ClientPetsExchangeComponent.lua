@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsExchangeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsExchangeComponent.lua
 
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
@@ -7,6 +7,7 @@ local SocialConst = require("Common.Const.SocialConst")
 local NoticeDef = require("Common.NoticeDef")
 local UIConst = require("Const.UIConst")
 local ClientUtils = require("Utils.ClientUtils")
+local PetFriendTradeTextUtils = require("Utils.PetFriendTradeTextUtils")
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")
 local CommonSwitch = require("Common.CommonSwitch")
@@ -93,8 +94,8 @@ function ClientPetsExchangeComponent:onRecvPetExchangeInvite(invitorUid, inviteI
 	end
 
 	local extraParam = {
-		tIndex = 1,
 		type = 3,
+		tIndex = 1,
 		funcName = Const.FUNCTION_NAME.TEAM
 	}
 
@@ -148,6 +149,8 @@ function ClientPetsExchangeComponent:getExchangeSocialInfo()
 end
 
 function ClientPetsExchangeComponent:onStartPetExchangeSocial(socialInfo, isResume)
+	PetFriendTradeTextUtils.stripPetSocialNames(socialInfo)
+
 	if pg.logDebug() then
 		self.logger:debug("__petexchange onStartPetExchangeSocial, socialInfo=%s, isResume=%s", inspect(socialInfo, {
 			depth = 3
@@ -263,6 +266,8 @@ function ClientPetsExchangeComponent:onNotifyPetExchangeSocial(op, params)
 		end
 	elseif op == SocialConst.PE_SC_SyncExchangeInfo then
 		local ov, nv, isSuccess = self.curSocialInfo, params[1], params[2]
+
+		PetFriendTradeTextUtils.stripPetSocialNames(nv)
 
 		self.curSocialInfo = nv
 

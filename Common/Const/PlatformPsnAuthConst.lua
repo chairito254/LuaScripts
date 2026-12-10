@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlatformPsnAuthConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlatformPsnAuthConst.lua
 
 local M = {}
 
@@ -24,15 +24,15 @@ M.RETRYABLE_STATUS = {
 	[429] = true
 }
 M.OAUTH_ERRORS = {
+	temporarily_unavailable = true,
+	server_error = true,
+	access_denied = true,
 	invalid_scope = true,
 	unsupported_grant_type = true,
 	unauthorized_client = true,
-	server_error = true,
-	invalid_client = true,
-	invalid_request = true,
 	invalid_grant = true,
-	temporarily_unavailable = true,
-	access_denied = true
+	invalid_client = true,
+	invalid_request = true
 }
 M.TERMINAL_OAUTH_ERRORS = {
 	invalid_scope = true,
@@ -43,6 +43,9 @@ M.TERMINAL_OAUTH_ERRORS = {
 	access_denied = true
 }
 M.MONTHS = {
+	Mar = 3,
+	Feb = 2,
+	Jan = 1,
 	Dec = 12,
 	Nov = 11,
 	Oct = 10,
@@ -51,10 +54,7 @@ M.MONTHS = {
 	Jul = 7,
 	Jun = 6,
 	May = 5,
-	Apr = 4,
-	Mar = 3,
-	Feb = 2,
-	Jan = 1
+	Apr = 4
 }
 
 return M

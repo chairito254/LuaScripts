@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogVentureReward\\RogVentureRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogVentureReward\\RogVentureRewardCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -57,8 +57,8 @@ function RogVentureRewardCtrl:refreshListShow(info)
 
 	for _, buffId in ipairs(info.buffIdList) do
 		table.insert(dataList, {
-			num = 1,
 			type = 2,
+			num = 1,
 			tIndex = 0,
 			id = buffId
 		})

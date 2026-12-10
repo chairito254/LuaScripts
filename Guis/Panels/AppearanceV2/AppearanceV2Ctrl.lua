@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Ctrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Ctrl.lua
 
 local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -19,6 +19,7 @@ local PhotoStudioEditComponent = require("Guis.Panels.AppearanceV2.Component.Pho
 local AppearanceV2Ctrl = Class.LightClass("AppearanceV2Ctrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 local Const = require("Common.Const.Const")
 local CommonSwitch = require("Common.CommonSwitch")
@@ -31,16 +32,17 @@ local ClientUtils = require("Utils.ClientUtils")
 local TriggerConst = require("Common.Const.TriggerConst")
 local Object = CS.UnityEngine.Object
 local APPEARANCE_CLOSE_TWEEN_ID = LuaUIUtils.TweenId("appearanceClose")
+local WARDROBE_URL = "$XGUI_Panel/Avatar/Node/UI_Node_Avatar_Accessories_WardrobeNew.prefab"
 local OPEN_TYPE_TO_PAGE = {
 	Design = "workShopHome",
-	Pet = "pet",
+	Player = "player",
 	Photo = "photoStudioEdit",
-	Player = "player"
+	Pet = "pet"
 }
 local APPEARANCE_TAP_TYPE = {
-	pet = 2,
-	workShopHome = 3,
 	player = 1,
+	workShopHome = 3,
+	pet = 2,
 	photoStudioEdit = 4
 }
 
@@ -113,6 +115,18 @@ function AppearanceV2Ctrl:onCreate(info)
 	self.petScoreData = info.petScoreData
 	self.vitalityEventId = info.vitalityEventId
 	self.inVitality = self.vitalityPhase and self.vitalityThemeId
+end
+
+function AppearanceV2Ctrl:getPreviewBody()
+	local preview = self.avatarScene and self.avatarScene:getPresetData()
+
+	if preview and preview.body then
+		return preview.body
+	end
+
+	local preset = self.curPresetKey and pg.game.avatar:getAvatarPresetData(self.curPresetKey)
+
+	return preset and preset.body
 end
 
 function AppearanceV2Ctrl:addListener()
@@ -211,6 +225,10 @@ function AppearanceV2Ctrl:addListener()
 end
 
 function AppearanceV2Ctrl:onDestroy()
+	self.wardrobeIntent = nil
+
+	self:cancelWardrobeLoad()
+
 	local nav = pg.global.navMgr
 
 	if nav then
@@ -442,6 +460,10 @@ function AppearanceV2Ctrl:onShow()
 
 	self:refreshCurrencyList()
 
+	if self.wardrobeIntent and IsNil(self.view:getWardrobe()) then
+		self:loadWardrobe()
+	end
+
 	local wardrobe = self.view:getWardrobe()
 
 	if NotNil(wardrobe) then
@@ -464,7 +486,7 @@ function AppearanceV2Ctrl:openPhotographyStudioEditor(studioUid)
 		return
 	end
 
-	component:openStudioEditor(studioUid)
+	component:onClickEdit()
 end
 
 function AppearanceV2Ctrl:isPrivilegePreviewBlockingRotation()
@@ -489,6 +511,7 @@ function AppearanceV2Ctrl:onVisibleChange(visible)
 		ClientTextUtils.setText(self.view.fashionNumUSDFText, string.format(pg.getGameString("AVATAR_FASHION_TIP_1"), pg.me.fashionScore))
 	else
 		self:suspendWardrobeReturnFocus()
+		self:cancelWardrobeLoad()
 
 		if self._adapterVisibilityState ~= UIConst.UI_ADAPTER_VISIBILITY_STATE.PANEL_COVERED then
 			self.avatarScene:cancelAppearanceCameraTransition()
@@ -528,6 +551,16 @@ function AppearanceV2Ctrl:onTabClicked(componentName)
 
 	if self.curComponentName ~= componentName then
 		self:clearWardrobeReturnFocus()
+
+		self.wardrobeIntent = nil
+
+		self:cancelWardrobeLoad()
+
+		local wardrobe = self.view:getWardrobe()
+
+		if NotNil(wardrobe) then
+			wardrobe.gameObject:SetActiveEx(false)
+		end
 	end
 
 	self.avatarScene:cancelAppearanceCameraTransition()
@@ -800,6 +833,8 @@ function AppearanceV2Ctrl:closePanel(immediately)
 
 	self.isClosingPanel = true
 
+	self:cancelWardrobeLoad()
+
 	if not immediately and self:startAppearanceCloseTransition() then
 		return
 	end
@@ -1013,14 +1048,6 @@ function AppearanceV2Ctrl:passToRightInfoComponent(originCmp, extra)
 	end
 
 	local _, statePage = originCmp:TryGetCurrentPage("State")
-	local _, detailPage = originCmp:TryGetCurrentPage("detail")
-	local _, btnTypePage = originCmp:TryGetCurrentPage("BtnType")
-	local wardrobe = self.view:getWardrobe()
-
-	if not wardrobe or IsNil(wardrobe.gameObject) then
-		return
-	end
-
 	local objectReference = self.view.playerTransform:GetComponent("ObjectReference")
 	local rightTransform = objectReference:GetRefValue("rightTransform")
 
@@ -1032,21 +1059,93 @@ function AppearanceV2Ctrl:passToRightInfoComponent(originCmp, extra)
 
 	self.view.wardrobeUContainer.transform.parent.gameObject:SetActiveEx(showWardrobe)
 
-	if showWardrobe then
-		rightTransform.gameObject:SetActiveEx(false)
-		wardrobe.gameObject:SetActiveEx(true)
-	else
-		rightTransform.gameObject:SetActiveEx(true)
-		wardrobe.gameObject:SetActiveEx(false)
-	end
-
 	if not showWardrobe then
+		self.wardrobeIntent = nil
+
+		self:cancelWardrobeLoad()
+		rightTransform.gameObject:SetActiveEx(true)
+
+		local wardrobe = self.view:getWardrobe()
+
+		if NotNil(wardrobe) then
+			wardrobe.gameObject:SetActiveEx(false)
+		end
+
 		self:suspendWardrobeReturnFocus()
 
 		return
 	end
 
-	self.rightInfoComponent:dealPassedControllers(detailPage, btnTypePage, wardrobe, objectReference, extra)
+	self.wardrobeIntent = {
+		origin = originCmp,
+		extra = extra,
+		objectReference = objectReference,
+		rightTransform = rightTransform
+	}
+
+	self:loadWardrobe()
+end
+
+function AppearanceV2Ctrl:cancelWardrobeLoad()
+	if not self.wardrobeLoading then
+		return
+	end
+
+	self.wardrobeLoading = false
+
+	UIContainerAsyncUtils.hide(self.view and self.view.wardrobeUContainer)
+end
+
+function AppearanceV2Ctrl:loadWardrobe()
+	local view = self.view
+
+	if not view or view._destroyed or self:checkUIClosing() or self._visible == false or self.isClosingPanel or not self.wardrobeIntent or self.wardrobeLoading then
+		return
+	end
+
+	local wardrobe = view:getWardrobe()
+
+	if NotNil(wardrobe) then
+		self:applyWardrobeIntent(wardrobe)
+
+		return
+	end
+
+	self.wardrobeLoading = true
+
+	local container = view.wardrobeUContainer
+
+	UIContainerAsyncUtils.load(container, WARDROBE_URL, function()
+		return self.view == view and not view._destroyed and not self:checkUIClosing() and self._visible ~= false and not self.isClosingPanel and self.wardrobeLoading and self.wardrobeIntent ~= nil
+	end, function(content)
+		self.wardrobeLoading = false
+
+		view:bindWardrobeContent(content)
+		self:applyWardrobeIntent(content)
+	end, function()
+		self.wardrobeLoading = false
+	end)
+end
+
+function AppearanceV2Ctrl:applyWardrobeIntent(wardrobe)
+	local intent = self.wardrobeIntent
+
+	if not intent or IsNil(intent.origin) or IsNil(intent.rightTransform) then
+		return
+	end
+
+	local _, statePage = intent.origin:TryGetCurrentPage("State")
+
+	if statePage ~= self.model.RIGHT_INFO_CMP_STATE_PAGE_INDEX.Detail then
+		return
+	end
+
+	local _, detailPage = intent.origin:TryGetCurrentPage("detail")
+	local _, btnTypePage = intent.origin:TryGetCurrentPage("BtnType")
+
+	intent.rightTransform.gameObject:SetActiveEx(false)
+	wardrobe.gameObject:SetActiveEx(true)
+	self.rightInfoComponent:dealPassedControllers(detailPage, btnTypePage, wardrobe, intent.objectReference, intent.extra)
 	self.rightInfoComponent:forceRenderSetList(wardrobe)
 	self:restoreWardrobeReturnFocus()
 end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CatchRogueComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\CatchRogueComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CatchRogueComponent")
@@ -28,7 +28,7 @@ function CatchRogueComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.titleUBaseText = self.objectReference:GetRefValue("titleUBaseText")
 	self.detailsUBaseText = self.objectReference:GetRefValue("detailsUBaseText")
 	self.listRewardUList = self.objectReference:GetRefValue("listRewardUList")
@@ -88,6 +88,22 @@ function CatchRogueComponent:onBeforeRefreshPage()
 	self.unlock = ActivityUtils.getOprActivityUnlockCond(self.eventId)
 end
 
+function CatchRogueComponent:collectShowReadyContainers()
+	local containers = {
+		self.pet1UContainer,
+		self.pet2UContainer,
+		self.pet3UContainer
+	}
+
+	for _, container in ipairs(containers) do
+		if not container:CheckURLLoaded() then
+			container.forceSyncLoad = false
+		end
+	end
+
+	return containers
+end
+
 function CatchRogueComponent:refreshPage()
 	local eventData = GameEventData[self.eventId]
 	local catchRogueData = EventCatchRogueData[self.eventPhase]
@@ -140,16 +156,8 @@ function CatchRogueComponent:refreshPage()
 	for i = 1, 3 do
 		local uContainer = self["pet" .. i .. "UContainer"]
 
-		if not uContainer then
-			return
-		end
-
 		if uContainer:CheckURLLoaded() then
 			LuaUIUtils.renderCatchRogueCenterPet(i, uContainer.content, self.gameId)
-		else
-			uContainer:LoadDefaultUrlManually(function(content)
-				LuaUIUtils.renderCatchRogueCenterPet(i, uContainer.content, self.gameId)
-			end)
 		end
 	end
 

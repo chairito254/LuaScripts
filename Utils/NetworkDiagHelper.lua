@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\NetworkDiagHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\NetworkDiagHelper.lua
 
 local json = require("json")
 local ClientUtils = require("Utils.ClientUtils")
@@ -717,8 +717,8 @@ end
 function NetworkDiagHelper.tryPublicIpService(state, index)
 	if index > #PUBLIC_IP_SERVICES then
 		NetworkDiagHelper.completePublicIp(state, {
-			error = "All public IP services failed",
 			ip = "UNAVAILABLE",
+			error = "All public IP services failed",
 			requestUrls = state.requestUrls
 		})
 
@@ -844,8 +844,8 @@ function NetworkDiagHelper.diagnoseTarget(target, callback)
 		end
 	else
 		targetReport.dns.system = {
-			note = "Target is an IP address; DNS resolution is not required",
-			skipped = true
+			skipped = true,
+			note = "Target is an IP address; DNS resolution is not required"
 		}
 	end
 
@@ -1341,10 +1341,10 @@ function NetworkDiagHelper.testDnsResolution(host, callback)
 		requestUrls = {}
 	}
 	local result = {
-		available = false,
-		method = "System DNS",
 		isPrivate = false,
+		available = false,
 		note = "System DNS returned no address; unable to confirm",
+		method = "System DNS",
 		ips = {},
 		systemDnsServers = systemDnsServers,
 		systemDnsError = systemDnsError
@@ -1498,10 +1498,10 @@ end
 
 function NetworkDiagHelper.generateSummary(report)
 	local summary = {
-		failCount = 0,
 		suspectCount = 0,
 		okCount = 0,
 		incompleteCount = 0,
+		failCount = 0,
 		totalTargets = #report.targets,
 		suspectTargets = {}
 	}

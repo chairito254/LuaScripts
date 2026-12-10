@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\TimelineTemplate.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\TimelineTemplate.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -17,6 +17,7 @@ function TimelineTemplate:ctor(id, timelineData)
 	self.loop = timelineData.loop
 	self.maxLoopCnt = timelineData.maxLoopCnt or 0
 	self.BPName = timelineData.BPName
+	self.hasExitJump = timelineData.hasExitJump
 
 	if timelineData.isSkillTimeline == false then
 		self.isSkillTimeline = false

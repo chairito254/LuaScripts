@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10433_Thunten\\PBT_AutoCombat_10433.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10433_Thunten\\PBT_AutoCombat_10433.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat_10433 = {
 	behavior = {
-		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10433_Thunten/PBT_AutoCombat_10433",
 		version = 45,
 		useForRoute = false,
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentEP",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "maxSkillDist",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "skillStopDist",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "goBackDist",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentBoxDistToTarget",
-				const = 0
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "tSkillUsed",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "skillId",
-				const = 0
-			},
-			{
-				type = "float",
-				value = "0",
-				name = "CurrentDistToTarget",
-				const = 0
-			},
-			{
-				type = "float",
-				value = "0",
-				name = "CurrentHpPercent",
-				const = 0
-			},
-			{
+				const = 0,
 				type = "int",
-				value = "0",
+				value = "0"
+			},
+			{
+				name = "CurrentDistToTarget",
+				const = 0,
+				type = "float",
+				value = "0"
+			},
+			{
+				name = "CurrentHpPercent",
+				const = 0,
+				type = "float",
+				value = "0"
+			},
+			{
 				name = "Weight_RunBack",
-				const = 0
+				const = 0,
+				type = "int",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -797,15 +797,15 @@ local PBT_AutoCombat_10433 = {
 																{
 																	subTreeProperties = {
 																		{
-																			Type = "Self",
 																			Name = "CurrentDistToTarget",
+																			Type = "Self",
 																			Value = {
 																				field = "CurrentDistToTarget"
 																			}
 																		},
 																		{
-																			Type = "Self",
 																			Name = "CurrentBoxDistToTarget",
+																			Type = "Self",
 																			Value = {
 																				field = "CurrentBoxDistToTarget"
 																			}
@@ -991,9 +991,9 @@ local PBT_AutoCombat_10433 = {
 																			{
 																				precondition = true,
 																				id = "114",
-																				effector = false,
 																				class = "Precondition",
 																				transition = false,
+																				effector = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"

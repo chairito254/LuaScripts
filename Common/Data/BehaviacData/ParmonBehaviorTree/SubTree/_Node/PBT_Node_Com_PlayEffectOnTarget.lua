@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_PlayEffectOnTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_PlayEffectOnTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_PlayEffectOnTarget = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_PlayEffectOnTarget",
 		version = 6,
 		useForRoute = true,
+		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_PlayEffectOnTarget",
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				const = "",
-				type = "string",
 				name = "tEffectName",
-				value = ""
+				type = "string",
+				value = "",
+				const = ""
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tTargetActorId",
-				value = "0"
+				type = "int",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

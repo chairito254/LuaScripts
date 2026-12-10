@@ -1,145 +1,145 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\151004\\PBT_BotPet_AutoCombat_DPS_151004.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\151004\\PBT_BotPet_AutoCombat_DPS_151004.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_DPS_151004 = {
 	behavior = {
-		useForRoute = false,
 		version = 340,
-		name = "CombatUnit/NPC/BotPet/151004/PBT_BotPet_AutoCombat_DPS_151004",
+		useForRoute = false,
 		agenttype = "PetAgent",
+		name = "CombatUnit/NPC/BotPet/151004/PBT_BotPet_AutoCombat_DPS_151004",
 		properties = {},
 		pars = {
 			{
-				value = "false",
-				type = "bool",
 				name = "tShow50PCBubble",
-				const = false
-			},
-			{
 				value = "false",
 				type = "bool",
-				name = "tShow20PCBubble",
 				const = false
 			},
 			{
-				value = "0",
-				type = "float",
+				name = "tShow20PCBubble",
+				value = "false",
+				type = "bool",
+				const = false
+			},
+			{
 				name = "CurrentDistToTarget",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "CurrentEP",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "CurrentHpPercent",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "Weight_JumpBack",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "Weight_RunBack",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "Weight_Skill",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "Weight_CommonAttack",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "Weight_NothingToDo",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "maxSkillDist",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "skillStopDist",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "goBackDist",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "int",
 				name = "tNewTargetForCatchMode",
-				const = 0
-			},
-			{
-				value = "0",
-				type = "float",
-				name = "CurrentBoxDistToTarget",
-				const = 0
-			},
-			{
 				value = "0",
 				type = "int",
+				const = 0
+			},
+			{
+				name = "CurrentBoxDistToTarget",
+				value = "0",
+				type = "float",
+				const = 0
+			},
+			{
 				name = "tAngryPrepare",
+				value = "0",
+				type = "int",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "tDrowningDepth",
+				value = "0",
+				type = "float",
 				const = 0
 			},
 			{
-				value = "0",
-				type = "float",
 				name = "tFlyHeight",
-				const = 0
-			},
-			{
 				value = "0",
 				type = "float",
-				name = "tVerticalDistToTgt",
 				const = 0
 			},
 			{
+				name = "tVerticalDistToTgt",
+				value = "0",
+				type = "float",
+				const = 0
+			},
+			{
+				name = "tSkillPlan",
 				value = "0",
 				type = "string",
-				name = "tSkillPlan",
 				const = "0"
 			},
 			{
+				name = "tSkillUsed",
 				value = "0",
 				type = "int",
-				name = "tSkillUsed",
 				const = 0
 			},
 			{
+				name = "tCurrentTactics",
 				value = "",
 				type = "string",
-				name = "tCurrentTactics",
 				const = ""
 			}
 		},
@@ -2124,10 +2124,10 @@ local PBT_BotPet_AutoCombat_DPS_151004 = {
 																																	attachments = {
 																																		{
 																																			id = "1638",
-																																			effector = false,
-																																			precondition = true,
-																																			class = "Precondition",
 																																			transition = false,
+																																			class = "Precondition",
+																																			precondition = true,
+																																			effector = false,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "Or"
@@ -2160,10 +2160,10 @@ local PBT_BotPet_AutoCombat_DPS_151004 = {
 																																		},
 																																		{
 																																			id = "1640",
-																																			effector = false,
-																																			precondition = true,
-																																			class = "Precondition",
 																																			transition = false,
+																																			class = "Precondition",
+																																			precondition = true,
+																																			effector = false,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "Or"

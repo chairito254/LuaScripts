@@ -1,152 +1,152 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_BREAK.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_BREAK.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_BREAK = {
 	behavior = {
-		agenttype = "PetAgent",
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_BREAK",
+		agenttype = "PetAgent",
 		version = 312,
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "false",
-				type = "bool",
+				const = false,
 				name = "tShow50PCBubble",
-				const = false
-			},
-			{
 				value = "false",
-				type = "bool",
+				type = "bool"
+			},
+			{
+				const = false,
 				name = "tShow20PCBubble",
-				const = false
+				value = "false",
+				type = "bool"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "CurrentDistToTarget",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "CurrentEP",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "CurrentHpPercent",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "Weight_JumpBack",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "Weight_RunBack",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "Weight_Skill",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "Weight_CommonAttack",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "Weight_NothingToDo",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "maxSkillDist",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "skillStopDist",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "goBackDist",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "tNewTargetForCatchMode",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "CurrentBoxDistToTarget",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "tAngryPrepare",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tDrowningDepth",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tFlyHeight",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tVerticalDistToTgt",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "string",
+				const = "0",
 				name = "tSkillPlan",
-				const = "0"
+				value = "0",
+				type = "string"
 			},
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "tSkillUsed",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tCurrentSp",
-				const = 0
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tCurrentBreakPercent",
-				const = 0
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -1524,7 +1524,7 @@ local PBT_BotPet_AutoCombat_BREAK = {
 																					properties = {
 																						{
 																							ReferenceBehavior = {
-																								const = "PBT_AutoCombat_KeepDis"
+																								const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																							}
 																						},
 																						{
@@ -4125,11 +4125,11 @@ local PBT_BotPet_AutoCombat_BREAK = {
 																																				},
 																																				attachments = {
 																																					{
-																																						transition = false,
-																																						id = "356",
-																																						class = "Precondition",
 																																						effector = false,
 																																						precondition = true,
+																																						id = "356",
+																																						class = "Precondition",
+																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -4269,11 +4269,11 @@ local PBT_BotPet_AutoCombat_BREAK = {
 																																							properties = {},
 																																							attachments = {
 																																								{
-																																									transition = false,
-																																									id = "1288",
-																																									class = "Effector",
 																																									effector = true,
 																																									precondition = false,
+																																									id = "1288",
+																																									class = "Effector",
+																																									transition = false,
 																																									properties = {
 																																										{
 																																											Operator = "Invalid"
@@ -4435,11 +4435,11 @@ local PBT_BotPet_AutoCombat_BREAK = {
 																														properties = {},
 																														attachments = {
 																															{
-																																transition = false,
-																																id = "1288",
-																																class = "Effector",
 																																effector = true,
 																																precondition = false,
+																																id = "1288",
+																																class = "Effector",
+																																transition = false,
 																																properties = {
 																																	{
 																																		Operator = "Invalid"

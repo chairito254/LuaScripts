@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_STELLARYS.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151007_STELLARYS.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,141 +6,141 @@ local PBT_BotPet_AutoCombat_DPS_151007_STELLARYS = {
 	behavior = {
 		useForRoute = false,
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151007_STELLARYS",
-		version = 325,
 		agenttype = "PetAgent",
+		version = 326,
 		properties = {},
 		pars = {
 			{
 				name = "tShow50PCBubble",
-				value = "false",
+				const = false,
 				type = "bool",
-				const = false
+				value = "false"
 			},
 			{
 				name = "tShow20PCBubble",
-				value = "false",
+				const = false,
 				type = "bool",
-				const = false
+				value = "false"
 			},
 			{
 				name = "CurrentDistToTarget",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "CurrentEP",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "CurrentHpPercent",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "Weight_JumpBack",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "Weight_RunBack",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "Weight_Skill",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "Weight_CommonAttack",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "Weight_NothingToDo",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "maxSkillDist",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "skillStopDist",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "goBackDist",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tNewTargetForCatchMode",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "CurrentBoxDistToTarget",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tAngryPrepare",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tDrowningDepth",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tFlyHeight",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tVerticalDistToTgt",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tSkillPlan",
-				value = "0",
+				const = "0",
 				type = "string",
-				const = "0"
+				value = "0"
 			},
 			{
 				name = "tSkillUsed",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			},
 			{
 				name = "tCurrentTactics",
-				value = "",
+				const = "",
 				type = "string",
-				const = ""
+				value = ""
 			}
 		},
 		attachments = {},
@@ -2531,7 +2531,109 @@ local PBT_BotPet_AutoCombat_DPS_151007_STELLARYS = {
 																												},
 																												{
 																													node = {
-																														id = "1533",
+																														id = "1570",
+																														class = "Selector",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	id = "1533",
+																																	class = "Action",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						field = "tgt"
+																																					},
+																																					{
+																																						field = "skillId"
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = true
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	id = "1571",
+																																	class = "Action",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "castSkill",
+																																				params = {
+																																					{
+																																						field = "tgt"
+																																					},
+																																					{
+																																						const = 10120400
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = true
+																																					},
+																																					{
+																																						const = BaseEnum.CastAbilitySourceType.Normal
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															}
+																														}
+																													}
+																												}
+																											}
+																										}
+																									},
+																									{
+																										node = {
+																											id = "1572",
+																											class = "Selector",
+																											properties = {},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														id = "1534",
 																														class = "Action",
 																														properties = {
 																															{
@@ -2569,49 +2671,49 @@ local PBT_BotPet_AutoCombat_DPS_151007_STELLARYS = {
 																														attachments = {},
 																														children = {}
 																													}
+																												},
+																												{
+																													node = {
+																														id = "1573",
+																														class = "Action",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "castSkill",
+																																	params = {
+																																		{
+																																			field = "tgt"
+																																		},
+																																		{
+																																			const = 10120400
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = 0
+																																		},
+																																		{
+																																			const = true
+																																		},
+																																		{
+																																			const = BaseEnum.CastAbilitySourceType.Normal
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_ResumeSelf"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
 																												}
 																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "1534",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																field = "tgt"
-																															},
-																															{
-																																field = "skillId"
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = true
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeSelf"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
 																										}
 																									}
 																								}
@@ -2622,33 +2724,33 @@ local PBT_BotPet_AutoCombat_DPS_151007_STELLARYS = {
 																			},
 																			{
 																				node = {
-																					id = "1566",
+																					id = "1573",
 																					class = "ReferencedBehavior",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
-																								const = "PBT_AutoCombat_KeepDis"
+																								const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																							}
 																						},
 																						{
 																							subTreeProperties = {
 																								{
-																									Name = "goBackDist",
 																									Type = "Self",
+																									Name = "goBackDist",
 																									Value = {
 																										field = "goBackDist"
 																									}
 																								},
 																								{
-																									Name = "CurrentDistToTarget",
 																									Type = "Self",
+																									Name = "CurrentDistToTarget",
 																									Value = {
 																										field = "CurrentDistToTarget"
 																									}
 																								},
 																								{
-																									Name = "CurrentBoxDistToTarget",
 																									Type = "Self",
+																									Name = "CurrentBoxDistToTarget",
 																									Value = {
 																										field = "CurrentBoxDistToTarget"
 																									}
@@ -2673,15 +2775,15 @@ local PBT_BotPet_AutoCombat_DPS_151007_STELLARYS = {
 																						{
 																							subTreeProperties = {
 																								{
-																									Name = "CurrentDistToTarget",
 																									Type = "Self",
+																									Name = "CurrentDistToTarget",
 																									Value = {
 																										field = "CurrentDistToTarget"
 																									}
 																								},
 																								{
-																									Name = "CurrentBoxDistToTarget",
 																									Type = "Self",
+																									Name = "CurrentBoxDistToTarget",
 																									Value = {
 																										field = "CurrentBoxDistToTarget"
 																									}

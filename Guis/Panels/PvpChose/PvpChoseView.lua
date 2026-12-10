@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpChose\\PvpChoseView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PvpChose\\PvpChoseView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -19,7 +19,6 @@ function PvpChoseView:findObjects()
 	self.readyCountDown = self.objectReference:GetRefValue("readyCountDown")
 	self.rankIcon1 = self.objectReference:GetRefValue("rankIcon1")
 	self.rankIcon2 = self.objectReference:GetRefValue("rankIcon2")
-	self.keyList = self.objectReference:GetRefValue("keyList")
 end
 
 function PvpChoseView:registerObjects()

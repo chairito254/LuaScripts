@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\AIHelperLitUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\AIHelperLitUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("AIHelperLitUIComponent")
 local Class = require("Core.Framework.Class")
@@ -9,6 +9,15 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local MessageName = require("Const.MessageName")
 local AIHelperLitUIComponent = Class.LightClass("AIHelperLitUIComponent", HudBaseComponent)
 local TRACK_EVENT_NAME = "aiHelperTrackTarget"
+local DEFAULT_BG = "$UI_Img_Guide_Slight_Bg0.png"
+local HIDE_GLOW_IDS = {
+	true,
+	[39] = true,
+	[40] = true,
+	[41] = true,
+	[24] = true,
+	[23] = true
+}
 
 function AIHelperLitUIComponent:onDestroy()
 	HudBaseComponent.onDestroy(self)
@@ -25,6 +34,9 @@ function AIHelperLitUIComponent:initViewManual()
 	self.objectReference = self.aiHelperRoot:GetComponent("ObjectReference")
 	self.btnTrackUButton = self.objectReference:GetRefValue("btnTrackUButton")
 	self.iconTrackUImage = self.objectReference:GetRefValue("iconTrackUImage")
+	self.imgBubbleUImage = self.objectReference:GetRefValue("imgBubbleUImage")
+	self.vxGlow2 = self.objectReference:GetRefValue("vXGlow2UWidget")
+	self.vxGlow3 = self.objectReference:GetRefValue("vXGlow3UWidget")
 	self.txtContentUBaseText = self.objectReference:GetRefValue("txtContentUBaseText")
 	self.aiAssistantUContainer = self.objectReference:GetRefValue("aiAssistantUContainer")
 	self.tipsUButton = self.objectReference:GetRefValue("tipsUButton")
@@ -264,8 +276,13 @@ function AIHelperLitUIComponent:_showAITipImp(id)
 	end
 
 	self.iconTrackUImage.url = cfgData.img
+	self.imgBubbleUImage.url = string.isNilOrEmpty(cfgData.bg) and DEFAULT_BG or cfgData.bg
 	self.aiAssistantUContainer.url = cfgData.emo
 
+	local showGlow = not HIDE_GLOW_IDS[id]
+
+	self.vxGlow2:SetActive(showGlow)
+	self.vxGlow3:SetActive(showGlow)
 	self.aiHelperRoot:TryChangePage("Type", 0)
 	self:show()
 	self.aiHelperRoot:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)

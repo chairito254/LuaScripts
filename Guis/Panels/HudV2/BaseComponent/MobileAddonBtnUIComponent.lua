@@ -1,5 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileAddonBtnUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileAddonBtnUIComponent.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("MobileAddonBtnUIComponent")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -15,9 +16,59 @@ local LevelData = require("Data.level_data")
 local SandboxConst = require("Common.Const.SandboxConst")
 local SysNoticeData = require("Data.sys_notice_data")
 local NoticeDef = require("Common.NoticeDef")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 
-MibileAddonBtnUIComponent.messages = {}
+MibileAddonBtnUIComponent.messages = {
+	[MessageName.SCENE_LOADED] = {
+		"refreshState",
+		true
+	}
+}
+
+function MibileAddonBtnUIComponent:onCtor(info)
+	self:bindTeammateStateEvents()
+
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function MibileAddonBtnUIComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+	self:refreshState()
+
+	local layout = pg.global.ui.hudV2.RD
+
+	if layout and layout.mobileSkill and layout.mobileSkill.transform then
+		layout.mobileSkill:refreshRogueSkill()
+	end
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
 
 function MibileAddonBtnUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
@@ -34,72 +85,135 @@ function MibileAddonBtnUIComponent:addListeners()
 	return
 end
 
+function MibileAddonBtnUIComponent:isInMultiDungeonScene()
+	local levelData = pg.space and LevelData[pg.space.sceneId]
+
+	return levelData and levelData.playerNumMax > 1 and levelData.isTemple == 1
+end
+
 function MibileAddonBtnUIComponent:initView()
-	if pg.space then
-		local levelData = LevelData[pg.space.sceneId]
+	if not self:isInMultiDungeonScene() then
+		return
+	end
 
-		self.isInMultiDungeon = levelData and levelData.playerNumMax > 1 and levelData.isTemple == 1
+	local container = self.skillAddonSpeicalUContainer
 
-		if self.isInMultiDungeon then
-			self.skillAddonSpeicalUContainer:LoadDefaultUrlManually(function(widget)
-				self.skillAddonReference = self.skillAddonSpeicalUContainer.content:GetComponent("ObjectReference")
-				self.txtNameUText = self.skillAddonReference:GetRefValue("txtNameUText")
-				self.iconUImage = self.skillAddonReference:GetRefValue("iconUImage")
-				self.btnNormalKeyBindingPro = self.skillAddonReference:GetRefValue("btnNormalKeyBindingPro")
-				self.keyHotKeyContent = self.skillAddonReference:GetRefValue("keyHotKeyContent")
-				self.specialUButton = self.skillAddonReference:GetRefValue("specialUButton")
-				self.countDown = self.skillAddonReference:GetRefValue("countDown")
+	if self.skillAddonReference then
+		container:SetActive(true)
 
-				self.skillAddonSpeicalUContainer.gameObject:SetActiveEx(true)
-				ClientTextUtils.setText(self.txtNameUText, pg.getGameString("TEMPLE_SWITCH_VIEW"))
+		return
+	end
 
-				self.iconUImage.url = "$UI_SkillIcon_People_Peep.png"
+	if self.specialButtonLoading then
+		return
+	end
 
-				self.keyHotKeyContent:SetHotKeyPaths("Raw/KeyNum5")
+	local view = self.view
 
-				function self.specialUButton.luaClick()
-					self:switchTeammateView()
-				end
+	self.specialButtonLoading = true
+	container.forceSyncLoad = false
 
-				LuaUIUtils.bindFuncBtnHotKey(self.specialUButton.gameObject, "teammateView", "Raw/KeyNum5", function()
-					self:switchTeammateView()
-				end)
-			end)
+	container:LoadDefaultUrlManually(function(widget)
+		self.specialButtonLoading = false
+
+		if IsNil(widget) or IsNil(container) or not self.view or self.view ~= view or self.skillAddonSpeicalUContainer ~= container or container.content ~= widget or not self:isInMultiDungeonScene() then
+			return
 		end
 
-		if pg.me and pg.me:isInTeam() then
-			function self.onSetActionState(actionState)
-				if pg.me.inTeammateView then
-					for id, info in pairs(pg.me:getCurTeamInfo().membersInfo) do
-						if info.entityId ~= pg.me.id then
-							local target = pg.getEntity(info.entityId)
+		self.skillAddonReference = widget:GetComponent("ObjectReference")
+		self.txtNameUText = self.skillAddonReference:GetRefValue("txtNameUText")
+		self.iconUImage = self.skillAddonReference:GetRefValue("iconUImage")
+		self.btnNormalKeyBindingPro = self.skillAddonReference:GetRefValue("btnNormalKeyBindingPro")
+		self.keyHotKeyContent = self.skillAddonReference:GetRefValue("keyHotKeyContent")
+		self.specialUButton = self.skillAddonReference:GetRefValue("specialUButton")
+		self.countDown = self.skillAddonReference:GetRefValue("countDown")
 
-							if target:isControllingPet() then
-								local pet = target:getCurPetEntity()
+		ClientTextUtils.setText(self.txtNameUText, pg.getGameString("TEMPLE_SWITCH_VIEW"))
 
-								if pet then
-									target = pet
-								end
+		self.iconUImage.url = "$UI_SkillIcon_People_Peep.png"
+
+		self.keyHotKeyContent:SetHotKeyPaths("Raw/KeyNum5")
+
+		function self.specialUButton.luaClick()
+			self:switchTeammateView()
+		end
+
+		LuaUIUtils.bindFuncBtnHotKey(self.specialUButton.gameObject, "teammateView", "Raw/KeyNum5", function()
+			self:switchTeammateView()
+		end)
+		container:SetActive(true)
+	end)
+end
+
+function MibileAddonBtnUIComponent:refreshState()
+	self:bindTeammateStateEvents()
+
+	self.isInMultiDungeon = self:isInMultiDungeonScene()
+
+	if not pg.space or not pg.space:isRogueEnv() then
+		self.rogueSkillNeeded = false
+	end
+
+	local needed = self.isInMultiDungeon or self.rogueSkillNeeded == true
+
+	if not self.transform then
+		if needed then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
+	if self.isInMultiDungeon then
+		self:initView()
+	else
+		self.skillAddonSpeicalUContainer:SetActive(false)
+	end
+
+	if not self.rogueSkillNeeded then
+		self.btnPetExChangeUContainer:SetActive(false)
+	end
+
+	self.uWidget:SetActive(needed == true)
+end
+
+function MibileAddonBtnUIComponent:bindTeammateStateEvents()
+	if self.hasAddStateEvent or not pg.space then
+		return
+	end
+
+	if pg.me and pg.me:isInTeam() then
+		function self.onSetActionState(actionState)
+			if pg.me.inTeammateView then
+				for id, info in pairs(pg.me:getCurTeamInfo().membersInfo) do
+					if info.entityId ~= pg.me.id then
+						local target = pg.getEntity(info.entityId)
+
+						if target:isControllingPet() then
+							local pet = target:getCurPetEntity()
+
+							if pet then
+								target = pet
 							end
-
-							pg.game.camera:setTargetPlayer(target, 0)
 						end
+
+						pg.game.camera:setTargetPlayer(target, 0)
 					end
 				end
 			end
+		end
 
-			for id, info in pairs(pg.me:getCurTeamInfo().membersInfo) do
-				if info.entityId ~= pg.me.id then
-					local other = pg.getEntity(info.entityId)
+		for id, info in pairs(pg.me:getCurTeamInfo().membersInfo) do
+			if info.entityId ~= pg.me.id then
+				local other = pg.getEntity(info.entityId)
 
-					if other ~= nil and other.eventEmitter ~= nil then
-						self.hasAddStateEvent = true
+				if other ~= nil and other.eventEmitter ~= nil then
+					self.hasAddStateEvent = true
 
-						other.eventEmitter:addEventListener(EventConst.PLAYER_ACTION_STATE_CHANGED, self.onSetActionState)
-					end
-
-					break
+					other.eventEmitter:addEventListener(EventConst.PLAYER_ACTION_STATE_CHANGED, self.onSetActionState)
 				end
+
+				break
 			end
 		end
 	end

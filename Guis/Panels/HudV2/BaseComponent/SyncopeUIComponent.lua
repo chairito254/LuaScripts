@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\SyncopeUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\SyncopeUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("SyncopeUIComponent")
 local Class = require("Core.Framework.Class")
 local AttributeConst = require("Common.Const.AttributeConst")
+local RobEggConst = require("Common.Const.RobEggConst")
 local SysConfigData = require("Data.sys_config_data")
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -95,6 +96,10 @@ function SyncopeUIComponent:initView()
 end
 
 function SyncopeUIComponent:callHelp()
+	if pg.me.fallenEggMode then
+		return
+	end
+
 	local now = pg.me:getGameTime()
 
 	if not self.lastCallHelpTime or now - self.lastCallHelpTime > (SysConfigData.callHelpDuration or 3) then
@@ -109,6 +114,10 @@ function SyncopeUIComponent:onClickStop()
 end
 
 function SyncopeUIComponent:onSkipBtnClick()
+	if pg.me.fallenEggMode then
+		return
+	end
+
 	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), pg.getGameString("QUICK_END_FALLEN_CONFIRM"), function()
 		pg.me:serverMsgNoGC("RPC_CS_SkipFallenPhase")
 	end)
@@ -116,6 +125,10 @@ end
 
 function SyncopeUIComponent:onSelfRescueBtnClick()
 	local player = pg.me
+
+	if not RobEggConst.SELF_RESCUE_ENTRY_ENABLED or player.fallenEggMode then
+		return
+	end
 
 	if not player:checkSelfRescueCntValid() then
 		pg.global.showBubbleMessageById(NoticeDef.CANNOT_HELP_SELF_AGAIN)
@@ -162,7 +175,11 @@ function SyncopeUIComponent:setVisible(value, isFirstAid)
 end
 
 function SyncopeUIComponent:refreshSyncopeBtnVisible(isFirstAid)
-	if isFirstAid then
+	if pg.me.fallenEggMode then
+		LuaUIUtils.setUIViewVisible(self.btnStopUButton, false)
+		LuaUIUtils.setUIViewVisible(self.btnCallHelpUButton, false)
+		LuaUIUtils.setUIViewVisible(self.btnSkipUButton, false)
+	elseif isFirstAid then
 		LuaUIUtils.setUIViewVisible(self.btnStopUButton, true)
 		LuaUIUtils.setUIViewVisible(self.btnCallHelpUButton, false)
 		LuaUIUtils.setUIViewVisible(self.btnSkipUButton, false)
@@ -175,7 +192,7 @@ function SyncopeUIComponent:refreshSyncopeBtnVisible(isFirstAid)
 	local player = pg.me
 	local canUseSelfRescue = ToBool(player.actorCombatAttribute:getRawAttribValue(AttributeConst.can_fallen_self_help))
 
-	LuaUIUtils.setUIViewVisible(self.btnSelfRescueUButton, canUseSelfRescue and not isFirstAid)
+	LuaUIUtils.setUIViewVisible(self.btnSelfRescueUButton, RobEggConst.SELF_RESCUE_ENTRY_ENABLED and not player.fallenEggMode and canUseSelfRescue and not isFirstAid)
 
 	local selfRescueCntValid = player:checkSelfRescueCntValid()
 

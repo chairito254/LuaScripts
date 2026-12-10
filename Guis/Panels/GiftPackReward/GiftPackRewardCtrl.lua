@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GiftPackReward\\GiftPackRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GiftPackReward\\GiftPackRewardCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GiftPackRewardCtrl")
 local Class = require("Core.Framework.Class")
@@ -25,11 +25,21 @@ GiftPackRewardCtrl.messages = {
 	[MessageName.COMMON_SWITCH_STATE_CHANGED] = {
 		"onCommonSwitchStateChanged",
 		true
+	},
+	[MessageName.CASH_SHOP_ON_BUY_ITEM] = {
+		"onBuyItemResult",
+		true
 	}
 }
 
 function GiftPackRewardCtrl:onCommonSwitchStateChanged()
 	self.view:refreshDiscountCoupon(self.commodityId, self.model)
+end
+
+function GiftPackRewardCtrl:onBuyItemResult(result)
+	if result.success and result.commodityId == self.commodityId and self:checkUIOpen() then
+		pg.global.ui:close(UIConst.UI_ID_GIFT_PACK_REWARD)
+	end
 end
 
 function GiftPackRewardCtrl:onCreate(info)
@@ -78,11 +88,13 @@ function GiftPackRewardCtrl:onOpen(info)
 
 		ClientTextUtils.setText(self.view.txtTltleUBaseText, pg.getLocalizationText(giftData.giftPackName))
 
-		local cost = ClientCashShopUtils.getCommodityPrimaryCost(self.commodityId, 1, {
-			isInDiscount = isInDiscount
-		})
+		self.commodityCost = nil
 
-		self.commodityCost = cost
+		if giftData.giftPackType ~= 4 then
+			self.commodityCost = ClientCashShopUtils.getCommodityPrimaryCost(self.commodityId, 1, {
+				isInDiscount = isInDiscount
+			})
+		end
 
 		ClientTextUtils.setText(self.view.btnBuyTxtNameUText, pg.getGameString("SHOP_BUY"))
 		ClientTextUtils.setText(self.view.textContentBaseText, pg.getGameString("SHOPMALL_GOODS_TEXT"))
@@ -118,6 +130,29 @@ function GiftPackRewardCtrl:onHide()
 end
 
 function GiftPackRewardCtrl:requestBuyItem(commodityId, cost, count, giftSelectItemIds, rewardData, callback)
+	local commodityData = ShopMallCommodityData[commodityId]
+	local giftData = ShopmallGiftData[commodityData.itemId]
+
+	if giftData.giftPackType == 4 then
+		local productInfo = RechargeUtils.getGiftPackProductInfo(commodityData.itemId)
+
+		if not productInfo or not ClientCashShopUtils.isCommodityOnShelf(commodityData, commodityId) or not ClientCashShopUtils.isShopTabGroupEnabled(commodityData.tabGroupId) or ClientCashShopUtils.getCommodityState({
+			commodityId = commodityId
+		}) ~= ClientCashShopUtils.COMMODITY_STATE.NORMAL then
+			ClientUtils.showBubbleMessage(NoticeDef.SHOPMALL_COMMODITY_CANT_BUY)
+
+			return
+		end
+
+		pg.game.recharge:requestBuy(productInfo.packageId, productInfo.productId, productInfo.cfgInfo.des, CashShopConst.CategoryType.GIFTPACK, function()
+			if callback then
+				callback(0)
+			end
+		end)
+
+		return
+	end
+
 	local coupon = self.view.discountCoupon
 	local couponUniqueId = coupon and tostring(coupon.genId) or "0"
 

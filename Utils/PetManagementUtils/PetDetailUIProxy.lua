@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetDetailUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetDetailUIProxy.lua
 
 local Const = require("Common.Const.Const")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -49,6 +49,15 @@ return function(PetManagementUtils)
 		PetManagementUtils.panelSkillUContainer = PetManagementUtils.objectReference:GetRefValue("panelSkillUContainer")
 		PetManagementUtils.panelInfoUContainer = PetManagementUtils.objectReference:GetRefValue("panelInfoUContainer")
 		PetManagementUtils.previewed = nil
+
+		PetManagementUtils.clearAbilityUContainerObjects()
+
+		PetManagementUtils.infoPetNameExtra = nil
+		PetManagementUtils.panelAbilityUContainerData = nil
+		PetManagementUtils.panelSkillUContainerData = nil
+		PetManagementUtils.panelInfoUContainerData = nil
+		PetManagementUtils.rawImageRawImagePro = nil
+		PetManagementUtils.rawImageRawImageProData = nil
 	end
 
 	function PetManagementUtils._findPanelAbilityUContainerObjects()
@@ -395,9 +404,11 @@ return function(PetManagementUtils)
 		PetManagementUtils.rightPanelUComponent:TryChangePage("tabInfo", PetManagementUtils.pageIndex)
 
 		if PetManagementUtils.pageIndex == 0 then
-			if not PetManagementUtils.panelAbilityUContainer:CheckURLLoaded() then
-				PetManagementUtils.panelAbilityUContainer:LoadDefaultUrlManually(function(obj)
-					if IsNil(obj) then
+			local container = PetManagementUtils.panelAbilityUContainer
+
+			if not container:CheckURLLoaded() then
+				container:LoadDefaultUrlManually(function(obj)
+					if IsNil(obj) or PetManagementUtils.panelAbilityUContainer ~= container then
 						return
 					end
 
@@ -416,18 +427,12 @@ return function(PetManagementUtils)
 			else
 				PetManagementUtils._previewMaxLevel()
 			end
-
-			if PetManagementUtils.defaultRadar and PetManagementUtils.defaultRatioGroup then
-				PetManagementUtils.defaultRadar:SetSixProps(PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_HP_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_ATK_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_DEF_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], PetManagementUtils.defaultRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
-			end
-
-			if PetManagementUtils.addedRadar and PetManagementUtils.addedRatioGroup then
-				PetManagementUtils.addedRadar:SetSixProps(PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_HP_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_ATK_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_DEF_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_EP_REGEN_FORCE_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_DEF_MAG_IDX], PetManagementUtils.addedRatioGroup[Const.BASE_PROPERTY_ATK_MAG_IDX])
-			end
 		elseif PetManagementUtils.pageIndex == 1 then
-			if not PetManagementUtils.panelSkillUContainer:CheckURLLoaded() then
-				PetManagementUtils.panelSkillUContainer:LoadDefaultUrlManually(function(obj)
-					if IsNil(obj) then
+			local container = PetManagementUtils.panelSkillUContainer
+
+			if not container:CheckURLLoaded() then
+				container:LoadDefaultUrlManually(function(obj)
+					if IsNil(obj) or PetManagementUtils.panelSkillUContainer ~= container then
 						return
 					end
 
@@ -442,20 +447,24 @@ return function(PetManagementUtils)
 					end
 				end)
 			end
-		elseif PetManagementUtils.pageIndex == 2 and not PetManagementUtils.panelInfoUContainer:CheckURLLoaded() then
-			PetManagementUtils.panelInfoUContainer:LoadDefaultUrlManually(function(obj)
-				if IsNil(obj) then
-					return
-				end
+		elseif PetManagementUtils.pageIndex == 2 then
+			local container = PetManagementUtils.panelInfoUContainer
 
-				PetManagementUtils._findPanelInfoUContainerObjects()
+			if not container:CheckURLLoaded() then
+				container:LoadDefaultUrlManually(function(obj)
+					if IsNil(obj) or PetManagementUtils.panelInfoUContainer ~= container then
+						return
+					end
 
-				if PetManagementUtils.panelInfoUContainerData then
-					PetManagementUtils._refreshInfo(PetManagementUtils.panelInfoUContainerData)
+					PetManagementUtils._findPanelInfoUContainerObjects()
 
-					PetManagementUtils.panelInfoUContainerData = nil
-				end
-			end)
+					if PetManagementUtils.panelInfoUContainerData then
+						PetManagementUtils._refreshInfo(PetManagementUtils.panelInfoUContainerData)
+
+						PetManagementUtils.panelInfoUContainerData = nil
+					end
+				end)
+			end
 		end
 
 		if PetManagementUtils.onPetInfoPageChange then
@@ -884,7 +893,19 @@ return function(PetManagementUtils)
 
 		LuaUIUtils.refreshPetPanelInfoCubeAndBackground(petCubeItemId, PetManagementUtils.panelInfoUContainerObjectReference)
 		LuaUIUtils.refreshPetIntimacy(PetManagementUtils.panelInfoUContainerObjectReference, data, PetManagementUtils.param and PetManagementUtils.param.closePetInfoPopup)
-		PetManagementUtils._refreshPetName(PetManagementUtils.petNameStr)
+
+		local nameText = PetManagementUtils.infoPetNameExtra
+
+		if NotNil(nameText) then
+			local petInfo = PetManagementDataHelper.getPetInfoForDisplay(data.id) or data
+			local petName = PetManagementDataHelper.getPetName(data.id, false, petInfo)
+
+			if pg.game.setting:getShowDebugId() then
+				petName = petName .. tostring(data.templateId)
+			end
+
+			ClientTextUtils.setText(nameText, petName)
+		end
 
 		if data.isShiny then
 			PetManagementUtils.uINodePetPanelInfoUComponent:TryChangePage("isFlash", 1)

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\RogueConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\RogueConst.lua
 
 local RogueConst = {}
 
 RogueConst.CURRENCY_ITEM_ID = 4000
 RogueConst.MAX_PET_COUNT = 5
 RogueConst.PropIndex = {
-	IDX_MATK = 3,
-	IDX_ATK = 2,
-	IDX_HP = 1,
 	IDX_REGEN = 6,
 	IDX_MDEF = 5,
-	IDX_DEF = 4
+	IDX_DEF = 4,
+	IDX_MATK = 3,
+	IDX_ATK = 2,
+	IDX_HP = 1
 }
 RogueConst.LevelType = {
-	BONUS = 1,
-	NORMAL = 0
+	NORMAL = 0,
+	BONUS = 1
 }
 RogueConst.LevelItemRenderType = {
-	FIRE = 0,
 	BONUS = 3,
 	WATER = 2,
-	GLASS = 1
+	GLASS = 1,
+	FIRE = 0
 }
 RogueConst.Element2LevelItemRenderType = {
 	[0] = 6,
@@ -28,7 +28,7 @@ RogueConst.Element2LevelItemRenderType = {
 	0,
 	1,
 	0,
-	0,
+	7,
 	0,
 	0,
 	0,
@@ -43,7 +43,7 @@ RogueConst.Element2LevelItemRenderType2 = {
 	1,
 	0,
 	0,
-	0,
+	6,
 	0,
 	0,
 	0,

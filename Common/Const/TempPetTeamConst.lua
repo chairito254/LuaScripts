@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\TempPetTeamConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\TempPetTeamConst.lua
 
 local Const = require("Common.Const.Const")
 local TempPetTeamConst = {}
@@ -15,10 +15,10 @@ TempPetTeamConst.StrategyConfig = {
 	[Const.PET_TEAM_TYPE_TMP_EVENT] = {},
 	[Const.PET_TEAM_TYPE_TMP_STANDARD] = {},
 	[Const.PET_TEAM_TYPE_TMP_BOSS_CHALLENGE] = {
-		useTempFormation = false,
 		bypassControlLevel = true,
 		forceDefaultCombat = false,
-		useTempExplore = false
+		useTempExplore = false,
+		useTempFormation = false
 	},
 	[Const.PET_TEAM_TYPE_TMP_CATCH_ROGUE] = {},
 	[Const.PET_TEAM_TYPE_TMP_ROBEGG] = {
@@ -36,11 +36,11 @@ TempPetTeamConst.PVP_ROBEGG_GROUPID = 2
 TempPetTeamConst.PVP_BOSSRUSH_GROUPID = 3
 TempPetTeamConst.PVP_PLAYER_DUEL_GROUPID = TempPetTeamConst.PVP_DEFAULT_GROUPID
 TempPetTeamConst.DefaultConfig = {
-	useTempFormation = true,
-	recordCombatState = false,
 	bypassControlLevel = false,
 	forceDefaultCombat = true,
-	useTempExplore = true
+	useTempExplore = true,
+	useTempFormation = true,
+	recordCombatState = false
 }
 
 return TempPetTeamConst

@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\SpecialTrainMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\SpecialTrainMap.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
-local ObjHelper = require("ObjHelper")
+local ObjHelper = require("Common.ObjHelper")
 local SpecialTrainMap = class.LiteClass("SpecialTrainMap", CustomDict)
 
 function SpecialTrainMap:unlockGroup(taskGroup)

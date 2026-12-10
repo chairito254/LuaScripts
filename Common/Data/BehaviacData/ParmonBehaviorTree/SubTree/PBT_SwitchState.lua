@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SwitchState.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_SwitchState.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_SwitchState = {
 	behavior = {
 		version = 5,
+		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/PBT_SwitchState",
 		agenttype = "WxAgent",
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				const = "",
 				type = "string",
-				value = "",
 				name = "tCharacterState",
-				const = ""
+				value = ""
 			},
 			{
+				const = "",
 				type = "string",
-				value = "",
 				name = "tAnimationKey",
-				const = ""
+				value = ""
 			}
 		},
 		attachments = {},

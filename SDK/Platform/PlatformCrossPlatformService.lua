@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformCrossPlatformService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformCrossPlatformService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
@@ -11,9 +11,9 @@ local PlatformCrossPlatformService = {}
 
 PlatformCrossPlatformService.Family = PlatformIdentityUtils.Family
 PlatformCrossPlatformService.Context = {
-	Team = "team",
 	Match = "match",
-	EnterWorld = "enter_world"
+	EnterWorld = "enter_world",
+	Team = "team"
 }
 PlatformCrossPlatformService.TRANSIENT_INFRA_REASONS = {
 	runtime_not_ready = true,
@@ -153,9 +153,9 @@ function PlatformCrossPlatformService.resolveLocalPrivilegeChain(requireCrossPla
 end
 
 PlatformCrossPlatformService.state = {
-	initialized = false,
 	crossPlayPrivilegeUiPending = false,
-	firstCrossNetworkSessionShown = false
+	firstCrossNetworkSessionShown = false,
+	initialized = false
 }
 
 function PlatformCrossPlatformService.showCrossPlayPrivilegeUi()

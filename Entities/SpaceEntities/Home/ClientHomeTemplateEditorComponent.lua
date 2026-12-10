@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeTemplateEditorComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeTemplateEditorComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
@@ -230,24 +230,39 @@ function ClientHomeTemplateEditorComponent:applyEditorPetTemplateData()
 		return
 	end
 
-	if self.petRelateOrnamentId then
-		if self.petOperValid then
-			local pos, yaw = HomeLandUtils.getPosRotByOrnamentId(pg.me, self.petRelateOrnamentId, 1)
+	local space = pg.me.space
+	local ornamentId = self.petRelateOrnamentId
+	local lock = HomeLandUtils.getPetWorkLock(space, petId)
+	local sameFacility = lock and lock.ornamentId == ornamentId
+	local position = self:getValidHomePetPosition()
+	local rotation = self:getRotation()
 
-			if pos and yaw then
-				pg.me.space:updateHomelandPet(petId, pos, Quaternion.Euler(0, yaw, 0))
-			else
-				pg.me.space:updateHomelandPet(petId, self:getValidHomePetPosition(), self:getRotation())
-			end
+	if ornamentId and self.petOperValid then
+		local posIndex = sameFacility and lock.posIndex or 1
+		local pos, yaw = HomeLandUtils.getPosRotByOrnamentId(pg.me, ornamentId, posIndex)
 
-			pg.me.space:allocateHomePetWork(petId, self.petRelateOrnamentId, self.petRelateOperationId, true)
-		else
-			pg.me.space:updateHomelandPet(petId, self:getValidHomePetPosition(), self:getRotation())
-			pg.me.space:allocateHomePetWork(petId, self.petRelateOrnamentId, 0, true)
+		if pos and yaw then
+			position = pos
+			rotation = Quaternion.Euler(0, yaw, 0)
 		end
+	end
+
+	space:updateHomelandPet(petId, position, rotation)
+
+	if lock then
+		if sameFacility or not ornamentId and position == self.originEntity:getPosition() then
+			return
+		end
+
+		space:setHomePetWorkLocked(petId, lock.ornamentId, lock.posIndex, false)
+	end
+
+	if ornamentId then
+		local opId = self.petOperValid and self.petRelateOperationId or 0
+
+		space:allocateHomePetWork(petId, ornamentId, opId, true)
 	else
-		pg.me.space:updateHomelandPet(petId, self:getValidHomePetPosition(), self:getRotation())
-		pg.me.space:deallocateHomePetWork(petId, nil, true)
+		space:deallocateHomePetWork(petId, nil, true)
 	end
 end
 

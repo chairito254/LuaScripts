@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFightwithoutQuestionMark.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFightwithoutQuestionMark.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ReadyToFightwithoutQuestionMark = {
 	behavior = {
-		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_ReadyToFightwithoutQuestionMark",
 		useForRoute = false,
 		version = 17,
-		name = "ParmonBehaviorTree/SubTree/PBT_ReadyToFightwithoutQuestionMark",
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
+				name = "tSensorTgtId",
 				value = "0",
-				name = "tSensorTgtId"
+				const = 0,
+				type = "int"
 			},
 			{
-				type = "float",
-				const = 0,
+				name = "tRandomWaitTime",
 				value = "0",
-				name = "tRandomWaitTime"
+				const = 0,
+				type = "float"
 			},
 			{
-				type = "bool",
-				const = false,
+				name = "tShowExclamation",
 				value = "false",
-				name = "tShowExclamation"
+				const = false,
+				type = "bool"
 			}
 		},
 		attachments = {},

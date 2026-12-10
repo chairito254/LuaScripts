@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerScrollCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\PlayerCamera\\PlayerScrollCameraMode.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -9,7 +9,7 @@ local Utils = require("Common.Utils.Utils")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local Const = require("Common.Const.Const")
 local sysConfigData = require("Data.sys_config_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PlayerScrollCameraMode = Class.OldLightClass("PlayerScrollCameraMode", ThirdPersonCameraMode)
 
 function PlayerScrollCameraMode:onCtor()

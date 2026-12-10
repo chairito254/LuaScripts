@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\Component\\PetTransmogMainInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\Component\\PetTransmogMainInfoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -418,7 +418,7 @@ function PetTransmogMainInfoComponent:onSliderValueChanged()
 	local playedSet = self.progressCoveredStarPlayed
 	local slider = self.view.slider
 	local rotateHandle = slider and slider.rotateHandle
-	local progressFront = rotateHandle and rotateHandle.transform.childCount > 0 and rotateHandle.transform:GetChild(0)
+	local progressFront = rotateHandle and rotateHandle.transform.childCount > 0 and rotateHandle:GetComponent("ObjectReference"):GetRefValue("progressFrontRectTransform")
 
 	if not unlockedSet or not playedSet or not progressFront or not self.view.stars then
 		return
@@ -634,7 +634,7 @@ function PetTransmogMainInfoComponent:collectUnlockedGoldenNames()
 			local cfg = PetTransmogUtils.getSlotConfig(holeIds[i])
 
 			if cfg and (cfg.quality or 0) >= GOLDEN_QUALITY then
-				names[#names + 1] = pg.getLocalizationText(cfg.typename)
+				names[#names + 1] = PetTransmogUtils.getHoleName(petId, i)
 			end
 		end
 	end

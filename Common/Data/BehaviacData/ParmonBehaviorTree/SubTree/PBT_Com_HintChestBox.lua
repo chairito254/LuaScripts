@@ -1,110 +1,110 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_HintChestBox.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_HintChestBox.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_HintChestBox = {
 	behavior = {
-		useForRoute = false,
-		version = 5,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Com_HintChestBox",
+		version = 5,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				const = 0,
 				name = "tTargetActorId",
-				type = "int"
-			},
-			{
-				value = "0.2",
-				const = 0.2,
-				name = "tStopDist",
-				type = "float"
-			},
-			{
-				value = "5",
-				const = 5,
-				name = "tMaxTimeout",
-				type = "float"
-			},
-			{
-				value = "true",
-				const = true,
-				name = "tFaceTarget",
-				type = "bool"
-			},
-			{
-				value = "0",
 				const = 0,
-				name = "tSpeed",
-				type = "float"
+				type = "int",
+				value = "0"
 			},
 			{
-				value = "Once",
+				name = "tStopDist",
+				const = 0.2,
+				type = "float",
+				value = "0.2"
+			},
+			{
+				name = "tMaxTimeout",
+				const = 5,
+				type = "float",
+				value = "5"
+			},
+			{
+				name = "tFaceTarget",
+				const = true,
+				type = "bool",
+				value = "true"
+			},
+			{
+				name = "tSpeed",
+				const = 0,
+				type = "float",
+				value = "0"
+			},
+			{
 				name = "tMoveUpdateLevel",
 				type = "MoveUpdateLevel",
+				value = "Once",
 				const = BaseEnum.MoveUpdateLevel.Once
 			},
 			{
-				value = "0",
-				const = 0,
 				name = "tTgtId",
-				type = "int"
+				const = 0,
+				type = "int",
+				value = "0"
 			},
 			{
-				value = "0",
-				const = 0,
 				name = "tTargetAtYawDegree",
-				type = "float"
-			},
-			{
-				value = "0",
 				const = 0,
+				type = "float",
+				value = "0"
+			},
+			{
 				name = "tWaitTime",
-				type = "float"
+				const = 0,
+				type = "float",
+				value = "0"
 			},
 			{
-				value = "",
-				const = "",
 				name = "tAnimationKey",
-				type = "string"
+				const = "",
+				type = "string",
+				value = ""
 			},
 			{
-				value = "5",
-				const = 5,
 				name = "tAnimationTimeout",
-				type = "float"
-			},
-			{
-				value = "",
-				const = "",
-				name = "tEmojiBubbleKey",
-				type = "string"
-			},
-			{
-				value = "5",
 				const = 5,
-				name = "tEmojiBubbleTimeout",
-				type = "float"
+				type = "float",
+				value = "5"
 			},
 			{
-				value = "",
+				name = "tEmojiBubbleKey",
 				const = "",
+				type = "string",
+				value = ""
+			},
+			{
+				name = "tEmojiBubbleTimeout",
+				const = 5,
+				type = "float",
+				value = "5"
+			},
+			{
 				name = "tTimelineTag",
-				type = "string"
+				const = "",
+				type = "string",
+				value = ""
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tNeedLoop",
-				type = "bool"
+				const = false,
+				type = "bool",
+				value = "false"
 			},
 			{
-				value = "false",
-				const = false,
 				name = "IsCloseEnough",
-				type = "bool"
+				const = false,
+				type = "bool",
+				value = "false"
 			}
 		},
 		attachments = {},

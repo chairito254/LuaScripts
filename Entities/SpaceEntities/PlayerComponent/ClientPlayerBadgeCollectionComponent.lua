@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerBadgeCollectionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerBadgeCollectionComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("ClientPlayerBadgeCollectionComponent")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -98,8 +98,8 @@ function ClientPlayerBadgeCollectionComponent:sendBadgeTips(data)
 
 		if curTaskData then
 			facade:sendMsgToUI(MessageName.ON_BADGE_TASK_CHANGED, {
-				processMax = 6,
 				fromCommon = true,
+				processMax = 6,
 				name = pg.getGameString("COLLECT_BADGE_COMPLETE_QUEST"),
 				desc = pg.getLocalizationText(curTaskData.conditionDesc),
 				bigIcon = tipsBigIcon,

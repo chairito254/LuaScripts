@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComplete\\HomelandFurnitureCompleteModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComplete\\HomelandFurnitureCompleteModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -381,6 +381,29 @@ function HomelandFurnitureCompleteModel:getRpcItems()
 	self:refreshCostSummary()
 
 	return self.rpcItems
+end
+
+function HomelandFurnitureCompleteModel:canBuyItems(items)
+	local requestedByPlaceId = {}
+
+	for _, item in ipairs(items) do
+		local placeId = HomeObjectData[item.itemId].placeId
+
+		if placeId then
+			requestedByPlaceId[placeId] = (requestedByPlaceId[placeId] or 0) + item.itemNum
+		end
+	end
+
+	for _, item in ipairs(items) do
+		local remaining, _, _, sharedPlaceId = ClientHomelandUtils.getFurnitureBuyQuota(item.itemId)
+		local requested = sharedPlaceId and requestedByPlaceId[sharedPlaceId] or item.itemNum
+
+		if remaining < requested then
+			return false
+		end
+	end
+
+	return true
 end
 
 function HomelandFurnitureCompleteModel:getCategoryEntries(category)

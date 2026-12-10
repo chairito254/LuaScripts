@@ -1,31 +1,31 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_WaitUntilReachHeight.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_WaitUntilReachHeight.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_WaitUntilReachHeight = {
 	behavior = {
 		useForRoute = true,
-		version = 15,
 		agenttype = "CombatAgent",
+		version = 15,
 		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_WaitUntilReachHeight",
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				const = 0,
 				name = "tHeight"
 			},
 			{
+				const = 0,
 				type = "float",
 				value = "0",
-				const = 0,
 				name = "tTempPosY"
 			},
 			{
+				const = 30,
 				type = "float",
 				value = "30",
-				const = 30,
 				name = "tTimeout"
 			}
 		},
@@ -100,11 +100,11 @@ local PBT_Node_Com_WaitUntilReachHeight = {
 						properties = {},
 						attachments = {
 							{
-								transition = false,
 								effector = false,
 								precondition = true,
 								id = "22",
 								class = "Precondition",
+								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -152,11 +152,11 @@ local PBT_Node_Com_WaitUntilReachHeight = {
 												},
 												attachments = {
 													{
-														transition = false,
 														effector = false,
 														precondition = true,
 														id = "16",
 														class = "Precondition",
+														transition = false,
 														properties = {
 															{
 																BinaryOperator = "And"

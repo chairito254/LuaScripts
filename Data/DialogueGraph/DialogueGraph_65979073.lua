@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65979073.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65979073.lua
 
 return {
+	dialogueId = 65979073,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 65979073,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -103,8 +103,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 26020202,
 				lookAtIdVInput = 500032,
+				dialogueIdVInput = 26020202,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -118,16 +118,20 @@ return {
 				}
 			},
 			fields = {
-				disableCamera = false,
-				chatType = 1,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 3
+				duration = 3,
+				disableCamera = false,
+				chatType = 1,
+				blackScreenPlayType = 0,
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -142,8 +146,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Furious",
-				duration = 5
+				duration = 5,
+				emojiName = "Furious"
 			},
 			flowIn = {
 				In = 0
@@ -152,10 +156,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				blendToFovVInput = 35,
 				maxLockTimeVInput = 2.5,
 				fovBlendTimeVInput = 1,
 				fovBlendFuncVInput = "EaseOut",
+				blendToFovVInput = 35,
 				shoulderVInput = {
 					0.4,
 					0,
@@ -192,9 +196,9 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				cancelBlendFovVInput = true,
 				fovBlendOutTimeVInput = 1.5,
-				fovBlendOutFuncVInput = "EaseIn"
+				fovBlendOutFuncVInput = "EaseIn",
+				cancelBlendFovVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -230,8 +234,7 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -301,9 +304,6 @@ return {
 					portId = "BoneTransform",
 					nodeId = 18
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0

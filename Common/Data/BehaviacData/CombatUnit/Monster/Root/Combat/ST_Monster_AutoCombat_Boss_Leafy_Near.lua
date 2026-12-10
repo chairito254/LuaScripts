@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Near.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Near.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 	behavior = {
-		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Leafy_Near",
-		agenttype = "PuppetAgent",
 		version = 19,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				name = "creations",
+				const = 0,
+				type = "int",
 				value = "0"
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "ID",
+				const = 0,
+				type = "int",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "DecoratorLoop",
+						id = "2",
 						properties = {
 							{
 								Count = {
@@ -51,15 +51,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 						children = {
 							{
 								node = {
-									id = "3",
 									class = "Sequence",
+									id = "3",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "13",
 												class = "Assignment",
+												id = "13",
 												properties = {
 													{
 														CastRight = "false"
@@ -81,8 +81,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 										},
 										{
 											node = {
-												id = "15",
 												class = "Assignment",
+												id = "15",
 												properties = {
 													{
 														CastRight = "false"
@@ -118,8 +118,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 										},
 										{
 											node = {
-												id = "31",
 												class = "Assignment",
+												id = "31",
 												properties = {
 													{
 														CastRight = "false"
@@ -141,8 +141,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 										},
 										{
 											node = {
-												id = "25",
 												class = "Assignment",
+												id = "25",
 												properties = {
 													{
 														CastRight = "false"
@@ -172,15 +172,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 										},
 										{
 											node = {
-												id = "33",
 												class = "IfElse",
+												id = "33",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "34",
 															class = "Condition",
+															id = "34",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -207,15 +207,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 													},
 													{
 														node = {
-															id = "23",
 															class = "IfElse",
+															id = "23",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "24",
 																		class = "Condition",
+																		id = "24",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -237,15 +237,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																},
 																{
 																	node = {
-																		id = "6",
 																		class = "IfElse",
+																		id = "6",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "11",
 																					class = "Condition",
+																					id = "11",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -267,8 +267,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																			},
 																			{
 																				node = {
-																					id = "8",
 																					class = "SelectorProbability",
+																					id = "8",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -278,8 +278,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																					children = {
 																						{
 																							node = {
-																								id = "9",
 																								class = "DecoratorWeight",
+																								id = "9",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -294,8 +294,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																								children = {
 																									{
 																										node = {
-																											id = "5",
 																											class = "Action",
+																											id = "5",
 																											properties = {
 																												{
 																													Method = {
@@ -338,8 +338,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																						},
 																						{
 																							node = {
-																								id = "7",
 																								class = "DecoratorWeight",
+																								id = "7",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -354,8 +354,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																								children = {
 																									{
 																										node = {
-																											id = "10",
 																											class = "Action",
+																											id = "10",
 																											properties = {
 																												{
 																													Method = {
@@ -401,8 +401,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																			},
 																			{
 																				node = {
-																					id = "14",
 																					class = "Action",
+																					id = "14",
 																					properties = {
 																						{
 																							Method = {
@@ -445,8 +445,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 																},
 																{
 																	node = {
-																		id = "32",
 																		class = "Action",
+																		id = "32",
 																		properties = {
 																			{
 																				Method = {
@@ -474,8 +474,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 													},
 													{
 														node = {
-															id = "35",
 															class = "Action",
+															id = "35",
 															properties = {
 																{
 																	Method = {
@@ -498,8 +498,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Near = {
 										},
 										{
 											node = {
-												id = "27",
 												class = "Action",
+												id = "27",
 												properties = {
 													{
 														Method = {

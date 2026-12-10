@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91402398.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91402398.lua
 
 return {
+	dialogueId = 91402398,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 91402398,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,31 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
-					}
-				}
-			}
-		},
-		{
-			kind = 2,
-			fields = {
-				portCount = 2
-			},
-			flowIn = {
-				In = 0
-			},
-			flowOut = {
-				["0"] = {
-					{
-						nodeId = 3,
-						portId = "In"
-					}
-				},
-				["1"] = {
-					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -60,16 +37,20 @@ return {
 				}
 			},
 			fields = {
+				duration = 2.62,
+				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
 				npcStaticId = -1,
 				npcId = 0,
-				matchAudioDuration = true,
-				duration = 2.62,
-				disableCamera = false
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -77,13 +58,13 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
 		},
-		{
+		[4] = {
 			kind = 39,
 			inputs = {
 				fovBlendFuncVInput = "Linear",
@@ -96,21 +77,44 @@ return {
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					nodeId = 5,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 5
 				}
 			},
 			flowIn = {
 				In = 0
 			}
 		},
-		{
+		[5] = {
 			kind = 17,
 			inputs = {
 				staticIdVInput = 91444374
 			},
 			fields = {
 				entityType = 2
+			}
+		},
+		[6] = {
+			kind = 2,
+			fields = {
+				portCount = 2
+			},
+			flowIn = {
+				In = 0
+			},
+			flowOut = {
+				["0"] = {
+					{
+						portId = "In",
+						nodeId = 2
+					}
+				},
+				["1"] = {
+					{
+						portId = "In",
+						nodeId = 4
+					}
+				}
 			}
 		}
 	}

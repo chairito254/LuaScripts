@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\SingleGuide.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\SingleGuide.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -171,8 +171,8 @@ function SingleGuide:checkTick(guideId, stepId, stepCfg)
 
 	if not self.focusTargetVisible then
 		if limitTime <= continueTime then
-			if LoggerManager.checkLogger(LoggerConst.ERROR) then
-				logger:error("限制时间内面板未显示结束清空引导", guideId, stepId, limitTime, inspect(stepCfg.directionParams))
+			if LoggerManager.checkLogger(LoggerConst.INFO) then
+				logger:info("<color=#DC143C>限制时间内面板未显示结束清空引导", guideId, stepId, limitTime, inspect(stepCfg.directionParams), "</color>")
 			end
 
 			self:skipCurrentGuide()
@@ -1024,7 +1024,7 @@ function SingleGuide:onInputActionTriggered(arg)
 		return
 	end
 
-	local inputActionPath = string.format("%s/%s", arg.inputInfo.actionMapName, arg.inputInfo.actionName)
+	local inputActionPath = string.format("%s/%s", arg.actionMapName, arg.actionName)
 
 	if self.groupSkipEnabled and not pg.game.input:isUsingGamepad() and inputActionPath == GuideInputUtils.GROUP_SKIP_KEYBOARD_ACTION then
 		self:onSkipGroup()

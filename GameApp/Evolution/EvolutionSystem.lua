@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\EvolutionSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Evolution\\EvolutionSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local ClientUtils = require("Utils.ClientUtils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local CommonRepo = require("Core.Common.CommonRepo")
 local UIConst = require("Const.UIConst")
@@ -160,10 +160,10 @@ end
 
 function EvolutionSystem:startShinyPresentation(resultShinyStyleId)
 	local context = {
-		canSkip = false,
-		active = true,
 		resultReady = false,
 		canClose = false,
+		canSkip = false,
+		active = true,
 		timers = {}
 	}
 

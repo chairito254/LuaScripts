@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenuNew\\GamepadMenuNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenuNew\\GamepadMenuNewCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -9,7 +9,7 @@ local AudioConst = require("Const.AudioConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local MenuWheelComponent = require("Guis.Panels.GamepadMenuNew.Component.MenuWheelComponent")
-local PetWheelComponent = require("Guis.Panels.GamepadMenuNew.Component.PetWheelComponent")
+local ExtraMenuWheelComponent = require("Guis.Panels.GamepadMenuNew.Component.ExtraMenuWheelComponent")
 local SkillWheelComponent = require("Guis.Panels.GamepadMenuNew.Component.SkillWheelComponent")
 local UIConst = require("Const.UIConst")
 local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
@@ -21,9 +21,9 @@ local GamepadMenuNewCtrl = Class.LightClass("GamepadMenuNewCtrl", UICtrl)
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local ZoomingState = Const.ZoomingState
 local FUNCTION_WHEEL_TITLE = {
-	"TEAM_WHEEL",
 	"FUNCTION_WHEEL",
-	"SKILL_WHEEL"
+	"SKILL_WHEEL",
+	"EXTRA_FUNCTION_WHEEL"
 }
 local CLOSE_REASON_GAMEPAD_MENU_RELEASE = "GamepadMenuRelease"
 local POST_RELEASE_SELECT_DELAY = 0.15
@@ -38,14 +38,6 @@ GamepadMenuNewCtrl.messages = {
 	[MessageName.INPUT_DEVICE_CHANGED] = {
 		"onInputDeviceChanged",
 		true
-	},
-	[MessageName.MODIFY_PET_FORMATION] = {
-		"onPetFormationUpdate",
-		true
-	},
-	[MessageName.ON_GROUP_NAME_CHANGE] = {
-		"onPetFormationUpdate",
-		true
 	}
 }
 
@@ -58,7 +50,7 @@ function GamepadMenuNewCtrl:ctor()
 	self.curWheelListIndex = 1
 	self.curLeftStickValue = Vector2(0, 0)
 	self.finishInitWheelList = false
-	self.isShowPetAndSkillWheel = true
+	self.isShowSkillWheel = true
 	self.postReleaseSelectTimer = nil
 	self.postReleaseSelectData = nil
 	self.hasReportMenuOpen = false
@@ -71,7 +63,7 @@ function GamepadMenuNewCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.menuWheelComponent = MenuWheelComponent.new(self)
-	self.petWheelComponent = PetWheelComponent.new(self)
+	self.extraWheelComponent = ExtraMenuWheelComponent.new(self)
 	self.skillWheelComponent = SkillWheelComponent.new(self)
 	self.finishInitWheelList = false
 end
@@ -122,40 +114,26 @@ function GamepadMenuNewCtrl:addListener()
 	end
 
 	function self.view.wheelLoopList.luaRenderItem(button, index, data)
-		if data.idx == 0 then
-			self.petWheelComponent:initPetWheel(button)
-			button:SetActive(self.isShowPetAndSkillWheel)
-		elseif data.idx == 1 then
+		button:SetActive(not data.hidden)
+
+		if data.hidden then
+			return
+		end
+
+		if data.idx == 1 then
 			self.menuWheelComponent:initMenuWheel(button)
-		else
+		elseif data.idx == 2 then
 			self.skillWheelComponent:initSkillWheel(button)
-			button:SetActive(self.isShowPetAndSkillWheel)
+		elseif data.idx == 3 then
+			self.extraWheelComponent:initMenuWheel(button)
 		end
 	end
 end
 
 function GamepadMenuNewCtrl:refreshAll()
-	self.petWheelComponent:refreshPet()
 	self.menuWheelComponent:refreshMenuByScene()
+	self.extraWheelComponent:refreshMenuByScene()
 	self.skillWheelComponent:refreshSkill()
-end
-
-function GamepadMenuNewCtrl:onPetFormationUpdate()
-	if not self.petWheelComponent then
-		return
-	end
-
-	self.petWheelComponent:refreshPetPrepareBattleTeamList()
-
-	if not self.isOpen then
-		return
-	end
-
-	self.petWheelComponent:refreshPet()
-
-	if self.curWheelListIndex == 0 then
-		self.petWheelComponent:refreshSelectedPetTeam()
-	end
 end
 
 function GamepadMenuNewCtrl:clearPostReleaseSelect(skipRemoveTimer)
@@ -168,17 +146,17 @@ function GamepadMenuNewCtrl:clearPostReleaseSelect(skipRemoveTimer)
 end
 
 function GamepadMenuNewCtrl:getActiveWheelEntry()
-	if self.curWheelListIndex == 0 then
-		return self.petWheelComponent.petWheels and self.petWheelComponent.petWheels[1]
-	elseif self.curWheelListIndex == 1 then
+	if self.curWheelListIndex == 1 then
 		return self.menuWheelComponent.menuWheels and self.menuWheelComponent.menuWheels[1]
 	elseif self.curWheelListIndex == 2 then
 		return self.skillWheelComponent.skillWheels and self.skillWheelComponent.skillWheels[1]
+	elseif self.curWheelListIndex == 3 then
+		return self.extraWheelComponent.menuWheels and self.extraWheelComponent.menuWheels[1]
 	end
 end
 
 function GamepadMenuNewCtrl:getActiveSelectedWheelIndex()
-	if (self.curWheelListIndex == 0 or self.curWheelListIndex == 2) and not self.isShowPetAndSkillWheel then
+	if self.curWheelListIndex == 2 and not self.isShowSkillWheel then
 		return nil
 	end
 
@@ -192,12 +170,12 @@ function GamepadMenuNewCtrl:getActiveSelectedWheelIndex()
 
 	local selectedIndex = rawIndex
 
-	if self.curWheelListIndex == 0 and self.petWheelComponent.selectedWheelIndex ~= nil then
-		selectedIndex = self.petWheelComponent.selectedWheelIndex
-	elseif self.curWheelListIndex == 1 and self.menuWheelComponent.selectedWheelIndex ~= nil then
+	if self.curWheelListIndex == 1 and self.menuWheelComponent.selectedWheelIndex ~= nil then
 		selectedIndex = self.menuWheelComponent.selectedWheelIndex
 	elseif self.curWheelListIndex == 2 and self.skillWheelComponent.selectedWheelIndex ~= nil then
 		selectedIndex = self.skillWheelComponent.selectedWheelIndex
+	elseif self.curWheelListIndex == 3 and self.extraWheelComponent.selectedWheelIndex ~= nil then
+		selectedIndex = self.extraWheelComponent.selectedWheelIndex
 	end
 
 	if selectedIndex < 0 then
@@ -237,18 +215,12 @@ function GamepadMenuNewCtrl:executePostReleaseSelect()
 
 	local selectIndex = data.selectedWheelIndex
 
-	if data.wheelListIndex == 0 then
-		if selectIndex < self.petWheelComponent.petPrepareBattleTeamCount then
-			self.petWheelComponent:refreshPetTeam(selectIndex, true)
-		else
-			pg.global.ui.tips:showTextTip(pg.getGameString("WHEEL_EMPTY"))
-		end
-
-		self.petWheelComponent:_broadcastWheelIndex(-1)
-	elseif data.wheelListIndex == 1 then
+	if data.wheelListIndex == 1 then
 		self.menuWheelComponent:selectItemByScene(selectIndex + 1, true)
 	elseif data.wheelListIndex == 2 then
 		self.skillWheelComponent:selectGroup(selectIndex)
+	elseif data.wheelListIndex == 3 then
+		self.extraWheelComponent:selectItemByScene(selectIndex + 1, true)
 	end
 
 	return true
@@ -283,14 +255,16 @@ function GamepadMenuNewCtrl:handlePostReleaseStick(inputInfo)
 end
 
 function GamepadMenuNewCtrl:handleSwitchWheel(switchLeft)
-	if switchLeft then
-		self.curWheelListIndex = self.curWheelListIndex - 1 < 0 and 2 or self.curWheelListIndex - 1
-	else
-		self.curWheelListIndex = self.curWheelListIndex + 1 > 2 and 0 or self.curWheelListIndex + 1
-	end
+	local direction = switchLeft and -1 or 1
+	local steps = 0
 
-	ClientTextUtils.setText(self.view.functionWheelTitle, pg.getGameString(FUNCTION_WHEEL_TITLE[self.curWheelListIndex + 1]))
-	self.view.wheelLoopList:GoNext(switchLeft and -1 or 1)
+	repeat
+		steps = steps + direction
+		self.curWheelListIndex = (self.curWheelListIndex - 1 + direction) % #self.wheelList + 1
+	until not self.wheelList[self.curWheelListIndex].hidden
+
+	ClientTextUtils.setText(self.view.functionWheelTitle, pg.getGameString(FUNCTION_WHEEL_TITLE[self.curWheelListIndex]))
+	self.view.wheelLoopList:GoNext(steps)
 	self:setWheelOffset(self.curLeftStickValue)
 	self:refreshAll()
 end
@@ -320,25 +294,25 @@ function GamepadMenuNewCtrl:handleMenuNavBind(inputInfo)
 end
 
 function GamepadMenuNewCtrl:setWheelOffset(offset)
-	if self.curWheelListIndex == 0 then
-		self.petWheelComponent:setWheelOffset(offset)
-	elseif self.curWheelListIndex == 1 then
+	if self.curWheelListIndex == 1 then
 		self.menuWheelComponent:setWheelOffset(offset)
+	elseif self.curWheelListIndex == 3 then
+		self.extraWheelComponent:setWheelOffset(offset)
 	else
 		self.skillWheelComponent:setWheelOffset(offset)
 	end
 end
 
 function GamepadMenuNewCtrl:onOpen(info)
-	self:checkShowPetAndSkillWheel()
+	self:checkShowSkillWheel()
 	self:setMenuOpen(self.isOpen)
 end
 
-function GamepadMenuNewCtrl:checkShowPetAndSkillWheel()
+function GamepadMenuNewCtrl:checkShowSkillWheel()
 	local showWheel = true
 	local photoOpen = pg.global.ui:checkUIOpen(UIConst.UI_ID_PHOTO)
 
-	if pg.space and pg.space:isRogueEnv() then
+	if pg.space and (pg.space:isRogueEnv() or pg.space:isGrabEgg()) then
 		showWheel = false
 	end
 
@@ -346,12 +320,10 @@ function GamepadMenuNewCtrl:checkShowPetAndSkillWheel()
 		showWheel = false
 	end
 
-	self.view.switchLeftWheelButton:SetActive(showWheel)
-	self.view.switchRightWheelButton:SetActive(showWheel)
 	self.view.zoomInButton:SetActive(not photoOpen)
 	self.view.zoomOutButton:SetActive(not photoOpen)
 
-	self.isShowPetAndSkillWheel = showWheel
+	self.isShowSkillWheel = showWheel
 end
 
 function GamepadMenuNewCtrl:onHide()
@@ -426,10 +398,10 @@ function GamepadMenuNewCtrl:setMenuOpen(isOpen, closeReason)
 
 		self.view.widget:TryChangePage("state", 1)
 		pg.game.audio:triggerEvent(AudioConst.EVENT_GAMEPAD_MENU_OPEN)
-		self.petWheelComponent:clearWheels()
 		self.menuWheelComponent:clearWheels()
+		self.extraWheelComponent:clearWheels()
 		self.skillWheelComponent:clearWheels()
-		self:checkShowPetAndSkillWheel()
+		self:checkShowSkillWheel()
 		self:initMenuItems()
 
 		if pg.global.ui.hudV2.view then
@@ -443,11 +415,8 @@ function GamepadMenuNewCtrl:setMenuOpen(isOpen, closeReason)
 		pg.global.ui.interact:hide()
 		pg.global.ui.tips:hideAllAreasWithFlag(TipAreaConst.UITipAreaFlag.AreaFlag_FullScreen)
 		self:refreshAll()
-
-		self.curWheelListIndex = 1
-
-		ClientTextUtils.setText(self.view.functionWheelTitle, pg.getGameString(FUNCTION_WHEEL_TITLE[self.curWheelListIndex + 1]))
-		self.view.wheelLoopList:GoToIndex(self.curWheelListIndex)
+		ClientTextUtils.setText(self.view.functionWheelTitle, pg.getGameString(FUNCTION_WHEEL_TITLE[self.curWheelListIndex]))
+		self.view.wheelLoopList:GoToIndex(self.curWheelListIndex - 1)
 	else
 		if isStateChanged then
 			self:reportGamepadFlow(GAMEPAD_FLOW_TYPE_CLOSE)
@@ -477,32 +446,42 @@ function GamepadMenuNewCtrl:setMenuOpen(isOpen, closeReason)
 		self.curLeftStickValue = Vector2(0, 0)
 
 		if self.finishInitWheelList then
-			self.petWheelComponent:resetWheel()
 			self.menuWheelComponent:resetWheel()
+			self.extraWheelComponent:resetWheel()
 			self.skillWheelComponent:resetWheel()
 		end
 	end
 end
 
 function GamepadMenuNewCtrl:initMenuItems()
+	self.menuWheelComponent:prepareMenu()
+	self.extraWheelComponent:prepareMenu()
+
+	local hasExtraWheel = #self.extraWheelComponent.listData > 0
+
 	self.wheelList = {
 		{
-			tIndex = 0,
-			idx = 0
-		},
-		{
-			tIndex = 1,
-			idx = 1
+			idx = 1,
+			tIndex = self.menuWheelComponent.areaNum == 4 and 5 or 1
 		},
 		{
 			tIndex = 2,
-			idx = 2
+			idx = 2,
+			hidden = not self.isShowSkillWheel
+		},
+		{
+			idx = 3,
+			tIndex = self.extraWheelComponent.areaNum == 4 and 3 or 4,
+			hidden = not hasExtraWheel
 		}
 	}
+	self.curWheelListIndex = 1
 
+	local canSwitchWheel = self.isShowSkillWheel or hasExtraWheel
+
+	self.view.switchLeftWheelButton:SetActive(canSwitchWheel)
+	self.view.switchRightWheelButton:SetActive(canSwitchWheel)
 	self.view.wheelLoopList:SetList(self.wheelList)
-
-	self.wheelList = self.view.wheelLoopList:GetAllChildrenButtons()
 end
 
 function GamepadMenuNewCtrl:checkUIShowVirtualMouseCursor()

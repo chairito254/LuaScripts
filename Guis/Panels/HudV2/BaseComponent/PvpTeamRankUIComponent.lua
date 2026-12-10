@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PvpTeamRankUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PvpTeamRankUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
@@ -7,6 +7,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local RobEggBornData = require("Data.rob_egg_born_data")
 local SysConfigData = require("Data.sys_config_data")
 local Time = require("Core.Common.Time")
+local TimerManager = require("Core.Timer.TimerManager")
 local DungeonConst = require("Common.Const.DungeonConst")
 local COLOR_TEAM_IDS = {
 	2,
@@ -27,7 +28,7 @@ local PvpTeamRankUIComponent = Class.LightClass("PvpTeamRankUIComponent", HudBas
 
 PvpTeamRankUIComponent.messages = {
 	[MessageName.GRAB_EGG_TEAM_POINT_CHANGED] = {
-		"refreshTeamRank",
+		"scheduleTeamRankRefresh",
 		true
 	},
 	[MessageName.SYNC_TEAM_INFO] = {
@@ -70,7 +71,7 @@ function PvpTeamRankUIComponent:findObjects()
 
 		if index == 1 then
 			self.treasureTxt = teamReference:GetRefValue("treasureTxt")
-			self.treasureLayoutBox = panel.transform:Find("Content/LayoutBox"):GetComponent("ULayoutBox")
+			self.treasureLayoutBox = objectReference:GetRefValue("treasureLayoutBox")
 		end
 	end
 end
@@ -116,6 +117,8 @@ function PvpTeamRankUIComponent:stopFinishEffectTimer()
 end
 
 function PvpTeamRankUIComponent:suspendRankUpdates()
+	self:cancelTeamRankRefresh()
+
 	if self.rankMessagesRegistered then
 		pg.global.ui:unRegisterComponentMessages(self)
 
@@ -158,11 +161,42 @@ function PvpTeamRankUIComponent:refreshVisible()
 			end, 1, true)
 		end
 	else
+		self:cancelTeamRankRefresh()
 		self:stopFinishEffectTimer()
 	end
 end
 
+function PvpTeamRankUIComponent:scheduleTeamRankRefresh()
+	local space = pg.space
+
+	if not self.teamPanels or not space or not space:isGrabEgg() or space.isPvp ~= true or not self:isRankUIVisible() then
+		return
+	end
+
+	self:tryPlayFinishEffect()
+
+	if self.teamRankRefreshFrameId then
+		return
+	end
+
+	self.teamRankRefreshFrameId = TimerManager.addNextFrameCb(function()
+		self.teamRankRefreshFrameId = nil
+
+		self:refreshTeamRank()
+	end)
+end
+
+function PvpTeamRankUIComponent:cancelTeamRankRefresh()
+	if self.teamRankRefreshFrameId then
+		TimerManager.delFrameCb(self.teamRankRefreshFrameId)
+
+		self.teamRankRefreshFrameId = nil
+	end
+end
+
 function PvpTeamRankUIComponent:refreshTeamRank()
+	self:cancelTeamRankRefresh()
+
 	local space = pg.space
 
 	if not self.teamPanels or not space or not space:isGrabEgg() or space.isPvp ~= true or not self:isRankUIVisible() then
@@ -308,6 +342,7 @@ function PvpTeamRankUIComponent:onVisibleChange(visible)
 end
 
 function PvpTeamRankUIComponent:onDestroy()
+	self:cancelTeamRankRefresh()
 	self:stopFinishEffectTimer()
 
 	self.finishEffectSpace = nil

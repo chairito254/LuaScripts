@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_EnvObjCannot.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_EnvObjCannot.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_CommandGo_EnvObjCannot = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_EnvObjCannot",
-		version = 8,
 		useForRoute = false,
 		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_EnvObjCannot",
+		version = 8,
 		properties = {},
 		pars = {
 			{
-				name = "tTargetId",
 				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				name = "tTargetId"
 			},
 			{
-				name = "tTargetEnvPartId",
 				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				name = "tTargetEnvPartId"
 			},
 			{
-				name = "tSpeedMulti",
 				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				name = "tSpeedMulti"
 			}
 		},
 		attachments = {},
@@ -304,10 +304,10 @@ local PBT_Pet_CommandGo_EnvObjCannot = {
 												},
 												attachments = {
 													{
-														effector = false,
 														transition = false,
-														id = "32",
+														effector = false,
 														precondition = true,
+														id = "32",
 														class = "Precondition",
 														properties = {
 															{

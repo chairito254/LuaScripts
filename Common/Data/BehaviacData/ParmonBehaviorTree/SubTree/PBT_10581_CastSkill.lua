@@ -1,34 +1,34 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10581_CastSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10581_CastSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_10581_CastSkill = {
 	behavior = {
 		useForRoute = false,
-		version = 14,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_10581_CastSkill",
+		agenttype = "CombatAgent",
+		version = 14,
 		properties = {},
 		pars = {
 			{
-				name = "tSensorTgtId",
-				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				const = 0,
+				name = "tSensorTgtId"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "30",
 			class = "Sequence",
+			id = "30",
 			properties = {},
 			attachments = {
 				{
+					class = "Effector",
 					effector = true,
 					precondition = false,
 					transition = false,
 					id = "5",
-					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -55,15 +55,15 @@ local PBT_10581_CastSkill = {
 			children = {
 				{
 					node = {
-						id = "26",
 						class = "Sequence",
+						id = "26",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "25",
 									class = "Action",
+									id = "25",
 									properties = {
 										{
 											Method = {
@@ -91,15 +91,15 @@ local PBT_10581_CastSkill = {
 							},
 							{
 								node = {
-									id = "27",
 									class = "IfElse",
+									id = "27",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "28",
 												class = "Condition",
+												id = "28",
 												properties = {
 													{
 														Operator = "Equal"
@@ -121,8 +121,8 @@ local PBT_10581_CastSkill = {
 										},
 										{
 											node = {
-												id = "24",
 												class = "Assignment",
+												id = "24",
 												properties = {
 													{
 														CastRight = "false"
@@ -144,8 +144,8 @@ local PBT_10581_CastSkill = {
 										},
 										{
 											node = {
-												id = "29",
 												class = "True",
+												id = "29",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -159,15 +159,15 @@ local PBT_10581_CastSkill = {
 				},
 				{
 					node = {
-						id = "14",
 						class = "IfElse",
+						id = "14",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "16",
 									class = "Condition",
+									id = "16",
 									properties = {
 										{
 											Operator = "Equal"
@@ -197,15 +197,15 @@ local PBT_10581_CastSkill = {
 							},
 							{
 								node = {
-									id = "17",
 									class = "Sequence",
+									id = "17",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "5",
 												class = "Action",
+												id = "5",
 												properties = {
 													{
 														Method = {
@@ -239,8 +239,8 @@ local PBT_10581_CastSkill = {
 										},
 										{
 											node = {
-												id = "7",
 												class = "Action",
+												id = "7",
 												properties = {
 													{
 														Method = {
@@ -283,22 +283,22 @@ local PBT_10581_CastSkill = {
 							},
 							{
 								node = {
-									id = "18",
 									class = "Sequence",
+									id = "18",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "19",
 												class = "Selector",
+												id = "19",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "23",
 															class = "Action",
+															id = "23",
 															properties = {
 																{
 																	Method = {
@@ -328,11 +328,11 @@ local PBT_10581_CastSkill = {
 															},
 															attachments = {
 																{
+																	class = "Effector",
 																	effector = true,
 																	precondition = false,
 																	transition = false,
 																	id = "100",
-																	class = "Effector",
 																	properties = {
 																		{
 																			Operator = "Invalid"
@@ -361,8 +361,8 @@ local PBT_10581_CastSkill = {
 													},
 													{
 														node = {
-															id = "20",
 															class = "Action",
+															id = "20",
 															properties = {
 																{
 																	Method = {
@@ -385,8 +385,8 @@ local PBT_10581_CastSkill = {
 										},
 										{
 											node = {
-												id = "22",
 												class = "Action",
+												id = "22",
 												properties = {
 													{
 														Method = {

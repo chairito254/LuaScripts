@@ -1,10 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopBaseModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopBaseModel.lua
 
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("ShopBaseModel")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local Const = require("Common.Const.Const")
+local ShopConst = require("Common.Const.ShopConst")
 local ShopCommodityData = require("Data.shop_commodity_data")
 local ItemShopData = require("Data.item_shop_data")
 local ShopTagData = require("Data.shop_tag_data")
@@ -31,16 +34,14 @@ local ShopCommonHelper = require("Utils.ShopCommonHelper")
 local ClientUtils = require("Utils.ClientUtils")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
+local RogueUtils = require("Utils.RogueUtils")
 local ShopBaseModel = Class.LightClass("ShopBaseModel", UIModel)
 local REFRESH_LIST_STATUS = {
-	PENDING = 1,
-	FAILED = 4,
 	DISABLED = 3,
-	READY = 2
+	READY = 2,
+	PENDING = 1,
+	FAILED = 4
 }
-
-ShopBaseModel.RogueBuffTagId = 12
-ShopBaseModel.RogueBuffClassifyId = 10
 
 local function sortFunc(a, b)
 	local itemConfigA, shopConfigA = ShopBaseModel:getItemConfigByShopItemId(a.id)
@@ -56,10 +57,16 @@ local function sortFunc(a, b)
 
 		if isSellOutA ~= isSellOutB then
 			return not isSellOutA
-		elseif shopConfigA.sort ~= shopConfigB.sort then
-			return shopConfigA.sort < shopConfigB.sort
 		else
-			return a.id < b.id
+			if a.isPersonal ~= b.isPersonal then
+				return not a.isPersonal
+			end
+
+			if shopConfigA.sort ~= shopConfigB.sort then
+				return shopConfigA.sort < shopConfigB.sort
+			else
+				return a.id < b.id
+			end
 		end
 	end
 end
@@ -67,13 +74,15 @@ end
 function ShopBaseModel:getBuyShopProps(shopTag, locateShopItemId, paginationId)
 	local items = {}
 	local locateIndex = 0
+	local personalSet = self._refreshShopPersonalIds and self._refreshShopPersonalIds[shopTag]
 
 	paginationId = paginationId or -1
 
 	for k, v in pairs(ShopCommodityData) do
-		if v.onSale == 1 and v.tag == shopTag and self:isPropInLimitTime(v) and self:isInRogueGoodsList(k, v) and (paginationId == -1 or v.paginationId == paginationId) and self:isItemOnSale(v) and self:isInRefreshList(shopTag, k) and not self:isPropHideByCondition(v) and (not v.dailyCloseSec or not v.dailyOpenSec or TimeUtils.isInDailyOpenTime(v.dailyOpenSec, v.dailyCloseSec)) then
+		if v.tag == shopTag and (paginationId == -1 or v.paginationId == paginationId) and self:getShopItemDisplayInfo(k, v) then
 			table.insert(items, {
-				id = k
+				id = k,
+				isPersonal = personalSet ~= nil and personalSet[k] == true
 			})
 		end
 	end
@@ -91,6 +100,60 @@ function ShopBaseModel:getBuyShopProps(shopTag, locateShopItemId, paginationId)
 	end
 
 	return items, locateIndex
+end
+
+function ShopBaseModel:getShopItemDisplayInfo(id, config)
+	if config.onSale ~= 1 or not self:isInRefreshList(config.tag, id) or not self:isInRogueGoodsList(id, config) or not self:isItemOnSale(config) or self:isPropHideByCondition(config) then
+		return false
+	end
+
+	local serverPicked = config.tag == ShopConst.ShopTagId.Mystic and self._refreshShopState and self._refreshShopState[config.tag] == REFRESH_LIST_STATUS.READY
+
+	if not serverPicked then
+		local inDisplayTime, nextChange = ShopCommonHelper.isShopItemInDisplayTime(config)
+
+		if not inDisplayTime then
+			return false, nextChange
+		end
+	end
+
+	return self:getShopItemSaleVisibility(config)
+end
+
+function ShopBaseModel:getVisibleShopTabs(shopTags)
+	local pagesByTag, visibleTags, nextChange = {}, {}
+
+	for _, tag in ipairs(shopTags) do
+		pagesByTag[tag.id] = {}
+	end
+
+	for id, config in pairs(ShopCommodityData) do
+		local pages = pagesByTag[config.tag]
+
+		if pages then
+			local visible, changeTime = self:getShopItemDisplayInfo(id, config)
+
+			if visible then
+				pages[-1] = true
+
+				if config.paginationId then
+					pages[config.paginationId] = true
+				end
+			end
+
+			if changeTime and (not nextChange or changeTime < nextChange) then
+				nextChange = changeTime
+			end
+		end
+	end
+
+	for _, tag in ipairs(shopTags) do
+		if pagesByTag[tag.id][-1] then
+			visibleTags[#visibleTags + 1] = tag
+		end
+	end
+
+	return visibleTags, pagesByTag, nextChange
 end
 
 function ShopBaseModel:isConfigAvailableInArea(config, areaNo)
@@ -296,18 +359,50 @@ function ShopBaseModel:isShopTagOpen(shopTagId)
 
 	local startTime, endTime = self:getShopTagLimitTime(shopTagConfig)
 
-	if shopTagConfig.startTimeRefId and shopTagConfig.startTimeRefId ~= 0 and startTime == nil or shopTagConfig.endTimeRefId and shopTagConfig.endTimeRefId ~= 0 and endTime == nil then
+	if self:isShopTagTimeConfigInvalid(shopTagConfig, "startTime", "startTimeRefId", startTime) or self:isShopTagTimeConfigInvalid(shopTagConfig, "endTime", "endTimeRefId", endTime) then
 		return false
 	end
 
-	local isOpen = TimeUtils.isInRangeTimestamp(startTime, endTime)
+	local currentTime = Time.secondCache
 
-	return isOpen
+	if startTime and currentTime < startTime then
+		return false
+	end
+
+	if endTime and endTime <= currentTime then
+		return false
+	end
+
+	return true
+end
+
+function ShopBaseModel:isShopTagTimeConfigInvalid(shopTagConfig, timeField, timeRefField, resolvedTime)
+	local timeRefId = shopTagConfig[timeRefField]
+	local hasTimeRef = timeRefId ~= nil and timeRefId ~= 0
+	local hasDirectTime = shopTagConfig[timeField] ~= nil
+
+	return (hasTimeRef or hasDirectTime) and resolvedTime == nil
+end
+
+function ShopBaseModel:getShopTagConfigTime(shopTagConfig, timeField, timeRefField)
+	local timeRefId = shopTagConfig[timeRefField]
+
+	if timeRefId and timeRefId ~= 0 then
+		return Utils.getConfigTimeOfAreaByData(nil, timeRefId)
+	end
+
+	local timeData = shopTagConfig[timeField]
+
+	if not Utils.isTable(timeData) then
+		return nil
+	end
+
+	return Utils.getConfigTimeOfAreaByData(timeData)
 end
 
 function ShopBaseModel:getShopTagLimitTime(shopTagConfig)
-	local startTime = Utils.getConfigTimeOfAreaByData(shopTagConfig.startTime, shopTagConfig.startTimeRefId)
-	local endTime = Utils.getConfigTimeOfAreaByData(shopTagConfig.endTime, shopTagConfig.endTimeRefId)
+	local startTime = self:getShopTagConfigTime(shopTagConfig, "startTime", "startTimeRefId")
+	local endTime = self:getShopTagConfigTime(shopTagConfig, "endTime", "endTimeRefId")
 
 	return startTime, endTime
 end
@@ -330,7 +425,7 @@ function ShopBaseModel:isPropInLimitTime(itemShopConfig)
 	if startTime ~= nil or endTime then
 		local isIn = TimeUtils.isInRangeTimestamp(startTime, endTime)
 
-		return isIn
+		return isIn, startTime, endTime
 	end
 
 	return true
@@ -341,6 +436,35 @@ function ShopBaseModel:getShopItemLimitTime(shopItemConfig)
 	local endTime = Utils.getConfigTimeOfAreaByData(shopItemConfig.endTime, shopItemConfig.endTimeRefId)
 
 	return startTime, endTime
+end
+
+function ShopBaseModel:getShopItemSaleVisibility(config)
+	local inDates, startTime, endTime = self:isPropInLimitTime(config)
+	local now = Time.secondCache
+
+	if not inDates then
+		return false, startTime and now < startTime and startTime or nil
+	end
+
+	local nextChange = endTime and endTime + 1 or nil
+	local openSec, closeSec = config.dailyOpenSec, config.dailyCloseSec
+
+	if not openSec or not closeSec then
+		return true, nextChange
+	end
+
+	local isOpen = TimeUtils.isInDailyOpenTime(openSec, closeSec)
+	local day = Const.SECONDS_ONE_DAY
+
+	if openSec >= 0 and openSec < day and closeSec >= 0 and closeSec <= day then
+		local boundary = isOpen and math.min(closeSec + 1, day) or openSec
+		local delay = (boundary - TimeUtils.getSecsFromDayBegOfLocalArea()) % day
+		local dailyChange = now + (delay == 0 and day or delay)
+
+		nextChange = math.min(nextChange or dailyChange, dailyChange)
+	end
+
+	return isOpen, nextChange
 end
 
 function ShopBaseModel:isShopItemInSpecialTime(shopItemConfig)
@@ -355,11 +479,23 @@ function ShopBaseModel:isShopItemInSpecialTime(shopItemConfig)
 end
 
 function ShopBaseModel:isInRogueGoodsList(goodsId, itemShopConfig)
-	if itemShopConfig.tag == self.RogueBuffTagId then
-		return pg.me.randomGoodsList and table.contains(pg.me.randomGoodsList, goodsId)
+	if not itemShopConfig then
+		return true
 	end
 
-	return true
+	local rogueShopId = RogueUtils.getCurRogueShopId()
+
+	if rogueShopId == nil then
+		return true
+	end
+
+	local classifyTags = (ShopClassifyData[rogueShopId] or EMPTY_TABLE).classify
+
+	if not classifyTags or not table.contains(classifyTags, itemShopConfig.tag) then
+		return true
+	end
+
+	return pg.me.randomGoodsList ~= nil and table.contains(pg.me.randomGoodsList, goodsId)
 end
 
 function ShopBaseModel:getLimitPropLeftTime(itemShopConfig)
@@ -553,6 +689,7 @@ end
 
 function ShopBaseModel:prepareShopRefreshList(shopTags)
 	self._refreshShopIds = {}
+	self._refreshShopPersonalIds = {}
 	self._refreshShopState = {}
 
 	if not shopTags then
@@ -575,8 +712,9 @@ function ShopBaseModel:prepareShopRefreshList(shopTags)
 	end
 end
 
-function ShopBaseModel:setShopRefreshList(tagId, cidList)
+function ShopBaseModel:setShopRefreshList(tagId, cidList, personalIds)
 	self._refreshShopIds = self._refreshShopIds or {}
+	self._refreshShopPersonalIds = self._refreshShopPersonalIds or {}
 	self._refreshShopState = self._refreshShopState or {}
 
 	local set = {}
@@ -587,21 +725,39 @@ function ShopBaseModel:setShopRefreshList(tagId, cidList)
 		end
 	end
 
+	local personalSet = {}
+
+	if personalIds then
+		for i = 1, #personalIds do
+			local cid = personalIds[i]
+
+			if not set[cid] then
+				personalSet[cid] = true
+				set[cid] = true
+			end
+		end
+	end
+
 	self._refreshShopIds[tagId] = set
+	self._refreshShopPersonalIds[tagId] = personalSet
 	self._refreshShopState[tagId] = REFRESH_LIST_STATUS.READY
 end
 
 function ShopBaseModel:setShopRefreshDisabled(tagId)
 	self._refreshShopIds = self._refreshShopIds or {}
+	self._refreshShopPersonalIds = self._refreshShopPersonalIds or {}
 	self._refreshShopState = self._refreshShopState or {}
 	self._refreshShopIds[tagId] = nil
+	self._refreshShopPersonalIds[tagId] = nil
 	self._refreshShopState[tagId] = REFRESH_LIST_STATUS.DISABLED
 end
 
 function ShopBaseModel:setShopRefreshRequestFailed(tagId)
 	self._refreshShopIds = self._refreshShopIds or {}
+	self._refreshShopPersonalIds = self._refreshShopPersonalIds or {}
 	self._refreshShopState = self._refreshShopState or {}
 	self._refreshShopIds[tagId] = {}
+	self._refreshShopPersonalIds[tagId] = {}
 	self._refreshShopState[tagId] = REFRESH_LIST_STATUS.FAILED
 end
 
@@ -611,13 +767,22 @@ function ShopBaseModel:clearShopRefreshList(tagId)
 			self._refreshShopIds[tagId] = nil
 		end
 
+		if self._refreshShopPersonalIds then
+			self._refreshShopPersonalIds[tagId] = nil
+		end
+
 		if self._refreshShopState then
 			self._refreshShopState[tagId] = nil
 		end
 	else
 		self._refreshShopIds = {}
+		self._refreshShopPersonalIds = {}
 		self._refreshShopState = {}
 	end
+end
+
+function ShopBaseModel:isShopRefreshPending(tagId)
+	return self._refreshShopState and self._refreshShopState[tagId] == REFRESH_LIST_STATUS.PENDING
 end
 
 function ShopBaseModel:isInRefreshList(tagId, shopItemId)
@@ -928,6 +1093,10 @@ function ShopBaseModel:getGameString(key)
 	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
 		logger:error("GameString获取不到！", key)
 	end
+end
+
+function ShopBaseModel:isCurRogueShopClassifyId(classifyId)
+	return RogueUtils.isCurRogueShopClassifyId(classifyId)
 end
 
 return ShopBaseModel

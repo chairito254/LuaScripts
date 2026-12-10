@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DiscordSocialUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DiscordSocialUtils.lua
 
 local DiscordSocialUtils = {}
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -7,14 +7,14 @@ local logger = LoggerManager.getLogger("DiscordSocialUtils")
 local CS = CS
 local DiscordSocialManager
 local SUPPORTED_RUNTIME_PLATFORMS = {
-	OSXEditor = true,
-	WindowsEditor = true,
-	IPhonePlayer = true,
-	Android = true,
 	LinuxPlayer = true,
 	OSXPlayer = true,
 	WindowsPlayer = true,
-	LinuxEditor = true
+	LinuxEditor = true,
+	OSXEditor = true,
+	WindowsEditor = true,
+	IPhonePlayer = true,
+	Android = true
 }
 
 local function getDiscordSocialManager()

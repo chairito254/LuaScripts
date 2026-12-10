@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientAbilityManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientAbilityManager.lua
 
 local Class = require("Core.Framework.Class")
 local AbilityManager = require("Common.Ability.AbilityManager")
@@ -20,6 +20,7 @@ local VoxelReactionData = require("Common.Data.voxel_reaction_data")
 local ClientSwitch = require("Common.ClientSwitch")
 local ClientProjectile = require("GameApp.Ability.ClientProjectile")
 local LuaCSharpArr = require("Utils.LuaCSharpArr")
+local HitPresentationQueue = require("GameApp.Ability.HitPresentationQueue")
 local pg = pg
 local ToBool = ToBool
 local MAX_CACHE_CNT = pg.component == "game" and 0 or 100
@@ -55,10 +56,32 @@ function ClientAbilityManager:ctor()
 	self.masterEntityLoadedCallback = {}
 	self.isPlayingCutScene = false
 	self.csharpManager = appFacade.abilityMgr
+	self.shareCacheArr = LuaCSharpArr.New(64, 0)
+
+	self.csharpManager:SetShareCacheArr(self.shareCacheArr:GetCSharpAccess())
+
 	self.bonePosCache = LuaCSharpArr.New(3, 0)
 	self.boneRotCache = LuaCSharpArr.New(4, 0)
 
 	CS.FunPlus.WorldX.Model.SkeletonView.SetBonePosRotCache(self.bonePosCache:GetCSharpAccess(), self.boneRotCache:GetCSharpAccess())
+	self.csharpManager:SetLuaTable(self)
+end
+
+function ClientAbilityManager:onAbilityManagerLateUpdate()
+	HitPresentationQueue.flush()
+end
+
+function ClientAbilityManager:onAbilityManagerClear()
+	HitPresentationQueue.clear()
+end
+
+function ClientAbilityManager:clear()
+	self:onAbilityManagerClear()
+	AbilityManager.clear(self)
+
+	if self.csharpManager then
+		self.csharpManager:SetLuaTable(self)
+	end
 end
 
 function ClientAbilityManager.createProjectileCSObj()
@@ -218,7 +241,11 @@ function ClientAbilityManager:boxSweep(startPos, rotation, extendX, extendY, ext
 		ClientDebugUtils.drawBoxSweep(startPos, rotation, extendX, extendY, extendZ, distance, nil, tostring(combatContext.BPName) .. "#" .. tostring(actionData.NodeID))
 	end
 
-	return pg.global.physicsMgr:AbilityBoxSweep(startPos, rotation, extendX, extendY, extendZ, distance)
+	local hitResults = pg.global.physicsMgr:AbilityBoxSweep(startPos, rotation, extendX, extendY, extendZ, distance)
+
+	CombatActionTool.filterSweepHitResults(hitResults, actionData)
+
+	return hitResults
 end
 
 function ClientAbilityManager:createBuff(buffData)

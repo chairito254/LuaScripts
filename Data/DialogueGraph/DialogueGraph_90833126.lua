@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90833126.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90833126.lua
 
 return {
 	schema = 1,
@@ -119,17 +119,21 @@ return {
 				}
 			},
 			fields = {
-				skipTime = 0.5,
-				portCount = 1,
-				npcStaticId = -1,
-				npcId = 730022,
 				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0.5,
 				anim = "StunEnd",
+				activePanelAnim = false,
+				npcId = 730022,
 				animCfg = {
 					[1] = "StunEnd",
 					[2] = {

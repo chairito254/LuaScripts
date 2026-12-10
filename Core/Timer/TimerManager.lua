@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Timer\\TimerManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Timer\\TimerManager.lua
 
 local class = require("Core.Framework.Class")
 local TimerManager = class.Class("TimerManager")
@@ -10,7 +10,6 @@ local function isJitEnabled()
 	return ps5 == false and jit
 end
 
-local profile = isJitEnabled() and require("jit.profile") or nil
 local SampleUtils
 local timerIdToHandler = {}
 local timerIdRepeated = {}
@@ -527,52 +526,6 @@ end
 function TimerManager.disposeHandler(handler)
 	if type(handler) == "table" and handler.dispose then
 		handler:dispose()
-	end
-end
-
-if profile then
-	TimerManager.stackSamples = {}
-
-	local function jitProfileCb(thread, samples, vmstate)
-		local stackDump = profile.dumpstack(thread, "fl", 10)
-		local stackSamples = TimerManager.stackSamples
-
-		if not stackSamples[stackDump] then
-			stackSamples[stackDump] = 0
-		end
-
-		stackSamples[stackDump] = stackSamples[stackDump] + samples
-	end
-
-	function TimerManager.startJitProfile()
-		profile.start("fl", jitProfileCb)
-	end
-
-	function TimerManager.stopJitProfile()
-		profile.stop()
-	end
-
-	function TimerManager.dumpJitProfile()
-		local stackSamples = TimerManager.stackSamples
-		local sortedSamples = {}
-
-		for stack, count in pairs(stackSamples) do
-			table.insert(sortedSamples, {
-				stack = stack,
-				count = count
-			})
-
-			stackSamples[stack] = nil
-		end
-
-		table.sort(sortedSamples, function(a, b)
-			return a.count > b.count
-		end)
-		print("JIT Profile Results:")
-
-		for _, entry in ipairs(sortedSamples) do
-			print(string.format("Count: %d\nStack:\n%s\n", entry.count, entry.stack))
-		end
 	end
 end
 

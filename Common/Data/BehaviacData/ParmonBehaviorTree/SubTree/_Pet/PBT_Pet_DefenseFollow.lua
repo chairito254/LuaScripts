@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_DefenseFollow.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Pet\\PBT_Pet_DefenseFollow.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_DefenseFollow = {
 	behavior = {
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_DefenseFollow",
 		agenttype = "PetAgent",
 		version = 9,
-		name = "ParmonBehaviorTree/SubTree/_Pet/PBT_Pet_DefenseFollow",
 		properties = {},
 		pars = {},
 		attachments = {},

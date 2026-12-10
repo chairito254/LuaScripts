@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ServerListHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ServerListHelper.lua
 
 local HttpClientProxy = require("Core.Net.Http.HttpClientProxy")
 local HttpRequest = require("Core.Net.Http.HttpRequest")
@@ -90,6 +90,12 @@ function ServerListHelper.stopPullServerList()
 	local pending = ServerListHelper._pendingPull
 
 	if pending ~= nil then
+		pg.global.sdkManager:finishLoadingStep(pending.biMain, "cancel", {
+			reason = "stop"
+		})
+		pg.global.sdkManager:finishLoadingStep(pending.biBackup, "cancel", {
+			reason = "stop"
+		})
 		ServerListHelper._cancelPullDeadline(pending)
 
 		ServerListHelper._pendingPull = nil
@@ -146,6 +152,12 @@ function ServerListHelper._completePull(seq)
 
 	local pending = ServerListHelper._pendingPull
 
+	pg.global.sdkManager:finishLoadingStep(pending.biMain, "skipped", {
+		reason = "round_closed"
+	})
+	pg.global.sdkManager:finishLoadingStep(pending.biBackup, "skipped", {
+		reason = "round_closed"
+	})
 	ServerListHelper._cancelPullDeadline(pending)
 
 	ServerListHelper._pendingPull = nil
@@ -168,6 +180,8 @@ function ServerListHelper._finishPullSuccessForSeq(seq, source, result)
 	if not finished then
 		return false, errInfo
 	end
+
+	pg.global.sdkManager:finishLoadingStep(source == "main" and pending.biMain or pending.biBackup, "success")
 
 	pending[doneKey] = true
 
@@ -222,6 +236,12 @@ function ServerListHelper._onPullDeadline(seq)
 	pending.deadlineTimer = nil
 
 	logger:warn("server-list deadline seq=%s mainDone=%s backupDone=%s", tostring(seq), tostring(pending.mainDone), tostring(pending.backupDone))
+	pg.global.sdkManager:finishLoadingStep(pending.biMain, "timeout", {
+		reason = "round_deadline"
+	})
+	pg.global.sdkManager:finishLoadingStep(pending.biBackup, "timeout", {
+		reason = "round_deadline"
+	})
 
 	if pending.hasSuccess then
 		ServerListHelper._completePull(seq)
@@ -263,6 +283,10 @@ function ServerListHelper._tryApplyLocalFallback()
 		return false
 	end
 
+	pg.global.sdkManager:reportLoadingStep("login_server_list", "", {
+		source = "local_fallback"
+	})
+
 	return ServerListHelper._finishPullSuccess({
 		serverGroupData = serverGroupData
 	})
@@ -290,6 +314,11 @@ function ServerListHelper._finishPullSuccess(result)
 
 		ClientRepo.ServerGroupDataOnline = oldServerGroupDataOnline
 
+		pg.global.sdkManager:reportLoadingStep("login_server_list", "failed", {
+			source = "apply_list",
+			reason = "directory_missing"
+		})
+
 		return false, ServerListHelper._buildPullError("serverGroup", "data", tostring(dirKey))
 	end
 
@@ -297,6 +326,11 @@ function ServerListHelper._finishPullSuccess(result)
 		logger:error("ServerListHelper serverGroup data error: localDirData is empty, %s, %s, %s, %s", ClientConfigServerGroup, ClientConfigLuaReview, ClientConst.OPEN_MIRROR_SERVER, inspect(dirConf))
 
 		ClientRepo.ServerGroupDataOnline = oldServerGroupDataOnline
+
+		pg.global.sdkManager:reportLoadingStep("login_server_list", "failed", {
+			source = "apply_list",
+			reason = "directory_empty"
+		})
 
 		return false, ServerListHelper._buildPullError("serverGroup", "empty", tostring(dirKey))
 	end
@@ -318,6 +352,12 @@ function ServerListHelper._recordPullFailure(seq, source, errInfo)
 	if pending[doneKey] then
 		return
 	end
+
+	pg.global.sdkManager:finishLoadingStep(source == "main" and pending.biMain or pending.biBackup, "failed", {
+		reason = errInfo.category,
+		error_source = source,
+		error_code = errInfo.detail
+	})
 
 	pending[doneKey] = true
 	pending.errors[#pending.errors + 1] = errInfo
@@ -403,6 +443,10 @@ end
 
 function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 	if not ClientRepo.confJson.enableOnlineServerList then
+		pg.global.sdkManager:reportLoadingStep("login_server_list", "skipped", {
+			reason = "online_list_disabled"
+		})
+
 		if _G_IsDebugMode then
 			local dirConf = ClientUtils.getDirConf()
 
@@ -416,6 +460,11 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 
 	if ServerListHelper._pendingPull ~= nil then
 		if not force then
+			pg.global.sdkManager:reportLoadingStep("login_server_list", "waiting", {
+				reason = "existing_round",
+				request_seq = ServerListHelper._pendingPull.seq
+			})
+
 			if onFailure ~= nil then
 				ServerListHelper._pendingPull.onFailure = onFailure
 			end
@@ -425,6 +474,12 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 
 		local stalePending = ServerListHelper._pendingPull
 
+		pg.global.sdkManager:finishLoadingStep(stalePending.biMain, "cancel", {
+			reason = "force_restart"
+		})
+		pg.global.sdkManager:finishLoadingStep(stalePending.biBackup, "cancel", {
+			reason = "force_restart"
+		})
 		ServerListHelper._cancelPullDeadline(stalePending)
 
 		ServerListHelper._pendingPull = nil
@@ -455,7 +510,12 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 		seq = seq,
 		errors = {},
 		onFailure = onFailure,
-		isPrefetch = isPrefetch == true
+		isPrefetch = isPrefetch == true,
+		biMain = pg.global.sdkManager:beginLoadingStep("login_server_list", {
+			source = "main",
+			request_seq = seq,
+			is_prefetch = isPrefetch == true
+		})
 	}
 	ServerListHelper._pendingPull.deadlineTimer = TimerManager.addTimer(ServerListRoundTimeout, function()
 		ServerListHelper._onPullDeadline(seq)
@@ -476,6 +536,12 @@ function ServerListHelper._requestServerList(force, onFailure, isPrefetch)
 	end
 
 	if ServerListHelper._isCurrentPull(seq) then
+		ServerListHelper._pendingPull.biBackup = pg.global.sdkManager:beginLoadingStep("login_server_list", {
+			source = "backup",
+			request_seq = seq,
+			is_prefetch = isPrefetch == true
+		})
+
 		local proxyVolc = HttpClientProxy()
 		local serverlistHost = ClientConst.SERVER_LIST.CN_HOST_BACKUP
 

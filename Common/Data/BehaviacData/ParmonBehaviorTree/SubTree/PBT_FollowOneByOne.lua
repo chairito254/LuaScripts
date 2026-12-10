@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FollowOneByOne.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FollowOneByOne.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_FollowOneByOne = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_FollowOneByOne",
 		version = 14,
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_FollowOneByOne",
 		properties = {},
 		pars = {
 			{
+				const = 0,
+				type = "int",
 				name = "tFollowEntActorID",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
-				name = "tFollowStopDist",
 				const = 2,
-				value = "2",
-				type = "float"
+				type = "float",
+				name = "tFollowStopDist",
+				value = "2"
 			},
 			{
-				name = "tStartFollowDist",
 				const = 0,
-				value = "0",
-				type = "float"
+				type = "float",
+				name = "tStartFollowDist",
+				value = "0"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatTeam.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Chat\\ImpChatTeam.lua
 
 local ChatSystem = require("GameApp.Chat.ChatSystem")
 local Const = require("Common.Const.Const")
@@ -12,7 +12,7 @@ local Time = require("Core.Common.Time")
 local FuncIdConfigData = require("Data.func_index_config_data")
 local EntityManager = require("Core.Common.EntityManager")
 local ClientUtils = require("Utils.ClientUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
@@ -181,8 +181,8 @@ function ChatSystem:recvTeamInvite(uid, inviterInfo, dungeonSceneId, hardLv)
 	end
 
 	local extraParam = {
-		type = 0,
 		tIndex = 1,
+		type = 0,
 		funcName = Const.FUNCTION_NAME.TEAM
 	}
 
@@ -354,8 +354,8 @@ function ChatSystem:recvEnterWorldRequest(uid, playerInfo)
 	local autoAcceptType = Const.FriendshipPermissionType.EnterWorldAutoAccept
 	local autoAcceptEnabled = pg.me:isFriendFuncEnabled(uid, autoAcceptType)
 	local extraParam = {
-		type = 2,
 		tIndex = 1,
+		type = 2,
 		funcName = Const.FUNCTION_NAME.TEAM
 	}
 
@@ -385,8 +385,8 @@ function ChatSystem:recvEnterWorldInvite(uid, playerInfo, inviteWorldParams)
 		end
 
 		extraParam = {
-			type = 4,
 			tIndex = 1,
+			type = 4,
 			funcName = Const.FUNCTION_NAME.TEAM
 		}
 	end
@@ -428,8 +428,8 @@ function ChatSystem:receiveApplyTeamDungeon(dungeonSceneId)
 	end, function()
 		return
 	end, {
-		tIndex = 1,
 		type = 0,
+		tIndex = 1,
 		dungeonSceneId = dungeonSceneId,
 		funcName = Const.FUNCTION_NAME.TEAM
 	})
@@ -533,8 +533,8 @@ function ChatSystem:recvRequireSpaceFollow(playerId)
 			pg.me:refuseSpaceFollow(playerId, ClientConst.FriendInteractType.Require)
 			self:handleTopLogoFriendInteract(playerId, false, ClientConst.FriendInteractType.Require)
 		end, {
-			type = 0,
 			tIndex = 1,
+			type = 0,
 			overrideTitleText = pg.getGameString("ENTER_FOLLOW_TEXT")
 		})
 	end)
@@ -565,8 +565,8 @@ function ChatSystem:recvInviteSpaceFollow(playerId)
 			pg.me:refuseSpaceFollow(playerId, ClientConst.FriendInteractType.Invite)
 			self:handleTopLogoFriendInteract(playerId, false, ClientConst.FriendInteractType.Invite)
 		end, {
-			type = 0,
 			tIndex = 1,
+			type = 0,
 			overrideTitleText = pg.getGameString("ENTER_FOLLOW_TEXT")
 		})
 	end)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncGazeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncGazeComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -21,14 +21,14 @@ local BUTTON_PRESSED_PAGE = 1
 local BUTTON_FOCUS_PAGE = 3
 local BUTTON_NORMAL_PAGE = 0
 local TabType = {
-	Npc = 3,
 	Pet = 2,
-	Player = 1
+	Player = 1,
+	Npc = 3
 }
 local GazeType = {
-	Manual = 3,
 	Camera = 2,
-	Normal = 1
+	Normal = 1,
+	Manual = 3
 }
 local TabList = {
 	{
@@ -83,11 +83,23 @@ function PhotoFuncGazeComponent:findObjects()
 end
 
 function PhotoFuncGazeComponent:initView()
+	self.musicianPerformanceBlocked = self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.Gaze)
+
+	if self.musicianPerformanceBlocked then
+		return
+	end
+
 	self:initGaze()
 	self:initGamepad()
 end
 
 function PhotoFuncGazeComponent:onDestroy()
+	if self.musicianPerformanceBlocked then
+		UIComponent.onDestroy(self)
+
+		return
+	end
+
 	self:setGamepadDragVisual(false)
 	self:setDragFocusConsoleState(false)
 
@@ -113,6 +125,18 @@ function PhotoFuncGazeComponent:onDestroy()
 
 	if myCurPet then
 		self:petNormalGazeOnClick(myCurPet)
+	end
+
+	if not self.ctrl.getStudioUid then
+		for id, gazeType in pairs(self.petGazeType) do
+			if gazeType == GazeType.Camera then
+				local pet = pg.getEntity(id)
+
+				if pet and not pet.isDestroyed then
+					self:petNormalGazeOnClick(pet)
+				end
+			end
+		end
 	end
 
 	for _, entity in ipairs(self.npcEntities) do
@@ -445,6 +469,10 @@ function PhotoFuncGazeComponent:canControlPetGaze(entity)
 end
 
 function PhotoFuncGazeComponent:refreshUI()
+	if self.musicianPerformanceBlocked then
+		return
+	end
+
 	if not self.haveRefreshed then
 		self.listFirstUList:SetList(self.hideNpcGaze and TabListWithoutNpc or TabList)
 		self.listFirstUList:DeselectAll()
@@ -482,7 +510,12 @@ function PhotoFuncGazeComponent:refreshUI()
 end
 
 function PhotoFuncGazeComponent:applyPreset(preset)
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.Gaze) then
+		return
+	end
+
 	self.hasAppliedPreset = true
+	self.playerManualGazeApplyToken = nil
 	self.petManualGazeApplyToken = {}
 
 	if self.npcGazeApplyTimer then
@@ -516,25 +549,7 @@ function PhotoFuncGazeComponent:applyPreset(preset)
 		self:playerCameraGazeOnClick()
 	elseif self.defaultPlayerGazeType == GazeType.Manual then
 		self:playerManualGazeOnClick()
-
-		local gazePos = preset.gazePos
-
-		if gazePos then
-			self.playerLookAtPos = Vector3.New(gazePos.x, gazePos.y, gazePos.z)
-
-			self.ctrl:getSelfEntity():lookAtPos(self.playerLookAtPos, false)
-
-			local camera = self.ctrl:getPhotoCameraMode().cameraMode:GetPhotoCamera()
-
-			if not IsNil(camera) then
-				local screenPos = camera:WorldToScreenPoint(self.playerLookAtPos)
-				local uiPos = UIUtils.ScreenPointToUIPoint(self.btnDragUButton.transform, screenPos)
-
-				self.btnDragUButton.transform.position = uiPos
-
-				Vector3.Copy(self.playerGazePos, uiPos)
-			end
-		end
+		self:applyPlayerManualGaze(preset)
 	end
 
 	if self.defaultNpcGazeType == GazeType.Normal then
@@ -656,7 +671,32 @@ function PhotoFuncGazeComponent:savePlayerToPreset(preset)
 end
 
 function PhotoFuncGazeComponent:saveToPreset(preset)
+	local isBlocked = self.musicianPerformanceBlocked or self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.Gaze)
+
+	if isBlocked then
+		return
+	end
+
 	self:savePlayerToPreset(preset)
+
+	if not self.ctrl.getStudioUid then
+		preset.gazeScreenPos = nil
+
+		if preset.gazePos and Screen.width > 0 and Screen.height > 0 then
+			local camera = self.ctrl:getPhotoCameraMode().cameraMode:GetPhotoCamera()
+
+			if not IsNil(camera) then
+				local screenPos = camera:WorldToScreenPoint(self.playerLookAtPos)
+
+				if screenPos.z > 0 and screenPos.x >= 0 and screenPos.x <= Screen.width and screenPos.y >= 0 and screenPos.y <= Screen.height then
+					preset.gazeScreenPos = {
+						x = screenPos.x / Screen.width,
+						y = screenPos.y / Screen.height
+					}
+				end
+			end
+		end
+	end
 
 	preset.npcGazeType = self.curNpcGazeType
 
@@ -726,6 +766,8 @@ end
 function PhotoFuncGazeComponent:updateLookAt()
 	if self.curTabType == TabType.Player then
 		if self.curPlayerGazeType == GazeType.Manual then
+			self.playerManualGazeApplyToken = nil
+
 			local selfEntity = self.ctrl:getSelfEntity()
 			local screenPos = UIUtils.WorldToScreenPoint(self.playerGazePos)
 			local worldPos = self.ctrl:getPhotoCameraMode():getLookAtPos(screenPos.x, screenPos.y, selfEntity)
@@ -777,6 +819,7 @@ function PhotoFuncGazeComponent:updateNpcLookAt()
 end
 
 function PhotoFuncGazeComponent:playerNormalGazeOnClick()
+	self.playerManualGazeApplyToken = nil
 	self.curPlayerGazeType = GazeType.Normal
 
 	self.btnDragUButton:SetActive(false)
@@ -784,12 +827,42 @@ function PhotoFuncGazeComponent:playerNormalGazeOnClick()
 	self.ctrl:getSelfEntity():cancelLookAtRole(0.5)
 end
 
+function PhotoFuncGazeComponent:tryLookAtPhotoCamera(entity)
+	if self.ctrl.getStudioUid or not entity.canModelLookAt or IsNil(entity.simpleIKComp) then
+		return false
+	end
+
+	local camera = self.ctrl:getPhotoCameraMode().cameraMode:GetPhotoCamera()
+
+	if IsNil(camera) then
+		return false
+	end
+
+	entity:lookAtCamera(camera, true)
+
+	return true
+end
+
 function PhotoFuncGazeComponent:playerCameraGazeOnClick()
+	local wasManual = self.curPlayerGazeType == GazeType.Manual
+
+	self.playerManualGazeApplyToken = nil
 	self.curPlayerGazeType = GazeType.Camera
 
 	self.btnDragUButton:SetActive(false)
-	self.ctrl:getSelfEntity():cancelLookAtRole()
-	self.ctrl:getPhotoCameraMode():setEnableCameraLookAt(true, self.ctrl:getSelfEntity())
+
+	local entity = self.ctrl:getSelfEntity()
+
+	if not self:tryLookAtPhotoCamera(entity) then
+		local mode = self.ctrl:getPhotoCameraMode()
+		local keepManualGaze = wasManual and self.ctrl.getStudioUid and not IsNil(mode.renderCamera) and entity.lookAtCamera and entity.canModelLookAt and not IsNil(entity.simpleIKComp)
+
+		if not keepManualGaze then
+			entity:cancelLookAtRole()
+		end
+
+		mode:setEnableCameraLookAt(true, entity)
+	end
 end
 
 function PhotoFuncGazeComponent:playerManualGazeOnClick()
@@ -797,6 +870,55 @@ function PhotoFuncGazeComponent:playerManualGazeOnClick()
 
 	self.btnDragUButton:SetActive(true)
 	self.ctrl:getSelfEntity():cancelLookAtRole()
+end
+
+function PhotoFuncGazeComponent:applyPlayerManualGaze(preset)
+	local entity = self.ctrl:getSelfEntity()
+	local gazePos = preset.gazePos
+	local worldPos = gazePos and Vector3.New(gazePos.x, gazePos.y, gazePos.z)
+	local screenPos = not self.ctrl.getStudioUid and type(preset) == "table" and preset.gazeScreenPos
+
+	if not Utils.isTable(screenPos) or type(screenPos.x) ~= "number" or type(screenPos.y) ~= "number" or not (screenPos.x >= 0) or not (screenPos.x <= 1) or not (screenPos.y >= 0) or not (screenPos.y <= 1) then
+		screenPos = nil
+	end
+
+	local playerPos = not self.ctrl.getStudioUid and preset.playerPos
+
+	if worldPos and playerPos then
+		local x, y, z = entity.eModel:GetPositionAgentPosEx()
+
+		worldPos = Vector3.New(worldPos.x - playerPos.x + x, worldPos.y - playerPos.y + y, worldPos.z - playerPos.z + z)
+	end
+
+	local token = {}
+
+	self.playerManualGazeApplyToken = token
+
+	local function applyGaze()
+		if self.playerManualGazeApplyToken ~= token or entity.isDestroyed or self.ctrl:getSelfEntity() ~= entity or self.curPlayerGazeType ~= GazeType.Manual then
+			return
+		end
+
+		local targetPos = worldPos
+
+		if screenPos then
+			targetPos = self.ctrl:getPhotoCameraMode():getLookAtPos(screenPos.x * Screen.width, screenPos.y * Screen.height, entity)
+		end
+
+		if targetPos then
+			self.playerLookAtPos = Vector3.New(targetPos.x, targetPos.y, targetPos.z)
+
+			entity:lookAtPos(self.playerLookAtPos, false)
+			Vector3.Copy(self.playerGazePos, self:getGazeUIPos(screenPos, self.playerLookAtPos))
+			self:refreshDragBtn(true)
+		end
+	end
+
+	if playerPos or screenPos then
+		self:startTimer(applyGaze, 0.3)
+	else
+		applyGaze()
+	end
 end
 
 function PhotoFuncGazeComponent:petNormalGazeOnClick(entity)
@@ -820,39 +942,41 @@ function PhotoFuncGazeComponent:petNormalGazeOnClick(entity)
 	entity:cancelLookAtRole(0.5)
 end
 
+function PhotoFuncGazeComponent:onPetPlaced(entity)
+	local gazeType = self.petGazeType[entity.id]
+
+	if not gazeType or gazeType == GazeType.Camera then
+		self:petCameraGazeOnClick(entity)
+	end
+end
+
 function PhotoFuncGazeComponent:petCameraGazeOnClick(entity)
 	if not entity or entity.isDestroyed then
-		return
-	end
-
-	if self.petGazeType[entity.id] == GazeType.Camera then
 		return
 	end
 
 	self.petManualGazeApplyToken[entity.id] = nil
 	self.petGazeType[entity.id] = GazeType.Camera
 
-	pcall(function()
-		entity:cancelLookAtRole()
-	end)
+	if self:tryLookAtPhotoCamera(entity) then
+		return
+	end
+
+	entity:cancelLookAtRole()
 
 	local photoCameraMode = self.ctrl:getPhotoCameraMode()
 
 	if photoCameraMode then
-		pcall(function()
-			photoCameraMode:setEnableCameraLookAt(true, entity)
-		end)
+		photoCameraMode:setEnableCameraLookAt(true, entity)
 	end
 
-	pcall(function()
-		entity:addEModelComponent(Const.COMPONENT_INDEX_IK)
+	entity:addEModelComponent(Const.COMPONENT_INDEX_IK)
 
-		local lookAtComponent = entity.eModel.ikLookAtComponent
+	local lookAtComponent = entity.eModel.ikLookAtComponent
 
-		if not IsNil(lookAtComponent) then
-			entity.eModel:EnableRigComponent(Const.COMPONENT_INDEX_IK, lookAtComponent, true)
-		end
-	end)
+	if not IsNil(lookAtComponent) then
+		entity.eModel:EnableRigComponent(Const.COMPONENT_INDEX_IK, lookAtComponent, true)
+	end
 end
 
 function PhotoFuncGazeComponent:petManualGazeOnClick(entity)
@@ -860,7 +984,9 @@ function PhotoFuncGazeComponent:petManualGazeOnClick(entity)
 		return false
 	end
 
-	if self.petGazeType[entity.id] == GazeType.Manual then
+	local previousGaze = self.petGazeType[entity.id]
+
+	if previousGaze == GazeType.Manual then
 		return true
 	end
 
@@ -868,11 +994,13 @@ function PhotoFuncGazeComponent:petManualGazeOnClick(entity)
 
 	self.btnDragUButton:SetActive(true)
 
-	local success = pcall(function()
-		entity:cancelLookAtRole()
-	end)
+	if self.ctrl.getStudioUid and previousGaze == GazeType.Camera then
+		return true
+	end
 
-	return success
+	entity:cancelLookAtRole()
+
+	return true
 end
 
 function PhotoFuncGazeComponent:applyPetManualGaze(entity, worldPos, gazeScreenPos)
@@ -897,15 +1025,13 @@ function PhotoFuncGazeComponent:applyPetManualGaze(entity, worldPos, gazeScreenP
 			targetPos = self.ctrl:getPhotoCameraMode():getLookAtPos(gazeScreenPos.x * Screen.width, gazeScreenPos.y * Screen.height, entity)
 		end
 
-		pcall(function()
-			entity:cancelLookAtRole()
+		entity:cancelLookAtRole()
 
-			if targetPos then
-				entity:lookAtPos(targetPos, false)
+		if targetPos then
+			entity:lookAtPos(targetPos, false)
 
-				self.petLookAtPos[entityId] = Vector3.New(targetPos.x, targetPos.y, targetPos.z)
-			end
-		end)
+			self.petLookAtPos[entityId] = Vector3.New(targetPos.x, targetPos.y, targetPos.z)
+		end
 	end
 
 	if gazeScreenPos then
@@ -915,7 +1041,7 @@ function PhotoFuncGazeComponent:applyPetManualGaze(entity, worldPos, gazeScreenP
 	end
 end
 
-function PhotoFuncGazeComponent:getPetGazeUIPos(gazeScreenPos, worldPos)
+function PhotoFuncGazeComponent:getGazeUIPos(gazeScreenPos, worldPos)
 	local screenPos = Vector3.New(Screen.width * 0.5, Screen.height * 0.5, 0)
 
 	if gazeScreenPos then
@@ -999,7 +1125,7 @@ function PhotoFuncGazeComponent:applyStudioPetGaze(entity, gazeType, gazePos, ga
 		end
 
 		self.petLookAtPos[entity.id] = worldPos
-		self.petGazePos[entity.id] = self:getPetGazeUIPos(normalized, worldPos)
+		self.petGazePos[entity.id] = self:getGazeUIPos(normalized, worldPos)
 
 		if worldPos or normalized then
 			self:applyPetManualGaze(entity, worldPos, normalized)
@@ -1187,7 +1313,7 @@ function PhotoFuncGazeComponent:refreshDragBtn(skipUpdateLookAt)
 			if type == GazeType.Manual and self:canControlPetGaze(entity) then
 				self.manualCount = self.manualCount + 1
 				self.manualPetId = self.manualPetId or id
-				self.petGazePos[id] = self:getPetGazeUIPos(self.petGazeScreenPos[id], self.petLookAtPos[id])
+				self.petGazePos[id] = self:getGazeUIPos(self.petGazeScreenPos[id], self.petLookAtPos[id])
 			end
 		end
 

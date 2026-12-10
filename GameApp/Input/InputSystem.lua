@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\InputSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\InputSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,6 +16,10 @@ local TimerManager = require("Core.Timer.TimerManager")
 local ClientUtils = require("Utils.ClientUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local SysConfigData = require("Data.sys_config_data")
+local EventConst = require("Common.Const.EventConst")
+local CharacterStateConst = require("Common.Const.CharacterStateConst")
+local Ps5FlightControl = require("GameApp.Input.Ps5FlightControl")
+local Const = require("Common.Const.Const")
 local InputSystem = Class.LightClass("InputSystem", SystemBase)
 local InputDeviceType = CS.FunPlus.WorldX.Manager.InputDeviceType
 local GAMEPAD_SELECTED_STATE_FOCUS_LISTENER = "InputSystem_GamepadSelectedStateFocusVfx"
@@ -26,14 +30,14 @@ local PLAYER_ACTION_MAP = "Player"
 local PLAYER_JUMP_ACTION_NAME = "Jump"
 local GAMEPAD_SELECTED_STATE_EFFECT_MAX_RETRY_FRAMES = 30
 local GAMEPAD_SELECTED_STATE_EFFECT_NAMES = {
+	UI_Com_SelectedState_Hexagon_Thin = true,
+	UI_Com_SelectedState_Hexagon = true,
 	UI_Com_SelectedState_Circle = true,
 	UI_Com_SelectedState_Round = true,
 	UI_Com_SelectedState_Round24 = true,
 	UI_Com_SelectedState_Round64 = true,
 	UI_Com_SelectedState_Round48 = true,
-	UI_Com_SelectedState_Round32 = true,
-	UI_Com_SelectedState_Hexagon_Thin = true,
-	UI_Com_SelectedState_Hexagon = true
+	UI_Com_SelectedState_Round32 = true
 }
 
 local function isGamepadSelectedStateEffectName(objectName)
@@ -110,6 +114,7 @@ function InputSystem:onInit()
 	self.blockInputData = {}
 	self.shortcutKeyCdBypassCounts = {}
 	self.moveHandlers = {}
+	self.ballDriveInputEnabled = false
 	self.isBlockInput = false
 	self.enableViewControlGyro = false
 	self.viewControlDisableTime = -1
@@ -154,17 +159,39 @@ function InputSystem:refreshTempInput()
 	self:setInputMapEnabled(hotkeyConst.INPUT_MAP_ACTION.Temp, Utils.enableClientUseGm(pg.me), hotkeyConst.INPUT_BLOCK_FLAG.System)
 end
 
+function InputSystem:clearPs5FlightSceneInput()
+	if self.ps5FlightControl then
+		self.ps5FlightControl:clear()
+	end
+
+	self.ps5FlightMotionFollowHandled = false
+end
+
+function InputSystem:onSceneUnloaded()
+	self:clearPs5FlightSceneInput()
+end
+
+function InputSystem:onSceneLoaded()
+	self:clearPs5FlightSceneInput()
+end
+
 function InputSystem:onClear()
+	self:clearPs5FlightSceneInput()
+
 	self.stopFlyConsumedFrame = nil
 
 	self:clearShortcutKeyCdBypasses()
 	pg.global.inputMgr:ClearAllInputFlag()
+	self:enableBallDriveInput(false)
 	self:refreshTempInput()
 end
 
 function InputSystem:onDestroy()
+	self:clearPs5FlightSceneInput()
+
 	self.stopFlyConsumedFrame = nil
 
+	pg.global.inputMgr:SetPreserveBlockedMoveAxis(false)
 	self:clearShortcutKeyCdBypasses()
 
 	if self.gamepadSelectedStateFocusEffectFrameId then
@@ -365,6 +392,10 @@ function InputSystem:setViewAxisByFrameDeltaPixel(pixelDeltaX, pixelDeltaY)
 	return self:setViewAxisByDeltaPixel(pixelDeltaX * dragScale, pixelDeltaY * dragScale, UnityTime.unscaledDeltaTime)
 end
 
+function InputSystem:setMoveAxis(x, y, z)
+	pg.global.inputMgr:SetMoveAxis(x, y, z)
+end
+
 function InputSystem:handleMoveEvent(x, y, z)
 	self:onHandleMove(x, y, z)
 end
@@ -381,14 +412,122 @@ function InputSystem:onHandleMove(x, y, z)
 	local pawn = controller and controller.pawn
 
 	if pawn and pawn.inConfuse and pawn:inConfuse() then
+		self.ps5FlightMotionFollowHandled = true
+
 		return
 	end
 
 	local followHandled = controller and controller.tryHandleMultiPetFollowInput and controller:tryHandleMultiPetFollowInput()
 
+	self.ps5FlightMotionFollowHandled = followHandled and true or false
+
 	if controller ~= nil and not followHandled then
 		controller:onHandleMove(x, y, z)
 	end
+end
+
+function InputSystem:isPs5FlightMotionPlatformAvailable()
+	if UNITY_PS5 then
+		return true
+	end
+
+	return CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.WindowsEditor and self:getCurDeviceType() == InputDeviceType.PSPad
+end
+
+function InputSystem:isPs5FlightMotionEnabled()
+	local editorWindows = UNITY_EDITOR and CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.WindowsEditor
+
+	if not editorWindows and (not self:isPs5FlightMotionPlatformAvailable() or not self:isUsingGamepad()) or not pg.game or not pg.game.setting or not pg.game.setting:getPS5FlightGyroEnabled() or self.isBlockInput or not self:isCursorActMode() or Time.timeScale <= 0 then
+		return false
+	end
+
+	local input = pg.global and pg.global.inputMgr
+
+	if not input or input.blockDownEvent or input.blockDownNoneUIEvent or input.blockDownEventWithWhiteList or input.isInputText then
+		return false
+	end
+
+	local controller = pg.game.controller
+	local pawn = controller and controller.pawn
+
+	if not pawn or pawn ~= pg.pawn or pawn.isDestroyed or not pawn.eModel or not controller.curController or controller.curController.pawn ~= pawn then
+		return false
+	end
+
+	if self.ps5FlightMotionFollowHandled or pawn.inConfuse and pawn:inConfuse() then
+		return false
+	end
+
+	local autoCast = controller.autoCastController
+
+	if autoCast and autoCast.autoCastInfo and next(autoCast.autoCastInfo) then
+		return false
+	end
+
+	if not pawn.characterState or not CharacterStateConst.isChildOfState(pawn.characterState, CharacterStateConst.FLYING) then
+		return false
+	end
+
+	local scene = pg.global.scene
+
+	return scene ~= nil and scene.curScene ~= nil and scene.curSpace ~= nil and scene.isSceneReady == true and scene.waitLoadAddedSceneId == nil and scene.waitLoadSeamlessSceneId == nil and not scene.deferSceneReveal and not scene.sceneRevealFrameCb and pg.game.loading ~= nil and pg.game.loading:isFinished()
+end
+
+function InputSystem:ps5FlightAngleRecovered()
+	if self.ps5FlightControl then
+		self.ps5FlightControl:armAngleRecovery()
+	end
+end
+
+local function getPlaneOrbit(input)
+	local camera = pg.game.camera
+	local group = camera and camera.playerCameraMode
+	local mode = group and group.cameraMode
+
+	if not mode or not mode.enableInput or not group:isTop() or (not group.defaultCamera or not group.defaultCamera:isTop()) and (not group.flyCamera or not group.flyCamera:isTop()) or camera:isCameraAnimActive() or not input:checkEnableViewControl() then
+		return nil
+	end
+
+	local x, y = pg.global.inputMgr:GetViewAxisEx()
+
+	return mode.cameraController, math.abs(x) > 0.001 or math.abs(y) > 0.001
+end
+
+function InputSystem:handlePs5FlightMotion(valid, turn, vertical, dt, canRotate, cameraYaw, pitchUpDegrees)
+	if not self.ps5FlightControl then
+		self.ps5FlightControl = Ps5FlightControl.new(Const.COMPONENT_INDEX_CHARACETER_CONTROLLER)
+	end
+
+	local control = self.ps5FlightControl
+
+	if not valid or not self:isPs5FlightMotionEnabled() then
+		control:clear()
+
+		return
+	end
+
+	local pawn = pg.game.controller.pawn
+
+	if not pawn.setPs5FlightMotionVertical or type(cameraYaw) ~= "number" then
+		control:clear()
+
+		return
+	end
+
+	local setting = pg.game.setting
+	local axis = pg.game.controller.moveAxis
+	local mode = setting:getPS5FlightGyroMode()
+	local orbit, manualLook
+
+	if mode == 2 and canRotate then
+		orbit, manualLook = getPlaneOrbit(self)
+	end
+
+	if setting:getPS5FlightGyroInvertTurn() then
+		turn = -turn
+	end
+
+	control:update(pawn, true, turn, vertical, axis and axis[1] or 0, axis and axis[2] or 0, math.min(dt, Time.deltaTime), cameraYaw, canRotate, mode, orbit, pitchUpDegrees, manualLook)
 end
 
 function InputSystem:handleZoom(zoomDelta, context)
@@ -499,12 +638,8 @@ function InputSystem:setAllInputMapEnabled(enable, flag)
 	end
 end
 
-function InputSystem:handleActionTriggered(inputInfo)
-	local actionMapName = inputInfo.actionMapName
-	local actionName = inputInfo.actionName
-	local phase = inputInfo.phase
-
-	if self:isStopFlyJumpConsumed(actionMapName, actionName, phase) then
+function InputSystem:handleActionTriggered(inputInfo, actionMapName, actionName, phaseId, blocked, x, y)
+	if self:isStopFlyJumpConsumed(actionMapName, actionName, phaseId) then
 		inputInfo.handled = true
 
 		return false
@@ -514,37 +649,33 @@ function InputSystem:handleActionTriggered(inputInfo)
 	local processor = self:getInputMapProcessor(actionMapName)
 
 	if processor ~= nil then
-		ret = processor:handleActionTriggered(inputInfo, actionName, phase)
+		ret = processor:handleActionTriggered(inputInfo, actionName, phaseId, blocked, x, y)
 	end
 
 	return ret
 end
 
-function InputSystem:onActionTriggeredFinished(inputInfo, needPass)
-	local actionMapName = inputInfo.actionMapName
-	local actionName = inputInfo.actionName
-	local phase = inputInfo.phase
-	local handled = inputInfo.handled
-
-	if actionMapName == STOP_FLY_ACTION_MAP and actionName == STOP_FLY_ACTION_NAME and phase == "Performed" and (not needPass or handled) and self:isUsingGamepad() then
+function InputSystem:onActionTriggeredFinished(actionMapName, actionName, phaseId, handled, needPass)
+	if actionMapName == STOP_FLY_ACTION_MAP and actionName == STOP_FLY_ACTION_NAME and phaseId == hotkeyConst.INPUT_PHASE_ID.Performed and (not needPass or handled) and self:isUsingGamepad() then
 		self.stopFlyConsumedFrame = CS.UnityEngine.Time.frameCount
 	end
 
-	if self:isStopFlyJumpConsumed(actionMapName, actionName, phase) then
+	if self:isStopFlyJumpConsumed(actionMapName, actionName, phaseId) then
 		self.stopFlyConsumedFrame = nil
 
 		return
 	end
 
-	if (not needPass or handled) and phase == "Performed" then
+	if (not needPass or handled) and phaseId == hotkeyConst.INPUT_PHASE_ID.Performed then
 		facade:SendMessageCommand(MessageName.INPUT_ACTION_TRIGGERED, {
-			inputInfo = inputInfo
+			actionMapName = actionMapName,
+			actionName = actionName
 		})
 	end
 end
 
-function InputSystem:isStopFlyJumpConsumed(actionMapName, actionName, phase)
-	return actionMapName == PLAYER_ACTION_MAP and actionName == PLAYER_JUMP_ACTION_NAME and phase == "Performed" and self.stopFlyConsumedFrame == CS.UnityEngine.Time.frameCount and self:isUsingGamepad()
+function InputSystem:isStopFlyJumpConsumed(actionMapName, actionName, phaseId)
+	return actionMapName == PLAYER_ACTION_MAP and actionName == PLAYER_JUMP_ACTION_NAME and phaseId == hotkeyConst.INPUT_PHASE_ID.Performed and self.stopFlyConsumedFrame == CS.UnityEngine.Time.frameCount and self:isUsingGamepad()
 end
 
 function InputSystem:getInputMapProcessor(mapName)
@@ -654,10 +785,26 @@ function InputSystem:enableHudInput(enable, flag)
 end
 
 function InputSystem:enableBallDriveInput(enable)
+	local changed = self.ballDriveInputEnabled ~= enable
+
+	self.ballDriveInputEnabled = enable
+
 	local blockKey = hotkeyConst.INPUT_BLOCK_FLAG.BallDrive
 
 	self:enablePlayerInput(not enable, blockKey)
 	self:setInputMapEnabled(hotkeyConst.INPUT_MAP_ACTION_KEY.BallDrive, enable, blockKey)
+
+	if changed then
+		local mobileOperate = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HUD_MOBILE_OPERATE)
+
+		if mobileOperate and mobileOperate.moveJoyStick then
+			mobileOperate.moveJoyStick:onBallDriveInputChanged()
+		end
+
+		if not enable then
+			pg.global.eventEmitter:emit(EventConst.BALL_DRIVE_MOVE, 0, 0)
+		end
+	end
 end
 
 function InputSystem:enablePhotoInput(enable, flag)
@@ -800,6 +947,8 @@ function InputSystem:IsBlockEvent()
 end
 
 function InputSystem:setBlockEventWithWhiteList(key, isBlock, whiteList)
+	local wasBlocked = self.blockEventWithWhiteListData[key] == true
+
 	if isBlock then
 		self.blockEventWithWhiteListData[key] = isBlock
 
@@ -814,6 +963,14 @@ function InputSystem:setBlockEventWithWhiteList(key, isBlock, whiteList)
 		pg.global.inputMgr.blockDownEventWithWhiteList = true
 	else
 		pg.global.inputMgr.blockDownEventWithWhiteList = false
+	end
+
+	if key == ClientConst.BlockNoneUIEventKey.Ultimate and wasBlocked ~= ToBool(isBlock) then
+		pg.global.inputMgr:SetPreserveBlockedMoveAxis(isBlock)
+
+		if isBlock then
+			self:handleMoveEvent(0, 0, 0)
+		end
 	end
 end
 
@@ -1138,7 +1295,14 @@ function InputSystem:applyMobileGamepadLayoutSetting(value)
 	pg.global.inputMgr:SetBlockGamepadByTouchLayout(blocked)
 end
 
-function InputSystem:onGamepadConnectionChanged()
+function InputSystem:onGamepadConnectionChanged(hasDualSense, rumbleDeviceType)
+	self.rumbleDeviceType = rumbleDeviceType
+
+	self:applyRumbleDeviceRatio()
+
+	local hasGamepad = rumbleDeviceType ~= nil and rumbleDeviceType ~= InputDeviceType.NoDevice
+
+	pg.game.setting:onRumbleGamepadChanged(hasDualSense, hasGamepad)
 	facade:SendMessageCommand(MessageName.INPUT_GAMEPAD_CONNECTION_CHANGED)
 end
 
@@ -1152,12 +1316,14 @@ function InputSystem:onInputDeviceChanged(deviceType)
 	self:refreshCombineKeyWaitKeys()
 	self:refreshCursorState()
 	self:rebindGamepadManualPlaceholders(deviceType)
-	self:applyRumbleDeviceRatio(deviceType)
 
 	local wasRunMobile = pg.global.ui:runPlatformByMobile()
 	local targetIsMobile = pg.global.ui.uiMgr:CheckIsMobileInteract()
+	local mobileLayoutSwitch = wasRunMobile ~= targetIsMobile
+	local isGooglePc = ClientConfigPublishPlatform == "google" and ClientConfigGameChannelName == "google_en_pc"
+	local googlePcLayoutSwitch = isGooglePc and pg.global.ui:runPlatformByConsole() ~= pg.global.ui.uiMgr:CheckIsConsoleInteract()
 
-	if wasRunMobile ~= targetIsMobile then
+	if mobileLayoutSwitch or googlePcLayoutSwitch then
 		local PlatformSwitchUtils = require("Utils.PlatformSwitchUtils")
 
 		ClientConfigInputPlatform = ""
@@ -1478,6 +1644,14 @@ function InputSystem:playRumbleByName(layerId, rumbleName, skipSame)
 	return pg.global.inputMgr:PlayRumble(layerId, rumbleName, skipSame)
 end
 
+function InputSystem:playWwiseMotion(eventName)
+	if string.isNilOrEmpty(eventName) then
+		return
+	end
+
+	pg.global.inputMgr:PlayWwiseMotion(eventName)
+end
+
 function InputSystem:stopRumble(layerId, playId)
 	pg.global.inputMgr:StopRumble(layerId, playId or 0)
 end
@@ -1596,7 +1770,7 @@ function InputSystem:setGyroscopeRatio(ratio)
 end
 
 function InputSystem:initRumbleRatio()
-	pg.global.inputMgr:SetRumbleRatio(self:getRumbleRatio())
+	pg.game.setting:applyGamepadRumbleMode()
 	self:applyRumbleDeviceRatio()
 end
 
@@ -1605,12 +1779,16 @@ function InputSystem:getRumbleRatio()
 end
 
 function InputSystem:setRumbleRatio(ratio)
+	if not pg.game.setting:isDualSenseRumbleGamepad() then
+		return
+	end
+
 	pg.game.setting:setFloat("CommonRumbleRatio", ratio)
-	pg.global.inputMgr:SetRumbleRatio(ratio)
+	pg.game.setting:applyGamepadRumbleMode()
 end
 
 function InputSystem:getRumbleDeviceRatio(deviceType)
-	deviceType = deviceType or self:getCurDeviceType()
+	deviceType = deviceType or self.rumbleDeviceType or self:getCurDeviceType()
 
 	local ratio = self.rumbleDeviceRatioOverride and self.rumbleDeviceRatioOverride[deviceType]
 
@@ -1645,7 +1823,7 @@ function InputSystem:setRumbleDeviceRatio(deviceType, lowFreqRatio, highFreqRati
 		highFreqRatio or 1
 	}
 
-	if deviceType == self:getCurDeviceType() then
+	if deviceType == (self.rumbleDeviceType or self:getCurDeviceType()) then
 		self:applyRumbleDeviceRatio(deviceType)
 	end
 end
@@ -1668,12 +1846,10 @@ function InputSystem:getDefaultDeadzoneMax()
 	return pg.global.inputMgr.defaultDeadzoneMax
 end
 
-function InputSystem:cameraZoomValidCondition(inputInfo)
+function InputSystem:cameraZoomValidCondition(deltaZoom)
 	if self.lockCameraZoom then
 		return false
 	end
-
-	local _, deltaZoom = inputInfo:GetValueVec2Ex()
 
 	if pg.game.controller.lockHelper:onMouseScroll(deltaZoom) then
 		return false

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Puzzle\\PuzzleCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Puzzle\\PuzzleCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -26,8 +26,8 @@ PuzzleCtrl.messages = {
 	}
 }
 PuzzleCtrl.ModeType = {
-	["4X4"] = 1,
-	["3X3"] = 0
+	["3X3"] = 0,
+	["4X4"] = 1
 }
 PuzzleCtrl.GameType = {
 	Normal = 1
@@ -317,15 +317,32 @@ function PuzzleCtrl:showSuccessUI()
 	return
 end
 
+function PuzzleCtrl.comparePuzzleButtonsBySiblingIndex(left, right)
+	return left.transform:GetSiblingIndex() < right.transform:GetSiblingIndex()
+end
+
+function PuzzleCtrl:getPuzzleButtonInstances()
+	local isTimes3 = self.mode == PuzzleCtrl.ModeType["3X3"]
+	local prefix = isTimes3 and "times3Part" or "times4Part"
+	local count = isTimes3 and 9 or 16
+	local buttons = {}
+
+	for i = 1, count do
+		buttons[i] = self.view.objectReference:GetRefValue(prefix .. i .. "RectTransform"):GetComponent("UButton")
+	end
+
+	table.sort(buttons, PuzzleCtrl.comparePuzzleButtonsBySiblingIndex)
+
+	return buttons
+end
+
 function PuzzleCtrl:initPlayUI()
 	self.initPosCache = {}
 	self.puzzleButtonRoot = self.mode == PuzzleCtrl.ModeType["3X3"] and self.view.times3Transform or self.view.times4Transform
 
-	for i = 1, self.puzzleButtonRoot.childCount do
-		local button = self.puzzleButtonRoot:GetChild(i - 1):GetComponent("UButton")
-
+	for i, button in ipairs(self:getPuzzleButtonInstances()) do
 		if self.puzzleImgs[i] then
-			local image = button:GetChild("Bg"):GetComponent("UImage")
+			local image = button:GetComponent("ObjectReference"):GetRefValue("bgUImage")
 
 			image.forceSyncLoad = true
 			image.url = self.puzzleImgs[i]
@@ -360,11 +377,9 @@ function PuzzleCtrl:refreshPuzzle(isReset)
 	self.anim2Playing = false
 	self.puzzleButtonRoot = self.mode == PuzzleCtrl.ModeType["3X3"] and self.view.times3Transform or self.view.times4Transform
 
-	for i = 1, self.puzzleButtonRoot.childCount do
-		local button = self.puzzleButtonRoot:GetChild(i - 1):GetComponent("UButton")
-
+	for i, button in ipairs(self:getPuzzleButtonInstances()) do
 		if self.puzzleImgs[i] then
-			button:GetChild("Bg"):GetComponent("UImage").url = self.puzzleImgs[i]
+			button:GetComponent("ObjectReference"):GetRefValue("bgUImage").url = self.puzzleImgs[i]
 		end
 
 		button.gameObject.name = i
@@ -777,9 +792,10 @@ function PuzzleCtrl:tryUndoHistory()
 
 	if history ~= "" then
 		local historyDic = json.decode(history)
+		local buttons = self:getPuzzleButtonInstances()
 
 		for index, value in ipairs(historyDic.stateCache) do
-			self.puzzleButtons[index] = self.puzzleButtonRoot:GetChild(value):GetComponent("UButton")
+			self.puzzleButtons[index] = buttons[value + 1]
 			self.puzzleButtons[index].gameObject.name = index
 
 			local pos = historyDic.stateCachePos[index]

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatLogger.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\CombatLogger.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local loggerIns = LoggerManager.getLogger("Combat")
@@ -66,20 +66,18 @@ function CombatLogger.playerDebugEp(entity, ...)
 end
 
 function CombatLogger.error(...)
-	if LoggerManager.checkLogger(LoggerConst.WARN) then
-		if Switch.CombatDebug then
-			loggerIns:error(...)
+	if Switch.CombatDebug then
+		loggerIns:error(...)
 
-			return
-		end
-
-		loggerIns:warn(...)
+		return
 	end
+
+	loggerIns:debug(...)
 end
 
 function CombatLogger.warn(...)
 	if Switch.CombatDebug then
-		loggerIns:warn(...)
+		loggerIns:debug(...)
 	end
 end
 

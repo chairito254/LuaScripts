@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_WaitAndFriendlyAlert.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_WaitAndFriendlyAlert.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Node_Com_WaitAndFriendlyAlert = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_WaitAndFriendlyAlert",
 		version = 10,
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Node/PBT_Node_Com_WaitAndFriendlyAlert",
 		properties = {},
 		pars = {
 			{
+				type = "int",
 				value = "0",
 				name = "tTargetActorId",
-				const = 0,
-				type = "int"
+				const = 0
 			},
 			{
+				type = "float",
 				value = "0",
 				name = "tWaitTime",
-				const = 0,
-				type = "float"
+				const = 0
 			}
 		},
 		attachments = {},

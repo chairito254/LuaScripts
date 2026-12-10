@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetVariant\\PetVariantScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetVariant\\PetVariantScene.lua
 
 local AudioConst = require("Const.AudioConst")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -36,7 +36,7 @@ function PetVariantScene:startPlay(bindCallback, finishCallback)
 
 	self.scene = scene
 
-	return self.scene ~= nil and self.bindSucceeded
+	return self.scene ~= nil
 end
 
 function PetVariantScene:_onScenePlayed()

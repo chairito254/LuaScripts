@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetPreset\\AccessoryPetPresetCtrl.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local MessageName = require("Const.MessageName")
@@ -17,6 +17,7 @@ local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local AppearanceJewelryPetData = require("Data.appearance_jewelry_pet_data")
 local AttachPointData = require("Data.pet_appearance_point_data")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
+local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
 
 AccessoryPetPresetCtrl.messages = {
 	[AppearanceOwnershipUIUtils.CHANGED] = {
@@ -87,7 +88,9 @@ function AccessoryPetPresetCtrl:addListener()
 			self.model:setPresetName(self.selectTabBtn.dataFromUList.slot, newName, function(res)
 				self:refreshSelectPreset()
 			end)
-		end)
+		end, nil, {
+			plainTextOnly = true
+		})
 	end
 
 	function self.view.saveSuitUButton.luaClick()
@@ -137,6 +140,7 @@ function AccessoryPetPresetCtrl:addListener()
 end
 
 function AccessoryPetPresetCtrl:onDestroy()
+	PetAccessoryConfigUtils.cancel(self)
 	self:restoreCurrentWearModel()
 	UICtrl.onDestroy(self)
 	self.model:destroy()
@@ -159,9 +163,23 @@ function AccessoryPetPresetCtrl:refreshConsoleBarState()
 end
 
 function AccessoryPetPresetCtrl:onShow()
+	if PetAccessoryConfigUtils.defer(self, "show", function()
+		self:onShow()
+	end, function()
+		return not self:checkUIClosing() and self.model and self.view
+	end) then
+		self._hasRestoreWear = true
+
+		return
+	end
+
 	self._hasRestoreWear = false
 
 	PetJewelryOssCache.ensureLoaded(function()
+		if self:checkUIClosing() or not self.model or not self.view then
+			return
+		end
+
 		self:clearTryWearOnEnter()
 		self.model:initAvatarScene(self.curPetId)
 		self:refreshList()
@@ -201,7 +219,7 @@ function AccessoryPetPresetCtrl:addPetAttachWithJewelryData(entity, modelView, s
 	local attachInfo
 
 	if useOss then
-		attachInfo = PetJewelryOssCache.getSavedTransform(self.curPetId, accessoryId, nil)
+		attachInfo = PetJewelryOssCache.getSavedTransform(self.curPetId, accessoryId, slotInfo)
 	else
 		attachInfo = slotInfo
 	end
@@ -242,6 +260,12 @@ function AccessoryPetPresetCtrl:addPetAttachWithJewelryData(entity, modelView, s
 
 	if localCfg then
 		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, cfg.res, instanceId, localCfg.attachHp, localCfg.localPosition, localCfg.localRotation, Vector3.New(localCfg.scale, localCfg.scale, localCfg.scale), entity)
+		AppearanceEffectUtils.setPetAccessory(entity, slot, accessoryId, instanceId, cfg.res)
+
+		return true
+	end
+
+	if ClientModelUtils.addPetAccessoryHeightFallback(modelView.modelInfo, entity, cfg.res, instanceId) then
 		AppearanceEffectUtils.setPetAccessory(entity, slot, accessoryId, instanceId, cfg.res)
 
 		return true
@@ -342,11 +366,43 @@ function AccessoryPetPresetCtrl:refreshList()
 	tabBtn:OnClickSimulate()
 end
 
+function AccessoryPetPresetCtrl:rememberPresetPhotoFrame(suitUImage)
+	if self.presetPhotoFrameSize or not suitUImage or IsNil(suitUImage) then
+		return
+	end
+
+	local rectTransform = suitUImage.rectTransform
+	local anchorMin = rectTransform.anchorMin
+	local anchorMax = rectTransform.anchorMax
+	local stretched = math.abs(anchorMax.x - anchorMin.x) > 0.01 or math.abs(anchorMax.y - anchorMin.y) > 0.01
+	local width, height
+
+	if stretched then
+		local rect = rectTransform.rect
+
+		width, height = rect.width, rect.height
+	else
+		local parent = rectTransform.parent
+		local parentRect = parent and parent.rect
+
+		if parentRect then
+			width, height = parentRect.width, parentRect.height
+		end
+	end
+
+	if width and height and width > 1 and height > 1 then
+		self.presetPhotoFrameSize = Vector2.New(width, height)
+	end
+end
+
 function AccessoryPetPresetCtrl:onRenderPresetItem(button, index, data)
 	local objectReference = button:GetComponent("ObjectReference")
 	local rootUComponent = objectReference:GetRefValue("rootUComponent")
 	local nameUText = objectReference:GetRefValue("nameUText")
 	local suitUImage = objectReference:GetRefValue("suitUImage")
+
+	self:rememberPresetPhotoFrame(suitUImage)
+
 	local costUImage = objectReference:GetRefValue("costUImage")
 	local costUText = objectReference:GetRefValue("costUText")
 
@@ -739,7 +795,10 @@ end
 function AccessoryPetPresetCtrl:captureQuickPhoto(button, update)
 	local objectReference = button:GetComponent("ObjectReference")
 	local suitUImage = objectReference:GetRefValue("suitUImage")
-	local imageSize = suitUImage.rectTransform.rect.size
+
+	self:rememberPresetPhotoFrame(suitUImage)
+
+	local imageSize = self.presetPhotoFrameSize or suitUImage.rectTransform.rect.size
 	local view = self.view
 	local data = button.dataFromUList
 

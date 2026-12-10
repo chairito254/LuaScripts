@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemObtain\\ItemObtainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemObtain\\ItemObtainCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
 local ItemObtainCtrl = Class.LightClass("ItemObtainCtrl", UICtrl)
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local logger = require("Core.Log.LoggerManager").getLogger("PaymentShopsComponent")
 local UIConst = require("Const.UIConst")
@@ -192,15 +192,30 @@ function ItemObtainCtrl:instantiateItem(item, index, data)
 
 	iconUImage.url = LuaUIUtils.getIconByIconId(data.icon)
 
-	if data.isRechargeAdd or data.isRechargeFirst then
+	if (data.isRechargeAdd or data.isRechargeFirst) and self._isOpen and not self.isClosing and self.view and not self.view._destroyed then
 		itemLableUContainer:SetActive(true)
-		itemLableUContainer:LoadDefaultUrlManually()
 
-		local objectReference1 = itemLableUContainer.content:GetComponent("ObjectReference")
-		local txtName = objectReference1:GetRefValue("txtName")
-		local strLaber = data.isRechargeAdd and pg.getGameString("SHOP_ADD_GIFT") or pg.getGameString("SHOP_CHARGE_FRIST")
+		if itemLableUContainer.forceSyncLoad then
+			if NotNil(itemLableUContainer.content) then
+				itemLableUContainer:DestroyContent()
+			end
 
-		ClientTextUtils.setText(txtName, strLaber)
+			itemLableUContainer.forceSyncLoad = false
+		end
+
+		local view = self.view
+
+		itemLableUContainer:LoadDefaultUrlManually(function(content)
+			if not self._isOpen or self.isClosing or self.view ~= view or not view or view._destroyed or IsNil(item) or item.dataFromUList ~= data or IsNil(itemLableUContainer) or IsNil(content) or itemLableUContainer.content ~= content or not data.isRechargeAdd and not data.isRechargeFirst then
+				return
+			end
+
+			local objectReference1 = content:GetComponent("ObjectReference")
+			local txtName = objectReference1:GetRefValue("txtName")
+			local strLaber = data.isRechargeAdd and pg.getGameString("SHOP_ADD_GIFT") or pg.getGameString("SHOP_CHARGE_FRIST")
+
+			ClientTextUtils.setText(txtName, strLaber)
+		end)
 	else
 		itemLableUContainer:SetActive(false)
 	end
@@ -216,9 +231,9 @@ function ItemObtainCtrl:onClickItem(button, data)
 			pg.global.ui:close(UIConst.UI_ID_COMMON_PET_TIP)
 		else
 			pg.global.ui:open(UIConst.UI_ID_COMMON_PET_TIP, {
-				autoVer = true,
 				checkTouchBegin = false,
 				addSibling = 1,
+				autoVer = true,
 				templateId = data.content.templateId,
 				targetRect = button,
 				rayCastParent = self.view.widget

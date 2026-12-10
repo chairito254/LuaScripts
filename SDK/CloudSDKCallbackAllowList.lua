@@ -1,9 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\CloudSDKCallbackAllowList.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\CloudSDKCallbackAllowList.lua
 
 local ALLOWED_CALLBACKS = {
 	platform = {
-		pay = true,
-		getProductsInfo = true,
 		requestFeedSubscribe = true,
 		checkFeedSubscribeStatus = true,
 		onFeedStatusChange = true,
@@ -19,19 +17,21 @@ local ALLOWED_CALLBACKS = {
 		logout = true,
 		createRole = true,
 		enterGame = true,
-		reconcilePayments = true
+		reconcilePayments = true,
+		pay = true,
+		getProductsInfo = true
 	},
 	common = {
+		openFunStore = true,
+		initFunStore = true,
 		showAchievements = true,
 		reportAchievement = true,
 		login = true,
-		webViewClosed = true,
-		openFunStore = true,
-		initFunStore = true
+		webViewClosed = true
 	},
 	tools = {
-		loginGameCenter = true,
-		getClientIPInfo = true
+		getClientIPInfo = true,
+		loginGameCenter = true
 	},
 	privacy = {
 		open = true

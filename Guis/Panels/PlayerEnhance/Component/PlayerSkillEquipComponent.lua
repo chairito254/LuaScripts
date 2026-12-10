@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\Component\\PlayerSkillEquipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\Component\\PlayerSkillEquipComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -1193,8 +1193,8 @@ function PlayerSkillEquipComponent:onBtnRenameGroupName(index)
 	local submitted = false
 
 	pg.global.ui:open(UIConst.UI_ID_PLAYER_RENAME, {
-		mode = "Rename",
 		placeholder = "",
+		mode = "Rename",
 		title = pg.getGameString("RENAME_TIPS_SKILL"),
 		initialText = self.model:getSkillGroupName(index),
 		confirmCallback = function(newName)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreatePlayerRename\\CreatePlayerRenameCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreatePlayerRename\\CreatePlayerRenameCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -13,6 +13,7 @@ local Const = require("Common.Const.Const")
 local SysNoticeData = require("Data.sys_notice_data")
 local SysConfigData = require("Data.sys_config_data")
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
+local json = require("json")
 
 CreatePlayerRenameCtrl.messages = {}
 
@@ -63,7 +64,12 @@ function CreatePlayerRenameCtrl:onOpen(info)
 
 	LuaUIUtils.openWristWatch()
 	self.view.inputField:Select()
-	csSDKManager.PatchFlowSDKLog(30027, "", "", "")
+
+	self.reportInitialNaming = pg.me and not pg.me.playerNameFirstChanged and pg.me.space and pg.me.space.sceneId == SysConfigData.sceneInit
+
+	if self.reportInitialNaming then
+		csSDKManager.PatchFlowSDKLog(30027, "", "", "")
+	end
 end
 
 function CreatePlayerRenameCtrl:randomName()
@@ -76,14 +82,30 @@ function CreatePlayerRenameCtrl:onNameChanged(name)
 	name = self.model:getValidName(name)
 end
 
+local function reportNameSubmit(self, result, reason, errorCode)
+	if not self.reportInitialNaming then
+		return
+	end
+
+	csSDKManager.PatchFlowSDKLog("create_role_name_submit", json.encode({
+		step_status = "reach",
+		step_result = result,
+		reason = reason,
+		error_code = tostring(errorCode or "")
+	}))
+end
+
 function CreatePlayerRenameCtrl:submitRename()
 	if not self:normalizeInputText() then
+		reportNameSubmit(self, "blocked", "input_normalized")
+
 		return
 	end
 
 	local newName = self.newArgs
 
 	if string.isNilOrEmpty(newName) then
+		reportNameSubmit(self, "blocked", "empty_name")
 		self.view.rootComponent:TryChangePage("Tips", 1)
 		ClientTextUtils.setText(self.view.txtTips, pg.getGameString("TAG_NAME_NULL"))
 
@@ -91,6 +113,7 @@ function CreatePlayerRenameCtrl:submitRename()
 	end
 
 	if ClientTextUtils.containsBlank(newName) then
+		reportNameSubmit(self, "blocked", "contains_blank")
 		self.view.rootComponent:TryChangePage("Tips", 1)
 		ClientTextUtils.setText(self.view.txtTips, pg.getGameString("PLAYER_NAME_CONTAINS_BLANK"))
 
@@ -98,6 +121,7 @@ function CreatePlayerRenameCtrl:submitRename()
 	end
 
 	if ClientTextUtils.containsRichText(newName) then
+		reportNameSubmit(self, "blocked", "contains_rich_text")
 		self.view.rootComponent:TryChangePage("Tips", 1)
 		ClientTextUtils.setText(self.view.txtTips, pg.getGameString("CONTENT_CONTAINS_RICH_TEXT"))
 
@@ -105,6 +129,7 @@ function CreatePlayerRenameCtrl:submitRename()
 	end
 
 	if not self.view.inputField:CanRenderText(newName) then
+		reportNameSubmit(self, "blocked", "unrenderable_text")
 		self.view.rootComponent:TryChangePage("Tips", 1)
 		ClientTextUtils.setText(self.view.txtTips, pg.getGameString("NAME_NOT_VALID"))
 
@@ -123,6 +148,7 @@ function CreatePlayerRenameCtrl:submitRename()
 		logger:info("@zqd create user name: ", newName)
 	end
 
+	reportNameSubmit(self, "", "request_started")
 	pg.me:serverMsg("RPC_CS_ChangePlayerName", newName)
 end
 
@@ -130,12 +156,15 @@ function CreatePlayerRenameCtrl:createNameResult(errorCode)
 	logger:info("@zqd createNameResult2: ", errorCode)
 
 	if errorCode == Const.CHANGE_NAME_RETURN_CODE.SUCCESS then
+		reportNameSubmit(self, "success", "server_response")
 		self.view.rootComponent:TryChangePage("Tips", 0)
 		self.view.rootComponent:TryChangePage("Pass", 1)
 		self:dismiss()
 
 		return
 	end
+
+	reportNameSubmit(self, "failed", "server_response", errorCode)
 
 	self.canSubmit = true
 

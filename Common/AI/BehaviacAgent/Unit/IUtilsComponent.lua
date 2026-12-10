@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IUtilsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IUtilsComponent.lua
 
 local class = require("Core.Framework.Class")
 local AiConst = require("Common.Const.AiConst")
+local MotionPhase = AiConst.AttachMotionPhase
 local enums = require("Common.AI.Behaviac.Enums")
 local EBTStatus = enums.EBTStatus
 local Utils = require("Common.Utils.Utils")
@@ -10,6 +11,7 @@ local CalcUtils = require("Common.Utils.CalcUtils")
 local Const = require("Common.Const.Const")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
 local PetData = require("Data.pet_data")
+local PetAttachData = require("Data.pet_attach_func_data")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local AIUtils = require("Common.Utils.AIUtils")
 local TriggerConst = require("Common.Const.TriggerConst")
@@ -28,6 +30,9 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local QuaternionPool = require("Common.Container.QuaternionPool")
 local Vector3 = require("Common.Math.vector3")
+local SceneUtils = require("Common.Utils.SceneUtils")
+local AutoPathFindUtils = require("Common.Utils.AutoPathFindUtils")
+local TablePool = require("Common.Container.TablePool")
 local logger = LoggerManager.getLogger("AI")
 local math_epsilon = math.epsilon
 local math_max = math.max
@@ -38,6 +43,7 @@ local table_clear = table.clear
 local pairs = pairs
 local ipairs = ipairs
 local IUtilsComponent = class.Component("IUtilsComponent")
+local detachReplySequence = 0
 
 function IUtilsComponent:ctor()
 	self.customTimeout = {}
@@ -50,6 +56,8 @@ function IUtilsComponent:ctor()
 end
 
 function IUtilsComponent:onInit()
+	self:cancelAttachPassengerRequest()
+	self:cancelDetachPassengerRequest()
 	table_clear(self.customTimeout)
 
 	if UNITY_EDITOR then
@@ -60,6 +68,8 @@ function IUtilsComponent:onInit()
 end
 
 function IUtilsComponent:onRelease()
+	self:cancelAttachPassengerRequest()
+	self:cancelDetachPassengerRequest()
 	table_clear(self.customTimeout)
 
 	if UNITY_EDITOR then
@@ -67,6 +77,20 @@ function IUtilsComponent:onRelease()
 	end
 
 	table_clear(self.agentTimer)
+end
+
+function IUtilsComponent:onPauseAgent()
+	local request = self.carryRequest
+
+	if request and not request.cancelled then
+		local phase = self:getCarryMotionPhase(request)
+
+		if phase == MotionPhase.Completed or phase == MotionPhase.Finishing then
+			return
+		end
+	end
+
+	self:cancelCarrierPassengerRequests()
 end
 
 function IUtilsComponent:startTimer(timerName)
@@ -101,6 +125,446 @@ function IUtilsComponent:waitTime(timeout)
 	end
 
 	return EBTStatus.BT_SUCCESS
+end
+
+function IUtilsComponent:getAttachedPassengerActorId()
+	local carrier = self.ent
+
+	return carrier and carrier.getAttachedPassengerActorId and carrier:getAttachedPassengerActorId() or 0
+end
+
+function IUtilsComponent:checkCanAttachPassenger(targetActorId)
+	local carrier = self.ent
+
+	return carrier and carrier.canAttachPassenger and carrier:canAttachPassenger(pg.getEntityByActorId(targetActorId)) or false
+end
+
+function IUtilsComponent:createCarrierPassengerRequest(state, passenger)
+	local request = TablePool.getTable()
+
+	request.state = state
+	request.passenger = passenger
+	self.carryRequest = request
+
+	return request
+end
+
+function IUtilsComponent:clearCarrierPassengerRequest()
+	local request = self.carryRequest
+
+	self.carryRequest = nil
+
+	if self.ent.carryRequest == request then
+		self.ent:cancelCarryMotion()
+
+		self.ent.carryRequest = nil
+	end
+
+	table_clear(request)
+	TablePool.returnTable(request)
+end
+
+function IUtilsComponent:cancelAttachPassengerRequest()
+	local request = self.carryRequest
+
+	if not request or request.state ~= CharacterStateConst.CARRYIN then
+		return
+	end
+
+	local carrier, passenger = self.ent, request.passenger
+	local completed = request.motionStarted and self:getCarryMotionPhase(request) == MotionPhase.Completed
+
+	if request.rpcSent and not request.cancelSent and not completed and pg.me and carrier.authorityId == pg.me.id then
+		carrier:serverMsg("RPC_CS_CancelAttachPassenger", passenger.actorId, request.cancelReason or Const.DetachReason.Cancelled)
+	end
+
+	if request.attachRequest then
+		request.attachRequest = nil
+
+		passenger:cancelBeAttachIn(carrier)
+	end
+
+	self:clearCarrierPassengerRequest()
+end
+
+function IUtilsComponent:cancelDetachPassengerRequest()
+	local request = self.carryRequest
+
+	if not request or request.state ~= CharacterStateConst.CARRYOUT then
+		return
+	end
+
+	if request.attachRequest then
+		request.attachRequest = nil
+
+		request.passenger:cancelDetachFromCarrier(self.ent)
+	end
+
+	self:clearCarrierPassengerRequest()
+end
+
+function IUtilsComponent:requestDetachPassenger(passenger, timeout)
+	local request = self.carryRequest
+
+	request.rpcSent = true
+	detachReplySequence = detachReplySequence + 1
+
+	local replyId = detachReplySequence
+
+	request.detachReplyId = replyId
+
+	self.ent:serverMsg("RPC_CS_TryDetachPassenger", passenger.actorId, timeout, function(approved)
+		self:onDetachPassengerReply(request, replyId, approved)
+	end)
+end
+
+function IUtilsComponent:onDetachPassengerReply(request, replyId, approved)
+	if self.carryRequest ~= request or request.detachReplyId ~= replyId or request.cancelled then
+		return
+	end
+
+	request.detachReplyId = nil
+	request.rpcAccepted = approved == true
+end
+
+function IUtilsComponent:tryAttachPassenger__resetState(resetStateType)
+	if resetStateType == AiConst.ResetStateType.enter or resetStateType == AiConst.ResetStateType.exit then
+		self:cancelAttachPassengerRequest()
+	end
+end
+
+function IUtilsComponent:tryAttachPassenger(targetActorId, timeout)
+	local carrier = self.ent
+	local passenger = pg.getEntityByActorId(targetActorId)
+
+	if not carrier or not passenger then
+		return EBTStatus.BT_FAILURE
+	end
+
+	if not Utils.checkClient() then
+		if not carrier.tryAttachPassenger then
+			return EBTStatus.BT_FAILURE
+		end
+
+		local config = PetAttachData[carrier:getConfigData().petMountType]
+		local carrierAnimation = config and config.startAnim
+		local hasCarryInMotion = carrierAnimation and carrierAnimation ~= "" and carrierAnimation ~= "_"
+
+		if passenger.attachTargetId ~= carrier.id and (Utils.isPuppet(passenger) or hasCarryInMotion) then
+			return EBTStatus.BT_FAILURE
+		end
+
+		return carrier:tryAttachPassenger(passenger) and EBTStatus.BT_SUCCESS or EBTStatus.BT_FAILURE
+	end
+
+	if not carrier.beginCarryInMotion then
+		return EBTStatus.BT_FAILURE
+	end
+
+	if carrier:isAttachEntityInvalid(carrier) or carrier:isAttachEntityInvalid(passenger) then
+		return self:failAttachPassengerRequest()
+	end
+
+	local request = self.carryRequest
+	local motionPhase, beAttachInPhase
+
+	if request then
+		if request.state ~= CharacterStateConst.CARRYIN or request.passenger ~= passenger then
+			return self:failAttachPassengerRequest()
+		end
+
+		if request.motionStarted then
+			motionPhase = self:getCarryMotionPhase(request)
+		end
+
+		if request.cancelled and (request.cancelReason or motionPhase ~= MotionPhase.Completed) then
+			return self:failAttachPassengerRequest()
+		end
+
+		if request.attachRequest then
+			beAttachInPhase = self:getPassengerMotionPhase(passenger)
+
+			if self:isAttachMotionFailed(beAttachInPhase) then
+				return self:failAttachPassengerRequest()
+			end
+		end
+	end
+
+	local attached = passenger.attachTargetId == carrier.id
+	local ready = attached and carrier.passengerId == passenger.id and passenger.attachTargetEntId == carrier.id and passenger.eModel and passenger.eModel.attachAttaching
+
+	if attached and not ready and not request then
+		request = self:createCarrierPassengerRequest(CharacterStateConst.CARRYIN, passenger)
+		request.timeout = carrier:getCurrScaledTime() + math.max(timeout, 0.2)
+	end
+
+	if request and (request.motionStarted and self:isAttachMotionFailed(motionPhase) or carrier:getCurrScaledTime() >= request.timeout and (not ready or request.motionStarted and motionPhase ~= MotionPhase.Completed)) then
+		return self:failAttachPassengerRequest()
+	end
+
+	if attached then
+		if not ready then
+			return EBTStatus.BT_RUNNING
+		end
+
+		if request and request.motionStarted then
+			return self:finishCarryMotion(motionPhase)
+		end
+
+		self:cancelAttachPassengerRequest()
+
+		return EBTStatus.BT_SUCCESS
+	end
+
+	if request and not request.motionStarted then
+		return self:failAttachPassengerRequest()
+	end
+
+	if carrier:hasAttachId(passenger.attachTargetId) then
+		return self:failAttachPassengerRequest()
+	end
+
+	if not request then
+		local canAttach, config, attachId = carrier:canAttachPassenger(passenger)
+
+		if not canAttach then
+			return self:failAttachPassengerRequest()
+		end
+
+		local carrierAnimation = PetAttachData[carrier:getConfigData().petMountType].startAnim
+		local animation = 0
+
+		if carrierAnimation and carrierAnimation ~= "" and carrierAnimation ~= "_" then
+			animation = PlayableConst[carrierAnimation]
+
+			if not animation then
+				return self:failAttachPassengerRequest()
+			end
+		end
+
+		request = self:createCarrierPassengerRequest(CharacterStateConst.CARRYIN, passenger)
+
+		if not carrier:beginCarryInMotion(passenger, config, animation, request) then
+			return self:failAttachPassengerRequest()
+		end
+
+		request.rpcSent = false
+		request.timeout = carrier:getCurrScaledTime() + math.max(timeout, 0.2)
+
+		if Utils.isPuppet(passenger) then
+			request.attachRequest = passenger:beginBeAttachIn(carrier, config, attachId)
+
+			if not request.attachRequest then
+				return self:failAttachPassengerRequest()
+			end
+
+			return EBTStatus.BT_RUNNING
+		end
+	end
+
+	if not request.rpcSent then
+		motionPhase = motionPhase or self:getCarryMotionPhase(request)
+
+		if motionPhase ~= MotionPhase.Ready then
+			return EBTStatus.BT_RUNNING
+		end
+
+		if Utils.isPuppet(passenger) then
+			if beAttachInPhase ~= MotionPhase.Ready then
+				return EBTStatus.BT_RUNNING
+			end
+
+			if not carrier:canAttachPassenger(passenger) then
+				return self:failAttachPassengerRequest()
+			end
+
+			if not passenger:finishBeAttachIn(carrier) then
+				return self:failAttachPassengerRequest()
+			end
+		end
+
+		request.rpcSent = true
+
+		carrier:serverMsg("RPC_CS_TryAttachPassenger", passenger.actorId)
+	end
+
+	return EBTStatus.BT_RUNNING
+end
+
+function IUtilsComponent:tryDetachPassenger__resetState(resetStateType)
+	if resetStateType == AiConst.ResetStateType.enter or resetStateType == AiConst.ResetStateType.exit then
+		self:cancelDetachPassengerRequest()
+	end
+end
+
+function IUtilsComponent:tryDetachPassenger(targetActorId, routeId, ignoreTime, timeout)
+	if not Utils.checkClient() or not self.ent or not self.ent.beginCarryOutMotion then
+		return EBTStatus.BT_FAILURE
+	end
+
+	local carrier = self.ent
+
+	if (not self.carryRequest or self.carryRequest.state ~= CharacterStateConst.CARRYOUT) and routeId ~= 0 then
+		if not carrier.space then
+			return EBTStatus.BT_FAILURE
+		end
+
+		local routes = SceneUtils.getSceneRouteData(carrier.space.sceneId, carrier.space.id)
+		local route = routes and routes[routeId]
+		local points = route and route.wayPoints
+		local destination = points and points[#points] and points[#points].position
+		local pos = carrier:getPosition()
+
+		if not destination or not AutoPathFindUtils.checkTwoPosClose(carrier, pos[1], pos[2], pos[3], destination[1], destination[2], destination[3]) then
+			return EBTStatus.BT_FAILURE
+		end
+	end
+
+	local passenger = pg.getEntityByActorId(targetActorId)
+
+	if carrier:isAttachEntityInvalid(carrier) or carrier:isAttachEntityInvalid(passenger) or not pg.me or carrier.authorityId ~= pg.me.id or not carrier.eModel or not passenger.eModel or not passenger.beginDetachFromCarrier then
+		return self:failAttachPassengerRequest()
+	end
+
+	local request = self.carryRequest
+
+	if not request then
+		if carrier.passengerId ~= passenger.id or passenger.attachTargetId ~= carrier.id or not (timeout > 0) or not (timeout <= 10) then
+			return self:failAttachPassengerRequest()
+		end
+
+		local config = PetAttachData[carrier:getConfigData().petMountType]
+		local animation = config and config.endAnim and PlayableConst[config.endAnim] or 0
+
+		request = self:createCarrierPassengerRequest(CharacterStateConst.CARRYOUT, passenger)
+
+		if not carrier:beginCarryOutMotion(animation, request, config and config.endAnimEventTime) then
+			return self:failAttachPassengerRequest()
+		end
+
+		request.attachRequest = passenger:beginDetachFromCarrier(carrier, ignoreTime)
+
+		if not request.attachRequest then
+			return self:failAttachPassengerRequest()
+		end
+
+		request.rpcSent = false
+		request.timeout = carrier:getCurrScaledTime() + timeout
+
+		return EBTStatus.BT_RUNNING
+	end
+
+	if request.state ~= CharacterStateConst.CARRYOUT or request.passenger ~= passenger then
+		return self:failAttachPassengerRequest()
+	end
+
+	local phase = self:getCarryMotionPhase(request)
+
+	if self:isAttachMotionFailed(phase) or request.cancelled and (request.cancelReason or phase ~= MotionPhase.Completed) then
+		return self:failAttachPassengerRequest()
+	end
+
+	if phase == MotionPhase.Finishing or phase == MotionPhase.Completed then
+		if phase ~= MotionPhase.Completed and carrier:getCurrScaledTime() >= request.timeout then
+			return self:failAttachPassengerRequest()
+		end
+
+		return self:finishCarryMotion(phase)
+	end
+
+	if request.rpcAccepted == false or carrier:getCurrScaledTime() >= request.timeout then
+		return self:failAttachPassengerRequest()
+	end
+
+	if phase ~= MotionPhase.Ready then
+		return EBTStatus.BT_RUNNING
+	end
+
+	if not request.rpcSent then
+		self:requestDetachPassenger(passenger, timeout)
+
+		return EBTStatus.BT_RUNNING
+	end
+
+	local result = passenger:finishDetachFromCarrier(carrier, request.rpcAccepted == true and carrier.passengerId ~= passenger.id)
+
+	if result == true then
+		request.attachRequest = nil
+
+		return self:finishCarryMotion(phase)
+	end
+
+	if result == false then
+		return self:failAttachPassengerRequest()
+	end
+
+	return EBTStatus.BT_RUNNING
+end
+
+function IUtilsComponent:isAttachMotionFailed(phase)
+	return phase == MotionPhase.None or phase == MotionPhase.Cancelling or phase == MotionPhase.Failed
+end
+
+function IUtilsComponent:getCarryMotionPhase(request)
+	local model = self.ent.eModel
+
+	if self.ent.carryRequest and self.ent.carryRequest ~= request then
+		return MotionPhase.Failed
+	end
+
+	return request.motionStarted and model and not model.destroyed and model:GetCarryMotionStatus(Const.COMPONENT_AI_CONTROLLER) or MotionPhase.Failed
+end
+
+function IUtilsComponent:getPassengerMotionPhase(passenger)
+	local request = passenger.attachRequest
+	local model = passenger.eModel
+
+	if not request or request.carrier ~= self.ent or request.state ~= CharacterStateConst.BEATTACHIN or not model or model.destroyed then
+		return MotionPhase.Failed
+	end
+
+	return model:GetBeAttachMotionStatus(Const.COMPONENT_AI_CONTROLLER)
+end
+
+function IUtilsComponent:cancelCarrierPassengerRequests()
+	local carrier = self.ent
+	local request = self.carryRequest
+
+	if not request then
+		return
+	end
+
+	local notifyFailure = self:getCarryMotionPhase(request) ~= MotionPhase.Completed
+
+	self:cancelAttachPassengerRequest()
+	self:cancelDetachPassengerRequest()
+
+	if notifyFailure then
+		carrier:notifyAttachRequestFailed()
+	end
+end
+
+function IUtilsComponent:failAttachPassengerRequest()
+	self:cancelAttachPassengerRequest()
+	self:cancelDetachPassengerRequest()
+	self.ent:notifyAttachRequestFailed()
+
+	return EBTStatus.BT_FAILURE
+end
+
+function IUtilsComponent:finishCarryMotion(phase)
+	if phase == MotionPhase.Ready and not self.ent.eModel:FinishCarryMotion(Const.COMPONENT_AI_CONTROLLER) then
+		return self:failAttachPassengerRequest()
+	end
+
+	if phase == MotionPhase.Completed then
+		self:cancelAttachPassengerRequest()
+		self:cancelDetachPassengerRequest()
+
+		return EBTStatus.BT_SUCCESS
+	end
+
+	return EBTStatus.BT_RUNNING
 end
 
 function IUtilsComponent:getRandomInt(minValue, maxValue)

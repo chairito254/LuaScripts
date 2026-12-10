@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActorTimeline.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActorTimeline.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -7,6 +7,7 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local ActionTimeline = require("Common.Ability.Timeline.ActionTimeline")
 local CombatLogger = require("Common.Ability.CombatLogger")
 local ActionTimelineParams = require("Common.Ability.Timeline.ActionTimelineParams")
+local DirectHitActions = require("Common.Ability.Timeline.DirectHitActions")
 local ActorTimeline = Class.LiteClass("ActorTimeline")
 local pg = pg
 local ToBool = ToBool
@@ -51,7 +52,8 @@ function ActorTimeline:setTimeline(timelineId, playRate, timelineParams, overrid
 		return false
 	end
 
-	local timelineTemplate = pg.global.abilityMgr:getTimelineTemplate(timelineId)
+	local direct = DirectHitActions.enabled and timelineParams.classKind == AbilityConst.TIMELINE_HIT and DirectHitActions.handlers[timelineId]
+	local timelineTemplate = direct or pg.global.abilityMgr:getTimelineTemplate(timelineId)
 
 	if not timelineTemplate then
 		if LoggerManager.checkLogger(LoggerConst.WARN) then
@@ -66,6 +68,49 @@ function ActorTimeline:setTimeline(timelineId, playRate, timelineParams, overrid
 	local layer = timelineTemplate.layer
 
 	layer = overrideLayer or layer
+
+	self:cancelPendingDirectHit(layer)
+
+	if DirectHitActions.defer(entity, layer, timelineId, playRate, timelineParams) then
+		return true
+	end
+
+	if layer ~= AbilityConst.ACTION_TIMELINE_LAYER_PARALLEL then
+		DirectHitActions.stopLayer(entity, layer, nil, true)
+	end
+
+	if direct then
+		local current = layer == AbilityConst.ACTION_TIMELINE_LAYER_BASE and self.baseTimeline or layer == AbilityConst.ACTION_TIMELINE_LAYER_ADDITIVE and self.additiveTimeline
+
+		if current and current.lock > 0 then
+			self.pendingDirectHits = self.pendingDirectHits or {}
+
+			local pending = {
+				id = timelineId,
+				rate = playRate,
+				params = timelineParams,
+				timeline = current
+			}
+
+			self.pendingDirectHits[layer] = pending
+
+			function current.pendingHandoff()
+				self:playPendingDirectHit(layer)
+			end
+
+			return true
+		end
+
+		if layer == AbilityConst.ACTION_TIMELINE_LAYER_BASE and self.baseTimeline.isPlaying then
+			self.baseTimeline:stopTimeline()
+		elseif layer == AbilityConst.ACTION_TIMELINE_LAYER_ADDITIVE and self.additiveTimeline.isPlaying then
+			self.additiveTimeline:stopTimeline()
+		end
+
+		local accepted = DirectHitActions.play(entity, timelineId, playRate, timelineParams, layer)
+
+		return accepted
+	end
 
 	if layer == AbilityConst.ACTION_TIMELINE_LAYER_BASE then
 		self.baseTimeline:setTimeline(timelineId, playRate, timelineParams)
@@ -88,6 +133,35 @@ function ActorTimeline:setTimeline(timelineId, playRate, timelineParams, overrid
 	return true
 end
 
+function ActorTimeline:playPendingDirectHit(layer)
+	local pending = self.pendingDirectHits[layer]
+
+	self.pendingDirectHits[layer] = nil
+	pending.timeline.pendingHandoff = nil
+
+	pending.timeline.pendingTimelineCmdParams:clear()
+
+	if not self:setTimeline(pending.id, pending.rate, pending.params, layer) then
+		pg.global.abilityMgr.hitParamsPool:returnObject(pending.params)
+	end
+end
+
+function ActorTimeline:cancelPendingDirectHit(layer, id)
+	if not self.pendingDirectHits then
+		return
+	end
+
+	for pendingLayer, pending in pairs(self.pendingDirectHits) do
+		if (not layer or pendingLayer == layer) and (not ToBool(id) or pending.id == id) then
+			pending.timeline.pendingHandoff = nil
+
+			pg.global.abilityMgr.hitParamsPool:returnObject(pending.params)
+
+			self.pendingDirectHits[pendingLayer] = nil
+		end
+	end
+end
+
 function ActorTimeline:tryHandleAttackData(timelineParams)
 	if timelineParams.srcCalcResultNodeId and timelineParams.getAttackDataByServerRef then
 		local attackData = timelineParams:getAttackDataByServerRef(timelineParams.srcCtxType, timelineParams.srcTemplateId, timelineParams.srcCalcResultNodeId)
@@ -105,14 +179,18 @@ function ActorTimeline:tryHandleAttackData(timelineParams)
 end
 
 function ActorTimeline:stopTimeline(layer, timelineId)
+	self:cancelPendingDirectHit(layer, timelineId)
+
 	local entity = self.owner
 
 	if not entity then
 		return false
 	end
 
+	DirectHitActions.stopLayer(entity, layer, timelineId, true)
+
 	if layer == AbilityConst.ACTION_TIMELINE_LAYER_BASE then
-		if not ToBool(timelineId) or self.baseTimeline.timelineId == timelineId then
+		if self.baseTimeline.isPlaying and (not ToBool(timelineId) or self.baseTimeline.timelineId == timelineId) then
 			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 				CombatLogger.debug("stop base layer timeline", self.baseTimeline.timeline.id)
 			end
@@ -120,7 +198,7 @@ function ActorTimeline:stopTimeline(layer, timelineId)
 			self.baseTimeline:stopTimeline()
 		end
 	elseif layer == AbilityConst.ACTION_TIMELINE_LAYER_ADDITIVE then
-		if not ToBool(timelineId) or self.additiveTimeline.timelineId == timelineId then
+		if self.additiveTimeline.isPlaying and (not ToBool(timelineId) or self.additiveTimeline.timelineId == timelineId) then
 			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 				CombatLogger.debug("stop additive layer timeline", self.additiveTimeline.timeline.id)
 			end
@@ -139,14 +217,18 @@ function ActorTimeline:stopTimeline(layer, timelineId)
 end
 
 function ActorTimeline:resetTimeline(layer, timelineId)
+	self:cancelPendingDirectHit(layer, timelineId)
+
 	local entity = self.owner
 
 	if not entity then
 		return false
 	end
 
+	DirectHitActions.stopLayer(entity, layer, timelineId, false)
+
 	if layer == AbilityConst.ACTION_TIMELINE_LAYER_BASE then
-		if not ToBool(timelineId) or self.baseTimeline.timelineId == timelineId then
+		if self.baseTimeline.isPlaying and (not ToBool(timelineId) or self.baseTimeline.timelineId == timelineId) then
 			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 				CombatLogger.debug("@hyj reset base layer timeline", self.baseTimeline.timeline.id)
 			end
@@ -154,7 +236,7 @@ function ActorTimeline:resetTimeline(layer, timelineId)
 			self.baseTimeline:resetTimeline()
 		end
 	elseif layer == AbilityConst.ACTION_TIMELINE_LAYER_ADDITIVE then
-		if not ToBool(timelineId) or self.additiveTimeline.timelineId == timelineId then
+		if self.additiveTimeline.isPlaying and (not ToBool(timelineId) or self.additiveTimeline.timelineId == timelineId) then
 			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 				CombatLogger.debug("@hyj reset additive layer timeline", self.additiveTimeline.timeline.id)
 			end
@@ -213,26 +295,31 @@ function ActorTimeline:resetCombatActionTimeline()
 end
 
 function ActorTimeline:stopTimelineByTime(layer, timelineId)
+	self:cancelPendingDirectHit(layer, timelineId)
+	DirectHitActions.stopLayer(self.owner, layer, timelineId, false)
+
 	local timeline = self.baseTimeline
 
 	if timeline.layer == layer and timeline.timelineId == timelineId then
-		timeline:stopTimelineInternal(false)
+		timeline:stopTimelineByTime()
 	end
 
 	timeline = self.additiveTimeline
 
 	if timeline.layer == layer and timeline.timelineId == timelineId then
-		timeline:stopTimelineInternal(false)
+		timeline:stopTimelineByTime()
 	end
 
 	for idx, timeline in ipairs(self.parallelTimelines) do
 		if timeline.layer == layer and timeline.timelineId == timelineId then
-			timeline:stopTimelineInternal(false)
+			timeline:stopTimelineByTime()
 		end
 	end
 end
 
 function ActorTimeline:stopAll()
+	self:cancelPendingDirectHit()
+	DirectHitActions.stopLayer(self.owner, nil, nil, true)
 	self.baseTimeline:stopTimeline()
 	self.additiveTimeline:stopTimeline()
 
@@ -244,6 +331,8 @@ function ActorTimeline:stopAll()
 end
 
 function ActorTimeline:setFrameFreeze(timelineId, playRate, duration)
+	DirectHitActions.setFrameFreeze(self.owner, timelineId, playRate, duration)
+
 	if self.baseTimeline.timelineId == timelineId and self.baseTimeline.isPlaying then
 		self.baseTimeline:setFrameFreeze(playRate, duration)
 	elseif self.additiveTimeline.timelineId == timelineId and self.additiveTimeline.isPlaying then

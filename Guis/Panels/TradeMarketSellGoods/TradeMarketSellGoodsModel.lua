@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketSellGoods\\TradeMarketSellGoodsModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketSellGoods\\TradeMarketSellGoodsModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("TradeMarketSellGoodsModel")
@@ -168,8 +168,8 @@ function TradeMarketSellGoodsModel:getSellingData(listings)
 
 	for _ = sellingCount + 1, sellMaxCount do
 		sellingData[#sellingData + 1] = {
-			tIndex = 1,
-			isEmpty = true
+			isEmpty = true,
+			tIndex = 1
 		}
 	end
 

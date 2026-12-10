@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuideInferiorPanel\\GuideInferiorPanelCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuideInferiorPanel\\GuideInferiorPanelCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -55,9 +55,15 @@ function GuideInferiorPanelCtrl:onOpen(info)
 		local closeBtn = objectReference:GetRefValue("closeBtn")
 		local keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
 
-		ClientTextUtils.setText(textName, pg.getLocalizationText(info.groupName, true))
-		ClientTextUtils.setText(textContent, pg.getLocalizationText(info.groupMsg, true))
-		ClientTextUtils.setText(textTips, pg.getLocalizationText(pg.getGameString("START_GROUP_GUIDE"), true))
+		ClientTextUtils.setText(textName, pg.getLocalizationText(info.groupName, {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
+		ClientTextUtils.setText(textContent, pg.getLocalizationText(info.groupMsg, {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
+		ClientTextUtils.setText(textTips, pg.getLocalizationText(pg.getGameString("START_GROUP_GUIDE"), {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
 
 		function closeBtn.luaClick()
 			if self.inferiorInfo == info and info.onStartGuide then
@@ -120,7 +126,10 @@ function GuideInferiorPanelCtrl:positionFloatingGuide(content, target, orientati
 		CS.XGUI.EPopupDirection.Right
 	}
 
-	self.popupProxy:SetPopupDirection(directions[orientation or 0] or CS.XGUI.EPopupDirection.AutoVertical)
+	if self.popupProxy.SetPopupDirection ~= nil then
+		self.popupProxy:SetPopupDirection(directions[orientation or 0] or CS.XGUI.EPopupDirection.AutoVertical)
+	end
+
 	CS.XGUI.LayoutMgr.ForceRebuildLayoutImmediate(content)
 
 	local rect = content.rectTransform

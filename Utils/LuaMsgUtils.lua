@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaMsgUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaMsgUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -269,6 +269,15 @@ function LuaMsgUtils.tryUseServerBatch(itemId, itemNum, request, clientArgs, cal
 
 	local batchCount = math.ceil(itemNum / ItemConst.USE_ITEM_BATCH_SIZE)
 	local batchTimeoutSeconds = batchCount * Const.BATCH_REQUEST_ITEM_BATCH_SECONDS
+	local progress
+
+	if itemEffect.sType == ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST then
+		progress = {
+			itemId = itemId,
+			totalCount = itemNum
+		}
+	end
+
 	local trackKey, trackReason = system:track(operationKey, pg.me, function(result, errorCode, errorArgs, reason)
 		if result and result.noticeId == NoticeDef.SUCCESS then
 			if callback then
@@ -285,7 +294,7 @@ function LuaMsgUtils.tryUseServerBatch(itemId, itemNum, request, clientArgs, cal
 				system:finish(operationKey, nil, errorCode, errorArgs, "rejected")
 			end
 		end)
-	end, batchTimeoutSeconds)
+	end, batchTimeoutSeconds, progress)
 
 	if not trackKey then
 		if trackReason == "unavailable" then

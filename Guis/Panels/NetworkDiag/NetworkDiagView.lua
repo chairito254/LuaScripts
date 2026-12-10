@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetworkDiag\\NetworkDiagView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NetworkDiag\\NetworkDiagView.lua
 
 local UIView = require("Guis.UIView")
 local Class = require("Core.Framework.Class")
@@ -12,7 +12,7 @@ function NetworkDiagView:findObjects()
 	self.btnConfirmUButton = objectReference:GetRefValue("btnConfirmUButton")
 	self.textText = objectReference:GetRefValue("textText")
 	self.CloseBtn = objectReference:GetRefValue("CloseBtn")
-	self.scrollRectRectTransform = objectReference:GetRefValue("scrollRectRectTransform")
+	self.scrollRectUScrollRect = objectReference:GetRefValue("scrollRectUScrollRect")
 end
 
 return NetworkDiagView

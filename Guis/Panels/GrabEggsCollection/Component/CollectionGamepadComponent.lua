@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionGamepadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionGamepadComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -13,40 +13,14 @@ local CollectionGamepadComponent = Class.LightClass("CollectionGamepadComponent"
 local STICK_DEAD_ZONE = 0.55
 local NAVIGATE_INTERVAL = 0.25
 local ARROW_LOCAL_Y_OFFSET = 0
-local ARROW_LOCAL_Y_OFFSET_OVERRIDES = {
-	[100106] = -40,
-	[100105] = 20,
-	[100103] = -40
-}
 local DEFAULT_BIND_PRIORITY = 10000
-local DEFAULT_SLOT_LOCATION = "100106"
 local LEFT_STICK_ACTION_PATH = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickMove
 local CONFIRM_ACTION_PATH = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth
-local NAVIGATION_SLOT_ROWS = {
-	{
-		100101
-	},
-	{
-		100102,
-		100103,
-		100104
-	},
-	{
-		100108,
-		100105,
-		100106,
-		100107,
-		100109
-	},
-	{
-		100110,
-		100111
-	}
-}
 
 function CollectionGamepadComponent:ctor(rootTransform, ctrl, modelComponent)
 	self.rootTransform = rootTransform
 	self.ctrl = ctrl
+	self.seasonConfig = ctrl:getSeasonConfig()
 	self.modelComponent = modelComponent
 	self.panelSelArrow = ctrl and ctrl.view and ctrl.view.panelSelArrow or nil
 	self.selectedSlotTransform = nil
@@ -287,6 +261,13 @@ function CollectionGamepadComponent:onUpdate()
 		return
 	end
 
+	if self.modelComponent.interactionEnabled ~= true then
+		self:setArrowVisible(false)
+		self:resetNavigationInput()
+
+		return
+	end
+
 	self:ensureSelectedSlot()
 
 	if self:isCollectionDetailStage() then
@@ -302,12 +283,6 @@ function CollectionGamepadComponent:onUpdate()
 
 	if not isRewardFocused then
 		self:updateArrowPosition()
-	end
-
-	if self.modelComponent.interactionEnabled ~= true then
-		self:resetNavigationInput()
-
-		return
 	end
 
 	if isRewardFocused then
@@ -384,7 +359,7 @@ function CollectionGamepadComponent:getDefaultSlot()
 		return currentSelectedSlot
 	end
 
-	local defaultSlot = self:getSlotByLocation(DEFAULT_SLOT_LOCATION)
+	local defaultSlot = self:getSlotByLocation(self.seasonConfig.defaultSlotLocation)
 
 	if defaultSlot then
 		return defaultSlot
@@ -627,7 +602,7 @@ function CollectionGamepadComponent:buildNavigationRows()
 
 	local rows = {}
 
-	for rowIndex, rowSlotIds in ipairs(NAVIGATION_SLOT_ROWS) do
+	for rowIndex, rowSlotIds in ipairs(self.seasonConfig.navigationRows) do
 		local row = {}
 
 		for itemIndex, slotId in ipairs(rowSlotIds) do
@@ -765,9 +740,17 @@ function CollectionGamepadComponent:updateArrowPosition()
 	local _, localPos = RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screenPos, CS.XGUI.UWidget.uiCamera)
 	local slotData = self.modelComponent and self.modelComponent.slotModels and self.modelComponent.slotModels[self.selectedSlotTransform]
 	local slotId = slotData and slotData.slotId
-	local arrowYOffset = ARROW_LOCAL_Y_OFFSET_OVERRIDES[slotId] or ARROW_LOCAL_Y_OFFSET
+	local offset = self.seasonConfig.arrowOffsets and self.seasonConfig.arrowOffsets[slotId]
+	local arrowXOffset, arrowYOffset = 0, ARROW_LOCAL_Y_OFFSET
 
-	arrowTransform.localPosition = Vector3(localPos.x, localPos.y + arrowYOffset, arrowTransform.localPosition.z)
+	if type(offset) == "table" then
+		arrowXOffset = offset.x or 0
+		arrowYOffset = offset.y or ARROW_LOCAL_Y_OFFSET
+	else
+		arrowYOffset = offset or ARROW_LOCAL_Y_OFFSET
+	end
+
+	arrowTransform.localPosition = Vector3(localPos.x + arrowXOffset, localPos.y + arrowYOffset, arrowTransform.localPosition.z)
 end
 
 function CollectionGamepadComponent:destroy()

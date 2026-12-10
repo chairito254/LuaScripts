@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RobEggViewLimitFogUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RobEggViewLimitFogUtils.lua
 
 local DigongLightData = require("Data.digong_light_data")
 local Const = require("Common.Const.Const")
@@ -6,18 +6,18 @@ local RobEggViewLimitFogUtils = {}
 local HARD_LV = Const.DungeonDifficultLevel
 local PARAM_KEYS = {
 	[false] = {
-		color = "RGB",
-		farFog = "ViewLimitFarFog",
 		nearFog = "ViewLimitNearFog",
 		pepsiPos = "pepsiPos",
-		fogFadePower = "fogFadePower"
+		fogFadePower = "fogFadePower",
+		color = "RGB",
+		farFog = "ViewLimitFarFog"
 	},
 	[true] = {
-		color = "RGBafter",
-		farFog = "AfterViewLimitFarFog",
 		nearFog = "AfterViewLimitNearFog",
 		pepsiPos = "pepsiPosAfter",
-		fogFadePower = "fogFadePowerAfter"
+		fogFadePower = "fogFadePowerAfter",
+		color = "RGBafter",
+		farFog = "AfterViewLimitFarFog"
 	}
 }
 

@@ -1,6 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioUtils.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local FacePresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
+local AvatarPresetData = require("Data.avatar_preset_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local PhotoOrnamentData = require("Data.photo_ornament_data")
@@ -12,6 +14,7 @@ local ClientConst = require("Const.ClientConst")
 local Time = require("Core.Common.Time")
 local ClientUtils = require("Utils.ClientUtils")
 local Utils = require("Common.Utils.Utils")
+local lume = require("Core.Common.lume")
 local CommonSwitch = require("Common.CommonSwitch")
 local FuncIdConfigData = require("Data.func_index_config_data")
 local FunctionEnum = require("Data.function_unlock_enum")
@@ -27,6 +30,7 @@ local json = require("json")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PhotographyStudioUtils = {}
 local LightingData = require("Data.photo_lighting_data")
+local AppearanceBackgroundData = require("Data.appearance_background_data")
 local readonlyDIYPrefabObjects = setmetatable({}, {
 	__mode = "k"
 })
@@ -60,6 +64,7 @@ end
 
 PhotographyStudioUtils.CONTENT_VERSION = 1
 PhotographyStudioUtils.DEFAULT_FOCUS_DISTANCE = 5000
+PhotographyStudioUtils.DEFAULT_LIGHT_INTENSITY = 1.5
 PhotographyStudioUtils.ENTITY_HEIGHT_MIN = 0
 PhotographyStudioUtils.ENTITY_HEIGHT_MAX = AppearanceVariableData.MODEL_HEIGHT_RANGE or 3
 PhotographyStudioUtils.ENTITY_HEIGHT_STEP = 0.1
@@ -109,11 +114,11 @@ end
 
 PhotographyStudioUtils.STUDIO_PET_KEY_PREFIX = "studioPet_"
 PhotographyStudioUtils.SEVEN_DAY_CONFIRM_TYPE = {
+	Invite = "Invite",
 	ImportOverwrite = "ImportOverwrite",
 	Unsaved = "Unsaved",
 	Leave = "Leave",
-	RemoveMember = "RemoveMember",
-	Invite = "Invite"
+	RemoveMember = "RemoveMember"
 }
 
 local SEVEN_DAY_SECONDS = 604800
@@ -469,6 +474,7 @@ function PhotographyStudioUtils.filterLockedStudioAssets(content, isBackgroundUn
 			addLockedAsset(backgroundId)
 
 			common.backgroundId = nil
+			common.backgroundLightDisabled = nil
 		end
 
 		local filterId = tonumber(common.filterId)
@@ -566,7 +572,7 @@ end
 local APPEARANCE_SLOT_RANGES = {
 	{
 		AppearancePointEnum.Coat,
-		AppearancePointEnum.Shoes
+		AppearancePointEnum.Cloak
 	},
 	{
 		AppearancePointEnum.Fringe,
@@ -742,7 +748,70 @@ function PhotographyStudioUtils.isStudioPreviewPlayerDataEqual(left, right)
 	return leftOk and rightOk and type(leftConfig) == "table" and type(rightConfig) == "table" and Utils.isTableEqual(leftConfig, rightConfig)
 end
 
+local function getStudioPlayerBody(data)
+	local model = type(data.model) == "table" and data.model or EMPTY_TABLE
+
+	for _, source in ipairs({
+		data,
+		model
+	}) do
+		local _, body = FacePresetUtils.getLegacyDefaultPreset(tonumber(source.templateId))
+		local preset = AvatarPresetData[tonumber(source.avatarPresetKey)]
+
+		if body or preset and preset.body then
+			return body or preset.body
+		end
+	end
+
+	local config = FacePresetUtils.decodeConfig(data.avatarConfig or model.avatarConfig)
+
+	if config then
+		local _, body = FacePresetUtils.getLegacyDefaultPreset(tonumber(config.templateId))
+		local preset = AvatarPresetData[tonumber(config.basePresetKey or config.presetKey)]
+
+		return body or preset and preset.body
+	end
+end
+
 function PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, settings)
+	local players = content and content.players
+	local studioData
+
+	if type(players) == "table" then
+		local uid = pg.me and pg.me.uid
+
+		studioData = players[uid] or players[tostring(uid)]
+	end
+
+	return PhotographyStudioUtils.buildStudioPreviewPlayerDataFromSegment(studioData, entity, settings)
+end
+
+function PhotographyStudioUtils.applyStudioOwnerDisplay(data, saved, player, display)
+	local model = saved.model or EMPTY_TABLE
+
+	if not saved.avatarPresetKey and not saved.templateId and not model.avatarPresetKey and not model.templateId then
+		saved = lume.clone(saved)
+		saved.avatarPresetKey = player.avatarPresetKey
+		saved.templateId = player.templateId
+	end
+
+	local settings = {
+		applyAppearance = display.applyAppearance == true and (type(saved.appearance) == "table" or type(saved.curShow) == "table"),
+		applyMakeup = display.applyMakeup == true,
+		applyFace = display.applyFace == true
+	}
+	local outfit = PhotographyStudioUtils.buildStudioPreviewPlayerDataFromSegment(saved, player, settings, true)
+
+	data.templateId = outfit.templateId
+	data.avatarPresetKey = outfit.avatarPresetKey
+	data.avatarConfig = outfit.avatarConfig
+	data.curShow = outfit.curShow
+	data.appearance = outfit.appearance
+	data.jewelryLastInfos = outfit.jewelryLastInfos
+	data.model = nil
+end
+
+function PhotographyStudioUtils.buildStudioPreviewPlayerDataFromSegment(studioData, entity, settings, ignoreUnlock)
 	if type(settings) ~= "table" then
 		settings = EMPTY_TABLE
 	end
@@ -778,16 +847,13 @@ function PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, se
 		}
 	end
 
-	local players = content and content.players
-	local studioData
-
-	if type(players) == "table" then
-		local uid = pg.me and pg.me.uid
-
-		studioData = players[uid] or players[tostring(uid)]
+	if not studioData then
+		return currentData
 	end
 
-	if not studioData then
+	local studioBody = getStudioPlayerBody(studioData)
+
+	if studioBody == nil or studioBody ~= getStudioPlayerBody(currentData) then
 		return currentData
 	end
 
@@ -811,7 +877,7 @@ function PhotographyStudioUtils.buildStudioPreviewPlayerData(content, entity, se
 		for _, range in ipairs(APPEARANCE_SLOT_RANGES) do
 			for slotId = range[1], range[2] do
 				local configId = appearanceMap[slotId] or appearanceMap[tostring(slotId)] or 0
-				local isOwned = not configId or configId == 0 or not pg.me or not pg.me.appearanceInfo or AppearanceOwnershipUtils.isOwned(pg.me, configId)
+				local isOwned = ignoreUnlock or not configId or configId == 0 or not pg.me or not pg.me.appearanceInfo or AppearanceOwnershipUtils.isOwned(pg.me, configId)
 
 				ownedAppearance[slotId] = isOwned and configId or 0
 			end
@@ -1391,6 +1457,12 @@ function PhotographyStudioUtils.applyCustomLightingToCamera(cameraMode, slot, sa
 	return true
 end
 
+function PhotographyStudioUtils.getBackgroundDefaultLight(backgroundId)
+	local background = AppearanceBackgroundData[tonumber(backgroundId)]
+
+	return background and background.defaultLight
+end
+
 function PhotographyStudioUtils.applyLightingToCamera(mode, common, ignoreUnlock)
 	if not mode or not mode.cameraMode then
 		return false
@@ -1415,10 +1487,17 @@ function PhotographyStudioUtils.applyLightingToCamera(mode, common, ignoreUnlock
 	end
 
 	local lightId = tonumber(common.lightId)
+	local intensity = tonumber(common.lightValue) or 1
+
+	if not LightingData[lightId] or not ignoreUnlock and not PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Lighting, lightId) then
+		lightId = not common.backgroundLightDisabled and PhotographyStudioUtils.getBackgroundDefaultLight(common.backgroundId)
+		intensity = PhotographyStudioUtils.DEFAULT_LIGHT_INTENSITY
+	end
+
 	local lightData = lightId and LightingData[lightId]
 
-	if lightData and (ignoreUnlock or PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Lighting, lightId)) then
-		cameraMode.lightIntensityRate = tonumber(common.lightValue) or 1
+	if lightData then
+		cameraMode.lightIntensityRate = intensity
 
 		cameraMode:ApplyCameraLight(lightData.res)
 

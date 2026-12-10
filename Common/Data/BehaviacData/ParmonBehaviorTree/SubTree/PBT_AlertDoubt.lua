@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AlertDoubt.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AlertDoubt.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AlertDoubt = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_AlertDoubt",
-		agenttype = "CombatAgent",
 		version = 5,
 		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_AlertDoubt",
 		properties = {},
 		pars = {
 			{
 				name = "tSensorTgtId",
-				const = 0,
 				type = "int",
-				value = "0"
+				value = "0",
+				const = 0
 			},
 			{
 				name = "tRandomWaitTime",
-				const = 0,
 				type = "float",
-				value = "0"
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

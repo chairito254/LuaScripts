@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FollowIdle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_FollowIdle.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_FollowIdle = {
 	behavior = {
-		agenttype = "PetAgent",
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_FollowIdle",
 		version = 5,
+		name = "ParmonBehaviorTree/SubTree/PBT_FollowIdle",
+		useForRoute = false,
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
+				type = "int",
 				const = 0,
 				name = "tFollowEntActorID",
-				type = "int",
 				value = "0"
 			}
 		},
@@ -31,11 +31,11 @@ local PBT_FollowIdle = {
 						properties = {},
 						attachments = {
 							{
-								effector = false,
+								transition = false,
+								id = "8",
 								precondition = true,
 								class = "Precondition",
-								id = "8",
-								transition = false,
+								effector = false,
 								properties = {
 									{
 										BinaryOperator = "And"

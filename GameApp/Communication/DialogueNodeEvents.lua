@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueNodeEvents.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueNodeEvents.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -17,6 +17,12 @@ local DialogueReviewLog = require("GameApp.Communication.DialogueReviewLog")
 local M = {}
 
 function M:onDialogueStart(param, chatType, isMyAudio)
+	if param.isDialogueGraph == true and chatType == DialogueConst.ChatType.SANDBOX_SCREEN and self.curDialogueId == 0 then
+		self:onDialoguePlayVoice(isMyAudio)
+
+		return
+	end
+
 	local dialogueInfo = NpcDialogueData[self.curDialogueId][self.curDialogueIndex]
 
 	DialogueUtils.sendDialogueInfoReport(self.curDialogueId, 1, self.curDialogueIndex, DialogueConst.SEND_REPORT_ACTION_EVENT.BEGIN_SENTENCE, 0)

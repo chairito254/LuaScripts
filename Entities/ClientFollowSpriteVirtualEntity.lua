@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientFollowSpriteVirtualEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientFollowSpriteVirtualEntity.lua
 
 local Class = require("Core.Framework.Class")
 local ClientSimpleVirtualEntity = require("Entities.ClientSimpleVirtualEntity")
@@ -16,7 +16,6 @@ local pg = pg
 local IsNil = IsNil
 local NotNil = NotNil
 local FollowingSpriteComponent = CS.FunPlus.WorldX.Entities.Components.FollowingSpriteComponent
-local Animator = CS.UnityEngine.Animator
 local PlayableReplayMode = CS.FunPlus.WorldX.Animations.PlayableReplayMode
 local INTERLUDE_INTERVAL = 8
 local FIND_LOOT_REPEAT_INTERVAL = 6.57
@@ -66,13 +65,13 @@ local presetMap = {
 }
 local animMap = {
 	IdleBreak = "Break_Idle",
-	IdlePlay = "Play01",
+	MovePlay = "Move_Play01",
 	MoveBreak = "Break_Move",
+	IdlePlay = "Play01",
+	BeHit = "BeHit",
 	Move = "RunLoop",
 	Idle = "Idle",
-	FindLoot = "Excited",
-	BeHit = "BeHit",
-	MovePlay = "Move_Play01"
+	FindLoot = "Excited"
 }
 local ClientFollowSpriteVirtualEntity = Class.Class("ClientFollowSpriteVirtualEntity", ClientSimpleVirtualEntity)
 local WEAPON_TRAIL_STOP_DELAY = 0.8
@@ -145,7 +144,12 @@ function ClientFollowSpriteVirtualEntity:playOneShot(animName)
 		return
 	end
 
-	local key = Animator.StringToHash(animName)
+	local key = PlayableConst[animName]
+
+	if not key then
+		return
+	end
+
 	local state = self.eModel:PlayAnimation(Const.COMPONENT_IDX_PLAYABLE, key, PlayableReplayMode.FromStart)
 
 	if not state then
@@ -192,8 +196,12 @@ function ClientFollowSpriteVirtualEntity:resumeBaseLoco()
 
 	local isMoving = self.followingSpriteCom:GetIsMoving(self.id)
 	local baseAnim = isMoving and self.moveState or self.idleState
+	local key = PlayableConst[baseAnim]
 
-	self.eModel:PlayAnimation(Const.COMPONENT_IDX_PLAYABLE, Animator.StringToHash(baseAnim), PlayableReplayMode.FromStart)
+	if key then
+		self.eModel:PlayAnimation(Const.COMPONENT_IDX_PLAYABLE, key, PlayableReplayMode.FromStart)
+	end
+
 	self.followingSpriteCom:SuppressSpriteAnim(self.id, 0)
 end
 

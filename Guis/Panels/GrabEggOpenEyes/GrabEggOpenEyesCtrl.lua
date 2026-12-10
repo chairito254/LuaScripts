@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggOpenEyes\\GrabEggOpenEyesCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggOpenEyes\\GrabEggOpenEyesCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggOpenEyesCtrl")
 local MessageName = require("Const.MessageName")

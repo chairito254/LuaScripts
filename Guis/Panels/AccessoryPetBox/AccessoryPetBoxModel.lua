@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetBox\\AccessoryPetBoxModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AccessoryPetBox\\AccessoryPetBoxModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -26,9 +26,9 @@ local UIConst = require("Const.UIConst")
 
 AccessoryPetBoxModel.CONTENT_TAB = {
 	LOCKED = "Locked",
-	EMPTY = "Empty",
+	HAVE = "Have",
 	EMPTY_NO_WORD = "EmptyNoWord",
-	HAVE = "Have"
+	EMPTY = "Empty"
 }
 
 function AccessoryPetBoxModel:getCurrencyData(itemIdList)
@@ -862,13 +862,6 @@ end
 function AccessoryPetBoxModel:getFilter()
 	if self.filter == nil then
 		self.filter = {
-			isFavorite = false,
-			isNormal = false,
-			keyword = "",
-			isUnFavorite = false,
-			isSwim = false,
-			isInExplore = false,
-			isRating3 = false,
 			isNotRareFeature = false,
 			isRareFeature = false,
 			isInHomeland = false,
@@ -887,6 +880,13 @@ function AccessoryPetBoxModel:getFilter()
 			isHeal = false,
 			isSup = false,
 			isDPS = false,
+			isUnFavorite = false,
+			isNormal = false,
+			keyword = "",
+			isSwim = false,
+			isFavorite = false,
+			isRating3 = false,
+			isInExplore = false,
 			elements = {}
 		}
 	end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncLightingUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncLightingUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncLightingUIComponent")
 local Class = require("Core.Framework.Class")
@@ -54,6 +54,7 @@ function PhotoFuncLightingUIComponent:onCtor(info)
 	end
 
 	self.preset = info.preset
+	self.isStudio = info.isStudio
 end
 
 function PhotoFuncLightingUIComponent:findObjects()
@@ -78,7 +79,7 @@ function PhotoFuncLightingUIComponent:onRefreshPhotoType()
 		return
 	end
 
-	self:setLight(self.sliderValue)
+	self:setLight(self.sliderUSlider.value)
 end
 
 function PhotoFuncLightingUIComponent:getSelfEModel()
@@ -114,7 +115,7 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 	else
 		self.maxValue = 3
 		self.minValue = 0
-		self.defaultValue = 1.5
+		self.defaultValue = PhotographyStudioUtils.DEFAULT_LIGHT_INTENSITY
 	end
 
 	self.showRate = 1
@@ -133,9 +134,13 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 	self.ctrl:getPhotoCameraMode().cameraMode.lightIntensityRate = self.sliderValue
 
 	function self.sliderUSlider.luaValueChanged(newValue)
+		if self.isStudio and not self.curLightId then
+			self.curLightId = self:getDisplayedLightId()
+		end
+
 		self.sliderValue = newValue
 
-		local showText = string.format("%.1f", self.sliderValue * self.showRate)
+		local showText = string.format("%.1f", newValue * self.showRate)
 
 		ClientTextUtils.setText(self.textNumUBaseText, showText)
 		self:setLight(newValue)
@@ -211,7 +216,7 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 			button.interactable = true
 			button.visualInteractable = true
 			button.skipInListSwitch = false
-			button.isSelected = self.curLightId == nil
+			button.isSelected = self:getDisplayedLightId() == nil
 
 			return
 		end
@@ -230,10 +235,22 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 		button.interactable = true
 		button.visualInteractable = isUnLock
 		button.skipInListSwitch = not isUnLock
-		button.isSelected = self.curLightId == data.assetsId
+		button.isSelected = self:getDisplayedLightId() == data.assetsId
 	end
 
 	function self.listSecondUList.luaClick(button, data)
+		if self.isStudio and (data.customNone or not data.customSlot and not data.id) then
+			self.backgroundLightDisabled = PhotographyStudioUtils.getBackgroundDefaultLight(self.studioBackgroundId) and true or nil
+			self.curCustomLightSlot = nil
+			self.customLightSchemeSnapshot = nil
+
+			self:hideLight()
+			self.listSecondUList:RefreshList()
+			self.ctrl:recordHistoryStep("lighting_select")
+
+			return
+		end
+
 		if data.customNone then
 			self.curCustomLightSlot = nil
 			self.customLightSchemeSnapshot = nil
@@ -249,6 +266,15 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 
 			return
 		elseif data.customSlot then
+			if self.isStudio then
+				self.backgroundLightDisabled = nil
+				self.curLightId = nil
+
+				self:refreshLightIntensitySlider(self.sliderValue)
+
+				self.ctrl:getPhotoCameraMode().cameraMode.lightIntensityRate = self.sliderValue
+			end
+
 			self.curCustomLightSlot = data.slot
 			self.customLightSchemeSnapshot = data.scheme
 
@@ -263,20 +289,23 @@ function PhotoFuncLightingUIComponent:initPhotoLight()
 
 			return
 		elseif not data.id then
-			self.curLightId = nil
-
-			self.ctrl:getPhotoCameraMode().cameraMode:HiddenCameraLight()
-
-			local eModel = self:getSelfEModel()
-
-			if eModel then
-				pgUtils.EnablePlayerLight(eModel, playerLight)
-			end
+			self:hideLight()
 		elseif not PhotographyAssetRedDotUtils.isAssetUnlocked(PhotographyAssetRedDotUtils.AssetType.Lighting, data.assetsId) then
 			PhotographyStudioUtils.showLockedAssetTip(data.assetsId, button)
 
 			return
 		elseif data.assetsId ~= self.curLightId then
+			if self.isStudio then
+				self.backgroundLightDisabled = nil
+				self.curCustomLightSlot = nil
+				self.customLightSchemeSnapshot = nil
+
+				self:hideCustomLight()
+				self:refreshLightIntensitySlider(self.sliderValue)
+
+				self.ctrl:getPhotoCameraMode().cameraMode.lightIntensityRate = self.sliderValue
+			end
+
 			self.curLightId = data.assetsId
 
 			self.ctrl:getPhotoCameraMode().cameraMode:ApplyCameraLight(data.id)
@@ -375,19 +404,25 @@ function PhotoFuncLightingUIComponent:refreshUI()
 
 	self:refreshAssetUnlockState()
 
+	local displayedLightId = self:getDisplayedLightId()
+
 	if self.curLightMode == self.LightMode.Custom then
 		if #self.customLightList > 0 then
-			local selectedIndex = math.clamp(self.curCustomLightSlot or 0, 0, #self.customLightList - 1)
+			local selectedIndex = self.curCustomLightSlot or 0
+
+			if selectedIndex >= #self.customLightList then
+				selectedIndex = -1
+			end
 
 			self.listSecondUList:SelectItem(selectedIndex)
 		end
-	elseif not self:validLightId() then
+	elseif not displayedLightId then
 		self.listSecondUList:SelectItem(0)
 	else
 		local dataList = self.listSecondUList.itemData
 
 		for index, data in pairs(dataList) do
-			if data.assetsId == self.curLightId then
+			if data.assetsId == displayedLightId then
 				self.listSecondUList:SelectItem(index)
 
 				break
@@ -407,12 +442,17 @@ function PhotoFuncLightingUIComponent:refreshUI()
 
 		self.sliderUSlider.maxValue = param.maxValue
 		self.sliderUSlider.minValue = param.minValue
-		self.sliderUSlider.value = math.clamp(self.sliderValue, param.minValue, param.maxValue)
+		self.sliderUSlider.value = math.clamp(self.sliderUSlider.value, param.minValue, param.maxValue)
 	end
 end
 
 function PhotoFuncLightingUIComponent:applyPreset(preset)
 	self:hideCustomLight()
+
+	if self.isStudio then
+		self.studioBackgroundId = tonumber(preset.backgroundId)
+		self.backgroundLightDisabled = preset.backgroundLightDisabled
+	end
 
 	local customLightSlot = tonumber(preset.customLightSlot)
 	local customLightCount = tonumber(pg.me.photoLightSchemeCount) or 0
@@ -436,7 +476,7 @@ function PhotoFuncLightingUIComponent:applyPreset(preset)
 			local data = self.customLightList[customLightSlot + 1]
 
 			data.scheme = customLightScheme
-			data.name = customLightScheme.name
+			data.name = PhotoLightDiyModel:getDisplaySchemeName(customLightSlot, customLightScheme)
 		end
 
 		self.sliderValue = tonumber(preset.lightValue) or self.defaultValue
@@ -444,8 +484,7 @@ function PhotoFuncLightingUIComponent:applyPreset(preset)
 
 		self:applyCustomLightScheme(customLightScheme)
 		self.lightIntensitySliderUWidget:SetActive(true)
-		self.sliderUSlider:SetValueWithoutCallback(self.sliderValue)
-		ClientTextUtils.setText(self.textNumUBaseText, string.format("%.1f", self.sliderValue * self.showRate))
+		self:refreshLightIntensitySlider(self.sliderValue)
 
 		if self.haveRefreshed then
 			self:refreshUI()
@@ -466,13 +505,20 @@ function PhotoFuncLightingUIComponent:applyPreset(preset)
 
 		self.ctrl:getPhotoCameraMode().cameraMode:ApplyCameraLight(resId)
 		self:setLight(self.sliderValue)
+		self:refreshLightIntensitySlider(self.sliderValue)
+
+		if self.isStudio then
+			self.ctrl:getAvatarScene():setStudioPlayerDefaultLight(false)
+		end
 	else
 		self:hideLight()
+
+		if not self.isStudio then
+			self:refreshLightIntensitySlider(self.sliderValue)
+		end
 	end
 
 	self.lightIntensitySliderUWidget:SetActive(self:validLightId())
-	self.sliderUSlider:SetValueWithoutCallback(self.sliderValue)
-	ClientTextUtils.setText(self.textNumUBaseText, string.format("%.1f", self.sliderValue * self.showRate))
 
 	if self.haveRefreshed then
 		self:refreshUI()
@@ -516,13 +562,13 @@ function PhotoFuncLightingUIComponent:buildCustomLightList()
 		listData[#listData + 1] = {
 			customSlot = true,
 			slot = slot,
-			name = scheme.name,
+			name = PhotoLightDiyModel:getDisplaySchemeName(slot, scheme),
 			scheme = scheme,
 			iconUrl = AppearanceVariableData.PHOTO_LIGHT_DEFAULT_ICON
 		}
 	end
 
-	if self.curCustomLightSlot then
+	if self.curCustomLightSlot and (not self.isStudio or not self.customLightSchemeSnapshot) then
 		if count > 0 then
 			self.curCustomLightSlot = math.clamp(self.curCustomLightSlot, 1, count)
 		else
@@ -542,15 +588,26 @@ function PhotoFuncLightingUIComponent:switchLightMode(mode)
 		local scheme = self:getSelectedCustomLightScheme()
 
 		self.lightIntensitySliderUWidget:SetActive(scheme ~= nil)
-		self:applyCustomLightScheme(scheme)
+
+		if not self.isStudio then
+			self:applyCustomLightScheme(scheme)
+		end
+
+		self:refreshEditButton()
+
+		return
+	end
+
+	self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.characterLightList, PhotographyAssetRedDotUtils.AssetType.Lighting, "assetsId"))
+	self.lightIntensitySliderUWidget:SetActive(self:validLightId())
+
+	if self.isStudio then
 		self:refreshEditButton()
 
 		return
 	end
 
 	self:hideCustomLight()
-	self.listSecondUList:SetList(PhotographyAssetRedDotUtils.getVisibleAssets(self.characterLightList, PhotographyAssetRedDotUtils.AssetType.Lighting, "assetsId"))
-	self.lightIntensitySliderUWidget:SetActive(self:validLightId())
 
 	if self:validLightId() then
 		local resId = self:getLightResId(self.curLightId)
@@ -576,7 +633,7 @@ function PhotoFuncLightingUIComponent:switchLightMode(mode)
 end
 
 function PhotoFuncLightingUIComponent:refreshEditButton()
-	self.btnEditUButton:SetActive(self.curLightMode == self.LightMode.Custom and self.curCustomLightSlot ~= nil)
+	self.btnEditUButton:SetActive(self.curLightMode == self.LightMode.Custom and self.curCustomLightSlot ~= nil and self.customLightList ~= nil and self.customLightList[self.curCustomLightSlot + 1] ~= nil)
 end
 
 function PhotoFuncLightingUIComponent:openSelectedCustomLightEditor()
@@ -604,7 +661,7 @@ function PhotoFuncLightingUIComponent:openSelectedCustomLightEditor()
 		end,
 		saveSchemeCallback = function(scheme)
 			data.scheme = scheme
-			data.name = scheme.name
+			data.name = PhotoLightDiyModel:getDisplaySchemeName(data.slot, scheme)
 
 			if not self.isDestroying then
 				self.listSecondUList:RefreshList()
@@ -624,7 +681,7 @@ function PhotoFuncLightingUIComponent:getSelectedCustomLightScheme()
 
 	local data = self.customLightList[self.curCustomLightSlot + 1]
 
-	return data and data.scheme
+	return data and data.scheme or self.customLightSchemeSnapshot
 end
 
 function PhotoFuncLightingUIComponent:applyCustomLightScheme(scheme)
@@ -686,7 +743,11 @@ function PhotoFuncLightingUIComponent:releaseCameraLights()
 end
 
 function PhotoFuncLightingUIComponent:saveToPreset(preset)
-	if self.curLightMode == self.LightMode.Custom then
+	if self.isStudio then
+		preset.backgroundLightDisabled = self.backgroundLightDisabled
+	end
+
+	if self:getActiveLightMode() == self.LightMode.Custom then
 		preset.lightId = nil
 		preset.customLightSlot = self.curCustomLightSlot
 		preset.lightValue = self.curCustomLightSlot and string.format("%.2f", self.ctrl:getPhotoCameraMode().cameraMode.lightIntensityRate) or nil
@@ -706,26 +767,74 @@ function PhotoFuncLightingUIComponent:saveToPreset(preset)
 	preset.lightValue = string.format("%.2f", self.ctrl:getPhotoCameraMode().cameraMode.lightIntensityRate)
 end
 
+function PhotoFuncLightingUIComponent:refreshLightIntensitySlider(value)
+	self.sliderUSlider:SetValueWithoutCallback(value)
+	ClientTextUtils.setText(self.textNumUBaseText, string.format("%.1f", value * self.showRate))
+end
+
 function PhotoFuncLightingUIComponent:setLight(value)
 	local cameraMode = self.ctrl:getPhotoCameraMode().cameraMode
+	local lightId = self:getDisplayedLightId()
+
+	if self.isStudio and not lightId and not self.curCustomLightSlot then
+		return
+	end
 
 	cameraMode.lightIntensityRate = value
 
-	if self.curLightMode == self.LightMode.Custom then
+	if self:getActiveLightMode() == self.LightMode.Custom then
 		self:applyCustomLightScheme(self:getSelectedCustomLightScheme())
 
 		return
 	end
 
-	if self:validLightId() then
-		local resId = self:getLightResId(self.curLightId)
+	if lightId then
+		local resId = self:getLightResId(lightId)
 
 		cameraMode:ApplyCameraLight(resId)
 	end
 end
 
 function PhotoFuncLightingUIComponent:validLightId()
-	return not string.isNilOrEmpty(self.curLightId)
+	return not string.isNilOrEmpty(self:getDisplayedLightId())
+end
+
+function PhotoFuncLightingUIComponent:getActiveLightMode()
+	if self.isStudio then
+		return self.curCustomLightSlot and self.LightMode.Custom or self.LightMode.Character
+	end
+
+	return self.curLightMode
+end
+
+function PhotoFuncLightingUIComponent:getDisplayedLightId()
+	if self.studioBackgroundId and not self.backgroundLightDisabled and not self.curLightId and not self.curCustomLightSlot then
+		return PhotographyStudioUtils.getBackgroundDefaultLight(self.studioBackgroundId)
+	end
+
+	return self.curLightId
+end
+
+function PhotoFuncLightingUIComponent:setStudioBackground(backgroundId)
+	backgroundId = tonumber(backgroundId)
+
+	if self.studioBackgroundId ~= backgroundId then
+		self.studioBackgroundId = backgroundId
+		self.backgroundLightDisabled = nil
+	end
+
+	if self.curLightId or self.curCustomLightSlot then
+		return
+	end
+
+	local hasLight = PhotographyStudioUtils.applyLightingToCamera(self.ctrl:getPhotoCameraMode(), {
+		backgroundId = backgroundId,
+		backgroundLightDisabled = self.backgroundLightDisabled
+	})
+
+	self.ctrl:getAvatarScene():setStudioPlayerDefaultLight(not hasLight)
+	self.lightIntensitySliderUWidget:SetActive(hasLight and self.curLightMode == self.LightMode.Character)
+	self:refreshLightIntensitySlider(PhotographyStudioUtils.DEFAULT_LIGHT_INTENSITY)
 end
 
 function PhotoFuncLightingUIComponent:getLightResId(assetsId)
@@ -739,16 +848,21 @@ end
 function PhotoFuncLightingUIComponent:hideLight()
 	self.curLightId = nil
 
-	self:hideCustomLight()
-	self.ctrl:getPhotoCameraMode().cameraMode:HiddenCameraLight()
+	if self.isStudio then
+		self:setStudioBackground(self.studioBackgroundId)
+	else
+		self:hideCustomLight()
+		self.ctrl:getPhotoCameraMode().cameraMode:HiddenCameraLight()
 
-	local eModel = self:getSelfEModel()
+		local eModel = self:getSelfEModel()
 
-	if eModel then
-		pgUtils.EnablePlayerLight(eModel, playerLight)
+		if eModel then
+			pgUtils.EnablePlayerLight(eModel, playerLight)
+		end
+
+		self.lightIntensitySliderUWidget:SetActive(false)
 	end
 
-	self.lightIntensitySliderUWidget:SetActive(false)
 	self:refreshEditButton()
 end
 

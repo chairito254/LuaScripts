@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,23 +11,23 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "bubbleCount",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -78,8 +78,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "4",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -104,8 +104,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "5",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -130,8 +130,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "6",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -156,8 +156,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "7",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -182,8 +182,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "8",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -205,8 +205,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Condition",
 						id = "9",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -228,22 +228,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "10",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Selector",
 									id = "517",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "11",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -283,8 +283,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 										},
 										{
 											node = {
-												class = "Noop",
 												id = "518",
+												class = "Noop",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -295,8 +295,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "12",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -318,8 +318,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "13",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -341,8 +341,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "14",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -385,8 +385,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "15",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -404,15 +404,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "16",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "18",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -434,8 +434,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "19",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -457,15 +457,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 										},
 										{
 											node = {
-												class = "IfElse",
 												id = "17",
+												class = "IfElse",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "20",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -492,15 +492,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 													},
 													{
 														node = {
-															class = "IfElse",
 															id = "21",
+															class = "IfElse",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "23",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -527,15 +527,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																},
 																{
 																	node = {
-																		class = "IfElse",
 																		id = "24",
+																		class = "IfElse",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "26",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -557,22 +557,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "27",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "32",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "58",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -599,8 +599,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "55",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -622,8 +622,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "523",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -645,8 +645,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Compute",
 																											id = "527",
+																											class = "Compute",
 																											properties = {
 																												{
 																													Operator = "Add"
@@ -677,8 +677,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "524",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -727,8 +727,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "525",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -756,8 +756,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "56",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -797,8 +797,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "52",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -820,8 +820,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "51",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "NotEqual"
@@ -843,8 +843,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "54",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -884,8 +884,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "53",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -913,16 +913,16 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "33",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {
 																									{
+																										precondition = true,
+																										effector = false,
+																										id = "513",
 																										transition = false,
 																										class = "Precondition",
-																										effector = false,
-																										precondition = true,
-																										id = "513",
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -954,8 +954,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "35",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -997,15 +997,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "36",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Assignment",
 																														id = "38",
+																														class = "Assignment",
 																														properties = {
 																															{
 																																CastRight = "false"
@@ -1027,8 +1027,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "39",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "NotEqual"
@@ -1050,8 +1050,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "40",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -1061,8 +1061,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "42",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -1077,15 +1077,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "44",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "46",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1125,8 +1125,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "47",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1166,8 +1166,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "48",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1198,8 +1198,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "43",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -1214,15 +1214,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "45",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "49",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1262,8 +1262,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "50",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1300,15 +1300,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "37",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "59",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1363,15 +1363,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "34",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "60",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1426,22 +1426,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "28",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "76",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "61",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -1468,8 +1468,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "82",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -1491,8 +1491,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "80",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "NotEqual"
@@ -1514,8 +1514,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "79",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1555,8 +1555,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "78",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -1584,16 +1584,16 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "IfElse",
 																								id = "62",
+																								class = "IfElse",
 																								properties = {},
 																								attachments = {
 																									{
+																										precondition = true,
+																										effector = false,
+																										id = "511",
 																										transition = false,
 																										class = "Precondition",
-																										effector = false,
-																										precondition = true,
-																										id = "511",
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -1625,8 +1625,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "77",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -1668,8 +1668,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "64",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1679,8 +1679,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "66",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1695,15 +1695,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "67",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "75",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1743,8 +1743,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "74",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1775,8 +1775,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "65",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1791,15 +1791,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "68",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "71",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1839,8 +1839,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "70",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -1874,15 +1874,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "85",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "86",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1937,15 +1937,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "87",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "88",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2003,22 +2003,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "25",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "100",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "89",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -2045,8 +2045,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Assignment",
 																								id = "105",
+																								class = "Assignment",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -2068,8 +2068,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "104",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "NotEqual"
@@ -2091,8 +2091,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "103",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -2132,8 +2132,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "102",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -2161,16 +2161,16 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "90",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {
 																						{
+																							precondition = true,
+																							effector = false,
+																							id = "514",
 																							transition = false,
 																							class = "Precondition",
-																							effector = false,
-																							precondition = true,
-																							id = "514",
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -2202,8 +2202,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "101",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -2245,8 +2245,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "SelectorProbability",
 																								id = "91",
+																								class = "SelectorProbability",
 																								properties = {
 																									{
 																										UntilSuccessOrEnd = false
@@ -2256,8 +2256,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																								children = {
 																									{
 																										node = {
-																											class = "DecoratorWeight",
 																											id = "93",
+																											class = "DecoratorWeight",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -2272,15 +2272,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "94",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "99",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2320,8 +2320,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "98",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2352,8 +2352,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "DecoratorWeight",
 																											id = "92",
+																											class = "DecoratorWeight",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -2368,15 +2368,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "95",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "97",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2416,8 +2416,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "96",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2451,15 +2451,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "106",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Action",
 																											id = "107",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2514,15 +2514,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "108",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "109",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -2580,22 +2580,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 													},
 													{
 														node = {
-															class = "Selector",
 															id = "22",
+															class = "Selector",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "110",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "113",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -2622,8 +2622,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "114",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -2645,22 +2645,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "115",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "121",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "123",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "Equal"
@@ -2699,8 +2699,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "124",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2737,8 +2737,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "True",
 																								id = "122",
+																								class = "True",
 																								properties = {},
 																								attachments = {},
 																								children = {}
@@ -2749,8 +2749,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "116",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -2790,8 +2790,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "117",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -2819,8 +2819,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "118",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -2842,8 +2842,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "119",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -2868,8 +2868,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "120",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -2897,15 +2897,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "111",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "127",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -2932,15 +2932,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "128",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "129",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -2967,8 +2967,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "130",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -2998,15 +2998,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "IfElse",
 																					id = "131",
+																					class = "IfElse",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "132",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -3033,8 +3033,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "133",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -3062,29 +3062,29 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "134",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Selector",
 																											id = "135",
+																											class = "Selector",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "136",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "141",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -3123,8 +3123,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "142",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -3161,8 +3161,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "True",
 																														id = "137",
+																														class = "True",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -3173,8 +3173,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "138",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -3214,8 +3214,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Assignment",
 																											id = "140",
+																											class = "Assignment",
 																											properties = {
 																												{
 																													CastRight = "false"
@@ -3237,8 +3237,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "139",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -3272,8 +3272,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "125",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -3298,8 +3298,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "126",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -3327,22 +3327,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "112",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "143",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Assignment",
 																								id = "145",
+																								class = "Assignment",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -3378,8 +3378,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Assignment",
 																								id = "146",
+																								class = "Assignment",
 																								properties = {
 																									{
 																										CastRight = "false"
@@ -3415,22 +3415,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "144",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "194",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "410",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -3457,8 +3457,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "411",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -3485,22 +3485,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "412",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "413",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "415",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -3530,8 +3530,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "416",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -3553,8 +3553,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Compute",
 																																				id = "417",
+																																				class = "Compute",
 																																				properties = {
 																																					{
 																																						Operator = "Add"
@@ -3581,8 +3581,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "418",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3607,8 +3607,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "419",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "LessEqual"
@@ -3630,15 +3630,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "IfElse",
 																																				id = "420",
+																																				class = "IfElse",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "421",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Less"
@@ -3660,8 +3660,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "423",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3701,22 +3701,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "422",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "424",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "426",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -3755,8 +3755,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "427",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -3793,8 +3793,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "True",
 																																										id = "425",
+																																										class = "True",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -3808,8 +3808,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "428",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3834,8 +3834,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "430",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3875,8 +3875,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "429",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3904,15 +3904,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "414",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "444",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -3942,8 +3942,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "445",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -3965,8 +3965,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "447",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -3991,8 +3991,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "448",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "LessEqual"
@@ -4014,15 +4014,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "IfElse",
 																																				id = "440",
+																																				class = "IfElse",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "449",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Less"
@@ -4044,8 +4044,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "450",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4085,22 +4085,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "441",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "442",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "451",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -4139,8 +4139,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "452",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -4177,8 +4177,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "True",
 																																										id = "443",
+																																										class = "True",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -4192,8 +4192,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "453",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4218,8 +4218,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "454",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4259,8 +4259,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Compute",
 																																				id = "456",
+																																				class = "Compute",
 																																				properties = {
 																																					{
 																																						Operator = "Sub"
@@ -4287,8 +4287,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "455",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4322,15 +4322,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "193",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "457",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -4352,22 +4352,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "458",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "460",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "478",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -4406,8 +4406,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "479",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4444,8 +4444,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "True",
 																																	id = "461",
+																																	class = "True",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {}
@@ -4456,8 +4456,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "459",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -4467,8 +4467,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "462",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -4483,15 +4483,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "467",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "487",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -4521,15 +4521,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "IfElse",
 																																							id = "488",
+																																							class = "IfElse",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "483",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Less"
@@ -4551,8 +4551,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "484",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -4592,22 +4592,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "480",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "481",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "485",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Equal"
@@ -4646,8 +4646,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "486",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4684,8 +4684,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "True",
 																																													id = "482",
+																																													class = "True",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {}
@@ -4699,8 +4699,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "489",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4746,8 +4746,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "464",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -4762,15 +4762,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "469",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "490",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4816,8 +4816,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "463",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -4832,29 +4832,29 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "468",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "475",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "476",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "492",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -4893,8 +4893,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "491",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -4931,8 +4931,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "True",
 																																										id = "477",
+																																										class = "True",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -4943,8 +4943,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "493",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4990,8 +4990,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "466",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5006,8 +5006,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "SelectorProbability",
 																																				id = "470",
+																																				class = "SelectorProbability",
 																																				properties = {
 																																					{
 																																						UntilSuccessOrEnd = false
@@ -5017,8 +5017,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "DecoratorWeight",
 																																							id = "471",
+																																							class = "DecoratorWeight",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -5033,22 +5033,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "472",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Selector",
 																																													id = "473",
+																																													class = "Selector",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "494",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Less"
@@ -5075,8 +5075,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "495",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "GreaterEqual"
@@ -5106,22 +5106,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Selector",
 																																													id = "474",
+																																													class = "Selector",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "496",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "501",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "Equal"
@@ -5160,8 +5160,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "502",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -5198,8 +5198,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "True",
 																																																id = "497",
+																																																class = "True",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {}
@@ -5210,8 +5210,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "498",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Greater"
@@ -5233,8 +5233,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "499",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -5277,8 +5277,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "500",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -5315,8 +5315,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "465",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5331,8 +5331,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "503",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -5399,15 +5399,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "192",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "348",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Less"
@@ -5429,8 +5429,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "349",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -5452,22 +5452,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "351",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "353",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "409",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -5506,8 +5506,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "408",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -5544,8 +5544,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "True",
 																																	id = "354",
+																																	class = "True",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {}
@@ -5556,8 +5556,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "352",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -5567,8 +5567,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "355",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5583,29 +5583,29 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "361",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Selector",
 																																							id = "372",
+																																							class = "Selector",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "365",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "405",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -5644,8 +5644,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "406",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -5682,8 +5682,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "True",
 																																										id = "373",
+																																										class = "True",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {}
@@ -5694,8 +5694,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "377",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5741,8 +5741,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "356",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5757,15 +5757,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "362",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "374",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5811,8 +5811,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "359",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5827,15 +5827,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "363",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "375",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5881,8 +5881,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "357",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5897,15 +5897,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "364",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "376",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5951,8 +5951,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "358",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5967,8 +5967,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "379",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -6029,8 +6029,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "360",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -6045,22 +6045,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Selector",
 																																				id = "371",
+																																				class = "Selector",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "366",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "439",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -6099,15 +6099,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "380",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "384",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -6134,8 +6134,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "385",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -6165,8 +6165,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "381",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6206,8 +6206,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "382",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6235,15 +6235,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "367",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "438",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -6282,15 +6282,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "387",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "390",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -6317,8 +6317,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "391",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -6348,8 +6348,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "386",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6389,8 +6389,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "388",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6418,22 +6418,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "368",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "392",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "436",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -6472,8 +6472,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "437",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Equal"
@@ -6515,8 +6515,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "393",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6553,22 +6553,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "369",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "394",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "432",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "Less"
@@ -6595,8 +6595,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Condition",
 																																													id = "433",
+																																													class = "Condition",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
@@ -6626,22 +6626,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "397",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "398",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "431",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Equal"
@@ -6680,8 +6680,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "401",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -6718,8 +6718,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "True",
 																																													id = "399",
+																																													class = "True",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {}
@@ -6730,8 +6730,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "402",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Greater"
@@ -6753,8 +6753,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "403",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6797,8 +6797,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "404",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6826,8 +6826,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "True",
 																																							id = "370",
+																																							class = "True",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -6844,8 +6844,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "True",
 																														id = "350",
+																														class = "True",
 																														properties = {},
 																														attachments = {},
 																														children = {}
@@ -6856,15 +6856,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "156",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "157",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Less"
@@ -6886,8 +6886,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "158",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "GreaterEqual"
@@ -6909,22 +6909,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "159",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "160",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "162",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "LessEqual"
@@ -6946,22 +6946,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Selector",
 																																				id = "161",
+																																				class = "Selector",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "168",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "169",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -7000,8 +7000,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "SelectorProbability",
 																																										id = "170",
+																																										class = "SelectorProbability",
 																																										properties = {
 																																											{
 																																												UntilSuccessOrEnd = false
@@ -7011,8 +7011,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "172",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7027,22 +7027,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "175",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "176",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "179",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Less"
@@ -7069,8 +7069,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "180",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "GreaterEqual"
@@ -7100,8 +7100,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "181",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7141,8 +7141,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "182",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7173,8 +7173,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "173",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7189,22 +7189,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "177",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "187",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "183",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Less"
@@ -7231,8 +7231,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "184",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "GreaterEqual"
@@ -7262,8 +7262,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "185",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7303,8 +7303,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "186",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7335,8 +7335,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "174",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7351,15 +7351,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "178",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "188",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7399,8 +7399,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "189",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7443,8 +7443,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "190",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7481,15 +7481,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "167",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "304",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -7528,8 +7528,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "SelectorProbability",
 																																										id = "305",
+																																										class = "SelectorProbability",
 																																										properties = {
 																																											{
 																																												UntilSuccessOrEnd = false
@@ -7539,8 +7539,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "307",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7555,22 +7555,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "309",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "310",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "313",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Less"
@@ -7597,8 +7597,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "314",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "GreaterEqual"
@@ -7628,8 +7628,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "315",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7669,8 +7669,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "316",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7701,8 +7701,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "306",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7717,22 +7717,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "311",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Selector",
 																																																			id = "321",
+																																																			class = "Selector",
 																																																			properties = {},
 																																																			attachments = {},
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "317",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "Less"
@@ -7759,8 +7759,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "Condition",
 																																																						id = "318",
+																																																						class = "Condition",
 																																																						properties = {
 																																																							{
 																																																								Operator = "GreaterEqual"
@@ -7790,8 +7790,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "319",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7831,8 +7831,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "320",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7863,8 +7863,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "308",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -7879,15 +7879,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "312",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "322",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7927,8 +7927,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "323",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -7971,8 +7971,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "324",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -8009,15 +8009,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "166",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "344",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -8056,8 +8056,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "SelectorProbability",
 																																										id = "345",
+																																										class = "SelectorProbability",
 																																										properties = {
 																																											{
 																																												UntilSuccessOrEnd = false
@@ -8067,8 +8067,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "327",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -8083,15 +8083,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "331",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "341",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -8131,8 +8131,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "342",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -8175,8 +8175,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "Action",
 																																																			id = "343",
+																																																			class = "Action",
 																																																			properties = {
 																																																				{
 																																																					Method = {
@@ -8207,8 +8207,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "DecoratorWeight",
 																																													id = "346",
+																																													class = "DecoratorWeight",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
@@ -8223,8 +8223,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "347",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -8273,8 +8273,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "165",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -8284,8 +8284,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "247",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -8300,15 +8300,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "285",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "286",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -8354,8 +8354,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "246",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -8370,15 +8370,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "287",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "288",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -8424,8 +8424,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "248",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -8440,15 +8440,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "289",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "290",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -8494,8 +8494,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "284",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -8510,22 +8510,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Selector",
 																																													id = "249",
+																																													class = "Selector",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "281",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "291",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "Equal"
@@ -8564,8 +8564,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "SelectorProbability",
 																																																			id = "268",
+																																																			class = "SelectorProbability",
 																																																			properties = {
 																																																				{
 																																																					UntilSuccessOrEnd = false
@@ -8575,8 +8575,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "269",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -8591,22 +8591,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "271",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Selector",
 																																																												id = "274",
+																																																												class = "Selector",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "277",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "Less"
@@ -8633,8 +8633,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "276",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "GreaterEqual"
@@ -8664,8 +8664,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "282",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -8705,8 +8705,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "275",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -8737,8 +8737,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "270",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -8753,22 +8753,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "292",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Selector",
 																																																												id = "293",
+																																																												class = "Selector",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "296",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "Less"
@@ -8795,8 +8795,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "295",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "GreaterEqual"
@@ -8826,8 +8826,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "297",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -8867,8 +8867,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "294",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -8899,8 +8899,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "272",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -8915,15 +8915,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "273",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "278",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -8963,8 +8963,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "279",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9007,8 +9007,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "280",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9045,15 +9045,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Sequence",
 																																																id = "250",
+																																																class = "Sequence",
 																																																properties = {},
 																																																attachments = {},
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "Condition",
 																																																			id = "267",
+																																																			class = "Condition",
 																																																			properties = {
 																																																				{
 																																																					Operator = "Equal"
@@ -9092,8 +9092,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "SelectorProbability",
 																																																			id = "252",
+																																																			class = "SelectorProbability",
 																																																			properties = {
 																																																				{
 																																																					UntilSuccessOrEnd = false
@@ -9103,8 +9103,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "253",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -9119,22 +9119,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "255",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Selector",
 																																																												id = "258",
+																																																												class = "Selector",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "262",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "Less"
@@ -9161,8 +9161,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "261",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "GreaterEqual"
@@ -9192,8 +9192,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "260",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9233,8 +9233,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "259",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9265,8 +9265,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "254",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -9281,22 +9281,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "298",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Selector",
 																																																												id = "299",
+																																																												class = "Selector",
 																																																												properties = {},
 																																																												attachments = {},
 																																																												children = {
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "302",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "Less"
@@ -9323,8 +9323,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																													},
 																																																													{
 																																																														node = {
-																																																															class = "Condition",
 																																																															id = "301",
+																																																															class = "Condition",
 																																																															properties = {
 																																																																{
 																																																																	Operator = "GreaterEqual"
@@ -9354,8 +9354,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "303",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9395,8 +9395,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "300",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9427,8 +9427,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																				},
 																																																				{
 																																																					node = {
-																																																						class = "DecoratorWeight",
 																																																						id = "256",
+																																																						class = "DecoratorWeight",
 																																																						properties = {
 																																																							{
 																																																								DecorateWhenChildEnds = "false"
@@ -9443,15 +9443,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Sequence",
 																																																									id = "257",
+																																																									class = "Sequence",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "264",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9491,8 +9491,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "265",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9535,8 +9535,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Action",
 																																																												id = "266",
+																																																												class = "Action",
 																																																												properties = {
 																																																													{
 																																																														Method = {
@@ -9573,8 +9573,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "251",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -9623,15 +9623,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "164",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "244",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "Equal"
@@ -9670,8 +9670,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "245",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -9708,8 +9708,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "True",
 																																							id = "163",
+																																							class = "True",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {}
@@ -9723,15 +9723,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "195",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "SelectorProbability",
 																																				id = "196",
+																																				class = "SelectorProbability",
 																																				properties = {
 																																					{
 																																						UntilSuccessOrEnd = false
@@ -9741,8 +9741,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "DecoratorWeight",
 																																							id = "198",
+																																							class = "DecoratorWeight",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -9757,15 +9757,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "238",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "239",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -9811,8 +9811,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "DecoratorWeight",
 																																							id = "199",
+																																							class = "DecoratorWeight",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -9827,15 +9827,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "240",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "241",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -9881,8 +9881,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "DecoratorWeight",
 																																							id = "200",
+																																							class = "DecoratorWeight",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -9897,15 +9897,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Sequence",
 																																										id = "242",
+																																										class = "Sequence",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "243",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -9951,8 +9951,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "DecoratorWeight",
 																																							id = "201",
+																																							class = "DecoratorWeight",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -9967,22 +9967,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Selector",
 																																										id = "202",
+																																										class = "Selector",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "203",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "237",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Equal"
@@ -10021,8 +10021,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "SelectorProbability",
 																																																id = "222",
+																																																class = "SelectorProbability",
 																																																properties = {
 																																																	{
 																																																		UntilSuccessOrEnd = false
@@ -10032,8 +10032,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "223",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10048,22 +10048,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "225",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Selector",
 																																																									id = "228",
+																																																									class = "Selector",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "232",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "Less"
@@ -10090,8 +10090,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "231",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "GreaterEqual"
@@ -10121,8 +10121,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "230",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10162,8 +10162,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "229",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10194,8 +10194,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "224",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10210,8 +10210,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "233",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -10257,8 +10257,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "226",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10273,15 +10273,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "227",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "234",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10321,8 +10321,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "235",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10365,8 +10365,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "236",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10403,15 +10403,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "204",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "206",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "Equal"
@@ -10450,8 +10450,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "SelectorProbability",
 																																																id = "207",
+																																																class = "SelectorProbability",
 																																																properties = {
 																																																	{
 																																																		UntilSuccessOrEnd = false
@@ -10461,8 +10461,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																children = {
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "208",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10477,22 +10477,22 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "211",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Selector",
 																																																									id = "217",
+																																																									class = "Selector",
 																																																									properties = {},
 																																																									attachments = {},
 																																																									children = {
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "220",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "Less"
@@ -10519,8 +10519,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																										},
 																																																										{
 																																																											node = {
-																																																												class = "Condition",
 																																																												id = "221",
+																																																												class = "Condition",
 																																																												properties = {
 																																																													{
 																																																														Operator = "GreaterEqual"
@@ -10550,8 +10550,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "218",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10591,8 +10591,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "219",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10623,8 +10623,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "209",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10639,8 +10639,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Action",
 																																																						id = "212",
+																																																						class = "Action",
 																																																						properties = {
 																																																							{
 																																																								Method = {
@@ -10686,8 +10686,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																	},
 																																																	{
 																																																		node = {
-																																																			class = "DecoratorWeight",
 																																																			id = "210",
+																																																			class = "DecoratorWeight",
 																																																			properties = {
 																																																				{
 																																																					DecorateWhenChildEnds = "false"
@@ -10702,15 +10702,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																			children = {
 																																																				{
 																																																					node = {
-																																																						class = "Sequence",
 																																																						id = "213",
+																																																						class = "Sequence",
 																																																						properties = {},
 																																																						attachments = {},
 																																																						children = {
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "214",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10750,8 +10750,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "215",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10794,8 +10794,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																																							},
 																																																							{
 																																																								node = {
-																																																									class = "Action",
 																																																									id = "216",
+																																																									class = "Action",
 																																																									properties = {
 																																																										{
 																																																											Method = {
@@ -10832,8 +10832,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																											},
 																																											{
 																																												node = {
-																																													class = "Action",
 																																													id = "205",
+																																													class = "Action",
 																																													properties = {
 																																														{
 																																															Method = {
@@ -10891,15 +10891,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "147",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Action",
 																														id = "520",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -10957,8 +10957,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "148",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -10968,8 +10968,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "150",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -10984,15 +10984,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "507",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "504",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -11038,8 +11038,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "152",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -11054,15 +11054,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "508",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "505",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -11108,8 +11108,8 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "154",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -11124,15 +11124,15 @@ local ST_Monster_AutoCombat_Boss_Helgon_Threeday = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "509",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "506",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {

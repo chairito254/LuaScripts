@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTActionFunc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTActionFunc.lua
 
 local AIBaseMethodUtils = require("Common.AI.BehaviacAgent.Unit.AIBaseMethodUtils")
 local AIUtils = require("Common.Utils.AIUtils")
@@ -431,6 +431,54 @@ function CTActionFunc.ReqEnterRecruit(flow, targetActorId)
 
 		if targetEntity and targetEntity.doCallFriend then
 			targetEntity:doCallFriend(flow.__actorId)
+		end
+	end
+end
+
+function CTActionFunc.AddTrainFollowTarget(flow, memberTargetActorId, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+	if Utils.checkClient() then
+		local ent = flow.__owner
+		local targetEntity = pg.getEntityByActorId(memberTargetActorId)
+
+		if ent and ent.requestAddTrainFollowTargetByEcology and targetEntity then
+			ent:requestAddTrainFollowTargetByEcology(targetEntity.id, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+		end
+	end
+end
+
+function CTActionFunc.AddTrainFollowTargets(flow, memberTargetActorIds, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+	if Utils.checkClient() then
+		local ent = flow.__owner
+
+		if ent and ent.requestAddTrainFollowTargetByEcology and memberTargetActorIds then
+			for _, memberTargetActorId in ipairs(memberTargetActorIds) do
+				local targetEntity = pg.getEntityByActorId(memberTargetActorId)
+
+				if targetEntity then
+					ent:requestAddTrainFollowTargetByEcology(targetEntity.id, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+				end
+			end
+		end
+	end
+end
+
+function CTActionFunc.JoinTrainFollow(flow, leaderTargetActorId, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+	if Utils.checkClient() then
+		local ent = flow.__owner
+		local targetEntity = pg.getEntityByActorId(leaderTargetActorId)
+
+		if ent and ent.requestJoinTrainFollowByEcology and targetEntity then
+			ent:requestJoinTrainFollowByEcology(targetEntity.id, leaderSpacing, memberSpacing, maxCount, followSpeed, duration)
+		end
+	end
+end
+
+function CTActionFunc.StopTrainFollow(flow)
+	if Utils.checkClient() then
+		local ent = flow.__owner
+
+		if ent and ent.requestStopTrainFollowByEcology then
+			ent:requestStopTrainFollowByEcology()
 		end
 	end
 end

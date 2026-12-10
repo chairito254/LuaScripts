@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84834073.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_84834073.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 84834073,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -81,9 +81,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_HappyLoop",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 99999
+				loopDurationVInput = 99999,
+				playableStateVInput = "Behav_HappyLoop"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -92,11 +92,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 500161,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 500161,
 				aniStateList = {
 					"Behav_HappyLoop",
 					"Behav_HappyLoop",
@@ -110,9 +110,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Sing",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 99999
+				loopDurationVInput = 99999,
+				playableStateVInput = "Behav_Sing"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -121,11 +121,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 500160,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 500160,
 				aniStateList = {
 					"Behav_Sing",
 					"Behav_Sing",
@@ -139,9 +139,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Sing",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 99999
+				loopDurationVInput = 99999,
+				playableStateVInput = "Behav_Sing"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -150,11 +150,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 500159,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 500159,
 				aniStateList = {
 					"Behav_Sing",
 					"Behav_Sing",
@@ -168,9 +168,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "EnvBehav_Fly_Sing",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 99999
+				loopDurationVInput = 99999,
+				playableStateVInput = "EnvBehav_Fly_Sing"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -179,11 +179,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 500158,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 500158,
 				aniStateList = {
 					"EnvBehav_Fly_Sing",
 					"EnvBehav_Fly_Sing",
@@ -197,9 +197,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_HappyLoop",
 				playStartLoopEndVInput = true,
-				loopDurationVInput = 99999
+				loopDurationVInput = 99999,
+				playableStateVInput = "Behav_HappyLoop"
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -208,11 +208,11 @@ return {
 				}
 			},
 			fields = {
+				templateId = 500162,
 				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 500162,
 				aniStateList = {
 					"Behav_HappyLoop",
 					"Behav_HappyLoop",
@@ -229,10 +229,10 @@ return {
 				audioEventVInput = "BGM_Scene_ArgentStrait_Song"
 			},
 			fields = {
-				fadeInTime = 0,
-				enableFadeOut = false,
 				enableFadeIn = false,
-				fadeOutTime = 0
+				fadeOutTime = 0,
+				fadeInTime = 0,
+				enableFadeOut = false
 			},
 			flowIn = {
 				Play = 0

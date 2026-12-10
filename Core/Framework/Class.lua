@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Class.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Class.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local next = next
@@ -105,13 +105,13 @@ local Class = {}
 Class.enableInstanceProfile = false
 
 local __defaultMethods = {
-	destroy = false,
 	preDestroy = false,
+	destroy = false,
+	start = false,
 	postInit = false,
 	init = false,
 	preInit = false,
-	ctor = false,
-	start = false
+	ctor = false
 }
 local __shareableEmptyLifecycleMethods = {
 	destroy = true,
@@ -194,10 +194,10 @@ local __constructMethods = {
 	ctor = true
 }
 local __worldxAoiMethods = {
-	getOwnClient = true,
-	clientMsg = true,
 	serverMsg = true,
-	getAoiClients = true
+	getAoiClients = true,
+	getOwnClient = true,
+	clientMsg = true
 }
 local reload = false
 local ignoreDup = false
@@ -1577,10 +1577,10 @@ function Class.profileInheritedVtbl(forceCollect)
 
 	local luaHeapBytesBeforeProfile = collectgarbage("count") * 1024
 	local ret = {
+		classCount = 0,
 		inheritedEntryCount = 0,
 		ownEntryCount = 0,
 		rawEntryCount = 0,
-		classCount = 0,
 		luaHeapBytesBeforeProfile = luaHeapBytesBeforeProfile,
 		inheritedValueTypes = {},
 		classes = {}

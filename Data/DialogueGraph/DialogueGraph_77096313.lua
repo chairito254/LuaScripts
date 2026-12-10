@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77096313.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77096313.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 77096313,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
@@ -42,7 +37,12 @@ return {
 					exitCatchMode = true,
 					resetAllActions = true,
 					blockEvent = true,
-					modeType = 2
+					modeType = 2,
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true
 				}
 			},
 			flowIn = {
@@ -89,10 +89,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				blendTimeVInput = 2,
 				blendFuncVInput = "EaseOut",
 				blendExponentVInput = 0,
 				fovVInput = 50,
-				blendTimeVInput = 2,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -110,14 +110,14 @@ return {
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 89225887,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -134,10 +134,10 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				blendTimeVInput = 15,
 				blendFuncVInput = "EaseIn",
 				blendExponentVInput = 0,
 				fovVInput = 50,
-				blendTimeVInput = 15,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -155,14 +155,14 @@ return {
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91124045,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -188,9 +188,9 @@ return {
 		{
 			kind = 38,
 			inputs = {
-				speedVInput = 0.75,
-				entityIdVInput = 2,
+				entityIdVInput = "2",
 				autoPathfindingVInput = true,
+				speedVInput = 0.75,
 				targetEulerAngleVInput = {
 					0,
 					156,
@@ -297,8 +297,7 @@ return {
 			},
 			fields = {
 				setRotation = true,
-				setPosition = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -315,8 +314,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 77317978,
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				lookAtEntityStaticIdVInput = 77317978
 			},
 			flowIn = {
 				In = 0
@@ -350,6 +349,11 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -358,8 +362,7 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenIntervalTime = 2
 			},
 			flowIn = {
 				In = 0
@@ -422,6 +425,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 3
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0

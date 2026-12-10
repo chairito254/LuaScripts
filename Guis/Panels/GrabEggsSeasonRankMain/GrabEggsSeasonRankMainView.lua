@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankMain\\GrabEggsSeasonRankMainView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankMain\\GrabEggsSeasonRankMainView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
+local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local GrabEggsSeasonRankMainView = Class.LightClass("GrabEggsSeasonRankMainView", UIView)
 
 function GrabEggsSeasonRankMainView:findObjects()
@@ -15,6 +16,11 @@ function GrabEggsSeasonRankMainView:findObjects()
 	self.seasonTimeUWidget = objectReference:GetRefValue("seasonTimeUWidget")
 	self.seasonNameUSDFText = objectReference:GetRefValue("seasonNameUSDFText")
 	self.seasonTimeUSDFText = objectReference:GetRefValue("seasonTimeUSDFText")
+	self.seasonCountdownUWidget = objectReference:GetRefValue("seasonCountdownUWidget")
+	self.seasonCountdownUSDFText = objectReference:GetRefValue("seasonCountdownUSDFText")
+	self.seasonCountdownBgUImage = GrabEggsRankUtils.getSeasonCountdownBgImage(self.seasonCountdownUWidget)
+	self.seasonIconUImage = objectReference:GetRefValue("seasonIconUImage")
+	self.btnPastSeasonsUButton = objectReference:GetRefValue("btnPastSeasonsUButton")
 	self.rankNameUSDFText = objectReference:GetRefValue("rankNameUSDFText")
 	self.rankIconUImage = objectReference:GetRefValue("rankIconUImage")
 	self.iconBoardUImage = objectReference:GetRefValue("iconBoardUImage")

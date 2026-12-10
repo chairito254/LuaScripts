@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\SandboxStateDef.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\SandboxStateDef.lua
 
 local SandboxStateDef = {}
 
 SandboxStateDef.Switch = {
-	On = 2,
 	Off = 1,
-	Default = 0
+	Default = 0,
+	On = 2
 }
 SandboxStateDef.ChestShield = {
 	OPENED = 2,
@@ -33,6 +33,10 @@ SandboxStateDef.CondenseWaterStone = {
 SandboxStateDef.CondenseWaterBoundItem = {
 	Phantom = 0,
 	Active = 1
+}
+SandboxStateDef.WindShelterRock = {
+	BlockingWind = 1,
+	Calm = 0
 }
 
 return SandboxStateDef

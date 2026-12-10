@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeStateInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeStateInteractComponent.lua
 
 local Class = require("Core.Framework.Class")
 local InteractionConst = require("Common.Const.InteractionConst")
@@ -50,7 +50,15 @@ function ClientHomeStateInteractComponent:EVENT_onModelLoaded()
 	end
 end
 
+function ClientHomeStateInteractComponent:_isEntityOwnedState()
+	return self.stateInteractValue ~= nil and self.ornamentId == nil
+end
+
 function ClientHomeStateInteractComponent:_getOrnamentOwnerEntity()
+	if self:_isEntityOwnedState() then
+		return self
+	end
+
 	local homeSpace = HomeLandUtils.getHomeSpace(self)
 
 	if homeSpace and homeSpace.ornamentInteractionStateMap then
@@ -67,6 +75,10 @@ end
 function ClientHomeStateInteractComponent:getOrnamentInteractionState()
 	if not self._needStateInteraction then
 		return 0
+	end
+
+	if self:_isEntityOwnedState() then
+		return self.stateInteractValue or 0
 	end
 
 	local owner = self:_getOrnamentOwnerEntity()
@@ -91,6 +103,12 @@ function ClientHomeStateInteractComponent:isOrnamentSwitchOpen()
 end
 
 function ClientHomeStateInteractComponent:doSwitchInteract(entryId)
+	if self:_isEntityOwnedState() then
+		pg.me:serverMsg("RPC_CS_InteractSpaceFurnitureState", self.actorId or 0, entryId)
+
+		return
+	end
+
 	local owner = self:_getOrnamentOwnerEntity()
 
 	if owner and owner.changeOrnamentSwitch then

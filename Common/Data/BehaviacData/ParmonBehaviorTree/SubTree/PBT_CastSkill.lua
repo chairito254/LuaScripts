@@ -1,55 +1,55 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CastSkill = {
 	behavior = {
-		useForRoute = false,
-		version = 8,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_CastSkill",
+		version = 8,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				const = 0,
+				type = "float",
 				name = "tWaitTime",
-				type = "float"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "0",
-				const = 0,
+				type = "int",
 				name = "tSkillId",
-				type = "int"
-			},
-			{
 				value = "0",
-				const = 0,
+				const = 0
+			},
+			{
+				type = "int",
 				name = "tSkillTargetActorId",
-				type = "int"
+				value = "0",
+				const = 0
 			},
 			{
-				value = "",
-				const = "",
+				type = "string",
 				name = "tEmojiBubbleKey",
-				type = "string"
+				value = "",
+				const = ""
 			},
 			{
-				value = "5",
-				const = 5,
+				type = "float",
 				name = "tEmojiBubbleTimeout",
-				type = "float"
+				value = "5",
+				const = 5
 			},
 			{
-				value = "false",
-				const = false,
+				type = "bool",
 				name = "tRaycastOpen",
-				type = "bool"
+				value = "false",
+				const = false
 			},
 			{
-				value = "Normal",
-				name = "tCastAbilitySource",
 				type = "CastAbilitySourceType",
+				name = "tCastAbilitySource",
+				value = "Normal",
 				const = BaseEnum.CastAbilitySourceType.Normal
 			}
 		},

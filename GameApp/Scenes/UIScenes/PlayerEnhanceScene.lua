@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PlayerEnhanceScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\PlayerEnhanceScene.lua
 
 local ClientConst = require("Const.ClientConst")
 local Class = require("Core.Framework.Class")
@@ -8,9 +8,9 @@ local Const = require("Common.Const.Const")
 local PlayerEnhanceScene = Class.LightClass("PlayerEnhanceScene", UISceneBase)
 
 PlayerEnhanceScene.SCENE_MODE = {
-	EQUIP_EXPLORE = 2,
 	EQUIP_COMBATS = 1,
-	MAIN = 0
+	MAIN = 0,
+	EQUIP_EXPLORE = 2
 }
 
 function PlayerEnhanceScene:onStart()
@@ -60,6 +60,7 @@ end
 function PlayerEnhanceScene:createPlayer()
 	local entity = self:copyMainPlayer(87728445)
 
+	entity:setDisableEffectLod(true)
 	entity.eModel:SetFacialStubEnabled(Const.COMPONENT_IDX_PLAYABLE, false)
 	entity.eModel:SetTransformParent(self.modelRoot, false)
 	entity.eModel:SetTransformLocalPosition()

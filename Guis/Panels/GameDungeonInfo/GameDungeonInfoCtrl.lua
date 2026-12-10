@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameDungeonInfo\\GameDungeonInfoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameDungeonInfo\\GameDungeonInfoCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -19,6 +19,10 @@ GameDungeonInfoCtrl.messages = {
 	[MessageName.TEAM_MATCHED_STATUS_CHANGE] = {
 		"onTeamMatchedStatusChange",
 		true
+	},
+	[MessageName.TEAM_MEMBER_CONDITION_CHECK] = {
+		"onTeamMemberConditionCheck",
+		true
 	}
 }
 
@@ -28,9 +32,6 @@ function GameDungeonInfoCtrl:onCreate(info)
 	self.dungeonId = info and info.dungeonId
 	self.showCurrencyId = 2
 	self.canChallenge = true
-
-	self:initDungeonInfo()
-
 	self.matchCom = TeamMatchEntryComponent.new(self, self.view.btnMatchUComponent, {
 		dungeonId = self.dungeonId,
 		dungeonType = Const.CUR_DUNGEON_TYPE.Dungeon
@@ -38,6 +39,7 @@ function GameDungeonInfoCtrl:onCreate(info)
 
 	self.matchCom:bindTeamRoomFrameStartButton()
 	self.matchCom:refreshTeamRoomFrameMatchEntryState(self.dungeonId)
+	self:initDungeonInfo()
 	self:initChatComponent()
 end
 
@@ -69,6 +71,22 @@ function GameDungeonInfoCtrl:refreshTeamInfo()
 
 		self.matchStatus = nil
 	end
+
+	if self.dungeonInfoCom then
+		if pg.me:isInTeam() and pg.me:getTeamMemberCount() > 1 then
+			if not self.checkingMemCondition then
+				pg.me:serverMsg("RPC_CS_CheckTeamMemberCondition", self.dungeonId, 0)
+
+				self.checkingMemCondition = true
+			end
+		else
+			self.dungeonInfoCom:refreshConditionInfo()
+
+			if self.matchCom then
+				self.matchCom:onTeammateCheck(true)
+			end
+		end
+	end
 end
 
 function GameDungeonInfoCtrl:initChatComponent()
@@ -85,6 +103,22 @@ function GameDungeonInfoCtrl:initChatComponent()
 			dungeonSceneId = self.dungeonId
 		})
 	end)
+end
+
+function GameDungeonInfoCtrl:onTeamMemberConditionCheck(result)
+	self.checkingMemCondition = false
+
+	if self.dungeonInfoCom then
+		if not result then
+			self.dungeonInfoCom:refreshConditionInfo(true)
+		else
+			self.dungeonInfoCom:refreshConditionInfo()
+		end
+	end
+
+	if self.matchCom then
+		self.matchCom:onTeammateCheck(result)
+	end
 end
 
 function GameDungeonInfoCtrl:onTeamMatchedStatusChange()

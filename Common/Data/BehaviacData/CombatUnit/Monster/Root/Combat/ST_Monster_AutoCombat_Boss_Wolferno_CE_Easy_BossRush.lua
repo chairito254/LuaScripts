@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush = {
 	behavior = {
 		version = 125,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush",
 		properties = {},
 		pars = {
 			{
-				name = "creations",
+				type = "int",
 				const = 0,
 				value = "0",
-				type = "int"
+				name = "creations"
 			},
 			{
-				name = "disToTgtForSkillMon",
+				type = "float",
 				const = 0,
 				value = "0",
-				type = "float"
+				name = "disToTgtForSkillMon"
 			},
 			{
-				name = "selfhp",
+				type = "float",
 				const = 0,
 				value = "0",
-				type = "float"
+				name = "selfhp"
 			},
 			{
-				name = "hasUsedEx",
+				type = "bool",
 				const = false,
 				value = "false",
-				type = "bool"
+				name = "hasUsedEx"
 			},
 			{
-				name = "goBackDist",
+				type = "float",
 				const = 0,
 				value = "0",
-				type = "float"
+				name = "goBackDist"
 			}
 		},
 		attachments = {},
@@ -4604,11 +4604,11 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush = {
 																																				properties = {},
 																																				attachments = {
 																																					{
-																																						effector = false,
 																																						precondition = true,
+																																						transition = false,
+																																						effector = false,
 																																						id = "135",
 																																						class = "Precondition",
-																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -5005,11 +5005,11 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush = {
 																														properties = {},
 																														attachments = {
 																															{
-																																effector = false,
 																																precondition = true,
+																																transition = false,
+																																effector = false,
 																																id = "135",
 																																class = "Precondition",
-																																transition = false,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -5076,11 +5076,11 @@ local ST_Monster_AutoCombat_Boss_Wolferno_CE_Easy_BossRush = {
 																																				properties = {},
 																																				attachments = {
 																																					{
-																																						effector = false,
 																																						precondition = true,
+																																						transition = false,
+																																						effector = false,
 																																						id = "109",
 																																						class = "Precondition",
-																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"

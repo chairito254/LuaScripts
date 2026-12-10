@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\CommunicationSystem2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\CommunicationSystem2.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -12,7 +12,7 @@ local CameraConst = require("GameApp.Camera.CameraConst")
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
 local DialogueConst = require("Const.DialogueConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PlayableConst = require("Common.Const.PlayableConst")
 local UIConst = require("Const.UIConst")
 local AIUtils = require("Common.Utils.AIUtils")
@@ -64,8 +64,8 @@ local Quaternion = Quaternion
 local string = string
 local table = table
 local TIMER_KEY = {
-	WAIT_LOADING = "wait_loading",
-	READY_ROTATION = "ready_rotation"
+	READY_ROTATION = "ready_rotation",
+	WAIT_LOADING = "wait_loading"
 }
 local timerDic = {}
 

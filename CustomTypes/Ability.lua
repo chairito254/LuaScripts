@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\Ability.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\Ability.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -136,7 +136,8 @@ function Ability:refresh(abilityId, abilityLevel, isSubAbility, cdEndTime)
 	self.abilityId = abilityId
 	self.abilityLevel = abilityLevel
 	self.isSubAbility = isSubAbility
-	self.cdEndTime = cdEndTime
+
+	self:startCoolDown(cdEndTime)
 end
 
 function Ability:destroy()
@@ -177,7 +178,7 @@ end
 function Ability:isInCd()
 	local owner = pg.getEntityByActorId(self.actorId)
 
-	return owner:getGameTime() <= self.cdEndTime - 0.1 or owner.abilityFreezeMap[self.abilityId] ~= nil
+	return owner:getAbilityCdTime() <= self.cdEndTime - 0.1 or owner.abilityFreezeMap[self.abilityId] ~= nil
 end
 
 function Ability:getObserver()
@@ -208,7 +209,13 @@ function Ability:getAbilityObject()
 	end
 end
 
-function Ability:startCoolDown(cdEndTime)
+function Ability:startCoolDown(cdEndTime, preserveFreezeWindows)
+	local owner = pg.getEntityByActorId(self.actorId)
+
+	if not preserveFreezeWindows and owner and owner.clearAbilityCdFreezeWindows then
+		owner:clearAbilityCdFreezeWindows(self.abilityId)
+	end
+
 	self.cdEndTime = cdEndTime
 end
 
@@ -219,11 +226,14 @@ function Ability:consumeCost()
 		return
 	end
 
-	if entity.gmMode ~= Const.NO_COST_MODE then
+	local curEpCost = self:getCurEpCost(entity)
+
+	if entity.gmMode == Const.NO_COST_MODE then
+		self:getAbilityObject().combatContext.curEpCost = curEpCost
+	else
 		local masterEntity = Utils.isPlayer(entity) and entity or Utils.isPet(entity) and entity:getMasterEntity()
 		local castSkillFreeEpCnt = masterEntity and masterEntity.castSkillFreeEpCnt or 0
 		local castSkillFreeSpCnt = masterEntity and masterEntity.castSkillFreeSpCnt or 0
-		local curEpCost = self:getCurEpCost(entity)
 
 		if curEpCost ~= 0 then
 			if castSkillFreeEpCnt <= 0 then
@@ -291,6 +301,17 @@ function Ability:getCurEpCost(entity)
 	return epCost
 end
 
+function Ability:getCurEpCostForUI(entity)
+	local masterEntity = Utils.isPlayer(entity) and entity or Utils.isPet(entity) and entity:getMasterEntity()
+	local castSkillFreeEpCnt = masterEntity and masterEntity.castSkillFreeEpCnt or 0
+
+	if castSkillFreeEpCnt > 0 then
+		return 0
+	end
+
+	return self:getCurEpCost(entity)
+end
+
 function Ability:setOverrideEpCost(overrideEpCost, epCostRatio, epCostFix)
 	local curOverrideEpCost = overrideEpCost or self.overrideEpCost >= 0 and self.overrideEpCost or self.epCost
 
@@ -310,6 +331,11 @@ function Ability:cast(combatCasterInfo, castSource, extraInfo)
 	end
 
 	if pg.component == "game" then
+		local combatContext = self:getAbilityObject().combatContext
+
+		combatContext:setSkillDamageCalcModifier(entity:consumeNextSkillDamageCalcModifier() or pg.global.abilityMgr:createSkillDamageCalcModifier())
+
+		combatContext.curEpCost = nil
 		entity.forceSetCDMap[self.abilityId] = nil
 
 		local cd = 0
@@ -327,7 +353,7 @@ function Ability:cast(combatCasterInfo, castSource, extraInfo)
 		end
 
 		if castSource ~= AbilityConst.CAST_SOURCE.APPEAR and castSource ~= AbilityConst.CAST_SOURCE.CALL_FRIENDS and not self:isSwitchAbility() and not isAbilityDelayStartCd and not entity.isDummyClone then
-			self:startCoolDown(entity:getGameTime() + cd)
+			self:startCoolDown(entity:getAbilityCdTime() + cd)
 		end
 
 		entity.lastAbilityConsume.cd = 0
@@ -404,7 +430,7 @@ function Ability:onAbilityEnd()
 	if self.markAbilityDelayCd then
 		local cd = AbilityUtils.getAbilityParamCd(self.abilityId, owner)
 
-		self:startCoolDown(owner:getGameTime() + cd)
+		self:startCoolDown(owner:getAbilityCdTime() + cd)
 
 		self.markAbilityDelayCd = false
 	end
@@ -472,6 +498,14 @@ function Ability:onAbilityAdded(doTriggers)
 			return false
 		end
 
+		if Utils.isPet(owner) and owner.partnerIndex ~= 1 and not owner.initialMainBattlePet then
+			local space = owner.space or owner.master and owner.master.space
+
+			if space and space.battleMode == Const.SpaceBattleMode.OnePlusThree and self.abilityId ~= owner.coreAbilityId and not AbilityUtils.isRareAbilityId(self.abilityId, owner.templateId) then
+				return false
+			end
+		end
+
 		lume.clear(self:getAbilityObject().combatContext.nodeStack)
 		owner.combatAction:doActionIds(triggerActions, self:getAbilityObject().combatContext)
 	end
@@ -481,7 +515,7 @@ function Ability:onLeaveCombat()
 	local abilityTemplate = pg.global.abilityMgr:getAbilityTemplate(self.abilityId)
 
 	if abilityTemplate.isLeaveCombatClearCD == true then
-		self.cdEndTime = 0
+		self:startCoolDown(0)
 	end
 end
 

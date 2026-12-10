@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BadgeDetail\\BadgeDetailCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BadgeDetailCtrl")
 local MessageName = require("Const.MessageName")
@@ -158,11 +158,11 @@ function BadgeDetailCtrl:refreshView(newIndex)
 	local entryIsEmpty = Utils.tableIsEmptyOrNil(entryData)
 
 	if entryIsEmpty or isSecret then
-		self.view.privilegTitleUWidget:SetActiveFastest(false)
-		self.view.abilityUList:SetActiveFastest(false)
+		self.view.privilegTitleUWidget:SetActive(false)
+		self.view.abilityUList:SetActive(false)
 	else
-		self.view.privilegTitleUWidget:SetActiveFastest(true)
-		self.view.abilityUList:SetActiveFastest(true)
+		self.view.privilegTitleUWidget:SetActive(true)
+		self.view.abilityUList:SetActive(true)
 		self.view.abilityUList:SetList(entryData)
 	end
 

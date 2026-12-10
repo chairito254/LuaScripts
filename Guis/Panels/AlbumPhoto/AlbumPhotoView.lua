@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AlbumPhoto\\AlbumPhotoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AlbumPhoto\\AlbumPhotoView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -26,6 +26,7 @@ function AlbumPhotoView:findObjects()
 	self.btnPreUButton = objectReference:GetRefValue("btnPreUButton")
 	self.btnNextUButton = objectReference:GetRefValue("btnNextUButton")
 	self.adaptationBoxUXAdaptionRect = objectReference:GetRefValue("adaptationBoxUXAdaptionRect")
+	self.maskRectTransform = objectReference:GetRefValue("maskRectTransform")
 	self.btnFavoriteUButton = objectReference:GetRefValue("btnFavoriteUButton")
 	self.btnShareUButton = objectReference:GetRefValue("btnShareUButton")
 	self.btnUploadUButton = objectReference:GetRefValue("btnUploadUButton")
@@ -42,10 +43,10 @@ function AlbumPhotoView:registerObjects()
 end
 
 function AlbumPhotoView:initView()
-	self.photoMaskRectTransform = self.adaptationBoxUXAdaptionRect.rectTransform.parent
-	self.photoFrameRectTransform = self.photoMaskRectTransform.parent
+	self.photoFrameRectTransform = self.maskRectTransform.parent
 	self.photoFrameSizeDelta = self.photoFrameRectTransform.sizeDelta
 	self.photoFrameAnchorSpan = self.photoFrameRectTransform.anchorMax - self.photoFrameRectTransform.anchorMin
+	self.photoMaskSizeDelta = self.maskRectTransform.sizeDelta
 
 	if pg.global.platform:isPS() then
 		self.btnFolderUButton.gameObject:SetActiveEx(false)

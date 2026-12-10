@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\NoBallContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\NoBallContext.lua
 
 local Class = require("Core.Framework.Class")
 local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local NoBallContext = Class.LightClass("NoBallContext")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")

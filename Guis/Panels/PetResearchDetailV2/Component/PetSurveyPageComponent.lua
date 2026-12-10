@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetSurveyPageComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetSurveyPageComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Lume = require("Core.Common.lume")
@@ -6,7 +6,7 @@ local PetTraitData = require("Data.pet_trait_data")
 local UIUtils = UIUtils
 local HotkeyConst = require("Const.HotkeyConst")
 local sort = table.sort
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local AbilityParamData = require("Data.ability_param_data")
@@ -211,41 +211,6 @@ function PetSurveyPageComponent:refreshPageResearchPoint()
 	return
 end
 
-function PetSurveyPageComponent:renderFormList(button, idx, data)
-	local objectReference = button:GetComponent("ObjectReference")
-	local textUText = objectReference:GetRefValue("textUText")
-
-	ClientTextUtils.setText(textUText, data.formName)
-	button:TryChangePage("Type", data.type)
-	button:TryChangePage("Searching", data.searchState)
-
-	button.enabledTooltip = data.searchState ~= FORM_UNLOCK_ID
-
-	function button.luaRenderTooltip(button, component)
-		local title = component:Find("TxtTitle"):GetComponent("UBaseText")
-		local desc = component:Find("TxtName"):GetComponent("UBaseText")
-
-		ClientTextUtils.setText(title, pg.getGameString("SHINY"))
-		ClientTextUtils.setText(desc, pg.getLocalizationText(PetResearchResultData.avatar.unlockTips))
-	end
-
-	function button.luaSelectChanged(isSelected)
-		if not button.enabledTooltip or isSelected then
-			-- block empty
-		else
-			button:ClosePopup()
-		end
-
-		button:TryChangePage("GamePadFocus", isSelected and 1 or 0)
-	end
-
-	function button.luaClick()
-		if button.enabledTooltip then
-			button:OpenTooltip()
-		end
-	end
-end
-
 function PetSurveyPageComponent:setPetBaseInfo(baseInfo)
 	ClientTextUtils.setText(self.txtNameUText, baseInfo.name)
 
@@ -307,22 +272,24 @@ function PetSurveyPageComponent:lineToSkeleton()
 
 			if traitData.type == LABEL_STYLE_TYPE_1 then
 				if traitData.unlock then
-					local button = labelNode:Find("SkeletonUnlock")
+					local button = labelNode:GetComponent("ObjectReference"):GetRefValue("skeletonUnlockUButton")
 					local objectReference = button:GetComponent("ObjectReference")
 					local pointTransform = objectReference:GetRefValue("pointTransform")
 					local lineStartPoint = objectReference:GetRefValue("lineStartPoint")
 					local lineTransform = objectReference:GetRefValue("lineTransform")
+					local lineBg = labelNode:GetComponent("ObjectReference"):GetRefValue("skeletonLineBgRectTransform")
 
-					self:setLabelLinePoint(lineStartPoint, traitData.skeleton, pointTransform, lineTransform)
+					self:setLabelLinePoint(lineStartPoint, traitData.skeleton, pointTransform, lineTransform, lineBg)
 				else
-					local button = labelNode:Find("Lock")
+					local button = labelNode:GetComponent("ObjectReference"):GetRefValue("lockUButton")
 					local objectReference = button:GetComponent("ObjectReference")
 					local pointTransform = objectReference:GetRefValue("pointTransform")
 					local lineTransform = objectReference:GetRefValue("lineTransform")
 					local detailObjectReference = self:getLockDetailReferences(objectReference, traitData.isMirror)
 					local iconViewUImage = detailObjectReference:GetRefValue("iconViewUImage")
+					local lineBg = labelNode:GetComponent("ObjectReference"):GetRefValue("lockLineBgRectTransform")
 
-					self:setLabelLinePoint(iconViewUImage, traitData.skeleton, pointTransform, lineTransform)
+					self:setLabelLinePoint(iconViewUImage, traitData.skeleton, pointTransform, lineTransform, lineBg)
 				end
 			end
 		end
@@ -332,8 +299,8 @@ end
 function PetSurveyPageComponent:visibleAllLineOnRotation(visible)
 	for idx = 1, 8 do
 		local node = self["traitItem" .. idx]
-		local lock = node:Find("Lock")
-		local unlock = node:Find("SkeletonUnlock")
+		local lock = node:GetComponent("ObjectReference"):GetRefValue("lockUButton")
+		local unlock = node:GetComponent("ObjectReference"):GetRefValue("skeletonUnlockUButton")
 
 		self:visibleLineAlpha(lock, visible)
 		self:visibleLineAlpha(unlock, visible)
@@ -448,7 +415,7 @@ end
 function PetSurveyPageComponent:setLockItem(labelNode, traitData)
 	labelNode:TryChangePage("State", "lock")
 
-	local button = labelNode:Find("Lock")
+	local button = labelNode:GetComponent("ObjectReference"):GetRefValue("lockUButton")
 	local objectReference = button:GetComponent("ObjectReference")
 	local pointTransform = objectReference:GetRefValue("pointTransform")
 	local lineTransform = objectReference:GetRefValue("lineTransform")
@@ -539,7 +506,7 @@ function PetSurveyPageComponent:setLabelMirror(button, isMirror)
 end
 
 function PetSurveyPageComponent:setUnlockSkeletonItem(labelNode, traitData)
-	local button = labelNode:Find("SkeletonUnlock"):GetComponent("UButton")
+	local button = labelNode:GetComponent("ObjectReference"):GetRefValue("skeletonUnlockUButton")
 	local nodeWidget = button:GetComponent("UWidget")
 	local objectReference = button:GetComponent("ObjectReference")
 	local descScrollRect = objectReference:GetRefValue("descScrollRect")
@@ -674,13 +641,13 @@ function PetSurveyPageComponent:visibleLineInPlayable(visible)
 	self.lineVisible = visible
 
 	for _, labelNode in pairs(self.traitItemNodes) do
-		local button = labelNode:Find("SkeletonUnlock")
+		local button = labelNode:GetComponent("ObjectReference"):GetRefValue("skeletonUnlockUButton")
 		local objectReference = button:GetComponent("ObjectReference")
 		local pointTransform = objectReference:GetRefValue("pointTransform")
 
 		pointTransform:GetComponent("UWidget"):SetActive(self.lineVisible)
 
-		local button = labelNode:Find("Lock")
+		local button = labelNode:GetComponent("ObjectReference"):GetRefValue("lockUButton")
 		local objectReference = button:GetComponent("ObjectReference")
 		local pointTransform = objectReference:GetRefValue("pointTransform")
 
@@ -709,7 +676,7 @@ function PetSurveyPageComponent:switchTraitNodeVisible(visible, filterNode)
 end
 
 function PetSurveyPageComponent:setUnlockImgItem(labelNode, traitData)
-	local button = labelNode:Find("ImageUnlock")
+	local button = labelNode:GetComponent("ObjectReference"):GetRefValue("imageUnlockUWidget")
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUText = objectReference:GetRefValue("txtNameUText")
 	local imageUImage = objectReference:GetRefValue("imageUImage")
@@ -723,7 +690,7 @@ function PetSurveyPageComponent:setUnlockImgItem(labelNode, traitData)
 	labelNode.transform.anchoredPosition = Vector2.New(traitData.positionCustomer[1], traitData.positionCustomer[2])
 end
 
-function PetSurveyPageComponent:setLabelLinePoint(iconView, skeletonName, pointTransform, lineTransform)
+function PetSurveyPageComponent:setLabelLinePoint(iconView, skeletonName, pointTransform, lineTransform, lineBg)
 	if skeletonName then
 		local skeletonPos = self.ctrl.petScene:getModelSkeletonPos(skeletonName)
 
@@ -737,7 +704,6 @@ function PetSurveyPageComponent:setLabelLinePoint(iconView, skeletonName, pointT
 
 			lineTransform.transform.localRotation = Quaternion.Euler(0, 0, angle - 90)
 
-			local lineBg = lineTransform:Find("Bg")
 			local lineBgSize = lineBg.transform.sizeDelta
 			local pointY = pointTransform.anchoredPosition.y
 			local pointX = pointTransform.anchoredPosition.x

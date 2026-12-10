@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\TeamMatchTipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\TeamMatchTipComponent.lua
 
 local LevelData = require("Data.level_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local AudioConst = require("Const.AudioConst")
 local Class = require("Core.Framework.Class")
 local AddressDataConst = require("Const.AddressDataConst")

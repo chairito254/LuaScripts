@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRacingDungeonComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRacingDungeonComponent.lua
 
 local NoticeDef = require("Common.NoticeDef")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -16,7 +16,7 @@ local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
 local DungeonConst = require("Common.Const.DungeonConst")
 local SysNoticeData = require("Data.sys_notice_data")
 local AudioConst = require("Const.AudioConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ENLARGE_PROP_ID = 1
 local ClientPlayerRacingDungeonComponent = Class.Component("ClientPlayerRacingDungeonComponent")
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Buff\\Buff.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Buff\\Buff.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -29,6 +29,7 @@ end
 function Buff:init(owner)
 	self.owner = owner
 	self.isDestroyed = false
+	self.isObjectCleared = false
 	self.isThinking = false
 	self.thinkCount = 0
 	self.tickInterval = 0
@@ -37,6 +38,14 @@ function Buff:init(owner)
 	self.damageAvatarMap = nil
 
 	self:setOwner(owner)
+end
+
+function Buff:getBuffTime(gameTime)
+	if AbilityConst.BUFF_BREAK_ID_SET[self.buffData.templateId] then
+		return gameTime or self.owner:getGameTime()
+	end
+
+	return self.owner:getBuffTime(gameTime)
 end
 
 function Buff:setup()
@@ -61,7 +70,7 @@ function Buff:setup()
 	end
 
 	if buffData.expiredTime == 0 then
-		self.buffData.expiredTime = buffData.duration + self.owner:getGameTime()
+		self.buffData.expiredTime = buffData.duration + self:getBuffTime()
 	end
 
 	return true
@@ -71,8 +80,26 @@ function Buff:clear()
 	self.buffData = nil
 end
 
-function Buff:start()
-	self:initCombatContext()
+function Buff:clearObject()
+	if self.isObjectCleared then
+		return
+	end
+
+	self.isObjectCleared = true
+
+	AbilityObject.clearObject(self)
+
+	local srcCombatContextId = self.combatContext.srcCombatContextId
+	local srcEntity = pg.getEntity(self.buffData.srcEntityId) or self.owner
+	local srcCombatContext = srcEntity and srcEntity.getCombatContext and srcEntity:getCombatContext(srcCombatContextId)
+
+	if srcCombatContext then
+		srcEntity:returnCombatContext(srcCombatContext)
+	end
+end
+
+function Buff:start(creatorCombatContext)
+	self:initCombatContext(creatorCombatContext)
 	self:onStart()
 end
 
@@ -120,7 +147,7 @@ function Buff:startThink(delay, interval)
 	self.isThinking = true
 	self.thinkCount = 0
 	self.tickInterval = interval
-	self.nextTickTime = self.owner:getGameTime() + delay
+	self.nextTickTime = self:getBuffTime() + delay
 
 	if self.buffData.freezeBuffStartTime ~= 0 then
 		return
@@ -309,20 +336,11 @@ function Buff:onDestroy()
 		end
 	end
 
-	AbilityObject.clearObject(self)
-
-	local srcCombatContextId = self.combatContext.srcCombatContextId
-	local srcEntity = pg.getEntity(self.buffData.srcEntityId) or self.owner
-	local srcCombatContext = srcEntity and srcEntity.getCombatContext and srcEntity:getCombatContext(srcCombatContextId)
-
-	if srcCombatContext then
-		srcEntity:returnCombatContext(srcCombatContext)
-	end
-
+	self:clearObject()
 	self.owner:postComponentMethod("removeBuffEvent", self.buffData.templateId)
 end
 
-function Buff:initCombatContext()
+function Buff:initCombatContext(creatorCombatContext)
 	self.combatContext = self.owner:getCombatContextFromCache(AbilityConst.COMBAT_CONTEXT_TYPE_BUFF, self.buffData.instanceId)
 	self.combatContext.BPName = self.buffTemplate.BPName
 
@@ -344,6 +362,9 @@ function Buff:initCombatContext()
 	self.combatContext.runtimeTargetInfo = nil
 
 	self.combatContext:initNodeMap()
+	self.combatContext:setSkillDamageCalcModifier(creatorCombatContext and creatorCombatContext.skillDamageCalcModifier)
+
+	self.combatContext.curEpCost = creatorCombatContext and creatorCombatContext.curEpCost
 
 	local srcCombatContext = srcEntity and srcEntity.getCombatContext and srcEntity:getCombatContext(srcCombatContextId)
 
@@ -382,12 +403,23 @@ function Buff:getSrcAbility()
 	return srcEntity:getAbility(self.buffData.srcAbilityId, self.buffData.srcAbilityStoreType)
 end
 
+function Buff:getDisplayRemainingTime()
+	if self.buffData.isPermanent then
+		return math.maxFloat
+	end
+
+	local freezeTime = self.buffData.freezeBuffStartTime
+	local now = freezeTime ~= 0 and freezeTime or self:getBuffTime()
+
+	return math.max(0, self.buffData.expiredTime - now)
+end
+
 function Buff:getRemainingTime()
 	if self.buffData.isPermanent then
 		return math.maxFloat
 	end
 
-	return self.buffData.expiredTime - self.owner:getGameTime()
+	return self.buffData.expiredTime - self:getBuffTime()
 end
 
 function Buff:executeTriggers(triggerName)

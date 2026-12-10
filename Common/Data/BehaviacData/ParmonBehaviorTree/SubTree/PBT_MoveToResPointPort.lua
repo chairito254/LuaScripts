@@ -1,63 +1,63 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToResPointPort.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToResPointPort.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveToResPointPort = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_MoveToResPointPort",
-		version = 7,
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_MoveToResPointPort",
+		agenttype = "CombatAgent",
+		version = 7,
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				type = "int",
 				value = "0",
+				type = "int",
 				name = "tPointId"
 			},
 			{
 				const = 0,
-				type = "int",
 				value = "0",
+				type = "int",
 				name = "tPortId"
 			},
 			{
 				const = 0,
-				type = "float",
 				value = "0",
+				type = "float",
 				name = "tTimeout"
 			},
 			{
-				type = "SpeedRateType",
 				value = "Slow",
+				type = "SpeedRateType",
 				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
 				const = 0,
-				type = "float",
 				value = "0",
+				type = "float",
 				name = "tSpeed"
 			},
 			{
 				const = false,
-				type = "bool",
 				value = "false",
+				type = "bool",
 				name = "tUseAccurateArrive"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -97,8 +97,8 @@ local PBT_MoveToResPointPort = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {

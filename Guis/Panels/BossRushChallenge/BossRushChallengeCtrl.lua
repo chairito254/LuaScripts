@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushChallenge\\BossRushChallengeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushChallenge\\BossRushChallengeCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -133,16 +133,16 @@ function BossRushChallengeCtrl:addListener()
 
 	function self.view.cycleBuffPanelUButton.luaClick()
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-			isShow = true,
-			tab = 0
+			tab = 0,
+			isShow = true
 		})
 	end
 
 	function self.view.seasonBuffPanelUButton.luaClick()
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
+			tab = 0,
 			buffIndex = 1,
-			isShow = true,
-			tab = 0
+			isShow = true
 		})
 	end
 end
@@ -536,9 +536,9 @@ function BossRushChallengeCtrl:initBuffInfo()
 
 	function self.view.buffUList.luaClick(button, data)
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
+			tab = 0,
 			buffIndex = 1,
-			isShow = true,
-			tab = 0
+			isShow = true
 		})
 	end
 
@@ -548,8 +548,8 @@ function BossRushChallengeCtrl:initBuffInfo()
 
 	function self.view.specialBuffUList.luaClick(button, data)
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-			isShow = true,
-			tab = 0
+			tab = 0,
+			isShow = true
 		})
 	end
 
@@ -559,9 +559,9 @@ function BossRushChallengeCtrl:initBuffInfo()
 
 	function self.view.normalBuffUList.luaClick(button, data)
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
+			tab = 0,
 			buffIndex = 1,
-			isShow = true,
-			tab = 0
+			isShow = true
 		})
 	end
 
@@ -571,8 +571,8 @@ function BossRushChallengeCtrl:initBuffInfo()
 
 	function self.view.cycleBuffUList.luaClick(button, data)
 		pg.global.ui:open(UIConst.UI_ID_BOSS_RUSH_BUFF_SELECT, {
-			isShow = true,
-			tab = 0
+			tab = 0,
+			isShow = true
 		})
 	end
 

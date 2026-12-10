@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\UIScene\\UISceneSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\UIScene\\UISceneSystem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ClientUtils = require("Utils.ClientUtils")
@@ -48,6 +48,7 @@ function UISceneSystem:clearUIScenes()
 	end
 
 	self.attachScenes = {}
+	self.petPreviewOwners = nil
 	self.uiSceneStack = {}
 
 	self:setMainSceneActive(true)
@@ -84,6 +85,33 @@ function UISceneSystem:registerUIScene(name, sceneIns)
 	end
 
 	self.attachScenes[name] = sceneIns
+end
+
+function UISceneSystem:bindPetPreviewOwner(scene)
+	if scene.petPosTransform and scene.cameraCamera then
+		local camera = scene.cameraCamera:GetComponent("Camera")
+
+		if IsNil(camera) then
+			return
+		end
+
+		scene.petPreviewCamera = camera
+		self.petPreviewOwners = self.petPreviewOwners or {}
+		self.petPreviewOwners[scene.petPosTransform] = scene
+	end
+end
+
+function UISceneSystem:unbindPetPreviewOwner(scene)
+	local owners = self.petPreviewOwners
+
+	if owners and owners[scene.petPosTransform] == scene then
+		owners[scene.petPosTransform] = nil
+		scene.petPreviewCamera = nil
+	end
+end
+
+function UISceneSystem:getPetPreviewOwner(parent)
+	return self.petPreviewOwners and self.petPreviewOwners[parent]
 end
 
 function UISceneSystem:unRegisterUIScene(name)

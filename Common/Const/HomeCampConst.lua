@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\HomeCampConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\HomeCampConst.lua
 
 local HomeCampConst = {}
 
@@ -13,24 +13,24 @@ HomeCampConst.DEFAULT_MAX_LOGIN = 6
 HomeCampConst.DEFAULT_MAX_ENTER = 10
 HomeCampConst.RECOMMEND_BAND = {
 	{
-		quota = 4,
+		name = "high",
 		minLogin = 5,
-		name = "high"
+		quota = 4
 	},
 	{
-		quota = 7,
+		name = "mid",
 		minLogin = 3,
-		name = "mid"
+		quota = 7
 	},
 	{
-		quota = 7,
+		name = "low",
 		minLogin = 1,
-		name = "low"
+		quota = 7
 	},
 	{
-		quota = 2,
-		minLogin = 0,
 		name = "empty",
+		minLogin = 0,
+		quota = 2,
 		maxQuota = 4
 	}
 }
@@ -43,6 +43,12 @@ HomeCampConst.OFFLINE_CHECK_INTERVAL = 60
 HomeCampConst.DIRECTORY_SYNC_INTERVAL = 60
 HomeCampConst.MONGO_FLUSH_INTERVAL = 5
 HomeCampConst.BUCKET_SNAPSHOT_INTERVAL = 30
+HomeCampConst.LINE_META_DIRTY_ALL = "__all__"
+HomeCampConst.LINE_META_DIRTY_VOTE_MAP = "voteMap"
+HomeCampConst.LINE_META_DIRTY_VOTE_RESULT = "homeSeasonVoteResultMap"
+HomeCampConst.LINE_META_DIRTY_BUILDING_DECORATION = "seasonBuildingDecorationMap"
+HomeCampConst.LINE_META_DIRTY_BUILDING_HISTORY = "seasonBuildingHistoryMap"
+HomeCampConst.LINE_META_DIRTY_BUILDING_TS = "seasonBuildingTsMap"
 HomeCampConst.LINEUID_VER_BITS = 4
 HomeCampConst.LINEUID_AREA_BITS = 8
 HomeCampConst.LINEUID_BUCKET_BITS = 8

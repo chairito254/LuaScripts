@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncLensUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncLensUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncLensUIComponent")
 local Class = require("Core.Framework.Class")
@@ -10,91 +10,91 @@ local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local HotkeyConst = require("Const.HotkeyConst")
 
 PhotoFuncLensUIComponent.Tabs = {
-	CONTRAST = 8,
-	BRIGHTNESS = 7,
 	SATURATION = 6,
 	EXPOSURE = 5,
 	DOF = 3,
 	DOF_R = 2,
 	FOV = 1,
 	ROTATE = 10,
-	VIGNETTE = 9
+	VIGNETTE = 9,
+	CONTRAST = 8,
+	BRIGHTNESS = 7
 }
 PhotoFuncLensUIComponent.CameraParamTipType = {
 	KeyValue = 1
 }
 PhotoFuncLensUIComponent.ConfigData = {
 	[PhotoFuncLensUIComponent.Tabs.FOV] = {
-		label = "FIELD_OF_VIEW",
-		showRate = 10,
 		maxValue = 10,
 		defaultValue = 1.4,
+		showRate = 10,
+		label = "FIELD_OF_VIEW",
 		tabId = PhotoFuncLensUIComponent.Tabs.FOV
 	},
 	[PhotoFuncLensUIComponent.Tabs.DOF] = {
-		flip = true,
-		label = "DEPTH_OF_FIELD",
-		adjust = 100,
-		startValue = 1,
-		showRate = -10,
 		maxValue = 10,
 		defaultValue = 10,
+		showRate = -10,
+		startValue = 1,
+		flip = true,
+		adjust = 100,
+		label = "DEPTH_OF_FIELD",
 		tabId = PhotoFuncLensUIComponent.Tabs.DOF
 	},
 	[PhotoFuncLensUIComponent.Tabs.DOF_R] = {
-		label = "DEPTH_OF_FIELD_RANGE",
-		showRate = 100,
 		maxValue = 1,
 		defaultValue = 0.5,
+		showRate = 100,
+		label = "DEPTH_OF_FIELD_RANGE",
 		tabId = PhotoFuncLensUIComponent.Tabs.DOF_R
 	},
 	[PhotoFuncLensUIComponent.Tabs.EXPOSURE] = {
-		maxValue = 1,
-		label = "PHOTO_EXPOSURE",
-		showRate = 100,
 		minValue = -1,
 		defaultValue = 0,
+		maxValue = 1,
+		showRate = 100,
+		label = "PHOTO_EXPOSURE",
 		tabId = PhotoFuncLensUIComponent.Tabs.EXPOSURE
 	},
 	[PhotoFuncLensUIComponent.Tabs.SATURATION] = {
-		maxValue = 1,
-		label = "PHOTO_SATURATION",
-		showRate = 100,
 		minValue = -1,
 		defaultValue = 0,
+		maxValue = 1,
+		showRate = 100,
+		label = "PHOTO_SATURATION",
 		tabId = PhotoFuncLensUIComponent.Tabs.SATURATION
 	},
 	[PhotoFuncLensUIComponent.Tabs.BRIGHTNESS] = {
-		maxValue = 1,
-		label = "PHOTO_BRIGHTNESS",
-		showRate = 100,
 		minValue = -1,
 		defaultValue = 0,
+		maxValue = 1,
+		showRate = 100,
+		label = "PHOTO_BRIGHTNESS",
 		tabId = PhotoFuncLensUIComponent.Tabs.BRIGHTNESS
 	},
 	[PhotoFuncLensUIComponent.Tabs.CONTRAST] = {
-		maxValue = 1,
-		label = "PHOTO_CONTRAST",
-		showRate = 100,
 		minValue = -1,
 		defaultValue = 0,
+		maxValue = 1,
+		showRate = 100,
+		label = "PHOTO_CONTRAST",
 		tabId = PhotoFuncLensUIComponent.Tabs.CONTRAST
 	},
 	[PhotoFuncLensUIComponent.Tabs.VIGNETTE] = {
-		formatString = "%.2f",
-		label = "PHOTO_VIGNETTE",
-		showRate = 12.5,
 		maxValue = 0.8,
 		defaultValue = 0,
+		showRate = 12.5,
+		formatString = "%.2f",
+		label = "PHOTO_VIGNETTE",
 		tabId = PhotoFuncLensUIComponent.Tabs.VIGNETTE
 	},
 	[PhotoFuncLensUIComponent.Tabs.ROTATE] = {
-		maxValue = 90,
-		label = "ROTATE_TEXT",
-		startValue = 0.5,
-		showRate = 1,
 		minValue = -90,
 		defaultValue = 0,
+		maxValue = 90,
+		startValue = 0.5,
+		showRate = 1,
+		label = "ROTATE_TEXT",
 		tabId = PhotoFuncLensUIComponent.Tabs.ROTATE
 	}
 }
@@ -481,7 +481,17 @@ function PhotoFuncLensUIComponent:setDofR(value)
 end
 
 function PhotoFuncLensUIComponent:setDofRangeUIViewSize(value)
+	if self.model.isPortraitMode then
+		value = math.max(value, 1100)
+	end
+
 	self.view.center2Transform.sizeDelta = Vector2(value, value)
+end
+
+function PhotoFuncLensUIComponent:refreshDofRangeUIViewSize()
+	local value = self.sliderValueByTab[self.Tabs.DOF_R]
+
+	self:setDofRangeUIViewSize(self.dofRangeMinUISize + value * self.dofRangeUISizeRate)
 end
 
 function PhotoFuncLensUIComponent:setExposure(value)

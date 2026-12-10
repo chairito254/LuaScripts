@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10141_FlyToHeight.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10141_FlyToHeight.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_10141_FlyToHeight = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_10141_FlyToHeight",
-		agenttype = "CombatAgent",
 		version = 21,
+		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_10141_FlyToHeight",
 		properties = {},
 		pars = {
 			{
+				value = "0",
+				type = "float",
 				name = "tHeight",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
-				name = "tActorId",
-				const = 0,
+				value = "0",
 				type = "int",
-				value = "0"
+				name = "tActorId",
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "tWaitTime",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
-				name = "tSpeed",
-				const = 0,
+				value = "0",
 				type = "float",
-				value = "0"
+				name = "tSpeed",
+				const = 0
 			}
 		},
 		attachments = {},

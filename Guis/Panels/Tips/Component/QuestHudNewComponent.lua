@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\QuestHudNewComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\QuestHudNewComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -152,6 +152,10 @@ function QuestHudNewComponent:initAddonRefs(questComs)
 	self.untracingQuestList = questDetailsItemComs.questListUList
 	self.untraceBtnUButton = questDetailsItemComs.clickHintBtnUButton
 	self.unTrackPopUButton = questDetailsItemComs.questTitleUComponent
+	self.interruptSchedule = questDetailsItemComs.scheduleUWidget
+	self.interruptProgress = questDetailsItemComs.progressUProgress
+
+	self:stopInterruptCountdown()
 
 	local unTrackTabObjectReference = self:getQuestTabComs(questComs.addonTabObjectReference)
 
@@ -273,6 +277,8 @@ function QuestHudNewComponent:getQuestDetailsItemComs(btn)
 		coms.questListUList = oRe:GetRefValue("questListUList")
 		coms.clickHintBtnUButton = oRe:GetRefValue("clickHintBtnUButton")
 		coms.questTitleUComponent = oRe:GetRefValue("questTitleUComponent")
+		coms.scheduleUWidget = oRe:GetRefValue("scheduleUWidget")
+		coms.progressUProgress = oRe:GetRefValue("progressUProgress")
 		questDetailsItemComs[btn] = coms
 	end
 
@@ -401,6 +407,12 @@ function QuestHudNewComponent:initData()
 	self.trackHintDelayTypeByPage = {}
 	self.trackHintDelayTimerByPage = {}
 	self.isSwitchTracking = false
+
+	self:capturePageTraceQuestIds()
+
+	self.acceptTraceChanges = {}
+	self.activeInterruptAcceptQuestId = nil
+	self.activeTrackedFinishQuestId = nil
 	self.playingTitleTip = nil
 	self.pendingTitleTip = nil
 	self.enableModule = pg.game:checkModuleEnable(ClientConst.ModuleKey.Quest)
@@ -408,6 +420,18 @@ function QuestHudNewComponent:initData()
 	self.priorityFlag = HideReason.priorityBreakQuest
 
 	self:initHideFlag()
+end
+
+function QuestHudNewComponent:capturePageTraceQuestIds()
+	self.pageTraceQuestIds = {}
+
+	for _, pageType in ipairs({
+		QuestConst.QUEST_HUD_PAGE_TYPE.STORY,
+		QuestConst.QUEST_HUD_PAGE_TYPE.GROW,
+		QuestConst.QUEST_HUD_PAGE_TYPE.QUEST
+	}) do
+		self.pageTraceQuestIds[pageType] = QuestUtils.getPageTraceQuestId(pageType)
+	end
 end
 
 function QuestHudNewComponent:resetFlag()
@@ -719,7 +743,7 @@ function QuestHudNewComponent:clickSwitchPageBtn(pageType)
 		self:startTimer(function()
 			self.clickSwitchCd = false
 		end, 0.5)
-		self:switchQuestPageType(pageType)
+		self:switchQuestPageType(pageType, true)
 	end
 end
 
@@ -816,14 +840,18 @@ function QuestHudNewComponent:setFirstShowUpdate(flag)
 		self.clickSwitchPage = false
 	end
 
-	self.showTab = self:getValidPageType(pg.game.quest:getCurTab())
+	local pageType = self:getValidPageType(self:getPendingInterruptReturnPage() or pg.game.quest:getCurTab())
+
+	self:finishTitlePresentationOnPageChange(pageType)
+
+	self.showTab = pageType
 	self.curSelIndex = QuestUtils.getIndexByPage(self.showTab)
 
 	if self.isInTip and not self:isQuestTab() then
 		self:refreshAIIsInTipState(false)
 	end
 
-	if self.rootUComponent then
+	if self.rootUComponent and not self:isTitlePresentationActive() then
 		self.rootUComponent:TryChangePage("QuestState", 2)
 	end
 
@@ -859,6 +887,8 @@ function QuestHudNewComponent:checkShowState()
 end
 
 function QuestHudNewComponent:onUpdate()
+	self:updateInterruptCountdown()
+
 	if self.objectReference == nil then
 		return
 	end
@@ -893,12 +923,12 @@ function QuestHudNewComponent:refreshScreenTransitionFlag()
 end
 
 function QuestHudNewComponent:refreshTracingAndTips()
-	self:checkShowActiveTracingQuest()
 	self:checkAITipState(self.preFlagQuest)
 	self:checkShowStoryTitleQuest()
 	self:checkShowGrowTitleQuest()
 	self:checkShowQuestTitleQuest()
 	self:checkShowUntracingQuest()
+	self:checkShowActiveTracingQuest()
 end
 
 function QuestHudNewComponent:hideQuest()
@@ -1115,7 +1145,76 @@ function QuestHudNewComponent:enQueueToTraceByPageType(questId, data1)
 	end
 end
 
+function QuestHudNewComponent:hasPendingTrackedGroupFinish(pageType, previousQuestId, nextQuestId)
+	if pageType ~= QuestConst.QUEST_HUD_PAGE_TYPE.STORY and pageType ~= QuestConst.QUEST_HUD_PAGE_TYPE.QUEST then
+		return false
+	end
+
+	local nextChapter = QuestUtils.getMainQuestChapterConfig(nextQuestId)
+
+	if not nextChapter or not nextChapter.chapterId or nextChapter.chapterId == 0 then
+		return false
+	end
+
+	local function matches(questId)
+		local chapter = questId and QuestUtils.getMainQuestChapterConfig(questId)
+
+		return chapter and chapter.chapterId == nextChapter.chapterId and QuestUtils.getPageType(questId) == pageType and (previousQuestId == nil or previousQuestId == 0 or previousQuestId == questId)
+	end
+
+	if matches(self.activeTrackedFinishQuestId) then
+		return true
+	end
+
+	local queue = self.questUntracingQueue
+	local index = queue.head + 1
+
+	for i = 1, queue:size() do
+		if index > queue.capacity then
+			index = 1
+		end
+
+		local data = queue.queue[index]
+
+		if data and data.trackedFinish and matches(data.questId) then
+			return true
+		end
+
+		index = index + 1
+	end
+
+	return false
+end
+
 function QuestHudNewComponent:handleQuestReceived(questData, questConfig, isTracing, isRootQuestTracing, isCurtain, isClueQuest, data)
+	local pageType = QuestUtils.getPageType(data.questId)
+	local hasParent = questConfig.parentQuest ~= nil and questConfig.parentQuest ~= 0
+
+	isCurtain = isCurtain and not hasParent
+
+	local isGroupAccept = isCurtain and not isClueQuest and pageType ~= QuestConst.QUEST_HUD_PAGE_TYPE.GROW
+	local traceChange = self.acceptTraceChanges[data.questId]
+
+	self.acceptTraceChanges[data.questId] = nil
+
+	local previousQuestId = traceChange and traceChange.previousQuestId or self.pageTraceQuestIds[pageType]
+	local isNewGroup = previousQuestId ~= nil and previousQuestId ~= data.questId
+
+	if isGroupAccept and (self.activeInterruptAcceptQuestId == data.questId or self:queueContainsQuestId(self.questUntracingQueue, data.questId)) then
+		return
+	end
+
+	if isGroupAccept and self:hasPendingTrackedGroupFinish(pageType, previousQuestId, data.questId) then
+		isNewGroup = false
+		isTracing = true
+	end
+
+	if isGroupAccept and isNewGroup then
+		self:enQueueGroupAcceptInterrupt(data.questId, questData, pageType, self:getPendingInterruptReturnPage() or traceChange and traceChange.returnPage or self.showTab)
+
+		return
+	end
+
 	if isTracing or isRootQuestTracing then
 		local data1 = {
 			isObjAdd = true,
@@ -1130,15 +1229,35 @@ function QuestHudNewComponent:handleQuestReceived(questData, questConfig, isTrac
 
 		self:handleQuestReceivedByPage(questData, questConfig, data, data1, pageType, isCurtain)
 		self:refreshAIIsInTipState(false)
-	elseif isCurtain and not isClueQuest then
-		local data2 = {
-			playInterruptAnim = true,
-			questId = data.questId,
-			questData = QuestUtils.getQuestData(data.questId)
-		}
-
-		self:enQueueSafe(self.questUntracingQueue, data2)
+	elseif isGroupAccept then
+		self:enQueueGroupAcceptInterrupt(data.questId, questData, pageType, self:getPendingInterruptReturnPage() or self.showTab)
 	end
+end
+
+function QuestHudNewComponent:enQueueGroupAcceptInterrupt(questId, questData, pageType, returnPage)
+	self.isAddCurtainAccept[questId] = true
+
+	local titleQueue = pageType == QuestConst.QUEST_HUD_PAGE_TYPE.STORY and self.questStoryCurtainQueue or self.questTaskTitleQueue
+	local count = titleQueue:size()
+
+	for i = 1, count do
+		local item = titleQueue:deQueue()
+
+		if item.questId ~= questId or not item.playCurtainAcceptAnim then
+			titleQueue:enQueue(item)
+		end
+	end
+
+	if self.pendingTitleTip and self.pendingTitleTip.data and self.pendingTitleTip.data.questId == questId then
+		self.pendingTitleTip = nil
+	end
+
+	self:enQueueSafe(self.questUntracingQueue, {
+		playInterruptAnim = true,
+		questId = questId,
+		questData = questData,
+		returnPage = returnPage
+	})
 end
 
 function QuestHudNewComponent:handleQuestReceivedByPage(questData, questConfig, data, data1, pageType, isCurtain)
@@ -1212,6 +1331,9 @@ function QuestHudNewComponent:enQueueCurtainInterruptFinish(questId, isCurtain, 
 			questData = QuestUtils.getQuestData(questId),
 			isFinishInterrupt = isFinish
 		}
+		local pageType = QuestUtils.getPageType(questId)
+
+		data.trackedFinish = isFinish and pageType ~= QuestConst.QUEST_HUD_PAGE_TYPE.GROW and (QuestUtils.isQuestTracing(questId) or self.pageTraceQuestIds[pageType] == questId)
 
 		self:enQueueSafe(self.questUntracingQueue, data)
 
@@ -1324,8 +1446,8 @@ function QuestHudNewComponent:refreshGrowChapterItem()
 	end
 
 	local refreshData = {
-		questId = 0,
 		refreshAll = true,
+		questId = 0,
 		func = self.onShowGrowChapterItem,
 		owner = self
 	}
@@ -1719,6 +1841,31 @@ function QuestHudNewComponent:onQuestComActionObjectiveChanged(data)
 end
 
 function QuestHudNewComponent:onQuestTraceChange(data)
+	if data.questData then
+		local questId = data.questData.configId
+		local pageType = QuestUtils.getPageType(questId)
+		local currentQuestId = QuestUtils.getPageTraceQuestId(pageType)
+		local previousQuestId = self.pageTraceQuestIds[pageType]
+
+		if currentQuestId and currentQuestId > 0 and previousQuestId ~= nil and previousQuestId ~= currentQuestId then
+			self.acceptTraceChanges[currentQuestId] = {
+				previousQuestId = previousQuestId,
+				returnPage = self:getPendingInterruptReturnPage() or self.showTab
+			}
+		end
+
+		self.pageTraceQuestIds[pageType] = currentQuestId
+	end
+
+	if self.pendingInterruptTraceQuestId then
+		local pageType = QuestUtils.getPageType(self.pendingInterruptTraceQuestId)
+		local traceType = pageType == QuestConst.QUEST_HUD_PAGE_TYPE.STORY and QuestConst.QUEST_TRACE_TYPE.STORY or pageType == QuestConst.QUEST_HUD_PAGE_TYPE.GROW and QuestConst.QUEST_TRACE_TYPE.SEC or QuestConst.QUEST_TRACE_TYPE.QUEST
+
+		if data.type == traceType then
+			return
+		end
+	end
+
 	if data.type == QuestConst.QUEST_TRACE_TYPE.STORY then
 		self:onQuestTraceChangeStory(data)
 	elseif data.type == QuestConst.QUEST_TRACE_TYPE.QUEST then
@@ -1736,8 +1883,8 @@ function QuestHudNewComponent:onQuestTraceChangeStory(data)
 	if questData == nil then
 		local emptyData = {
 			refreshAll = true,
-			isSwitchTrack = true,
 			questId = 0,
+			isSwitchTrack = true,
 			func = self.onShowStoryTracingQuest,
 			owner = self
 		}
@@ -1936,7 +2083,7 @@ function QuestHudNewComponent:checkShowStoryTitleQuest()
 		return
 	end
 
-	if not self.questUntracingQueue:isEmpty() then
+	if self.mainInterrupt or not self.questUntracingQueue:isEmpty() then
 		return
 	end
 
@@ -2499,14 +2646,29 @@ function QuestHudNewComponent:setTitleNameCommon(params, data)
 	local titleBtn = params.titleBtn
 	local questTitleNewItemComs = self:getQuestTitleNewItemComs(titleBtn)
 
-	if params.taskType then
-		questTitleNewItemComs.btn:TryChangePage("TaskType", params.taskType)
-	end
-
 	if questTitleNewItemComs then
+		local playsAnimation = data and (data.playCurtainAcceptAnim or data.playCurtainFinishAnim or data.playInterruptAnim or data.playInterruptFinishAnim or data.playSpecialTrainAnim)
+
+		if not playsAnimation and not self.refreshInterruptTraceContentOnly and self:isTitlePresentationActive() then
+			return
+		end
+
+		if params.taskType then
+			questTitleNewItemComs.btn:TryChangePage("TaskType", params.taskType)
+		end
+
 		self:setTitleNameText(params, questTitleNewItemComs, titleBtn)
 
-		if data and data.playCurtainAcceptAnim then
+		local titleQueue = self:isStoryTab() and self.questStoryCurtainQueue or self:isQuestTab() and self.questTaskTitleQueue
+		local pendingTitle = titleQueue and titleQueue:getFirst()
+
+		if self.refreshInterruptTraceContentOnly or not playsAnimation and pendingTitle and pendingTitle.playCurtainAcceptAnim then
+			return
+		end
+
+		local _, currentQuestState = self.rootUComponent:TryGetCurrentPage("QuestState")
+
+		if data and data.playCurtainAcceptAnim or playsAnimation and currentQuestState == 1 then
 			self.rootUComponent:TryChangePage("QuestState", 3)
 		else
 			self.rootUComponent:TryChangePage("QuestState", 2)
@@ -2602,7 +2764,7 @@ function QuestHudNewComponent:playTitleAnimInterrupt(params)
 	self.questAddTabStateUComponent:TryChangePage("IconType", 1)
 	self.questAddTabStateUComponent:TryChangePage("TaskType", params.taskType)
 	ClientTextUtils.setText(self.questAddTextNameUSDFText, pg.getGameString("NEW_QUEST"))
-	self.rootUComponent:TryChangePage("QuestState", 1)
+	self.rootUComponent:TryChangePage("QuestState", 4)
 	pg.game.audio:triggerEvent("SFX_UI_Event_HUDQuest_SpecialAppearance")
 end
 
@@ -2800,7 +2962,9 @@ function QuestHudNewComponent:getTrackHintText(ctx)
 	elseif ctx.isLevelUpQuest and ctx.isStoryTab then
 		return pg.getGameString("QUEST_TRACK_LEVEL_UP")
 	elseif ctx.isShowSourceBtn then
-		return pg.getLocalizationText(ItemSourceData[ctx.sourceId].buttonTxt) or pg.getGameString("QUEST_TRACK_TEXT")
+		local sourceConfig = ItemSourceData[ctx.sourceId]
+
+		return sourceConfig and pg.getLocalizationText(sourceConfig.buttonTxt) or pg.getGameString("QUEST_TRACK_TEXT")
 	elseif ctx.isShowPlayDialogue or ctx.isReDoQuestComplete then
 		return pg.getGameString("QUEST_TRACK_PLAY_DIALOGUE")
 	end
@@ -2853,8 +3017,7 @@ function QuestHudNewComponent:handleTrackHintClick(ctx)
 			end, curtainQuestShowTimeSpan)
 		end
 	elseif ctx.isShowSourceBtn and ctx.sourceId and ctx.sourceId > 0 then
-		local DAY_NIGHT_SOURCE = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID
-		local isDayNightSwitch = ctx.sourceId == DAY_NIGHT_SOURCE.NIGHT or ctx.sourceId == DAY_NIGHT_SOURCE.DAY
+		local isDayNightSwitch = QuestUtils.isTimePeriodSwitchSourceId(ctx.sourceId)
 
 		if isDayNightSwitch and pg.game.weather:hasAreaTimePeriod() then
 			pg.global.ui.tips:showTextTip(pg.getGameString("QUEST_CANNOT_TIME_SWITCH"))
@@ -2862,11 +3025,17 @@ function QuestHudNewComponent:handleTrackHintClick(ctx)
 			return
 		end
 
+		local sourceConfig = ItemSourceData[ctx.sourceId]
+
+		if not sourceConfig then
+			return
+		end
+
 		local data = {
 			clueSeekID = ctx.sourceId
 		}
 
-		table.merge(data, ItemSourceData[ctx.sourceId])
+		table.merge(data, sourceConfig)
 		LuaUIUtils.clueSeek(data, nil, ctx.button)
 	elseif ctx.isShowPlayDialogue and ctx.dialogueId and ctx.dialogueId > 0 then
 		pg.game.dialogue:playDialogueGraph(ctx.dialogueId)
@@ -2878,7 +3047,7 @@ function QuestHudNewComponent:checkShowTitleQuestCommon(queue, showTimeField, ch
 		return
 	end
 
-	if not self.questUntracingQueue:isEmpty() then
+	if self.mainInterrupt or not self.questUntracingQueue:isEmpty() then
 		return
 	end
 
@@ -2910,6 +3079,16 @@ function QuestHudNewComponent:isShowingTitleQuestCommon(showTimeField)
 	end
 
 	return Time.realtimeSinceStartup - self[showTimeField] < curtainQuestShowTimeSpan
+end
+
+function QuestHudNewComponent:isTitlePresentationActive()
+	if self.mainInterrupt then
+		return true
+	end
+
+	local tip = self.playingTitleTip
+
+	return tip ~= nil and self:isTitleTipQueueOfCurTab(tip.queue) and Time.realtimeSinceStartup - tip.startTime < tip.duration
 end
 
 function QuestHudNewComponent:markPlayingTitleTip(queue, showTimeField, data)
@@ -3003,7 +3182,37 @@ function QuestHudNewComponent:isTitleTipQueueOfCurTab(queue)
 	return false
 end
 
+function QuestHudNewComponent:isEmptyTracingQueueEvent(data, objectives)
+	if data.refreshAll or data.isSwitchTrack then
+		return false
+	end
+
+	if data.isObjAdd then
+		local state = QuestCommonUtils.getQuestState(pg.me, data.questId)
+
+		if state == QuestConst.QUEST_STATE.SUBMITED or state == QuestConst.QUEST_STATE.CLOSE then
+			return true
+		end
+
+		return false
+	elseif (data.isFined or data.isObjClose) and objectives ~= nil then
+		for _, objective in ipairs(objectives) do
+			if objective.questId == data.questId or data.isFined and QuestUtils.getParentQuestId(objective.questId) == data.questId then
+				return false
+			end
+		end
+
+		return true
+	end
+
+	return false
+end
+
 function QuestHudNewComponent:checkShowTracingQuestCommon(pageType, force, queue, showTimeField, list, objectives, titleFunc, showFunc, timeSpan)
+	while not queue:isEmpty() and self:isEmptyTracingQueueEvent(queue:getFirst(), objectives) do
+		queue:deQueue()
+	end
+
 	if queue:isEmpty() then
 		return
 	end
@@ -3022,15 +3231,27 @@ function QuestHudNewComponent:checkShowTracingQuestCommon(pageType, force, queue
 			self.pageList:RefreshList()
 		end
 
-		if data.isObjAdd then
-			local questState = QuestCommonUtils.getQuestState(pg.me, data.questId)
+		self:onRefreshTracingQuestObj(list, objectives, data)
 
-			if questState == QuestConst.QUEST_STATE.SUBMITED then
-				return
+		if data.isFined or data.isObjClose then
+			local removeAt, allRemoving = nil, true
+
+			for _, objective in ipairs(objectives or {}) do
+				if objective.questId == data.questId or data.isFined and QuestUtils.getParentQuestId(objective.questId) == data.questId then
+					if not objective.hudRemoveAt then
+						allRemoving = false
+
+						break
+					end
+
+					removeAt = math.max(removeAt or 0, objective.hudRemoveAt)
+				end
+			end
+
+			if allRemoving and removeAt then
+				self[showTimeField] = removeAt - timeSpan
 			end
 		end
-
-		self:onRefreshTracingQuestObj(list, objectives, data)
 
 		if data.isObjAdd then
 			local lastData = queue:getFirst()
@@ -3194,7 +3415,21 @@ end
 function QuestHudNewComponent:onRefreshObjMultiState(objcvBtn, objcvData, rootAnim)
 	objcvBtn:TryChangePage("QuestType", 1)
 
-	if objcvData.isFined or objcvData.isObjFined or objcvData.objData and objcvData.objData.isComplete then
+	local isComplete = objcvData.isFined or objcvData.isObjFined or objcvData.objData and objcvData.objData.isComplete
+	local coms = self:getTrackQuestObjcvItemComs(objcvBtn)
+	local sameTarget = coms.circleInQuestId == objcvData.questId and coms.circleInObjId == objcvData.objId
+	local isRollback = sameTarget and coms.multiObjectiveWasComplete and not isComplete
+
+	coms.multiObjectiveWasComplete = isComplete and true or false
+
+	if not sameTarget then
+		coms.circleInQuestId = objcvData.questId
+		coms.circleInObjId = objcvData.objId
+
+		objcvBtn:TryChangePage("CircleIn", isComplete and 1 or 0)
+	end
+
+	if isComplete then
 		objcvBtn:TryChangePage("QuestState", 1)
 
 		if objcvData.needPlayFinishAnim and objcvData.objData and objcvData.objData.isComplete then
@@ -3210,6 +3445,9 @@ function QuestHudNewComponent:onRefreshObjMultiState(objcvBtn, objcvData, rootAn
 		else
 			UIUtils.PlayAnimation(rootAnim, "VX_Node_QuestHUD_Text_In_Reset_2")
 		end
+	elseif isRollback then
+		objcvBtn:TryChangePage("QuestState", 0)
+		UIUtils.PlayAnimation(rootAnim, "VX_Node_QuestHUD_Text_Finish_Out")
 	elseif not objcvData.isFined and not objcvData.hasPlayedNewAnim and objcvData.isNew then
 		objcvData.isNew = nil
 		objcvData.hasPlayedNewAnim = true
@@ -3276,6 +3514,7 @@ function QuestHudNewComponent:startObjFinedRemoveTimer(objcvData, func)
 	end
 
 	self.objFinedRemoveTimerKeys[key] = true
+	objcvData.hudRemoveAt = Time.realtimeSinceStartup + questObjcvFinedTimeSpan
 
 	self:startTimer(function()
 		self.objFinedRemoveTimerKeys[key] = nil
@@ -3581,7 +3820,14 @@ function QuestHudNewComponent:onRefreshPageItemTaskType(pageCom, data)
 end
 
 function QuestHudNewComponent:onRefreshPageItemState(pageCom, index, data)
-	pageCom.btn.isSelected = self.showTab == data.pageType
+	local selected = self.showTab == data.pageType
+
+	if data.questId then
+		selected = self.mainInterrupt == true
+	end
+
+	data.selected = selected
+	pageCom.btn.isSelected = selected
 
 	local pageTypeList = QuestUtils.getTabPageList()
 
@@ -3589,10 +3835,6 @@ function QuestHudNewComponent:onRefreshPageItemState(pageCom, index, data)
 
 	if pageTypeList and #pageTypeList <= 1 then
 		self.switchPageKey.gameObject:SetActiveEx(false)
-	end
-
-	if data.questId then
-		pageCom.btn.isSelected = true
 	end
 end
 
@@ -3638,7 +3880,13 @@ function QuestHudNewComponent:refreshPageTabList()
 	local flagQuest = self.visibleMap.visible and self.visibleMap.questVisible
 
 	if flagQuest then
-		self.pageList:RefreshList()
+		local pages = QuestUtils.getTabPageList()
+
+		for _, data in ipairs(pages) do
+			data.selected = self.showTab == data.pageType
+		end
+
+		self.pageList:SetList(pages)
 	end
 end
 
@@ -4333,10 +4581,37 @@ function QuestHudNewComponent:showClickHindBtnByTab(flag)
 	end
 end
 
+function QuestHudNewComponent:stopInterruptCountdown()
+	self.interruptCountdownEnd = nil
+	self.interruptCountdownDuration = nil
+
+	if self.interruptSchedule then
+		self.interruptSchedule:SetActive(false)
+	end
+end
+
+function QuestHudNewComponent:updateInterruptCountdown()
+	if not self.interruptCountdownEnd or not self.interruptProgress then
+		return
+	end
+
+	self.interruptProgress.normalizedValue = math.max(0, math.min(1, (self.interruptCountdownEnd - Time.realtimeSinceStartup) / self.interruptCountdownDuration))
+end
+
 function QuestHudNewComponent:onSwitchHudShowType(isFinishInterrupt)
 	self.mainInterrupt = true
 
 	local duration = isFinishInterrupt and curtainQuestShowTimeSpan or 5
+
+	self:stopInterruptCountdown()
+
+	if not isFinishInterrupt and self.interruptSchedule and self.interruptProgress then
+		self.interruptCountdownDuration = duration
+		self.interruptCountdownEnd = Time.realtimeSinceStartup + duration
+
+		self:updateInterruptCountdown()
+		self.interruptSchedule:SetActive(true)
+	end
 
 	self.rootUComponent:TryChangePage("Interrupt", self.mainInterrupt and 1 or 0)
 	self:killTimer(self.interruptResetTimerId)
@@ -4348,27 +4623,88 @@ function QuestHudNewComponent:onSwitchHudShowType(isFinishInterrupt)
 	end, duration)
 end
 
-function QuestHudNewComponent:resetInterrupt(isFinishInterrupt)
+function QuestHudNewComponent:resetInterrupt(isFinishInterrupt, readyTraceQuestId)
+	self.activeInterruptAcceptQuestId = nil
+	self.activeTrackedFinishQuestId = nil
+
+	self:stopInterruptCountdown()
+
+	self.pendingInterruptTraceQuestId = nil
+
+	self:killTimer(self.interruptTraceWaitTimerId)
+
+	self.interruptTraceWaitTimerId = nil
+
 	self:killTimer(self.interruptResetTimerId)
 
 	self.interruptResetTimerId = nil
+
+	if not readyTraceQuestId and not self.questUntracingQueue:isEmpty() then
+		self.markShowQuestMsgTime = nil
+
+		if self.untraceBtnUButton then
+			self.untraceBtnUButton.interactable = false
+			self.untraceBtnUButton.luaClick = nil
+		end
+
+		if self.traceBinding then
+			self.traceBinding.enabled = false
+		end
+
+		return
+	end
+
 	self.mainInterrupt = false
 
-	self:onSwitchPageTab()
-	self.rootUComponent:TryChangePage("Interrupt", 0)
+	if not readyTraceQuestId and self.interruptReturnPage then
+		self.showTab = self:getValidPageType(self.interruptReturnPage)
+		self.curSelIndex = QuestUtils.getIndexByPage(self.showTab)
 
-	if isFinishInterrupt then
-		self.rootUComponent:TryChangePage("QuestState", 2)
+		QuestUtils.switchHudPageType(self.showTab, true)
+		self:refreshPageTabList()
+
+		self.refreshInterruptTraceContentOnly = true
+
+		self:refreshQuestTitleByTab(QuestUtils.getPageTraceQuestId(self.showTab))
+
+		self.refreshInterruptTraceContentOnly = nil
+
+		self:switchRefreshTraceList()
+	end
+
+	self.interruptReturnPage = nil
+
+	self:onSwitchPageTab()
+
+	if not isFinishInterrupt then
+		self.rootUComponent:TryChangePage("QuestState", 5)
 	else
-		self.rootUComponent:TryChangePage("QuestState", 3)
+		local titleQueue = self:isStoryTab() and self.questStoryCurtainQueue or self.questTaskTitleQueue
+		local nextTitle = titleQueue and titleQueue:getFirst()
+
+		self.rootUComponent:TryChangePage("QuestState", nextTitle and nextTitle.playCurtainAcceptAnim and 3 or 2)
+	end
+
+	self.rootUComponent:TryChangePage("Interrupt", 0)
+	self:refreshPageTabList()
+
+	if self.unTrackPageList then
+		self.unTrackPageList:RefreshList()
 	end
 
 	self.playCompleteAnim = true
 
 	self:startTimer(function()
 		local curTrackQuestId = QuestUtils.getPageTraceQuestId(self.showTab)
+		local isEmptyTracing = not curTrackQuestId or curTrackQuestId == 0
 
-		if self:isStoryTab() and curTrackQuestId == 0 then
+		if self:isStoryTab() then
+			isEmptyTracing = QuestUtils.isStoryTracingAllFinished()
+		end
+
+		if readyTraceQuestId and curTrackQuestId == readyTraceQuestId then
+			-- block empty
+		elseif self:isStoryTab() and curTrackQuestId == 0 then
 			self:refreshQuestTitleByTab(0)
 			self:onShowStoryTracingQuest()
 		elseif QuestUtils.isCurtainQuest(curTrackQuestId) or QuestUtils.isQuestOfQuestType(curTrackQuestId, QuestConst.QUEST_TYPE.SPECIAL_TRAIN) then
@@ -4391,6 +4727,13 @@ function QuestHudNewComponent:checkShowUntracingQuest()
 	self.markShowQuestMsgTime = Time.realtimeSinceStartup
 
 	local data = self.questUntracingQueue:deQueue()
+
+	self.activeInterruptAcceptQuestId = data.playInterruptAnim and data.questId or nil
+	self.activeTrackedFinishQuestId = data.trackedFinish and data.questId or nil
+	self.interruptReturnPage = data.returnPage or self.showTab
+	self.showTab = self.interruptReturnPage
+
+	self:onSwitchPageTab()
 
 	if data then
 		if data and data.isObjFined then
@@ -4417,6 +4760,20 @@ function QuestHudNewComponent:checkShowUntracingQuest()
 	self.unTrackPageList:SetList(list)
 end
 
+function QuestHudNewComponent:getPendingInterruptReturnPage()
+	if self.pendingInterruptTraceQuestId then
+		return nil
+	end
+
+	if self.interruptReturnPage then
+		return self.interruptReturnPage
+	end
+
+	local data = self.questUntracingQueue and self.questUntracingQueue:getFirst()
+
+	return data and data.returnPage or nil
+end
+
 function QuestHudNewComponent:isShowingUntracingQuestMsg()
 	if self.markShowQuestMsgTime == nil then
 		return false
@@ -4427,9 +4784,18 @@ end
 
 function QuestHudNewComponent:onRefreshUntracingQuestItem(objcvBtn, objcvIndex, objcvData)
 	local hintCom = self:getTrackQuestHintComs(self.untraceBtnUButton)
+	local coms = self:getTrackQuestObjcvItemComs(objcvBtn)
 
-	if objcvData.isFined then
-		local rootAnim = self:getTrackQuestObjcvItemComs(objcvBtn).rootAnimation
+	if coms.untracingObjective ~= objcvData or not objcvData.isFined then
+		self:killTimer(coms.untracingRemoveTimer)
+
+		coms.untracingRemoveTimer = nil
+	end
+
+	coms.untracingObjective = objcvData
+
+	if objcvData.isFined and not coms.untracingRemoveTimer then
+		local rootAnim = coms.rootAnimation
 
 		objcvBtn:TryChangePage("QuestType", 0)
 		objcvBtn:TryChangePage("QuestState", 0)
@@ -4438,10 +4804,37 @@ function QuestHudNewComponent:onRefreshUntracingQuestItem(objcvBtn, objcvIndex, 
 			"VX_Node_QuestHUD_Text_Out2"
 		})
 
-		local refreshTimerId = self:startTimer(function()
+		local timerId
+
+		timerId = self:startTimer(function()
+			if coms.untracingRemoveTimer ~= timerId then
+				return
+			end
+
+			coms.untracingRemoveTimer = nil
+
+			if coms.untracingObjective ~= objcvData or not objcvData.isFined or not self.mainInterrupt then
+				return
+			end
+
+			local stillListed = false
+
+			for i = 0, self.untracingQuestList.itemCount - 1 do
+				if self.untracingQuestList:GetData(i) == objcvData then
+					stillListed = true
+
+					break
+				end
+			end
+
+			if not stillListed then
+				return
+			end
+
 			UIUtils.PlayAnimation(rootAnim, "VX_Node_QuestHUD_Text_In_Reset_2")
 			self:removeQuestObjective(self.untracingQuestList, self.curUntracingObjectives, objcvData)
 		end, questObjcvFinedTimeSpan, false)
+		coms.untracingRemoveTimer = timerId
 	end
 
 	self:setQuestObjectiveInfo(objcvBtn, objcvIndex, objcvData)
@@ -4454,20 +4847,23 @@ function QuestHudNewComponent:onRefreshUntracingQuestItem(objcvBtn, objcvIndex, 
 	end
 
 	function hintCom.btn.luaClick()
+		if self.pendingInterruptTraceQuestId or not self.mainInterrupt or self.markShowQuestMsgTime == nil then
+			return
+		end
+
 		pg.game.quest:removeAllQuestPathfinding()
 
 		local rootQuestId = QuestUtils.getRootQuestId(objcvData.questId)
-
-		pg.me:traceQuest(rootQuestId, true)
-
 		local pageType = QuestUtils.getPageType(rootQuestId)
 
-		QuestUtils.switchHudPageType(pageType, true)
+		self.pendingInterruptTraceQuestId = rootQuestId
 
-		self.showTab = pageType
+		self:killTimer(self.interruptResetTimerId)
 
-		self:refreshPageTabList()
-		self:resetInterrupt()
+		self.interruptResetTimerId = nil
+
+		pg.me:traceQuest(rootQuestId, true)
+		self:waitInterruptTraceReady(rootQuestId, pageType, Time.realtimeSinceStartup)
 	end
 
 	if self.traceBinding == nil then
@@ -4478,7 +4874,52 @@ function QuestHudNewComponent:onRefreshUntracingQuestItem(objcvBtn, objcvIndex, 
 		self.traceBinding.enabled = true
 	end
 
+	hintCom.btn.interactable = true
 	objcvBtn.name = tostring(objcvData.questId)
+end
+
+function QuestHudNewComponent:waitInterruptTraceReady(questId, pageType, startedAt)
+	if self.pendingInterruptTraceQuestId ~= questId then
+		return
+	end
+
+	if QuestUtils.getPageTraceQuestId(pageType) == questId then
+		QuestUtils.switchHudPageType(pageType, true)
+
+		self.showTab = pageType
+
+		self:refreshPageTabList()
+
+		self.refreshInterruptTraceContentOnly = true
+
+		self:refreshQuestTitleByTab(questId)
+
+		self.refreshInterruptTraceContentOnly = nil
+
+		if self:isStoryTab() then
+			self:onShowStoryTracingQuest()
+		elseif self:isQuestTab() then
+			self:onShowQuestTracingQuest()
+		else
+			self:onRefreshGrowTracingQuestItem(questId)
+		end
+
+		self:resetInterrupt(nil, questId)
+
+		return
+	end
+
+	if Time.realtimeSinceStartup - startedAt >= 5 then
+		self:resetInterrupt()
+
+		return
+	end
+
+	self.interruptTraceWaitTimerId = self:startTimer(function()
+		self.interruptTraceWaitTimerId = nil
+
+		self:waitInterruptTraceReady(questId, pageType, startedAt)
+	end, 0.05)
 end
 
 function QuestHudNewComponent:addTraceQuestKeyBinding(btn)
@@ -4523,7 +4964,9 @@ end
 function QuestHudNewComponent:isContainsQuest(objectives, questId, objId, newState, itemComs)
 	for i, v in pairs(objectives) do
 		if v.questId == questId and v.objId == objId then
-			if v.questState and v.questState == newState then
+			if v.questState == nil or v.questState == newState then
+				v.questState = newState
+
 				return true
 			else
 				table.remove(objectives, i)
@@ -4703,7 +5146,28 @@ function QuestHudNewComponent:onTeamChanged()
 	end
 end
 
-function QuestHudNewComponent:switchQuestPageType(pageType)
+function QuestHudNewComponent:switchQuestPageType(pageType, isManual)
+	if self.mainInterrupt or self:getPendingInterruptReturnPage() then
+		if isManual then
+			self:clearInterruptState()
+
+			local queue = self.questUntracingQueue
+			local count = queue:size()
+
+			for i = 1, count do
+				local data = queue:deQueue()
+
+				data.returnPage = pageType
+
+				queue:enQueue(data)
+			end
+		elseif not self.pendingInterruptTraceQuestId then
+			return
+		end
+	end
+
+	self:finishTitlePresentationOnPageChange(pageType)
+
 	self.showTab = pageType
 	self.curSelIndex = QuestUtils.getIndexByPage(pageType)
 
@@ -4722,6 +5186,22 @@ function QuestHudNewComponent:switchQuestPageType(pageType)
 		pg.game.quest:removeAllQuestPathfinding()
 	else
 		self.firstShowUpdate = true
+	end
+end
+
+function QuestHudNewComponent:finishTitlePresentationOnPageChange(pageType)
+	if self.showTab ~= pageType and self.playingTitleTip then
+		self:killTimer(self.titleAnimEndTimerId)
+
+		self.titleAnimEndTimerId = nil
+		self.playingTitleTip = nil
+		self.pendingTitleTip = nil
+		curtainQuestShowTimeSpan = 1.2
+		questTracingShowTimeSpan = 1.2
+
+		if self.rootUComponent then
+			self.rootUComponent:TryChangePage("TitleState", 2)
+		end
 	end
 end
 
@@ -4773,6 +5253,11 @@ function QuestHudNewComponent:clearPlayerReferences()
 	self:releaseQuestLists()
 	self:clearQuestQueues()
 	self:resetQuestFields()
+
+	for _, coms in pairs(trackQuestObjcvItemComs) do
+		coms.untracingObjective = nil
+		coms.untracingRemoveTimer = nil
+	end
 end
 
 function QuestHudNewComponent:releaseQuestLists()
@@ -4816,6 +5301,8 @@ function QuestHudNewComponent:clearQuestQueues()
 end
 
 function QuestHudNewComponent:resetQuestFields()
+	self.pageTraceQuestIds = {}
+	self.acceptTraceChanges = {}
 	self.curObjectives = nil
 	self.curSecObjectives = nil
 	self.curThrObjectives = nil
@@ -4839,6 +5326,18 @@ function QuestHudNewComponent:resetQuestFields()
 end
 
 function QuestHudNewComponent:clearInterruptState()
+	self.activeInterruptAcceptQuestId = nil
+	self.activeTrackedFinishQuestId = nil
+
+	self:stopInterruptCountdown()
+
+	self.interruptReturnPage = nil
+	self.pendingInterruptTraceQuestId = nil
+
+	self:killTimer(self.interruptTraceWaitTimerId)
+
+	self.interruptTraceWaitTimerId = nil
+
 	self:killTimer(self.interruptResetTimerId)
 
 	self.interruptResetTimerId = nil

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryReferenceStringInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Profiler\\MemoryReferenceStringInfo.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MemoryReferenceStringInfo = {}
@@ -500,8 +500,8 @@ function MemoryReferenceStringInfo.DumpMemorySnapshotObjects(maxRecords, targets
 			object = debug.getregistry()
 		},
 		{
-			locator = "local object = _G",
 			name = "_G",
+			locator = "local object = _G",
 			object = _G
 		}
 	}
@@ -509,8 +509,8 @@ function MemoryReferenceStringInfo.DumpMemorySnapshotObjects(maxRecords, targets
 
 	if type(pgObject) == "table" then
 		roots[#roots + 1] = {
-			locator = "local object = _G.pg",
 			name = "_G[string:\"pg\"]",
+			locator = "local object = _G.pg",
 			object = pgObject
 		}
 
@@ -518,8 +518,8 @@ function MemoryReferenceStringInfo.DumpMemorySnapshotObjects(maxRecords, targets
 
 		if type(globalObject) == "table" then
 			roots[#roots + 1] = {
-				locator = "local object = _G.pg.global",
 				name = "_G[string:\"pg\"][string:\"global\"]",
+				locator = "local object = _G.pg.global",
 				object = globalObject
 			}
 		end

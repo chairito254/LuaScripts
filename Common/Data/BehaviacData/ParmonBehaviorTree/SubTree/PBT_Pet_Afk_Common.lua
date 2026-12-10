@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Afk_Common.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Afk_Common.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_Afk_Common = {
 	behavior = {
-		agenttype = "PetAgent",
-		version = 30,
 		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/PBT_Pet_Afk_Common",
+		version = 30,
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "float",
 				const = 0,
-				name = "tStandYawAngle"
+				name = "tStandYawAngle",
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
 				const = 0,
-				name = "tWaitTime"
+				name = "tWaitTime",
+				value = "0",
+				type = "float"
 			},
 			{
-				value = "0",
-				type = "float",
 				const = 0,
-				name = "tRangeNum"
+				name = "tRangeNum",
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},

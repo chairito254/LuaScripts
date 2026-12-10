@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Glacy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Glacy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Glacy = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
-		version = 5,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Glacy",
+		useForRoute = false,
+		version = 5,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {},
 		attachments = {},

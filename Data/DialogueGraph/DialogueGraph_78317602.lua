@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78317602.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_78317602.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 78317602,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					enhanceAmbientIntensity = false,
-					exitCatchMode = true,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 0,
 					blockCameraZoom = false,
 					hideTopLogo = false,
 					hideMarkShare = false,
@@ -42,7 +37,12 @@ return {
 					hideAllUI = false,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
-					pauseNearbyMonsterAI = false
+					pauseNearbyMonsterAI = false,
+					enhanceAmbientIntensity = false,
+					exitCatchMode = true,
+					resetAllActions = false,
+					blockEvent = false,
+					modeType = 0
 				}
 			},
 			flowIn = {

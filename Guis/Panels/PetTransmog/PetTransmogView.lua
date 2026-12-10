@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\PetTransmogView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmog\\PetTransmogView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -18,12 +18,8 @@ function PetTransmogView:findObjects()
 	self.btnGoon = objectReference:GetRefValue("btnGoon")
 
 	if self.btnGoon then
-		local consumeTransform = self.btnGoon.transform:Find("Btn/Consume")
-		local iconTransform = consumeTransform and consumeTransform:Find("IconConsume")
-		local numTransform = consumeTransform and consumeTransform:Find("TxtNum")
-
-		self.imgCostItem = iconTransform and iconTransform:GetComponent("UImage")
-		self.txtCostNum = numTransform and numTransform:GetComponent("USDFText")
+		self.imgCostItem = objectReference:GetRefValue("iconConsumeUImage")
+		self.txtCostNum = objectReference:GetRefValue("consumeNumUSDFText")
 	end
 
 	self.btnPlanChange = objectReference:GetRefValue("btnPlanChange")

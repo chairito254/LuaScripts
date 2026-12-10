@@ -1,16 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\BotIgnoreRpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\BotIgnoreRpc.lua
 
 local BotIgnoreRpc = {
-	RPC_SC_OnPetChangeTemplateTemplate = true,
-	RPC_SC_BeforePetChangeTemplateTemplate = true,
-	RPC_SC_StopCombatActionTimeline = true,
-	RPC_SC_OnAddBehatred = true,
-	RPC_SC_ShowDamageNumber = true,
-	RPC_SC_OnAddPet = true,
-	RPC_SC_PetUnlockSingleResearch = true,
-	RPC_SC_OnNotifyItems = true,
-	RPC_SC_OnPetHandbookAddResearchExp = true,
-	RPC_SC_refreshBasePropertyList = true,
 	RPC_SC_OnBeforePlayerMigrate = true,
 	RPC_SC_DoGmCmdRet = true,
 	RPC_SC_doEventFromServer = true,
@@ -24,7 +14,19 @@ local BotIgnoreRpc = {
 	RPC_SC_OnChangePrepareFormation = true,
 	RPC_SC_SyncPreparePets = true,
 	RPC_SC_AfterPetChangeTemplate = true,
-	RPC_SC_SyncEntityCacheValNumber = true
+	RPC_SC_SyncAllEntityCacheVal = true,
+	RPC_SC_SyncEntityCacheVal = true,
+	RPC_SC_SyncEntityCacheValNumber = true,
+	RPC_SC_OnPetChangeTemplateTemplate = true,
+	RPC_SC_BeforePetChangeTemplateTemplate = true,
+	RPC_SC_StopCombatActionTimeline = true,
+	RPC_SC_OnAddBehatred = true,
+	RPC_SC_ShowDamageNumber = true,
+	RPC_SC_OnAddPet = true,
+	RPC_SC_PetUnlockSingleResearch = true,
+	RPC_SC_OnNotifyItems = true,
+	RPC_SC_OnPetHandbookAddResearchExp = true,
+	RPC_SC_refreshBasePropertyList = true
 }
 
 return BotIgnoreRpc

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Sludge.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Sludge.lua
 
 local Class = require("Core.Framework.Class")
 local LevelItem = require("GameApp.Sandbox.LevelItem")
 local Utils = require("Common.Utils.Utils")
-local SandboxConst = require("Common.Const.SandboxConst")
+local EventConst = require("Common.Const.EventConst")
 local LuaCSharpList = require("Utils.LuaCSharpList")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local bit_band = bit.band
@@ -246,11 +246,13 @@ function Sludge:_registerCurrentAreaWeatherCallback()
 		return
 	end
 
+	if not pg.global or not pg.global.eventEmitter then
+		return
+	end
+
 	self._currentAreaWeatherCallback = CallbackHandler(self, "onCurrentAreaWeatherRefresh")
 
-	local eventName = pg.me.id .. SandboxConst.COMMON_EVENT.CURRENT_AREA_WEATHER_REFRESH
-
-	facade:registerLuaEvent(eventName, self._currentAreaWeatherCallback)
+	pg.global.eventEmitter:addEventListener(EventConst.ON_CURRENT_AREA_WEATHER_REFRESH, self._currentAreaWeatherCallback)
 end
 
 function Sludge:_unregisterCurrentAreaWeatherCallback()
@@ -258,7 +260,7 @@ function Sludge:_unregisterCurrentAreaWeatherCallback()
 		return
 	end
 
-	facade:unregisterLuaEvent(self._currentAreaWeatherCallback)
+	pg.global.eventEmitter:removeEventListener(EventConst.ON_CURRENT_AREA_WEATHER_REFRESH, self._currentAreaWeatherCallback)
 
 	self._currentAreaWeatherCallback = nil
 end

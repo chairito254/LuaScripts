@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileSkillRDUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileSkillRDUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -41,7 +41,7 @@ function MobileSkillRDUIComponent:findObjects()
 	self.btnCancelUButton = objectReference:GetRefValue("btnCancelUButton")
 end
 
-function MobileSkillRDUIComponent:initView()
+function MobileSkillRDUIComponent:initSkillView()
 	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
 		group = HudDistanceConst.GROUPS[2]
 	})
@@ -66,11 +66,11 @@ function MobileSkillRDUIComponent:initView()
 	AbilityUIUtils.fillMobileBtnExtraSkillInfo(self.skillListInfo[3], self.skillWidgets[2], self.skill1JoyStick)
 	AbilityUIUtils.fillCombatSkillInfo(self.skillListInfo[4], AbilityConst.PLAYER_INITIATIVE_TYPE.INITIATIVE_E)
 	AbilityUIUtils.fillMobileBtnExtraSkillInfo(self.skillListInfo[4], self.skillWidgets[3], self.skill2JoyStick)
+	self:refreshSkillUIVisible()
 	self:_initMobileCombatSkillBtn(self.skill3Btn, 1)
 	self:_initMobileCombatSkillBtn(self.skill1Btn, 3)
 	self:_initMobileCombatSkillBtn(self.skill2Btn, 4)
 	self:tryBindNormalAttackButton()
-	self:refreshSkillUIVisible()
 	self:refreshArkMode()
 	self:refreshExploreBtnVisible()
 	self:refreshFinalSkill()
@@ -78,6 +78,10 @@ function MobileSkillRDUIComponent:initView()
 
 	if self.exploreSkillOnly then
 		self:refreshSkillList()
+	end
+
+	if self.ctrl.exploreBtn then
+		self.ctrl.exploreBtn:refreshRelatedControls()
 	end
 end
 
@@ -87,6 +91,8 @@ function MobileSkillRDUIComponent:onTeammateViewChange()
 	else
 		self.transform.gameObject:SetActiveEx(true)
 	end
+
+	self:refreshSkillItemNumbers()
 end
 
 function MobileSkillRDUIComponent:_initMobileCombatSkillBtn(button, index)
@@ -177,17 +183,7 @@ function MobileSkillRDUIComponent:tryBindNormalAttackButton(mobile3C)
 	btnRefInfo.strengthenUContainer = btnRefInfo.strengthenUContainer or mobile3C.vXStrengthenGlowUContainer
 	btnRefInfo.transUContainer = btnRefInfo.transUContainer or mobile3C.transUContainer
 	btnRefInfo.countdownUContainer = btnRefInfo.countdownUContainer or mobile3C.countdownUContainer
-
-	if not btnRefInfo.countdownUContainer:CheckURLLoaded() then
-		btnRefInfo.countdownUContainer:LoadDefaultUrlManually(function(content)
-			if content then
-				local objectReference = content:GetComponent("ObjectReference")
-
-				btnRefInfo.switchSkillCountDown = objectReference:GetRefValue("switchSkillCountDown")
-			end
-		end)
-	end
-
+	btnRefInfo.countdownOwner = self
 	mobile3C.normalAttackBtnRef = btnRefInfo
 
 	local skillInfo = self.skillListInfo[NORMAL_ATTACK_BTN_INDEX]
@@ -226,6 +222,8 @@ function MobileSkillRDUIComponent:_refreshNormalAttackOverride(btnRefInfo, skill
 
 	if btnRefInfo.switchSkillCountDown then
 		btnRefInfo.switchSkillCountDown:Stop()
+
+		skillInfo.switchCountdownEndTime = nil
 	end
 end
 
@@ -239,7 +237,7 @@ function MobileSkillRDUIComponent:refreshNormalAttackBtn()
 
 	local pawnCharacterState = pg.pawn and pg.pawn.characterState
 	local isGliding = pawnCharacterState and CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.GLIDING)
-	local isSupportPet = pg.pawn and Utils.isSupportPet(pg.pawn)
+	local isSupportPet = pg.pawn and Utils.isSupportPet(pg.pawn, true)
 
 	btnRefInfo.dataValid = skillInfo.abilityId ~= AbilityConst.ABILITY_ID_EMPTY and not isGliding and not isSupportPet
 
@@ -328,6 +326,8 @@ function MobileSkillRDUIComponent:setExploreSkillOnly(exploreSkillOnly)
 	if self.skillListInfo then
 		self:refreshSkillList()
 		self:refreshFinalSkillVisible()
+
+		return true
 	end
 end
 
@@ -354,6 +354,10 @@ function MobileSkillRDUIComponent:refreshSkillList(resetBtn)
 
 	if not skillListInfo then
 		return
+	end
+
+	for _, skillInfo in ipairs(skillListInfo) do
+		self:invalidateSkillFailFeedback(skillInfo)
 	end
 
 	if SampleUtils.sampleOn() then
@@ -405,6 +409,12 @@ function MobileSkillRDUIComponent:refreshSkillList(resetBtn)
 
 	if SampleUtils.sampleOn() then
 		SampleUtils.endSample()
+	end
+end
+
+function MobileSkillRDUIComponent.onStopFlyPress()
+	if pg.pawn then
+		pg.pawn:stopFly()
 	end
 end
 
@@ -462,13 +472,7 @@ function MobileSkillRDUIComponent:applyExploreFlyOverride()
 		end
 
 		self.skill3Btn.interactable = true
-
-		function self.skill3Btn.luaPress()
-			if pg.pawn then
-				pg.pawn:stopFly()
-			end
-		end
-
+		self.skill3Btn.luaPress = MobileSkillRDUIComponent.onStopFlyPress
 		self.skill3Btn.luaRelease = nil
 
 		LuaUIUtils.setUIVisible(self.skill3Btn, true)
@@ -501,10 +505,11 @@ function MobileSkillRDUIComponent:applyExploreFlyOverride()
 end
 
 function MobileSkillRDUIComponent:onModuleEnableChanged(changeInfo)
-	SkillRDUIComponent.onModuleEnableChanged(self, changeInfo)
-
-	if changeInfo.moduleKey == ClientConst.ModuleKey.Skill then
+	if changeInfo.moduleKey == ClientConst.ModuleKey.Skill and self.skillListInfo then
+		self:refreshFinalSkillVisible()
 		self:refreshSkillList()
+	else
+		SkillRDUIComponent.onModuleEnableChanged(self, changeInfo)
 	end
 end
 
@@ -527,6 +532,7 @@ function MobileSkillRDUIComponent:refreshSkillUIVisible()
 		self.skillUIVisible = skillListVisible
 
 		LuaUIUtils.setUIVisible(self.panelSkill, skillListVisible)
+		self:refreshSkillItemNumbers()
 	end
 end
 
@@ -546,63 +552,75 @@ function MobileSkillRDUIComponent:getSkillTipInfo(abilityId, templateId)
 	return item
 end
 
-function MobileSkillRDUIComponent:setSkillAttrList(button, idx, data)
-	local name = button:Find("TxtName"):GetComponent("UBaseText")
-	local num = button:Find("Num"):GetComponent("UBaseText")
-
-	if data.attrType == 0 then
-		ClientTextUtils.setText(name, pg.getGameString(data.name))
-		ClientTextUtils.setText(num, data.num)
-		LuaUIUtils.setUIViewVisible(num, true)
-		button:TryChangePage("IconType", data.iconIdx)
-	elseif data.attrType == 1 then
-		ClientTextUtils.setText(name, pg.getLocalizationText(data.name))
-		LuaUIUtils.setUIViewVisible(num, false)
-	end
-end
-
 function MobileSkillRDUIComponent:refreshRogueSkill()
-	self:tryInitRogueSkillBtn()
+	local skillInfo = self:getRogueSkill()
+	local visible = skillInfo ~= nil and not self.exploreSkillOnly
 
-	if not self.btnPetExChangeUContainer then
+	self:tryInitRogueSkillBtn(visible)
+
+	local container = self.btnPetExChangeUContainer
+
+	if IsNil(container) then
 		return
 	end
 
-	local skillInfo = self:getRogueSkill()
-	local rogueSkillVisible = skillInfo ~= nil and not self.exploreSkillOnly
+	container:SetActive(visible)
 
-	if self.rogueSkillVisible ~= rogueSkillVisible then
-		self.rogueSkillVisible = rogueSkillVisible
-
-		self.btnPetExChangeUContainer:SetActive(rogueSkillVisible)
+	if not visible then
+		return
 	end
 
-	if skillInfo then
-		AbilityUIUtils.refreshRogueSkill(self.btnPetExChangeUContainer, skillInfo)
+	if container:CheckURLLoaded() then
+		AbilityUIUtils.refreshRogueSkillInternal(container, skillInfo)
+
+		return
 	end
+
+	if self.rogueSkillLoadingContainer == container then
+		return
+	end
+
+	local view = self.view
+
+	self.rogueSkillLoadingContainer = container
+	container.forceSyncLoad = false
+
+	container:LoadDefaultUrlManually(function(content)
+		if self.rogueSkillLoadingContainer ~= container then
+			return
+		end
+
+		self.rogueSkillLoadingContainer = nil
+
+		if IsNil(content) or IsNil(container) or not self.view or self.view ~= view or self.btnPetExChangeUContainer ~= container or container.content ~= content or self.exploreSkillOnly then
+			return
+		end
+
+		local currentSkill = self:getRogueSkill()
+
+		if currentSkill then
+			AbilityUIUtils.refreshRogueSkillInternal(container, currentSkill)
+		else
+			container:SetActive(false)
+		end
+	end)
 end
 
 function MobileSkillRDUIComponent:refreshRogueChangeState()
-	self:tryInitRogueSkillBtn()
-
-	if not self.btnPetExChangeUContainer then
-		return
-	end
-
-	local skillInfo = self:getRogueSkill()
-
-	if skillInfo then
-		self.btnPetExChangeUContainer:SetActive(not self.exploreSkillOnly)
-		AbilityUIUtils.refreshRogueSkill(self.btnPetExChangeUContainer, skillInfo)
-	else
-		self.btnPetExChangeUContainer:SetActive(false)
-	end
+	self:refreshRogueSkill()
 end
 
-function MobileSkillRDUIComponent:tryInitRogueSkillBtn()
-	if not self.btnPetExChangeUContainer and pg.global.ui.hudV2.LD and pg.global.ui.hudV2.LD.mobileAddonBtn then
-		self.btnPetExChangeUContainer = pg.global.ui.hudV2.LD.mobileAddonBtn.btnPetExChangeUContainer
+function MobileSkillRDUIComponent:tryInitRogueSkillBtn(visible)
+	local layout = pg.global.ui.hudV2.LD
+	local addon = layout and layout.mobileAddonBtn
+
+	if addon then
+		addon.rogueSkillNeeded = visible
+
+		addon:refreshState()
 	end
+
+	self.btnPetExChangeUContainer = addon and addon.btnPetExChangeUContainer
 end
 
 function MobileSkillRDUIComponent:onCombatStatusChange()

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\TradeMarket\\TradeMarketComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\TradeMarket\\TradeMarketComponent.lua
 
 local Class = require("Core.Framework.Class")
 local CashShopContainerComponent = require("Guis.Panels.CashShop.Component.CashShopContainerComponent")
@@ -13,7 +13,7 @@ function TradeMarketComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listTabUList = objectReference:GetRefValue("listTabUList")
 	self.tabAppearanceUContainer = objectReference:GetRefValue("tabAppearanceUContainer")
@@ -49,8 +49,10 @@ function TradeMarketComponent:onEnterPage(tabId)
 		if self.refUContainer:CheckURLLoaded() then
 			self:_onContentLoaded()
 		else
-			self.refUContainer:LoadDefaultUrlManually(function()
-				self:_onContentLoaded()
+			self.refUContainer:LoadDefaultUrlManually(function(content)
+				if NotNil(content) then
+					self:_onContentLoaded()
+				end
 			end)
 		end
 	else

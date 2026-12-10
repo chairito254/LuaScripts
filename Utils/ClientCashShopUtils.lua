@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientCashShopUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientCashShopUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -29,12 +29,12 @@ local ItemPropUIUtils = require("Utils.ItemPropUIUtils")
 local UnityColor = CS.UnityEngine.Color
 local UIUtils = CS.FunPlus.WorldX.Utils.UIUtils
 local COMMODITY_STATE = {
-	SOLDOUT = 3,
-	LOCKED = 2,
-	POSSESS = 1,
 	NORMAL = 0,
 	FREE = 5,
-	NOTENOUGH = 4
+	NOTENOUGH = 4,
+	SOLDOUT = 3,
+	LOCKED = 2,
+	POSSESS = 1
 }
 local COMMODITY_STATE_TEXT_KEY = {
 	[COMMODITY_STATE.POSSESS] = "COMMODITY_STATE_POSSESS",
@@ -164,7 +164,7 @@ function ClientCashShopUtils.setImageColorByHex(image, colorValue)
 	image.color = UnityColor(red, green, blue, 1)
 end
 
-function ClientCashShopUtils.setLotteryLoadingVisible(view, visible, loadingUI, onHidden, sceneRes, onShown)
+function ClientCashShopUtils.setLotteryLoadingVisible(view, visible, loadingUI, onHidden, sceneRes, onShown, onHideStarted, showWidget)
 	local container = view.loadingUContainer
 
 	if not visible then
@@ -174,10 +174,28 @@ function ClientCashShopUtils.setLotteryLoadingVisible(view, visible, loadingUI, 
 			request.hideRequested = true
 			request.onHidden = onHidden
 
+			if onHideStarted then
+				if request.closing then
+					onHideStarted()
+
+					return
+				end
+
+				request.onHideStarted = onHideStarted
+			end
+
 			ClientCashShopUtils.tryCloseLotteryLoading(view, request)
 		else
 			if NotNil(container) then
 				container.gameObject:SetActiveEx(false)
+			end
+
+			if onHideStarted then
+				ClientUtils.tryWithLogError(onHideStarted)
+
+				if view._destroyed or view._lotteryLoadingRequest then
+					return
+				end
 			end
 
 			if onHidden then
@@ -282,7 +300,11 @@ function ClientCashShopUtils.setLotteryLoadingVisible(view, visible, loadingUI, 
 
 			request.shownAt = Time.getTickSecond()
 
-			ClientCashShopUtils.playLotteryLoadingAnimation(widget, true)
+			if showWidget then
+				showWidget(widget)
+			else
+				ClientCashShopUtils.playLotteryLoadingAnimation(widget, true)
+			end
 
 			if onShown then
 				onShown()
@@ -317,6 +339,18 @@ function ClientCashShopUtils.tryCloseLotteryLoading(view, request)
 	end
 
 	request.closing = true
+
+	local onHideStarted = request.onHideStarted
+
+	request.onHideStarted = nil
+
+	if onHideStarted then
+		ClientUtils.tryWithLogError(onHideStarted)
+
+		if view._destroyed or view._lotteryLoadingRequest ~= request then
+			return
+		end
+	end
 
 	local function finishHide()
 		if view._destroyed or view._lotteryLoadingRequest ~= request then
@@ -429,8 +463,6 @@ function ClientCashShopUtils.renderItemInfoPurchase(button, data)
 	pbPropInfoNumSelector.maxValue = maxValue
 	pbPropInfoNumSelector.value = buyCount
 
-	LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(pbPropInfoNumSelector, minCount < maxCount)
-
 	function pbPropInfoNumSelector.luaValueChanged(value)
 		if data.validate and not data.validate() then
 			return
@@ -475,6 +507,8 @@ function ClientCashShopUtils.renderItemInfoPurchase(button, data)
 	elseif data.isSellOut then
 		state = COMMODITY_STATE.SOLDOUT
 	end
+
+	LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(pbPropInfoNumSelector, state ~= COMMODITY_STATE.LOCKED and minCount < maxCount)
 
 	local isNormalDisplayState = COMMODITY_NORMAL_DISPLAY_STATE[state] == true
 	local showStateText = not isNormalDisplayState
@@ -1234,6 +1268,25 @@ local function isGiftPackCommodity(commodityInfo)
 	return tabGroupData ~= nil and tabGroupData.tabId == GIFT_PACK_TAB_ID
 end
 
+function ClientCashShopUtils.getGiftPackFixedDisplayItems(commodityInfo)
+	local items = {}
+
+	if not isGiftPackCommodity(commodityInfo) or ClientCashShopUtils.isLinkGiftPackTab(commodityInfo.tabGroupId) then
+		return items
+	end
+
+	local gift = ShopMallGiftData[commodityInfo.itemId]
+
+	for _, reward in ipairs(gift and gift.FixItems or EMPTY_TABLE) do
+		items[#items + 1] = {
+			id = reward[1],
+			num = reward[2]
+		}
+	end
+
+	return items
+end
+
 local function collectGiftPackItemIds(giftData)
 	local itemIds = {}
 
@@ -1915,6 +1968,16 @@ function ClientCashShopUtils.getCommodityDiscountPrice(commodityId, coupon, buyC
 	}
 end
 
+function ClientCashShopUtils.refreshDirectGiftPackMoney(moneyComponent, giftPackId)
+	local productInfo = RechargeUtils.getGiftPackProductInfo(giftPackId)
+
+	ClientCashShopUtils.refreshDiscountMoney(moneyComponent, {
+		[2] = RechargeUtils.getProductsPrice(productInfo)
+	})
+
+	return productInfo
+end
+
 function ClientCashShopUtils.refreshDiscountMoney(moneyComponent, cost)
 	local objectReference = moneyComponent:GetComponent("ObjectReference")
 	local imgIcon = objectReference:GetRefValue("imgIcon")
@@ -1998,7 +2061,7 @@ function ClientCashShopUtils.refreshDiscountCoupon(discountComponent, commodityI
 	local deadlineDays = coupon and DiscountCouponData[coupon.id].deadline or 7
 	local isExpiring = coupon and coupon.endTime - Time.getSecond() < deadlineDays * Const.SECONDS_ONE_DAY
 
-	imgTimeIcon.color = isExpiring and UnityColor.red or UnityColor.white
+	ClientCashShopUtils.setImageColorByHex(imgTimeIcon, isExpiring and "#FE908F" or "#FFFFFF")
 
 	local binding = {
 		commodityId = commodityId
@@ -2810,10 +2873,14 @@ function ClientCashShopUtils.getBattlePassPrivilegeListByIds(idList, colorType, 
 		}
 	end
 
+	local isOverseas = Utils.isOverseas()
+	local pkgChannel = pg.global.sdkManager:getPkgChannel()
+
 	for _, id in ipairs(idList) do
 		local entry = AttributeEntryData[id]
+		local isRemoteChannel = entry and entry.remoteChannel and table.contains(entry.remoteChannel, pkgChannel)
 
-		if entry and (entry.country ~= 1 or not Utils.isOverseas()) then
+		if entry and (entry.country ~= 1 or not isOverseas) and not isRemoteChannel then
 			result[#result + 1] = {
 				id = id,
 				desc = entry.desc,
@@ -2882,8 +2949,8 @@ function ClientCashShopUtils.buildBattlePassPetShinyList()
 		return left.styleId < right.styleId
 	end)
 	table.insert(list, 1, {
-		styleId = -1,
 		icon = "$UI_Img_Bp_Icon_Pet.png",
+		styleId = -1,
 		name = pg.getGameString("PET_LABEL_NORMAL"),
 		appearanceData = {
 			shinyStyle = 0,
@@ -2933,13 +3000,6 @@ function ClientCashShopUtils.renderBPInfo(trans, callback, petShinyPreviewCallba
 	end
 
 	local bpGear = actData.bpGear or ActivityConst.BattlePassGear.Free
-
-	trans = LuaUIUtils.getBattlePassSeasonTransform(trans, phase)
-
-	if not trans then
-		return
-	end
-
 	local objectReference = trans:GetComponent("ObjectReference")
 	local txtSpecialCostTitle1 = objectReference:GetRefValue("txtSpecialCostTitle1")
 	local txtBPName1 = objectReference:GetRefValue("txtBPName1")
@@ -3310,8 +3370,43 @@ function ClientCashShopUtils.renderBPInfo(trans, callback, petShinyPreviewCallba
 	end
 end
 
+function ClientCashShopUtils.renderCommodityGlassLabel(label, data)
+	if not NotNil(label) then
+		return false
+	end
+
+	local commodity = data and data.commodityId and ClientCashShopUtils.getCommodityData(data.commodityId) or data
+	local item = commodity and ClientCashShopUtils.isSuitType(commodity.avatarType) and ItemData[commodity.itemId] or nil
+
+	return ClientCashShopUtils.renderItemGlassLabel(label, item)
+end
+
+function ClientCashShopUtils.renderItemGlassLabel(label, itemConfig)
+	if not NotNil(label) then
+		return false
+	end
+
+	local visible = itemConfig ~= nil and itemConfig.quality == 6
+
+	label:SetActive(visible)
+
+	if visible then
+		local refs = label:GetComponent("ObjectReference")
+		local text = LuaUIUtils.safeGetRefValue(refs, "textUSDFText")
+
+		if NotNil(text) then
+			ClientTextUtils.setText(text, pg.getGameString("LOTTERY_REWARD_RARITY_6"))
+		end
+	end
+
+	return visible
+end
+
 function ClientCashShopUtils.renderCommodityItem(button, data, cachedReferences)
 	local objectReference = cachedReferences or button:GetComponent("ObjectReference")
+
+	ClientCashShopUtils.renderCommodityGlassLabel(objectReference:GetRefValue("labelGlass"), data)
+
 	local imgBanner = objectReference:GetRefValue("imgBanner")
 	local txtTitle = objectReference:GetRefValue("txtTitle")
 	local discountUWidget = objectReference:GetRefValue("discountUWidget")
@@ -3621,8 +3716,8 @@ function ClientCashShopUtils.openBuyCommonUseConfirm(commodityId, buyCount, desc
 
 	local costId = cost and cost[1]
 	local openData = {
-		muteCheckEnough = true,
 		type = 1,
+		muteCheckEnough = true,
 		title = pg.getGameString("SHOP_BUY_READY"),
 		tipTop = desc,
 		data = rewardData,
@@ -3897,8 +3992,8 @@ function ClientCashShopUtils.onGiveItemResult(retStatus)
 
 	if retStatus == 0 then
 		facade:sendMsgToUI(MessageName.CASH_SHOP_ON_BUY_ITEM, {
-			give = true,
 			success = true,
+			give = true,
 			commodityId = pending and pending.commodityId,
 			count = pending and pending.count,
 			targetPlayerId = pending and pending.targetPlayerId

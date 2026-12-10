@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91110686.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91110686.lua
 
 return {
 	schema = 1,
@@ -87,12 +87,12 @@ return {
 				staticIdVInput = 91110932
 			},
 			fields = {
+				enableGroupLookAt = true,
 				enableDefaultLookAt = false,
 				cameraPreset = 2,
 				resetOrientation = false,
 				reactPreset = 3,
-				nodeMode = 0,
-				enableGroupLookAt = true
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -187,8 +187,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 9103000,
 				dialogsetCameraIdVInput = 91304609,
+				dialogueIdVInput = 9103000,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -196,17 +196,21 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "Talk_Cheeksupport",
+				activePanelAnim = false,
+				npcId = 5000040,
 				matchAudioDuration = true,
 				duration = 12,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				anim = "Talk_Cheeksupport",
 				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5000040,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Talk_Cheeksupport",
 					[2] = {
@@ -230,8 +234,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 9103001,
 				dialogsetCameraIdVInput = 91304609,
+				dialogueIdVInput = 9103001,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -239,16 +243,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				skipTime = 0,
+				activePanelAnim = false,
+				npcId = 5000040,
 				matchAudioDuration = true,
 				duration = 7.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5000040
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -288,8 +296,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 9103002,
 				dialogsetCameraIdVInput = 91304609,
+				dialogueIdVInput = 9103002,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -297,16 +305,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				skipTime = 0,
+				activePanelAnim = false,
+				npcId = 5000040,
 				matchAudioDuration = true,
 				duration = 8.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5000040
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -331,16 +343,20 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				skipTime = 0,
+				activePanelAnim = false,
+				npcId = 5000040,
 				matchAudioDuration = true,
 				duration = 11.25,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5000040
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -411,8 +427,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				dialogueIdVInput = 9103005,
 				dialogsetCameraIdVInput = 91304615,
+				dialogueIdVInput = 9103005,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -420,17 +436,21 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "Talk_Crossingarms",
+				activePanelAnim = false,
+				npcId = 5000040,
 				matchAudioDuration = true,
 				duration = 9.38,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				anim = "Talk_Crossingarms",
 				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 5000040,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Talk_Crossingarms",
 					[2] = {

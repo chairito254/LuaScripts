@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActionTimeline.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActionTimeline.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -67,6 +67,7 @@ end
 function ActionTimeline:tick(deltaTime)
 	self:tickTimeline(deltaTime)
 	self:flush()
+	self:flushPendingHandoff()
 end
 
 function ActionTimeline:setTimeline(timelineId, playRate, timelineParams)
@@ -79,6 +80,7 @@ function ActionTimeline:setTimeline(timelineId, playRate, timelineParams)
 	self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt - 1
 
 	self.owner:refreshAbilityMask(self.ability)
+	self:flushPendingHandoff()
 end
 
 function ActionTimeline:continueTimeline(timelineId, playRate, forceJump)
@@ -104,6 +106,7 @@ function ActionTimeline:continueTimeline(timelineId, playRate, forceJump)
 	self.owner.jumpingTimelineRefCnt = self.owner.jumpingTimelineRefCnt - 1
 
 	self.owner:refreshAbilityMask(self.ability)
+	self:flushPendingHandoff()
 end
 
 function ActionTimeline:stopTimeline()
@@ -114,6 +117,7 @@ function ActionTimeline:stopTimeline()
 	self.pendingTimelineCmdParams:pushCmdStop()
 	self:flush()
 	self.owner:refreshAbilityMask(self.ability)
+	self:flushPendingHandoff()
 
 	return true
 end
@@ -126,8 +130,24 @@ function ActionTimeline:resetTimeline()
 	self.pendingTimelineCmdParams:pushCmdReset()
 	self:flush()
 	self.owner:refreshAbilityMask(self.ability)
+	self:flushPendingHandoff()
 
 	return true
+end
+
+function ActionTimeline:stopTimelineByTime()
+	self:stopTimelineInternal(false)
+	self:flushPendingHandoff()
+end
+
+function ActionTimeline:flushPendingHandoff()
+	if self.pendingHandoff and not self:isLock() then
+		local handoff = self.pendingHandoff
+
+		self.pendingHandoff = nil
+
+		handoff()
+	end
 end
 
 function ActionTimeline:checkPushCmdToPending(type, forceJump)
@@ -323,6 +343,10 @@ function ActionTimeline:doNotifyStateTimeNode(prevTimeStep, curTimeStep, ctx)
 end
 
 function ActionTimeline:flush()
+	if self.pendingHandoff then
+		return
+	end
+
 	if self.pendingTimelineCmdParams.cmd == AbilityConst.ACTION_TIMELINE_CMD_NONE then
 		return
 	end
@@ -422,7 +446,7 @@ function ActionTimeline:doEnterTimelineEvents()
 			local impulseData = ImpulseData[impulseId]
 
 			if impulseData and impulseData.modelShakeId then
-				entity:playModelShake(impulseData.modelShakeId)
+				entity:playModelShake(impulseData.modelShakeId, hitParams)
 			end
 		end
 	end
@@ -600,12 +624,21 @@ function ActionTimeline:stopTimelineInternal(interrupt, isContinue)
 	end
 
 	local isFromDialogueGraph = self.combatContext and self.combatContext.constCasterInfo and self.combatContext.constCasterInfo.castSource == AbilityConst.CAST_SOURCE.DIALOGUE_GRAPH
+	local combatContextId = self.combatContext and self.combatContext.id or 0
+	local oldTimelineId = self.timelineId
+	local shouldNotifyStop = interrupt == false and pg.component == "client" and self.owner.authority == Const.AUTHORITY_MASTER and not isFromDialogueGraph
+	local stopTimeStep = self.curTimeStep
+	local deferNotifyStop = shouldNotifyStop and (self.timeline.hasExitJump or self.cmdMark == AbilityConst.ACTION_TIMELINE_CMD_CONTINUE)
 
-	if interrupt == false and pg.component == "client" and self.owner.authority == Const.AUTHORITY_MASTER and not isFromDialogueGraph then
-		self.owner:serverMsg("RPC_CS_StopTimelineByTime", self.combatContext and self.combatContext.id or 0)
+	if shouldNotifyStop and not deferNotifyStop then
+		self.owner:serverMsg("RPC_CS_StopTimelineByTime", combatContextId, stopTimeStep, oldTimelineId)
 	end
 
 	self:doLockGuard(self.doStopTimelineEvents)
+
+	if deferNotifyStop and self.cmdMark ~= AbilityConst.ACTION_TIMELINE_CMD_CONTINUE then
+		self.owner:serverMsg("RPC_CS_StopTimelineByTime", combatContextId, stopTimeStep, oldTimelineId)
+	end
 
 	self.isEnd = true
 
@@ -621,6 +654,10 @@ function ActionTimeline:stopTimelineInternal(interrupt, isContinue)
 		if self.owner.updateStateCache then
 			self.owner:updateStateCache("THORNS_HIT_ST")
 		end
+	end
+
+	if self.pendingHandoff then
+		self:clearContinueCmdMark()
 	end
 
 	if self.cmdMark == AbilityConst.ACTION_TIMELINE_CMD_CONTINUE then
@@ -706,9 +743,9 @@ function ActionTimeline:initCombatContext()
 		actionTimelineContext.castingCombatContextId = combatTimelineParam.castingCombatContextId
 		actionTimelineContext.attackSpeed = combatTimelineParam.attackSpeed or 1
 
-		local abilityCombatContext = self.ability and self.ability:getAbilityObject().combatContext
+		actionTimelineContext:setSkillDamageCalcModifier(combatTimelineParam.skillDamageCalcModifier or self.owner.inheritedSkillDamageCalcModifier)
 
-		actionTimelineContext.curEpCost = abilityCombatContext and abilityCombatContext.curEpCost
+		actionTimelineContext.curEpCost = combatTimelineParam.curEpCost or self.owner.inheritedSkillEpCost
 
 		if self.owner.setCastingCombatCcontextId then
 			self.owner:setCastingCombatCcontextId(self.ability and self.ability.abilityId, actionTimelineContext.castingCombatContextId)
@@ -726,6 +763,8 @@ function ActionTimeline:initCombatContext()
 		end
 	elseif self.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT then
 		local srcAbility = self.ability
+
+		self.timelineParams.hitParams.combatContextId = actionTimelineContext.id
 
 		actionTimelineContext:setConstCasterInfo(self.timelineParams.hitParams.constCasterInfo, self.timelineParams.hitParams.attackerActorId)
 

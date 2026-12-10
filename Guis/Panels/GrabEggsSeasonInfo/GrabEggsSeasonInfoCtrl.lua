@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonInfo\\GrabEggsSeasonInfoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonInfo\\GrabEggsSeasonInfoCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -14,6 +14,7 @@ local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
+local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 
 GrabEggsSeasonInfoCtrl.messages = {
@@ -23,6 +24,10 @@ GrabEggsSeasonInfoCtrl.messages = {
 	},
 	[MessageName.GRAB_EGG_RANK_CHANGED] = {
 		"onRankChanged",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
 		true
 	}
 }
@@ -126,17 +131,70 @@ function GrabEggsSeasonInfoCtrl:onShow()
 		self:refreshBoxList()
 	end, 0.75, false)
 	self:refreshUI()
+	self:startSeasonTimer()
+end
+
+function GrabEggsSeasonInfoCtrl:refreshSeasonInfo()
+	local seasonInfo = self.model:getSeasonDisplayInfo()
+	local countdownVisible = seasonInfo ~= nil and seasonInfo.countdownVisible == true
+
+	self.view.widget:TryChangePage("Time", countdownVisible and 1 or 0)
+
+	if self.view.seasonTimeCountdownUWidget then
+		self.view.seasonTimeCountdownUWidget:SetActive(countdownVisible)
+	end
+
+	if self.view.seasonCountdownUWidget then
+		self.view.seasonCountdownUWidget:SetActive(countdownVisible)
+	end
+
+	GrabEggsRankUtils.refreshSeasonCountdownBackground(self.view.seasonCountdownBgUImage, seasonInfo)
+	ClientTextUtils.setText(self.view.txtNumUSDFText, seasonInfo and seasonInfo.numText or "")
+	ClientTextUtils.setText(self.view.txtNameUSDFText, seasonInfo and seasonInfo.name or "")
+	ClientTextUtils.setText(self.view.text2USDFText, seasonInfo and seasonInfo.timeText or "")
+
+	local banner = self.view.seasonBannerUImage
+
+	if banner then
+		local url = seasonInfo and seasonInfo.dailyBoxBanner or ""
+
+		banner:SetActive(url ~= "")
+
+		if banner.url ~= url then
+			banner.url = url
+		end
+	end
+
+	if self.view.seasonCountdownUSDFText then
+		ClientTextUtils.setText(self.view.seasonCountdownUSDFText, countdownVisible and (seasonInfo.countdownText or "") or "")
+	end
+end
+
+function GrabEggsSeasonInfoCtrl:startSeasonTimer()
+	self:killSeasonTimer()
+
+	self.seasonTimer = self:startTimer(function()
+		if self:checkUIShow() then
+			self:refreshSeasonInfo()
+		end
+	end, 1, true)
+end
+
+function GrabEggsSeasonInfoCtrl:killSeasonTimer()
+	if self.seasonTimer then
+		self:killTimer(self.seasonTimer)
+
+		self.seasonTimer = nil
+	end
+end
+
+function GrabEggsSeasonInfoCtrl:onHide()
+	self:killSeasonTimer()
+	UICtrl.onHide(self)
 end
 
 function GrabEggsSeasonInfoCtrl:refreshUI()
-	local seasonInfo = self.model:getSeasonDisplayInfo()
-
-	if seasonInfo then
-		ClientTextUtils.setText(self.view.txtNumUSDFText, seasonInfo.numText)
-		ClientTextUtils.setText(self.view.txtNameUSDFText, seasonInfo.name)
-		ClientTextUtils.setText(self.view.text2USDFText, seasonInfo.timeText)
-	end
-
+	self:refreshSeasonInfo()
 	ClientTextUtils.setText(self.view.txtRewardDetailUSDFText, pg.getGameString("GRAB_EGG_SEASON_REWARD_PREVIEW"))
 	ClientTextUtils.setText(self.view.txtRuleUSDFText, pg.getGameString("GRAB_EGG_SEASON_RULE"))
 	ClientTextUtils.setText(self.view.txtTitleUSDFText, pg.getGameString("GRABEGG_LUCKYCHEST_TITLE"))
@@ -159,6 +217,19 @@ function GrabEggsSeasonInfoCtrl:refreshUI()
 	self.view.iconUImage.url = info.icon:gsub("%.png$", "_small.png")
 
 	ClientTextUtils.setText(self.view.tagNameUSDFText, info.name)
+end
+
+function GrabEggsSeasonInfoCtrl:onRobEggSeasonChanged()
+	if not self:checkUIShow() then
+		return
+	end
+
+	self:refreshUI()
+	self:refreshBoxList()
+
+	if self.rewardPreviewVisible then
+		self.view.popupRewardListUList:SetList(self.model:getBoxRewardPreviewList())
+	end
 end
 
 function GrabEggsSeasonInfoCtrl:setRewardPreviewVisible(visible)
@@ -439,6 +510,7 @@ function GrabEggsSeasonInfoCtrl:onRankChanged()
 end
 
 function GrabEggsSeasonInfoCtrl:onDestroy()
+	self:killSeasonTimer()
 	self:killBoxTimer()
 
 	self.currentSlots = nil

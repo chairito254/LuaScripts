@@ -1,55 +1,55 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Old.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Old.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Leafy_Old = {
 	behavior = {
-		version = 85,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Leafy_Old",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Leafy_Old",
+		version = 85,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				type = "int",
 				name = "creations",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "battlestage",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "creations2",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "creations3",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "invalid_creations",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "total_creations",
+				type = "int",
+				const = 0,
 				value = "0"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "",
+				type = "int",
+				const = 0,
 				value = "0"
 			}
 		},

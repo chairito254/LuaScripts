@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioImportUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotographyStudioImportUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Utils = require("Common.Utils.Utils")
@@ -35,8 +35,8 @@ local COLOR_CUSTOM_ITEM_ID = 640021
 local BODY_FEMALE = 11
 local BODY_MALE = 21
 local SECTION_TITLE = {
-	STUDIO = "PHOTO_STUDIO",
-	OUTFIT = "APPEARANCE_OUTFIT"
+	OUTFIT = "APPEARANCE_OUTFIT",
+	STUDIO = "PHOTO_STUDIO"
 }
 local ASSET_TITLE = {
 	[PhotographyAssetRedDotUtils.AssetType.Filter] = "PHOTO_FILTER",
@@ -44,19 +44,19 @@ local ASSET_TITLE = {
 	[PhotographyAssetRedDotUtils.AssetType.DIY] = "PHOTO_DIY"
 }
 local PLAN_TITLE = {
-	MAKEUP = "PHOTOGRAPHY_STUDIO_PLAN_MAKEUP",
-	PHOTO = "PHOTOGRAPHY_STUDIO_PLAN_PHOTO",
-	FACE = "PHOTOGRAPHY_STUDIO_PLAN_FACE",
 	HAIR = "PHOTOGRAPHY_STUDIO_PLAN_HAIR",
-	CLOTHES = "PHOTOGRAPHY_STUDIO_PLAN_CLOTHES"
+	PHOTO = "PHOTOGRAPHY_STUDIO_PLAN_PHOTO",
+	CLOTHES = "PHOTOGRAPHY_STUDIO_PLAN_CLOTHES",
+	MAKEUP = "PHOTOGRAPHY_STUDIO_PLAN_MAKEUP",
+	FACE = "PHOTOGRAPHY_STUDIO_PLAN_FACE"
 }
 
 PhotoStudioImportUtils.ItemState = {
+	NUMBER = 4,
 	NOT_MONEY = 3,
 	MONEY = 2,
 	HAVE = 1,
-	NOT_BUY = 0,
-	NUMBER = 4
+	NOT_BUY = 0
 }
 
 local function uidKey(uid)
@@ -531,7 +531,7 @@ local function buildConvertedAppearanceGroups(owner)
 
 				if config.type ~= HAIR_APPEARANCE_TYPE then
 					local function coverSlot(partId)
-						if partId and partId >= AppearancePointEnum.Coat and partId <= AppearancePointEnum.Shoes and not group.coveredSlots[partId] then
+						if partId and partId >= AppearancePointEnum.Coat and partId <= AppearancePointEnum.Cloak and not group.coveredSlots[partId] then
 							group.coveredSlots[partId] = sourceId
 						end
 					end
@@ -659,7 +659,9 @@ end
 local function getPhotoAssetItem(assetType, assetId, config, extra)
 	local state, costItemId, costNum, owned = getAppearanceItemState(assetId)
 
-	if state == PhotoStudioImportUtils.ItemState.NOT_BUY and PhotographyAssetRedDotUtils.isAssetUnlocked(assetType, assetId) then
+	if assetType == PhotographyAssetRedDotUtils.AssetType.Background and AvatarUtils.isBgUnlocked(assetId) then
+		state, costItemId, costNum, owned = PhotoStudioImportUtils.ItemState.HAVE, nil, 0, true
+	elseif state == PhotoStudioImportUtils.ItemState.NOT_BUY and PhotographyAssetRedDotUtils.isAssetUnlocked(assetType, assetId) then
 		state = PhotoStudioImportUtils.ItemState.HAVE
 		owned = true
 	end
@@ -1220,8 +1222,8 @@ local function appendCartMaterial(items, commodityId, itemId, item, needCount, t
 	end
 
 	local material = {
-		costNum = 0,
 		owned = false,
+		costNum = 0,
 		id = itemId,
 		num = needCount,
 		icon = getIcon(itemId, ItemData[itemId]),
@@ -1248,9 +1250,9 @@ local function appendCartMaterial(items, commodityId, itemId, item, needCount, t
 	end
 
 	items[#items + 1] = {
+		selected = true,
 		hiddenState = 0,
 		hasMaterial = true,
-		selected = true,
 		commodityId = commodityId,
 		main = material,
 		subItems = {},
@@ -1443,7 +1445,7 @@ function PhotoStudioImportUtils.buildPreviewContent(content, cartItems, ownedOnl
 			end
 
 			for _, slotId in ipairs(slots) do
-				if slotId and (slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes or slotId >= AppearancePointEnum.Fringe and slotId <= AppearancePointEnum.Plait) and originalMap[slotId] ~= nil then
+				if slotId and (slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak or slotId >= AppearancePointEnum.Fringe and slotId <= AppearancePointEnum.Plait) and originalMap[slotId] ~= nil then
 					preservedSlots[slotId] = true
 				end
 			end
@@ -1561,7 +1563,7 @@ function PhotoStudioImportUtils.buildPreviewContent(content, cartItems, ownedOnl
 	local sourceJewelryInfos = PhotographyStudioUtils.deserializeJsonSafeTable(sourceOwner.jewelryLastInfos) or {}
 	local occupiedSlots = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local config = AppearanceData[appearanceMap[partId]]
 
 		for _, slotId in ipairs(config and config.points or EMPTY_TABLE) do
@@ -1569,7 +1571,7 @@ function PhotoStudioImportUtils.buildPreviewContent(content, cartItems, ownedOnl
 		end
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local config = AppearanceData[originalMap[partId]]
 
 		for _, slotId in ipairs(config and config.points or EMPTY_TABLE) do
@@ -1589,7 +1591,7 @@ function PhotoStudioImportUtils.buildPreviewContent(content, cartItems, ownedOnl
 
 		local sameItem = originalMap[partId] == itemId
 
-		if partId >= AppearancePointEnum.Coat and partId <= AppearancePointEnum.Shoes then
+		if partId >= AppearancePointEnum.Coat and partId <= AppearancePointEnum.Cloak then
 			local config = AppearanceData[itemId]
 			local stainSlotId = config and config.points and config.points[1] or partId
 
@@ -1636,7 +1638,7 @@ function PhotoStudioImportUtils.buildPreviewContent(content, cartItems, ownedOnl
 	local clearRanges = {
 		{
 			AppearancePointEnum.Coat,
-			AppearancePointEnum.Shoes
+			AppearancePointEnum.Cloak
 		},
 		{
 			AppearancePointEnum.Jewelry1,

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientTextUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientTextUtils.lua
 
 local GameStringConfig = require("Data.gamestring_config_data")
 local GameStringHash = require("Data.gamestring_hash_data")
@@ -23,16 +23,16 @@ local ClientTextUtils = {}
 
 ClientTextUtils.luaHotFixLanguage = {}
 
-function ClientTextUtils.getRawLocalizationText(id, withoutSuffix, useLight)
+function ClientTextUtils.getRawLocalizationText(id, withoutSuffix, iconSuffix)
 	if withoutSuffix then
 		return pgI18N.LocalizationText.GetFinalTextNoParamWithoutSuffix(id)
 	end
 
 	if type(id) == "number" then
-		return pgI18N.LocalizationText.GetFinalTextNoParamById(id, useLight == true)
+		return pgI18N.LocalizationText.GetFinalTextNoParamById(id, iconSuffix)
 	end
 
-	return pgI18N.LocalizationText.GetFinalTextNoParam(id, useLight == true)
+	return pgI18N.LocalizationText.GetFinalTextNoParam(id, iconSuffix)
 end
 
 function ClientTextUtils.fillText(text, paramList)
@@ -55,7 +55,7 @@ function ClientTextUtils.replaceHotFixParams(paramList)
 	end
 end
 
-function ClientTextUtils.getTextInternal(id, paramList, withoutSuffix, useLight)
+function ClientTextUtils.getTextInternal(id, paramList, withoutSuffix, iconSuffix)
 	if id == nil then
 		return ""
 	end
@@ -70,22 +70,22 @@ function ClientTextUtils.getTextInternal(id, paramList, withoutSuffix, useLight)
 		local text = hotFixLanguage
 
 		if string.find(text, "<", 1, true) or string.find(text, "#k", 1, true) then
-			text = pgI18N.LocalizationText.GetFinalTextNoParam(text, useLight == true)
+			text = pgI18N.LocalizationText.GetFinalTextNoParam(text, iconSuffix)
 		end
 
 		return ClientTextUtils.fillText(text, paramList)
 	end
 
-	return ClientTextUtils.fillText(ClientTextUtils.getRawLocalizationText(id, withoutSuffix, useLight), paramList)
+	return ClientTextUtils.fillText(ClientTextUtils.getRawLocalizationText(id, withoutSuffix, iconSuffix), paramList)
 end
 
 function ClientTextUtils.getLocalizationText(id, ...)
 	local num = select("#", ...)
-	local useLight = false
-	local paramList
+	local iconSuffix, paramList
+	local first = select(1, ...)
 
-	if num > 0 and type(select(1, ...)) == "boolean" then
-		useLight = select(1, ...)
+	if type(first) == "table" and type(first.iconSuffix) == "string" then
+		iconSuffix = first.iconSuffix
 		paramList = num > 1 and {
 			select(2, ...)
 		} or nil
@@ -95,7 +95,7 @@ function ClientTextUtils.getLocalizationText(id, ...)
 		} or nil
 	end
 
-	return ClientTextUtils.getTextInternal(id, paramList, false, useLight)
+	return ClientTextUtils.getTextInternal(id, paramList, false, iconSuffix)
 end
 
 function ClientTextUtils.getLuaHotFixLanguage(id)
@@ -529,6 +529,14 @@ ClientTextUtils.UnicodeNameRangeList = {
 
 local UnicodeNameRangeList = ClientTextUtils.UnicodeNameRangeList
 
+function ClientTextUtils.stripPlayerNameTags(name)
+	if type(name) ~= "string" or name == "" or not string.find(name, "<", 1, true) then
+		return name
+	end
+
+	return (string.gsub(name, "<[^>]->", ""))
+end
+
 function ClientTextUtils.filterName(s)
 	local hexStr, hexStrArr, hexValArr = ClientTextUtils.utf8_to_unicode(s)
 	local resultArr = {}
@@ -921,14 +929,113 @@ function ClientTextUtils.concatCountDownUnitsByLanguage(...)
 	return table.concat(_countDownConcatResult, unitGroupSeparator)
 end
 
-function ClientTextUtils.removeRichText(text)
-	if string.isNilOrEmpty(text) then
-		return text or ""
+local RICH_TEXT_TAG_NAMES = {
+	color = true,
+	s = true,
+	sub = true,
+	table = true,
+	i = true,
+	b = true,
+	a = true,
+	width = true,
+	voffset = true,
+	uppercase = true,
+	u = true,
+	tr = true,
+	th = true,
+	td = true,
+	sup = true,
+	style = true,
+	smallcaps = true,
+	scale = true,
+	rotate = true,
+	pos = true,
+	noparse = true,
+	nobr = true,
+	mspace = true,
+	material = true,
+	mark = true,
+	margin = true,
+	lowercase = true,
+	["line-indent"] = true,
+	["line-height"] = true,
+	indent = true,
+	gradient = true,
+	["font-weight"] = true,
+	font = true,
+	cspace = true,
+	size = true,
+	class = true,
+	allcaps = true,
+	action = true,
+	link = true,
+	align = true
+}
+local OPEN_ONLY_RICH_TEXT_TAGS = {
+	sprite = true,
+	page = true,
+	["margin-left"] = true,
+	alpha = true,
+	space = true
+}
+local INLINE_RICH_TEXT_TAGS = {
+	zwsp = true,
+	nbsp = true,
+	br = true,
+	["/style"] = true
+}
+
+local function isRichTextTag(content)
+	local closed = string.sub(content, -1) == ">"
+
+	if string.match(content, "^#%x+>$") then
+		local colorLength = #content - 2
+
+		return colorLength == 3 or colorLength == 4 or colorLength == 6 or colorLength == 8
 	end
 
-	local plainText = string.gsub(text, "<[^>]->", "")
+	local slash, name = string.match(content, "^(/?)([%a%-]+)[ =>]")
 
-	return plainText
+	if not name then
+		return false
+	end
+
+	name = string.lower(name)
+
+	if INLINE_RICH_TEXT_TAGS[slash .. name] then
+		return true
+	end
+
+	return closed and (RICH_TEXT_TAG_NAMES[name] == true or slash == "" and OPEN_ONLY_RICH_TEXT_TAGS[name] == true)
+end
+
+function ClientTextUtils.removeRichText(text)
+	text = tostring(text or "")
+
+	if not string.find(text, "<", 1, true) then
+		return text
+	end
+
+	local function stripTag(openBrackets, content)
+		if not isRichTextTag(content) then
+			return nil
+		end
+
+		if string.sub(content, -1) == ">" then
+			return string.sub(openBrackets, 1, -2)
+		end
+
+		return content
+	end
+
+	local previous
+
+	repeat
+		previous = text
+		text = string.gsub(text, "(<+)([^<>]*>?)", stripTag)
+	until text == previous
+
+	return text
 end
 
 function ClientTextUtils.containsRichText(text)
@@ -936,15 +1043,23 @@ function ClientTextUtils.containsRichText(text)
 		return false
 	end
 
-	if string.find(text, "</?%a[%a%d]*[^>]*>") then
-		return true
+	for content in string.gmatch(text, "<([^<>]*>?)") do
+		if isRichTextTag(content) then
+			return true
+		end
 	end
 
-	if string.find(text, "<[^<>]*[=#]") then
-		return true
+	return false
+end
+
+function ClientTextUtils.checkPlainTextInput(text)
+	if ClientTextUtils.containsRichText(text) then
+		pg.global.showBubbleMessageRaw(pg.getGameString("CONTENT_CONTAINS_RICH_TEXT"), 2)
+
+		return false
 	end
 
-	return string.find(text, "<[bB][rR] ") ~= nil or string.find(text, "<[nN][bB][sS][pP] ") ~= nil or string.find(text, "<[zZ][wW][sS][pP] ") ~= nil or string.find(text, "</[sS][tT][yY][lL][eE] ") ~= nil
+	return true
 end
 
 return ClientTextUtils

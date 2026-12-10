@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EcologyTraceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EcologyTraceComponent.lua
 
 local Class = require("Core.Framework.Class")
 local RedDotConst = require("Const.RedDotConst")
@@ -20,7 +20,7 @@ function EcologyTraceComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.rootUComponent = self.objectReference:GetRefValue("rootUComponent")
 	self.displayUComponent = self.objectReference:GetRefValue("displayUComponent")
 	self.rewardPreviewUComponent = self.objectReference:GetRefValue("rewardPreviewUComponent")

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10012_GDC.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10012_GDC.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10012_GDC = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10012_GDC",
 		useForRoute = false,
 		agenttype = "PuppetAgent",
 		version = 16,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10012_GDC",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "2",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "3",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -45,8 +45,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "7",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -71,8 +71,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "9",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -97,8 +97,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "10",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -123,8 +123,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "4",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -142,15 +142,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "1",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Assignment",
 												id = "11",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -172,8 +172,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "12",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -195,8 +195,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "13",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -232,8 +232,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "14",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -269,29 +269,29 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 										},
 										{
 											node = {
-												class = "Selector",
 												id = "15",
+												class = "Selector",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Sequence",
 															id = "16",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Selector",
 																		id = "17",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "18",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -318,8 +318,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "19",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -349,16 +349,16 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "20",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {
 																			{
-																				class = "Precondition",
-																				effector = false,
-																				transition = false,
-																				id = "42",
 																				precondition = true,
+																				id = "42",
+																				class = "Precondition",
+																				transition = false,
+																				effector = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -399,8 +399,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																		children = {
 																			{
 																				node = {
-																					class = "Condition",
 																					id = "384",
+																					class = "Condition",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -427,15 +427,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Selector",
 																					id = "386",
+																					class = "Selector",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "387",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Less"
@@ -462,8 +462,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "388",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -493,8 +493,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "22",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -528,8 +528,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "23",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -572,8 +572,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "391",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -604,15 +604,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "30",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "31",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -639,8 +639,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Condition",
 																		id = "32",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -670,8 +670,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "36",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -711,8 +711,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "37",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -752,8 +752,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "39",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -778,8 +778,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Action",
 																		id = "412",
+																		class = "Action",
 																		properties = {
 																			{
 																				Method = {
@@ -810,15 +810,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "43",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "44",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -845,22 +845,22 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "45",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "46",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "47",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -882,22 +882,22 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "48",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "49",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "51",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -927,8 +927,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "53",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -968,8 +968,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "363",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1012,15 +1012,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "50",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "55",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1050,8 +1050,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "56",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1091,8 +1091,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "57",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1138,8 +1138,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Compute",
 																								id = "62",
+																								class = "Compute",
 																								properties = {
 																									{
 																										Operator = "Add"
@@ -1166,8 +1166,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "63",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1195,15 +1195,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "66",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "65",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "Equal"
@@ -1225,22 +1225,22 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "67",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "68",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "69",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1270,8 +1270,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "70",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1311,8 +1311,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "71",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1355,15 +1355,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "73",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Condition",
 																														id = "74",
+																														class = "Condition",
 																														properties = {
 																															{
 																																Operator = "Equal"
@@ -1393,8 +1393,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "75",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1434,8 +1434,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Action",
 																														id = "362",
+																														class = "Action",
 																														properties = {
 																															{
 																																Method = {
@@ -1481,8 +1481,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Compute",
 																								id = "77",
+																								class = "Compute",
 																								properties = {
 																									{
 																										Operator = "Sub"
@@ -1509,8 +1509,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "78",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1544,15 +1544,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "79",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "82",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -1574,8 +1574,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "83",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -1585,8 +1585,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "88",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1601,8 +1601,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																					children = {
 																						{
 																							node = {
-																								class = "Action",
 																								id = "87",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -1663,8 +1663,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "90",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -1679,15 +1679,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "89",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "94",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -1714,15 +1714,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Selector",
 																											id = "95",
+																											class = "Selector",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "96",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -1732,8 +1732,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "98",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -1748,15 +1748,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "97",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "99",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -1796,8 +1796,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "100",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -1827,8 +1827,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "101",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -1838,8 +1838,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "103",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -1854,15 +1854,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "102",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "104",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1902,8 +1902,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "409",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1937,8 +1937,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "376",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -1987,8 +1987,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "107",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -2003,15 +2003,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "106",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "361",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -2057,8 +2057,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "111",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -2073,15 +2073,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "110",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "112",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "GreaterEqual"
@@ -2108,8 +2108,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "360",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -2149,8 +2149,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "118",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -2190,8 +2190,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "121",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -2206,15 +2206,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "120",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "122",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2260,8 +2260,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "125",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -2276,15 +2276,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "124",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "126",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2324,8 +2324,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "408",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2359,8 +2359,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "377",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2409,8 +2409,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "129",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -2425,15 +2425,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "137",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "130",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "GreaterEqual"
@@ -2460,8 +2460,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "359",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2501,8 +2501,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "136",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -2536,15 +2536,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "145",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "138",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -2571,8 +2571,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "358",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2612,8 +2612,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "144",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2644,8 +2644,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "146",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -2676,8 +2676,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "148",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -2692,16 +2692,16 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "147",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {
 																									{
-																										class = "Precondition",
-																										effector = false,
-																										transition = false,
-																										id = "152",
 																										precondition = true,
+																										id = "152",
+																										class = "Precondition",
+																										transition = false,
+																										effector = false,
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -2742,8 +2742,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																								children = {
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "149",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -2753,8 +2753,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "154",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2769,8 +2769,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "153",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2810,8 +2810,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "156",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2826,8 +2826,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "155",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2867,8 +2867,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "158",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2883,8 +2883,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "157",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -2960,15 +2960,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "225",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "226",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -2990,8 +2990,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "SelectorProbability",
 																		id = "213",
+																		class = "SelectorProbability",
 																		properties = {
 																			{
 																				UntilSuccessOrEnd = false
@@ -3001,8 +3001,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																		children = {
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "214",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -3017,15 +3017,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "215",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "212",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -3052,15 +3052,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Selector",
 																											id = "202",
+																											class = "Selector",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "169",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -3070,8 +3070,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "199",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -3086,15 +3086,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "198",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "160",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3134,8 +3134,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "196",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -3165,8 +3165,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "197",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -3176,8 +3176,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "179",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -3192,15 +3192,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "180",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "183",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3240,8 +3240,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "407",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3275,8 +3275,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "380",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3325,8 +3325,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "182",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -3341,15 +3341,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "181",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "357",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3395,8 +3395,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "185",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -3411,15 +3411,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "194",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "188",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "GreaterEqual"
@@ -3446,8 +3446,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "356",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3487,8 +3487,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "195",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -3528,8 +3528,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "374",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -3544,15 +3544,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "375",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "373",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3598,8 +3598,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "167",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -3614,15 +3614,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "201",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "165",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3662,8 +3662,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "406",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3697,8 +3697,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "379",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3747,8 +3747,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "168",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -3763,15 +3763,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "177",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "170",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "GreaterEqual"
@@ -3798,8 +3798,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "355",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3839,8 +3839,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "176",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -3874,15 +3874,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "210",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "203",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -3909,8 +3909,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "354",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -3950,8 +3950,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "209",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -3982,8 +3982,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "211",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -4014,8 +4014,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "DecoratorWeight",
 																					id = "216",
+																					class = "DecoratorWeight",
 																					properties = {
 																						{
 																							DecorateWhenChildEnds = "false"
@@ -4030,16 +4030,16 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																					children = {
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "217",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {
 																									{
-																										class = "Precondition",
-																										effector = false,
-																										transition = false,
-																										id = "152",
 																										precondition = true,
+																										id = "152",
+																										class = "Precondition",
+																										transition = false,
+																										effector = false,
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -4080,8 +4080,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																								children = {
 																									{
 																										node = {
-																											class = "SelectorProbability",
 																											id = "401",
+																											class = "SelectorProbability",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -4091,8 +4091,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																											children = {
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "221",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -4107,8 +4107,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "219",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -4148,8 +4148,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "222",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -4164,8 +4164,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "220",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -4205,8 +4205,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "223",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -4221,8 +4221,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "224",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -4283,8 +4283,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "DecoratorWeight",
 																														id = "400",
+																														class = "DecoratorWeight",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -4299,15 +4299,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "392",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "395",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -4334,15 +4334,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Selector",
 																																				id = "396",
+																																				class = "Selector",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "397",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Less"
@@ -4369,8 +4369,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "398",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "GreaterEqual"
@@ -4400,8 +4400,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "393",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4435,8 +4435,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "394",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4479,8 +4479,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "399",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4526,15 +4526,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 													},
 													{
 														node = {
-															class = "Sequence",
 															id = "286",
+															class = "Sequence",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		class = "Condition",
 																		id = "287",
+																		class = "Condition",
 																		properties = {
 																			{
 																				Operator = "Less"
@@ -4556,22 +4556,22 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																},
 																{
 																	node = {
-																		class = "Selector",
 																		id = "290",
+																		class = "Selector",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "291",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "293",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "LessEqual"
@@ -4593,29 +4593,29 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Selector",
 																								id = "294",
+																								class = "Selector",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Sequence",
 																											id = "296",
+																											class = "Sequence",
 																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														class = "Selector",
 																														id = "297",
+																														class = "Selector",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "298",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -4655,15 +4655,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Sequence",
 																																	id = "299",
+																																	class = "Sequence",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Condition",
 																																				id = "300",
+																																				class = "Condition",
 																																				properties = {
 																																					{
 																																						Operator = "Equal"
@@ -4685,8 +4685,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "Action",
 																																				id = "301",
+																																				class = "Action",
 																																				properties = {
 																																					{
 																																						Method = {
@@ -4732,8 +4732,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																												},
 																												{
 																													node = {
-																														class = "SelectorProbability",
 																														id = "234",
+																														class = "SelectorProbability",
 																														properties = {
 																															{
 																																UntilSuccessOrEnd = false
@@ -4743,8 +4743,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																														children = {
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "261",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -4759,15 +4759,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "260",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "227",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -4807,8 +4807,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "258",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "Equal"
@@ -4838,8 +4838,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "SelectorProbability",
 																																							id = "259",
+																																							class = "SelectorProbability",
 																																							properties = {
 																																								{
 																																									UntilSuccessOrEnd = false
@@ -4849,8 +4849,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "288",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -4865,15 +4865,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "243",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "246",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4913,8 +4913,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "405",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4948,8 +4948,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "381",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -4998,8 +4998,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "369",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -5014,15 +5014,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "368",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "367",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5068,8 +5068,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "DecoratorWeight",
 																																										id = "248",
+																																										class = "DecoratorWeight",
 																																										properties = {
 																																											{
 																																												DecorateWhenChildEnds = "false"
@@ -5084,15 +5084,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																										children = {
 																																											{
 																																												node = {
-																																													class = "Sequence",
 																																													id = "256",
+																																													class = "Sequence",
 																																													properties = {},
 																																													attachments = {},
 																																													children = {
 																																														{
 																																															node = {
-																																																class = "Condition",
 																																																id = "250",
+																																																class = "Condition",
 																																																properties = {
 																																																	{
 																																																		Operator = "GreaterEqual"
@@ -5119,8 +5119,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "353",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5160,8 +5160,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																														},
 																																														{
 																																															node = {
-																																																class = "Action",
 																																																id = "257",
+																																																class = "Action",
 																																																properties = {
 																																																	{
 																																																		Method = {
@@ -5201,8 +5201,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "232",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5217,15 +5217,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "262",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "230",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5265,8 +5265,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "404",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5300,8 +5300,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "378",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5350,8 +5350,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "DecoratorWeight",
 																																	id = "233",
+																																	class = "DecoratorWeight",
 																																	properties = {
 																																		{
 																																			DecorateWhenChildEnds = "false"
@@ -5366,15 +5366,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "Sequence",
 																																				id = "242",
+																																				class = "Sequence",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Condition",
 																																							id = "235",
+																																							class = "Condition",
 																																							properties = {
 																																								{
 																																									Operator = "GreaterEqual"
@@ -5401,8 +5401,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "352",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5442,8 +5442,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																					},
 																																					{
 																																						node = {
-																																							class = "Action",
 																																							id = "241",
+																																							class = "Action",
 																																							properties = {
 																																								{
 																																									Method = {
@@ -5483,8 +5483,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "302",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {
@@ -5521,15 +5521,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																			},
 																			{
 																				node = {
-																					class = "Sequence",
 																					id = "303",
+																					class = "Sequence",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								class = "Condition",
 																								id = "304",
+																								class = "Condition",
 																								properties = {
 																									{
 																										Operator = "GreaterEqual"
@@ -5556,8 +5556,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "SelectorProbability",
 																								id = "336",
+																								class = "SelectorProbability",
 																								properties = {
 																									{
 																										UntilSuccessOrEnd = false
@@ -5567,8 +5567,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																								children = {
 																									{
 																										node = {
-																											class = "DecoratorWeight",
 																											id = "319",
+																											class = "DecoratorWeight",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -5583,15 +5583,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "333",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "315",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -5631,8 +5631,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "313",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "Equal"
@@ -5662,8 +5662,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "SelectorProbability",
 																																	id = "335",
+																																	class = "SelectorProbability",
 																																	properties = {
 																																		{
 																																			UntilSuccessOrEnd = false
@@ -5673,8 +5673,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																	children = {
 																																		{
 																																			node = {
-																																				class = "DecoratorWeight",
 																																				id = "314",
+																																				class = "DecoratorWeight",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -5689,15 +5689,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "316",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "318",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5743,8 +5743,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "DecoratorWeight",
 																																				id = "364",
+																																				class = "DecoratorWeight",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -5759,15 +5759,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "365",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "366",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5807,8 +5807,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "403",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5842,8 +5842,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "383",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5892,8 +5892,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																		},
 																																		{
 																																			node = {
-																																				class = "DecoratorWeight",
 																																				id = "334",
+																																				class = "DecoratorWeight",
 																																				properties = {
 																																					{
 																																						DecorateWhenChildEnds = "false"
@@ -5908,15 +5908,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																				children = {
 																																					{
 																																						node = {
-																																							class = "Sequence",
 																																							id = "311",
+																																							class = "Sequence",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										class = "Condition",
 																																										id = "305",
+																																										class = "Condition",
 																																										properties = {
 																																											{
 																																												Operator = "GreaterEqual"
@@ -5943,8 +5943,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "351",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -5984,8 +5984,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																																								},
 																																								{
 																																									node = {
-																																										class = "Action",
 																																										id = "312",
+																																										class = "Action",
 																																										properties = {
 																																											{
 																																												Method = {
@@ -6025,8 +6025,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "DecoratorWeight",
 																											id = "323",
+																											class = "DecoratorWeight",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -6041,15 +6041,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "332",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "322",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -6089,8 +6089,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "402",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -6124,8 +6124,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "382",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -6174,8 +6174,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "DecoratorWeight",
 																											id = "324",
+																											class = "DecoratorWeight",
 																											properties = {
 																												{
 																													DecorateWhenChildEnds = "false"
@@ -6190,15 +6190,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																											children = {
 																												{
 																													node = {
-																														class = "Sequence",
 																														id = "331",
+																														class = "Sequence",
 																														properties = {},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	class = "Condition",
 																																	id = "325",
+																																	class = "Condition",
 																																	properties = {
 																																		{
 																																			Operator = "GreaterEqual"
@@ -6225,8 +6225,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "350",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -6266,8 +6266,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																															},
 																															{
 																																node = {
-																																	class = "Action",
 																																	id = "320",
+																																	class = "Action",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -6301,15 +6301,15 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Sequence",
 																								id = "344",
+																								class = "Sequence",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											class = "Condition",
 																											id = "338",
+																											class = "Condition",
 																											properties = {
 																												{
 																													Operator = "GreaterEqual"
@@ -6336,8 +6336,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "349",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -6377,8 +6377,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																									},
 																									{
 																										node = {
-																											class = "Action",
 																											id = "337",
+																											class = "Action",
 																											properties = {
 																												{
 																													Method = {
@@ -6406,8 +6406,8 @@ local ST_Monster_AutoCombat_Boss_10012_GDC = {
 																						},
 																						{
 																							node = {
-																								class = "Action",
 																								id = "345",
+																								class = "Action",
 																								properties = {
 																									{
 																										Method = {

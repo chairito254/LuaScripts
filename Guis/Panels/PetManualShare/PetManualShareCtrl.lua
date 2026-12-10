@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManualShare\\PetManualShareCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManualShare\\PetManualShareCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -81,7 +81,6 @@ function PetManualShareCtrl:addListener()
 	local listPetUList = self.view.listPetUList
 
 	listPetUList.groupType = CS.XGUI.EGroupType.None
-	listPetUList.enabledItemTooltip = false
 
 	listPetUList:SetEnableCustomInterval(false)
 
@@ -95,7 +94,6 @@ function PetManualShareCtrl:addListener()
 		local groupUList = objectReference:GetRefValue("groupUList")
 
 		groupUList.groupType = CS.XGUI.EGroupType.None
-		groupUList.enabledItemTooltip = false
 
 		groupUList:SetEnableCustomInterval(false)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerStageInfo\\TowerStageInfoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerStageInfo\\TowerStageInfoView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -13,7 +13,7 @@ function TowerStageInfoView:findObjects()
 	self.recommendEleList = objectReference:GetRefValue("recommendEleList")
 	self.selectedPetList = objectReference:GetRefValue("selectedPetList")
 	self.btnEditUButton = objectReference:GetRefValue("btnEditUButton")
-	self.detailTransform = objectReference:GetRefValue("detailTransform")
+	self.detailUScrollRect = objectReference:GetRefValue("detailUScrollRect")
 	self.listPetUList = objectReference:GetRefValue("listPetUList")
 	self.battleListPanelUComponent = objectReference:GetRefValue("battleListPanelUComponent")
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
@@ -26,8 +26,8 @@ function TowerStageInfoView:findObjects()
 end
 
 function TowerStageInfoView:registerObjects()
-	self.detailViewRectTransform = self.detailTransform:Find("View"):GetComponent("RectTransform")
-	self.detailContentRectTransform = self.detailTransform:Find("View/Content"):GetComponent("RectTransform")
+	self.detailViewRectTransform = self.detailUScrollRect.scrollTool.viewRect
+	self.detailContentRectTransform = self.detailUScrollRect.content.rectTransform
 	self.detailContentRef = self.detailContentRectTransform:GetComponent("ObjectReference")
 	self.conditionUList = self.detailContentRef:GetRefValue("conditionUList")
 	self.environmentEffectUText = self.detailContentRef:GetRefValue("environmentEffectUText")

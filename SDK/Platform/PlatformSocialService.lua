@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformSocialService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformSocialService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -26,8 +26,8 @@ PlatformSocialService.FRIEND_SNAPSHOT_FIELDS = {
 	"isTitleActive"
 }
 PlatformSocialService.state = {
-	enabled = false,
 	ownerUserId = "",
+	enabled = false,
 	listeners = {
 		[PlatformSocialService.EVENT_FRIENDS_UPDATED] = {},
 		[PlatformSocialService.EVENT_PRESENCE_CHANGED] = {}
@@ -471,7 +471,7 @@ function PlatformSocialService:getFriendByUserId(userId)
 	return friendIndex[tostring(userId)]
 end
 
-function PlatformSocialService:peekPlatformUserBlockedByLocalUser(playerInfoOrUserId)
+function PlatformSocialService:peekPlatformUserBlockedByLocalUser(playerInfoOrUserId, useCachedSnapshot)
 	if not self:isSupported() or not PlatformBridgeLuaFacade or not PlatformBridgeLuaFacade.IsPlatformUserBlockedByLocalUser then
 		return false
 	end
@@ -482,7 +482,7 @@ function PlatformSocialService:peekPlatformUserBlockedByLocalUser(playerInfoOrUs
 		return false
 	end
 
-	if not PlatformSocialService.isPlatformAvoidListReady() then
+	if not useCachedSnapshot and not PlatformSocialService.isPlatformAvoidListReady() then
 		return nil
 	end
 

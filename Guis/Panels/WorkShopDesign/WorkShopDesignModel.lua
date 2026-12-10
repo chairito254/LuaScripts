@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\WorkShopDesignModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopDesign\\WorkShopDesignModel.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
@@ -166,6 +166,11 @@ function WorkShopDesignModel:wearClothWithId(clothId)
 end
 
 function WorkShopDesignModel:applyClothPreset(slotId, clothId)
+	self.curUnit = {
+		stainMatMap = {},
+		decalMatMap = {}
+	}
+
 	local ent = self.avatarScene:getCurEntity()
 	local unit = AvatarUtils.applyClothesPreset(ent, slotId, clothId)
 
@@ -173,7 +178,11 @@ function WorkShopDesignModel:applyClothPreset(slotId, clothId)
 		return false
 	end
 
-	self.curUnit = {}
+	local appUnit = pg.me.appearanceInfo[clothId]
+
+	if not appUnit or not appUnit.designIndex or appUnit.designIndex <= 0 then
+		return true
+	end
 
 	local rawTable = unit:getRawTable()
 
@@ -190,18 +199,6 @@ function WorkShopDesignModel:applyClothPreset(slotId, clothId)
 	end
 
 	return true
-end
-
-function WorkShopDesignModel:isClothCanStaining(clothId)
-	local cData = AppearanceData[clothId]
-
-	if cData == nil then
-		return false
-	end
-
-	local entity = self.avatarScene:getCurEntity()
-
-	return entity.eModel.shaderView:IsClothCanStaining(cData.res)
 end
 
 return WorkShopDesignModel

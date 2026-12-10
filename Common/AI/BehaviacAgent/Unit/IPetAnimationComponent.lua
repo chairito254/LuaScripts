@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IPetAnimationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IPetAnimationComponent.lua
 
 local class = require("Core.Framework.Class")
 local enums = require("Common.AI.Behaviac.Enums")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local EBTStatus = enums.EBTStatus
 local IPetAnimationComponent = class.Component("IPetAnimationComponent")
 

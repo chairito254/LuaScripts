@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Behav_Com_Sleep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Behav_Com_Sleep.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Sleep = {
 	behavior = {
-		agenttype = "CombatAgent",
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/PBT_Behav_Com_Sleep",
 		version = 10,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				name = "tSleepTimeout",
-				type = "float",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				const = false,
 				name = "tisLoop",
-				type = "bool",
-				value = "false"
+				const = false,
+				value = "false",
+				type = "bool"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "17",
 			class = "Sequence",
+			id = "17",
 			properties = {},
 			attachments = {
 				{
-					id = "8",
 					transition = false,
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					id = "8",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -58,11 +58,11 @@ local PBT_Behav_Com_Sleep = {
 					}
 				},
 				{
-					id = "10",
 					transition = false,
 					class = "Effector",
 					effector = true,
 					precondition = false,
+					id = "10",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -86,8 +86,8 @@ local PBT_Behav_Com_Sleep = {
 			children = {
 				{
 					node = {
-						id = "16",
 						class = "Action",
+						id = "16",
 						properties = {
 							{
 								Method = {
@@ -115,8 +115,8 @@ local PBT_Behav_Com_Sleep = {
 				},
 				{
 					node = {
-						id = "12",
 						class = "Action",
+						id = "12",
 						properties = {
 							{
 								Method = {
@@ -141,8 +141,8 @@ local PBT_Behav_Com_Sleep = {
 				},
 				{
 					node = {
-						id = "11",
 						class = "Action",
+						id = "11",
 						properties = {
 							{
 								Method = {
@@ -185,8 +185,8 @@ local PBT_Behav_Com_Sleep = {
 				},
 				{
 					node = {
-						id = "13",
 						class = "Action",
+						id = "13",
 						properties = {
 							{
 								Method = {

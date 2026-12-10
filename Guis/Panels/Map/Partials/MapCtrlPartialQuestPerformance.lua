@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Partials\\MapCtrlPartialQuestPerformance.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Partials\\MapCtrlPartialQuestPerformance.lua
 
 local Const = require("Common.Const.Const")
 local QuestConst = require("Common.Const.QuestConst")
@@ -53,10 +53,6 @@ return function(MapCtrl)
 
 		local objectReference = button.transform:GetComponent("ObjectReference")
 		local textComponent = NotNil(objectReference) and objectReference:GetRefValue(BTN_TEXT_KEY) or nil
-
-		if IsNil(textComponent) then
-			textComponent = button.transform:GetComponentInChildren(typeof(CS.XGUI.USDFText), true)
-		end
 
 		if IsNil(textComponent) then
 			return
@@ -559,13 +555,15 @@ return function(MapCtrl)
 			self.mapPetAreaComponent:closePanel()
 		end
 
+		self:releaseLocationPresetImg()
+
 		self.locationInfoPanelCurMarkId = spawnerId
 
 		if self.questPerformanceTrackIntent ~= nil and self.questPerformanceTrackIntent.spawnerId ~= spawnerId then
 			self.questPerformanceTrackIntent = nil
 		end
 
-		self.questPerformanceCtx = {
+		local ctx = {
 			markButton = markButton,
 			spawnerId = spawnerId,
 			spawnerTable = spawnerTable,
@@ -573,8 +571,23 @@ return function(MapCtrl)
 			markInfo = markInfo or {}
 		}
 
+		self.questPerformanceCtx = ctx
+		self.currentLocationInfoCloseBtn = nil
+		self.currentLocationInfoCloseHandler = nil
+
 		self:openQuestPerformancePanel(true)
-		self:renderQuestPerformance(self.questPerformanceCtx)
+		self.view:loadMapContainer(self.view.taskPerformanceUContainer, function(content)
+			if self.questPerformanceCtx ~= ctx then
+				return
+			end
+
+			if NotNil(content) and NotNil(ctx.markButton) then
+				self:setQuestPerformanceRightStickScrollEnabled(false)
+				self:renderQuestPerformance(ctx)
+			else
+				self:onLocationInfoCloseBtnClick()
+			end
+		end)
 	end
 
 	function MapCtrl:renderQuestPerformance(ctx)
@@ -648,6 +661,8 @@ return function(MapCtrl)
 
 	function MapCtrl:openQuestPerformancePanel(enable)
 		if not enable then
+			self:releaseLocationPresetImg()
+
 			self.currentLocationInfoCloseBtn = nil
 			self.currentLocationInfoCloseHandler = nil
 			self.questPerformanceCtx = nil

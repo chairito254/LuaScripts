@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10031_Mantis\\PBT_Wild_10031_Perception_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10031_Mantis\\PBT_Wild_10031_Perception_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10031_Perception_Leave = {
 	behavior = {
-		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_Wild/10031_Mantis/PBT_Wild_10031_Perception_Leave",
-		agenttype = "PuppetAgent",
 		version = 26,
+		name = "ParmonBehaviorTree/SubTree/_Wild/10031_Mantis/PBT_Wild_10031_Perception_Leave",
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				const = 0,
 				value = "0",
+				type = "int",
 				name = "tSensorTgtId"
 			},
 			{
-				type = "int",
 				const = 0,
 				value = "0",
+				type = "int",
 				name = "tTgtId"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "18",
 			class = "Sequence",
+			id = "18",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "24",
 						class = "Assignment",
+						id = "24",
 						properties = {
 							{
 								CastRight = "false"
@@ -55,8 +55,8 @@ local PBT_Wild_10031_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "19",
 						class = "Action",
+						id = "19",
 						properties = {
 							{
 								Method = {
@@ -90,8 +90,8 @@ local PBT_Wild_10031_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "66",
 						class = "Action",
+						id = "66",
 						properties = {
 							{
 								Method = {
@@ -131,8 +131,8 @@ local PBT_Wild_10031_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "68",
 						class = "ReferencedBehavior",
+						id = "68",
 						properties = {
 							{
 								ReferenceBehavior = {

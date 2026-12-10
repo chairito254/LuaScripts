@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_FollowWithFormation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_FollowWithFormation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_FollowWithFormation = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_FollowWithFormation",
-		version = 95,
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_FollowWithFormation",
 		agenttype = "CombatAgent",
+		version = 95,
 		properties = {},
 		pars = {
 			{
-				name = "tTargetActorId",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				name = "tTargetActorId",
+				value = "0"
 			},
 			{
-				name = "tRandomValue",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				name = "tRandomValue",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -199,11 +199,11 @@ local PBT_Behav_Com_FollowWithFormation = {
 																		properties = {},
 																		attachments = {
 																			{
+																				transition = false,
+																				id = "35",
+																				class = "Precondition",
 																				effector = false,
 																				precondition = true,
-																				class = "Precondition",
-																				id = "35",
-																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -337,11 +337,11 @@ local PBT_Behav_Com_FollowWithFormation = {
 																					properties = {},
 																					attachments = {
 																						{
+																							transition = false,
+																							id = "35",
+																							class = "Precondition",
 																							effector = false,
 																							precondition = true,
-																							class = "Precondition",
-																							id = "35",
-																							transition = false,
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -379,11 +379,11 @@ local PBT_Behav_Com_FollowWithFormation = {
 																							}
 																						},
 																						{
+																							transition = false,
+																							id = "96",
+																							class = "Effector",
 																							effector = true,
 																							precondition = false,
-																							class = "Effector",
-																							id = "96",
-																							transition = false,
 																							properties = {
 																								{
 																									Operator = "Invalid"
@@ -440,11 +440,11 @@ local PBT_Behav_Com_FollowWithFormation = {
 																											properties = {},
 																											attachments = {
 																												{
+																													transition = false,
+																													id = "35",
+																													class = "Precondition",
 																													effector = false,
 																													precondition = true,
-																													class = "Precondition",
-																													id = "35",
-																													transition = false,
 																													properties = {
 																														{
 																															BinaryOperator = "And"
@@ -752,11 +752,11 @@ local PBT_Behav_Com_FollowWithFormation = {
 																		properties = {},
 																		attachments = {
 																			{
+																				transition = false,
+																				id = "35",
+																				class = "Precondition",
 																				effector = false,
 																				precondition = true,
-																				class = "Precondition",
-																				id = "35",
-																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"

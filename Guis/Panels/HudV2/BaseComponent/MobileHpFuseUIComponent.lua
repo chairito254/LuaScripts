@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileHpFuseUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileHpFuseUIComponent.lua
 
 local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetData = require("Data.pet_data")
 local BuffUIUtils = require("Utils.BuffUIUtils")
 local SysConfigData = require("Data.sys_config_data")
 local ClientConst = require("Const.ClientConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local HpFuseUIComponent = require("Guis.Panels.HudV2.BaseComponent.HpFuseUIComponent")
 local HpUIComponent = require("Guis.Panels.HudV2.BaseComponent.HpUIComponent")
 local Class = require("Core.Framework.Class")
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
@@ -16,7 +16,13 @@ local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientUtils = require("Utils.ClientUtils")
-local PET_TIP = "PetTip"
+local FUSE_STATE = "FuseState"
+local FUSE_TEXT_KEYS = {
+	[0] = "LINK",
+	"UNLINK",
+	"TEMPORARY_LINK",
+	"EXIT_TEMPORARY_LINK"
+}
 
 function MobileHpFuseUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
@@ -26,6 +32,15 @@ function MobileHpFuseUIComponent:findObjects()
 	self.fuseText = objectReference:GetRefValue("fuseText")
 	self.hPFuseUContainer = objectReference:GetRefValue("hPFuseUContainer")
 	self.petTip = objectReference:GetRefValue("petTip")
+	self.disconnectNode = objectReference:GetRefValue("disconnectNode")
+
+	if IsNil(self.disconnectNode) then
+		local disconnectTransform = self.transform:Find("VXNode/Disconnect")
+
+		if not IsNil(disconnectTransform) then
+			self.disconnectNode = disconnectTransform:GetComponent("UContainer")
+		end
+	end
 end
 
 function MobileHpFuseUIComponent:initView()
@@ -86,6 +101,7 @@ function MobileHpFuseUIComponent:onHealBarLoaded(content)
 	self.normalUWidget = objectReference:GetRefValue("normalUWidget")
 	self.breakCountDown = objectReference:GetRefValue("breakUCountDown")
 	self.vxCountdownAnimation = objectReference:GetRefValue("vxCountdownAnimation")
+	self.breakInAnimation = objectReference:GetRefValue("breakInAnimation")
 	self.breakCountDownBarBreak = objectReference:GetRefValue("barBreakUHealthbar")
 	self.oneBallEpValue = SysConfigData.EP_VALUE_PER_BALL or 1
 	self.epBalls = {}
@@ -111,10 +127,11 @@ function MobileHpFuseUIComponent:onHealBarLoaded(content)
 		function self.epListUList.luaRenderItem(button, index, data)
 			button:TryChangePage("state", data.state)
 
-			button:GetChild("Progress"):GetComponent("UImage").fillAmount = data.progress
+			button:GetComponent("ObjectReference"):GetRefValue("progressUImage").fillAmount = data.progress
 		end
 	end
 
+	self.hpMaxLimitComp:onBind(objectReference)
 	self:refreshStatusVisible(true)
 	self:initFuseState()
 	self:refreshStatus()
@@ -131,21 +148,101 @@ function MobileHpFuseUIComponent:onHealBarLoaded(content)
 	end
 end
 
-function MobileHpFuseUIComponent:refreshPossessedState()
-	if not self.uWidget then
+function MobileHpFuseUIComponent:refreshFuseText(isControllingPet)
+	self:refreshFuseState(isControllingPet)
+end
+
+function MobileHpFuseUIComponent:refreshFuseBtnVisible(forceRefreshFuse)
+	MobileHpFuseUIComponent.super.refreshFuseBtnVisible(self, forceRefreshFuse)
+	LuaUIUtils.setUIVisible(self.fuseText, self.fuseBtnVisible)
+	LuaUIUtils.setUIVisible(self.disconnectNode, self.fuseBtnVisible)
+end
+
+function MobileHpFuseUIComponent:refreshFuseState(isControllingPet)
+	if not self.panel then
 		return
 	end
 
-	local pawn = pg.pawn
-	local isControllingEgg = pg.me:isControllingEgg()
-	local controllingPetState = not Utils.isPlayer(pawn) or not not isControllingEgg
+	self:refreshStatusVisible()
 
-	if self.controllingPetState ~= controllingPetState then
-		self.controllingPetState = controllingPetState
+	local player = pg.me
+	local isQuickLink = player and player:isQuickLinkControlling()
 
-		self.uWidget:TryChangePage("FuseState", controllingPetState and 1 or 0)
-		self:refreshFuseText(controllingPetState)
+	if isControllingPet == nil then
+		isControllingPet = player and player:isControllingEgg() or pg.pawn and not Utils.isPlayer(pg.pawn)
 	end
+
+	local page = self.petTipPromptVisible and 2 or isQuickLink and 3 or isControllingPet and 1 or 0
+
+	self.panel:TryChangePage(FUSE_STATE, page)
+	ClientTextUtils.setText(self.fuseText, pg.getGameString(FUSE_TEXT_KEYS[page]))
+
+	if page == 3 then
+		self:refreshDisconnectPetIcon()
+	else
+		self.disconnectNodeRequest = nil
+		self.imgIcon = nil
+	end
+end
+
+function MobileHpFuseUIComponent:refreshDisconnectPetIcon()
+	local container = self.disconnectNode
+	local player = pg.me
+
+	if IsNil(container) or not player or not player:isQuickLinkControlling() then
+		return
+	end
+
+	local loading = self.disconnectNodeRequest
+
+	if loading and loading.container == container and loading.player == player then
+		return
+	end
+
+	local request = {
+		container = container,
+		player = player
+	}
+
+	self.disconnectNodeRequest = request
+
+	container:SetUrlWithCallback("$UI_Node_FuseBtnPanel_Disconnect.prefab", function(go)
+		if self.disconnectNodeRequest ~= request then
+			return
+		end
+
+		self.disconnectNodeRequest = nil
+
+		if self.disconnectNode ~= container or pg.me ~= player or IsNil(go) or self.petTipPromptVisible or not player:isQuickLinkControlling() then
+			return
+		end
+
+		self:refreshStatusVisible()
+
+		local objectReference = go.transform:GetComponent("ObjectReference")
+		local button = objectReference:GetRefValue("btnDisconnect")
+
+		function button.luaPress()
+			if self.disconnectNode == container and pg.me == player and not self.petTipPromptVisible and player:isQuickLinkControlling() then
+				self:shapeShifting()
+			end
+		end
+
+		local petInfo = player:getPetInfo(player:getQuickLinkPetId())
+		local petData = petInfo and PetData[petInfo.templateId]
+
+		if not petData then
+			return
+		end
+
+		self.imgIcon = objectReference:GetRefValue("imgIcon")
+
+		if not IsNil(self.imgIcon) then
+			local image = self.imgIcon:GetComponent("UImage")
+
+			image.url = LuaUIUtils.getPetIcon(petData.iconName, LuaUIUtils.PET_ICON, petInfo.label, petInfo.gender)
+		end
+	end)
 end
 
 function MobileHpFuseUIComponent:onCombatPetChange()
@@ -196,15 +293,27 @@ function MobileHpFuseUIComponent:hideQuickLinkPromptAnim(result)
 end
 
 function MobileHpFuseUIComponent:exitQuickLinkRunningAnim()
-	self.panel:TryChangePage(PET_TIP, 0)
+	self.petTipPromptVisible = false
+
+	self:refreshFuseState()
 end
 
 function MobileHpFuseUIComponent:showQuickLinkPromptAnim(info)
-	self.panel:TryChangePage(PET_TIP, 1)
+	local button = info.oc:GetComponent("UButton")
+
+	function button.luaPress()
+		self:shapeShifting()
+	end
+
+	self.petTipPromptVisible = true
+
+	self:refreshFuseState()
 end
 
 function MobileHpFuseUIComponent:cancelQuickLinkOnTimeoutAnim()
-	self.panel:TryChangePage(PET_TIP, 0)
+	self.petTipPromptVisible = false
+
+	self:refreshFuseState()
 end
 
 function MobileHpFuseUIComponent:killQuickLinkOnCombatAnim()
@@ -219,7 +328,9 @@ function MobileHpFuseUIComponent:_killQuickLinkProgressAnim()
 		progress:KillProcessAnim()
 	end
 
-	self.panel:TryChangePage(PET_TIP, 0)
+	self.petTipPromptVisible = false
+
+	self:refreshFuseState()
 end
 
 function MobileHpFuseUIComponent:onInteractGestureStateChanged()
@@ -231,6 +342,10 @@ function MobileHpFuseUIComponent:onInteractGestureStateChanged()
 end
 
 function MobileHpFuseUIComponent:onDestroy()
+	self.disconnectNodeRequest = nil
+	self.imgIcon = nil
+	self.petTipPromptVisible = nil
+
 	MobileHpFuseUIComponent.super.onDestroy(self)
 
 	if self.teammateViewTimer then

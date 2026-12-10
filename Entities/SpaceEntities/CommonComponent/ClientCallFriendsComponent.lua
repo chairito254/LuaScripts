@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientCallFriendsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientCallFriendsComponent.lua
 
 local Class = require("Core.Framework.Class")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local AttributeConst = require("Common.Const.AttributeConst")
 local SysConfigData = require("Data.sys_config_data")
 local ClientUtils = require("Utils.ClientUtils")

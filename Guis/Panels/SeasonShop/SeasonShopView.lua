@@ -1,9 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonShop\\SeasonShopView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonShop\\SeasonShopView.lua
 
 local Class = require("Core.Framework.Class")
 local ShopView = require("Guis.Panels.Shop.ShopView")
 local SeasonShopView = Class.LightClass("SeasonShopView", ShopView)
-local SEASON_ITEM_BACKGROUND_HORIZONTAL_PADDING = 198
 
 function SeasonShopView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
@@ -27,9 +26,7 @@ function SeasonShopView:findObjects()
 
 		self.seasonItemUList = scrollRectObjectReference:GetRefValue("seasonItemUList")
 		self.pbBuyListProp = scrollRectObjectReference:GetRefValue("pbBuyListProp")
-		self.bgUImage = scrollRectObjectReference:GetRefValue("bgUImage")
-		self.leftLineUImage = scrollRectObjectReference:GetRefValue("leftLineUImage")
-		self.rightLineUImage = scrollRectObjectReference:GetRefValue("rightLineUImage")
+		self.seasonItemAreaUWidget = scrollRectObjectReference:GetRefValue("seasonItemAreaUWidget")
 	end
 end
 
@@ -70,39 +67,22 @@ function SeasonShopView:_getSeasonItemDecorationWidth()
 
 	local availableWidth = math.max(0, listWidth - leftPadding - rightPadding)
 	local columnCount = math.max(1, math.floor((availableWidth + columnSpacing) / (itemWidth + columnSpacing)))
-	local contentWidth = leftPadding + rightPadding + columnCount * itemWidth + math.max(0, columnCount - 1) * columnSpacing
 
-	return contentWidth + SEASON_ITEM_BACKGROUND_HORIZONTAL_PADDING * 2
+	return leftPadding + rightPadding + columnCount * itemWidth + math.max(0, columnCount - 1) * columnSpacing
 end
 
 function SeasonShopView:refreshSeasonItemDecorationLayout()
-	local background = self.bgUImage
-	local leftLine = self.leftLineUImage
-	local rightLine = self.rightLineUImage
+	local area = self.seasonItemAreaUWidget
 
-	if not background or not leftLine or not rightLine then
+	if not area then
 		return
 	end
 
-	local backgroundWidth = self:_getSeasonItemDecorationWidth()
+	local width = self:_getSeasonItemDecorationWidth()
 
-	if not backgroundWidth then
-		return
+	if width and math.abs(area.rectTransform.rect.width - width) >= 0.01 then
+		area:SetSizeX(width)
 	end
-
-	local halfWidthDelta = (backgroundWidth - background.rectTransform.rect.width) * 0.5
-
-	if math.abs(halfWidthDelta) < 0.01 then
-		return
-	end
-
-	local backgroundX = background.localPosition.x
-	local leftLineDirection = backgroundX <= leftLine.localPosition.x and 1 or -1
-	local rightLineDirection = backgroundX <= rightLine.localPosition.x and 1 or -1
-
-	background:SetSizeX(backgroundWidth)
-	leftLine:SetLocalPosX(leftLine.localPosition.x + halfWidthDelta * leftLineDirection)
-	rightLine:SetLocalPosX(rightLine.localPosition.x + halfWidthDelta * rightLineDirection)
 end
 
 local buyShopTagItemComs = {}
@@ -118,19 +98,6 @@ function SeasonShopView:getBuyShopTagItemComs(button)
 	end
 
 	return buyShopTagItemComs[button]
-end
-
-local buyPropPriceRuleComs = {}
-
-function SeasonShopView:getBuyPropPriceRuleComs(button)
-	if buyPropPriceRuleComs[button] == nil then
-		buyPropPriceRuleComs[button] = {}
-		buyPropPriceRuleComs[button].nameTxt = button:Find("TxtName"):GetComponent("UBaseText")
-		buyPropPriceRuleComs[button].numberTxt = button:Find("TxtNumber"):GetComponent("UBaseText")
-		buyPropPriceRuleComs[button].icon = button:Find("TxtNumber/Icon"):GetComponent("UImage")
-	end
-
-	return buyPropPriceRuleComs[button]
 end
 
 local currencyItemsComs = {}
@@ -185,10 +152,6 @@ function SeasonShopView:onDestroy()
 
 	for key in next, currencyItemsComs do
 		currencyItemsComs[key] = nil
-	end
-
-	for key in next, buyPropPriceRuleComs do
-		buyPropPriceRuleComs[key] = nil
 	end
 
 	for key in next, buyShopTagItemComs do

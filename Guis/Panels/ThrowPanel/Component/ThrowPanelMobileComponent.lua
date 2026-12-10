@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ThrowPanel\\Component\\ThrowPanelMobileComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ThrowPanel\\Component\\ThrowPanelMobileComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("ThrowPanelMobileComponent")
 local UIComponent = require("Guis.Helper.UIComponent")

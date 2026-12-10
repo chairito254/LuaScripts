@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86712818.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86712818.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -59,7 +59,10 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
 				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = 83572781,
 				npcId = 0,
@@ -68,7 +71,8 @@ return {
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0
@@ -77,8 +81,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				moveTypeVInput = 2,
 				maxLimitTimeVInput = 10,
+				moveTypeVInput = 2,
 				targetEulerAngleVInput = {
 					0,
 					86.28,
@@ -92,34 +96,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 5
+					nodeId = 5,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
+							inTangent = 0,
 							time = 0,
 							inWeight = 0,
-							outTangent = 1,
-							inTangent = 0,
+							weightedMode = 0,
 							outWeight = 0,
-							value = 0
+							value = 0,
+							outTangent = 1
 						},
 						{
-							weightedMode = 0,
+							inTangent = 1,
 							time = 1,
 							inWeight = 0,
-							outTangent = 0,
-							inTangent = 1,
+							weightedMode = 0,
 							outWeight = 0,
-							value = 1
+							value = 1,
+							outTangent = 0
 						}
 					}
 				}
@@ -130,8 +133,8 @@ return {
 			flowOut = {
 				FinishOut = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}

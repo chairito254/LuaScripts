@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughTip\\LevelBreakthroughTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LevelBreakthroughTip\\LevelBreakthroughTipCtrl.lua
 
 local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
@@ -15,8 +15,13 @@ local SIGN_PAGE_DISABLED = 9
 
 LevelBreakthroughTipCtrl.messages = {}
 
+function LevelBreakthroughTipCtrl:getManagedBlurEffect()
+	return self.view and self.view.staticUIBlurEffect
+end
+
 function LevelBreakthroughTipCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
+	self:initializeManagedBlur()
 
 	info = info or {}
 	self.ensureCb = info.ensureCb
@@ -180,7 +185,8 @@ function LevelBreakthroughTipCtrl:m_applySignState(container, page)
 		content:TryChangePage("button", page)
 
 		if NotNil(content.transform) then
-			local rayBox = content.transform:Find("RayBox")
+			local objectReference = content:GetComponent("ObjectReference")
+			local rayBox = objectReference:GetRefValue("rayBoxRectTransform")
 
 			if NotNil(rayBox) and NotNil(rayBox.gameObject) then
 				rayBox.gameObject:SetActiveEx(false)

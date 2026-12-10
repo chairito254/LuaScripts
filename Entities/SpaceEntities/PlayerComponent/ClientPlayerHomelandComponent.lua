@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomelandComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomelandComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local MessageName = require("Const.MessageName")
+local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
 local OpDef = require("Common.OpDef")
 local NoticeDef = require("Common.NoticeDef")
@@ -20,6 +21,8 @@ local SystemHomeBlueprintBaseData = require("Data.home_blueprint_data")
 local HomelandFacilityData = require("Data.homeland_facility_data")
 local HomelandDemoCmdImplement = require("GameApp.CmdSocket.HomelandDemoCmdImplement")
 local ClientUtils = require("Utils.ClientUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
+local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local ClientPlayerHomelandComponent = class.Component("ClientPlayerHomelandComponent")
 
 function ClientPlayerHomelandComponent:ctor()
@@ -39,6 +42,7 @@ function ClientPlayerHomelandComponent:init(avtDict)
 end
 
 function ClientPlayerHomelandComponent:onEnterSpace()
+	self._pendingHomelandVisit = nil
 	self._homeVoucherCollectRequestSerial = self._homeVoucherCollectRequestSerial + 1
 
 	HomelandWishStarData.reset()
@@ -63,6 +67,7 @@ function ClientPlayerHomelandComponent:onGetSimulateOutputRecord(simulateOutputM
 end
 
 function ClientPlayerHomelandComponent:destroy()
+	self._pendingHomelandVisit = nil
 	self._homeVoucherCollectRequestSerial = self._homeVoucherCollectRequestSerial + 1
 
 	HomelandWishStarData.reset()
@@ -419,42 +424,83 @@ function ClientPlayerHomelandComponent:enterHomeland(homelandKey)
 	self:serverMsg("RPC_CS_ReqEnterHomeland", homelandKey)
 end
 
-function ClientPlayerHomelandComponent:enterHomelandByUid(uid)
-	if not uid then
-		return
-	end
-
+function ClientPlayerHomelandComponent:canVisitHomeland(uid)
 	local hook = ClientPlayerHomelandComponent._platformHooks and ClientPlayerHomelandComponent._platformHooks.canEnterHomeland
 
-	if hook and hook(self, uid, {}) == false then
+	return not hook or hook(self, uid, {}) ~= false
+end
+
+function ClientPlayerHomelandComponent:enterHomelandByUid(uid, confirmation)
+	if not uid or not self:canVisitHomeland(uid) then
 		return
 	end
+
+	local visit = {
+		uid = uid
+	}
+
+	self._pendingHomelandVisit = visit
 
 	local attributesList = {
 		"uid",
-		"homelandKey"
+		"homelandKey",
+		"homelandLoadValue"
 	}
 
 	self:callService("UserDataService", "getAttribute", {
 		uid,
 		attributesList
-	}, CallbackHandler(self, "_homelandQueryPlayerInfoCallback"), {
+	}, CallbackHandler(self, "_homelandQueryPlayerInfoCallback", visit, confirmation), {
 		callerId = uid
 	})
 end
 
-function ClientPlayerHomelandComponent:_homelandQueryPlayerInfoCallback(result, resp)
-	if result.status then
-		local respMap = resp.AttributesMap
+function ClientPlayerHomelandComponent:_homelandQueryPlayerInfoCallback(visit, confirmation, result, resp)
+	if self._pendingHomelandVisit ~= visit or not result.status then
+		return
+	end
 
-		if respMap and respMap.homelandKey then
-			self:enterHomeland(respMap.homelandKey)
+	local playerInfo = resp.AttributesMap
 
+	if not playerInfo or not playerInfo.homelandKey or playerInfo.homelandKey == "" then
+		pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_UNCREATED_VISIT"))
+
+		return
+	end
+
+	local desc = ClientHomelandUtils.getVisitConfirmText(visit.uid, playerInfo.homelandLoadValue, confirmation and confirmation.confirmKey)
+
+	local function enter()
+		if self._pendingHomelandVisit ~= visit then
 			return
-		else
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_UNCREATED_VISIT"))
+		end
+
+		self._pendingHomelandVisit = nil
+
+		if desc and not self:canVisitHomeland(visit.uid) then
+			return
+		end
+
+		self:enterHomeland(playerInfo.homelandKey)
+	end
+
+	if not desc then
+		enter()
+
+		return
+	end
+
+	local onConfirm = enter
+
+	if confirmation then
+		function onConfirm()
+			if self._pendingHomelandVisit == visit then
+				confirmation.onConfirm(enter)
+			end
 		end
 	end
+
+	pg.global.showConfirmMsgRaw(pg.getGameString(confirmation and confirmation.titleKey or "WARNING"), desc, onConfirm)
 end
 
 function ClientPlayerHomelandComponent:homelandSellMaterial(version, storeId, itemId, num, saleFeedback)
@@ -463,6 +509,16 @@ end
 
 function ClientPlayerHomelandComponent:onHomelandSellMaterialCallback(saleFeedback, code, storeId)
 	if code ~= Const.HOMELAND_ORDER_OP_RETURN_CODE.SUCCESS then
+		if code == Const.HOMELAND_ORDER_OP_RETURN_CODE.ERROR_MATERIAL_NOT_ENOUGH then
+			pg.global.showBubbleMessage(NoticeDef.ITEM_COUNT_LACK)
+
+			local market = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_HOMELAND_MARKET)
+
+			if market and market.view and not market:checkUIClosing() then
+				market:refreshSelectedInventoryPage()
+			end
+		end
+
 		return
 	end
 
@@ -714,7 +770,7 @@ function ClientPlayerHomelandComponent:clearHomeBlueprintCoverImageCache()
 	end
 end
 
-function ClientPlayerHomelandComponent:showBlueprintNotice(code)
+function ClientPlayerHomelandComponent:showBlueprintNotice(code, detail)
 	local RETURN_CODE = Const.HOME_BLUEPRINT_OP_RETURN_CODE
 
 	if code == RETURN_CODE.SUCCESS then
@@ -727,7 +783,11 @@ function ClientPlayerHomelandComponent:showBlueprintNotice(code)
 		pg.global.showBubbleMessage(NoticeDef.HOME_ORNAMENT_NOT_EXIST)
 	elseif code == RETURN_CODE.ERROR_NOT_EDITABLE then
 		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_NOT_EDITABLE)
-	elseif code == RETURN_CODE.ERROR_ORNAMENT_COUNT_MAX then
+	elseif code == RETURN_CODE.ERROR_ORNAMENT_COUNT_MAX and detail then
+		local furniture = HomeObjectData[detail]
+
+		pg.global.showBubbleMessage(NoticeDef.HOME_BLUEPRINT_ERROR_ORNAMENT_COUNT_MAX, furniture and furniture.name)
+	elseif code == RETURN_CODE.ERROR_ORNAMENT_COUNT_MAX and detail == nil then
 		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_COUNT_MAX)
 	elseif code == RETURN_CODE.ERROR_ITEM_NOT_ENOUGH then
 		pg.global.showBubbleMessage(NoticeDef.HOME_BLUEPRINT_ERROR_ITEM_NOT_ENOUGH)
@@ -784,7 +844,9 @@ function ClientPlayerHomelandComponent:RPC_SC_HomeBlueprintOp(op, response)
 		if not response.flag then
 			self:showBlueprintNotice(response.code)
 		else
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_COMPOSE_CREATE_SUCCESS"))
+			local successText = response.blueprintKind == HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_CREATE_SUCCESS") or pg.getGameString("HOMELAND_PLAN_CREATE_SUCCESS")
+
+			pg.global.ui.tips:showTextTip(successText)
 
 			local blueprint = response.blueprint
 			local sourceType = HomeBlueprintConst.SOURCE_TYPE.UPLOADED
@@ -859,7 +921,7 @@ function ClientPlayerHomelandComponent:RPC_SC_HomeBlueprintOp(op, response)
 		if not response.flag then
 			self:showBlueprintNotice(response.code)
 		else
-			local successText = response.blueprintKind == HomeBlueprintConst.BLUEPRINT_KIND.PLAN and pg.getGameString("HOMELAND_PLAN_DELETE_SUCCESS") or pg.getGameString("HOMELAND_COMPOSE_DELETE_SUCCESS")
+			local successText = response.blueprintKind == HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_DELETE_SUCCESS") or pg.getGameString("HOMELAND_PLAN_DELETE_SUCCESS")
 
 			pg.global.ui.tips:showTextTip(successText)
 
@@ -931,7 +993,7 @@ function ClientPlayerHomelandComponent:RPC_SC_HomeBlueprintOp(op, response)
 		if not response.flag then
 			self:showBlueprintNotice(response.code)
 		else
-			local successText = response.blueprintKind == HomeBlueprintConst.BLUEPRINT_KIND.PLAN and pg.getGameString("HOMELAND_PLAN_DELETE_SUCCESS") or pg.getGameString("HOMELAND_COMPOSE_DELETE_SUCCESS")
+			local successText = response.blueprintKind == HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_DELETE_SUCCESS") or pg.getGameString("HOMELAND_PLAN_DELETE_SUCCESS")
 
 			pg.global.ui.tips:showTextTip(successText)
 
@@ -958,7 +1020,7 @@ function ClientPlayerHomelandComponent:RPC_SC_HomeBlueprintOp(op, response)
 		end
 	elseif op == "Build" then
 		if not response.flag then
-			self:showBlueprintNotice(response.code)
+			self:showBlueprintNotice(response.code, response.detail)
 		end
 
 		facade:sendMsgToUI(MessageName.HOMELAND_BLUEPRINT_BUILD_RESULT, response)
@@ -979,7 +1041,12 @@ function ClientPlayerHomelandComponent:RPC_SC_HomeBlueprintOp(op, response)
 	end
 end
 
-function ClientPlayerHomelandComponent:uploadHomeBlueprint(ornamentIdList, name, desc, coverImageKeys, size, blueprintKind, areaId, callback)
+function ClientPlayerHomelandComponent:uploadHomeBlueprint(ornamentIdList, name, desc, coverImageKeys, size, blueprintKind, areaId, callback, plotId, outOfBoundsOrnamentIds)
+	if blueprintKind ~= HomeBlueprintConst.BLUEPRINT_KIND.PLOT then
+		plotId = 0
+		outOfBoundsOrnamentIds = {}
+	end
+
 	local function localCallback(errorCode, detail)
 		local isSucc = errorCode == Const.HOME_BLUEPRINT_OP_RETURN_CODE.SUCCESS
 
@@ -992,7 +1059,7 @@ function ClientPlayerHomelandComponent:uploadHomeBlueprint(ornamentIdList, name,
 		end
 	end
 
-	self:serverMsg("RPC_CS_UploadHomeBlueprint", ornamentIdList, name, desc or "", coverImageKeys or {}, size, blueprintKind, areaId, localCallback)
+	self:serverMsg("RPC_CS_UploadHomeBlueprint", ornamentIdList, name, desc or "", coverImageKeys or {}, size, blueprintKind, areaId, plotId, outOfBoundsOrnamentIds, localCallback)
 end
 
 function ClientPlayerHomelandComponent:updateUploadedHomeBlueprint(code, name, desc, coverImageKeys, blueprintKind, callback)
@@ -1082,7 +1149,7 @@ function ClientPlayerHomelandComponent:buildHomeBlueprintWallHoleData(blueprintD
 	return WallHoleDataUtils.buildChanges(self.space.ornament, self.space.ornamentExtraData, HomeObjectData, updates, buildExtraData.attachData)
 end
 
-function ClientPlayerHomelandComponent:buildHomeBlueprint(sourceType, blueprintId, targetPos3, targetYawAngle, areaId, callback, blueprintData)
+function ClientPlayerHomelandComponent:buildHomeBlueprint(sourceType, blueprintId, targetPos3, targetYawAngle, areaId, callback, blueprintData, targetPlotId)
 	local function localCallback(errorCode, detail)
 		local isSucc = errorCode == Const.HOME_BLUEPRINT_OP_RETURN_CODE.SUCCESS
 
@@ -1101,7 +1168,7 @@ function ClientPlayerHomelandComponent:buildHomeBlueprint(sourceType, blueprintI
 		wallHoleData = self:buildHomeBlueprintWallHoleData(blueprintData, targetPos3, targetYawAngle or 0, areaId)
 	end
 
-	self:serverMsg("RPC_CS_BuildHomeBlueprint", sourceType, blueprintId, targetPos3, targetYawAngle or 0, areaId, wallHoleData, localCallback)
+	self:serverMsg("RPC_CS_BuildHomeBlueprint", sourceType, blueprintId, targetPos3, targetYawAngle or 0, areaId, wallHoleData, targetPlotId or 0, localCallback)
 end
 
 function ClientPlayerHomelandComponent:getHomeBlueprintTabList(sourceType, offset, limit, blueprintKind, callback)
@@ -1113,7 +1180,7 @@ function ClientPlayerHomelandComponent:getHomeBlueprintTabList(sourceType, offse
 		local allList = HomeBlueprintUtils.buildSystemBlueprintData(SystemHomeBlueprintBaseData)
 		local list = {}
 
-		for _, blueprint in ipairs(allList) do
+		for _, blueprint in pairs(allList) do
 			if blueprint.blueprintKind == blueprintKind then
 				blueprint.sourceType = sourceType
 
@@ -1121,6 +1188,9 @@ function ClientPlayerHomelandComponent:getHomeBlueprintTabList(sourceType, offse
 			end
 		end
 
+		table.sort(list, function(a, b)
+			return a._id < b._id
+		end)
 		self:setHomeBlueprintCacheList(sourceType, blueprintKind, list)
 
 		if callback then
@@ -1178,6 +1248,16 @@ function ClientPlayerHomelandComponent:getHomeBlueprintCachedList(sourceType, bl
 	end
 
 	if sourceType ~= HomeBlueprintConst.SOURCE_TYPE.SYSTEM then
+		for _, blueprint in ipairs(cacheInfo) do
+			if blueprint.name then
+				blueprint.name = ClientTextUtils.removeRichText(blueprint.name)
+			end
+
+			if blueprint.desc then
+				blueprint.desc = ClientTextUtils.removeRichText(blueprint.desc)
+			end
+		end
+
 		return cacheInfo
 	end
 

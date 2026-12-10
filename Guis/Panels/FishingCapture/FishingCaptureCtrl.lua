@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapture\\FishingCaptureCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("FishingCaptureCtrl")
 local Class = require("Core.Framework.Class")
@@ -18,8 +18,8 @@ local lume = require("Core.Common.lume")
 local FishingCaptureCtrl = Class.LightClass("FishingCaptureCtrl", UICtrl)
 
 FishingCaptureCtrl.MODE = {
-	SINGLE = 1,
-	MULTI = 2
+	MULTI = 2,
+	SINGLE = 1
 }
 FishingCaptureCtrl.messages = {
 	[MessageName.SHOP_ON_BUY_ITEMS] = {
@@ -37,7 +37,7 @@ function FishingCaptureCtrl:onCreate(info)
 end
 
 function FishingCaptureCtrl:addListener()
-	self:bindCloseButton()
+	self:bindCloseButton(self.view.btnBackUButton)
 
 	function self.view.btnConfirmUButton.luaClick()
 		self:onBtnEnterClick()
@@ -82,7 +82,7 @@ function FishingCaptureCtrl:onHide()
 end
 
 function FishingCaptureCtrl:onDestroy()
-	self.loadingEntranceBackgroundType = nil
+	self.loadingEntranceBackgroundUrl = nil
 
 	UICtrl.onDestroy(self)
 end
@@ -114,7 +114,9 @@ function FishingCaptureCtrl:refreshEntranceBackground()
 		return
 	end
 
-	if container:CheckURLLoaded() then
+	local url = self.model:getEntranceBackgroundUrl(container.defaultUrl)
+
+	if container:CheckURLLoaded(url) then
 		if entranceType == FishingCaptureConst.EntranceType.Final then
 			self:refreshBossInfo(container.content)
 		end
@@ -122,22 +124,20 @@ function FishingCaptureCtrl:refreshEntranceBackground()
 		return
 	end
 
-	if self.loadingEntranceBackgroundType == entranceType then
+	if self.loadingEntranceBackgroundUrl == url then
 		return
 	end
 
-	self.loadingEntranceBackgroundType = entranceType
+	self.loadingEntranceBackgroundUrl = url
 
-	container:LoadDefaultUrlManually(function(content)
-		if self.loadingEntranceBackgroundType == entranceType then
-			self.loadingEntranceBackgroundType = nil
-		end
-
-		if self.model:getEntranceType() ~= entranceType then
+	container:SetUrlWithCallback(url, function(content)
+		if self.loadingEntranceBackgroundUrl ~= url then
 			return
 		end
 
-		if entranceType == FishingCaptureConst.EntranceType.Final then
+		self.loadingEntranceBackgroundUrl = nil
+
+		if content and self.model:getEntranceType() == entranceType and entranceType == FishingCaptureConst.EntranceType.Final then
 			self:refreshBossInfo(content)
 		end
 	end)
@@ -244,6 +244,12 @@ function FishingCaptureCtrl:refreshBossInfo(bossCatchModeUWidget)
 end
 
 function FishingCaptureCtrl:_refreshActivityCountDown()
+	self.view.countDownULayoutBox:SetActive(not self.model.returnPhase)
+
+	if self.model.returnPhase then
+		return
+	end
+
 	local endTime = self.model:getActivityEndTime()
 	local nowTime = Time.secondCache or 0
 	local leftSecond = endTime - nowTime
@@ -336,7 +342,7 @@ function FishingCaptureCtrl:onBtnEnterClick()
 		if noticeId ~= NoticeDef.SUCCESS then
 			pg.global.showBubbleMessageById(noticeId, noticeArgs)
 		end
-	end)
+	end, self.model.returnPhase, self.model.npcGlobalId)
 end
 
 function FishingCaptureCtrl:openWeeklyChestCostConfirm(costItemId, costItemNum)

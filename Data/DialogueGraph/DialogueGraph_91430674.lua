@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91430674.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91430674.lua
 
 return {
 	schema = 1,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,14 +36,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
@@ -51,8 +51,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				cameraMovementTypeVInput = 2,
 				fovVInput = 30,
+				cameraMovementTypeVInput = 2,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -71,19 +71,19 @@ return {
 			},
 			valueIn = {
 				dofTargetVInput = {
-					nodeId = 7,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 7
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 310,
 				fStop = 8,
 				cameraId = 91460906,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 310
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -91,14 +91,14 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				},
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -114,8 +114,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -123,8 +123,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendTimeVInput = 30,
 				fovVInput = 30,
+				blendTimeVInput = 30,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -143,19 +143,19 @@ return {
 			},
 			valueIn = {
 				dofTargetVInput = {
-					nodeId = 7,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 7
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91460915,
 				visualizeDOF = false,
 				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false,
-				focalDistance = 200
+				sensorWidth = 360
 			},
 			flowIn = {
 				In = 0
@@ -177,13 +177,12 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					nodeId = 8,
-					portId = "EntityID"
+					portId = "EntityID",
+					nodeId = 8
 				}
 			},
 			fields = {
 				setPosition = true,
-				reset = false,
 				setRotation = true
 			},
 			flowIn = {

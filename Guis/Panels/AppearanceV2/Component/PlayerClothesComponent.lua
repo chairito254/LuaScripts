@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerClothesComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerClothesComponent.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -523,13 +523,20 @@ function PlayerClothesComponent:refreshSlotList()
 
 	self.slotOptionComponent.slotUList:RefreshElement(0)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
-		local clothesId = entity:getAppearanceConfigId(partId)
-		local index = partId - 10
+	for index = 1, self.slotOptionComponent.slotUList.itemCount - 1 do
 		local data = self.slotOptionComponent.slotUList:GetData(index)
+		local partId = data.slotId
+		local clothesId = entity:getAppearanceConfigId(partId, false)
 
-		if clothesId == 0 or not LuaUIUtils.isClothesBelongToSlot(clothesId, partId) then
-			data.state = LuaUIUtils.SLOT_STATE.EMPTY
+		data.state = LuaUIUtils.getClothesSlotState(partId, clothesId)
+
+		local pointData = AppearancePointData[partId]
+		local locked = data.state == LuaUIUtils.SLOT_STATE.LOCKED
+
+		data.costItemId = locked and pointData.costType or nil
+		data.costNum = locked and pointData.costNum or nil
+
+		if data.state ~= LuaUIUtils.SLOT_STATE.HAVE then
 			data.clothesId = 0
 			data.icon = nil
 			data.quality = nil
@@ -759,7 +766,7 @@ function PlayerClothesComponent:refreshClothes(isPreview)
 
 	appearanceCustomizationComponent.formModelComponent:prune(AppearanceData)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = entity:getAppearanceConfigId(partId, true, true)
 		local data = AppearanceData[clothesId]
 		local resource = data and appearanceCustomizationComponent.formModelComponent:resolveResource(clothesId, data)
@@ -801,6 +808,7 @@ function PlayerClothesComponent:getShowAnimKey(clothesId, slotId)
 	end
 
 	slotId = slotId == AppearancePointEnum.Shoes and AppearancePointEnum.Socks or slotId
+	slotId = slotId == AppearancePointEnum.Cloak and AppearancePointEnum.Coat or slotId
 
 	local pointName = AppearancePointData[slotId] and AppearancePointData[slotId].name or "Coat"
 
@@ -923,7 +931,7 @@ function PlayerClothesComponent:unEquipSuit(suitId, isPreview)
 	local appearanceList = suitData.appearanceList or {}
 
 	if isPreview then
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			entity:cancelCustomShowPreview(partId)
 		end
 	else
@@ -946,7 +954,7 @@ function PlayerClothesComponent:isSuitPreview()
 		return false
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local previewId = entity:getAppearanceConfigId(partId, true, true) or 0
 		local equippedId = entity:getAppearanceConfigId(partId, false, true) or 0
 
@@ -974,7 +982,7 @@ function PlayerClothesComponent:equipSuit(suitId, isPreview, onComplete)
 	local appearanceList = suitData.appearanceList or {}
 
 	if isPreview then
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			entity:cancelCustomShowPreview(partId, true)
 		end
 
@@ -982,7 +990,7 @@ function PlayerClothesComponent:equipSuit(suitId, isPreview, onComplete)
 			entity:setCustomShowPreview(clothesId, true)
 		end
 	else
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			entity:cancelCustomShowPreview(partId)
 			entity:cancelCustomShow(partId, true)
 		end
@@ -1117,7 +1125,7 @@ end
 function PlayerClothesComponent:refreshPresetPartList(suitId, selectSlotId)
 	local partList = {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for _, slotId in ipairs(AvatarUtils.CLOTHES_SLOT_ORDER) do
 		local suitData = AppearanceSuitData[suitId] or {}
 		local clotheList = suitData.appearanceList or {}
 

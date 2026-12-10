@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\TeamRoomCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\TeamRoomCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
@@ -7,6 +7,7 @@ local UICtrl = require("Guis.UICtrl")
 local HotkeyConst = require("Const.HotkeyConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local logger = require("Core.Log.LoggerManager").getLogger("TeamRoomCtrl")
 local TeamRoomCtrl = Class.LightClass("TeamRoomCtrl", UICtrl)
 local PlayerSkillData = require("Data.player_skill_data")
@@ -47,6 +48,10 @@ TeamRoomCtrl.messages = {
 	},
 	[MessageName.MODIFY_PET_FORMATION] = {
 		"onPetFormationUpdate",
+		true
+	},
+	[MessageName.QUICK_LINK_FORMATION_REQUEST_FINISHED] = {
+		"onQuickLinkFormationRequestFinished",
 		true
 	},
 	[MessageName.WORLD_RACE_TRACK_PET_LIST_CHANGED] = {
@@ -101,7 +106,7 @@ function TeamRoomCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 	self:refreshTeamRoomTitle()
 
-	self.bossRushRoom = pg.space:isBossRushEnv() and not BossRushUtils.isInBossRushBattleLevel()
+	self.bossRushRoom = pg.space and pg.space:isBossRushEnv() and not BossRushUtils.isInBossRushBattleLevel()
 	self.view.widget.visibility = CS.XGUI.EVisibility.Visible
 	self.petInfoEles = {}
 	self.oldPetInfoLists = {}
@@ -116,7 +121,6 @@ function TeamRoomCtrl:onCreate(info)
 
 	self.model:setDungeonInfo(self.dungeonId, self.difficultLv)
 	self:bind3DUI()
-	self:initTeamRoomFrameComponents()
 	self:initGrabEggsEquipComponent()
 	self:initBossRushComponent()
 	self:initView()
@@ -153,7 +157,7 @@ function TeamRoomCtrl:addListener()
 		end
 	end
 
-	self:bindCloseButton()
+	self:bindCloseButton(self.view.btnBackUButton)
 
 	function self.view.btnReleaseUButton2.luaClick()
 		pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), pg.getGameString("LEAVE_TEAM_TIP"), function()
@@ -247,47 +251,27 @@ end
 
 function TeamRoomCtrl:initTeamRoomFrameComponents(isRetry)
 	local view = self.view
-	local frameContainer = view.teamRoomFrameUContainer
-	local needsAsyncLoad = IsNil(frameContainer.content)
+	local frameContainer = view and view.teamRoomFrameUContainer
 
-	if needsAsyncLoad then
-		frameContainer.forceSyncLoad = false
+	if not view or view._destroyed or self:checkUIClosing() or IsNil(frameContainer) or self.teamRoomFrameLoading or self.teamRoomFrameContent then
+		return
 	end
 
 	view.retryTeamRoomFrame = nil
+	self.teamRoomFrameLoading = true
 
-	frameContainer:LoadDefaultUrlManually(function(content)
-		if self.view ~= view or self:checkUIClosing() then
-			return
-		end
+	UIContainerAsyncUtils.load(frameContainer, nil, function()
+		return self.view == view and not view._destroyed and not self:checkUIClosing() and view.teamRoomFrameUContainer == frameContainer and self.teamRoomFrameLoading
+	end, function(content)
+		self.teamRoomFrameLoading = false
 
-		if IsNil(content) then
-			logger:warn("TeamRoom frame load returned no content")
-
-			if isRetry then
-				view.retryTeamRoomFrame = true
-			else
-				self:startTimer(function()
-					if self.view ~= view or self:checkUIClosing() then
-						return
-					end
-
-					if self:checkUIVisible() then
-						self:initTeamRoomFrameComponents(true)
-					else
-						view.retryTeamRoomFrame = true
-					end
-				end, 0.2)
-			end
-
-			return
-		end
-
-		if needsAsyncLoad and not self:checkUIVisible() then
+		if not self:checkUIVisible() then
 			view.retryTeamRoomFrame = true
 
 			return
 		end
+
+		self.teamRoomFrameContent = content
 
 		local objectReference = content:GetComponent("ObjectReference")
 
@@ -308,6 +292,24 @@ function TeamRoomCtrl:initTeamRoomFrameComponents(isRetry)
 		end
 
 		self:refreshTeamRoomFrameState()
+	end, function()
+		self.teamRoomFrameLoading = false
+
+		if isRetry then
+			view.retryTeamRoomFrame = true
+		else
+			self:startTimer(function()
+				if self.view ~= view or view._destroyed or self:checkUIClosing() then
+					return
+				end
+
+				if self:checkUIVisible() then
+					self:initTeamRoomFrameComponents(true)
+				else
+					view.retryTeamRoomFrame = true
+				end
+			end, 0.2)
+		end
 	end)
 end
 
@@ -488,13 +490,19 @@ function TeamRoomCtrl:refreshTeamRoomSocialComponent()
 end
 
 function TeamRoomCtrl:runWithInterceptConfirm(isCaptain, callback)
+	if not self.interceptTipCmp then
+		return
+	end
+
+	local view = self.view
+
 	local function confirmCallback()
-		if self.view then
+		if self.view == view and not self:checkUIClosing() then
 			callback()
 		end
 	end
 
-	if self.interceptTipCmp and self.interceptTipCmp:tryShowConfirm(isCaptain, confirmCallback) then
+	if self.interceptTipCmp:tryShowConfirm(isCaptain, confirmCallback) then
 		return
 	end
 
@@ -509,7 +517,7 @@ function TeamRoomCtrl:initView()
 	function self.view.skillListUList.luaRenderItem(button, index, data)
 		local icon = AbilityParamData[data.abilityId].icon
 
-		button:GetChild("IconSkill"):GetComponent("UImage").url = icon
+		button:GetComponent("ObjectReference"):GetRefValue("iconSkillUImage").url = icon
 	end
 
 	function self.view.btnConfirmUButton.luaClick()
@@ -656,9 +664,9 @@ function TeamRoomCtrl:openFocusedPreEquip()
 	end
 
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+		isDelayShowBlur = true,
 		onePlusThreeMode = true,
 		tab = 1,
-		isDelayShowBlur = true,
 		isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 		closeAction = function()
 			return
@@ -804,7 +812,7 @@ function TeamRoomCtrl:renderPlayer(button, idx, data)
 	function skillInfoList.luaRenderItem(button, index, data)
 		local icon = AbilityParamData[data.abilityId].icon
 
-		button:GetChild("IconSkill"):GetComponent("UImage").url = icon
+		button:GetComponent("ObjectReference"):GetRefValue("iconSkillUImage").url = icon
 
 		button:TryChangePage("Equiped", data.equiped and 0 or 1)
 	end
@@ -952,7 +960,7 @@ function TeamRoomCtrl:refreshBtnState()
 	elseif isTeamLeader then
 		self.view.btnConfirmUButton:TryChangePage("button", pg.me:isAllPrepare() and not warehouseSpaceInsufficient and 0 or 4)
 
-		local canChallenge = pg.me:isAllPrepare() and not warehouseSpaceInsufficient
+		local canChallenge = self.interceptTipCmp ~= nil and pg.me:isAllPrepare() and not warehouseSpaceInsufficient
 
 		self.view.btnConfirmUButton.visualInteractable = canChallenge
 
@@ -967,7 +975,7 @@ function TeamRoomCtrl:refreshBtnState()
 		self.view.btnCancelUButton:SetActive(isSelfPrepare)
 		self.view.btnConfirmUButton:TryChangePage("button", warehouseSpaceInsufficient and 4 or 0)
 
-		self.view.btnConfirmUButton.visualInteractable = not warehouseSpaceInsufficient
+		self.view.btnConfirmUButton.visualInteractable = self.interceptTipCmp ~= nil and not warehouseSpaceInsufficient
 
 		ClientTextUtils.setText(self.view.btnConfirmUText, pg.getGameString("TEAM_READY"))
 		ClientTextUtils.setText(self.view.btnCancelUText, pg.getGameString("TEAM_CANCEL_READY"))
@@ -1040,6 +1048,12 @@ function TeamRoomCtrl:onWorldRaceTrackPetListChanged()
 	end
 end
 
+function TeamRoomCtrl:onQuickLinkFormationRequestFinished()
+	if self.uiScene and not self:isBossRushRoom() and not self:checkUIClosing() then
+		self:refreshTeamInfo()
+	end
+end
+
 function TeamRoomCtrl:onPetFormationUpdate()
 	if self:isBossRushRoom() then
 		return
@@ -1101,14 +1115,16 @@ function TeamRoomCtrl:refreshTeamInfo()
 		if self:isBossRushRoom() then
 			self.dungeonSceneId = Const.BossRushSceneId
 		else
-			self.dungeonSceneId = pg.me:getCurTeamInfo().dungeonSceneId
+			self.dungeonSceneId = self.dungeonId or pg.me:getCurTeamInfo().dungeonSceneId
 		end
 
 		dungeonSceneId = self.dungeonSceneId
 		self.dungeonConfig = self.model:getDungeonConfig(dungeonSceneId)
 	end
 
-	self.model:setDungeonInfo(dungeonSceneId or 0, pg.me:getCurTeamInfo().hardLv or 0)
+	local hardLv = not matching and self.difficultLv or pg.me:getCurTeamInfo().hardLv
+
+	self.model:setDungeonInfo(dungeonSceneId or 0, hardLv or 0)
 
 	local teamInfo = self:getTeamInfo()
 
@@ -1185,9 +1201,9 @@ function TeamRoomCtrl:renderPreEquipPlayer(button, idx, data)
 
 	function data.switchPetsFunc()
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+			isDelayShowBlur = true,
 			onePlusThreeMode = true,
 			tab = 1,
-			isDelayShowBlur = true,
 			isPvp = Utils.getPvpMatchMode() == Const.PvpMatchMode.Double,
 			closeAction = function()
 				return
@@ -1303,6 +1319,9 @@ function TeamRoomCtrl:refreshTeamMembers()
 end
 
 function TeamRoomCtrl:onDestroy()
+	self:onHide()
+
+	self.teamRoomFrameContent = nil
 	self.oldPetInfoLists = {}
 	self.oldPrepareInfos = {}
 	self.oldSkillInfoLists = {}
@@ -1322,11 +1341,15 @@ function TeamRoomCtrl:onOpen(info)
 end
 
 function TeamRoomCtrl:onShow()
-	return
+	self:initTeamRoomFrameComponents()
 end
 
 function TeamRoomCtrl:onHide()
-	return
+	if self.teamRoomFrameLoading then
+		self.teamRoomFrameLoading = false
+
+		UIContainerAsyncUtils.hide(self.view and self.view.teamRoomFrameUContainer)
+	end
 end
 
 function TeamRoomCtrl:onVisibleChange(visible)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpExchange\\BpExchangeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BpExchange\\BpExchangeCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BpExchangeCtrl")
 local MessageName = require("Const.MessageName")
@@ -484,10 +484,10 @@ function BpExchangeCtrl:_refreshPlayerPanel(data)
 	end
 
 	if view.playerNameUBaseText then
-		ClientTextUtils.setText(view.playerNameUBaseText, pg.me.nickname or "")
+		ClientTextUtils.setText(view.playerNameUBaseText, ClientTextUtils.removeRichText(pg.me.nickname))
 	end
 
-	local sig = pg.me.showSignature or ""
+	local sig = ClientTextUtils.removeRichText(pg.me.showSignature)
 
 	if view.playerSignUBaseText then
 		ClientTextUtils.setText(view.playerSignUBaseText, sig == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or sig)

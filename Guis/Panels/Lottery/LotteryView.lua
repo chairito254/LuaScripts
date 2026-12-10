@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\LotteryView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\LotteryView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("LotteryView")
 local Class = require("Core.Framework.Class")
@@ -36,6 +36,7 @@ function LotteryView:findObjects()
 	self.maskLeftUImage = objectReference:GetRefValue("maskLeftUImage")
 	self.maskRightUImage = objectReference:GetRefValue("maskRightUImage")
 	self.celestialUContainer = objectReference:GetRefValue("celestialUContainer")
+	self.ChristmasUContainer = objectReference:GetRefValue("ChristmasUContainer")
 	self.videoUContainer = objectReference:GetRefValue("videoUContainer")
 end
 
@@ -113,18 +114,59 @@ function LotteryView:setAllUIHidden(hidden)
 	self.rootUComponent:TryChangePage("Display", hidden == true and 1 or 0)
 end
 
-function LotteryView:setSceneBlackScreenVisible(visible, loadingUI, sceneRes)
+function LotteryView:setSceneBlackScreenVisible(visible, loadingUI, sceneRes, onHidden, showImmediately, onHideStarted)
 	if visible then
 		self:_setLegacySceneBlackScreenVisible(true)
 	end
 
+	local showWidget
+
+	if visible and NotNil(self.loadingUContainer) then
+		if showImmediately and IsNil(self.entranceLoadingBackdrop) then
+			local backdrop = CS.UnityEngine.GameObject("EntranceLoadingBackdrop", typeof(CS.UnityEngine.RectTransform))
+
+			backdrop.layer = self.loadingUContainer.gameObject.layer
+
+			local rect = backdrop.transform
+
+			rect:SetParent(self.loadingUContainer.transform, false)
+			rect:SetAsFirstSibling()
+
+			rect.anchorMin = Vector2.zero
+			rect.anchorMax = Vector2.one
+			rect.offsetMin = Vector2.zero
+			rect.offsetMax = Vector2.zero
+
+			local group = backdrop:AddComponent(typeof(CS.UnityEngine.CanvasGroup))
+
+			group.blocksRaycasts = false
+			self.entranceLoadingBackdrop = backdrop:AddComponent(typeof(CS.UnityEngine.UI.Image))
+			self.entranceLoadingBackdrop.color = CS.UnityEngine.Color.black
+		end
+
+		if NotNil(self.entranceLoadingBackdrop) then
+			self.entranceLoadingBackdrop.enabled = showImmediately == true
+		end
+
+		if showImmediately then
+			function showWidget(widget)
+				widget.renderOpacity = 1
+				self.entranceLoadingBackdrop.enabled = false
+			end
+		end
+	end
+
 	ClientCashShopUtils.setLotteryLoadingVisible(self, visible, loadingUI, function()
 		self:_setLegacySceneBlackScreenVisible(false)
+
+		if onHidden then
+			onHidden()
+		end
 	end, sceneRes, function()
 		if NotNil(self.vXBlackScreenUWidget) then
 			self.vXBlackScreenUWidget:SetActive(false)
 		end
-	end)
+	end, onHideStarted, showWidget)
 end
 
 function LotteryView:_setLegacySceneBlackScreenVisible(visible)

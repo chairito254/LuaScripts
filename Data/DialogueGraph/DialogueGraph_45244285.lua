@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_45244285.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_45244285.lua
 
 return {
 	schema = 1,
@@ -27,9 +27,9 @@ return {
 		}
 	},
 	blackboard = {
-		choice1 = 0,
-		B = 2,
 		A = 1,
-		choice2 = 0
+		choice2 = 0,
+		choice1 = 0,
+		B = 2
 	}
 }

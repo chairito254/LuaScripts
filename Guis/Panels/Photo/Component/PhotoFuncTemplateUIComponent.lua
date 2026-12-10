@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncTemplateUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncTemplateUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncTemplateUIComponent")
 local Class = require("Core.Framework.Class")
@@ -13,10 +13,10 @@ local Const = require("Common.Const.Const")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
 local TrackId = 8469778076
 local TemplateType = {
+	Official = 1,
 	Saved = 4,
 	Liked = 3,
-	Hot = 2,
-	Official = 1
+	Hot = 2
 }
 local TabConfig = {
 	{
@@ -37,11 +37,11 @@ local TabConfig = {
 	}
 }
 local OptionType = {
+	Details = 2,
+	Track = 1,
 	Delete = 5,
 	Download = 4,
-	CopyCode = 3,
-	Details = 2,
-	Track = 1
+	CopyCode = 3
 }
 local OptionConfig = {
 	[OptionType.Track] = {
@@ -106,11 +106,34 @@ function PhotoFuncTemplateUIComponent:findObjects()
 end
 
 function PhotoFuncTemplateUIComponent:initView()
+	self.presetImgKeyByButton = {}
+
 	self:initTemplate()
+end
+
+function PhotoFuncTemplateUIComponent:releasePresetImgRefs()
+	for _, imgKey in pairs(self.presetImgKeyByButton or {}) do
+		self.model:releasePresetImg(imgKey)
+	end
+
+	self.presetImgKeyByButton = {}
+end
+
+function PhotoFuncTemplateUIComponent:releasePresetImgRefByButton(button)
+	local imgKey = self.presetImgKeyByButton[button]
+
+	if not imgKey then
+		return
+	end
+
+	self.model:releasePresetImg(imgKey)
+
+	self.presetImgKeyByButton[button] = nil
 end
 
 function PhotoFuncTemplateUIComponent:onDestroy()
 	self:refreshConsoleBarState(false)
+	self:releasePresetImgRefs()
 
 	for k, v in ipairs(TabConfig) do
 		v.selected = nil
@@ -163,7 +186,13 @@ function PhotoFuncTemplateUIComponent:initTemplate()
 		PhotographyStudioUtils.bindTabEnterFirstItem(button, self.listSecondUList)
 	end
 
+	function self.listSecondUList.luaSetToPool(button)
+		self:releasePresetImgRefByButton(button)
+	end
+
 	function self.listSecondUList.luaRenderItem(button, index, data)
+		self:releasePresetImgRefByButton(button)
+
 		local objectReference = button:GetComponent("ObjectReference")
 		local btnFavoriteUButton = objectReference:GetRefValue("btnFavoriteUButton")
 		local iconUImage = objectReference:GetRefValue("iconUImage")
@@ -179,20 +208,24 @@ function PhotoFuncTemplateUIComponent:initTemplate()
 		local id = data.id
 
 		button.isSelected = self.useTemplateId == id
+		iconUImage.url = ""
 
 		if data.icon then
 			iconUImage.sprite = data.icon
 		elseif data.imgKey then
-			iconUImage.url = ""
+			local imgKey = data.imgKey
 
-			self.model:queryPresetImg(data.imgKey, function(sprite, id)
-				if id == data.id then
+			self.presetImgKeyByButton[button] = imgKey
+
+			self.model:queryPresetImg(imgKey, function(sprite, id)
+				if button.dataFromUList == data and id == data.id and data.imgKey == imgKey then
 					iconUImage.sprite = sprite
 				end
-			end, data.id)
+			end, data.id, self.model.PRESET_IMG_CACHE_POLICY.LRU)
+		elseif data.picUrl then
+			iconUImage:SetUrlWithCallback(data.picUrl, nil)
 		else
-			iconUImage.url = ""
-			iconUImage.url = data.preset.icon
+			iconUImage:SetUrlWithCallback(data.preset.icon, nil)
 		end
 
 		if data.title == nil or data.title == "" then
@@ -404,16 +437,16 @@ function PhotoFuncTemplateUIComponent:useTemplate(data)
 	end
 
 	if self.model:isArriveTrackPos(data.preset.sceneId, pos.x, pos.y, pos.z) then
-		local curPos = pg.me:getPosition()
-
-		if Vector3.Distance(curPos, Vector3(pos.x, pos.y, pos.z)) < 6 then
+		if pg.me:isControllingPet() then
 			applyTemplate()
 
 			return
 		end
 
-		pg.me:pawnAutoPathFinding(Vector3(pos.x, pos.y, pos.z), function()
-			applyTemplate()
+		pg.me:pawnAutoPathFinding(Vector3(pos.x, pos.y, pos.z), function(arrived)
+			if arrived then
+				applyTemplate()
+			end
 		end, AutoPathFindUtils.PathFindType.Voxel)
 	else
 		pg.global.showBubbleMessageRaw(pg.getGameString("PHOTO_TEMPLATE_POS"))

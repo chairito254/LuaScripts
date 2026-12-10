@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\PSServerConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\PSServerConst.lua
 
 local PSServerConst = {}
 
@@ -6,8 +6,8 @@ PSServerConst.AUTO_SELECT_SERVER_DEFAULT_ENABLED = RemoteConfigEnablePSAutoSelec
 PSServerConst.autoSelectServerEnabled = PSServerConst.AUTO_SELECT_SERVER_DEFAULT_ENABLED
 PSServerConst.SERVER_REGION = {
 	APAC = "AP",
-	AMERICA = "NA",
-	EUROPE = "EU"
+	EUROPE = "EU",
+	AMERICA = "NA"
 }
 
 local COUNTRY_CODES_BY_REGION = {

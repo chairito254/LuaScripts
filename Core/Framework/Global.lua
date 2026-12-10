@@ -1,22 +1,22 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Global.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Framework\\Global.lua
 
 local _GlobalNames = {}
 local _SystemUsedNames = {
-	pb = 1,
-	bson = 1,
-	cmsgpack = 1,
-	lfs = 1,
-	aoi = 1,
-	phonestcore = 1,
-	socket = 1,
-	libplua = 1,
-	tcmalloc_debug = 1,
 	bit = 1,
+	socket = 1,
+	phonestcore = 1,
+	tcmalloc_debug = 1,
+	libplua = 1,
 	zlib = 1,
 	md5 = 1,
 	crontable = 1,
 	lua_script_ptr = 1,
-	memory = 1
+	memory = 1,
+	pb = 1,
+	bson = 1,
+	cmsgpack = 1,
+	lfs = 1,
+	aoi = 1
 }
 
 local function __innerDeclare(name, defaultValue, override)

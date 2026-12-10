@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MiniMapV2UIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MiniMapV2UIComponent.lua
 
 local UIConst = require("Const.UIConst")
 local Mathf = require("Common.Math.Mathf")
@@ -7,12 +7,14 @@ local SceneData = require("Data.scene_data")
 local MapLineData = require("Data.map_line_config_data")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local MapMarkerPool = require("Guis.Panels.HudV2.BaseComponent.Minimap.MapMarkerPool")
 local MapUtils = require("Guis.Utils.MapUtils")
+local GrabEggMapMarkUtils = require("GameApp.GrabEgg.GrabEggMapMarkUtils")
 local Utils = require("Common.Utils.Utils")
 local SCALE_MINI_MAP_TWEEN_ID = "scaleMiniMap"
 local MiniMapV2UIComponent = Class.LightClass("MiniMapV2UIComponent", HudBaseComponent)
@@ -26,10 +28,11 @@ local Time = require("Core.Common.Time")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local MinimapGrabEggAreaComponent = require("Guis.Panels.HudV2.BaseComponent.Minimap.MinimapGrabEggAreaComponent")
 local MinimapDynamicMarkComponent = require("Guis.Panels.HudV2.BaseComponent.Minimap.MinimapDynamicMarkComponent")
+local MinimapEbbTideComponent = require("Guis.Panels.HudV2.BaseComponent.Minimap.MinimapEbbTideComponent")
 local MapMarkPrefabPoolManager = require("Guis.Utils.MapMarkPrefabPoolManager")
 local MapHelper = require("GameApp.Map.MapHelper")
 local MapAirWallHelper = require("GameApp.Map.MapAirWallHelper")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local DEFAULT_MINIMAP_SCALE_FACTOR = 1
 local FACTOR_IN_SCALE_AREA = 5
 local MAP_MARK_QUEST = Const.MAP_MARK_QUEST
@@ -65,6 +68,10 @@ MiniMapV2UIComponent.messages = {
 	},
 	[MessageName.TEAM_MARK_CHANGE] = {
 		"onTeamMarkChange",
+		true
+	},
+	[MessageName.TEAM_PLAYER_STATE_CHANGED] = {
+		"onTeamPlayerStateChanged",
 		true
 	},
 	[MessageName.TEAM_MARK_TRACK_CHANGE] = {
@@ -123,6 +130,8 @@ MiniMapV2UIComponent.messages = {
 
 function MiniMapV2UIComponent:onCtor()
 	self.forceHidePlayerArrow = false
+	self.disableOpenMap = false
+	self.guideRequestVersion = 0
 	self._markerLayers = {}
 	self._markerPoolMap = {}
 	self._trackMarkerPoolArray = {}
@@ -166,7 +175,7 @@ function MiniMapV2UIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.miniMapContainerUContainer = objectReference:GetRefValue("miniMapContainerUContainer")
-	self.miniMapUComponent = objectReference:GetRefValue("miniMapUComponent")
+	self.mapMaskTransform = objectReference:GetRefValue("mapMaskTransform")
 	self.playerArrowTransform = objectReference:GetRefValue("playerArrowTransform")
 	self.lightArrowTransform = objectReference:GetRefValue("lightArrowTransform")
 	self.uINodeMiniMapTransform = objectReference:GetRefValue("uINodeMiniMapTransform")
@@ -174,14 +183,13 @@ function MiniMapV2UIComponent:findObjects()
 	self.buttonUButton = objectReference:GetRefValue("buttonUButton")
 	self.serverUWidget = objectReference:GetRefValue("serverUWidget")
 	self.branchLine = objectReference:GetRefValue("branchLine")
-	self.textTextPlus = objectReference:GetRefValue("textTextPlus")
-	self.guideAnimation = objectReference:GetRefValue("guideAnimation")
-	self.buttonArrowUButton = objectReference:GetRefValue("buttonArrowUButton")
+	self.guideUContainer = objectReference:GetRefValue("guideUContainer")
+	self.warningUImage = objectReference:GetRefValue("warningUImage")
 	self.weatherIconTransform = objectReference:GetRefValue("weatherIconTransform")
-	self.guideWeatherIconTransform = objectReference:GetRefValue("guideWeatherIconTransform")
 	self.buttonWeatherUButton = objectReference:GetRefValue("buttonWeatherUButton")
 	self.btnQuitUButton = objectReference:GetRefValue("btnQuitUButton")
 	self.countDown = objectReference:GetRefValue("countDown")
+	self.crystalTimeContainer = objectReference:GetRefValue("crystalTimeContainer")
 end
 
 function MiniMapV2UIComponent:GetLayer(priority)
@@ -242,19 +250,140 @@ function MiniMapV2UIComponent:showWeatherTips(index)
 				tipsText = pg.getFormatText(tipsText, ClientTextUtils.getLocalizationText(MapBlockConfigData[blockAreaId].areaName))
 			end
 
-			ClientTextUtils.setText(self.textTextPlus, tipsText)
-			self.miniMapUComponent:TryChangePage("Prompt", 1)
-			UIUtils.PlayAnimation(self.guideAnimation, "UI_Node_MiniMap_Guide_Prompt")
-			self.ctrl:startTimer(function()
-				UIUtils.PlayAnimation(self.guideAnimation, "UI_Node_MiniMap_Guide_Prompt_Out", function()
-					self.miniMapUComponent:TryChangePage("Prompt", 0)
-					self:showWeatherTips(index + 1)
-				end)
-			end, 5)
+			self:showWeatherGuide(tipsText, index)
 		end
 	else
 		pg.me:clearChangedWeather()
 	end
+end
+
+function MiniMapV2UIComponent:showWeatherGuide(tipsText, index)
+	self:stopWeatherGuide()
+
+	self.guideTipsText = tipsText
+	self.guideTipsIndex = index
+
+	if NotNil(self.guideAnimation) then
+		self:playWeatherGuide()
+
+		return
+	end
+
+	if self.guideLoading then
+		return
+	end
+
+	self.guideLoading = true
+
+	local container = self.guideUContainer
+
+	container:LoadDefaultUrlManually(function(content)
+		if self.guideUContainer ~= container then
+			return
+		end
+
+		self.guideLoading = false
+
+		if IsNil(content) then
+			return
+		end
+
+		local objectReference = content:GetComponent("ObjectReference")
+
+		self.textTextPlus = objectReference:GetRefValue("textTextPlus")
+		self.guideAnimation = objectReference:GetRefValue("guideAnimation")
+		self.buttonArrowUButton = objectReference:GetRefValue("buttonArrowUButton")
+		self.guideWeatherIconTransform = objectReference:GetRefValue("guideWeatherIconTransform")
+
+		function self.buttonArrowUButton.luaClick()
+			self:onGuideArrowClick()
+		end
+
+		if self.guideTipsText then
+			self:playWeatherGuide()
+		end
+	end)
+end
+
+function MiniMapV2UIComponent:onGuideArrowClick()
+	if not self.disableOpenMap then
+		pg.global.ui:open(UIConst.UI_ID_MAP, {
+			openWeather = true,
+			forceSceneId = pg.me.space.sceneId
+		})
+	end
+end
+
+function MiniMapV2UIComponent:playWeatherGuide()
+	local version = self.guideRequestVersion
+	local index = self.guideTipsIndex
+
+	self:RefreshWeatherIcon()
+	ClientTextUtils.setText(self.textTextPlus, self.guideTipsText)
+	self.guideUContainer:SetActive(true)
+	self.guideAnimation:Stop()
+	UIUtils.PlayAnimation(self.guideAnimation, "UI_Node_MiniMap_Guide_Prompt")
+
+	self.guideTimer = self:startTimer(function()
+		if self.guideRequestVersion ~= version then
+			return
+		end
+
+		self:killTimer(self.guideTimer)
+
+		self.guideTimer = nil
+
+		self.guideAnimation:Stop()
+
+		local clipName = "UI_Node_MiniMap_Guide_Prompt_Out"
+
+		UIUtils.PlayAnimation(self.guideAnimation, clipName)
+
+		self.guideTimer = self:startTimer(function()
+			if self.guideRequestVersion ~= version then
+				return
+			end
+
+			self:stopWeatherGuide()
+			self:showWeatherTips(index + 1)
+		end, UIUtils.GetAnimationClipLength(self.guideAnimation, clipName))
+	end, 5)
+end
+
+function MiniMapV2UIComponent:stopWeatherGuide()
+	self.guideRequestVersion = self.guideRequestVersion + 1
+
+	self:killTimer(self.guideTimer)
+
+	self.guideTimer = nil
+	self.guideTipsText = nil
+	self.guideTipsIndex = nil
+
+	if NotNil(self.guideAnimation) then
+		self.guideAnimation:Stop()
+	end
+
+	if NotNil(self.guideUContainer) then
+		self.guideUContainer:SetActive(false)
+	end
+end
+
+function MiniMapV2UIComponent:clearWeatherGuide()
+	self:stopWeatherGuide()
+	MapUtils.clearWeatherIcon(self.guideWeatherIconSlot)
+
+	self.guideWeatherIconSlot = nil
+	self.guideLoading = false
+
+	if NotNil(self.guideUContainer) then
+		self.guideUContainer:DestroyContent()
+	end
+
+	self.guideUContainer = nil
+	self.textTextPlus = nil
+	self.guideAnimation = nil
+	self.buttonArrowUButton = nil
+	self.guideWeatherIconTransform = nil
 end
 
 function MiniMapV2UIComponent:onShow()
@@ -290,6 +419,12 @@ function MiniMapV2UIComponent:findObjectsInner()
 end
 
 function MiniMapV2UIComponent:onSceneLoaded()
+	if self.extInfo and self.extInfo.asyncContainer and not self._containerRootReady then
+		self:loadContainerRootAsync()
+
+		return
+	end
+
 	if IsNil(self.miniMapContainerUContainer) then
 		return
 	end
@@ -320,8 +455,6 @@ function MiniMapV2UIComponent:onSceneLoaded()
 	self:loadFactor()
 	self:listening()
 	self:initViewInner()
-	pg.game.map:removeAllTraceTypeMark()
-	self:restoreTrackMarksRecord()
 
 	self.hideLeylineTree = false
 end
@@ -445,7 +578,11 @@ function MiniMapV2UIComponent:_refreshNpcDuelMarkBySpawnerState(staticId)
 end
 
 function MiniMapV2UIComponent:onClose()
+	self:clearWeatherGuide()
 	self:clearWeatherIcons()
+
+	self.warningUImage = nil
+
 	self:_unregisterNpcDuelSpawnerListeners()
 	HudBaseComponent.onClose(self)
 end
@@ -488,15 +625,27 @@ function MiniMapV2UIComponent:RefreshWeatherIcon()
 	end
 
 	self.weatherIconSlot = self.weatherIconSlot or {}
-	self.guideWeatherIconSlot = self.guideWeatherIconSlot or {}
 
 	local prefab = weatherData.effect
 
 	MapUtils.loadWeatherIcon(self.weatherIconSlot, prefab, self.weatherIconTransform, curWeatherId)
-	MapUtils.loadWeatherIcon(self.guideWeatherIconSlot, prefab, self.guideWeatherIconTransform, curWeatherId)
+
+	if NotNil(self.guideWeatherIconTransform) then
+		self.guideWeatherIconSlot = self.guideWeatherIconSlot or {}
+
+		MapUtils.loadWeatherIcon(self.guideWeatherIconSlot, prefab, self.guideWeatherIconTransform, curWeatherId)
+	end
 end
 
 function MiniMapV2UIComponent:initView()
+	local battleState = self._battleState
+
+	self._battleState = nil
+
+	self:onBattleStateChange(battleState)
+
+	self.minimapEbbTideComponent = MinimapEbbTideComponent.new(self, self.transform)
+
 	self:_registerNpcDuelSpawnerListeners()
 	MapMarkPrefabPoolManager:RegisterReclaimProvider(self, function(prefabPath, requiredCount)
 		return self:reclaimUnusedMarkPrefabs(prefabPath, requiredCount)
@@ -504,15 +653,6 @@ function MiniMapV2UIComponent:initView()
 
 	function self.buttonUButton.luaClick()
 		pg.global.ui.hudV2:commonOpenFunc(Const.FUNCTION_IDS.MAP)
-	end
-
-	function self.buttonArrowUButton.luaClick()
-		pg.global.ui:open(UIConst.UI_ID_MAP, {
-			openWeather = true,
-			forceSceneId = pg.me.space.sceneId
-		}, function()
-			return
-		end)
 	end
 
 	function self.buttonWeatherUButton.luaClick()
@@ -534,81 +674,146 @@ function MiniMapV2UIComponent:clearMapAirWalls()
 end
 
 function MiniMapV2UIComponent:initViewInner()
+	if not self:shouldShowMiniMap() then
+		self._isOK = false
+		self._mapContentDeferred = true
+
+		UIContainerAsyncUtils.hide(self.miniMapContainerUContainer)
+
+		self._mapContentLoading = false
+
+		return
+	end
+
+	self._mapContentDeferred = false
+	self._isOK = false
+
 	self:clearMapAirWalls()
 
+	if self.fogMapFogGenerator then
+		self.fogMapFogGenerator.chunkDataInitFinished = nil
+
+		pg.game.map:unregisterFogGenerator(self.fogMapFogGenerator)
+
+		self.fogMapFogGenerator = nil
+	end
+
+	self.detailTransform, self.markerListTransform, self.detailChunkingLoad = nil
 	self.sceneId = pg.game.map:convertSceneId(pg.me.space.sceneId)
 	self._lastAnchorX = nil
 	self.markMap = pg.me.getSpaceOwnerMapMarkStatusMap and pg.me:getSpaceOwnerMapMarkStatusMap() and pg.me:getSpaceOwnerMapMarkStatusMap() or pg.me.mapMarkStatusMap
 
-	if pg.game.map:checkValidScene(self.sceneId) then
-		pg.game.map:loadTotalEnabledMarkTypes(self.sceneId)
-		pg.game.map:loadEnabledMarkTypes(self.sceneId)
+	if not pg.game.map:checkValidScene(self.sceneId) then
+		self._offsetX, self._offsetZ = 0, 0
 
-		local mapMask = self.miniMapContainerUContainer.transform.parent:GetComponent(typeof(CS.UnityEngine.RectTransform))
-		local width, height = mapMask:GetSizeDeltaEx()
+		UIContainerAsyncUtils.hide(self.miniMapContainerUContainer)
 
-		self.miniMapContainerUContainer.url = string.format("$UI_Node_MiniMap_%s.prefab", SceneData[self.sceneId].mapImage)
-		self.miniMapContainerUContainerReference = self.miniMapContainerUContainer.content:GetComponent("ObjectReference")
-		self.detailTransform = self.miniMapContainerUContainerReference:GetRefValue("detailTransform")
-
-		local img = self.detailTransform:GetComponent(typeof(CS.XGUI.UImage))
-
-		if img then
-			img.enabled = false
-		end
-
-		local imgPro = self.detailTransform:GetComponent(typeof(CS.XGUI.SRenderer.ImagePro))
-
-		if imgPro then
-			imgPro.enabled = false
-		end
-
-		self.markerListTransform = self.miniMapContainerUContainerReference:GetRefValue("markerListTransform")
-		self.fogMapFogGenerator = self.miniMapContainerUContainerReference:GetRefValue("fogMapFogGenerator")
-
-		local tempVec2 = Vector2(0.5, 0.5)
-
-		self.detailTransform.anchorMin = tempVec2
-		self.detailTransform.anchorMax = tempVec2
-		self.detailTransform.pivot = tempVec2
-		self.detailTransform.localPosition = Vector3.constZero
-		self.detailTransform.localScale = Vector3.constOne
-
-		local sceneData = SceneData[self.sceneId] or {}
-		local mapUISize = sceneData.mapUISize or {
-			0,
-			0
-		}
-
-		self.detailTransform.sizeDelta = Vector2(mapUISize[1], mapUISize[2])
-		self.detailChunkingLoad = self.detailTransform:GetComponent("ChunkingLoad")
-		self.detailChunkingLoadTrans = self.detailChunkingLoad.transform
-		self.detailChunkingLoad.minimapFrameWidth = width - 24
-		self.detailChunkingLoad.minimapFrameHeight = height - 24
-
-		local maxDis = math.max(width, height) * 0.5
-
-		self._disArr[3] = maxDis^2
-		self._disArr[4] = (maxDis + 10)^2
-
-		self:onChangeMapLayerData()
-
-		self.updateDataFrame = 0
-		self._isOK = true
-		self._offsetX, self._offsetZ = MapHelper.GetSceneOffset(self.sceneId)
-
-		local mapAreaTransform = self.miniMapContainerUContainerReference:GetRefValue("mapAreaTransform")
-
-		if mapAreaTransform then
-			self._mapAirWallNodes = MapAirWallHelper.mount(mapAreaTransform, self.sceneId, true)
-		end
-	else
-		self._offsetX = 0
-		self._offsetZ = 0
-		self._isOK = false
 		self.miniMapContainerUContainer.url = nil
+
+		self:finishMapInitialization()
+
+		return
 	end
 
+	pg.game.map:loadMarkFilterPreferences(self.sceneId)
+
+	local ctrl, view, container, sceneId = self.ctrl, self.view, self.miniMapContainerUContainer, self.sceneId
+	local player, space = pg.me, pg.me.space
+	local owner = ctrl
+
+	while owner and owner.ctrl do
+		owner = owner.ctrl
+	end
+
+	local url = string.format("$UI_Node_MiniMap_%s.prefab", SceneData[sceneId].mapImage)
+
+	self._mapContentLoading = true
+
+	UIContainerAsyncUtils.load(container, url, function()
+		return owner and owner._isOpen and owner.view == view and self.ctrl == ctrl and self.view == view and not view._destroyed and self.miniMapContainerUContainer == container and self.sceneId == sceneId and pg.me == player and player.space == space and pg.game.map:convertSceneId(space.sceneId) == sceneId
+	end, function(content)
+		self._mapContentLoading = false
+
+		if not self:shouldShowMiniMap() then
+			self._mapContentDeferred = true
+
+			UIContainerAsyncUtils.hide(container)
+
+			return
+		end
+
+		self:bindMapContent(content)
+		content.gameObject:SetActiveEx(true)
+		self:finishMapInitialization()
+	end, function()
+		self._mapContentLoading = false
+		self._mapContentDeferred = true
+	end)
+end
+
+function MiniMapV2UIComponent:bindMapContent(content)
+	local mapMask = self.miniMapContainerUContainer.transform.parent:GetComponent(typeof(CS.UnityEngine.RectTransform))
+	local width, height = mapMask:GetSizeDeltaEx()
+
+	self.miniMapContainerUContainerReference = content:GetComponent("ObjectReference")
+	self.detailTransform = self.miniMapContainerUContainerReference:GetRefValue("detailTransform")
+
+	local img = self.detailTransform:GetComponent(typeof(CS.XGUI.UImage))
+
+	if img then
+		img.enabled = false
+	end
+
+	local imgPro = self.detailTransform:GetComponent(typeof(CS.XGUI.SRenderer.ImagePro))
+
+	if imgPro then
+		imgPro.enabled = false
+	end
+
+	self.markerListTransform = self.miniMapContainerUContainerReference:GetRefValue("markerListTransform")
+	self.fogMapFogGenerator = self.miniMapContainerUContainerReference:GetRefValue("fogMapFogGenerator")
+
+	local tempVec2 = Vector2(0.5, 0.5)
+
+	self.detailTransform.anchorMin = tempVec2
+	self.detailTransform.anchorMax = tempVec2
+	self.detailTransform.pivot = tempVec2
+	self.detailTransform.localPosition = Vector3.constZero
+	self.detailTransform.localScale = Vector3.constOne
+
+	local sceneData = SceneData[self.sceneId] or {}
+	local mapUISize = sceneData.mapUISize or {
+		0,
+		0
+	}
+
+	self.detailTransform.sizeDelta = Vector2(mapUISize[1], mapUISize[2])
+	self.detailChunkingLoad = self.detailTransform:GetComponent("ChunkingLoad")
+	self.detailChunkingLoadTrans = self.detailChunkingLoad.transform
+	self.detailChunkingLoad.minimapFrameWidth = width - 24
+	self.detailChunkingLoad.minimapFrameHeight = height - 24
+
+	self.detailChunkingLoad:SetMinimapRenderRect(self.mapMaskTransform)
+
+	local maxDis = math.max(width, height) * 0.5
+
+	self._disArr[3] = maxDis^2
+	self._disArr[4] = (maxDis + 10)^2
+
+	self:onChangeMapLayerData()
+
+	self.updateDataFrame = 0
+	self._isOK = true
+	self._offsetX, self._offsetZ = MapHelper.GetSceneOffset(self.sceneId)
+
+	local mapAreaTransform = self.miniMapContainerUContainerReference:GetRefValue("mapAreaTransform")
+
+	if mapAreaTransform then
+		self._mapAirWallNodes = MapAirWallHelper.mount(mapAreaTransform, self.sceneId, true)
+	end
+end
+
+function MiniMapV2UIComponent:finishMapInitialization()
 	self:updateScaleFactor(DEFAULT_MINIMAP_SCALE_FACTOR)
 
 	local hideArrow = self:shouldHidePlayerArrow()
@@ -673,12 +878,7 @@ function MiniMapV2UIComponent:initViewInner()
 
 		if self.fogMapFogGenerator then
 			pg.game.map:registerFogGenerator(self.sceneId, self.fogMapFogGenerator)
-
-			function self.fogMapFogGenerator.chunkDataInitFinished()
-				pg.me:tryRefreshMapFog(self.sceneId, function(contentTable)
-					pg.game.map:setBitMaskAll(contentTable, self.fogMapFogGenerator, self.sceneId)
-				end)
-			end
+			self:bindMapFogCompletion()
 		end
 	else
 		self:loadMovingTargetMark()
@@ -695,6 +895,35 @@ function MiniMapV2UIComponent:initViewInner()
 	end
 
 	self.minimapGrabEggAreaComponent:init()
+	pg.game.map:removeAllTraceTypeMark()
+	self:restoreTrackMarksRecord()
+end
+
+function MiniMapV2UIComponent:bindMapFogCompletion()
+	local generator, sceneId, player, view = self.fogMapFogGenerator, self.sceneId, pg.me, self.view
+	local space, owner = player.space, self.ctrl
+
+	while owner and owner.ctrl do
+		owner = owner.ctrl
+	end
+
+	local function isCurrent()
+		return owner and owner._isOpen and owner.view == view and self.view == view and view and not view._destroyed and self._isOK and pg.me == player and self.sceneId == sceneId and self.fogMapFogGenerator == generator and player.space == space and pg.game.map:convertSceneId(space.sceneId) == sceneId and NotNil(generator)
+	end
+
+	function generator.chunkDataInitFinished()
+		if not isCurrent() then
+			return
+		end
+
+		player:tryRefreshMapFog(sceneId, function(contentTable)
+			if not isCurrent() then
+				return
+			end
+
+			pg.game.map:setBitMaskAll(contentTable, generator, sceneId)
+		end)
+	end
 end
 
 function MiniMapV2UIComponent:updateScaleFactor(newFactor)
@@ -715,6 +944,11 @@ function MiniMapV2UIComponent:GetMarkMapStatus(sceneId, markType, markId)
 	end
 
 	local markInfo = pg.game.map:getMarkInfo(markId)
+	local markStatusOverride = markInfo and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markInfo.markConfigId] and pg.game.map:getOperationTaskMarkStatus(markId, markInfo.markConfigId)
+
+	if markStatusOverride ~= nil then
+		return markStatusOverride
+	end
 
 	if markInfo and markInfo.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
 		return MapHelper.getRainbowPetMarkStatus(markId)
@@ -745,6 +979,11 @@ function MiniMapV2UIComponent:GetMarkMapStatusEx(markType, markId)
 	end
 
 	local markInfo = pg.game.map:getMarkInfo(markId)
+	local markStatusOverride = markInfo and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markInfo.markConfigId] and pg.game.map:getOperationTaskMarkStatus(markId, markInfo.markConfigId)
+
+	if markStatusOverride ~= nil then
+		return markStatusOverride
+	end
 
 	if markInfo and markInfo.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
 		return MapHelper.getRainbowPetMarkStatus(markId)
@@ -809,8 +1048,10 @@ function MiniMapV2UIComponent:onChangeMapLayerData()
 	end
 
 	local mapLayerData = pg.game.map:getMapLayerData(self.sceneId)
+	local scene, layerId, layerLevel, layerArea = unpack(mapLayerData, 1, 4)
+	local areaIndexes = pg.game.map:getLayerAreaIndexes(scene, layerId, layerLevel, layerArea)
 
-	self.detailChunkingLoad:UpdateMapLayer(pg.game.map:convertSceneId(mapLayerData[1]), mapLayerData[2], mapLayerData[3], mapLayerData[4], pg.game.map:getLayerAreaIndexes(mapLayerData[1], mapLayerData[2], mapLayerData[3], mapLayerData[4]))
+	self.detailChunkingLoad:UpdateMapLayer(SceneData[scene].mapImage, layerId, layerLevel, layerArea, areaIndexes)
 
 	if not self._markerPoolMap then
 		return
@@ -829,11 +1070,109 @@ function MiniMapV2UIComponent:onModuleEnableChanged(changeInfo)
 	end
 end
 
-function MiniMapV2UIComponent:refreshMinimapVisible()
+function MiniMapV2UIComponent:shouldShowMiniMap()
 	local inDuel = pg.me and pg.me.space and (pg.me.space:isNpcDuel() or pg.me.space:isPlayerDuel())
-	local visible = pg.game:checkModuleEnable(ClientConst.ModuleKey.Map) and not inDuel
+
+	return pg.game:checkModuleEnable(ClientConst.ModuleKey.Map) and not inDuel
+end
+
+function MiniMapV2UIComponent:loadContainerRootAsync()
+	if self._containerRootReady then
+		return
+	end
+
+	local ctrl, view, container = self.ctrl, self.view, self.uWidget
+	local owner = ctrl
+
+	while owner and owner.ctrl do
+		owner = owner.ctrl
+	end
+
+	if not owner or not owner._isOpen or not view or view._destroyed or IsNil(container) then
+		return
+	end
+
+	if not self._rootMessagesRegistered then
+		self._rootMessagesRegistered = true
+		self.messages = {
+			[MessageName.SCENE_LOADED] = {
+				"onSceneLoaded",
+				true
+			},
+			[MessageName.MODULE_ENABLE_CHANGED] = {
+				"onModuleEnableChanged",
+				true
+			},
+			[MessageName.NPC_DUEL_STATE_CHANGED] = {
+				"refreshMinimapVisible",
+				true
+			}
+		}
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+
+	local visible = self:shouldShowMiniMap()
 
 	LuaUIUtils.setUIVisible(self.uWidget, visible)
+
+	if not visible then
+		if self._containerRootLoading then
+			UIContainerAsyncUtils.hide(self.uWidget)
+		end
+
+		self._containerRootLoading = false
+
+		return
+	end
+
+	if self._containerRootLoading then
+		return
+	end
+
+	self._containerRootLoading = true
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return owner and owner._isOpen and owner.view == view and self.ctrl == ctrl and self.view == view and view and not view._destroyed and self.uWidget == container
+	end, function(content)
+		self._containerRootLoading = false
+
+		if not self:shouldShowMiniMap() then
+			UIContainerAsyncUtils.hide(container)
+
+			return
+		end
+
+		self._containerRootReady = true
+
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messages = MiniMapV2UIComponent.messages
+
+		self:onRootNodeLoaded(content.transform)
+	end, function()
+		self._containerRootLoading = false
+	end)
+end
+
+function MiniMapV2UIComponent:refreshMinimapVisible()
+	if self.extInfo and self.extInfo.asyncContainer and not self._containerRootReady then
+		self:loadContainerRootAsync()
+
+		return
+	end
+
+	local visible = self:shouldShowMiniMap()
+
+	LuaUIUtils.setUIVisible(self.uWidget, visible)
+
+	if not visible and self._mapContentLoading then
+		UIContainerAsyncUtils.hide(self.miniMapContainerUContainer)
+
+		self._mapContentLoading, self._mapContentDeferred = false, true
+	elseif visible and self._mapContentDeferred then
+		self:onSceneLoaded()
+	end
 end
 
 function MiniMapV2UIComponent:getMapFollowPosition()
@@ -1227,6 +1566,10 @@ function MiniMapV2UIComponent:addTrackMark(markType, spawnerId, successCallback,
 		return
 	end
 
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markInfo.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, markInfo.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	if markType ~= MAP_MARK_QUEST then
 		local trackSceneId = pg.game.map:convertSceneId(markInfo.sceneId or markInfo.realSceneId or self.sceneId)
 
@@ -1467,6 +1810,10 @@ function MiniMapV2UIComponent:canShowQuestMarkInCurrentScene(markInfo)
 end
 
 function MiniMapV2UIComponent:checkMarkCondition(spawnerId, spawnerTable)
+	return not self._markerPoolMap[spawnerId] and self:meetsMarkDisplayConditions(spawnerId, spawnerTable)
+end
+
+function MiniMapV2UIComponent:meetsMarkDisplayConditions(spawnerId, spawnerTable)
 	if not self:canShowQuestMarkInCurrentScene(spawnerTable) then
 		return false
 	end
@@ -1477,7 +1824,7 @@ function MiniMapV2UIComponent:checkMarkCondition(spawnerId, spawnerTable)
 		return false
 	end
 
-	return not self._markerPoolMap[spawnerId] and (spawnerTable.ShoworNot == 1 or spawnerTable.OnlyShowInMinimapResizeArea == 1) and (self:GetMarkMapStatus(self.sceneId, spawnerTable.markType, spawnerId) ~= Const.MAP_MARK_STATUS_HIDE or spawnerTable.markType == Const.MAP_MARK_QUEST or spawnerTable.markType == Const.MAP_MARK_CUSTOM or spawnerTable.markType == Const.MAP_MARK_SHARE or spawnerTable.markType == Const.MAP_MARK_ALLY or spawnerTable.markType == Const.MAP_MARK_ENEMY or spawnerTable.markType == Const.MAP_MARK_GRAB_EGG or spawnerTable.markType == Const.MAP_MARK_GOLD_MONSTER) and spawnerTable.markPosition ~= nil
+	return (spawnerTable.ShoworNot == 1 or spawnerTable.OnlyShowInMinimapResizeArea == 1) and (self:GetMarkMapStatus(self.sceneId, spawnerTable.markType, spawnerId) ~= Const.MAP_MARK_STATUS_HIDE or spawnerTable.markType == Const.MAP_MARK_QUEST or spawnerTable.markType == Const.MAP_MARK_CUSTOM or spawnerTable.markType == Const.MAP_MARK_SHARE or spawnerTable.markType == Const.MAP_MARK_ALLY or spawnerTable.markType == Const.MAP_MARK_ENEMY or spawnerTable.markType == Const.MAP_MARK_GRAB_EGG or spawnerTable.markType == Const.MAP_MARK_GOLD_MONSTER) and spawnerTable.markPosition ~= nil
 end
 
 function MiniMapV2UIComponent:generateMarkPool(spawnerId, spawnerTable, updatePos)
@@ -1505,6 +1852,10 @@ end
 
 function MiniMapV2UIComponent:shouldHidePlayerArrow()
 	if self.forceHidePlayerArrow then
+		return true
+	end
+
+	if pg.me and GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(pg.me.id) then
 		return true
 	end
 
@@ -1569,6 +1920,7 @@ function MiniMapV2UIComponent:refreshMiniMapAnchorPosAndPlayerAnchorPos()
 		self._lastAnchorY = y1
 
 		self.detailChunkingLoadTrans:SetAnchoredPositionEx(x1 * scaleFactor, y1 * scaleFactor)
+		self.detailChunkingLoad:MarkMinimapRenderDirty()
 	end
 
 	self:refreshPlayerAndLightRotation()
@@ -1590,6 +1942,7 @@ function MiniMapV2UIComponent:UpdateScale(scaleFactor)
 	end
 
 	self.detailChunkingLoadTrans:SetLocalScaleEx(scaleFactor, scaleFactor, 1)
+	self.detailChunkingLoad:MarkMinimapRenderDirty()
 	self:adjustNavEffLineWidth()
 	self:adjustScale(scaleFactor)
 
@@ -1693,6 +2046,23 @@ function MiniMapV2UIComponent:calTrackMarkPosition(dx, dz, sqrDistance)
 	return circleX, circleY
 end
 
+function MiniMapV2UIComponent:canShowOperationTaskMark(markId, markInfo, markStatusOverride)
+	if markStatusOverride == Const.MAP_MARK_STATUS_HIDE then
+		return false
+	end
+
+	local pool = self._markerPoolMap[markId]
+
+	if pool and pool.trackMode then
+		return true
+	end
+
+	local map = pg.game.map
+	local inRange = self.tempMarkPointData[markId] or map.bindMap[markId] or self.chunkLoaded[map:getChunkByPos(markInfo.markPosition)]
+
+	return inRange and self:meetsMarkDisplayConditions(markId, markInfo)
+end
+
 function MiniMapV2UIComponent:refreshSpawner(sceneId, staticId)
 	if not self._isOK then
 		return
@@ -1702,9 +2072,10 @@ function MiniMapV2UIComponent:refreshSpawner(sceneId, staticId)
 		return
 	end
 
-	local spawnerData = pg.game.map:getMarkInfo(staticId)
+	local map = pg.game.map
+	local spawnerData = map:getMarkInfo(staticId)
 
-	if not spawnerData or spawnerData.ShoworNot ~= 1 or not spawnerData.markPosition then
+	if not spawnerData or not spawnerData.markPosition then
 		return
 	end
 
@@ -1712,7 +2083,21 @@ function MiniMapV2UIComponent:refreshSpawner(sceneId, staticId)
 		return
 	end
 
+	local markStatusOverride = Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerData.markConfigId] and map:getOperationTaskMarkStatus(staticId, spawnerData.markConfigId)
+
+	if markStatusOverride ~= nil then
+		if not self:canShowOperationTaskMark(staticId, spawnerData, markStatusOverride) then
+			self:deleteSpawnerEx(staticId)
+
+			return
+		end
+	elseif spawnerData.ShoworNot ~= 1 then
+		return
+	end
+
 	local pool = self:generateMarkPool(staticId, spawnerData, true)
+
+	pool.spawnerTable = spawnerData
 
 	pool:update()
 end
@@ -1828,18 +2213,30 @@ function MiniMapV2UIComponent:loadMovingTargetMark()
 	end
 end
 
-function MiniMapV2UIComponent:_setAllyMark(entityId, pos, relationStyle, markConfigId)
+function MiniMapV2UIComponent:_setAllyMark(entityId, pos, relationStyle, markConfigId, replaceIcon)
 	markConfigId = markConfigId or Const.MAP_MARK_ALLY
 
-	local extraParam = relationStyle and {
-		relationStyle = relationStyle
+	local existing = self.tempMarkPointData[entityId]
+	local iconChanged = existing and existing.replaceIcon ~= replaceIcon
+	local extraParam = (relationStyle or replaceIcon) and {
+		relationStyle = relationStyle,
+		replaceIcon = replaceIcon
 	} or nil
 
 	pg.game.map:addOrUpdateTempMark(self.sceneId, pos[1], pos[2], pos[3], entityId, markConfigId, extraParam)
+
+	if entityId == pg.me.id then
+		local mark = self.tempMarkPointData[entityId]
+
+		mark.scale1, mark.scale2, mark.scale3, mark.scale4 = 1, 1, 1, 1
+	end
+
 	facade:SendMessageCommand(MessageName.SCENE_MARK_DATA_ALLY_CHANGED, {
 		entryAdd = true,
 		refEntityId = entityId,
-		relationStyle = relationStyle
+		relationStyle = relationStyle,
+		replaceIcon = replaceIcon,
+		iconChanged = iconChanged
 	})
 end
 
@@ -1851,7 +2248,19 @@ function MiniMapV2UIComponent:_clearAllyMark(entityId)
 	})
 end
 
-function MiniMapV2UIComponent:loadTeamMemberMarks()
+function MiniMapV2UIComponent:onTeamPlayerStateChanged(info)
+	if not self.sceneId or not self.tempMarkPointData then
+		return
+	end
+
+	if not pg.space or not pg.space:isGrabEgg() then
+		return
+	end
+
+	self:loadTeamMemberMarks(info)
+end
+
+function MiniMapV2UIComponent:loadTeamMemberMarks(stateInfo)
 	if not MapHelper.IsShowTeam(self.sceneId) then
 		return
 	end
@@ -1881,18 +2290,38 @@ function MiniMapV2UIComponent:loadTeamMemberMarks()
 
 		if entityId ~= pg.me.id and not isHidden(entityId, uid) then
 			local pos = MapHelper.GetEntityPos(entityId)
+			local fallenEggMode
 
-			if pos and not self._markerPoolMap[entityId] then
-				self:_setAllyMark(entityId, pos)
+			if stateInfo and stateInfo.uid == uid then
+				fallenEggMode = stateInfo.fallenEggMode
+			end
+
+			local replaceIcon = GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(entityId, fallenEggMode)
+			local existing = self.tempMarkPointData[entityId]
+
+			if pos and (not self._markerPoolMap[entityId] or not existing or existing.replaceIcon ~= replaceIcon) then
+				self:_setAllyMark(entityId, pos, nil, nil, replaceIcon)
 			end
 		end
+	end
+
+	local selfIcon = GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(pg.me.id)
+	local selfMark = self.tempMarkPointData[pg.me.id]
+	local selfPos = selfIcon and MapHelper.GetEntityPos(pg.me.id)
+
+	if selfPos and (not self._markerPoolMap[pg.me.id] or not selfMark or selfMark.replaceIcon ~= selfIcon) then
+		self:_setAllyMark(pg.me.id, selfPos, nil, nil, selfIcon)
 	end
 
 	for markId, mark in pairs(self.tempMarkPointData) do
 		if mark.markType == Const.MAP_MARK_ALLY then
 			local uid = findUid(markId)
 
-			if not uid or not MapHelper.GetEntityPos(markId) or isHidden(markId, uid) then
+			if markId == pg.me.id then
+				if not selfPos then
+					self:_clearAllyMark(markId)
+				end
+			elseif not uid or not MapHelper.GetEntityPos(markId) or isHidden(markId, uid) then
 				self:_clearAllyMark(markId)
 			end
 		end
@@ -2053,7 +2482,9 @@ function MiniMapV2UIComponent:restoreTrackMarksRecord()
 	end
 
 	for markId, t in pairs(pg.game.map.trackMarksRecord) do
-		if t.sceneId == self.sceneId then
+		local clueMutexBlocked = t.markType == Const.MAP_MARK_CLUE and QuestUtils.isClueQuestMutexBlocked(markId)
+
+		if t.sceneId == self.sceneId and not clueMutexBlocked then
 			local markData = pg.game.map:getMarkInfo(markId)
 
 			if markData and markData.infoPage == 2 and self:GetMarkMapStatusEx(t.markType, markId) >= Const.MAP_MARK_STATUS_UNLOCKED then
@@ -2160,7 +2591,7 @@ function MiniMapV2UIComponent:refreshBranchLine()
 	local space = me.space
 	local sceneId = space.sceneId or 3000
 
-	if sceneId == 501 or sceneId == 513 then
+	if sceneId == 513 then
 		self.serverUWidget:SetActive(true)
 	else
 		self.serverUWidget:SetActive(false)
@@ -2296,6 +2727,13 @@ function MiniMapV2UIComponent:adjustScale(currentZoom)
 end
 
 function MiniMapV2UIComponent:onDestroy()
+	self._isOK = false
+
+	UIContainerAsyncUtils.hide(self.miniMapContainerUContainer)
+	self:clearWeatherGuide()
+
+	self.warningUImage = nil
+
 	self:clearMapAirWalls()
 	self:clearWeatherIcons()
 	self:_unregisterNpcDuelSpawnerListeners()
@@ -2370,6 +2808,7 @@ function MiniMapV2UIComponent:clearPlayerReferences()
 end
 
 function MiniMapV2UIComponent:onPlayerDestroyed()
+	self:stopWeatherGuide()
 	self:clearWeatherIcons()
 	self:clearPlayerReferences()
 end
@@ -2391,12 +2830,6 @@ end
 function MiniMapV2UIComponent:onLogicTimeUpdate(logicTime)
 	MapUtils.refreshWeatherIcon(self.weatherIconSlot)
 	MapUtils.refreshWeatherIcon(self.guideWeatherIconSlot)
-
-	if not self.miniMapUComponent then
-		return
-	end
-
-	self.miniMapUComponent:TryChangePage("Time", pg.timePeriod == Const.TimePeriod.Night and 2 or 1)
 end
 
 function MiniMapV2UIComponent:SetMarkLogicVisiable(markId, isEnable)
@@ -2447,11 +2880,43 @@ function MiniMapV2UIComponent:isTrack(markId)
 end
 
 function MiniMapV2UIComponent:onBattleStateChange(state)
-	if self._battleState ~= state then
-		self._battleState = state
+	state = state or UIConst.BossCombatState.Normal
 
-		self.miniMapUComponent:TryChangePage("InBattle", state or 0)
+	if self._battleState == state then
+		return
 	end
+
+	self._battleState = state
+
+	local warning = self.warningUImage
+
+	if IsNil(warning) then
+		return
+	end
+
+	warning:SetActive(false)
+
+	if state == UIConst.BossCombatState.Normal then
+		return
+	end
+
+	local url
+
+	if state == UIConst.BossCombatState.InBattle then
+		url = "$UI_HUD_minimap_Warning.png"
+	elseif state == UIConst.BossCombatState.Leaving then
+		url = "$UI_HUD_minimap_Warning2.png"
+	else
+		error("Invalid minimap battle state: " .. tostring(state))
+	end
+
+	warning:SetUrlWithCallback(url, function()
+		if self._battleState ~= state or self.warningUImage ~= warning or IsNil(warning) then
+			return
+		end
+
+		warning:SetActive(true)
+	end)
 end
 
 function MiniMapV2UIComponent:onFlowerStateChanged(info)

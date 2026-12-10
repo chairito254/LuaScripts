@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\LevelItemShareData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ShareData\\Generated\\LevelItemShareData.lua
 
 local LuaCSharpArr = require("Utils.LuaCSharpArr")
 local inx2Getter = {
@@ -108,28 +108,28 @@ shareDataCreator.schema = {
 	count = 12,
 	fields = {
 		id = {
-			slot = 1,
-			kind = "int"
+			kind = "int",
+			slot = 1
 		},
 		state = {
-			slot = 2,
-			kind = "int"
+			kind = "int",
+			slot = 2
 		},
 		isActive = {
-			slot = 3,
-			kind = "bool"
+			kind = "bool",
+			slot = 3
 		},
 		position = {
-			slot = 4,
-			kind = "vec3"
+			kind = "vec3",
+			slot = 4
 		},
 		rotation = {
-			slot = 7,
-			kind = "vec3"
+			kind = "vec3",
+			slot = 7
 		},
 		scale = {
-			slot = 10,
-			kind = "vec3"
+			kind = "vec3",
+			slot = 10
 		}
 	}
 }

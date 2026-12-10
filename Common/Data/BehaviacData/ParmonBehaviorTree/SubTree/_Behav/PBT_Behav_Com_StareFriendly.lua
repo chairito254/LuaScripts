@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_StareFriendly.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_StareFriendly.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_StareFriendly = {
 	behavior = {
-		version = 80,
 		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_StareFriendly",
+		version = 80,
 		properties = {},
 		pars = {
 			{
+				value = "0",
 				const = 0,
 				type = "int",
-				name = "tTargetActorId",
-				value = "0"
+				name = "tTargetActorId"
 			},
 			{
+				value = "0",
 				const = 0,
 				type = "float",
-				name = "tRange",
-				value = "0"
+				name = "tRange"
 			}
 		},
 		attachments = {},
@@ -106,10 +106,10 @@ local PBT_Behav_Com_StareFriendly = {
 									attachments = {
 										{
 											effector = false,
-											precondition = true,
 											id = "113",
-											class = "Precondition",
 											transition = false,
+											class = "Precondition",
+											precondition = true,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -139,10 +139,10 @@ local PBT_Behav_Com_StareFriendly = {
 										},
 										{
 											effector = false,
-											precondition = true,
 											id = "117",
-											class = "Precondition",
 											transition = false,
+											class = "Precondition",
+											precondition = true,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -181,10 +181,10 @@ local PBT_Behav_Com_StareFriendly = {
 										},
 										{
 											effector = true,
-											precondition = false,
 											id = "119",
-											class = "Effector",
 											transition = false,
+											class = "Effector",
+											precondition = false,
 											properties = {
 												{
 													Operator = "Invalid"
@@ -292,10 +292,10 @@ local PBT_Behav_Com_StareFriendly = {
 						attachments = {
 							{
 								effector = false,
-								precondition = true,
 								id = "80",
-								class = "Precondition",
 								transition = false,
+								class = "Precondition",
+								precondition = true,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -401,10 +401,10 @@ local PBT_Behav_Com_StareFriendly = {
 												attachments = {
 													{
 														effector = true,
-														precondition = false,
 														id = "103",
-														class = "Effector",
 														transition = false,
+														class = "Effector",
+														precondition = false,
 														properties = {
 															{
 																Operator = "Invalid"
@@ -564,10 +564,10 @@ local PBT_Behav_Com_StareFriendly = {
 															attachments = {
 																{
 																	effector = false,
-																	precondition = true,
 																	id = "113",
-																	class = "Precondition",
 																	transition = false,
+																	class = "Precondition",
+																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -597,10 +597,10 @@ local PBT_Behav_Com_StareFriendly = {
 																},
 																{
 																	effector = false,
-																	precondition = true,
 																	id = "117",
-																	class = "Precondition",
 																	transition = false,
+																	class = "Precondition",
+																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -639,10 +639,10 @@ local PBT_Behav_Com_StareFriendly = {
 																},
 																{
 																	effector = true,
-																	precondition = false,
 																	id = "119",
-																	class = "Effector",
 																	transition = false,
+																	class = "Effector",
+																	precondition = false,
 																	properties = {
 																		{
 																			Operator = "Invalid"
@@ -772,10 +772,10 @@ local PBT_Behav_Com_StareFriendly = {
 												attachments = {
 													{
 														effector = true,
-														precondition = false,
 														id = "95",
-														class = "Effector",
 														transition = false,
+														class = "Effector",
+														precondition = false,
 														properties = {
 															{
 																Operator = "Invalid"

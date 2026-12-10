@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UICtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UICtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -25,6 +25,7 @@ local CommonSwitch = require("Common.CommonSwitch")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local AddressDataConst = require("Const.AddressDataConst")
 local UICtrl = Class.LightClass("UICtrl")
+local NoticeDef = require("Common.NoticeDef")
 local PanelConfig = CS.FunPlus.WorldX.Manager.PanelConfig
 local HotKeyContent = CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent
 local DEFAULT_LONG_PRESS_START_TIME = 0.25
@@ -85,6 +86,8 @@ function UICtrl:ctor()
 	self._blurGateFrameTimerId = nil
 	self._blurDelayTimerId = nil
 	self._blurDelayFrameTimerId = nil
+	self._dynamicConsoleBarKeys = {}
+	self._dynamicConsoleBarKeysActive = false
 end
 
 function UICtrl:initCtrl(uiConfig, uid, adapter)
@@ -841,7 +844,38 @@ function UICtrl:getUIViewParent()
 	return nil
 end
 
+function UICtrl:getViewResId(info)
+	return nil
+end
+
 function UICtrl:_startLoadState(cb)
+	local resId, prepareViewContent
+	local resolved = ClientUtils.tryWithLogError(function()
+		if self.uiConfig.waitForViewContent == true then
+			prepareViewContent = self.prepareViewContent
+
+			if type(prepareViewContent) ~= "function" then
+				error(string.format("UIConst.UI_CONFIGS[%s].waitForViewContent requires Ctrl:prepareViewContent", tostring(self.uid)))
+			end
+		end
+
+		resId = self:getViewResId(self._openInfo)
+
+		if resId == nil then
+			resId = self.uiConfig.resID
+		end
+	end)
+
+	if not resolved then
+		self:close()
+
+		if cb then
+			cb()
+		end
+
+		return
+	end
+
 	self._loadState = UIConst.LOAD_STATE.LOADING
 
 	local needRaycaster = true
@@ -854,7 +888,7 @@ function UICtrl:_startLoadState(cb)
 
 	local parent = self:getUIViewParent()
 
-	local function onLoaded(mediator)
+	local function finishLoad(mediator, preparationFailed)
 		if self._loadState == UIConst.LOAD_STATE.LOADING then
 			if NotNil(mediator) then
 				self._loadState = UIConst.LOAD_STATE.LOADED
@@ -875,7 +909,11 @@ function UICtrl:_startLoadState(cb)
 				end
 			else
 				if LoggerManager.checkLogger(LoggerConst.ERROR) then
-					logger:error("ui asset:" .. self.uiConfig.resID .. " is null, ctrl will close.")
+					if preparationFailed then
+						logger:error("ui content preparation failed uid:", self.uid)
+					else
+						logger:error("ui asset:" .. resId .. " is null, ctrl will close.")
+					end
 				end
 
 				self:close()
@@ -889,10 +927,64 @@ function UICtrl:_startLoadState(cb)
 		end
 	end
 
+	local onLoaded = finishLoad
+	local preparation
+
+	if prepareViewContent then
+		preparation = {}
+		self._viewPreparation = preparation
+
+		function onLoaded(mediator)
+			if self._viewPreparation ~= preparation then
+				if NotNil(mediator) then
+					self.uiMgr:DestroyItem(mediator)
+				end
+
+				return
+			end
+
+			self._loadTaskId = 0
+			preparation.mediator = mediator
+
+			local function complete(success)
+				if self._viewPreparation ~= preparation then
+					return
+				end
+
+				self._viewPreparation = nil
+
+				if success then
+					finishLoad(mediator)
+				elseif NotNil(mediator) then
+					self.uiMgr:DestroyItem(mediator)
+					finishLoad(nil, true)
+				else
+					finishLoad(nil)
+				end
+			end
+
+			if IsNil(mediator) then
+				complete(false)
+
+				return
+			end
+
+			if not ClientUtils.tryWithLogErrorEx(prepareViewContent, self, mediator, complete) then
+				complete(false)
+			end
+		end
+	end
+
+	local taskId
+
 	if NotNil(parent) then
-		self._loadTaskId = self.uiMgr:InstantiateUIView(self.uiConfig.resID, self.uiConfig.uiType, self.uiConfig.syncLoad or false, needRaycaster, onLoaded, parent)
+		taskId = self.uiMgr:InstantiateUIView(resId, self.uiConfig.uiType, self.uiConfig.syncLoad or false, needRaycaster, onLoaded, parent)
 	else
-		self._loadTaskId = self.uiMgr:InstantiateUIView(self.uiConfig.resID, self.uiConfig.uiType, self.uiConfig.syncLoad or false, needRaycaster, onLoaded)
+		taskId = self.uiMgr:InstantiateUIView(resId, self.uiConfig.uiType, self.uiConfig.syncLoad or false, needRaycaster, onLoaded)
+	end
+
+	if not preparation or self._viewPreparation == preparation and IsNil(preparation.mediator) then
+		self._loadTaskId = taskId
 	end
 end
 
@@ -987,6 +1079,14 @@ function UICtrl:closeImmediately()
 		self._loadTaskId = 0
 	end
 
+	local preparation = self._viewPreparation
+
+	self._viewPreparation = nil
+
+	if preparation and NotNil(preparation.mediator) then
+		self.uiMgr:DestroyItem(preparation.mediator)
+	end
+
 	self:clearBlackTimer()
 	self:releaseBlurSource()
 	self:releaseManagedBlur()
@@ -1019,17 +1119,7 @@ function UICtrl:closeImmediately()
 						self._curVisible = true
 					end
 
-					if not self._destroyUICompleted then
-						self:destroyUI()
-
-						self._destroyUICompleted = true
-					end
-
-					closeView:destroy(true)
-
-					if self.view == closeView then
-						self.view = nil
-					end
+					self:releaseUIView(closeView, true)
 				elseif self._visible then
 					self.adapter:onUIHide(self.uid, self)
 				end
@@ -1072,15 +1162,7 @@ function UICtrl:closeImmediately()
 
 		local ok, errors = ClientUtils.tryWithLogError(function()
 			if self.view then
-				if not self._destroyUICompleted then
-					self:destroyUI()
-
-					self._destroyUICompleted = true
-				end
-
-				self.view:destroy()
-
-				self.view = nil
+				self:releaseUIView(self.view)
 			elseif self._visible then
 				self.adapter:onUIHide(self.uid, self)
 			end
@@ -1316,6 +1398,12 @@ function UICtrl:refreshUIVisible(forceHideUI, forbidNotifyTrigger)
 		self:_setUIVisible(visible, nil, false, forbidNotifyTrigger)
 	end
 
+	if self._curVisible then
+		self:startDynamicConsoleBarKeys()
+	elseif self._dynamicConsoleBarKeysActive then
+		self:stopDynamicConsoleBarKeys()
+	end
+
 	self:refreshUISceneVisible(forceHideUI)
 end
 
@@ -1468,7 +1556,8 @@ function UICtrl:tryCreateBlurBg()
 
 		item.transform:SetAsFirstSibling()
 
-		local loadedBlurEffect = item.gameObject.transform:GetComponentInChildren(typeof(CS.UIBlurEffect))
+		local objectReference = item.gameObject:GetComponent("ObjectReference")
+		local loadedBlurEffect = objectReference:GetRefValue("uiBlurEffect")
 
 		if NotNil(loadedBlurEffect) then
 			local blurBgParam = self:getBlurBgParam(1)
@@ -1529,7 +1618,27 @@ function UICtrl:_tryBindFunctionIdHotKeyClose()
 	self:bindKeyClose(actionPath)
 end
 
-function UICtrl:destroyUI()
+function UICtrl:releaseUIView(view, hasUISceneBlackCover)
+	if not self._destroyUICompleted then
+		local retained = self:destroyUI()
+
+		self._destroyUICompleted = true
+
+		if retained then
+			return
+		end
+	end
+
+	view:destroy(hasUISceneBlackCover)
+
+	if self.view == view then
+		self.view = nil
+	end
+end
+
+function UICtrl:destroyUI(retainView)
+	self:stopDynamicConsoleBarKeys()
+
 	if self._curVisible then
 		self._curVisible = false
 
@@ -1542,11 +1651,20 @@ function UICtrl:destroyUI()
 		ClientUtils.tryWithLogErrorEx(self.hideUI, self)
 	end
 
-	self:destroyComponents()
-	self:onGamePadDestroy()
+	if retainView then
+		self:onGamePadDisable()
+	else
+		self:destroyComponents()
+		self:onGamePadDestroy()
+	end
+
 	self:removeAllRelatedNpc()
-	ClientUtils.tryWithLogErrorEx(self.onDestroy, self)
-	self:clearComponets()
+
+	if not retainView then
+		ClientUtils.tryWithLogErrorEx(self.onDestroy, self)
+		self:clearComponets()
+	end
+
 	self:killAllTimer()
 	self:removeAllNavListeners()
 	self.adapter:onUIClose(self.uid, self)
@@ -1880,6 +1998,12 @@ function UICtrl:checkCanOpen(showNotice, info)
 		return true
 	end
 
+	if self.uid == UIConst.UI_ID_BOSS_RUSH_MAIN and pg.me.curBossRushCycleId == 0 and pg.me.nextBossRushCycleId == 0 then
+		pg.global.ui.tips:showTextTip(pg.getGameString("BOSS_RUSH_END_TIP"))
+
+		return false
+	end
+
 	local funcName = FuncUIDMap[self.uid]
 
 	if funcName then
@@ -1986,32 +2110,8 @@ function UICtrl:addCommonQuitListener()
 	end
 end
 
-local BTNBACK_FIXED_PATH = "SafeBoxMobile/Window/TopBack/TitleBar/FrameTitle/BtnBack"
-
 function UICtrl:bindCloseButton(btn, gamepadPath, pcPath)
-	if not btn then
-		local t = self.view.widget.transform:Find(BTNBACK_FIXED_PATH)
-
-		if t then
-			btn = t:GetComponent("UButton")
-		end
-	end
-
-	if not btn then
-		local all = self.view.widget.transform:GetComponentsInChildren(typeof(CS.XGUI.UButton), false)
-
-		if all then
-			for i = 0, all.Length - 1 do
-				if all[i].name == "BtnBack" then
-					btn = all[i]
-
-					break
-				end
-			end
-		end
-	end
-
-	if not btn then
+	if IsNil(btn) then
 		logger:error("bindCloseButton: BtnBack not found in", self.uid)
 
 		return
@@ -2441,6 +2541,38 @@ function UICtrl:bindGamepadLongPress(options)
 		visibleFunc = options.visibleFunc
 	}
 
+	if options.loadOnDemand then
+		if #handle.containers == 0 and IsNil(options.hotKeyContent) then
+			return nil
+		end
+
+		handle.owner = options.owner or self
+		handle.progresses = {}
+		handle.progressValue = 0
+
+		local progress = {
+			handle = handle
+		}
+
+		function progress:ProgressToValue(value, tweenOptions, duration)
+			self.handle.progressValue = value
+
+			for _, loadedProgress in ipairs(self.handle.progresses) do
+				loadedProgress:ProgressToValue(value, tweenOptions, duration)
+			end
+		end
+
+		handle.hotKeyBind = self:bindHotKeyWithProgress(options.path, function()
+			progress:ProgressToValue(0, nil, 0)
+
+			if options.func then
+				options.func()
+			end
+		end, options.obj, progress, function()
+			progress:ProgressToValue(0, nil, 0)
+		end, options.extraInfo)
+	end
+
 	if #handle.containers > 0 then
 		self:_loadGamepadLongPressProgress(handle, options)
 	elseif NotNil(options.hotKeyContent) then
@@ -2471,6 +2603,18 @@ function UICtrl:bindGamepadLongPress(options)
 end
 
 function UICtrl:_loadGamepadLongPressProgress(handle, options)
+	if options.loadOnDemand then
+		for _, container in ipairs(handle.containers) do
+			LuaUIUtils.loadGamepadProgress(handle.owner, container, function(content)
+				handle.progresses[#handle.progresses + 1] = content
+
+				content:ProgressToValue(handle.progressValue, nil, 0)
+			end, options.canLoadProgress)
+		end
+
+		return
+	end
+
 	local progresses = {}
 	local pending = #handle.containers
 
@@ -2516,6 +2660,12 @@ end
 
 function UICtrl:refreshGamepadLongPress(handle)
 	if not handle then
+		return
+	end
+
+	if handle.owner then
+		LuaUIUtils.refreshGamepadProgress(handle.owner)
+
 		return
 	end
 
@@ -2604,6 +2754,7 @@ function UICtrl:openGamePadInner()
 end
 
 function UICtrl:inputDeviceChanged(device)
+	self:refreshDynamicConsoleBarKeys()
 	self:refreshConsoleBarState()
 end
 
@@ -2638,6 +2789,10 @@ function UICtrl:tryInitGamePad()
 end
 
 function UICtrl:onGamePadDestroy()
+	self:stopDynamicConsoleBarKeys()
+
+	self._dynamicConsoleBarKeys = {}
+
 	self:onGamePadDisable()
 	self:disposeGamePad()
 end
@@ -2947,6 +3102,330 @@ function UICtrl:releaseManagedBlur()
 
 	self._blurPreOpenPrepared = false
 	self._managedBlurEffect = nil
+end
+
+function UICtrl:startDynamicConsoleBarKeys()
+	if not self._dynamicConsoleBarKeysActive then
+		self:initDynamicConsoleBarKeys()
+		self:initNumSelectorConsoleBarKey()
+	end
+
+	self:refreshDynamicConsoleBarKeys()
+end
+
+function UICtrl:initDynamicConsoleBarKeys()
+	self._dynamicConsoleBarKeysActive = true
+	self._dynamicConsoleBarListenerName = "UICtrlDynamicConsoleBarKeys" .. tostring(self.uid)
+
+	local function refresh()
+		self:refreshDynamicConsoleBarKeys()
+	end
+
+	pg.global.navMgr:AddLuaFocusCursorMovedListener(self._dynamicConsoleBarListenerName, refresh)
+	pg.global.navMgr:AddLuaHotkeyActivationChangedListener(self._dynamicConsoleBarListenerName, refresh)
+end
+
+function UICtrl:registerDynamicConsoleBarKey(name, config)
+	local entry = self._dynamicConsoleBarKeys[name]
+
+	if entry then
+		self:releaseDynamicConsoleBarKey(entry)
+	end
+
+	self._dynamicConsoleBarKeys[name] = {
+		config = config
+	}
+
+	self:refreshDynamicConsoleBarKeys()
+end
+
+function UICtrl:refreshDynamicConsoleBarKeys()
+	if not self._dynamicConsoleBarKeysActive or not self.view or IsNil(self.view.widget) then
+		return
+	end
+
+	for _, entry in pairs(self._dynamicConsoleBarKeys) do
+		local config = entry.config
+		local target = self._curVisible and config.resolveTarget(self) or nil
+
+		if NotNil(target) and self:isDynamicConsoleBarKeyBlocked(entry) then
+			target = nil
+		end
+
+		local button = NotNil(target) and config.resolveButton(self, target) or nil
+
+		if IsNil(target) or target ~= entry.target or button ~= entry.button then
+			self:releaseDynamicConsoleBarKey(entry)
+		end
+
+		if NotNil(target) and NotNil(button) then
+			if IsNil(entry.button) then
+				entry.target = target
+				entry.button = button
+				button.luaClick = config.onClick
+			end
+
+			entry.button:SetHotkeyForceHidden(false)
+
+			if config.consoleBarText then
+				local barRoot, consoleBar = self:resolveDynamicConsoleBarRoot(target)
+
+				if NotNil(consoleBar) and consoleBar ~= entry.consoleBar then
+					entry.button:SetHotkeyConsoleBar(config.consoleBarText, config.priority or 0, barRoot)
+				end
+
+				entry.consoleBar = consoleBar
+			end
+		end
+	end
+end
+
+function UICtrl:resolveDynamicConsoleBarRoot(target)
+	local root = self.view.widget.transform
+	local bars = root:GetComponentsInChildren(typeof(CS.XGUI.Navigation.ConsoleBar), false)
+
+	if bars.Length == 0 then
+		return
+	end
+
+	if bars.Length == 1 then
+		local bar = bars[0]
+
+		if bar.isActiveAndEnabled then
+			return bar.transform, bar
+		end
+
+		return
+	end
+
+	for i = 0, bars.Length - 1 do
+		local bar = bars[i]
+
+		if bar.isActiveAndEnabled and (bar.transform == root or bar.transform.parent == root) then
+			return bar.transform, bar
+		end
+	end
+
+	local ancestors = self:getDynamicConsoleBarAncestorDistances(target.transform, root)
+
+	if not ancestors then
+		return
+	end
+
+	local bestBar, bestTargetDistance, bestBarDistance
+
+	for i = 0, bars.Length - 1 do
+		local bar = bars[i]
+
+		if bar.isActiveAndEnabled then
+			local current, distance = bar.transform, 0
+
+			while NotNil(current) and ancestors[current] == nil do
+				current = current.parent
+				distance = distance + 1
+			end
+
+			local targetDistance = NotNil(current) and ancestors[current] or nil
+
+			if targetDistance and (not bestTargetDistance or targetDistance < bestTargetDistance or targetDistance == bestTargetDistance and distance < bestBarDistance) then
+				bestBar, bestTargetDistance, bestBarDistance = bar, targetDistance, distance
+			end
+		end
+	end
+
+	if NotNil(bestBar) then
+		return bestBar.transform, bestBar
+	end
+end
+
+function UICtrl:stopDynamicConsoleBarKeys()
+	self._dynamicConsoleBarKeysActive = false
+
+	self:stopNumSelectorConsoleBarKey()
+
+	if self._dynamicConsoleBarListenerName then
+		pg.global.navMgr:RemoveLuaFocusCursorMovedListener(self._dynamicConsoleBarListenerName)
+		pg.global.navMgr:RemoveLuaHotkeyActivationChangedListener(self._dynamicConsoleBarListenerName)
+
+		self._dynamicConsoleBarListenerName = nil
+	end
+
+	for _, entry in pairs(self._dynamicConsoleBarKeys) do
+		self:releaseDynamicConsoleBarKey(entry)
+	end
+end
+
+function UICtrl:releaseDynamicConsoleBarKey(entry)
+	local button = entry.button
+
+	entry.button = nil
+	entry.target = nil
+	entry.consoleBar = nil
+
+	if NotNil(button) then
+		button:SetHotkeyForceHidden(true)
+
+		button.luaClick = nil
+	end
+end
+
+function UICtrl:unregisterDynamicConsoleBarKey(name)
+	local entry = self._dynamicConsoleBarKeys[name]
+
+	if entry then
+		self._dynamicConsoleBarKeys[name] = nil
+
+		self:releaseDynamicConsoleBarKey(entry)
+		self:refreshDynamicConsoleBarKeys()
+	end
+end
+
+function UICtrl:isDynamicConsoleBarKeyBlocked(entry)
+	if not entry.config.yieldToLongPress then
+		return false
+	end
+
+	local navMgr = pg.global.navMgr
+
+	return not navMgr.HasActiveGamepadLongPress or navMgr:HasActiveGamepadLongPress(entry.config.actionPath, entry.button)
+end
+
+function UICtrl:getDynamicConsoleBarAncestorDistances(child, root)
+	local ancestors, distance = {}, 0
+
+	while NotNil(child) do
+		ancestors[child] = distance
+
+		if child == root then
+			return ancestors
+		end
+
+		child = child.parent
+		distance = distance + 1
+	end
+end
+
+function UICtrl:initNumSelectorConsoleBarKey()
+	self._dynamicConsoleBarSelectors = {}
+
+	local selectors = CS.XGUI.UNumSelector.GetRegisteredGamepadSelectors()
+
+	for i = 0, selectors.Length - 1 do
+		self:updateDynamicConsoleBarSelector(selectors[i], true)
+	end
+
+	if not self._dynamicConsoleBarKeys[UIConst.NUM_SELECTOR_HOTKEY.name] then
+		self:registerDynamicConsoleBarKey(UIConst.NUM_SELECTOR_HOTKEY.name, {
+			yieldToLongPress = true,
+			actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonSouth,
+			consoleBarText = UIConst.NUM_SELECTOR_HOTKEY.text,
+			priority = UIConst.NUM_SELECTOR_HOTKEY.priority,
+			resolveTarget = function(ctrl)
+				return ctrl:resolveGamepadNumSelector()
+			end,
+			resolveButton = function(_, target)
+				return target:GetOrCreateGamepadEditButton()
+			end,
+			onClick = function()
+				self:onGamepadNumSelectorEdited()
+			end
+		})
+	end
+end
+
+function UICtrl:stopNumSelectorConsoleBarKey()
+	self._dynamicConsoleBarSelectors = nil
+end
+
+function UICtrl:onDynamicConsoleBarSelectorChanged(selector, registered)
+	if not self._dynamicConsoleBarKeysActive then
+		return
+	end
+
+	if self:updateDynamicConsoleBarSelector(selector, registered) then
+		self:refreshDynamicConsoleBarKeys()
+	end
+end
+
+function UICtrl:updateDynamicConsoleBarSelector(selector, registered)
+	if selector == nil then
+		return false
+	end
+
+	local previous = self._dynamicConsoleBarSelectors[selector]
+
+	self._dynamicConsoleBarSelectors[selector] = nil
+
+	if registered and NotNil(selector) and self.view and NotNil(self.view.widget) then
+		local root = self.view.widget.transform
+		local current = selector.transform
+
+		while NotNil(current) do
+			if current == root then
+				self._dynamicConsoleBarSelectors[selector] = true
+
+				return true
+			end
+
+			current = current.parent
+		end
+	end
+
+	return previous == true
+end
+
+function UICtrl:resolveGamepadNumSelector()
+	local candidates = {}
+
+	for selector in pairs(self._dynamicConsoleBarSelectors) do
+		if self:canEditGamepadNumSelector(selector) then
+			candidates[#candidates + 1] = selector
+		end
+	end
+
+	if #candidates <= 1 then
+		return candidates[1]
+	end
+
+	local root = self.view.widget.transform
+	local focus = pg.global.navMgr.CurrentFocusedUContent
+	local ancestors = self:getDynamicConsoleBarAncestorDistances(NotNil(focus) and focus.transform or nil, root)
+
+	if not ancestors then
+		return
+	end
+
+	local candidate, bestDistance, count = nil, nil, 0
+
+	for _, selector in ipairs(candidates) do
+		local current = selector.transform
+
+		while NotNil(current) and ancestors[current] == nil do
+			current = current.parent
+		end
+
+		local distance = NotNil(current) and ancestors[current] or nil
+
+		if distance then
+			if not bestDistance or distance < bestDistance then
+				candidate, bestDistance, count = selector, distance, 1
+			elseif distance == bestDistance then
+				count = count + 1
+			end
+		end
+	end
+
+	return count == 1 and candidate or nil
+end
+
+function UICtrl:canEditGamepadNumSelector(selector)
+	return NotNil(selector) and selector:CanEditWithGamepad() and LuaUIUtils.isUIViewVisible(selector)
+end
+
+function UICtrl:onGamepadNumSelectorEdited()
+	if not CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade.SupportsVirtualKeyboard() then
+		pg.global.showBubbleMessage(NoticeDef.PLEASE_USE_KEYBOARD_INPUT)
+	end
 end
 
 return UICtrl

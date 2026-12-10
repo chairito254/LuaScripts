@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -6,7 +6,6 @@ local RedDotConst = require("Const.RedDotConst")
 local HomeBookDataUtils = require("Utils.HomeBookDataUtils")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local HomeBookModel = Class.LightClass("HomeBookModel", UIModel)
-local DEFAULT_SEASON_CATEGORY_ID = 3
 
 function HomeBookModel:checkCondition(conditionId)
 	if not conditionId or conditionId == 0 then
@@ -25,7 +24,7 @@ function HomeBookModel:isSeasonCategory(categoryId, config)
 		return config.isSeason == true or config.isSeason == 1
 	end
 
-	return categoryId == DEFAULT_SEASON_CATEGORY_ID
+	return categoryId == HomeBookDataUtils.SEASON_CATEGORY_ID
 end
 
 function HomeBookModel:buildEntranceData(categoryId, config)

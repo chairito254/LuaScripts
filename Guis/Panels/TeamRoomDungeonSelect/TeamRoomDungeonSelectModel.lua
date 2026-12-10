@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoomDungeonSelect\\TeamRoomDungeonSelectModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoomDungeonSelect\\TeamRoomDungeonSelectModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -15,6 +15,7 @@ local ActivityUtils = require("Common.Utils.ActivityUtils")
 local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
 local Const = require("Common.Const.Const")
+local RobEggConst = require("Common.Const.RobEggConst")
 local TeamRoomDungeonSelectModel = Class.LightClass("TeamRoomDungeonSelectModel", UIModel)
 
 TeamRoomDungeonSelectModel.SELECT_STATE_NONE = 0
@@ -26,10 +27,10 @@ TeamRoomDungeonSelectModel.NO_TARGET_CATEGORY_ID = -1
 function TeamRoomDungeonSelectModel:getDungeonList()
 	local ret = {
 		{
-			isNoTarget = true,
 			difficultyID = 0,
 			dungeonId = 0,
 			tIndex = 1,
+			isNoTarget = true,
 			categoryId = TeamRoomDungeonSelectModel.NO_TARGET_CATEGORY_ID
 		}
 	}
@@ -87,6 +88,11 @@ end
 
 function TeamRoomDungeonSelectModel:getTeamPlayLevelData(categoryId, subId, teamPlayConfig)
 	local dungeonId = teamPlayConfig and teamPlayConfig.fbId
+
+	if dungeonId == Const.ROB_EGG_SCENE_ID and not RobEggConst.PVP_MODE_ENTRY_ENABLED then
+		return nil
+	end
+
 	local dungeonConfig = dungeonId and LevelData[dungeonId]
 
 	if not self:isTeamRoomDungeon(dungeonConfig) then
@@ -293,9 +299,19 @@ function TeamRoomDungeonSelectModel:getWorldRacingSelectState(dungeonId, trackId
 end
 
 function TeamRoomDungeonSelectModel:getGrabEggSelectState(dungeonId, difficultyID)
+	if dungeonId == Const.ROB_EGG_SCENE_ID and not RobEggConst.PVP_MODE_ENTRY_ENABLED then
+		return TeamRoomDungeonSelectModel.SELECT_STATE_TIME_LOCK, pg.getGameString("GRAB_EGG_PVP_END_S2")
+	end
+
 	local canEnter, lockResult = GrabEggsModeModel:checkRobEggCanEnter(dungeonId, difficultyID)
 
 	if canEnter then
+		local seasonEntryClosedText = GrabEggsModeModel:getSeasonEntryClosedText(dungeonId)
+
+		if seasonEntryClosedText then
+			return TeamRoomDungeonSelectModel.SELECT_STATE_TIME_LOCK, seasonEntryClosedText
+		end
+
 		return TeamRoomDungeonSelectModel.SELECT_STATE_CAN_CONFIRM, ""
 	end
 

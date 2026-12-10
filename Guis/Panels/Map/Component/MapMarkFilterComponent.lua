@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapMarkFilterComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapMarkFilterComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -58,8 +58,8 @@ function MapMarkFilterComponent:initView()
 	end
 
 	function self.btnShowUButton.luaClick()
-		if pg.game.map.enableFinishedType[self.ctrl.sceneId] then
-			pg.game.map.enableFinishedType[self.ctrl.sceneId] = false
+		if pg.game.map.markFilterPreferences.showFinished then
+			pg.game.map.markFilterPreferences.showFinished = false
 
 			self.btnShowUButton:TryChangePage("Check", 0)
 
@@ -67,7 +67,7 @@ function MapMarkFilterComponent:initView()
 
 			self:doFilter()
 		else
-			pg.game.map.enableFinishedType[self.ctrl.sceneId] = true
+			pg.game.map.markFilterPreferences.showFinished = true
 
 			self.btnShowUButton:TryChangePage("Check", 1)
 
@@ -106,12 +106,6 @@ function MapMarkFilterComponent:initView()
 
 		self:openSearchPage(false, "")
 	end
-
-	if pg.game.map:checkDisabledTypeContains(self.ctrl.sceneId) then
-		self.view.sortFilterUComponent:TryChangePage("Custom", 1)
-	else
-		self.view.sortFilterUComponent:TryChangePage("Custom", 0)
-	end
 end
 
 function MapMarkFilterComponent:openSearchPage(open, text)
@@ -130,8 +124,9 @@ end
 
 function MapMarkFilterComponent:openPanel()
 	self.view.sortFilterUComponent.gameObject:SetActiveEx(false)
-	self.view.chooseList.gameObject:SetActiveEx(false)
+	self.ctrl:setChooseListActive(false)
 	self.ctrl:renderMultiIconSelectBox(false)
+	self.ctrl:releaseLocationPresetImg()
 	self.view:setLocationInfoActive(false)
 	self.view:setTaskPerformanceActive(false)
 	self.ctrl:refreshMapLayerSwitchHotkeyVisible()
@@ -141,9 +136,9 @@ function MapMarkFilterComponent:openPanel()
 
 	self.view.sortFloatUComponent.gameObject:SetActiveEx(true)
 	self:refreshNormalList()
-	self.btnShowUButton:TryChangePage("Check", pg.game.map.enableFinishedType[self.ctrl.sceneId] and 1 or 0)
+	self.btnShowUButton:TryChangePage("Check", pg.game.map.markFilterPreferences.showFinished and 1 or 0)
 
-	if pg.game.map.enableFinishedType[self.ctrl.sceneId] then
+	if pg.game.map.markFilterPreferences.showFinished then
 		self.imgShowUImage.url = AddressDataConst.MAP_SORT_SHOW_FINISHED_ON
 	else
 		self.imgShowUImage.url = AddressDataConst.MAP_SORT_SHOW_FINISHED_OFF
@@ -163,7 +158,7 @@ function MapMarkFilterComponent:closePanel()
 
 	self.view.sortFilterUComponent.gameObject:SetActiveEx(true)
 	self.view.sortFilterUComponent:InvokeCallback(CS.XGUI.EInvokeTime.User1)
-	pg.game.map:saveEnabledMarkTypes(self.ctrl.sceneId)
+	pg.game.map:saveEnabledMarkTypes()
 	UIUtils.PlayAnimation(self.uIPbMapSortFilterAnimation, "VX_Pb_Map_SortFilter_Out", function()
 		self.view.sortFloatUComponent.gameObject:SetActiveEx(false)
 	end)
@@ -184,6 +179,8 @@ function MapMarkFilterComponent:refreshNormalList()
 end
 
 function MapMarkFilterComponent:refreshSimpleTagList()
+	self.view.sortFilterUComponent:TryChangePage("Custom", pg.game.map:checkDisabledTypeContains(self.ctrl.sceneId) and 1 or 0)
+
 	local data = self.model:getSortTagListData(self.ctrl.sceneId)
 
 	self.simpleListTagUList:SetList(data)
@@ -206,18 +203,18 @@ function MapMarkFilterComponent:renderSimpleTagList(button, index, data)
 
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+	local disabledGroups = pg.game.map.markFilterPreferences.disabledGroups
+	local key = tostring(data.index)
 
-	button:TryChangePage("select", not pg.game.map.totalDisabledType[self.ctrl.sceneId][data.index] and 1 or 0)
+	button:TryChangePage("select", disabledGroups[key] and 0 or 1)
 	ClientTextUtils.setText(txtNameUSDFText, data.name)
 
 	function button.luaClick()
-		local isDisabled = pg.game.map.totalDisabledType[self.ctrl.sceneId][data.index] ~= nil
-
-		pg.game.map.totalDisabledType[self.ctrl.sceneId][data.index] = not isDisabled and data.index or nil
+		disabledGroups[key] = not disabledGroups[key] or nil
 
 		self:refreshSimpleTagList()
 		self:doTotalFilter()
-		pg.game.map:saveTotalEnabledMarkTypes(self.ctrl.sceneId)
+		pg.game.map:saveEnabledMarkTypes()
 	end
 end
 
@@ -263,16 +260,13 @@ function MapMarkFilterComponent:renderNormalList(button, index, data)
 
 				iconUImage.transform.localScale = Vector3(x, y, z)
 
-				local disabled = pg.game.map.disabledType[self.ctrl.sceneId][tostring(data1.configId)]
+				local map = pg.game.map
+				local enabled = map:isMarkTypeEnabled(self.ctrl.sceneId, data1.configId)
 
-				button1:TryChangePage("select", not disabled and 1 or 0)
+				button1:TryChangePage("select", enabled and 1 or 0)
 
 				function button1.luaClick()
-					if pg.game.map.disabledType[self.ctrl.sceneId][tostring(data1.configId)] then
-						pg.game.map.disabledType[self.ctrl.sceneId][tostring(data1.configId)] = nil
-					else
-						pg.game.map.disabledType[self.ctrl.sceneId][tostring(data1.configId)] = tostring(data1.configId)
-					end
+					map.markFilterPreferences.types[tostring(data1.configId)] = not map:isMarkTypeEnabled(self.ctrl.sceneId, data1.configId)
 
 					self:refreshNormalList()
 					self:refreshSearchList(self.searchedText)
@@ -355,7 +349,7 @@ function MapMarkFilterComponent:doFilter()
 	local minimap = pg.global.ui.hudV2 and pg.global.ui.hudV2.LU and pg.global.ui.hudV2.LU.minimapV2
 
 	if minimap then
-		minimap:updateMapFilter(self.ctrl.sceneId)
+		minimap:updateMapFilter(minimap.sceneId)
 	end
 end
 
@@ -380,82 +374,40 @@ function MapMarkFilterComponent:doTotalFilter()
 		end
 	end
 
+	self:refreshQuestTagOrMark()
+
 	local minimap = pg.global.ui.hudV2 and pg.global.ui.hudV2.LU and pg.global.ui.hudV2.LU.minimapV2
 
 	if minimap then
-		minimap:updateTotalFilter(self.ctrl.sceneId)
+		minimap:updateTotalFilter(minimap.sceneId)
 	end
 end
 
 function MapMarkFilterComponent:refreshQuestTagOrMark()
-	for key, v in pairs(self.ctrl.markCaches) do
-		if NotNil(v.button) and v.type == Const.MAP_CONST.TYPE.QUEST and v.questId then
-			local id, isSpawnerId = pg.game.map:isContainMarkSpawnerId(v.questId, v.objId)
+	for _, cache in pairs(self.ctrl.markCaches) do
+		if cache.questId and NotNil(cache.button) then
+			local hostId = pg.game.map:isContainMarkSpawnerId(cache.questId, cache.objId)
 
-			if isSpawnerId then
-				local showQuestTag = false
-				local addQuestTag = pg.game.map:getContainMarkSpawnerId(id)
-
-				if addQuestTag and addQuestTag.questId and addQuestTag.questId > 0 then
-					showQuestTag = pg.game.map:isShowQuestTagMark(addQuestTag.questId, addQuestTag.objId)
-				end
-
-				local objectReference = v.button:GetComponent("ObjectReference")
-				local btnRectTransform = objectReference:GetRefValue("btnRectTransform")
-				local btnCC = btnRectTransform.childCount
-
-				for i = 0, btnCC - 1 do
-					local ObjectReference = btnRectTransform:GetChild(i).gameObject:GetComponent("ObjectReference")
-					local questCmp = btnRectTransform:GetChild(i).gameObject:GetComponent("UComponent")
-					local questNumberUComponent = ObjectReference:GetRefValue("questNumberUComponent")
-
-					if questNumberUComponent then
-						questNumberUComponent:SetActive(not showQuestTag)
-						questCmp:SetActive(not showQuestTag)
-					end
-
-					local taskUComponent = ObjectReference:GetRefValue("taskUComponent")
-
-					if taskUComponent then
-						taskUComponent:SetActive(showQuestTag)
-					end
-				end
-
-				if NotNil(v.recTrans) and v.markPos then
-					local pos = v.markPos
-
-					if showQuestTag then
-						local relatePos = pg.game.map:getQuestTagRelateMarkPosition(v.questId, v.objId)
-
-						if relatePos then
-							pos = relatePos
-						end
-					end
-
-					local mx, my = pg.game.map:convertPos(pos[1], pos[3], v.realSceneId, true)
-
-					v.recTrans.anchoredPosition = Vector2(mx, my)
-					v.anchoredPositionX = mx
-					v.anchoredPositionY = my
-					v.realAnchoredPositionX = mx
-					v.realAnchoredPositionY = my
-					v.mapX = mx
-					v.mapY = my
-				end
+			if hostId then
+				self.ctrl:refreshMarkVisibility(hostId)
 			end
+
+			self.ctrl:updateQuestTagHost(cache)
 		end
 	end
 end
 
 function MapMarkFilterComponent:resetToDefault()
-	pg.game.map:resetDefaultDisabledType(self.ctrl.sceneId)
+	pg.game.map.markFilterPreferences.types = {}
+
 	self:refreshNormalList()
+	self:refreshSearchList(self.searchedText)
 	self:doFilter()
 end
 
 function MapMarkFilterComponent:onDestroy()
 	if self.panelOpened and self.ctrl then
-		pg.game.map:saveEnabledMarkTypes(self.ctrl.sceneId)
+		pg.game.map:saveEnabledMarkTypes()
 	end
 
 	UIComponent.onDestroy(self)

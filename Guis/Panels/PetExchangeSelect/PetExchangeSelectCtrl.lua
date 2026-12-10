@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeSelect\\PetExchangeSelectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeSelect\\PetExchangeSelectCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetExchangeSelectCtrl")
 local MessageName = require("Const.MessageName")
@@ -205,10 +205,16 @@ function PetExchangeSelectCtrl:initUI()
 	ClientTextUtils.setText(self.view.txtNameChangeUSDFText, playerName)
 	ClientTextUtils.setText(self.view.nameCoverUSDFText, playerName)
 
-	function PetManagementUtils.onNormalListRenderFinished()
+	function self.normalListRenderFinishedCb()
+		if self._isDestroying or not PetManagementUtils.isContextOwner(self.petManagementOwner) then
+			return
+		end
+
 		PetManagementUtils.setSelectedPet(self.selectedPetIndex)
 		self:refreshPetSelectionState()
 	end
+
+	PetManagementUtils.setOnNormalListRenderFinishedCb(self.normalListRenderFinishedCb)
 
 	self.petManagementDelegateTable = {
 		luaPress = function(button, index, data)
@@ -284,6 +290,10 @@ function PetExchangeSelectCtrl:initUI()
 		end
 	}
 
+	if not PetManagementUtils.isContextOwner(self.petManagementOwner) then
+		PetManagementUtils.pageIndex = 0
+	end
+
 	PetManagementUtils.setListButtonDelegateTable(self.petManagementDelegateTable, self.petManagementOwner)
 	PetManagementUtils.initTemplate(self.view.petInfoPanelTransform, self.view.petListTransform, {
 		usePetManagementDisplayValue = true,
@@ -315,7 +325,9 @@ function PetExchangeSelectCtrl:refreshPetSelectionState()
 	local hasSelectedPet = self.selectedPetId ~= nil
 	local objectReference = self.view.petInfoPanelTransform:GetComponent("ObjectReference")
 	local rightPanelUComponent = objectReference:GetRefValue("rightPanelUComponent")
-	local pageIndex = hasSelectedPet and (PetManagementUtils.pageIndex or 0) or 3
+	local isContextOwner = PetManagementUtils.isContextOwner(self.petManagementOwner)
+	local selectedPageIndex = isContextOwner and PetManagementUtils.pageIndex or 0
+	local pageIndex = hasSelectedPet and selectedPageIndex or 3
 
 	rightPanelUComponent:TryChangePage("tabInfo", pageIndex)
 
@@ -533,6 +545,12 @@ end
 
 function PetExchangeSelectCtrl:onDestroy()
 	self._isDestroying = true
+
+	if PetManagementUtils.onNormalListRenderFinished == self.normalListRenderFinishedCb then
+		PetManagementUtils.setOnNormalListRenderFinishedCb(nil)
+	end
+
+	self.normalListRenderFinishedCb = nil
 
 	UICtrl.onDestroy(self)
 	PetManagementUtils.destroyTemplate(self.petManagementOwner)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueQuery.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueQuery.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,7 +13,7 @@ local Utils = require("Common.Utils.Utils")
 local M = {}
 
 function M:checkDialogueDataValid(id, index, chatType)
-	if chatType == DialogueConst.ChatType.BLACK_SCREEN then
+	if chatType == DialogueConst.ChatType.BLACK_SCREEN or chatType == DialogueConst.ChatType.SANDBOX_SCREEN and id == 0 then
 		return true
 	end
 

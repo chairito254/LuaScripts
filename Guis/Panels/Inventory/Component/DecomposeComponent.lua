@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\DecomposeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\DecomposeComponent.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -26,6 +26,7 @@ DecomposeComponent.messages = {
 
 function DecomposeComponent:onCtor(info)
 	self.isRobEggMode = info and info.isRobEggMode or false
+	self.consoleBarSelectorActive = false
 end
 
 function DecomposeComponent:findObjects()
@@ -336,7 +337,11 @@ function DecomposeComponent:refreshSelectorState(isActive)
 	self:refreshCtrlConsoleBar(true)
 end
 
-function DecomposeComponent:refreshCtrlConsoleBar(isActive)
+function DecomposeComponent:refreshCtrlConsoleBar(isActive, consoleBar)
+	if isActive ~= nil then
+		self.consoleBarSelectorActive = isActive
+	end
+
 	if not CS.XGUI.Navigation.NavManager.Instance then
 		return
 	end
@@ -344,7 +349,11 @@ function DecomposeComponent:refreshCtrlConsoleBar(isActive)
 	if isActive ~= nil then
 		local isNumSelectHide = not self:getSelectorState(isActive) and self.ctrl.model:isInOperationState(self.ctrl.model.STATE_DECOMPOSE) or false
 
-		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("isNumSelectHide", isNumSelectHide, true)
+		if consoleBar then
+			consoleBar:SetState("isNumSelectHide", isNumSelectHide, true)
+		else
+			CS.XGUI.Navigation.ConsoleBar.SetStateForAll("isNumSelectHide", isNumSelectHide, true)
+		end
 	end
 
 	local canCancel = false
@@ -357,7 +366,11 @@ function DecomposeComponent:refreshCtrlConsoleBar(isActive)
 		end
 	end
 
-	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canCancelDecompose", canCancel)
+	if consoleBar then
+		consoleBar:SetState("canCancelDecompose", canCancel)
+	else
+		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("canCancelDecompose", canCancel)
+	end
 end
 
 function DecomposeComponent:getSelectorState(isActive)
@@ -500,7 +513,9 @@ function DecomposeComponent:onEnterDecomposeSate()
 			LuaUIUtils.setCommonConsoleBarList(self.view.consoleBarTransform, self.ctrl.ConsoleBarStateTwo)
 		end
 
-		self:tryOpenSelectorOnFocusedItem()
+		if not self.isRobEggMode then
+			self:tryOpenSelectorOnFocusedItem()
+		end
 	end)
 end
 
@@ -615,6 +630,12 @@ function DecomposeComponent:tryAddDecompose(button, propData, navConfirm)
 		return
 	end
 
+	local isSaleConfirm = self.isRobEggMode and pg.game.input:isUsingGamepad()
+
+	if isSaleConfirm and navConfirm ~= false then
+		return
+	end
+
 	if self.selectedGensCount >= 100 and not self.selectedGensTable[propData.index] then
 		return
 	end
@@ -622,7 +643,11 @@ function DecomposeComponent:tryAddDecompose(button, propData, navConfirm)
 	self.curSelectedGenId = propData.index
 	self.curPropData = propData
 
-	self:increaseSelected(propData.index)
+	if isSaleConfirm and self.selectedGensTable[propData.index] == nil then
+		self:maxAndMinSelect(propData.index, false)
+	else
+		self:increaseSelected(propData.index)
+	end
 
 	if not self.recyclePreview or not self.recyclePreview.gameObject.activeInHierarchy then
 		self.selectorUPopupForm:SetActive(true)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShopPenaltyTip\\CashShopPenaltyTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShopPenaltyTip\\CashShopPenaltyTipCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -63,9 +63,9 @@ function CashShopPenaltyTipCtrl:_buildContent()
 
 	local rows = {
 		{
+			titleState = 1,
 			titleType = 2,
 			tIndex = 0,
-			titleState = 1,
 			text = pg.getFormatText(pg.getGameString("CASH_SHOP_PENALTY_STATUS"), #negativeMoneyList, table.concat(itemNames, "、"))
 		},
 		{
@@ -73,8 +73,8 @@ function CashShopPenaltyTipCtrl:_buildContent()
 			text = pg.getFormatText(pg.getGameString("CASH_SHOP_PENALTY_DEBT"), table.concat(debtItems, "、"), "")
 		},
 		{
-			haveBlank = true,
 			tIndex = 0,
+			haveBlank = true,
 			text = pg.getFormatText(pg.getGameString("CASH_SHOP_PENALTY_SOURCE_TITLE"), table.concat(itemNames, "、"))
 		}
 	}

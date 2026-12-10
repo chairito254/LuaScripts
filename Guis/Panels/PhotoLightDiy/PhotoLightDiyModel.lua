@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLightDiy\\PhotoLightDiyModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLightDiy\\PhotoLightDiyModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local PhotoLightDiyModel = Class.LightClass("PhotoLightDiyModel", UIModel)
 
 PhotoLightDiyModel.SchemeVersion = 3
@@ -41,28 +42,28 @@ PhotoLightDiyModel.SwitchOptions = {
 }
 PhotoLightDiyModel.LightDefaults = {
 	{
+		intensity = 6,
+		colorIntensity = 50,
 		tilt = -1,
 		direction = 49,
 		height = 107,
-		distance = 112,
-		intensity = 6,
-		colorIntensity = 50
+		distance = 112
 	},
 	{
+		intensity = 14,
+		colorIntensity = 54,
 		tilt = 19,
 		direction = 0,
 		height = 109,
-		distance = 154,
-		intensity = 14,
-		colorIntensity = 54
+		distance = 154
 	},
 	{
+		intensity = 68,
+		colorIntensity = 50,
 		tilt = 19,
 		direction = 125,
 		height = 116,
-		distance = 100,
-		intensity = 68,
-		colorIntensity = 50
+		distance = 100
 	}
 }
 PhotoLightDiyModel.ParamList = {
@@ -72,73 +73,73 @@ PhotoLightDiyModel.ParamList = {
 		paramType = PhotoLightDiyModel.ParamType.Switch
 	},
 	{
-		maxValue = 100,
-		minValue = 0,
-		key = "intensity",
 		label = "PHOTO_LIGHT_INTENSITY",
 		tIndex = 1,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 33,
+		maxValue = 100,
+		minValue = 0,
+		key = "intensity",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
-		maxValue = 300,
-		minValue = 100,
-		key = "distance",
 		label = "PHOTO_LIGHT_DISTANCE",
 		tIndex = 1,
 		reserved = true,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 160,
+		maxValue = 300,
+		minValue = 100,
+		key = "distance",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
-		maxValue = 200,
-		minValue = 50,
-		key = "height",
 		label = "PHOTO_LIGHT_HEIGHT",
 		tIndex = 1,
 		reserved = true,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 140,
+		maxValue = 200,
+		minValue = 50,
+		key = "height",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
-		maxValue = 180,
-		minValue = -180,
-		key = "direction",
 		label = "PHOTO_LIGHT_DIRECTION",
 		tIndex = 1,
 		reserved = true,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 0,
+		maxValue = 180,
+		minValue = -180,
+		key = "direction",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
-		maxValue = 90,
-		minValue = -90,
-		key = "tilt",
 		label = "PHOTO_LIGHT_TILT",
 		tIndex = 1,
 		reserved = true,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 0,
+		maxValue = 90,
+		minValue = -90,
+		key = "tilt",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
-		maxValue = 100,
-		minValue = 0,
-		key = "colorIntensity",
 		label = "PHOTO_LIGHT_COLOR_INTENSITY",
 		tIndex = 1,
 		decimals = 0,
 		stepSize = 1,
 		defaultValue = 50,
+		maxValue = 100,
+		minValue = 0,
+		key = "colorIntensity",
 		paramType = PhotoLightDiyModel.ParamType.Slider
 	},
 	{
@@ -202,6 +203,16 @@ end
 
 function PhotoLightDiyModel:getDefaultSchemeName(slot)
 	return string.format(pg.getGameString("PHOTO_LIGHT_CUSTOM_NAME"), slot)
+end
+
+function PhotoLightDiyModel:getDisplaySchemeName(slot, scheme)
+	local name = ClientTextUtils.removeRichText(scheme and scheme.name)
+
+	if not string.isNilOrEmpty(name) then
+		return name
+	end
+
+	return self:getDefaultSchemeName(slot)
 end
 
 function PhotoLightDiyModel:getLightDefaultValue(lightIndex, config)

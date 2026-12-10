@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PetSaveComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PetSaveComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -144,9 +144,9 @@ function PetSaveComponent:openSelectPanel()
 
 				if dialogueData then
 					local param = {
+						isDialogueGraph = true,
 						intervalTime = 3,
 						playType = 0,
-						isDialogueGraph = true,
 						id = id,
 						duration = 3 * #dialogueData
 					}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RacingTeleportUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\RacingTeleportUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local RacingTeleportUtils = {}
@@ -17,11 +17,11 @@ RacingTeleportUtils.SOURCE = {
 }
 
 local allowedSources = {
+	RACE_QUIT = true,
+	RACE_REVIVE = true,
 	RACE_ENTER = true,
 	RACE_ESCAPE = true,
-	RACE_RETRY = true,
-	RACE_QUIT = true,
-	RACE_REVIVE = true
+	RACE_RETRY = true
 }
 
 function RacingTeleportUtils.isAllowed(sceneId, source)

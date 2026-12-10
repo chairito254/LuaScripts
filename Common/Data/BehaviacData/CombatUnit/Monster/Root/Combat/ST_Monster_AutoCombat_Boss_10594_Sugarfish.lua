@@ -1,50 +1,50 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10594_Sugarfish.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10594_Sugarfish.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10594_Sugarfish = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10594_Sugarfish",
-		version = 87,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
+		version = 87,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10594_Sugarfish",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				value = "0",
+				type = "int",
 				name = "tSkill_ComboAttack",
-				type = "int"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "float",
 				name = "skillStopDist",
-				type = "float"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "int",
 				name = "tPlayer",
-				type = "int"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "float",
 				name = "randomtime",
-				type = "float"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "int",
 				name = "MasterID",
-				type = "int"
+				const = 0
 			},
 			{
-				const = 0,
 				value = "0",
+				type = "int",
 				name = "FirstLove",
-				type = "int"
+				const = 0
 			}
 		},
 		attachments = {},

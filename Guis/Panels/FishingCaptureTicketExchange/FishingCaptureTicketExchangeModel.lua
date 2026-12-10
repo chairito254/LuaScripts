@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureTicketExchange\\FishingCaptureTicketExchangeModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCaptureTicketExchange\\FishingCaptureTicketExchangeModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -51,6 +51,10 @@ function FishingCaptureTicketExchangeModel.resolveSeekState(craftedCount, irisRe
 end
 
 function FishingCaptureTicketExchangeModel:getActivityConfig()
+	if self.info.returnPhase then
+		return ClientActivityUtils.getFishingCaptureReturnConfig(self.info.returnPhase)
+	end
+
 	local eventData = GameEventData[self.info.eventId]
 
 	return eventData and FishingCaptureActivityData[eventData.phase]
@@ -75,7 +79,20 @@ end
 function FishingCaptureTicketExchangeModel:_buildIrisPage(activityConfig, petalCount)
 	local cubeItemId = activityConfig.coincubeId
 	local totalCount = math.max(tonumber(activityConfig.coincubenum) or 0, 0)
-	local craftedCount = math.max(ClientActivityUtils.getFishingCaptureCubeExchangeCount(self.CubeType.LEGEND), 0)
+	local craftedCount, completed, progressReady
+
+	if self.info.returnPhase then
+		local progress = pg.me:getFishingCaptureReturnProgress(self.info.eventId, self.info.returnPhase)
+
+		craftedCount = progress and progress.craftedCount or 0
+		completed = progress and progress.contractCompleted
+		progressReady = progress ~= nil
+	else
+		craftedCount = math.max(ClientActivityUtils.getFishingCaptureCubeExchangeCount(self.CubeType.LEGEND), 0)
+		completed = ClientActivityUtils.getFishingCaptureIrisRewardReceived()
+		progressReady = true
+	end
+
 	local remainingCount = math.max(totalCount - craftedCount, 0)
 	local cost = math.max(tonumber(activityConfig.coincube) or 0, 0)
 
@@ -88,7 +105,8 @@ function FishingCaptureTicketExchangeModel:_buildIrisPage(activityConfig, petalC
 		remainingCount = remainingCount,
 		totalCount = totalCount,
 		actionState = self.resolveBuildState(remainingCount, petalCount, cost),
-		seekState = self.resolveSeekState(craftedCount, ClientActivityUtils.getFishingCaptureIrisRewardReceived())
+		seekState = self.resolveSeekState(craftedCount, completed),
+		progressReady = progressReady
 	}
 end
 
@@ -111,12 +129,28 @@ function FishingCaptureTicketExchangeModel:_buildSeasonPage(activityConfig, peta
 end
 
 function FishingCaptureTicketExchangeModel:buildData()
-	local activityConfig = self:getActivityConfig() or {}
+	local activityConfig = self:getActivityConfig()
+
+	if self.info.returnPhase and not activityConfig then
+		return {
+			eventId = self.info.eventId,
+			stage = FishingCaptureConst.ActivityStage.IrisCompanion,
+			cubePages = {}
+		}
+	end
+
+	activityConfig = activityConfig or {}
+
 	local petalItemId = activityConfig.petalItemId
 	local petalCount = petalItemId and pg.me:getItemCountById(petalItemId) or 0
-	local displayStage = ClientActivityUtils.getFishingCaptureDisplayStage(self.info.eventId)
+	local displayStage = FishingCaptureConst.ActivityStage.IrisCompanion
 	local irisPage = self:_buildIrisPage(activityConfig, petalCount)
-	local seasonPage = self:_buildSeasonPage(activityConfig, petalCount)
+	local seasonPage
+
+	if not self.info.returnPhase then
+		displayStage = ClientActivityUtils.getFishingCaptureDisplayStage(self.info.eventId)
+		seasonPage = self:_buildSeasonPage(activityConfig, petalCount)
+	end
 
 	return {
 		eventId = self.info.eventId,
@@ -141,6 +175,7 @@ function FishingCaptureTicketExchangeModel:setInfo(info)
 
 	if info and info.eventId then
 		self.info.eventId = info.eventId
+		self.info.returnPhase = info.returnPhase
 	end
 
 	if info and info.cubeType then

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\GuideInputUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Guide\\GuideInputUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,6 +6,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Time = require("Core.Common.Time")
+local Const = require("Common.Const.Const")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local GuideInputUtils = {}
 
@@ -150,7 +151,9 @@ function GuideInputUtils.showGroupSkip(ctrl, logger, guideId, stepId)
 
 		ctrl.groupSkipKeyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
 
-		ClientTextUtils.setText(txtButtonSkip, pg.getLocalizationText(pg.getGameString("SKIP_GROUP_GUIDE"), true))
+		ClientTextUtils.setText(txtButtonSkip, pg.getLocalizationText(pg.getGameString("SKIP_GROUP_GUIDE"), {
+			iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+		}))
 		GuideInputUtils.refreshGroupSkipHotKeyContent(ctrl)
 		LuaUIUtils.waitHotKeyContentObjectReference(ctrl, ctrl.groupSkipKeyHotKeyContent, function(keyObjectReference)
 			if not ctrl.groupSkipEnabled then

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\GMEManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\GMEManager.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -32,12 +32,12 @@ local GME_ERROR_MESSAGE = {
 	[32769] = "ERR_VOICE_S2T_SYSTEM_INTERNAL_ERROR"
 }
 local ITMG_EVENT_ID_USER_UPDATE = {
-	HAS_AUDIO = 5,
-	MIC_CLOSED = 4,
 	MIC_OPENED = 3,
 	EXIT = 2,
 	ENTER = 1,
-	NO_AUDIO = 6
+	NO_AUDIO = 6,
+	HAS_AUDIO = 5,
+	MIC_CLOSED = 4
 }
 
 function GMEManager:ctor()

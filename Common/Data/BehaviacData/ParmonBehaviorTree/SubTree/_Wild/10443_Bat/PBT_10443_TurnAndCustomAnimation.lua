@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10443_Bat\\PBT_10443_TurnAndCustomAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10443_Bat\\PBT_10443_TurnAndCustomAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_10443_TurnAndCustomAnimation = {
 	behavior = {
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10443_Bat/PBT_10443_TurnAndCustomAnimation",
-		agenttype = "CombatAgent",
 		version = 67,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				const = 0,
 				name = "tTargetActorId",
-				type = "int"
-			},
-			{
-				value = "0",
+				type = "int",
 				const = 0,
+				value = "0"
+			},
+			{
 				name = "tWaitTime",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "",
-				const = "",
 				name = "tAnimationKey",
-				type = "string"
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				value = "5",
-				const = 5,
 				name = "tAnimationTimeout",
-				type = "float"
-			},
-			{
-				value = "",
-				const = "",
-				name = "tEmojiBubbleKey",
-				type = "string"
-			},
-			{
-				value = "5",
+				type = "float",
 				const = 5,
-				name = "tEmojiBubbleTimeout",
-				type = "float"
+				value = "5"
 			},
 			{
-				value = "",
+				name = "tEmojiBubbleKey",
+				type = "string",
 				const = "",
+				value = ""
+			},
+			{
+				name = "tEmojiBubbleTimeout",
+				type = "float",
+				const = 5,
+				value = "5"
+			},
+			{
 				name = "tTimelineTag",
-				type = "string"
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tNeedLoop",
-				type = "bool"
+				type = "bool",
+				const = false,
+				value = "false"
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tAnimationPlayOnce",
-				type = "bool"
+				type = "bool",
+				const = false,
+				value = "false"
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tEmojiBubbleMustPlayFull",
-				type = "bool"
+				type = "bool",
+				const = false,
+				value = "false"
 			}
 		},
 		attachments = {},

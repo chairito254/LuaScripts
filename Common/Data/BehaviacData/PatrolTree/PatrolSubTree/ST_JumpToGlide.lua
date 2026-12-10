@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpToGlide.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpToGlide.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_JumpToGlide = {
 	behavior = {
 		useForRoute = true,
-		version = 9,
 		agenttype = "CombatAgent",
+		version = 9,
 		name = "PatrolTree/PatrolSubTree/ST_JumpToGlide",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				value = "0",
-				name = "jumpTime",
-				type = "float"
+				const = 0,
+				type = "float",
+				name = "jumpTime"
 			},
 			{
-				const = 0,
 				value = "0",
-				name = "glideStartTime",
-				type = "float"
+				const = 0,
+				type = "float",
+				name = "glideStartTime"
 			},
 			{
-				const = false,
 				value = "false",
-				name = "IsVerticalJump",
-				type = "bool"
+				const = false,
+				type = "bool",
+				name = "IsVerticalJump"
 			}
 		},
 		attachments = {},

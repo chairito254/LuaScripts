@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\MsRequest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\MicroService\\MsRequest.lua
 
 local class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -42,15 +42,15 @@ end
 function MsRequest:onTimeout()
 	if self.callback ~= nil then
 		local retStatus = {
-			errmsg = "request timeout",
-			status = false
+			status = false,
+			errmsg = "request timeout"
 		}
 
 		SafeCallback(self.callback, retStatus)
 	elseif self.options.callbackInfo ~= nil then
 		self:onPlayerResponseOrTimeout({
-			errmsg = "request timeout",
-			status = false
+			status = false,
+			errmsg = "request timeout"
 		}, nil)
 	end
 end

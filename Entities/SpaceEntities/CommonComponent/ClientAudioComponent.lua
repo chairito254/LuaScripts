@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAudioComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAudioComponent.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -9,13 +9,13 @@ local PuppetData = require("Data.puppet_data")
 local ClientAudioComponent = Class.Component("ClientAudioComponent")
 local dashEventSizeMap = {
 	Large = "SFX_3C_ParmonDashCommon_Heavy",
-	Small = "SFX_3C_ParmonDashCommon_Light",
-	Medium = "SFX_3C_ParmonDashCommon_Medium"
+	Medium = "SFX_3C_ParmonDashCommon_Medium",
+	Small = "SFX_3C_ParmonDashCommon_Light"
 }
 local grassMoveEventSizeMap = {
 	Large = "SFX_3C_Common_HighGrass_Large",
-	Small = "SFX_3C_Common_HighGrass_Small",
-	Medium = "SFX_3C_Common_HighGrass_Medium"
+	Medium = "SFX_3C_Common_HighGrass_Medium",
+	Small = "SFX_3C_Common_HighGrass_Small"
 }
 local stepEventMap = {
 	"sound_avatar_loco_footstep_material_s",
@@ -57,6 +57,27 @@ function ClientAudioComponent:start()
 	end
 
 	self:playExtraTempPetBgm()
+end
+
+function ClientAudioComponent:shouldFilterWwiseMotionByControl()
+	if Utils.isPlayerOrBotPlayer(self) or Utils.isPet(self) then
+		return true
+	end
+
+	if not Utils.isPuppet(self) and self.className ~= "ClientOfflinePuppet" then
+		return false
+	end
+
+	local config = PuppetData[self.templateId]
+
+	if not config then
+		local message = string.format("puppet_data id=%s field=npcType: missing row for Wwise Motion source classification", tostring(self.templateId))
+
+		self.logger:error(message)
+		error(message)
+	end
+
+	return config.npcType == CommonConst.NPC_TYPE.Pet
 end
 
 function ClientAudioComponent:getAudioRootHeightOffset()
@@ -320,7 +341,7 @@ function ClientAudioComponent:refreshFootStepSound()
 		return
 	end
 
-	local contactVoxel = self.surfaceVoxelCustomData or 0
+	local contactVoxel = self.footStepMaterial or self.surfaceVoxelCustomData or 0
 	local switchName
 
 	switchName = bit.band(VoxelConst.VoxelMaterialDef.Swamp, contactVoxel) ~= 0 and "swamp" or bit.band(VoxelConst.VoxelMaterialDef.Water, contactVoxel) ~= 0 and "water" or bit.band(VoxelConst.VoxelMaterialDef.Snow, contactVoxel) ~= 0 and "snow" or bit.band(VoxelConst.VoxelMaterialDef.Ice, contactVoxel) ~= 0 and "ice" or bit.band(VoxelConst.VoxelMaterialDef.Ash, contactVoxel) ~= 0 and "sand" or bit.band(VoxelConst.VoxelMaterialDef.Grass, contactVoxel) ~= 0 and "grass" or bit.band(VoxelConst.VoxelMaterialDef.GrassGround, contactVoxel) ~= 0 and "grass" or bit.band(VoxelConst.VoxelMaterialDef.Metal, contactVoxel) ~= 0 and "metal" or bit.band(VoxelConst.VoxelMaterialDef.Concrete, contactVoxel) ~= 0 and "concret" or bit.band(VoxelConst.VoxelMaterialDef.Sand, contactVoxel) ~= 0 and "sand" or bit.band(VoxelConst.VoxelMaterialDef.Soil, contactVoxel) ~= 0 and "soil" or bit.band(VoxelConst.VoxelMaterialDef.Stone, contactVoxel) ~= 0 and "stone" or bit.band(VoxelConst.VoxelMaterialDef.Wood, contactVoxel) ~= 0 and "wood" or "concret"

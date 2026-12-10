@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\protoc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\protoc.lua
 
 local string = string
 local tonumber = tonumber
@@ -36,12 +36,12 @@ local Lexer = meta("Lexer")
 
 do
 	local escape = {
+		f = "\f",
+		r = "\r",
+		t = "\t",
 		a = "\a",
 		n = "\n",
-		r = "\r",
-		f = "\f",
 		b = "\b",
-		t = "\t",
 		v = "\v"
 	}
 
@@ -426,7 +426,6 @@ do
 		required = 2
 	}
 	local key_types = {
-		int32 = 5,
 		string = 9,
 		bool = 8,
 		sfixed64 = 16,
@@ -437,7 +436,8 @@ do
 		sint32 = 17,
 		uint64 = 4,
 		uint32 = 13,
-		int64 = 3
+		int64 = 3,
+		int32 = 5
 	}
 	local com_types = {
 		group = 10,
@@ -445,13 +445,6 @@ do
 		message = 11
 	}
 	local types = {
-		int32 = 5,
-		string = 9,
-		bytes = 12,
-		float = 2,
-		double = 1,
-		enum = 14,
-		message = 11,
 		group = 10,
 		bool = 8,
 		sfixed64 = 16,
@@ -462,7 +455,14 @@ do
 		sint32 = 17,
 		uint64 = 4,
 		uint32 = 13,
-		int64 = 3
+		int64 = 3,
+		int32 = 5,
+		string = 9,
+		bytes = 12,
+		float = 2,
+		double = 1,
+		enum = 14,
+		message = 11
 	}
 
 	local function register_type(self, lex, tname, typ)
@@ -506,15 +506,15 @@ do
 			name = ident,
 			field = {
 				{
-					name = "key",
 					number = 1,
+					name = "key",
 					label = labels.optional,
 					type = kt,
 					type_name = ktn
 				},
 				{
-					name = "value",
 					number = 2,
+					name = "value",
 					label = labels.optional,
 					type = vt,
 					type_name = vtn
@@ -1005,8 +1005,8 @@ do
 
 	local function make_context(self, lex)
 		local ctx = {
-			prefix = ".",
 			syntax = "proto2",
+			prefix = ".",
 			locmap = {},
 			lex = lex,
 			parser = self

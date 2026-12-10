@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UIAdapter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\UIAdapter.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -283,7 +283,8 @@ function UIAdapter:refreshTextLinkHotkeyContext()
 	local topUid = self:getTopFirstPanel()
 	local topCtrl = topUid and self:tryGetCtrlByUid(topUid) or nil
 	local uiConfig = topUid and UIConst.UI_CONFIGS[topUid] or nil
-	local widget = topCtrl and topCtrl.view and topCtrl.view.widget or nil
+	local view = topCtrl and topCtrl.view
+	local widget = view and (view.textLinkHotkeyWidget or view.widget)
 
 	if not topUid or not topCtrl or not uiConfig or uiConfig.disableTextLinkHotkey or IsNil(widget) or IsNil(widget.transform) then
 		navMgr:UpdateTextLinkHotkeyContext(nil, true, nil)
@@ -1771,8 +1772,8 @@ function UIAdapter:getHideTipByUID(uid)
 
 	if cfg.forceHideTips == true then
 		self.tempLoadingHideTips[uid] = {
-			force = true,
 			fullScreen = false,
+			force = true,
 			tips = TipAreaConst.FULL_SCREEN_HIDE_AREA
 		}
 
@@ -2790,6 +2791,14 @@ function UIAdapter:checkOtherFadeOutHudHolder(exceptUid)
 	end
 
 	return false
+end
+
+function UIAdapter:onNumSelectorRegistrationChanged(selector, registered)
+	for _, uiCtrl in pairs(self.ctrlDict) do
+		if uiCtrl._dynamicConsoleBarKeysActive and uiCtrl._dynamicConsoleBarSelectors then
+			uiCtrl:onDynamicConsoleBarSelectorChanged(selector, registered)
+		end
+	end
 end
 
 return UIAdapter

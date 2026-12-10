@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerAssess\\PlayerAssessCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerAssess\\PlayerAssessCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlayerAssessCtrl")
 local MessageName = require("Const.MessageName")
@@ -19,8 +19,8 @@ end
 function PlayerAssessCtrl:addListener()
 	function self.view.btnClose.luaClick()
 		pg.global.ui.playerEnhance:open({
-			defaultTab = 2,
-			defaultMode = 2
+			defaultMode = 2,
+			defaultTab = 2
 		})
 		self:dismiss()
 	end
@@ -115,8 +115,8 @@ function PlayerAssessCtrl:onRenderSkillItem(button, data)
 			pg.global.ui:close(UIConst.UI_ID_COMMON_PLAYER_SKILL_TIP)
 		else
 			pg.global.ui:open(UIConst.UI_ID_COMMON_PLAYER_SKILL_TIP, {
-				checkTouchBegin = false,
 				autoHor = true,
+				checkTouchBegin = false,
 				data = data,
 				targetRect = button,
 				rayCastParent = self.view.skillList

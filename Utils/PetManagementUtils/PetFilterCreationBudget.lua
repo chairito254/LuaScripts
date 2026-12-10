@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetFilterCreationBudget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetFilterCreationBudget.lua
 
 local Class = require("Core.Framework.Class")
 local PetFilterCreationBudget = Class.LightClass("PetFilterCreationBudget")
@@ -32,6 +32,18 @@ local function copy(data)
 	end
 
 	return result
+end
+
+local function restore(staged, original)
+	for key in pairs(staged) do
+		staged[key] = nil
+	end
+
+	for key, value in pairs(original) do
+		staged[key] = value
+	end
+
+	staged.tIndex = 0
 end
 
 function PetFilterCreationBudget:ctor(list, config)
@@ -170,7 +182,21 @@ function PetFilterCreationBudget:setData(data)
 		self.staged[index] = staged
 	end
 
+	self.offscreenPending = true
+
 	self.list:SetList(self.staged)
+end
+
+function PetFilterCreationBudget:_settleOffscreen(first, last)
+	self.offscreenPending = false
+
+	for index, data in ipairs(self.staged) do
+		local listIndex = index - 1
+
+		if data._petFilterPending and (listIndex < first or last < listIndex) and not self.list:TryGetChildAt(listIndex) then
+			restore(data, self.original[index])
+		end
+	end
 end
 
 function PetFilterCreationBudget:onPooled(widget)
@@ -183,15 +209,6 @@ function PetFilterCreationBudget:onPooled(widget)
 	end
 
 	self.pooledWidgets[widget] = true
-
-	local data = record.data
-
-	if data and not data.isEmpty then
-		data.tIndex = self.config.placeholderIndex or 2
-		data.isEmpty = true
-		data.disabled = true
-		data._petFilterPending = true
-	end
 end
 
 function PetFilterCreationBudget:bind(widget, data)
@@ -222,7 +239,7 @@ function PetFilterCreationBudget:updateElement(index, original)
 	local updated = copy(original)
 	local visible = self.list:TryGetChildAt(index)
 
-	if (previous.isEmpty or previous._petFilterPending or not visible) and not original.isEmpty then
+	if visible and (previous.isEmpty or previous._petFilterPending) and not original.isEmpty then
 		updated.tIndex = self.config.placeholderIndex or 2
 		updated.isEmpty = true
 		updated.disabled = true
@@ -340,6 +357,12 @@ function PetFilterCreationBudget:tick()
 		if self.focusIndex and (first > self.focusIndex or last < self.focusIndex) then
 			self.focusIndex = nil
 		end
+
+		self.offscreenPending = true
+	end
+
+	if self.offscreenPending then
+		self:_settleOffscreen(first, last)
 	end
 
 	generation = self.generation

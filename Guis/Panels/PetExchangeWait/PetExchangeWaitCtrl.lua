@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeWait\\PetExchangeWaitCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetExchangeWait\\PetExchangeWaitCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetExchangeWaitCtrl")
 local MessageName = require("Const.MessageName")
@@ -31,6 +31,7 @@ local PetConfigData = require("Data.pet_config_data")
 local PetResonaceStarComponent = require("Guis.Panels.PetTrainingNew.Component.SubNodeComps.PetResonaceStarComponent")
 local PetAttributeCalcUtils = require("Common.Utils.PetAttributeCalcUtils")
 local PetExchangeCountdownCtrl = require("Guis.Panels.PetExchangeCountdown.PetExchangeCountdownCtrl")
+local PrivateChatBarrageComponent = require("Guis.Panels.Chat.Component.PrivateChatBarrageComponent")
 local ClientConst = require("Const.ClientConst")
 local HotkeyConst = require("Const.HotkeyConst")
 
@@ -46,18 +47,19 @@ PetExchangeWaitCtrl.messages = {
 }
 
 local STAR_PART_STATE = {
-	LIGHT = 1,
-	UNLIGHT = 0
+	UNLIGHT = 0,
+	LIGHT = 1
 }
 local RumblePhase = {
-	RESULT_NORMAL = 4,
 	SILENCE = 3,
 	SWITCH = 2,
 	WAIT = 1,
 	OFF = 0,
-	RESULT_VARIANT = 5
+	RESULT_VARIANT = 5,
+	RESULT_NORMAL = 4
 }
 local BTN_CONFIRM_BIND_NAME = "BtnConfirmDynamic"
+local BTN_OK_BIND_NAME = "BtnOKDynamic"
 local PET_MANAGEMENT_ATTRIBUTE_EXTRA_INFO = {
 	usePetManagementDisplayValue = true
 }
@@ -108,21 +110,22 @@ function PetExchangeWaitCtrl:addListener()
 		self:showPetDetails()
 	end
 
+	self.view.panelChatUButton:SetActive(false)
+
+	self.chatBarrageCmp = PrivateChatBarrageComponent.new(self, self.view.centerUWidget)
+
 	function self.view.btnConfirmUButton.luaClick()
-		if self.exchangeSuccess then
-			self:close()
-
-			return
-		end
-
-		if not self.isConfirm and not self:checkExchangeLimitBeforeConfirm() then
-			return
-		end
-
-		pg.me:confirmExchange(not self.isConfirm)
-		self:refreshConfirm()
+		self:confirmExchange()
 	end
 
+	function self.view.btnOKUButton.luaClick()
+		self:confirmExchange()
+	end
+
+	local btnOKObjectReference = self.view.btnOKUButton:GetComponent("ObjectReference")
+	local btnOKText = btnOKObjectReference:GetRefValue("txtNameUText")
+
+	ClientTextUtils.setText(btnOKText, pg.getGameString("PET_EXCHANGE_CONFIRM"))
 	self:bindHotKeyPerform("Raw/GamepadStart", function()
 		if self.view and self.view.btnRulesUButton and not IsNil(self.view.btnRulesUButton) then
 			self.view.btnRulesUButton:OnClickSimulate()
@@ -137,7 +140,22 @@ function PetExchangeWaitCtrl:addListener()
 		end
 	end
 
-	self:refreshBtnConfirmHotKey(0)
+	self:refreshBtnConfirmHotKey()
+end
+
+function PetExchangeWaitCtrl:confirmExchange()
+	if self.exchangeSuccess then
+		self:close()
+
+		return
+	end
+
+	if not self.isConfirm and not self:checkExchangeLimitBeforeConfirm() then
+		return
+	end
+
+	pg.me:confirmExchange(not self.isConfirm)
+	self:refreshConfirm()
 end
 
 function PetExchangeWaitCtrl:checkExchangeLimitBeforeConfirm()
@@ -207,48 +225,54 @@ function PetExchangeWaitCtrl:refreshFeatureState(widget)
 	end
 end
 
+function PetExchangeWaitCtrl:getConfirmHotKeyContent(button)
+	local objectReference = button:GetComponent("ObjectReference")
+
+	return objectReference:GetRefValue("keyHotKeyContent")
+end
+
+function PetExchangeWaitCtrl:triggerConfirmHotKey()
+	self._confirmHotKeyButton:OnClickSimulate()
+end
+
 function PetExchangeWaitCtrl:refreshBtnConfirmHotKey(confirmPage)
-	if not self.view or not self.view.btnConfirmUButton then
+	local confirmButton = self.view and self.view.btnConfirmUButton
+	local okButton = self.view and self.view.btnOKUButton
+
+	if not confirmButton or IsNil(confirmButton) or not okButton or IsNil(okButton) then
 		return
 	end
 
-	local btn = self.view.btnConfirmUButton
+	local confirmHotKeyContent = self:getConfirmHotKeyContent(confirmButton)
+	local okHotKeyContent = self:getConfirmHotKeyContent(okButton)
+	local actionPath = confirmPage and CONFIRM_PAGE_ACTION_PATH[confirmPage] or nil
 
-	if IsNil(btn) then
+	self:bindHotKeyPerform("", nil, confirmButton.gameObject, BTN_CONFIRM_BIND_NAME, confirmHotKeyContent)
+	self:bindHotKeyPerform("", nil, okButton.gameObject, BTN_OK_BIND_NAME, okHotKeyContent)
+
+	if not actionPath then
+		self._confirmHotKeyButton = nil
+
 		return
 	end
 
-	local btnGo = btn.gameObject
-	local keyTrans = btn.transform:Find("LayoutBox/Key") or btn.transform:Find("Key")
+	local targetButton = confirmPage == 0 and okButton or confirmButton
+	local bindName = confirmPage == 0 and BTN_OK_BIND_NAME or BTN_CONFIRM_BIND_NAME
+	local hotKeyContent = confirmPage == 0 and okHotKeyContent or confirmHotKeyContent
 
-	if keyTrans and not IsNil(keyTrans) then
-		local hotKeyContent = keyTrans:GetComponent("HotKeyContent")
+	self._confirmHotKeyButton = targetButton
 
-		if hotKeyContent and not IsNil(hotKeyContent) then
-			self._btnConfirmKeyHotKeyContent = hotKeyContent
-		end
-	end
-
-	local hotKeyContent = self._btnConfirmKeyHotKeyContent
-	local actionPath = CONFIRM_PAGE_ACTION_PATH[confirmPage]
-
-	if actionPath then
-		self:bindHotKeyPerform(actionPath, function()
-			if self.view and self.view.btnConfirmUButton and not IsNil(self.view.btnConfirmUButton) then
-				self.view.btnConfirmUButton:OnClickSimulate()
-			end
-		end, btnGo, BTN_CONFIRM_BIND_NAME, hotKeyContent)
-	else
-		self:bindHotKeyPerform("", function()
-			return
-		end, btnGo, BTN_CONFIRM_BIND_NAME, hotKeyContent)
-	end
+	self:bindHotKeyPerform(actionPath, PetExchangeWaitCtrl.triggerConfirmHotKey, targetButton.gameObject, bindName, hotKeyContent)
 end
 
 function PetExchangeWaitCtrl:refreshConfirm()
-	self.view.confirmUComponent:SetActive(self.curExchangeState > 0)
+	local isConfirmVisible = self.curExchangeState > 0
 
-	if self.curExchangeState == 0 then
+	self.view.confirmUComponent:SetActive(isConfirmVisible)
+
+	if not isConfirmVisible then
+		self:refreshBtnConfirmHotKey()
+
 		return
 	end
 
@@ -350,6 +374,9 @@ function PetExchangeWaitCtrl:refreshPetExchangeInfo()
 		return
 	end
 
+	local targetUid = self:getExchangeTargetUid(exchangeInfo)
+
+	self:refreshPrivateChatTarget(targetUid)
 	self:refreshExchangeDefaultLimitRemainCount()
 
 	local state = 0
@@ -402,6 +429,60 @@ function PetExchangeWaitCtrl:refreshPetExchangeInfo()
 
 	self:refreshConfirm()
 	PetExchangeCountdownCtrl.tryOpen(exchangeInfo)
+end
+
+function PetExchangeWaitCtrl:getExchangeTargetUid(exchangeInfo)
+	for uid in pairs(exchangeInfo.players or {}) do
+		if uid ~= pg.me.uid then
+			return uid
+		end
+	end
+
+	return nil
+end
+
+function PetExchangeWaitCtrl:refreshPrivateChatTarget(targetUid)
+	if not targetUid then
+		if self.chatBarrageCmp then
+			self.chatBarrageCmp:setTargetPlayerId(nil)
+		end
+
+		if self.privateChatTargetUid then
+			pg.game.chat:clearPrivateMiniChatWidget(self.view.panelChatUButton)
+		end
+
+		self.privateChatTargetUid = nil
+
+		self.view.panelChatUButton:SetActive(false)
+
+		return
+	end
+
+	if self.chatBarrageCmp then
+		self.chatBarrageCmp:setTargetPlayerId(targetUid)
+	end
+
+	if self.privateChatTargetUid == targetUid then
+		self.view.panelChatUButton:SetActive(true)
+		pg.game.chat:setPrivateMiniChatWidget(self.view.panelChatUButton, targetUid)
+
+		return
+	end
+
+	if self.privateChatTargetUid then
+		pg.game.chat:clearPrivateMiniChatWidget(self.view.panelChatUButton)
+	end
+
+	self.privateChatTargetUid = targetUid
+
+	if not targetUid then
+		self.view.panelChatUButton:SetActive(false)
+
+		return
+	end
+
+	self.view.panelChatUButton:SetActive(true)
+	pg.game.chat:setPrivateMiniChatWidget(self.view.panelChatUButton, targetUid)
 end
 
 function PetExchangeWaitCtrl:refreshExchangeDefaultLimitRemainCount()
@@ -878,7 +959,7 @@ function PetExchangeWaitCtrl:initPetDetailInfo(widget, info, individualPropUpMap
 
 	function natureListUList.luaRenderItem(button, index, data)
 		button.enabledTooltip = false
-		button:GetChild("Icon"):GetComponent("UImage").url = data.icon
+		button:GetComponent("ObjectReference"):GetRefValue("iconUImage").url = data.icon
 
 		button:TryChangePage("Quality", data.quality)
 
@@ -1058,6 +1139,7 @@ function PetExchangeWaitCtrl:refreshCurrency()
 end
 
 function PetExchangeWaitCtrl:onDestroy()
+	pg.game.chat:clearPrivateMiniChatWidget(self.view.panelChatUButton)
 	pg.game.uiScene:switchOutScene(UISceneConst.PET_EXCHANGE_WAIT_SCENE)
 	PetManagementUtils.clearPetAttributeTimer()
 	self:_clearAllRumble()

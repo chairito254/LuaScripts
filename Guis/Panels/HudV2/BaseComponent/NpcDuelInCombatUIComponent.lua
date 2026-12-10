@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\NpcDuelInCombatUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\NpcDuelInCombatUIComponent.lua
 
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local Class = require("Core.Framework.Class")
@@ -44,6 +44,10 @@ function NpcDuelInCombatUIComponent:initView()
 
 			button:TryChangePage("Camp", camp)
 			button:TryChangePage("Stage", isDie and 1 or 0)
+
+			if data.petId and data.petId == self.diePetId then
+				pg.game.audio:playEvent("SFX_Combat_Boss_FirstKill")
+			end
 		end
 
 		self.leftListUList = listUList
@@ -62,6 +66,10 @@ function NpcDuelInCombatUIComponent:initView()
 
 			button:TryChangePage("Camp", camp)
 			button:TryChangePage("Stage", isDie and 1 or 0)
+
+			if data.petId and data.petId == self.diePetId then
+				pg.game.audio:playEvent("SFX_Combat_Boss_FirstKill")
+			end
 		end
 
 		self.rightListUList = listUList
@@ -72,7 +80,9 @@ function NpcDuelInCombatUIComponent:initView()
 	self:refreshTask()
 end
 
-function NpcDuelInCombatUIComponent:refeshPetState()
+function NpcDuelInCombatUIComponent:refeshPetState(info)
+	self.diePetId = info and info.petId or nil
+
 	local playPetDieState, botPetDieState = pg.me:npcDuelGetPlayerAndBotPetDieState()
 
 	self.rightListUList:SetList(playPetDieState)
@@ -167,10 +177,13 @@ end
 function NpcDuelInCombatUIComponent:startWinTimer(button)
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
+	local ucomponent = button:GetComponent("UComponent")
 	local time = pg.space:npcDuelLeftTime()
 
 	ClientTextUtils.setText(txtNameUSDFText, LuaUIUtils.getCountDownFormateText(time, false))
 	self:killTimer(self.winTimer)
+
+	local countdownSoundStage = 0
 
 	self.winTimer = self:startTimer(function()
 		if not pg.space then
@@ -180,6 +193,28 @@ function NpcDuelInCombatUIComponent:startWinTimer(button)
 		end
 
 		local time = pg.space:npcDuelLeftTime()
+
+		if not IsNil(ucomponent) then
+			local warningStage = 0
+
+			if time < 10 then
+				ucomponent:TryChangePage("State", "Waring")
+
+				warningStage = 2
+			elseif time < 30 then
+				ucomponent:TryChangePage("State", "Waring0")
+
+				warningStage = 1
+			else
+				ucomponent:TryChangePage("State", "Nml")
+			end
+
+			if warningStage > countdownSoundStage and time > 0 and not pg.space:npcDuelDungeonIsEnding() then
+				countdownSoundStage = warningStage
+
+				pg.game.audio:playEvent("SFX_UI_BattleRoom_CountdownSwitch")
+			end
+		end
 
 		ClientTextUtils.setText(txtNameUSDFText, LuaUIUtils.getCountDownFormateText(time, false))
 	end, 1, true)

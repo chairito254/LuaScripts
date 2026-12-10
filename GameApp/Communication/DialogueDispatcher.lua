@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueDispatcher.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueDispatcher.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local Const = require("Common.Const.Const")
 local DialogueConst = require("Const.DialogueConst")
 local DialogueUIBridge = require("GameApp.Communication.DialogueUIBridge")
 local DialogueUtils = require("Utils.DialogueUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local InputCommand = require("GameApp.Input.InputCommand")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local NpcDialogueData = require("Data.npc_dialogue_data")
@@ -299,7 +299,6 @@ function M:showWhiteScreen(dialogueId, index, npcEntityId, dialogueGraphParam)
 	dialogueGraphParam = dialogueGraphParam or {}
 	dialogueGraphParam.id = dialogueId
 	dialogueGraphParam.isDialogueGraph = true
-	dialogueGraphParam.isDialogueGraph = true
 	dialogueGraphParam.needClose = true
 
 	pg.global.ui:open(UIConst.UI_ID_WHITE_SCREEN, dialogueGraphParam, nil, dialogueGraphParam.callback)
@@ -347,6 +346,16 @@ function M:showAIAssistantTextInternal(isDialogueGraph, dialogueId, index, callb
 	local npcName, _ = self:getNpcInfoByDialogInfo(dialogueId, index)
 
 	DialogueUtils.showDialogueUI(UIConst.UI_ID_AI_ASSISTANT, "showContent", isDialogueGraph, callback, cmd, npcName, content, duration)
+end
+
+function M:showSandboxScreen(dialogueId, index, npcEntityId, dialogueGraphParam)
+	dialogueGraphParam = dialogueGraphParam or {}
+	dialogueGraphParam.id = dialogueId
+	dialogueGraphParam.isDialogueGraph = true
+	dialogueGraphParam.needClose = true
+	dialogueGraphParam.timeTravelType = Const.TimeTravel.Past
+
+	pg.global.ui:open(UIConst.UI_ID_SANDBOX_SWITCH_BLACK_SCREEN, dialogueGraphParam, nil, dialogueGraphParam.callback)
 end
 
 function M:enableDialogUIMonopoly(enable)

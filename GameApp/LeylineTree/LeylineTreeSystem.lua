@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\LeylineTree\\LeylineTreeSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\LeylineTree\\LeylineTreeSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -9,8 +9,14 @@ local MapAreaConfigData = require("Data.map_area_config_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
 local LeylineTreeLevelData = require("Data.leylinetree_level_data")
 local LeylineTreeData = require("Data.leylinetree_data")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local SysConfigData = require("Data.sys_config_data")
+local SceneUtils = require("Common.Utils.SceneUtils")
+local Utils = require("Common.Utils.Utils")
+local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
+local SceneLeylineTreeTemplateData = require("Data.scene_leylineTree_template_data")
+local NoticeDef = require("Common.NoticeDef")
+local UIConst = require("Const.UIConst")
 local MapHelper = require("GameApp.Map.MapHelper")
 local ClientUtils = require("Utils.ClientUtils")
 local Time = require("Core.Common.Time")
@@ -21,8 +27,8 @@ local LeylineTreeSystemEntityPoolHelper = require("GameApp.LeylineTree.Helper.Le
 local LeylineTreeSystem = Class.LightClass("LeylineTreeSystem", SystemBase)
 
 LeylineTreeSystem.FLOWER_INST_STATE = {
-	ShowRing = 1,
-	ShowPillar = 2
+	ShowPillar = 2,
+	ShowRing = 1
 }
 
 function LeylineTreeSystem:onCtor()
@@ -345,6 +351,118 @@ function LeylineTreeSystem:getCurLeylineTreeId()
 	end
 
 	return MapAreaConfigData[curLargeBlockId].treeId
+end
+
+function LeylineTreeSystem:getEntryTreeIdByBlockId(blockId)
+	if blockId == 0 then
+		local space = pg.me.space
+
+		if not space then
+			return
+		end
+
+		local mainSceneId = SceneUtils.getMainSceneId(space.sceneId)
+
+		return Utils.getLeylineTreeIdBySceneId(mainSceneId) or self:getCurLeylineTreeId()
+	end
+
+	local block = MapBlockConfigData[blockId]
+	local area = block and MapAreaConfigData[block.mapAreaId]
+
+	return area and area.treeId
+end
+
+function LeylineTreeSystem:openTreePanel(info, onOpened)
+	local treeId = info.leylineTreeId
+	local tree = SceneLeylineTreeTemplateData[treeId]
+	local treeInfo = tree and pg.me.leylineTreeInfoMap[treeId]
+
+	if not treeInfo or treeInfo.leylineTreeLevel < 0 then
+		pg.global.showBubbleMessageById(NoticeDef.LEYLINETREE_NOT_ACTIVE)
+
+		return
+	end
+
+	local level = treeInfo.leylineTreeLevel
+
+	if info.to == "Nourish" and not LeylineFlowerUtils.isTreeFuncUnlocked(treeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.CreatePlenty, level) then
+		pg.global.showBubbleMessageById(NoticeDef.LEYLINENOURISH_LOCKED)
+
+		return
+	end
+
+	if info.to == "Weather" and not LeylineFlowerUtils.isTreeFuncUnlocked(treeId, LeylineFlowerConst.TREE_UNLOCK_FUNC.ChangeMeteorology, level) then
+		pg.global.showBubbleMessageRaw(pg.getGameString("LEYLINETREE_LEVEL_TOO_LOW"))
+
+		return
+	end
+
+	local space = pg.me.space
+
+	if not space then
+		return
+	end
+
+	if LeylineFlowerUtils.isGuestWorld(space) then
+		pg.global.showBubbleMessageRaw(pg.getGameString("LEYLINE_FLOWER_OWN_WORLD_ONLY"))
+
+		return
+	end
+
+	local allowedSpace = space.spaceType == Const.SPACE_TYPE_SINGLEWORLD or space.spaceType == Const.SPACE_TYPE_LINE
+
+	if not allowedSpace or SceneUtils.getMainSceneId(space.sceneId) ~= tree.sceneId then
+		self:confirmGotoLeylineTree(tree)
+
+		return
+	end
+
+	if info.to then
+		pg.global.ui:open(UIConst.UI_ID_MAP_NOURISH, info, onOpened)
+	elseif pg.global.ui:checkUIOpen(UIConst.UI_ID_LEYLINE_TREE) then
+		pg.global.ui:show(UIConst.UI_ID_LEYLINE_TREE)
+
+		if onOpened then
+			onOpened()
+		end
+	else
+		pg.global.ui:open(UIConst.UI_ID_LEYLINE_TREE, info, onOpened)
+	end
+end
+
+function LeylineTreeSystem:confirmGotoLeylineTree(tree)
+	local sceneId, campId = tree.sceneId, tree.campid
+
+	if not SceneUtils.checkSceneEnterCondition(pg.me, sceneId) then
+		pg.global.showBubbleMessageById(NoticeDef.SCENE_ENTER_CONDITION_NOT_MET)
+
+		return
+	end
+
+	local portal = SceneUtils.getScenePortalData(sceneId)[campId]
+
+	if not portal then
+		pg.global.showBubbleMessageById(NoticeDef.LEYLINE_TREE_SCENE_ID_ERROR)
+
+		return
+	end
+
+	if pg.me:getSpaceOwnerMapMarkStatus(sceneId, portal.markType, campId) < Const.MAP_MARK_STATUS_UNLOCKED then
+		pg.global.showBubbleMessageById(NoticeDef.FUNC_NOT_UNLOCK)
+
+		return
+	end
+
+	pg.global.ui.commonConfirm:open({
+		title = pg.getGameString("HINT"),
+		desc = pg.getGameString("GOTO_LEYLINETREE"),
+		extraInfo = {
+			textLocalized = true
+		},
+		okCb = function()
+			ClientUtils.playTeleportDissolveEffectAndTeleport(sceneId, campId)
+		end
+	})
 end
 
 function LeylineTreeSystem:getCurLeylineTreeCostItemId(leylineTreeId)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolveBranchSelect\\Component\\PetEvolveBranchGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetEvolveBranchSelect\\Component\\PetEvolveBranchGamePadComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -28,8 +28,8 @@ end
 
 function PetEvolveBranchGamePadComponent:initAreas()
 	self.navigation.AREAS = {
-		PET_EVOLVE_ITEM_DETAIL_AREA = 2,
-		PET_EVOLVE_CONDITION_AREA = 1
+		PET_EVOLVE_CONDITION_AREA = 1,
+		PET_EVOLVE_ITEM_DETAIL_AREA = 2
 	}
 	self.navigation.PET_EVOLVE_CONDITION_AREA = {
 		[self.navigation.MOVE_DIRECTION.LEFT] = self.navigation.AREAS.PET_EVOLVE_CONDITION_AREA,

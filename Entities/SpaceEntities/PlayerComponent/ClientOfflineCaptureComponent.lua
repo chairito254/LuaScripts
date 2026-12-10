@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientOfflineCaptureComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientOfflineCaptureComponent.lua
 
 local class = require("Core.Framework.Class")
 local NoBallContext = require("GameApp.Capture.Context.NoBallContext")
@@ -14,8 +14,8 @@ local CaptureStates = CaptureFsm.states
 local ClientOfflineCaptureComponent = class.Component("ClientOfflineCaptureComponent")
 local OFFLINE_CAPTURE_BALLS = {
 	{
-		count = 99,
-		itemId = 110001
+		itemId = 110001,
+		count = 99
 	}
 }
 local FEED_LOGIN_DELAY = 30

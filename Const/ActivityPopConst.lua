@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ActivityPopConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\ActivityPopConst.lua
 
 local ActivityConst = require("Common.Const.ActivityConst")
 local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
@@ -6,12 +6,12 @@ local UIConst = require("Const.UIConst")
 local ActivityPopConst = {}
 
 ActivityPopConst.CooldownType = {
-	EveryLogin = 5,
-	ReturnRound = 4,
 	Phase = 3,
 	Daily = 2,
 	Once = 1,
-	None = 0
+	None = 0,
+	EveryLogin = 5,
+	ReturnRound = 4
 }
 ActivityPopConst.CommercialTarget = {
 	itemKey = "CommercialPop",
@@ -21,10 +21,10 @@ ActivityPopConst.CommercialTarget = {
 ActivityPopConst.CommercialLoadTimeout = 30
 ActivityPopConst.CommercialPrefsKey = "CommercialPop_%s_%s_%s"
 ActivityPopConst.CommercialLogEvent = {
+	BuyClick = "poup_buy_click",
 	Close = "poup_close",
 	Show = "poup_show",
-	JumpSuccess = "poup_shop_jump_success",
-	BuyClick = "poup_buy_click"
+	JumpSuccess = "poup_shop_jump_success"
 }
 ActivityPopConst.PopTarget = {
 	MonthCardSelfie = {
@@ -33,8 +33,8 @@ ActivityPopConst.PopTarget = {
 		uiId = UIConst.UI_ID_MONTHLY_CARD_SELFIE
 	},
 	[ActivityConst.EventType.PetSave] = {
-		legacy = true,
 		checker = "checkPetSave",
+		legacy = true,
 		cooldown = ActivityPopConst.CooldownType.Daily
 	},
 	[ActivityConst.EventType.SeasonActivity] = {

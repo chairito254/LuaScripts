@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ReturnBuffUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ReturnBuffUIUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local BenefitBuffUIBase = require("Utils.BenefitBuffUIBase")

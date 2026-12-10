@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientNpcComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientNpcComponent.lua
 
 local class = require("Core.Framework.Class")
-local Utils = require("Utils.Utils")
+local Utils = require("Common.Utils.Utils")
 local RigidbodyData = require("Data.rigidbody_data")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local AiConst = require("Common.Const.AiConst")
 local Events = require("Common.Container.Events")
 local SceneUtils = require("Common.Utils.SceneUtils")

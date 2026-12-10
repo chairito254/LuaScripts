@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86041617.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_86041617.lua
 
 return {
+	dialogueId = 86041617,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 86041617,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,6 +29,12 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					pauseNearbyMonsterAI = true,
+					enhanceAmbientIntensity = true,
+					exitCatchMode = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
@@ -37,13 +43,13 @@ return {
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
-					pauseNearbyMonsterAI = true,
-					enhanceAmbientIntensity = true,
-					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
 					toplogoComList = {
+						petChat = true,
+						npc = true,
+						multiPlayer = true,
+						combat = true,
+						chat = false,
+						callFriends = true,
 						bubble = false,
 						alert = true,
 						battleRoom = true,
@@ -53,13 +59,7 @@ return {
 						quest = true,
 						photo = true,
 						petFertility = true,
-						petExchange = true,
-						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true,
-						chat = false,
-						callFriends = true
+						petExchange = true
 					}
 				}
 			},
@@ -84,12 +84,12 @@ return {
 				}
 			},
 			fields = {
-				reactPreset = 0,
-				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
 				cameraPreset = 0,
-				resetOrientation = true
+				resetOrientation = true,
+				reactPreset = 0,
+				nodeMode = 0
 			},
 			flowIn = {
 				In = 0
@@ -115,12 +115,16 @@ return {
 			},
 			fields = {
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				portCount = 1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
 				anim = "Behav_AlertLoop",
+				activePanelAnim = false,
+				npcId = 201823,
 				matchAudioDuration = true,
 				duration = 4,
-				npcId = 201823,
-				portCount = 1,
-				skipTime = 0,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
@@ -202,12 +206,16 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
 				npcStaticId = -1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				skipTime = 0,
+				portCount = 1,
+				activePanelAnim = false,
 				npcId = 201823,
 				matchAudioDuration = true,
 				duration = 4,
-				skipTime = 0,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
@@ -285,8 +293,8 @@ return {
 				}
 			},
 			fields = {
-				duration = 5,
-				emojiName = "Fear"
+				emojiName = "Fear",
+				duration = 5
 			},
 			flowIn = {
 				In = 0
@@ -304,11 +312,11 @@ return {
 				}
 			},
 			fields = {
-				processingTime = 0,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 11047500
+				templateId = 11047500,
+				processingTime = 0
 			},
 			flowIn = {
 				In = 0

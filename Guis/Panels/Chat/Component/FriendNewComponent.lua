@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\FriendNewComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\FriendNewComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -19,15 +19,15 @@ local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local MessageName = require("Const.MessageName")
 
 FriendNewComponent.OpenType = {
-	CashShop = 2,
-	TeamInvite = 1,
 	CreateChat = 0,
-	FriendCard = 9
+	FriendCard = 9,
+	CashShop = 2,
+	TeamInvite = 1
 }
 FriendNewComponent.CashShopSendType = {
+	HasGift = 2,
 	FriendShipLevelLock = 1,
-	AbleSend = 0,
-	HasGift = 2
+	AbleSend = 0
 }
 FriendNewComponent.TabType = {
 	Group = 1,
@@ -301,8 +301,8 @@ function FriendNewComponent:renderFriendBaseInfo(objectReference, button, index,
 
 	ClientTextUtils.setText(textStateUSDFText, stateText)
 	LuaUIUtils.renderPlayerAvatarButton(avatarUButton, {
-		showOnlineState = true,
 		hideLevel = true,
+		showOnlineState = true,
 		playerId = data.playerId,
 		playerInfo = playerInfo,
 		showNewbie = self.openType == self.OpenType.CreateChat,
@@ -454,13 +454,13 @@ function FriendNewComponent:refreshCreateChatFriendList()
 
 	local tabs = {
 		{
-			tabIndex = 0,
 			tIndex = 0,
+			tabIndex = 0,
 			label = pg.getGameString("FRIEND")
 		},
 		{
-			tabIndex = 1,
 			tIndex = 2,
+			tabIndex = 1,
 			label = pg.getGameString("CHAT_GROUP")
 		}
 	}

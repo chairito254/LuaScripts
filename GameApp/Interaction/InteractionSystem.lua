@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionSystem.lua
 
 local MessageName = require("Const.MessageName")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -308,7 +308,7 @@ function InteractionSystem:onMultInteractEnterTrigger(infos)
 	end
 end
 
-function InteractionSystem:onLeaveTrigger(info)
+function InteractionSystem:onLeaveTrigger(info, skipRefresh)
 	local interactionType = self:getInterActionType(info)
 
 	if not interactionType then
@@ -331,7 +331,11 @@ function InteractionSystem:onLeaveTrigger(info)
 		end
 	end
 
-	self:refreshInteractUnit()
+	if not skipRefresh then
+		self:refreshInteractUnit()
+	end
+
+	return true
 end
 
 function InteractionSystem:onLeaveTriggerWithType(interactionType)
@@ -350,8 +354,16 @@ function InteractionSystem:onLeaveTriggerWithType(interactionType)
 end
 
 function InteractionSystem:onMultInteractLeaveTrigger(infos)
+	local needRefresh = false
+
 	for _, info in ipairs(infos) do
-		self:onLeaveTrigger(info)
+		if self:onLeaveTrigger(info, true) then
+			needRefresh = true
+		end
+	end
+
+	if needRefresh then
+		self:refreshInteractUnit()
 	end
 end
 

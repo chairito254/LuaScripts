@@ -1,140 +1,140 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_SubAttack.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_SubAttack.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_AutoCombat_SubAttack = {
 	behavior = {
-		version = 273,
 		useForRoute = false,
 		agenttype = "PetAgent",
+		version = 273,
 		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat_SubAttack",
 		properties = {},
 		pars = {
 			{
 				type = "bool",
-				const = false,
 				value = "false",
-				name = "tShow50PCBubble"
+				name = "tShow50PCBubble",
+				const = false
 			},
 			{
 				type = "bool",
-				const = false,
 				value = "false",
-				name = "tShow20PCBubble"
+				name = "tShow20PCBubble",
+				const = false
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentDistToTarget"
+				name = "CurrentDistToTarget",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentEP"
+				name = "CurrentEP",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentHpPercent"
+				name = "CurrentHpPercent",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Weight_JumpBack"
+				name = "Weight_JumpBack",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Weight_RunBack"
+				name = "Weight_RunBack",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Weight_Skill"
+				name = "Weight_Skill",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Weight_CommonAttack"
+				name = "Weight_CommonAttack",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "Weight_NothingToDo"
+				name = "Weight_NothingToDo",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "maxSkillDist"
+				name = "maxSkillDist",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "skillStopDist"
+				name = "skillStopDist",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "goBackDist"
+				name = "goBackDist",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tNewTargetForCatchMode"
+				name = "tNewTargetForCatchMode",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "CurrentBoxDistToTarget"
+				name = "CurrentBoxDistToTarget",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tAngryPrepare"
+				name = "tAngryPrepare",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "tDrowningDepth"
+				name = "tDrowningDepth",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "tFlyHeight"
+				name = "tFlyHeight",
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
 				value = "0",
-				name = "tVerticalDistToTgt"
+				name = "tVerticalDistToTgt",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkillUsed"
+				name = "tSkillUsed",
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tSkillComboCount"
+				name = "tSkillComboCount",
+				const = 0
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\SkillInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\SkillInputProcessor.lua
 
 local Time = require("Core.Common.Time")
 local CombatContext = require("Common.Ability.CombatContext")
@@ -24,10 +24,10 @@ function SkillInputProcessor:onInit()
 	self.actionMapKey = HotkeyConst.INPUT_MAP_ACTION_KEY.Skill
 end
 
-function SkillInputProcessor:handleLockTargetAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function SkillInputProcessor:handleLockTargetAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		self:handleLockTargetActionPerformed(inputInfo)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self:handleLockTargetActionCanceled(inputInfo)
 	end
 end
@@ -47,17 +47,24 @@ function SkillInputProcessor:handleLockTargetActionPerformed(inputInfo)
 		return
 	end
 
-	self.progressAnimLen = lockComponent.lockStrongUProgress.progressAnimLen
+	self.progressAnimLen = CS.XGUI.UIConfig.instance.LockTargetCancelHoldTime
 
 	if lockHelper.isUseHoldCancelLock then
 		self.pressingProgress = 0
 
 		if lockHelper.forceLockActorId ~= 0 then
-			lockComponent.lockStrongUProgress.value = 0
+			if lockComponent.lockStrongUProgress then
+				lockComponent.lockStrongUProgress.value = 0
+			end
+
 			self.lockTargetTimer = TimerManager.addRepeatTimer(0, function()
 				self.pressingProgress = self.pressingProgress + Time.deltaTime
 
-				lockComponent.lockStrongUProgress:ProgressToValue(self.pressingProgress / self.progressAnimLen, nil)
+				local progress = lockComponent.lockStrongUProgress
+
+				if progress then
+					progress:ProgressToValue(self.pressingProgress / self.progressAnimLen, nil)
+				end
 
 				if lockHelper.isUseHoldCancelLock and self.pressingProgress > self.progressAnimLen then
 					self.pressingProgress = 0
@@ -69,7 +76,9 @@ function SkillInputProcessor:handleLockTargetActionPerformed(inputInfo)
 				end
 			end)
 		else
-			lockComponent.lockStrongUProgress.value = 0
+			if lockComponent.lockStrongUProgress then
+				lockComponent.lockStrongUProgress.value = 0
+			end
 
 			lockHelper:tryForceLockTargetWithFeedback()
 		end
@@ -90,7 +99,7 @@ function SkillInputProcessor:handleLockTargetActionCanceled(inputInfo)
 	if self.lockTargetTimer then
 		local lockComponent = pg.global.ui.hudV2.LD and pg.global.ui.hudV2.LD.focus
 
-		if lockComponent then
+		if lockComponent and lockComponent.lockStrongUProgress then
 			lockComponent.lockStrongUProgress:ProgressToValue(0, nil)
 		end
 
@@ -110,24 +119,24 @@ function SkillInputProcessor:handleLockTargetActionCanceled(inputInfo)
 	end
 end
 
-function SkillInputProcessor:handleGamepadSwitchLeftTargetAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function SkillInputProcessor:handleGamepadSwitchLeftTargetAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.controller.lockHelper:onMouseScroll(1) then
 			return
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 
 	return true
 end
 
-function SkillInputProcessor:handleGamepadSwitchRightTargetAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function SkillInputProcessor:handleGamepadSwitchRightTargetAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.controller.lockHelper:onMouseScroll(-1) then
 			return
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 

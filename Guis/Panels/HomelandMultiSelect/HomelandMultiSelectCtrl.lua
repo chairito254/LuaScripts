@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMultiSelect\\HomelandMultiSelectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMultiSelect\\HomelandMultiSelectCtrl.lua
 
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -15,6 +15,7 @@ local HomelandViewCtrlComponent = require("Guis.Panels.HomelandEditor.Component.
 local ClientConst = require("Const.ClientConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local lume = require("Core.Common.lume")
 local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
@@ -55,6 +56,41 @@ function HomelandMultiSelectCtrl:ctor()
 	self.isGamepadRBHold = false
 end
 
+function HomelandMultiSelectCtrl:loadMobileControls()
+	if not pg.global.ui.uiMgr:CheckIsMobileInteract() then
+		return
+	end
+
+	local view, component, editor = self.view, self.viewCtrlComponent, self.editor
+	local container = view.operateMobileUContainer
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return self._isOpen and self.view == view and not view._destroyed and self.viewCtrlComponent == component and not component.isDestroyed and self.editor == editor
+	end, function(content)
+		local refs = content:GetComponent("ObjectReference")
+		local safeMobileBox = refs:GetRefValue("safeMobileBoxUWidget")
+
+		safeMobileBox.useSafeArea = false
+		safeMobileBox.transform.anchorMin = Vector2.zero
+		safeMobileBox.transform.anchorMax = Vector2.one
+
+		safeMobileBox:ResetOriginCache()
+		component:bindMoveJoystick(refs:GetRefValue("joyStickUJoyStick"))
+
+		local joystickRoot = refs:GetRefValue("joystickRootUWidget")
+
+		if self.mobileControlsContent ~= content then
+			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
+				group = HudDistanceConst.GROUPS[1]
+			})
+			self.mobileControlsContent = content
+		end
+
+		LuaUIUtils.setUIVisible(refs:GetRefValue("cameraCtrlUWidget"), false)
+		content.gameObject:SetActiveEx(true)
+	end)
+end
+
 function HomelandMultiSelectCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
@@ -68,30 +104,11 @@ function HomelandMultiSelectCtrl:onCreate(info)
 	self.photoHiddenFurniture = {}
 	self.photoOutlinedFurniture = {}
 	self.isBlueprintPhotoSceneActive = false
-
-	if pg.global.ui.uiMgr:CheckIsMobileInteract() then
-		self.view.operateMobileUContainer:LoadDefaultUrlManually(function(obj)
-			local objectReference = obj:GetComponent("ObjectReference")
-
-			self.moveJoyStick = objectReference:GetRefValue("joyStickUJoyStick")
-
-			local joystickRoot = objectReference:GetRefValue("joystickRootUWidget")
-
-			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
-				group = HudDistanceConst.GROUPS[1]
-			})
-
-			local cameraCtrlUWidget = objectReference:GetRefValue("cameraCtrlUWidget")
-
-			LuaUIUtils.setUIVisible(cameraCtrlUWidget, false)
-		end)
-	end
-
-	self.viewCtrlComponent = HomelandViewCtrlComponent(self, self.view.viewCtrl, {
-		joyStick = self.moveJoyStick
-	})
+	self.viewCtrlComponent = HomelandViewCtrlComponent(self, self.view.viewCtrl, {})
 	self.viewCtrlComponent.selectType = ClientConst.HomeSelectType.Ornament
+	self.viewCtrlComponent.isMultiSelect = true
 
+	self:loadMobileControls()
 	self.viewCtrlComponent:setGamepadShowHint(true)
 	self.viewCtrlComponent:setKeyHintInfo("HudHomelandMultiSelect", "HudHomelandEdit")
 
@@ -126,10 +143,7 @@ function HomelandMultiSelectCtrl:onCreate(info)
 
 	self.editor:setEnableEdit(self.uid, true)
 	self.viewCtrlComponent:initCameraHeight()
-	ClientTextUtils.setText(self.view.txtDisplayUSDFText, pg.getGameString("HOME_BUILD_WALL_DISPLAY_DESC"))
-	ClientTextUtils.setText(self.view.txtMetreUSDFText, pg.getGameString("HOME_BUILD_CAMERA_HEIGHT_DESC"))
-	self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-	self.view.btnDisplayUButton:SetActive(not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD)
+	self.viewCtrlComponent:loadDecorateControls()
 
 	function self.editor.onMultiSelectChangedCallback()
 		self:onSelectListChange()
@@ -151,22 +165,6 @@ end
 function HomelandMultiSelectCtrl:addListener()
 	function self.view.btnBack.luaClick()
 		self:closePanel()
-	end
-
-	function self.view.btnDisplayUButton.luaClick()
-		self.displayMode = (self.displayMode + 1) % 3
-
-		self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-		self.editor:setDisplayHideMode(self.displayMode)
-		self.editor:refreshHeightHide()
-
-		if self.displayMode == 0 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_DISPLAY"))
-		elseif self.displayMode == 1 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_SEMI_HIDDEN"))
-		elseif self.displayMode == 2 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_HIDDEN"))
-		end
 	end
 
 	self:initSelectPanel()
@@ -239,15 +237,11 @@ end
 
 function HomelandMultiSelectCtrl:onVisibleChange(visible)
 	if visible then
-		self:refreshDisplayMode()
+		self.displayMode = self.editor.displayHideMode
+
+		self.viewCtrlComponent:refreshDecorateControls(true)
 		self.viewCtrlComponent:refreshCameraHeight()
 	end
-end
-
-function HomelandMultiSelectCtrl:refreshDisplayMode()
-	self.displayMode = self.editor.displayHideMode
-
-	self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
 end
 
 function HomelandMultiSelectCtrl:openCreateComposeDetail()
@@ -703,11 +697,11 @@ function HomelandMultiSelectCtrl:onEditBtnClick()
 	end
 
 	GlobalData.BILogger:customeLog("home_build_mode", {
-		is_multiple_choice = 1,
-		action_type = "edit_confirm",
 		is_continuous_buy = 0,
 		is_continuous_place = 0,
-		is_multiple_edit = 0
+		is_multiple_edit = 0,
+		is_multiple_choice = 1,
+		action_type = "edit_confirm"
 	})
 end
 
@@ -968,7 +962,7 @@ end
 
 function HomelandMultiSelectCtrl:updatePreSelectEntities(startScreenPos, endScreenPos)
 	table.clear(self.tempSelectEntitiesCache)
-	self.editor:tryBoxSelectEntities(startScreenPos, endScreenPos, ClientConst.HomeSelectType.Ornament, self.tempSelectEntitiesCache)
+	self.editor:tryBoxSelectEntities(startScreenPos, endScreenPos, ClientConst.HomeSelectType.Ornament, self.tempSelectEntitiesCache, not self:checkIsSelectMode() and self.editor.multiSelectEntities)
 
 	local entityGroups = self:addPreSelectRelatedOrnaments(self.tempSelectEntitiesCache)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActionTimelineParams.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\Timeline\\ActionTimelineParams.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")
@@ -40,6 +40,8 @@ function CombatActionTimelineParam:ctor()
 	self.classKind = AbilityConst.TIMELINE_COMBAT
 	self.combatContextId = 0
 	self.castingCombatContextId = 0
+	self.skillDamageCalcModifier = nil
+	self.curEpCost = nil
 end
 
 local HitActionTimelineParam = Class.LiteClass("HitActionTimelineParam")

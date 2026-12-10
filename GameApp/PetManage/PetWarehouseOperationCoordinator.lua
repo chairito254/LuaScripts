@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseOperationCoordinator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseOperationCoordinator.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -232,6 +232,15 @@ function PetWarehouseOperationCoordinator:_advanceTransferInner(operation, notif
 		end
 
 		return
+	end
+
+	local waiting = operation.waitingSystem
+	local handle = operation.waitingHandle
+
+	if waiting and handle then
+		local processedCount = math.min(operation.batchIndex * operation.batchLimit, #operation.petIds)
+
+		waiting:updateProgress(handle, processedCount)
 	end
 
 	operation.batchIndex = operation.batchIndex + 1
@@ -615,7 +624,7 @@ function PetWarehouseOperationCoordinator:_validateBoxAction(action, boxId, valu
 			return nil, PetWarehouseConst.REASON.INVALID_BOX_ARGUMENT
 		end
 
-		if value == box.customName then
+		if value == box.rawCustomName then
 			return nil, PetWarehouseConst.REASON.BOX_STATE_UNCHANGED
 		end
 	elseif action == PetWarehouseConst.ACTION.SWITCH_BOX_LOCK then
@@ -665,7 +674,7 @@ function PetWarehouseOperationCoordinator:startBoxAction(action, boxId, value)
 		boxId = boxId,
 		boxKey = box.boxKey,
 		boxDomain = box.domain,
-		currentName = box.customName,
+		currentName = box.rawCustomName,
 		currentLocked = box.locked,
 		petIds = {},
 		pendingIds = {},
@@ -732,7 +741,7 @@ function PetWarehouseOperationCoordinator:_isBoxApplied(operation, snapshot)
 	end
 
 	if operation.action == PetWarehouseConst.ACTION.RENAME_BOX then
-		return box.customName == operation.newName
+		return box.rawCustomName == operation.newName
 	end
 
 	if operation.action == PetWarehouseConst.ACTION.UNLOCK_BOX then

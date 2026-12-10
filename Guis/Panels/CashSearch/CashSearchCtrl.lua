@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashSearch\\CashSearchCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashSearch\\CashSearchCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -98,19 +98,19 @@ function CashSearchCtrl:_showHistory()
 	if #historyList == 0 then
 		local emptyHeader = {
 			{
-				isGameString = true,
-				tabName = "SHOP_SEARCH_LIST",
 				tIndex = 0,
-				subText = "SHOP_SEARCH_LIST_NONE"
+				subText = "SHOP_SEARCH_LIST_NONE",
+				isGameString = true,
+				tabName = "SHOP_SEARCH_LIST"
 			}
 		}
 
 		self.view:setListData(emptyHeader)
 	else
 		table.insert(historyList, 1, {
+			tIndex = 0,
 			isGameString = true,
-			tabName = "SHOP_SEARCH_LIST",
-			tIndex = 0
+			tabName = "SHOP_SEARCH_LIST"
 		})
 		self.view:setListData(historyList)
 	end

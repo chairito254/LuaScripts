@@ -1,16 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerFishingCaptureComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerFishingCaptureComponent.lua
 
 local Class = require("Core.Framework.Class")
 local OpDef = require("Common.OpDef")
 local NoticeDef = require("Common.NoticeDef")
 local FishingCaptureConst = require("Common.Const.FishingCaptureConst")
+local TriggerConst = require("Common.Const.TriggerConst")
 local MessageName = require("Const.MessageName")
 local TimerManager = require("Core.Timer.TimerManager")
 local UIConst = require("Const.UIConst")
 local FishingCaptureActivityData = require("Data.fishing_capture_activity_data")
 local Utils = require("Common.Utils.Utils")
-local ActivityUtils = require("Common.Utils.ActivityUtils")
-local ActivityConst = require("Common.Const.ActivityConst")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local AIUtils = require("Common.Utils.AIUtils")
 local AiConst = require("Common.Const.AiConst")
 local ClientUtils = require("Utils.ClientUtils")
@@ -34,6 +34,8 @@ function ClientPlayerFishingCaptureComponent:ctor()
 end
 
 function ClientPlayerFishingCaptureComponent:onEnterSpace()
+	self:_updateFishingCapturePortalEffect()
+
 	local gamePhase = self:getFishingCaptureCurrentPhase()
 
 	self:_restoreBossEffectOnReconnect()
@@ -44,6 +46,10 @@ function ClientPlayerFishingCaptureComponent:onEnterSpace()
 end
 
 function ClientPlayerFishingCaptureComponent:onLeaveSpace()
+	if self._fishingCapturePortalEffectTimer then
+		self:_clearFishingCapturePortalEffect()
+	end
+
 	pg.global.ui.tips:hideCountDown("fishingCapture")
 	pg.global.ui.tips:hideBossCatchWarning()
 	pg.global.ui.tips:hideBossCatchTips()
@@ -60,6 +66,12 @@ function ClientPlayerFishingCaptureComponent:preDestroy()
 end
 
 function ClientPlayerFishingCaptureComponent:destroy()
+	if self._fishingCapturePortalEffectTimer then
+		TimerManager.removeTimer(self._fishingCapturePortalEffectTimer)
+
+		self._fishingCapturePortalEffectTimer = nil
+	end
+
 	self:_setInputBlock(false)
 	self:_clearBossTitleInvisibleReason()
 
@@ -88,7 +100,7 @@ function ClientPlayerFishingCaptureComponent:sendFishingCaptureOp(op, params, ca
 		self.logger:debug("@fishingCapture sendFishingCaptureOp callback, op=%s, res=%s", OpDef.repr(op, params), NoticeDef.getRepr(noticeId, noticeArgs))
 	end
 
-	self:serverMsg("RPC_CS_FishingCaptureOp", op, params or {}, localCallback)
+	return self:serverMsg("RPC_CS_FishingCaptureOp", op, params or {}, localCallback)
 end
 
 function ClientPlayerFishingCaptureComponent:RPC_SC_FishingCaptureNotify(op, params)
@@ -121,6 +133,12 @@ function ClientPlayerFishingCaptureComponent:onCaptureSuccess(params)
 	end
 
 	self._contractSettlementData = params
+
+	local portal = pg.game.event.fishingCapturePortalEffect
+
+	if portal and portal.uid == self.uid and self:isInFishingCapture() and self.space.sceneId == portal.dungeonSceneId then
+		portal.pending = true
+	end
 end
 
 function ClientPlayerFishingCaptureComponent:onSettleResult(params)
@@ -135,6 +153,7 @@ function ClientPlayerFishingCaptureComponent:onSettleResult(params)
 
 		return
 	else
+		self:_clearFishingCapturePortalEffect()
 		pg.me:forceExitCaptureMode()
 
 		if pg.me and not CharacterStateConst.isChildOfState(pg.me.characterState, CharacterStateConst.LOCOMOTION) then
@@ -239,16 +258,135 @@ function ClientPlayerFishingCaptureComponent:_openFailResult(params)
 	})
 end
 
-function ClientPlayerFishingCaptureComponent:requestEnter(callback)
-	self:sendFishingCaptureOp(OpDef.OP.CS_FC_Enter, {}, callback)
+function ClientPlayerFishingCaptureComponent:requestFishingCaptureReturnAction(eventId, phase, action, callback)
+	local config = phase and FishingCaptureActivityData[phase]
+
+	if not config or config.isBack ~= 1 then
+		return false
+	end
+
+	if action == "build" then
+		return self:requestExchangeCube(FishingCaptureConst.CubeType.LEGEND, callback, phase) ~= nil
+	end
+
+	return false
 end
 
-function ClientPlayerFishingCaptureComponent:requestExchangeCube(cubeType, callback)
+function ClientPlayerFishingCaptureComponent:requestEnter(callback, returnPhase, npcGlobalId)
+	self:_recordFishingCapturePortalEffect(npcGlobalId, returnPhase)
+
+	return self:sendFishingCaptureOp(OpDef.OP.CS_FC_Enter, {
+		returnPhase = returnPhase
+	}, callback)
+end
+
+function ClientPlayerFishingCaptureComponent:_recordFishingCapturePortalEffect(npcGlobalId, returnPhase)
+	self:_clearFishingCapturePortalEffect()
+
+	local npc = npcGlobalId and pg.getEntityByGlobalId(npcGlobalId)
+	local effect = npc and npc:getConfigData().destroyEffect
+
+	if UNITY_EDITOR and npc and (not effect or effect == "") then
+		effect = "Eff_Env_Sceneobject_BossCatch_KeyItem_Buff_Disappear"
+	end
+
+	local phase = returnPhase or ClientActivityUtils.getFishingCaptureUIPhase()
+	local config = FishingCaptureActivityData[phase]
+
+	if not effect or effect == "" or not config or not self.space then
+		return
+	end
+
+	local effectInfo = {}
+
+	pg.game.effect:worldEffectApplyScale(effect, effectInfo, npc)
+
+	pg.game.event.fishingCapturePortalEffect = {
+		uid = self.uid,
+		sceneId = self.space.sceneId,
+		npcStaticId = npc.staticId,
+		dungeonSceneId = config.sceneId,
+		effect = effect,
+		position = npc:getPosition():Clone(),
+		rotation = npc:getRotation():ToEulerAngles(),
+		effectInfo = effectInfo
+	}
+end
+
+function ClientPlayerFishingCaptureComponent:_updateFishingCapturePortalEffect()
+	local portal = pg.game.event.fishingCapturePortalEffect
+
+	if not portal then
+		return
+	end
+
+	if portal.uid ~= self.uid then
+		self:_clearFishingCapturePortalEffect()
+
+		return
+	end
+
+	if self:isInFishingCapture() and self.space.sceneId == portal.dungeonSceneId then
+		return
+	end
+
+	if not portal.pending or self.space.sceneId ~= portal.sceneId then
+		self:_clearFishingCapturePortalEffect()
+
+		return
+	end
+
+	if not self._fishingCapturePortalEffectTimer then
+		self._fishingCapturePortalEffectTimer = TimerManager.addRepeatTimer(0.1, function()
+			self:_tryPlayFishingCapturePortalEffect()
+		end)
+	end
+end
+
+function ClientPlayerFishingCaptureComponent:_tryPlayFishingCapturePortalEffect()
+	local portal = pg.game.event.fishingCapturePortalEffect
+
+	if not portal or not self.space or self.space.sceneId ~= portal.sceneId then
+		self:_clearFishingCapturePortalEffect()
+
+		return
+	end
+
+	local scene = pg.global.scene
+	local loadingPanelId = scene.curLoadingPanelId or UIConst.UI_ID_LOADING
+
+	if not self.isInScene or not scene.isSceneReady or scene.curSpace ~= self.space or not pg.game.loading:isFinished() or scene.blackScreenId ~= 0 or pg.global.ui:checkUIShow(loadingPanelId) then
+		return
+	end
+
+	self:_clearFishingCapturePortalEffect()
+
+	local npc = portal.npcStaticId and self.space:getEntityByStaticId(portal.npcStaticId)
+
+	if npc then
+		npc:setModelVisible(ClientConst.MODEL_VISIBLE_KEY.BOSS_CATCH, false)
+	end
+
+	pg.game.effect:playEffectAt(0, portal.effect, portal.position, portal.rotation, nil, portal.effectInfo)
+end
+
+function ClientPlayerFishingCaptureComponent:_clearFishingCapturePortalEffect()
+	if self._fishingCapturePortalEffectTimer then
+		TimerManager.removeTimer(self._fishingCapturePortalEffectTimer)
+
+		self._fishingCapturePortalEffectTimer = nil
+	end
+
+	pg.game.event.fishingCapturePortalEffect = nil
+end
+
+function ClientPlayerFishingCaptureComponent:requestExchangeCube(cubeType, callback, returnPhase)
 	local params = {
-		cubeType = cubeType
+		cubeType = cubeType,
+		returnPhase = returnPhase
 	}
 
-	self:sendFishingCaptureOp(OpDef.OP.CS_FC_ExchangeTicket, params, function(noticeId, noticeArgs)
+	return self:sendFishingCaptureOp(OpDef.OP.CS_FC_ExchangeTicket, params, function(noticeId, noticeArgs)
 		local success = noticeId == NoticeDef.SUCCESS
 
 		if not success then
@@ -303,6 +441,34 @@ function ClientPlayerFishingCaptureComponent:requestQuit(callback)
 	end
 end
 
+function ClientPlayerFishingCaptureComponent:on_fishingCapturePersistentDataMap_changed()
+	facade:sendMsgToUI(MessageName.EVENT_CUR_PAGE_REFRESH)
+end
+
+function ClientPlayerFishingCaptureComponent:getFishingCaptureReturnProgress(eventId, phase)
+	if not self.fishingCapturePersistentDataMap or not phase then
+		return nil
+	end
+
+	local record = self.fishingCapturePersistentDataMap[phase]
+	local counts = record and record.cubeExchangeCountMap
+	local config = FishingCaptureActivityData[phase]
+	local totalIrisNum = record and record.totalIrisNum or 0
+
+	if config and self.triggerMap then
+		local gained = self.triggerMap:getTriggerCurrentCount(TriggerConst.TRIGGER_TARGET_GET_ITEMS, config.petalItemId)
+
+		totalIrisNum = totalIrisNum + (gained or 0)
+	end
+
+	return {
+		craftedCount = counts and counts[FishingCaptureConst.CubeType.LEGEND] or 0,
+		contractCompleted = record and record.irisRewardReceived or false,
+		rewardStatistics = record and record.rewardStatistics,
+		totalIrisNum = totalIrisNum
+	}
+end
+
 function ClientPlayerFishingCaptureComponent:getFishingCaptureContractSettlementData()
 	return self._contractSettlementData
 end
@@ -324,14 +490,9 @@ function ClientPlayerFishingCaptureComponent:getPhaseEndTs()
 end
 
 function ClientPlayerFishingCaptureComponent:_getActivityConfig()
-	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
-	local phase = activityData and activityData:getCurPhase()
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase()
 
-	if not phase or phase <= 0 then
-		return nil
-	end
-
-	return FishingCaptureActivityData and FishingCaptureActivityData[phase]
+	return FishingCaptureActivityData[phase]
 end
 
 function ClientPlayerFishingCaptureComponent:_getBossStaticId()

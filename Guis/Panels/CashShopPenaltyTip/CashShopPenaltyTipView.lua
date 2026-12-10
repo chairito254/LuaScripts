@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShopPenaltyTip\\CashShopPenaltyTipView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShopPenaltyTip\\CashShopPenaltyTipView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -29,7 +29,7 @@ function CashShopPenaltyTipView:setContent(title, rows)
 		ClientTextUtils.setText(textUBaseText, data.text)
 
 		if data.tIndex == 0 then
-			local minusTextUBaseText = button.transform:Find("Detail/Bg2/Text"):GetComponent("USDFText")
+			local minusTextUBaseText = objectReference:GetRefValue("minusTextUSDFText")
 
 			ClientTextUtils.setText(minusTextUBaseText, data.text)
 		end

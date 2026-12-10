@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Helgon_Low_Hp_Shield_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Helgon_Low_Hp_Shield_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Helgon_Low_Hp_Shield_Threeday = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		version = 5,
-		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Helgon_Low_Hp_Shield_Threeday",
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 1,
 				type = "int",
-				value = "1",
-				name = "bubbleCount"
+				const = 1,
+				name = "bubbleCount",
+				value = "1"
 			}
 		},
 		attachments = {},
@@ -24,21 +24,6 @@ local ST_Monster_AutoCombat_Test_Helgon_Low_Hp_Shield_Threeday = {
 			properties = {},
 			attachments = {},
 			children = {
-				{
-					node = {
-						id = "0",
-						class = "Wait",
-						properties = {
-							{
-								Time = {
-									const = 0
-								}
-							}
-						},
-						attachments = {},
-						children = {}
-					}
-				},
 				{
 					node = {
 						id = "3",

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\NpcDialogueCameraMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\NpcDialogueCameraMode.lua
 
 local CameraMode = require("GameApp.Camera.CameraMode.CameraMode")
 local CameraConst = require("GameApp.Camera.CameraConst")
@@ -8,6 +8,7 @@ local DialogCameraPreset = require("Common.Const.DialogueCameraPreset")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
 local DialogueConst = require("Const.DialogueConst")
+local DialogueCamera = require("GameApp.Communication.DialogueCamera")
 local PuppetData = require("Data.puppet_data")
 local ToBool = ToBool
 local VirtualCameraBlendFunction = CS.FunPlus.WorldX.VirtualCamera.VirtualCameraBlendFunction
@@ -39,6 +40,8 @@ function NpcDialogueCameraMode:getConfigData()
 end
 
 function NpcDialogueCameraMode:enableCamera(active, presetName, targetEntity, callback, extraInfo)
+	DialogueCamera.stopDialogueSession(self)
+
 	if active then
 		local func = self.CAMERA_PRESET_FUNC[presetName]
 
@@ -160,7 +163,10 @@ function NpcDialogueCameraMode:playCameraAnim(presetName, targetEntity, callback
 end
 
 function NpcDialogueCameraMode:enableFreedomCamera(enable, initRot, focusPos, zoomMin, zoomMax, distance, fov)
-	if self.cameraMode.isActive == enable then
+	if enable ~= true then
+		DialogueCamera.stopDialogueSession(self)
+		self:setActive(false)
+
 		return
 	end
 
@@ -170,6 +176,11 @@ function NpcDialogueCameraMode:enableFreedomCamera(enable, initRot, focusPos, zo
 	self.cameraMode.defaultBlendTime = 0.5
 
 	self:setActive(enable)
+end
+
+function NpcDialogueCameraMode:onDestroy()
+	DialogueCamera.stopDialogueSession(self)
+	CameraMode.onDestroy(self)
 end
 
 function NpcDialogueCameraMode:handleCameraZoom(zoomValue)

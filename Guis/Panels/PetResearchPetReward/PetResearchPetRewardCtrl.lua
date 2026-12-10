@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchPetReward\\PetResearchPetRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchPetReward\\PetResearchPetRewardCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PetResearchTargetData = require("Data.pet_research_target_data")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local HotkeyConst = require("Const.HotkeyConst")
 local PetTraitData = require("Data.pet_trait_data")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")

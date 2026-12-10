@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolRun.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolRun.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolRun = {
 	behavior = {
-		version = 5,
-		useForRoute = false,
 		agenttype = "WxAgent",
+		useForRoute = false,
 		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolRun",
+		version = 5,
 		properties = {},
 		pars = {
 			{
-				type = "vector<float>",
-				value = "0:",
 				name = "patrolPos",
+				value = "0:",
+				type = "vector<float>",
 				const = {}
 			},
 			{
-				const = 15,
-				type = "float",
+				name = "patrolMaxTime",
 				value = "15",
-				name = "patrolMaxTime"
-			},
-			{
-				const = -1,
 				type = "float",
-				value = "-1",
-				name = "tPatrolSpeed"
+				const = 15
 			},
 			{
-				const = "RUN",
-				type = "string",
+				name = "tPatrolSpeed",
+				value = "-1",
+				type = "float",
+				const = -1
+			},
+			{
+				name = "tPatrolAnimationState",
 				value = "RUN",
-				name = "tPatrolAnimationState"
+				type = "string",
+				const = "RUN"
 			}
 		},
 		attachments = {},

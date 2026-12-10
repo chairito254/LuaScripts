@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoAlertComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoAlertComponent.lua
 
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local SysConfigData = require("Data.sys_config_data")
@@ -28,9 +28,9 @@ end
 
 local TopLogoAlertComponent = Class.LightClass("TopLogoAlertComponent", TopLogoItemComponent)
 local STAGE = {
+	HIDE = 0,
 	FULL = 2,
-	NORMAL = 1,
-	HIDE = 0
+	NORMAL = 1
 }
 local LERP_SMOOTH_TAU = 0.18
 local LERP_MAX_DT = 0.2

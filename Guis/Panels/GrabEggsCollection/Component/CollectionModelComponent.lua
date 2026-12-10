@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionModelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionModelComponent.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local Class = require("Core.Framework.Class")
@@ -18,24 +18,12 @@ local ClientEffectUtils = require("Utils.ClientEffectUtils")
 local RobEggCollectionDisplayEffectUtils = require("Utils.RobEggCollectionDisplayEffectUtils")
 local UIConst = require("Const.UIConst")
 local CollectionModelComponent = Class.LightClass("CollectionModelComponent")
-local BASE_CASE_ID = 1001
 local STAGE_NORMAL = 0
 local HOVER_SCALE = 1.05
 local SCALE_DURATION = 0.2
 local CAMERA_MOVE_DURATION = 0.5
 local CAMERA_FOCUS_OFFSET = Vector3(0, 0.5, 3)
 local CAMERA_REPLACE_HORIZONTAL_OFFSET = -0.3
-local CAMERA_FOCUS_OFFSET_OVERRIDES = {
-	[100102] = {
-		y = 0.3
-	},
-	[100103] = {
-		y = 0.3
-	},
-	[100106] = {
-		y = 0.3
-	}
-}
 local MODEL_LOCAL_POSITION_OFFSET = Vector3(0, 0.01, 0)
 local HOVER_UPDATE_INTERVAL = 0.1
 local EFFECT_RETRY_MAX_COUNT = 30
@@ -59,18 +47,8 @@ local BOUNDS_REAPPLY_FRAME_COUNTS = {
 local COLLECTION_CLICK_WIDTH = 0.3
 local COLLECTION_CLICK_HEIGHT = 0.4
 local COLLECTION_CLICK_DEPTH = 0.3
-local COLLECTION_BOUNDS_SIZE_SCALE_OVERRIDES = {
-	[100103] = {
-		z = 0.8,
-		y = 0.8,
-		x = 0.8
-	}
-}
 local PLACE_TIP_PREFAB = "$UI_Node_GrabEggs_Collection_Placed.prefab"
 local PLACE_TIP_WORLD_OFFSET = Vector3(0, 0, 0)
-local PLACE_TIP_LOCAL_Y_OFFSET_OVERRIDES = {
-	[100102] = 80
-}
 local SHOWCASE_APPEAR_EFFECT = "Eff_Env_GrabEggBattle_Collection_Showcase_Appear"
 local CLICK_CANCEL_MOVE_DISTANCE = 20
 local CLICK_CANCEL_MOVE_DISTANCE_SQR = CLICK_CANCEL_MOVE_DISTANCE * CLICK_CANCEL_MOVE_DISTANCE
@@ -88,6 +66,8 @@ local ParticleSystemRendererType = typeof(CS.UnityEngine.ParticleSystemRenderer)
 function CollectionModelComponent:ctor(scene, ctrl)
 	self.scene = scene
 	self.ctrl = ctrl
+	self.seasonConfig = ctrl:getSeasonConfig()
+	self.caseId = self.seasonConfig.caseId
 	self.slotModels = {}
 	self.slotEntities = {}
 	self.propsRoot = nil
@@ -149,7 +129,7 @@ function CollectionModelComponent:initSlots()
 	end
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			local slotTransform = self:getSlotMountPoint(slotConfig)
 
 			if slotTransform then
@@ -216,7 +196,7 @@ function CollectionModelComponent:getCollectionSlotList()
 	local showCase = self:getShowCaseData()
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			local slotTransform = self:getSlotMountPoint(slotConfig)
 
 			if slotTransform then
@@ -316,7 +296,7 @@ function CollectionModelComponent:refreshSlot(slotId, slotConfig, slotTransform)
 	else
 		local slotData = self.slotModels[slotTransform]
 
-		if slotData and slotData.lockModel == slotConfig.lockModel then
+		if slotData and slotData.lockModel == self:getLockModelResId(slotConfig) then
 			local entity = self.slotEntities[slotTransform]
 
 			if entity then
@@ -346,17 +326,18 @@ function CollectionModelComponent:getAdjustedBoundsSize(slotId, size)
 		return nil
 	end
 
-	local scale = COLLECTION_BOUNDS_SIZE_SCALE_OVERRIDES[slotId]
+	local scale = self.seasonConfig.boundsSizeScales and self.seasonConfig.boundsSizeScales[slotId]
+	local minSize = self.seasonConfig.boundsMinSizes and self.seasonConfig.boundsMinSizes[slotId]
 
-	if not scale then
+	if not scale and not minSize then
 		return size
 	end
 
-	return CS.UnityEngine.Vector3(size.x * (scale.x or 1), size.y * (scale.y or 1), size.z * (scale.z or 1))
+	return CS.UnityEngine.Vector3(math.max(size.x * (scale and scale.x or 1), minSize and minSize.x or 0), math.max(size.y * (scale and scale.y or 1), minSize and minSize.y or 0), math.max(size.z * (scale and scale.z or 1), minSize and minSize.z or 0))
 end
 
 function CollectionModelComponent:getCameraFocusOffset(slotId)
-	local override = CAMERA_FOCUS_OFFSET_OVERRIDES[slotId]
+	local override = self.seasonConfig.cameraFocusOffsets and self.seasonConfig.cameraFocusOffsets[slotId]
 
 	return CS.UnityEngine.Vector3(override and override.x or CAMERA_FOCUS_OFFSET.x, override and override.y or CAMERA_FOCUS_OFFSET.y, override and override.z or CAMERA_FOCUS_OFFSET.z)
 end
@@ -967,7 +948,7 @@ function CollectionModelComponent:applySlotCommonMountEffects(slotTransform, ent
 		return
 	end
 
-	if not RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId) then
+	if not RobEggCollectionDisplayEffectUtils.hasCommonMountEffects(modelResId, entity) then
 		return
 	end
 
@@ -1032,22 +1013,33 @@ end
 
 function CollectionModelComponent:playSlotAppearEffect(slotId)
 	local slotConfig = slotId and RobEggBookCollectionData[slotId]
-	local slotRootTransform = self:getSlotRootTransform(slotConfig)
-	local slotMountTransform = self:getSlotMountPoint(slotConfig)
+	local showCase = self:getShowCaseData()
+	local slotItem = showCase and (showCase[slotId] or showCase[tostring(slotId)])
+	local itemConfig = slotItem and ItemData[slotItem.id]
+	local isTreasure = itemConfig and itemConfig.collectionTag == 1
+	local lightTransform = self:getSlotEffLightTransform(slotConfig, isTreasure)
 
-	if not slotRootTransform or UIUtils.IsNull(slotRootTransform) then
+	if not lightTransform or UIUtils.IsNull(lightTransform) then
+		lightTransform = self:getSlotEffLightTransform(slotConfig, not isTreasure)
+	end
+
+	if not lightTransform or UIUtils.IsNull(lightTransform) then
 		return
 	end
 
-	local extraInfo = {
-		layer = ClientConst.LayerDefine.LAYER_UI_SCENE
-	}
-	local entity = slotMountTransform and self.slotEntities[slotMountTransform] or nil
+	local lightInstanceTransform
 
-	if entity then
-		entity:setModelLayer(ClientConst.LayerDefine.LAYER_UI_SCENE)
-		entity:playEffect(SHOWCASE_APPEAR_EFFECT, extraInfo, true)
+	for index = 0, lightTransform.childCount - 1 do
+		local child = lightTransform:GetChild(index)
 
+		if string.find(child.name, "Eff_Env_GrabEggBattle_Collection_Showcase_Light", 1, true) == 1 then
+			lightInstanceTransform = child
+
+			break
+		end
+	end
+
+	if not lightInstanceTransform then
 		return
 	end
 
@@ -1055,7 +1047,29 @@ function CollectionModelComponent:playSlotAppearEffect(slotId)
 		return
 	end
 
-	pg.game.effect:playEffectOn(0, SHOWCASE_APPEAR_EFFECT, slotRootTransform, extraInfo)
+	local position = lightInstanceTransform.position
+	local extraInfo = {
+		sizeDontEffectPos = true,
+		useModelSize = false,
+		layer = ClientConst.LayerDefine.LAYER_UI_SCENE,
+		scale = {
+			1,
+			1,
+			1
+		}
+	}
+	local slotMountTransform = self:getSlotMountPoint(slotConfig)
+	local entity = slotMountTransform and self.slotEntities[slotMountTransform] or nil
+
+	if entity then
+		entity:setModelLayer(ClientConst.LayerDefine.LAYER_UI_SCENE)
+		entity:setDisableEffectLod(true)
+		entity:playEffectAt(SHOWCASE_APPEAR_EFFECT, position, Vector3.zero, extraInfo, true)
+	else
+		extraInfo.forceLodLevel = 0
+
+		pg.game.effect:playEffectAt(0, SHOWCASE_APPEAR_EFFECT, position, Vector3.zero, nil, extraInfo, true)
+	end
 end
 
 function CollectionModelComponent:applyItemPresentation(slotTransform, entity, collectConfig)
@@ -1104,6 +1118,10 @@ function CollectionModelComponent:loadItemModel(slotTransform, slotItem, templat
 
 	function entity.onItemModelLoaded(loadedEntity)
 		self:applyItemPresentation(slotTransform, loadedEntity, collectConfig)
+
+		if self.slotEntities[slotTransform] == loadedEntity then
+			self.slotModels[slotTransform].modelLoaded = true
+		end
 	end
 
 	local configData = {}
@@ -1151,8 +1169,20 @@ function CollectionModelComponent:loadItemModel(slotTransform, slotItem, templat
 	end
 end
 
+function CollectionModelComponent:getLockModelResId(slotConfig)
+	local resId = slotConfig.lockModel
+
+	if resId and resId:sub(1, 1) == "$" and not resId:find("%.") then
+		return resId .. ".prefab"
+	end
+
+	return resId
+end
+
 function CollectionModelComponent:loadDefaultModel(slotTransform, slotConfig, slotId)
-	if not slotConfig.lockModel or slotConfig.lockModel == "" then
+	local lockModel = self:getLockModelResId(slotConfig)
+
+	if not lockModel or lockModel == "" then
 		return
 	end
 
@@ -1162,8 +1192,11 @@ function CollectionModelComponent:loadDefaultModel(slotTransform, slotConfig, sl
 
 	function entity.onItemModelLoaded(loadedEntity)
 		if self.slotEntities[slotTransform] == loadedEntity then
+			self.slotModels[slotTransform].modelLoaded = true
+
 			self:tryDisableItemEffectLod(slotTransform, loadedEntity)
 			self:refreshClickColliderAfterModelLoaded(slotTransform, loadedEntity)
+			self:applySlotCommonMountEffects(slotTransform, loadedEntity)
 		end
 	end
 
@@ -1197,10 +1230,11 @@ function CollectionModelComponent:loadDefaultModel(slotTransform, slotConfig, sl
 			model = entity.eModel,
 			clickCollider = clickCollider,
 			slotId = slotId,
-			lockModel = slotConfig.lockModel
+			lockModel = lockModel,
+			modelResId = lockModel
 		}
 
-		entity.eModel:SetModelResId(Const.COMPONENT_IDX_ITEM, slotConfig.lockModel)
+		entity.eModel:SetModelResId(Const.COMPONENT_IDX_ITEM, lockModel)
 	end
 end
 
@@ -1239,7 +1273,7 @@ function CollectionModelComponent:getShowCaseData()
 		return nil
 	end
 
-	return pg.me.showCases[BASE_CASE_ID]
+	return pg.me.showCases[self.caseId]
 end
 
 function CollectionModelComponent:isNormalStage()
@@ -1291,7 +1325,7 @@ function CollectionModelComponent:areAllCollectionSlotsPlaced()
 	local hasCollectionSlot = false
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			hasCollectionSlot = true
 
 			if not self:hasPlacedItem(slotId) then
@@ -1311,7 +1345,7 @@ function CollectionModelComponent:refreshSlotLights()
 	local visible = self:areAllCollectionSlotsPlaced()
 
 	for _, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			self:setNodeVisible(self:getSlotLightTransform(slotConfig), visible)
 		end
 	end
@@ -1325,7 +1359,7 @@ function CollectionModelComponent:refreshSlotEffLights()
 	local showCase = self:getShowCaseData()
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			local visible = self:hasPlacedItem(slotId)
 			local slotItem = showCase and (showCase[slotId] or showCase[tostring(slotId)])
 			local itemConfig = slotItem and ItemData[slotItem.id]
@@ -1369,7 +1403,7 @@ function CollectionModelComponent:refreshPlaceTips()
 	local activeSlotMap = {}
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			local slotTransform = self:getSlotMountPoint(slotConfig)
 			local hasPlacedItem = self:hasPlacedItem(slotId)
 			local slotItems = self.ctrl and self.ctrl.model and self.ctrl.model.getSlotItemData and self.ctrl.model:getSlotItemData(slotId)
@@ -1412,7 +1446,13 @@ function CollectionModelComponent:createOrUpdatePlaceTip(slotId, slotTransform)
 	self.placeTipLoading[slotId] = pg.global.resMgr:GetInstanceFromCacheByLua(PLACE_TIP_PREFAB, function(go, userData)
 		self.placeTipLoading[slotId] = nil
 
-		if not go or UIUtils.IsNull(go) or not self.panelRedDot or UIUtils.IsNull(self.panelRedDot) then
+		if not go or UIUtils.IsNull(go) then
+			return
+		end
+
+		if not self.panelRedDot or UIUtils.IsNull(self.panelRedDot) then
+			pg.global.resMgr:RemoveInstanceToCache(go, true)
+
 			return
 		end
 
@@ -1476,14 +1516,6 @@ function CollectionModelComponent:setPlaceTipTitle(marker)
 		title = objectReference:GetRefValue("title") or objectReference:GetRefValue("titleUText")
 	end
 
-	if not title and marker.transform then
-		local titleTransform = marker.transform:Find("title")
-
-		if titleTransform and not UIUtils.IsNull(titleTransform) then
-			title = titleTransform.gameObject
-		end
-	end
-
 	ClientTextUtils.setText(self:getTextComponent(title), pg.getGameString("GRAB_EGG_Collection_Unlock_Tip"))
 end
 
@@ -1503,9 +1535,17 @@ function CollectionModelComponent:updatePlaceTipPosition(marker, slotTransform)
 	local _, localPos = CS.UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle(self.panelRedDot.transform, screenPos, CS.XGUI.UWidget.uiCamera)
 	local slotData = self.slotModels[slotTransform]
 	local slotId = slotData and slotData.slotId
-	local yOffset = PLACE_TIP_LOCAL_Y_OFFSET_OVERRIDES[slotId] or 0
+	local offset = self.seasonConfig.placeTipOffsets and self.seasonConfig.placeTipOffsets[slotId]
+	local xOffset, yOffset = 0, 0
 
-	localPos = localPos + CS.UnityEngine.Vector2(0, yOffset)
+	if type(offset) == "table" then
+		xOffset = offset.x or 0
+		yOffset = offset.y or 0
+	else
+		yOffset = offset or 0
+	end
+
+	localPos = localPos + CS.UnityEngine.Vector2(xOffset, yOffset)
 	marker.transform.localPosition = localPos
 end
 
@@ -1553,7 +1593,7 @@ function CollectionModelComponent:refreshAllSlots()
 	end
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID and slotConfig.location then
+		if slotConfig.collectGroup == self.caseId and slotConfig.location then
 			local slotTransform = self:getSlotMountPoint(slotConfig)
 
 			if slotTransform then
@@ -1567,8 +1607,45 @@ function CollectionModelComponent:refreshAllSlots()
 	self:refreshSlotEffLights()
 end
 
+function CollectionModelComponent:isPresentationReady()
+	if not self.scene or not self.scene:isReady() then
+		return false
+	end
+
+	local slots = self:getCollectionSlotList()
+
+	if #slots == 0 then
+		return false
+	end
+
+	for _, slot in ipairs(slots) do
+		local data = self.slotModels[slot.slotTransform]
+
+		if not data or not data.modelLoaded then
+			return false
+		end
+	end
+
+	return true
+end
+
 function CollectionModelComponent:destroy()
-	self:stopInputMonitoring()
+	self:setInteractionEnabled(false)
+
+	local camera = self.scene and self.scene.camera
+
+	if camera and not UIUtils.IsNull(camera) then
+		DoTweenAnimMgr.Kill(camera.gameObject, LuaUIUtils.TweenId("camera_focus"), false)
+
+		if self.defaultCameraLocalPosition then
+			camera.transform.localPosition = self.defaultCameraLocalPosition
+		end
+
+		if self.defaultCameraLocalRotation then
+			camera.transform.localRotation = self.defaultCameraLocalRotation
+		end
+	end
+
 	self:clearPlaceTips()
 
 	for _, entity in pairs(self.slotEntities) do
@@ -2007,6 +2084,7 @@ function CollectionModelComponent:getRayRendererBoundsDistance(rayOrigin, rayDir
 
 	local nearestDistance = maxDistance
 	local hasHit = false
+	local useWorldBounds = self.seasonConfig.worldBoundsPickingSlots and self.seasonConfig.worldBoundsPickingSlots[slotId]
 
 	for _, renderer in ipairs(boundsRenderers) do
 		local rendererBounds, rendererTransform
@@ -2017,7 +2095,7 @@ function CollectionModelComponent:getRayRendererBoundsDistance(rayOrigin, rayDir
 			pcall(function()
 				rendererValid = renderer.enabled == true and renderer.gameObject.activeInHierarchy == true
 
-				if rendererValid then
+				if rendererValid and not useWorldBounds then
 					rendererTransform = self:getRendererBoundsTransform(renderer)
 				end
 			end)
@@ -2117,7 +2195,8 @@ function CollectionModelComponent:onSlotHoverEnter(slotTransform)
 
 	if slotData and slotData.model then
 		local originalScale = self.originalScale[slotTransform] or 1
-		local targetScale = originalScale * HOVER_SCALE
+		local hoverScale = self.seasonConfig.hoverScales and self.seasonConfig.hoverScales[slotData.slotId] or HOVER_SCALE
+		local targetScale = originalScale * hoverScale
 		local tweenId = LuaUIUtils.TweenId("slot_hover_" .. tostring(slotTransform))
 
 		DoTweenAnimMgr.Scale(slotData.model.transform, tweenId, CS.UnityEngine.Vector3(targetScale, targetScale, targetScale), SCALE_DURATION, 0, CS.DG.Tweening.Ease.__CastFrom(6), function()
@@ -2167,7 +2246,7 @@ function CollectionModelComponent:getCameraFocusPosition(slotTransform, slotData
 	return rootTransform:TransformPoint(slotLocalPos + focusOffset)
 end
 
-function CollectionModelComponent:focusSlot(slotTransform, slotData, additionalOffset)
+function CollectionModelComponent:focusSlot(slotTransform, slotData, additionalOffset, immediate)
 	if not slotTransform then
 		return
 	end
@@ -2207,6 +2286,15 @@ function CollectionModelComponent:focusSlot(slotTransform, slotData, additionalO
 
 	if cameraParent and not UIUtils.IsNull(cameraParent) then
 		targetCameraLocalPos = cameraParent:InverseTransformPoint(targetCameraPos)
+	end
+
+	if immediate then
+		DoTweenAnimMgr.Kill(cameraTransform.gameObject, LuaUIUtils.TweenId("camera_focus"), false)
+
+		cameraTransform.localPosition = targetCameraLocalPos
+		self.clickedSlot = nil
+
+		return
 	end
 
 	DoTweenAnimMgr.Move(cameraTransform, LuaUIUtils.TweenId("camera_focus"), targetCameraLocalPos, CAMERA_MOVE_DURATION, 0, CS.DG.Tweening.Ease.__CastFrom(6), function()

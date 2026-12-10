@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\Component\\PlayerSkillTreeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\Component\\PlayerSkillTreeComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -439,8 +439,8 @@ function PlayerSkillTreeComponent:onRenderSkillItem(button, data)
 			pg.global.ui:close(UIConst.UI_ID_COMMON_PLAYER_SKILL_TIP)
 		else
 			pg.global.ui:open(UIConst.UI_ID_COMMON_PLAYER_SKILL_TIP, {
-				autoHor = true,
 				singleDisplay = true,
+				autoHor = true,
 				targetRect = button,
 				data = data,
 				onCallback = function(isLearn)

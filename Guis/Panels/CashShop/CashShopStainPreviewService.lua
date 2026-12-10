@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopStainPreviewService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\CashShopStainPreviewService.lua
 
 local json = require("json")
 local AppearanceData = require("Data.appearance_data")
@@ -118,7 +118,7 @@ local function compilePlan(data, bodyType, name)
 		local cloth = isInteger(clothId) and AppearanceData[clothId]
 
 		assert(cloth and cloth.type == 2 and cloth.points and (cloth.partId or cloth.points[1]) == slotId, "invalid clothes slot")
-		assert(slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Shoes, "invalid clothes slot")
+		assert(slotId >= AppearancePointEnum.Coat and slotId <= AppearancePointEnum.Cloak, "invalid clothes slot")
 
 		local supportsBody = false
 
@@ -236,7 +236,7 @@ function CashShopStainPreviewService.apply(entity)
 		return false
 	end
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		CashShopStainPreviewService.applyPart(entity, slotId)
 	end
 

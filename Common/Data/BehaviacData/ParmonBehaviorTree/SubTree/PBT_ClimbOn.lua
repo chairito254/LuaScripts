@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ClimbOn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ClimbOn.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ClimbOn = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/PBT_ClimbOn",
-		version = 5,
 		agenttype = "CombatAgent",
+		version = 5,
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				name = "tClimbOnPos",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
 				name = "tClimbOnRot",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
-				const = 0,
 				name = "tClimbYaw",
-				value = "0",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Incubator\\IncubatorCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Incubator\\IncubatorCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -122,8 +122,8 @@ function IncubatorCtrl:m_setupBtnConfirmHotKey()
 		return
 	end
 
-	local keyTrans = btn.transform:Find("PanelText/Key") or btn.transform:Find("Key")
-	local hotKeyContentGo = keyTrans and not IsNil(keyTrans) and keyTrans.gameObject or nil
+	local objectReference = btn:GetComponent("ObjectReference")
+	local hotKeyContentGo = objectReference:GetRefValue("keyHotKeyContent").gameObject
 
 	btn:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonNorth, hotKeyContentGo)
 	btn:SetHotkeyBypassUIModalBlock(true)

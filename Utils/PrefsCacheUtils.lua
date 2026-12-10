@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PrefsCacheUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PrefsCacheUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -20,24 +20,24 @@ function PrefsCacheUtils:ctor()
 	self.canShowWarn = true
 	self.prefsFunc = {
 		[VT_INT] = {
-			getFunc = "GetInt",
+			setFunc = "SetInt",
 			immediatelySetFunc = "SetIntImmediately",
-			setFunc = "SetInt"
+			getFunc = "GetInt"
 		},
 		[VT_BOOL] = {
-			getFunc = "GetBool",
+			setFunc = "SetBool",
 			immediatelySetFunc = "SetBoolImmediately",
-			setFunc = "SetBool"
+			getFunc = "GetBool"
 		},
 		[VT_FLOAT] = {
-			getFunc = "GetFloat",
+			setFunc = "SetFloat",
 			immediatelySetFunc = "SetFloatImmediately",
-			setFunc = "SetFloat"
+			getFunc = "GetFloat"
 		},
 		[VT_STRING] = {
-			getFunc = "GetString",
+			setFunc = "SetString",
 			immediatelySetFunc = "SetStringImmediately",
-			setFunc = "SetString"
+			getFunc = "GetString"
 		}
 	}
 

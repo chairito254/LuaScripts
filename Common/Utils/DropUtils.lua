@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\DropUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\DropUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,6 +11,7 @@ local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local DropData = require("Data.drop_data")
 local DropGroupData = require("Data.drop_group_data")
+local PetFavoriteTypeData = require("Data.pet_favorite_type_data")
 local DropPackageData = require("Data.drop_package_data")
 local GlobalDropModifierUtils
 
@@ -533,6 +534,7 @@ function DropUtils._genSingleGroupDrop(player, groupId, needSplitResult, pathInf
 							level = math_random(v.dropMinGrade or 1, v.dropMaxGrade or 1),
 							label = v.petLabel or 0,
 							setRollGroup = v.setRollGroup,
+							favoriteType = PetFavoriteTypeData[v.setFlag] and v.setFlag or nil,
 							shinyStyle = Utils.randomPetShinyStyle(v.shinyStyleRandomGroup or 1, bit.bor(v.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil),
 							shinyStyleRandomGroup = v.shinyStyleRandomGroup
 						}
@@ -627,6 +629,7 @@ function DropUtils._genSingleGroupDrop(player, groupId, needSplitResult, pathInf
 				level = math_random(selectedData.dropMinGrade or 1, selectedData.dropMaxGrade or 1),
 				label = selectedData.petLabel or 0,
 				setRollGroup = selectedData.setRollGroup,
+				favoriteType = PetFavoriteTypeData[selectedData.setFlag] and selectedData.setFlag or nil,
 				shinyStyle = Utils.randomPetShinyStyle(selectedData.shinyStyleRandomGroup or 1, bit.bor(selectedData.petLabel or 0, Const.PET_LABEL_MASK.SHINY), nil),
 				shinyStyleRandomGroup = selectedData.shinyStyleRandomGroup
 			}

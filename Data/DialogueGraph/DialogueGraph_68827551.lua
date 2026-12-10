@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68827551.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_68827551.lua
 
 return {
-	dialogueId = 68827551,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 68827551,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -71,28 +71,27 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
 							value = 0,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							time = 0,
-							inWeight = 0,
-							weightedMode = 0,
-							outWeight = 0
+							time = 0
 						},
 						{
 							value = 1,
+							weightedMode = 0,
+							outWeight = 0,
+							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							time = 1,
-							inWeight = 0,
-							weightedMode = 0,
-							outWeight = 0
+							time = 1
 						}
 					}
 				}
@@ -149,10 +148,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				maxLockTimeVInput = 1.8,
 				fovBlendTimeVInput = 1,
 				fovBlendFuncVInput = "EaseIn",
 				blendToFovVInput = 38,
-				maxLockTimeVInput = 1.8,
 				shoulderVInput = {
 					0.4,
 					0,
@@ -180,10 +179,10 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				fovBlendOutFuncVInput = "EaseIn",
 				cancelFocusToTargetVInput = true,
 				cancelBlendFovVInput = true,
-				fovBlendOutTimeVInput = 1
+				fovBlendOutTimeVInput = 1,
+				fovBlendOutFuncVInput = "EaseIn"
 			},
 			flowIn = {
 				In = 0

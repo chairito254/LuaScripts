@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\BadgeCollectionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SchoolGuide\\Component\\BadgeCollectionComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BadgeCollectionComponent")
 local Class = require("Core.Framework.Class")
@@ -22,6 +22,7 @@ local SourceData = require("Data.item_source_data")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local LimitData = require("Data.limit_data")
 local TimeUtils = require("Common.Utils.TimeUtils")
+local ItemAcquireLimitData = require("Data.item_acquire_limit_data")
 local BadgeCollectionComponent = Class.LightClass("BadgeCollectionComponent2", UIComponent)
 local audioSys = pg.game.audio
 
@@ -65,9 +66,9 @@ function BadgeCollectionComponent:getRedStyle()
 end
 
 BadgeCollectionComponent.pipeline = {
-	canOpen = 2,
 	inCollection = 1,
-	base = 0
+	base = 0,
+	canOpen = 2
 }
 
 function BadgeCollectionComponent:ctor(ctrl, refUContainer, id)
@@ -92,8 +93,7 @@ function BadgeCollectionComponent:findObjects()
 		return
 	end
 
-	local root = self.transform:GetChild(0)
-	local objectReference = root:GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.titleUSDFText = objectReference:GetRefValue("titleUSDFText")
 	self.timeUSDFText = objectReference:GetRefValue("timeUSDFText")
@@ -202,22 +202,24 @@ function BadgeCollectionComponent:getCardData()
 
 	for _, v in pairs(TaskData) do
 		if v.sort and self.checkCondition(v.showCondition) then
+			local limitId = BadgeCollectionComponent._getLimitId(v.itemId, v.num)
+
 			table.insert(res, {
 				name = v.name,
 				icon = v.icon,
 				picture = v.picture,
 				desc = v.desc,
 				source = SourceData[v.source],
-				limitId = v.limitId,
+				limitId = limitId,
 				rewardData = LuaUIUtils.getRewardItemByDropId(v.reward),
 				_sort = v.sort
 			})
 
-			if v.limitId then
+			if limitId then
 				table.insert(tipRes, {
 					name = v.name,
 					icon = v.icon,
-					limitId = v.limitId,
+					limitId = limitId,
 					_sort = v.sort
 				})
 			end
@@ -232,6 +234,17 @@ function BadgeCollectionComponent:getCardData()
 	end)
 
 	return res, tipRes
+end
+
+function BadgeCollectionComponent._getLimitId(itemId, num)
+	if itemId == nil or num == nil then
+		return nil
+	end
+
+	local itemCfg = ItemAcquireLimitData[itemId]
+	local limitCfg = itemCfg and itemCfg[num]
+
+	return limitCfg and limitCfg.limitId
 end
 
 function BadgeCollectionComponent.checkCondition(conditionId)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetSkillUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetSkillUIProxy.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
@@ -65,7 +65,8 @@ return function(PetManagementUtils)
 				return
 			end
 
-			local presetName = petInfo.abilityPresetMap[petInfo.curAbilityPreset] and petInfo.abilityPresetMap[petInfo.curAbilityPreset].name
+			local presetInfo = petInfo.abilityPresetMap[petInfo.curAbilityPreset]
+			local presetName = ClientTextUtils.removeRichText(presetInfo and presetInfo.name)
 
 			if presetName and presetName ~= "" then
 				ClientTextUtils.setText(PetManagementUtils.skillPresetName, presetName)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\Component\\HomeChangeStationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeStationManage\\Component\\HomeChangeStationComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeChangeStationComponent")
 local Class = require("Core.Framework.Class")
@@ -11,7 +11,7 @@ local HomeCarPlateData = require("Data.home_car_plate_data")
 local Const = require("Common.Const.Const")
 local SceneData = require("Data.scene_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeChangeStationComponent = Class.LightClass("HomeChangeStationComponent", UIComponent)
 
@@ -341,7 +341,7 @@ function HomeChangeStationComponent:refreshRewardList(campId)
 		}
 	end
 
-	HomeCampUtils.trySetUnknownDispatchItem(rewardList, true)
+	ClientHomeCampUtils.trySetUnknownDispatchItem(rewardList, true)
 	self.rewardList:SetList(rewardList)
 	ClientTextUtils.setText(self.txtRewardUSDFText, pg.getFormatText(pg.getGameString("HOMECAMP_SPECIALTY_NEARBY"), pg.getLocalizationText(campData.name)))
 end

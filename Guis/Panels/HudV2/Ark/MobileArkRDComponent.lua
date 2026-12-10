@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\Ark\\MobileArkRDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\Ark\\MobileArkRDComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
@@ -26,7 +26,11 @@ function MobileArkRDComponent:findObjects()
 end
 
 function MobileArkRDComponent:initView()
-	return
+	self.exploreBtn:refreshHudExplorePageState()
+
+	if pg.me and pg.me.carryEnt then
+		self:onPlayerStartCarryEnt()
+	end
 end
 
 function MobileArkRDComponent:bindComponent()
@@ -41,7 +45,7 @@ function MobileArkRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.mobileSkill
 	})
 	self.mobileCarryEntOperate = MobileCarryEntOperateUIComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.mobileCarryEntOperate
 	})
@@ -50,7 +54,7 @@ function MobileArkRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.interactGesture
 	})
 	self.exploreBtn = ExploreBtnComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.exploreBtn
 	})

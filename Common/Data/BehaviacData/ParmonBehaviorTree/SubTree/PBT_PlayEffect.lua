@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PlayEffect.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PlayEffect.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_PlayEffect = {
 	behavior = {
-		agenttype = "CombatAgent",
-		version = 5,
-		name = "ParmonBehaviorTree/SubTree/PBT_PlayEffect",
 		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_PlayEffect",
+		version = 5,
 		properties = {},
 		pars = {
 			{
 				name = "tEffectName",
 				const = "",
-				value = "",
-				type = "string"
+				type = "string",
+				value = ""
 			},
 			{
 				name = "tEffectPos",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			}
 		},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcMethod.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcMethod.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,8 +10,8 @@ local Switch = require("Core.Common.Switch")
 local NoticeDef = require("Common.NoticeDef")
 local RpcMethod = class.Class("RpcMethod")
 local RPC_LOG_COLORS = {
-	RPC_CS_ = "#FFB74D",
-	RPC_SC_ = "#4FC3F7"
+	RPC_SC_ = "#4FC3F7",
+	RPC_CS_ = "#FFB74D"
 }
 
 local function colorRpcLog(funcName, logStr)

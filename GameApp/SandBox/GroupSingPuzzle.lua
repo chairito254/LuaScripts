@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\GroupSingPuzzle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\GroupSingPuzzle.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,7 +6,7 @@ local Class = require("Core.Framework.Class")
 local VirtualEntitiesContainer = require("GameApp.Sandbox.VirtualEntitiesContainer")
 local ClientUtils = require("Utils.ClientUtils")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("GroupSingPuzzle", "Sandbox", LoggerConst.ERROR)

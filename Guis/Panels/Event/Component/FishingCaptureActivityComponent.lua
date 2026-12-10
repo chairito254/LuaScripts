@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FishingCaptureActivityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FishingCaptureActivityComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("FishingCaptureActivityComponent")
@@ -21,9 +21,9 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local FishingCaptureActivityComponent = Class.LightClass("FishingCaptureActivityComponent", EventContainerComponent)
 
 FishingCaptureActivityComponent.RewardViewState = {
-	Unfinished = 0,
 	Claimed = 2,
-	ReadyToClaim = 1
+	ReadyToClaim = 1,
+	Unfinished = 0
 }
 FishingCaptureActivityComponent.RewardSlotCount = 4
 FishingCaptureActivityComponent.ExchangeState = {
@@ -42,14 +42,34 @@ function FishingCaptureActivityComponent:getActivityConfig()
 	return self.model:getFishingCaptureActivityConfig(self.eventPhase)
 end
 
+function FishingCaptureActivityComponent:getContentUrl(eventId)
+	return ClientActivityUtils.getFishingCapturePrefabResId("$UI_Pb_Event_BossCatchPanel", GameEventData[eventId].phase)
+end
+
+function FishingCaptureActivityComponent:onBeforeContentChange()
+	self:_cancelIrisUnlockHint()
+
+	if self._defaultRewardFocusFrameId then
+		self:killFrameTimer(self._defaultRewardFocusFrameId)
+
+		self._defaultRewardFocusFrameId = nil
+	end
+
+	self.bossCatchModeUWidget = nil
+	self.stageBgUContainers = nil
+	self.currentStage = nil
+	self.selectedStage = nil
+end
+
 function FishingCaptureActivityComponent:findObjects()
 	if not self:checkContentLoaded() then
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local content = self.refUContainer.content
+	local objectReference = content:GetComponent("ObjectReference")
 
-	self.rootUComponent = self.transform:GetChild(0):GetComponent("UComponent")
+	self.rootUComponent = content:GetComponent("UComponent")
 	self.stageTabUList = objectReference:GetRefValue("stageTabUList")
 	self.progressUProgress = objectReference:GetRefValue("progressUProgress")
 	self.reward1UButton = objectReference:GetRefValue("reward1UButton")
@@ -250,12 +270,16 @@ function FishingCaptureActivityComponent:getDefaultRewardFocusIndex()
 	return self.progressTasks and #self.progressTasks > 0 and 1 or nil
 end
 
-function FishingCaptureActivityComponent:focusOnReward()
+function FishingCaptureActivityComponent:isSelectActionFocused()
 	local navMgr = pg.global.navMgr
 	local focused = navMgr and navMgr.CurrentFocusedUContent
 
 	if not focused or IsNil(focused) then
 		return false
+	end
+
+	if focused == self.btnShopUButton or focused == self.btnPetalSourceUButton then
+		return true
 	end
 
 	for _, button in ipairs(self.progressRewardButtons or EMPTY_TABLE) do
@@ -265,6 +289,15 @@ function FishingCaptureActivityComponent:focusOnReward()
 	end
 
 	return false
+end
+
+function FishingCaptureActivityComponent:collectShowReadyContainers()
+	local displayStage, stageTwoStartTime = ClientActivityUtils.getFishingCaptureDisplayStage(self.eventId)
+	local _, selectedStage = ClientActivityUtils.buildFishingCaptureStageTabs(displayStage, self.currentStage, self.selectedStage, stageTwoStartTime)
+
+	return {
+		self.stageBgUContainers and self.stageBgUContainers[selectedStage]
+	}
 end
 
 function FishingCaptureActivityComponent:refreshStage()
@@ -416,9 +449,10 @@ function FishingCaptureActivityComponent:_loadSelectedStageBackground()
 	end
 
 	local loadingStage = self.selectedStage
+	local enterSerial = self.prepareEnterSerial
 
 	container:LoadDefaultUrlManually(function(content)
-		if self.isDestroyed or loadingStage ~= FishingCaptureConst.ActivityStage.IrisCompanion then
+		if self.isDestroyed or self.prepareEnterSerial ~= enterSerial or loadingStage ~= FishingCaptureConst.ActivityStage.IrisCompanion then
 			return
 		end
 
@@ -550,6 +584,16 @@ function FishingCaptureActivityComponent:refreshIrisCompanion()
 	end
 end
 
+function FishingCaptureActivityComponent:_getIrisUnlockHintKey()
+	local key = ClientConst.PrefKey.EventFishingCaptureIrisHintPlayed
+
+	if self.eventPhase == 1 then
+		return key
+	end
+
+	return key .. "_" .. self.eventPhase
+end
+
 function FishingCaptureActivityComponent:_shouldPlayIrisUnlockHint()
 	if self.selectedStage ~= FishingCaptureConst.ActivityStage.IrisCompanion then
 		return false
@@ -559,7 +603,7 @@ function FishingCaptureActivityComponent:_shouldPlayIrisUnlockHint()
 		return false
 	end
 
-	return not pg.global.prefsCacheUtils:getBool(ClientConst.PrefKey.EventFishingCaptureIrisHintPlayed, false, ClientConst.CACHE_TYPE_FLAG.USER)
+	return not pg.global.prefsCacheUtils:getBool(self:_getIrisUnlockHintKey(), false, ClientConst.CACHE_TYPE_FLAG.USER)
 end
 
 function FishingCaptureActivityComponent:_scheduleIrisUnlockHint()
@@ -580,7 +624,7 @@ function FishingCaptureActivityComponent:_scheduleIrisUnlockHint()
 			return
 		end
 
-		pg.global.prefsCacheUtils:setBool(ClientConst.PrefKey.EventFishingCaptureIrisHintPlayed, true, ClientConst.CACHE_TYPE_FLAG.USER)
+		pg.global.prefsCacheUtils:setBool(self:_getIrisUnlockHintKey(), true, ClientConst.CACHE_TYPE_FLAG.USER)
 		self.rootUComponent:TryChangePage("State2nd", 1)
 	end, self.IrisUnlockHintDelay)
 end
@@ -636,6 +680,14 @@ function FishingCaptureActivityComponent:onFinalEntranceClick()
 
 	if self.entranceState == self.EntranceState.Completed then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FC_IRIS_LIMIT_TEXT"))
+
+		return
+	end
+
+	if ClientActivityUtils.shouldOpenFishingCaptureFinalEntrance(activityData) then
+		pg.global.ui:open(UIConst.UI_ID_FISHING_CAPTURE_MAIN, {
+			entranceType = FishingCaptureConst.EntranceType.Final
+		})
 
 		return
 	end

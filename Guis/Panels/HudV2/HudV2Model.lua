@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2Model.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\HudV2Model.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HudV2Model")
@@ -605,7 +605,7 @@ function HudV2Model:getFunctionButtonByScene(notGetLock, useSpecialFunc)
 			local canAddToList = funcId ~= Const.FUNCTION_IDS.SEASON and LuaUIUtils.checkFuncUnlockForREVIEW(funcData.functionName or funcData["function"]) and self:checkFuncExtraCondition(funcId, funcData.functionType)
 
 			if canAddToList then
-				local icon = funcData.hudIcon
+				local icon = LuaUIUtils.getFuncHudIcon(funcData.functionName, funcData.hudIcon)
 				local functionType = funcData["function"] or funcData.functionType
 				local functionName = funcData.functionName
 				local funcName = funcData.shortName

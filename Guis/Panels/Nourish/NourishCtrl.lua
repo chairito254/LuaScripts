@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Nourish\\NourishCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Nourish\\NourishCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -15,7 +15,7 @@ local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local Utils = require("Common.Utils.Utils")
 local MapBlockConfigData = require("Data.map_block_config_data")
 local ClientConst = require("Const.ClientConst")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local NourishCtrl = Class.LightClass("NourishCtrl", UICtrl)
 local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
 local NoticeDef = require("Common.NoticeDef")
@@ -57,6 +57,14 @@ NourishCtrl.messages = {
 	[MessageName.LEYLINEFLOWER_RAINBOW_STAGE_CHANGED] = {
 		"onRainbowStageChanged",
 		true
+	},
+	[MessageName.ITEM_COUNT_MAP_CHANGE] = {
+		"onConsumeItemChanged",
+		true
+	},
+	[MessageName.ITEM_GEN_STATUS_LOCKED] = {
+		"onConsumeItemChanged",
+		true
 	}
 }
 
@@ -94,6 +102,8 @@ function NourishCtrl:onOpen(info)
 end
 
 function NourishCtrl:onShow()
+	self:onConsumeItemChanged()
+
 	if self.selectedBlockId then
 		self:refreshRainbowView(self.selectedBlockId)
 	end
@@ -117,7 +127,7 @@ function NourishCtrl:refreshNourishBtn()
 	local totalDailySeconds = 86400
 	local lastDailyRefreshTs = pg.me.lastDayUpdateTs
 	local curTime = lastDailyRefreshTs + totalDailySeconds - Time.secondCache
-	local costItemOwnNum = ClientUtils.getItemCountById(self.consumeCostItemId, true)
+	local costItemOwnNum = ClientUtils.getItemCountById(self.consumeCostItemId)
 	local enough = costItemOwnNum >= self.consumeCostItemCost
 	local countInfo = self.model:getNourishCountInfo(self.leylineTreeId)
 	local nourishCount = countInfo.nourishCount
@@ -133,23 +143,23 @@ function NourishCtrl:refreshNourishBtn()
 			self.view.progressCountDown1:Reset(1, 1)
 			self.view.progressCountDown2:Reset(1, 1)
 			self.view.progressCountDown3:Reset(1, 1)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
+			self.view.energyButton1UButton:TryChangePage("Energy", 1)
+			self.view.energyButton2UButton:TryChangePage("Energy", 1)
+			self.view.energyButton3UButton:TryChangePage("Energy", 1)
 		elseif nourishCount == -2 then
 			self.view.progressCountDown1:Reset(1, 1)
 			self.view.progressCountDown2:Reset(1, 1)
 			self.view.progressCountDown3:Play(curTime, totalDailySeconds)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
+			self.view.energyButton1UButton:TryChangePage("Energy", 1)
+			self.view.energyButton2UButton:TryChangePage("Energy", 1)
+			self.view.energyButton3UButton:TryChangePage("Energy", 0)
 		elseif nourishCount == -1 then
 			self.view.progressCountDown1:Reset(1, 1)
 			self.view.progressCountDown2:Play(curTime, totalDailySeconds)
 			self.view.progressCountDown3:Reset(0, 1)
-			self.view.progressCountDown1.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 1)
-			self.view.progressCountDown2.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
-			self.view.progressCountDown3.transform.parent:GetComponent("UButton"):TryChangePage("Energy", 0)
+			self.view.energyButton1UButton:TryChangePage("Energy", 1)
+			self.view.energyButton2UButton:TryChangePage("Energy", 0)
+			self.view.energyButton3UButton:TryChangePage("Energy", 0)
 		end
 
 		ClientTextUtils.setText(self.view.txtFullUSDFText, string.format(pg.getGameString("FREE_REMAINS"), countInfo.freeRemainCount))
@@ -172,10 +182,11 @@ function NourishCtrl:Init(info)
 	self.openMapAfterNourish = info.openMapAfterNourish == true
 	self.consumeCostItemId = nil
 	self.consumeCostItemCost = nil
+	self.selectedBlockId = nil
+	self.weatherConfirmOpen = false
 
 	local leylineTreeInfo = pg.me.leylineTreeInfoMap[self.leylineTreeId]
 
-	LuaUIUtils.setTopCurrencyItemList(self.view.listCurrencyUList, UIConst.UI_ID_MAP_NOURISH)
 	self:refreshTributeText()
 
 	if self.curFunc == "Nourish" then
@@ -221,19 +232,6 @@ function NourishCtrl:Init(info)
 		self.view.root:TryChangePage("Type", 1)
 		ClientTextUtils.setText(self.view.weatherTips, pg.getGameString("METEOROLOGY_GAMEPLAY_INSTRUCTION"))
 
-		for k, v in pairs(SysConfigData.LEYLINETREE_CHANGEMETEOROLOGY_COST) do
-			self.consumeCostItemId = k
-			self.consumeCostItemCost = v
-		end
-
-		if self.consumeCostItemId and self.consumeCostItemCost then
-			local itemInfo = self.model:getConsumeCostItemInfo(self.consumeCostItemId)
-
-			self.view.weatherIconUImage.url = itemInfo.icon
-
-			ClientTextUtils.setText(self.view.weatherTxtNumUSDFText, string.format("%s", self.consumeCostItemCost))
-		end
-
 		if leylineTreeInfo then
 			local changeMeteorologyCount = leylineTreeInfo.changeMeteorologyCount or 0
 
@@ -250,8 +248,63 @@ function NourishCtrl:Init(info)
 		end
 	end
 
+	self:refreshCurrencyList()
 	self:initArea()
 	self:initWeatherChoosePanel()
+end
+
+function NourishCtrl:refreshCurrencyList()
+	function self.view.listCurrencyUList.luaRenderItem(button, _, data)
+		self:renderCurrencyItem(button, data.itemId)
+	end
+
+	local itemIds = self.model:getCurrencyItemList(self.curFunc, self.leylineTreeId, self.selectedBlockId)
+	local currencyItemList = {}
+
+	for _, itemId in ipairs(itemIds) do
+		currencyItemList[#currencyItemList + 1] = {
+			itemId = itemId
+		}
+	end
+
+	self.view.listCurrencyUList:SetList(currencyItemList)
+end
+
+function NourishCtrl:renderCurrencyItem(button, itemId)
+	LuaUIUtils.setTopCurrencyItem(button, itemId, nil, nil, nil, {
+		skipConditionConvert = true
+	})
+
+	local totalCount = ClientUtils.getItemCountById(itemId, true)
+	local availableCount = ClientUtils.getItemCountById(itemId)
+	local objectReference = button:GetComponent("ObjectReference")
+	local countUText = objectReference:GetRefValue("countUText")
+	local btnMaskUButton = objectReference:GetRefValue("btnMaskUButton")
+
+	ClientTextUtils.setText(countUText, totalCount)
+
+	if availableCount < totalCount then
+		button:TryChangePage("IsAdd", 2)
+	end
+
+	function button.luaClick()
+		LuaUIUtils.toggleConsumeItemTip(button, itemId, ClientUtils.getItemCountById(itemId, true), function()
+			self:onConsumeItemChanged()
+		end)
+	end
+
+	btnMaskUButton.enabledTooltip = false
+	btnMaskUButton.luaClick = button.luaClick
+end
+
+function NourishCtrl:onConsumeItemChanged()
+	self:refreshCurrencyList()
+
+	if self.curFunc == "Weather" then
+		self:checkWeatherCd()
+	elseif self.curFunc == "Nourish" then
+		self:refreshNourishBtn()
+	end
 end
 
 function NourishCtrl:initWeatherChoosePanel()
@@ -541,8 +594,8 @@ local SELECT_LINE_NAME_TEXTS = {
 }
 local SELECT_LINE_TEXT_BOUND = 100000
 
-local function isSelectLineBound(value)
-	return type(value) == "number" and value == value and math.abs(value) < SELECT_LINE_TEXT_BOUND
+function NourishCtrl:isSelectLineBound(value)
+	return value == value and math.abs(value) < SELECT_LINE_TEXT_BOUND
 end
 
 function NourishCtrl:getSelectLineAimPosition(button)
@@ -594,7 +647,7 @@ function NourishCtrl:getTextGlyphCenter(text)
 			local bottom = charInfo.bottomLeft.y
 			local top = charInfo.topRight.y
 
-			if isSelectLineBound(left) and isSelectLineBound(right) and isSelectLineBound(bottom) and isSelectLineBound(top) then
+			if self:isSelectLineBound(left) and self:isSelectLineBound(right) and self:isSelectLineBound(bottom) and self:isSelectLineBound(top) then
 				minX = minX and math.min(minX, left) or left
 				maxX = maxX and math.max(maxX, right) or right
 				minY = minY and math.min(minY, bottom) or bottom
@@ -672,6 +725,7 @@ function NourishCtrl:onSelectArea(button, list)
 
 	self.selectedBlockId = data.blockId
 
+	self:refreshCurrencyList()
 	self:clearUselessPropSelect(data.blockId)
 	self.view.btnAddPropUButton1.gameObject:SetActiveEx(self.curFunc == "Nourish")
 
@@ -795,6 +849,7 @@ function NourishCtrl:destroy()
 	self.autoSelectBlockId = nil
 	self.openMapAfterNourish = nil
 	self.waitingWeatherBlockId = nil
+	self.weatherConfirmOpen = false
 end
 
 function NourishCtrl:closePanel()
@@ -975,17 +1030,18 @@ function NourishCtrl:onNourishButtonClick()
 		return
 	end
 
-	local enough = true
-	local costItemOwnNum = ClientUtils.getItemCountById(self.consumeCostItemId, true)
+	if countInfo.needPay then
+		local shortageKind = ClientUtils.getConsumeShortageKind(self.consumeCostItemId, self.consumeCostItemCost)
 
-	if costItemOwnNum < self.consumeCostItemCost then
-		enough = false
-	end
+		if shortageKind == "locked" then
+			pg.global.showBubbleMessageById(NoticeDef.ITEM_LOCKED)
 
-	if not enough and countInfo.needPay then
-		pg.global.showBubbleMessageRaw(pg.getGameString("NOURISH_COST_ITEM_NOT_ENOUGH"), 2)
+			return
+		elseif shortageKind == "lack" then
+			pg.global.showBubbleMessageRaw(pg.getGameString("NOURISH_COST_ITEM_NOT_ENOUGH"), 2)
 
-		return
+			return
+		end
 	end
 
 	local costItems = {}
@@ -1008,11 +1064,19 @@ function NourishCtrl:doNourish(flowerId, costItems)
 end
 
 function NourishCtrl:onWeatherButtonClick()
-	if not self.selectedBlockId then
+	if self.weatherConfirmOpen then
 		return
 	end
 
-	local isDuringMeteorology = MapHelper.getAreaMeteorology(self.selectedBlockId) > 0
+	self:tryChangeWeather(self.selectedBlockId)
+end
+
+function NourishCtrl:tryChangeWeather(blockId, confirmedCost)
+	if not blockId or blockId ~= self.selectedBlockId or not self:checkUIOpen() then
+		return
+	end
+
+	local isDuringMeteorology = MapHelper.getAreaMeteorology(blockId) > 0
 
 	if isDuringMeteorology then
 		pg.global.showBubbleMessageRaw(pg.getGameString("IS_DURING_METEOROLOGY"), 2)
@@ -1031,22 +1095,49 @@ function NourishCtrl:onWeatherButtonClick()
 
 				return
 			end
+
+			if (leylineTreeInfo.changeMeteorologyCD or 0) > Time.secondCache then
+				pg.global.showBubbleMessageById(NoticeDef.CD_LACK)
+
+				return
+			end
 		end
 	end
 
-	if self.consumeCostItemId and self.consumeCostItemCost then
-		local costItemOwnNum = ClientUtils.getItemCountById(self.consumeCostItemId, true)
+	local consumeInfo = self.model:getWeatherConsumeInfo(self.leylineTreeId, blockId)
 
-		if costItemOwnNum < self.consumeCostItemCost then
-			pg.global.showBubbleMessage(NoticeDef.LEYLINE_TREE_BADGE2_LOCKED)
-
-			return
-		end
+	if not consumeInfo then
+		return
 	end
 
-	self.waitingWeatherBlockId = self.selectedBlockId
+	if not consumeInfo.enough then
+		local notice = consumeInfo.shortageKind == "locked" and NoticeDef.ITEM_LOCKED or NoticeDef.LEYLINE_TREE_BADGE2_LOCKED
 
-	pg.me:serverMsg("RPC_CS_LeylineTreeChangeMeteorology", self.leylineTreeId, self.selectedBlockId)
+		pg.global.showBubbleMessageById(notice)
+		self:onConsumeItemChanged()
+
+		return
+	end
+
+	if next(consumeInfo.replacedInfo) and not self.model:isSameWeatherCost(confirmedCost, consumeInfo.realCost) then
+		self.weatherConfirmOpen = true
+
+		pg.game.petManage:openUniversalItemConvertTip(consumeInfo.replacedInfo, function()
+			self.weatherConfirmOpen = false
+
+			self:startTimer(function()
+				self:tryChangeWeather(blockId, consumeInfo.realCost)
+			end, 0)
+		end, nil, function()
+			self.weatherConfirmOpen = false
+		end)
+
+		return
+	end
+
+	self.waitingWeatherBlockId = blockId
+
+	pg.me:serverMsg("RPC_CS_LeylineTreeChangeMeteorology", self.leylineTreeId, blockId)
 end
 
 function NourishCtrl:onDetailButtonClick()
@@ -1068,12 +1159,20 @@ function NourishCtrl:onDetailButtonClick()
 end
 
 function NourishCtrl:onNourishCountChanged(info)
+	if self.curFunc ~= "Nourish" then
+		return
+	end
+
 	pg.game.audio:triggerEvent("SFX_UI_Energy_Convergence")
 	self:refreshNourishBtn()
-	LuaUIUtils.setTopCurrencyItemList(self.view.listCurrencyUList, UIConst.UI_ID_MAP_NOURISH)
+	self:refreshCurrencyList()
 end
 
 function NourishCtrl:onDailyNourishCountChanged()
+	if self.curFunc ~= "Nourish" then
+		return
+	end
+
 	self:refreshNourishBtn()
 end
 
@@ -1184,15 +1283,29 @@ function NourishCtrl:onFlowerStateChanged(info)
 end
 
 function NourishCtrl:refreshWeatherBtnEnable(changeMeteorologyCount)
-	local enough = true
+	local consumeInfo = self.model:getWeatherConsumeInfo(self.leylineTreeId, self.selectedBlockId)
+	local enough = consumeInfo and consumeInfo.enough
+	local isReplace = enough and next(consumeInfo.replacedInfo) ~= nil
+	local notMax = changeMeteorologyCount < SysConfigData.LEYLINETREE_CHANGEMETEOROLOGY_MAXCOUNT
+	local enablePage = 0
 
-	if self.consumeCostItemId and self.consumeCostItemCost then
-		enough = ClientUtils.getItemCountById(self.consumeCostItemId, true) >= self.consumeCostItemCost
+	if notMax and enough then
+		enablePage = isReplace and 2 or 1
 	end
 
-	local notMax = changeMeteorologyCount < SysConfigData.LEYLINETREE_CHANGEMETEOROLOGY_MAXCOUNT
+	self.view.btnWeatherUButton:TryChangePage("enable", enablePage)
 
-	self.view.btnWeatherUButton:TryChangePage("enable", notMax and enough and 1 or 0)
+	if not consumeInfo then
+		self.view.weatherIconUImage.url = ""
+
+		ClientTextUtils.setText(self.view.weatherTxtNumUSDFText, "")
+
+		return
+	end
+
+	self.view.weatherIconUImage.url = self.model:getConsumeCostItemInfo(consumeInfo.itemId).icon
+
+	ClientTextUtils.setText(self.view.weatherTxtNumUSDFText, ClientTextUtils.getFormatNumber(consumeInfo.needNum))
 end
 
 function NourishCtrl:checkWeatherCd()
@@ -1271,6 +1384,10 @@ function NourishCtrl:onMapRainbowChanged()
 end
 
 function NourishCtrl:onMeteorologyRefresh(info)
+	if self.curFunc ~= "Weather" then
+		return
+	end
+
 	local leylineTreeInfo = pg.me.leylineTreeInfoMap[self.leylineTreeId]
 
 	if leylineTreeInfo then
@@ -1278,7 +1395,7 @@ function NourishCtrl:onMeteorologyRefresh(info)
 
 		self:checkWeatherCd()
 		ClientTextUtils.setText(self.view.txtNumUSDFText, string.format("%s/%s", changeMeteorologyCount, SysConfigData.LEYLINETREE_CHANGEMETEOROLOGY_MAXCOUNT))
-		LuaUIUtils.setTopCurrencyItemList(self.view.listCurrencyUList, UIConst.UI_ID_MAP_NOURISH)
+		self:refreshCurrencyList()
 
 		local leftBtns = self.view.listLeftUList:GetAllButtons()
 
@@ -1313,7 +1430,7 @@ function NourishCtrl:onLeylineTreeMeteorologyCountChanged(info)
 
 	self:checkWeatherCd()
 	ClientTextUtils.setText(self.view.txtNumUSDFText, string.format("%s/%s", info.newValue >= 0 and info.newValue or 0, SysConfigData.LEYLINETREE_CHANGEMETEOROLOGY_MAXCOUNT))
-	LuaUIUtils.setTopCurrencyItemList(self.view.listCurrencyUList, UIConst.UI_ID_MAP_NOURISH)
+	self:refreshCurrencyList()
 end
 
 function NourishCtrl:onLeylineTreeMeteorologyCDChanged(info)

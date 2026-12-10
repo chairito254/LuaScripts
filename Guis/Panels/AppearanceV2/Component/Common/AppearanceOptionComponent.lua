@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceOptionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceOptionComponent.lua
 
 local CommonSwitch = require("Common.CommonSwitch")
 local AppearanceSuitFormSwitchUtils = require("Common.Utils.AppearanceSuitFormSwitchUtils")
@@ -19,8 +19,8 @@ local AddressDataConst = require("Const.AddressDataConst")
 local AppearanceOptionComponent = Class.LightClass("AppearanceOptionComponent", UIComponent)
 
 AppearanceOptionComponent.ROW_TEMPLATE_INDEX = {
-	form = 0,
-	crop = 1
+	crop = 1,
+	form = 0
 }
 
 function AppearanceOptionComponent:onCtor()
@@ -295,12 +295,6 @@ end
 function AppearanceOptionComponent:hideEquippedMark(button, refs)
 	local mark = refs:GetRefValue("imgBatchUImage")
 
-	if not mark then
-		local selected = button.transform:Find("Widget/Addon/Selected")
-
-		mark = selected and selected:GetComponent("UImage")
-	end
-
 	if mark then
 		local color = mark.color
 
@@ -312,12 +306,6 @@ function AppearanceOptionComponent:hideEquippedMark(button, refs)
 end
 
 function AppearanceOptionComponent:refreshOptionLock(button, data)
-	local mark = button.transform:Find("Widget/Addon/OptionLock")
-
-	if mark then
-		mark.gameObject:SetActiveEx(false)
-	end
-
 	local available = self:isOptionAvailable(data)
 
 	button.enableAutoTransition = available and self.buttonAutoTransitions[button] or false
@@ -329,15 +317,14 @@ function AppearanceOptionComponent:refreshOptionLock(button, data)
 end
 
 function AppearanceOptionComponent:setOptionLockOverride(button, locked)
-	local lock = button.transform:Find("Widget/Contect/Btn/Lock") or button.transform:Find("Widget/Addon/Lock")
-	local mask = button.transform:Find("Widget/Contect/Btn/ImgDisable") or button.transform:Find("Widget/Addon/ImgDisable")
+	local refs = button:GetComponent("ObjectReference")
+	local lock = refs:GetRefValue("optionLockUImage")
+	local mask = refs:GetRefValue("optionDisableUImage")
 
-	for _, visual in pairs({
+	for _, image in pairs({
 		lock = lock,
 		mask = mask
 	}) do
-		local image = visual:GetComponent("UImage")
-
 		if image then
 			image:SetForceActive(CS.XGUI.ForceActiveSource.Business, locked == true)
 			image:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, locked == false)

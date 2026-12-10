@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditorTopLogo\\HomelandEditorTopLogoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditorTopLogo\\HomelandEditorTopLogoCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local Class = require("Core.Framework.Class")
@@ -20,7 +20,7 @@ end
 function HomelandEditorTopLogoCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
-	self.topLogoRoot = self.view.transform:Find("TopLogoRoot"):GetComponent("TopLogoRoot")
+	self.topLogoRoot = self.view.transform:GetComponent("ObjectReference"):GetRefValue("topLogoRoot")
 
 	pg.global.uiMgr:SetTopLogoRoot(self.topLogoRoot)
 	self.topLogoHelper:init(self.view, self.topLogoRoot, {

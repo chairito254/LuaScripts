@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_NoTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_CommandGo_NoTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_CommandGo_NoTarget = {
 	behavior = {
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/PBT_Pet_CommandGo_NoTarget",
 		agenttype = "PetAgent",
 		version = 5,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "tNearbyEnvObjActorId",
 				type = "int",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tCommandSkillId",
 				type = "int",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tDistToTgtForSkill",
 				type = "float",
-				const = 0
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -305,11 +305,11 @@ local PBT_Pet_CommandGo_NoTarget = {
 												},
 												attachments = {
 													{
-														effector = false,
-														id = "16",
-														transition = false,
-														class = "Precondition",
 														precondition = true,
+														id = "16",
+														class = "Precondition",
+														transition = false,
+														effector = false,
 														properties = {
 															{
 																BinaryOperator = "And"

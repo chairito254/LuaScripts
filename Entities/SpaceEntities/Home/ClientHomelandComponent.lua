@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomelandComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomelandComponent.lua
 
 local Class = require("Core.Framework.Class")
 local HomeObjectData = require("Data.home_object_data")
@@ -26,12 +26,16 @@ function ClientHomelandComponent:start()
 end
 
 function ClientHomelandComponent:EVENT_onModelLoaded()
+	local scaleX, scaleY, scaleZ = self.eModel:GetPositionAgentLocalScaleEx()
+
+	if scaleX ~= scaleY or scaleY ~= scaleZ then
+		self:setPositionAgentScale(1, 1, 1)
+		self:setPositionAgentScale(scaleX, scaleY, scaleZ)
+	end
+
 	if self.ornamentId and self.ornamentId ~= 0 then
 		pg.game.home:registerShadowLight(self.ornamentId, self)
-
-		if pg.game.home:getOrnamentAreaId(self) == Const.HOMELAND_AREA_TYPE.BUILD then
-			pg.game.home:markHeightFieldDirty()
-		end
+		pg.game.home:markHeightFieldDirty()
 	end
 end
 

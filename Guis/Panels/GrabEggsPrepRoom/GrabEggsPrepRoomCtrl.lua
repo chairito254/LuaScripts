@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsPrepRoom\\GrabEggsPrepRoomCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsPrepRoom\\GrabEggsPrepRoomCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -20,6 +20,7 @@ local UIConst = require("Const.UIConst")
 local ConstData = require("Common.Const.Const")
 local HotKeyConst = require("Const.HotkeyConst")
 local Utils = require("Common.Utils.Utils")
+local PlatformNameMaskRefreshHelper = require("SDK.Platform.PlatformNameMaskRefreshHelper")
 
 GrabEggsPrepRoomCtrl.messages = {
 	[MessageName.TEAM_MATCHED_STATUS_CHANGE] = {
@@ -35,7 +36,7 @@ GrabEggsPrepRoomCtrl.messages = {
 		true
 	},
 	[MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE] = {
-		"refreshView",
+		"refreshSpeakState",
 		true
 	}
 }
@@ -83,7 +84,7 @@ function GrabEggsPrepRoomCtrl:addListener(info)
 		self:onBtnBackToMode()
 	end
 
-	self:bindCloseButton()
+	self:bindCloseButton(self.view.btnBack)
 end
 
 function GrabEggsPrepRoomCtrl:initConsoleBarStateKeys()
@@ -103,6 +104,10 @@ function GrabEggsPrepRoomCtrl:refreshConsoleBarState()
 end
 
 function GrabEggsPrepRoomCtrl:onDestroy()
+	PlatformNameMaskRefreshHelper.unregister(self)
+
+	self.teamData = nil
+
 	UICtrl.onDestroy(self)
 end
 
@@ -114,6 +119,18 @@ end
 function GrabEggsPrepRoomCtrl:onShow()
 	self:refreshView()
 	self:event_teamMatchStateChange()
+end
+
+function GrabEggsPrepRoomCtrl:onVisibleChange(visible)
+	if visible then
+		PlatformNameMaskRefreshHelper.register(self, self.refreshView)
+
+		if self.teamData then
+			self:refreshView()
+		end
+	else
+		PlatformNameMaskRefreshHelper.unregister(self)
+	end
 end
 
 function GrabEggsPrepRoomCtrl:refreshView()
@@ -141,6 +158,22 @@ function GrabEggsPrepRoomCtrl:refreshView()
 			self:renderPetUICard(v, member)
 		else
 			v:SetActive(false)
+		end
+	end
+end
+
+function GrabEggsPrepRoomCtrl:refreshSpeakState()
+	local data = self.teamData
+
+	if not data or not self.view or not pg.me:isInTeam() then
+		return
+	end
+
+	for i, card in ipairs(self.view.uiCardList) do
+		local member = data.members[i]
+
+		if member then
+			pg.game.speech:handlePlayerVoiceState(card, member)
 		end
 	end
 end

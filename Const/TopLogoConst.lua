@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\TopLogoConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\TopLogoConst.lua
 
 local AddressDataConst = require("Const.AddressDataConst")
 local UIConst = require("Const.UIConst")
@@ -51,14 +51,14 @@ TopLogoConst.MULTI_TOPLOGO_ATTACH_TYPE = {
 	MID = 2
 }
 TopLogoConst.MULTI_TOPLOGO_ZONE_TYPE = {
+	Left = "Left",
+	Sub = "Sub",
+	Main = "Main",
 	MidExtraMid = "MidExtra/Mid",
 	MidExtraRight = "MidExtra/Right",
 	MidExtraLeft = "MidExtra/Left",
 	Right = "Right",
-	Mid = "Mid",
-	Left = "Left",
-	Sub = "Sub",
-	Main = "Main"
+	Mid = "Mid"
 }
 
 local multiTypes = TopLogoConst.MULTI_TOPLOGO_ATTACH_TYPE
@@ -99,8 +99,8 @@ TopLogoConst.TOPLOGO_NEW_ZONE_CONFIG = {
 		url = AddressDataConst.TOPLOGO_COMP_RES_PET_LEVEL_UP
 	},
 	[UIConst.TOPLOGO_COMPONENT.WEAK] = {
-		class = "TopLogoWeakComponent",
 		sort = 27,
+		class = "TopLogoWeakComponent",
 		zoneRoot = multiTypes.TOP,
 		zoneParent = multiZones.MidExtraMid,
 		component = UIConst.TOPLOGO_COMPONENT.WEAK,
@@ -253,8 +253,8 @@ TopLogoConst.TOPLOGO_NEW_ZONE_CONFIG = {
 		url = AddressDataConst.TOPLOGO_COMP_RES_PLAYER_CHAT
 	},
 	[UIConst.TOPLOGO_COMPONENT.SHOW_TITLES] = {
-		class = "TopLogoShowTitlesComponent",
 		sort = 160,
+		class = "TopLogoShowTitlesComponent",
 		zoneRoot = multiTypes.TOP,
 		zoneParent = multiZones.Main,
 		component = UIConst.TOPLOGO_COMPONENT.SHOW_TITLES,
@@ -275,8 +275,8 @@ TopLogoConst.TOPLOGO_NEW_ZONE_CONFIG = {
 		url = AddressDataConst.TOPLOGO_COMP_RES_INTERACT_SIGN
 	},
 	[UIConst.TOPLOGO_COMPONENT.WATER_STORAGE] = {
-		class = "TopLogoPetWaterStorageComponent",
 		sort = 160,
+		class = "TopLogoPetWaterStorageComponent",
 		zoneRoot = multiTypes.TOP,
 		zoneParent = multiZones.MidExtraRight,
 		component = UIConst.TOPLOGO_COMPONENT.WATER_STORAGE,
@@ -326,8 +326,8 @@ TopLogoConst.TOPLOGO_NEW_ZONE_REVERSE_CONFIG = {
 	}
 }
 TopLogoConst.GET_TOPLOGO_HEIGHT_ENTRY = {
-	DEFAULT = "DEFAULT",
-	ON_SKELETON_LOADED = "ON_SKELETON_LOADED"
+	ON_SKELETON_LOADED = "ON_SKELETON_LOADED",
+	DEFAULT = "DEFAULT"
 }
 TopLogoConst.QUEST_INFO_INTERACT_ID_INDEX = 8
 TopLogoConst.CHAT_TOPLOGO_SHOW_NUM_MAX = 10

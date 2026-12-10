@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10161\\ST_Wild_10161_Gohome.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10161\\ST_Wild_10161_Gohome.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -12,8 +12,8 @@ local ST_Wild_10161_Gohome = {
 		pars = {
 			{
 				type = "vector<float>",
-				name = "tBornPos",
 				value = "0:",
+				name = "tBornPos",
 				const = {}
 			}
 		},

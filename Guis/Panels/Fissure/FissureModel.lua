@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Fissure\\FissureModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -9,9 +9,9 @@ local Const = require("Common.Const.Const")
 local FissureModel = Class.LightClass("FissureModel", UIModel)
 
 FissureModel.STAGE_TYPE = {
+	DEFEAT = 1,
 	GUARD = 3,
-	SURVIVE = 2,
-	DEFEAT = 1
+	SURVIVE = 2
 }
 
 function FissureModel:getLevelConfig(levelId)

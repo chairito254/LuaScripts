@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBossNew\\CatchBossNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CatchBossNew\\CatchBossNewCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("CatchBossNewCtrl")
@@ -480,11 +480,11 @@ function CatchBossNewCtrl:refreshConfirmButtonState()
 
 	self._catchConfirmBlockedByPlus = plusBlocked
 
-	self:refreshCatchButtonState(self.view.btnCancelUButton, normalEnabled, plusBlocked)
-	self:refreshCatchButtonState(self.view.btnConfirmUButton, doubleEnabled, plusBlocked)
+	self:refreshCatchButtonState(self.view.btnCancelUButton, self.view.btnCancelRayBoxRectTransform, normalEnabled, plusBlocked)
+	self:refreshCatchButtonState(self.view.btnConfirmUButton, self.view.btnConfirmRayBoxRectTransform, doubleEnabled, plusBlocked)
 end
 
-function CatchBossNewCtrl:refreshCatchButtonState(button, enabled, plusBlocked)
+function CatchBossNewCtrl:refreshCatchButtonState(button, rayBox, enabled, plusBlocked)
 	button.visualInteractable = enabled
 	button.interactable = not plusBlocked
 
@@ -498,8 +498,6 @@ function CatchBossNewCtrl:refreshCatchButtonState(button, enabled, plusBlocked)
 		if not self.view then
 			return
 		end
-
-		local rayBox = button.transform:Find("RayBox")
 
 		if rayBox and rayBox.gameObject then
 			rayBox.gameObject:SetActiveEx(not plusBlocked)

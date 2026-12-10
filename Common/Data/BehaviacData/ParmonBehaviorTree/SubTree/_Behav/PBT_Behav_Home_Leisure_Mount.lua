@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_Mount.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_Mount.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Leisure_Mount = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_Mount",
 		useForRoute = false,
-		version = 19,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_Mount",
 		agenttype = "CombatAgent",
+		version = 19,
 		properties = {},
 		pars = {
 			{
+				type = "vector<float>",
 				name = "tVehiclePos",
 				value = "0:",
-				type = "vector<float>",
 				const = {}
 			},
 			{
+				type = "int",
+				const = 0,
 				name = "tVehicleActorId",
-				value = "0",
-				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
+				type = "int",
+				const = 0,
 				name = "tSeatIndex",
-				value = "0",
-				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				name = "tRevision",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				name = "tRevision",
+				value = "0"
 			}
 		},
 		attachments = {},

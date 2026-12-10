@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PetListUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\PetListUIComponent.lua
 
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
+local HudSplicingCfg = require("Guis.Panels.HudV2.HudSplicingCfg")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
 local ClientUtils = require("Utils.ClientUtils")
@@ -15,6 +16,7 @@ local CombatActionTool = require("Common.Ability.CombatActionTool")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
+local GamePadConst = require("Guis.GamePad.GamePadConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
@@ -31,6 +33,7 @@ local NotNil = NotNil
 local pg = pg
 local MAX_PET_COUNT = 4
 local INVALID_ITEM = -1
+local PET_TEAM_PROGRESS_START_TIME = 0.25
 local PetListUIComponent = Class.LightClass("PetListUIComponent", HudBaseComponent)
 
 PetListUIComponent.messages = {
@@ -186,8 +189,20 @@ PetListUIComponent.messages = {
 		"onPetFormationModified",
 		true
 	},
+	[MessageName.FIGHT_GROUP_CHANGE] = {
+		"onPetFormationModified",
+		true
+	},
 	[MessageName.CHARACTER_STATE_CHANGED] = {
 		"onCharacterStateChanged",
+		true
+	},
+	[MessageName.PAWN_PET_SUMMON_ROLE_CHANGED] = {
+		"refreshPetListOnDelayExploreChange",
+		true
+	},
+	[MessageName.ON_BUFF_FORBID_ABILITY_CHANGED] = {
+		"refreshPetListOnDelayExploreChange",
 		true
 	},
 	[MessageName.ON_BUFF_CONTROL_ST_CHANGED] = {
@@ -201,6 +216,42 @@ PetListUIComponent.messages = {
 	[MessageName.DUNGEON_TEAMMATEVIEW_CHANGE] = {
 		"onTeammateViewChange",
 		true
+	},
+	[MessageName.PET_EXPLORE_STATE_CHANGED] = {
+		"onQuickSwitchPetTeamStateChanged",
+		true
+	},
+	[MessageName.SPECIAL_STATE_CHANGE] = {
+		"onQuickSwitchPetTeamStateChanged",
+		true
+	},
+	[MessageName.SKILL_VISIBLE_CHANGE] = {
+		"onQuickSwitchPetTeamStateChanged",
+		true
+	},
+	[MessageName.PLAYER_CUR_SKILL_MAP] = {
+		"onQuickSwitchPetTeamSkillMapChanged",
+		true
+	},
+	[MessageName.ON_CONTROL_ENT_CHANGED] = {
+		"onQuickSwitchPetTeamStateChanged",
+		true
+	},
+	[MessageName.CONTROL_STATE_CHANGE] = {
+		"onQuickSwitchPetTeamControlStateChanged",
+		true
+	},
+	[MessageName.CHANGE_HUD_SKILL_EX] = {
+		"onQuickSwitchPetTeamStateChanged",
+		true
+	},
+	[MessageName.INPUT_DEVICE_CHANGED] = {
+		"onPetTeamInputChanged",
+		true
+	},
+	[MessageName.INPUT_GAMEPAD_CONTROL_MODE_CHANGE] = {
+		"onPetTeamInputChanged",
+		true
 	}
 }
 
@@ -213,23 +264,10 @@ function PetListUIComponent:findObjects()
 	local keyBtnObjectReference = self.keyUButton:GetComponent("ObjectReference")
 
 	self.switchPetTeamHotKeyContent = keyBtnObjectReference:GetRefValue("keyHotKeyContent")
+	self.petTeamLongPressProgressContainer = keyBtnObjectReference:GetRefValue("progressPressContainerUContainer")
 	self.panelUComponent = self.objectReference:GetRefValue("panelUComponent")
 	self.quickSwitchTeamPanelTransform = self.objectReference:GetRefValue("quickSwitchTeamPanelTransform")
 	self.panelTeamSelUContainer = self.objectReference:GetRefValue("panelTeamSelUContainer")
-
-	self.panelTeamSelUContainer:LoadDefaultUrlManually(function(content)
-		self.panelTeamComponent = content
-
-		local objectReference = content:GetComponent("ObjectReference")
-
-		self.quickSwitchPetTeamUList = objectReference:GetRefValue("quickSwitchPetTeamUList")
-		self.confirmUButton = objectReference:GetRefValue("confirmUButton")
-		self.exitUButton = objectReference:GetRefValue("exitUButton")
-		self.keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
-
-		self:setQuickSwitchPetTeamList()
-	end)
-
 	self.showAnim = self.objectReference:GetRefValue("showAnim")
 end
 
@@ -272,6 +310,10 @@ end
 function PetListUIComponent:initViewState()
 	self.showPetList = true
 	self.showQuickSwitchPetTeam = true
+	self.quickSwitchPetTeamPanelOpened = false
+	self.gamepadPetTeamPressControl = nil
+	self.gamepadPetTeamShortPressButton = nil
+	self.gamepadPetTeamLongPressTimer = nil
 	self.spaceBattleModeDirty = true
 	self.isListInit = false
 
@@ -320,9 +362,9 @@ function PetListUIComponent:initPetListNecessaryTable()
 			id = false
 		}
 		self.petBtnRefList[i] = {
-			imgTryVisible = false,
 			supportSkillSceneValid = true,
 			supportSkillVisible = true,
+			imgTryVisible = false,
 			resistState = UIConst.RESIST_STATE.NONE,
 			petState = UIConst.PET_LIST_PET_STATE.NORMAL
 		}
@@ -332,6 +374,19 @@ function PetListUIComponent:initPetListNecessaryTable()
 end
 
 function PetListUIComponent:initCustomKeyBinding()
+	local confirmKey = GamePadConst.INDEX_TO_PATH[GamePadConst.FUNCTION_INDEX.A]
+
+	self:addExitPanelTrigger("ConfirmByGamepad", confirmKey, true)
+
+	local switchPetListBind = KeyBindingPro.GetOrAddKeyBindingByName(self.transform.gameObject, "gamepadSwitchPetList")
+
+	switchPetListBind.isVirtual = true
+	switchPetListBind.actionPath = "Hud/SwitchPetList"
+
+	function switchPetListBind.luaTrigger(inputInfo)
+		return self:handleGamepadSwitchPetList(inputInfo)
+	end
+
 	local ctrlKeyBind = KeyBindingPro.GetOrAddKeyBindingByName(self.transform.gameObject, "ctrlKey")
 
 	ctrlKeyBind.isVirtual = true
@@ -347,6 +402,21 @@ function PetListUIComponent:initCustomKeyBinding()
 end
 
 function PetListUIComponent:onDestroy()
+	if self.quickSwitchPetTeamLoading then
+		self:onTriggerCloseQuickSwitchPanel(false)
+	end
+
+	self.panelTeamSelUContainer = nil
+	self.quickSwitchPetTeamLoading = nil
+	self.temporaryTeam = nil
+	self.temporaryTeamButton = nil
+	self.temporaryPetTeamData = nil
+	self.temporaryPetTeamLoading = nil
+
+	self:cancelGamepadPetTeamLongPress()
+
+	self.petTeamLongPressProgressContainer = nil
+
 	if self.buffDisappearHintTimer ~= nil then
 		for _, timerId in pairs(self.buffDisappearHintTimer) do
 			TimerManager.removeTimer(timerId)
@@ -434,6 +504,8 @@ function PetListUIComponent:refreshHudPetList(isInit)
 		PetListUIUtils.fillFollowPetInfos(self.petInfoList)
 	end
 
+	self.curPetMaxCnt = #pg.me.petPrepareList
+
 	if self.spaceBattleModeDirty then
 		if not self.isListInit then
 			self.petUList:SetList(self.petInfoList)
@@ -444,9 +516,9 @@ function PetListUIComponent:refreshHudPetList(isInit)
 		end
 
 		self.spaceBattleModeDirty = false
-	end
 
-	self.curPetMaxCnt = #pg.me.petPrepareList
+		return
+	end
 
 	for idx = 1, MAX_PET_COUNT do
 		local data = self.petInfoList[idx]
@@ -460,46 +532,19 @@ function PetListUIComponent:refreshHudPetList(isInit)
 	end
 end
 
-function PetListUIComponent:_loadPetIcon(petIdx, icon, iconUrl)
-	local btnRefInfo = self.petBtnRefList[petIdx]
-
-	btnRefInfo.iconLoadingUrl = iconUrl
-
-	icon:SetUrlWithCallback(iconUrl, function()
-		local curBtnRefInfo = self.petBtnRefList and self.petBtnRefList[petIdx]
-		local curData = self.petInfoList and self.petInfoList[petIdx]
-
-		if not curBtnRefInfo or curBtnRefInfo.icon ~= icon or curBtnRefInfo.iconLoadingUrl ~= iconUrl or curBtnRefInfo.displayedPetIconUrl ~= iconUrl or not curData or curData.iconUrl ~= iconUrl then
-			return
-		end
-
-		curBtnRefInfo.iconLoadingUrl = nil
-	end, function()
-		local curBtnRefInfo = self.petBtnRefList and self.petBtnRefList[petIdx]
-		local curData = self.petInfoList and self.petInfoList[petIdx]
-
-		if not curBtnRefInfo or curBtnRefInfo.icon ~= icon or curBtnRefInfo.iconLoadingUrl ~= iconUrl or curBtnRefInfo.displayedPetIconUrl ~= iconUrl or not curData or curData.iconUrl ~= iconUrl then
-			return
-		end
-
-		curBtnRefInfo.iconLoadingUrl = nil
-	end)
-end
-
 function PetListUIComponent:_refreshPetIcon(petIdx, data)
 	local btnRefInfo = self.petBtnRefList[petIdx]
 	local icon = btnRefInfo.icon
 	local iconUrl = data.iconUrl
-	local iconIsNil = IsNil(icon)
 
-	if iconIsNil or iconUrl == nil or iconUrl == "" then
+	if IsNil(icon) or iconUrl == nil or iconUrl == "" then
 		return
 	end
 
 	if btnRefInfo.displayedPetIconUrl ~= iconUrl then
 		btnRefInfo.displayedPetIconUrl = iconUrl
 
-		self:_loadPetIcon(petIdx, icon, iconUrl)
+		icon:SetUrlWithCallback(iconUrl, nil)
 	end
 end
 
@@ -515,6 +560,7 @@ function PetListUIComponent:refreshPet(button, petIdx, data)
 	local btnRefInfo = self.petBtnRefList[petIdx]
 	local objectReference = btnRefInfo.objRef
 
+	self:refreshPetTemporaryTeamTag(button, objectReference)
 	self:refreshPetCrown(objectReference, data)
 	self:refreshPetBtnState(petIdx)
 	self:refreshPetState(button, petIdx)
@@ -523,29 +569,14 @@ function PetListUIComponent:refreshPet(button, petIdx, data)
 
 	local curPlayerSpace = pg.me and pg.me.space
 
-	if self:checkSupportSkillBtnNeedLoad(curPlayerSpace) then
-		btnRefInfo.supportSkillSceneValid = true
+	if self.spaceBattleModeDirty and self:checkSupportSkillBtnNeedLoad(curPlayerSpace) and btnRefInfo.skillUContainer:CheckURLLoaded() then
+		self:_cachePetSupportSkillComponent(btnRefInfo.skillUContainer.content, petIdx)
+	end
 
-		local skillUContainer = btnRefInfo.skillUContainer
+	self:refreshPetSupportSkillBtnState(btnRefInfo.skillUContainer, petIdx)
 
-		if not skillUContainer:CheckURLLoaded() then
-			skillUContainer:LoadDefaultUrlManually(function(content)
-				self:_cachePetSupportSkillComponent(content, petIdx)
-				self:setPetSupportSkillBtn(skillUContainer, petIdx)
-			end)
-		else
-			if self.spaceBattleModeDirty then
-				self:_cachePetSupportSkillComponent(skillUContainer.content, petIdx)
-			end
-
-			self:refreshPetSupportSkillBtnState(skillUContainer, petIdx)
-			self:refreshSupportSkillCD(skillUContainer.content, nil, Utils.getPlayerPetByTeamIndex(pg.me, petIdx), petIdx, nil)
-		end
-	else
-		btnRefInfo.supportSkillSceneValid = false
-		btnRefInfo.supportSkillVisible = false
-
-		btnRefInfo.skillUContainer:SetActiveByOutOfView(false)
+	if btnRefInfo.petSupportSkillBtn and btnRefInfo.skillUContainer:CheckURLLoaded() then
+		self:refreshSupportSkillCD(btnRefInfo.skillUContainer.content, nil, Utils.getPlayerPetByTeamIndex(pg.me, petIdx), petIdx, nil)
 	end
 
 	local isDittoDungeon = curPlayerSpace and curPlayerSpace:isDittoSpace()
@@ -597,6 +628,18 @@ function PetListUIComponent:refreshPet(button, petIdx, data)
 	self:refreshBuffList(objectReference, petIdx)
 end
 
+function PetListUIComponent:refreshPetTemporaryTeamTag(button, objectReference)
+	local isTemporary = pg.me:isInQuickLinkFormation()
+
+	button:TryChangePage("Tag", isTemporary and 1 or 0)
+
+	if isTemporary then
+		local txtTag = objectReference:GetRefValue("txtTag")
+
+		ClientTextUtils.setText(txtTag, pg.getGameString("GM_TAB_TEMPORARY"))
+	end
+end
+
 function PetListUIComponent:refreshPetCrown(objectReference, data, forceRefresh)
 	if not objectReference or not data then
 		return
@@ -627,13 +670,13 @@ function PetListUIComponent:refreshPetCrown(objectReference, data, forceRefresh)
 		data.petCrownState = crownState
 	end
 
+	local replayCrown = petChanged == true and crownState ~= UIConst.PET_CROWN_STATE.NONE
+
 	if NotNil(petCrownUContainer) then
-		LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState)
+		LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState, replayCrown)
 
 		return
 	end
-
-	local replayCrown = petChanged == true and crownState ~= UIConst.PET_CROWN_STATE.NONE
 
 	LuaUIUtils.applyPetCrownPage(crownUComponent, crownState, replayCrown)
 end
@@ -648,6 +691,10 @@ end
 
 function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 	local btnRefInfo = self.petBtnRefList[petIdx]
+
+	btnRefInfo.supportSkillInfo = nil
+	btnRefInfo.supportSkillBtnRefInfo = nil
+
 	local objectReference = btnRefInfo.objRef
 	local petIcon = btnRefInfo.icon
 	local data = self.petInfoList[petIdx]
@@ -659,7 +706,7 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 	local petEntity = Utils.getPlayerPetByTeamIndex(player, petIdx)
 
 	if not petEntity then
-		btnRefInfo.iconLoadingUrl = nil
+		btnRefInfo.supportSkillNameTextCache = nil
 		btnRefInfo.displayedPetIconUrl = nil
 		petIcon.url = nil
 
@@ -670,11 +717,11 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 
 	local supportSkillBtn = btnRefInfo.supportSkillBtn
 
-	btnRefInfo.iconLoadingUrl = nil
 	btnRefInfo.displayedPetIconUrl = data.iconUrl
 	petIcon.url = data.iconUrl
 
-	local petCoreAbilityId = petEntity.coreAbilityId
+	local entityCoreAbilityId = petEntity.coreAbilityId
+	local petCoreAbilityId = entityCoreAbilityId
 
 	if not ToBool(petCoreAbilityId) then
 		local petInfo = player and preparePetId and player:getPetInfo(preparePetId)
@@ -682,7 +729,11 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 		petCoreAbilityId = petInfo and petEntity.id == preparePetId and petInfo.templateId == petEntity.templateId and AbilityUtils.getCoreAbilityIdByPetInfo(petInfo)
 	end
 
+	local abilityInfo, skillBtnRefInfo
+
 	if not ToBool(petCoreAbilityId) then
+		btnRefInfo.supportSkillNameTextCache = nil
+
 		petButton:TryChangePage("Empty", 1)
 
 		local btnObjRef = supportSkillBtn:GetComponent("ObjectReference")
@@ -692,25 +743,86 @@ function PetListUIComponent:refreshSupportPet(petButton, petIdx)
 	else
 		petButton:TryChangePage("Empty", 0)
 
-		local abilityInfo = LuaUIUtils.getSkillInfByAbilityId(petCoreAbilityId, petEntity)
-
+		abilityInfo = LuaUIUtils.getSkillInfByAbilityId(petCoreAbilityId, petEntity)
 		abilityInfo.actionPath = UIStringPool.getHudPetActionPath(petIdx)
 		abilityInfo.pawn = petEntity
+		abilityInfo.isSupportPetButton = true
+		btnRefInfo.supportSkillNameTextCache = btnRefInfo.supportSkillNameTextCache or {}
+		skillBtnRefInfo = AbilityUIUtils.getSkillBtnRefInfo(supportSkillBtn)
+		skillBtnRefInfo.nameTextCache = btnRefInfo.supportSkillNameTextCache
 
-		local btnRefInfo = AbilityUIUtils.getSkillBtnRefInfo(supportSkillBtn)
-
-		AbilityUIUtils.setSkillBtnBasicInfo(btnRefInfo, abilityInfo)
-		AbilityUIUtils.refreshSkillState(btnRefInfo, abilityInfo)
-
-		if data.id == pg.me.curCombatPetId then
-			petButton:TryChangePage("State", 1)
-		else
-			petButton:TryChangePage("State", 0)
-		end
+		AbilityUIUtils.setSkillBtnBasicInfo(skillBtnRefInfo, abilityInfo)
+		AbilityUIUtils.refreshSkillState(skillBtnRefInfo, abilityInfo)
+		self:refreshSupportPetUsingState(petButton, btnRefInfo, petEntity)
 	end
 
-	self:registerSupportPetSkillBtn(supportSkillBtn, petButton, petIdx)
+	self:registerSupportPetSkillBtn(supportSkillBtn, petButton, petIdx, abilityInfo)
 	self:refreshBuffList(objectReference, petIdx)
+
+	if ToBool(entityCoreAbilityId) then
+		btnRefInfo.supportSkillInfo = abilityInfo
+		btnRefInfo.supportSkillBtnRefInfo = skillBtnRefInfo
+	end
+end
+
+function PetListUIComponent:refreshSupportPetUsingState(petButton, btnRefInfo, petEntity)
+	local using = petEntity.id == pg.me.curCombatPetId and Utils.isSupportPet(petEntity, true)
+
+	petButton:TryChangePage("State", using and 1 or 0)
+
+	if using and not pg.global.ui.uiMgr:CheckIsMobileInteract() then
+		self:loadSupportPetUsingEffect(petButton, btnRefInfo)
+	end
+end
+
+function PetListUIComponent:loadSupportPetUsingEffect(petButton, btnRefInfo)
+	local container = btnRefInfo.objRef:GetRefValue("vXWidgetUContainer")
+
+	if container:CheckURLLoaded() or btnRefInfo.loadingSupportUsingEffect == container then
+		return
+	end
+
+	btnRefInfo.loadingSupportUsingEffect = container
+
+	container:LoadDefaultUrlManually(function(content)
+		if btnRefInfo.loadingSupportUsingEffect == container then
+			btnRefInfo.loadingSupportUsingEffect = nil
+		end
+
+		if IsNil(content) or IsNil(petButton) or btnRefInfo.button ~= petButton then
+			return
+		end
+
+		local _, page = petButton:TryGetCurrentPage("State")
+
+		if page == 1 then
+			petButton:InvokeCallback(CS.XGUI.EInvokeTime.User1)
+		end
+	end)
+end
+
+function PetListUIComponent:refreshSupportPetSkillState(petButton, petIdx, refreshCD, refreshUsing)
+	local btnRefInfo = self.petBtnRefList[petIdx]
+	local skillInfo = btnRefInfo.supportSkillInfo
+	local petEntity = Utils.getPlayerPetByTeamIndex(pg.me, petIdx)
+
+	if not skillInfo or not petEntity or btnRefInfo.button ~= petButton or skillInfo.pawn ~= petEntity or skillInfo.abilityId ~= petEntity.coreAbilityId then
+		self:refreshSupportPet(petButton, petIdx)
+
+		return
+	end
+
+	if refreshUsing then
+		self:refreshSupportPetUsingState(petButton, btnRefInfo, petEntity)
+	end
+
+	local skillBtnRefInfo = btnRefInfo.supportSkillBtnRefInfo
+
+	if refreshCD then
+		AbilityUIUtils.refreshSkillState(skillBtnRefInfo, skillInfo)
+	else
+		AbilityUIUtils.refreshCostState(skillBtnRefInfo, skillInfo)
+	end
 end
 
 function PetListUIComponent:setPetSupportSkillBtn(supportSkillUContainer, petIdx)
@@ -772,38 +884,90 @@ function PetListUIComponent:setPetSupportSkillBtn(supportSkillUContainer, petIdx
 	end
 end
 
+function PetListUIComponent:loadPetSupportSkill(petIdx)
+	local btnRefInfo = self.petBtnRefList[petIdx]
+	local container = btnRefInfo.skillUContainer
+
+	if container:CheckURLLoaded() then
+		self:onPetSupportSkillLoaded(petIdx, btnRefInfo, container, container.content)
+
+		return
+	end
+
+	if btnRefInfo.supportSkillLoading == container then
+		return
+	end
+
+	btnRefInfo.supportSkillLoading = container
+
+	container:LoadDefaultUrlManually(function(content)
+		if btnRefInfo.supportSkillLoading == container then
+			btnRefInfo.supportSkillLoading = nil
+		end
+
+		self:onPetSupportSkillLoaded(petIdx, btnRefInfo, container, content)
+	end)
+end
+
+function PetListUIComponent:onPetSupportSkillLoaded(petIdx, btnRefInfo, container, content)
+	if not self.view or not self.petBtnRefList or not self.petInfoList or self.petBtnRefList[petIdx] ~= btnRefInfo or btnRefInfo.skillUContainer ~= container then
+		return
+	end
+
+	local data = self.petInfoList[petIdx]
+
+	if not data or data.index == INVALID_ITEM or data.tIndex ~= 0 then
+		return
+	end
+
+	if IsNil(content) then
+		logger:error("Failed to load HUD pet support skill, petIdx, url: ", petIdx, container.defaultUrl)
+
+		return
+	end
+
+	self:_cachePetSupportSkillComponent(content, petIdx)
+	self:setPetSupportSkillBtn(container, petIdx)
+	container:SetActiveByOutOfView(btnRefInfo.supportSkillVisible and not btnRefInfo.isSelected)
+	self:refreshSupportSkillCD(content, nil, pg.getEntity(data.id), petIdx, nil)
+end
+
 function PetListUIComponent:refreshPetSupportSkillBtnState(supportSkillUContainer, petIdx)
 	local petInfo = self.petInfoList[petIdx]
 	local petEntity = pg.getEntity(petInfo.id)
 
-	if not petEntity or not supportSkillUContainer then
+	if not supportSkillUContainer then
 		return
 	end
 
 	local btnRefInfo = self.petBtnRefList[petIdx]
 	local btnSkillUButton = btnRefInfo.petSupportSkillBtn
+	local petCoreAbilityId = petEntity and petEntity.coreAbilityId
+	local hasEquipSupportSkill = petEntity ~= nil and LuaUIUtils.checkHasEquipCoreAbility(petEntity)
+	local isNormalBattleMode = petEntity ~= nil and (not petEntity.space or petEntity.space.battleMode == 0)
 
-	if not btnSkillUButton then
-		return
-	end
+	btnRefInfo.supportSkillSceneValid = self:checkSupportSkillBtnNeedLoad(pg.me and pg.me.space)
 
-	local petCoreAbilityId = petEntity.coreAbilityId
-	local hasEquipSupportSkill = LuaUIUtils.checkHasEquipCoreAbility(petEntity)
-	local isNormalBattleMode = not petEntity.space or petEntity.space.battleMode == 0
 	local canShowSupportSkillBtn = isNormalBattleMode and hasEquipSupportSkill and btnRefInfo.supportSkillSceneValid
 
 	if btnRefInfo.supportSkillVisible ~= canShowSupportSkillBtn then
 		btnRefInfo.supportSkillVisible = canShowSupportSkillBtn
 
-		if not btnRefInfo.isSelected then
-			supportSkillUContainer:SetActiveByOutOfView(canShowSupportSkillBtn)
-		end
+		supportSkillUContainer:SetActiveByOutOfView(canShowSupportSkillBtn and not btnRefInfo.isSelected)
 	end
 
 	if not canShowSupportSkillBtn then
 		if not hasEquipSupportSkill then
 			btnRefInfo.petCoreAbilityId = nil
 			btnRefInfo.supportSkillEpCost = nil
+		end
+
+		return
+	end
+
+	if not btnSkillUButton or btnSkillUButton ~= supportSkillUContainer.content then
+		if not btnRefInfo.isSelected then
+			self:loadPetSupportSkill(petIdx)
 		end
 
 		return
@@ -818,7 +982,7 @@ function PetListUIComponent:refreshPetSupportSkillBtnState(supportSkillUContaine
 
 		iconSkillUImage.url = skillInfo.skillIcon
 
-		local skillCost, epCostValid = LuaUIUtils.getRealSkillCost(skillInfo, petEntity, petCoreAbilityId)
+		local skillCost, epCostValid = LuaUIUtils.getRealSkillCost(skillInfo, petEntity, petCoreAbilityId, btnRefInfo.skillCostData)
 
 		skillCost = skillCost or 0
 		btnRefInfo.supportSkillEpCost = skillCost
@@ -827,8 +991,8 @@ function PetListUIComponent:refreshPetSupportSkillBtnState(supportSkillUContaine
 
 		if not epCostValid or not petEntity:checkAbilityCd(petCoreAbilityId) then
 			btnSkillUButton:TryChangePage("Ready", 0)
-		else
-			btnSkillUButton:TryChangePage("Ready", 1)
+		elseif btnSkillUButton:TryChangePage("Ready", 1) then
+			self:loadPetSupportSkillReadyFx(petIdx)
 		end
 	end
 end
@@ -849,13 +1013,12 @@ function PetListUIComponent:refreshPetSupportSkillBtnReady(petIdx, ignoreCdCheck
 	end
 
 	local petCoreAbilityId = petEntity.coreAbilityId
-	local skillInfo = LuaUIUtils.getSkillInfByAbilityId(petCoreAbilityId, petEntity)
-	local skillCost, epCostValid = LuaUIUtils.getRealSkillCost(skillInfo, petEntity, petCoreAbilityId)
+	local _, epCostValid = LuaUIUtils.getRealSkillCost(nil, petEntity, petCoreAbilityId, btnRefInfo.skillCostData)
 
 	if not epCostValid or not ignoreCdCheck and not petEntity:checkAbilityCd(petCoreAbilityId) then
 		btnSkillUButton:TryChangePage("Ready", 0)
-	else
-		btnSkillUButton:TryChangePage("Ready", 1)
+	elseif btnSkillUButton:TryChangePage("Ready", 1) then
+		self:loadPetSupportSkillReadyFx(petIdx)
 	end
 end
 
@@ -882,8 +1045,7 @@ function PetListUIComponent:refreshPetSupportSkillEpCost(petIdx)
 	end
 
 	local petCoreAbilityId = petEntity.coreAbilityId
-	local skillInfo = LuaUIUtils.getSkillInfByAbilityId(petCoreAbilityId, petEntity)
-	local skillCost, epCostValid = LuaUIUtils.getRealSkillCost(skillInfo, petEntity, petCoreAbilityId)
+	local skillCost, epCostValid = LuaUIUtils.getRealSkillCost(nil, petEntity, petCoreAbilityId, btnRefInfo.skillCostData)
 
 	skillCost = skillCost or 0
 
@@ -897,9 +1059,26 @@ function PetListUIComponent:refreshPetSupportSkillEpCost(petIdx)
 
 	if not epCostValid or not petEntity:checkAbilityCd(petCoreAbilityId) then
 		btnSkillUButton:TryChangePage("Ready", 0)
-	else
-		btnSkillUButton:TryChangePage("Ready", 1)
+	elseif btnSkillUButton:TryChangePage("Ready", 1) then
+		self:loadPetSupportSkillReadyFx(petIdx)
 	end
+end
+
+function PetListUIComponent:loadPetSupportSkillReadyFx(petIdx)
+	local btnRefInfo = self.petBtnRefList[petIdx]
+	local container = btnRefInfo.skillReadyFxUContainer
+
+	if container:CheckURLLoaded() or btnRefInfo.loadingSkillReadyFx == container then
+		return
+	end
+
+	btnRefInfo.loadingSkillReadyFx = container
+
+	container:LoadDefaultUrlManually(function()
+		if btnRefInfo.loadingSkillReadyFx == container then
+			btnRefInfo.loadingSkillReadyFx = nil
+		end
+	end)
 end
 
 function PetListUIComponent:checkSupportSkillBtnNeedLoad(curPlayerSpace)
@@ -921,6 +1100,7 @@ function PetListUIComponent:checkSupportSkillBtnNeedLoad(curPlayerSpace)
 end
 
 function PetListUIComponent:onTeammateViewChange()
+	self:onQuickSwitchPetTeamStateChanged()
 	self:refreshHudPetList()
 end
 
@@ -987,7 +1167,7 @@ function PetListUIComponent:onSupportSkillCdUpdate(info)
 						self:refreshSupportSkillCD(skillComponent, skillUContainer, petEntity, i, self.refreshPetSupportSkillBtnReady)
 					end
 				elseif data.tIndex == 1 then
-					self:refreshSupportPet(button, i)
+					self:refreshSupportPetSkillState(button, i, true)
 				end
 			end
 		end
@@ -1007,20 +1187,16 @@ function PetListUIComponent:refreshSupportSkillCD(button, refreshTarget, petEnti
 
 	if ability and ability.cdEndTime then
 		local endTime = ability.cdEndTime
-		local timeNow = petEntity:getGameTime()
+		local timeNow = petEntity:getAbilityCdTime()
 		local freezeDuration = petEntity.abilityFreezeMap[coreAbilityId]
 		local duration = freezeDuration or endTime - timeNow
 		local cd = AbilityUtils.getAbilityParamCdForUI(coreAbilityId, petEntity)
 		local totalDuration = math.max(duration, cd)
 
-		if duration > UIConst.CD_LIMIT or freezeDuration then
+		if duration > AbilityUIUtils.getAbilityCdUiLimit(petEntity) or freezeDuration then
 			countDownVisible = true
 
-			countDown:Play(duration, totalDuration, true)
-
-			if freezeDuration then
-				countDown:Stop()
-			end
+			AbilityUIUtils.playAbilityCdCountDown(countDown, petEntity, duration, totalDuration, freezeDuration, true)
 		end
 
 		if refreshBtnFunc ~= nil and countDown.luaFinished == nil then
@@ -1050,13 +1226,15 @@ function PetListUIComponent:onPlayerEpChange()
 			if data.tIndex == 0 then
 				self:refreshPetSupportSkillEpCost(i)
 			elseif data.tIndex == 1 then
-				self:refreshSupportPet(button, i)
+				self:refreshSupportPetSkillState(button, i, false)
 			end
 		end
 	end
 end
 
 function PetListUIComponent:onPetCurEquipAbilityChange()
+	self:onQuickSwitchPetTeamStateChanged()
+
 	for i = 1, self.curPetMaxCnt do
 		local skillUContainer = self.petBtnRefList[i].skillUContainer
 
@@ -1108,6 +1286,14 @@ function PetListUIComponent:refreshPetBtnState(petIdx, isMobile)
 		return
 	end
 
+	if self.petInfoList[petIdx].tIndex == 1 then
+		if btnRefInfo.supportSkillInfo then
+			self:refreshSupportPetSkillState(button, petIdx, false, true)
+		end
+
+		return
+	end
+
 	local player = pg.me
 	local curIndex = player.curIndex
 	local isCurPetSelected = curIndex == petIdx
@@ -1121,6 +1307,7 @@ function PetListUIComponent:refreshPetBtnState(petIdx, isMobile)
 		if isCurPetSelected and isControlState then
 			if not isMobile then
 				button:TryChangePage("State", "Fusion")
+				self:loadPetFusionGlow(petIdx)
 			end
 		else
 			button:TryChangePage("State", "Disable")
@@ -1129,6 +1316,7 @@ function PetListUIComponent:refreshPetBtnState(petIdx, isMobile)
 		if not isMobile then
 			if isControlState then
 				button:TryChangePage("State", "Fusion")
+				self:loadPetFusionGlow(petIdx)
 			else
 				button:TryChangePage("State", "Select")
 			end
@@ -1140,10 +1328,61 @@ function PetListUIComponent:refreshPetBtnState(petIdx, isMobile)
 	if isCurPetSelected ~= btnRefInfo.isSelected then
 		btnRefInfo.isSelected = isCurPetSelected
 
-		if btnRefInfo.supportSkillVisible and btnRefInfo.skillUContainer then
-			btnRefInfo.skillUContainer:SetActiveByOutOfView(not isCurPetSelected and btnRefInfo.supportSkillSceneValid)
+		if btnRefInfo.skillUContainer then
+			self:refreshPetSupportSkillBtnState(btnRefInfo.skillUContainer, petIdx)
+			btnRefInfo.skillUContainer:SetActiveByOutOfView(not isCurPetSelected and btnRefInfo.supportSkillVisible)
 		end
 	end
+end
+
+function PetListUIComponent:loadPetFusionGlow(petIdx)
+	local petInfo = self.petInfoList and self.petInfoList[petIdx]
+	local btnRefInfo = self.petBtnRefList and self.petBtnRefList[petIdx]
+
+	if not petInfo or petInfo.index == INVALID_ITEM or petInfo.tIndex ~= 0 or not btnRefInfo or IsNil(btnRefInfo.button) or pg.global.ui.uiMgr:CheckIsMobileInteract() then
+		return
+	end
+
+	local objectReference = btnRefInfo.objRef
+
+	if IsNil(objectReference) then
+		logger:error("Missing HUD pet fusion ObjectReference, petIdx: ", petIdx)
+
+		return
+	end
+
+	local container = objectReference:GetRefValue("vXGlowUContainer")
+
+	if IsNil(container) then
+		logger:error("Missing HUD pet fusion container vXGlowUContainer, petIdx: ", petIdx)
+
+		return
+	end
+
+	if container:CheckURLLoaded() or btnRefInfo.loadingFusionGlow == container then
+		return
+	end
+
+	btnRefInfo.loadingFusionGlow = container
+
+	container:LoadDefaultUrlManually(function()
+		if btnRefInfo.loadingFusionGlow == container then
+			btnRefInfo.loadingFusionGlow = nil
+		end
+	end)
+end
+
+function PetListUIComponent.renderBuffItem(button, index, data)
+	BuffUIUtils.setBuffInfo(button, data)
+end
+
+function PetListUIComponent.clickBuffItem(button, data)
+	local info = data
+
+	info.targetRect = button
+	info.autoHor = true
+
+	pg.global.ui:open(UIConst.UI_ID_COMMON_BUFF_INFO_TIP, info)
 end
 
 function PetListUIComponent:refreshBuffList(btnObjectReference, petIdx)
@@ -1161,18 +1400,8 @@ function PetListUIComponent:refreshBuffList(btnObjectReference, petIdx)
 		return
 	end
 
-	function listBuff.luaRenderItem(b, i, d)
-		BuffUIUtils.setBuffInfo(b, d)
-	end
-
-	function listBuff.luaClick(button, data)
-		local info = data
-
-		info.targetRect = button
-		info.autoHor = true
-
-		pg.global.ui:open(UIConst.UI_ID_COMMON_BUFF_INFO_TIP, info)
-	end
+	listBuff.luaRenderItem = PetListUIComponent.renderBuffItem
+	listBuff.luaClick = PetListUIComponent.clickBuffItem
 
 	local petEnt = self.ctrl.model:getFollowPetEnt(petIdx)
 	local buffs = petEnt and BuffUIUtils.getUIBuffList(petEnt, SysConfigData.teammateBuffCount or 4) or nil
@@ -1298,14 +1527,14 @@ function PetListUIComponent:_initPetBtnListener(button, index)
 
 	function keyBinding.luaTrigger(inputInfo)
 		if pg.game.input:isUsingGamepad() then
-			local hudV2 = pg.global.ui.hudV2
-
-			if hudV2 and hudV2.RD and hudV2.RD.skill and hudV2.RD.skill.blockEvents then
+			if not self:canHandleGamepadPetTeamInput() then
 				return true
 			end
 
-			if pg.global.ui:checkUIOpen(UIConst.UI_ID_INTERACT_GESTURE) then
-				return true
+			if inputInfo.phase == "Performed" and self.gamepadPetTeamPressControl then
+				self.gamepadPetTeamShortPressButton = button
+
+				return false
 			end
 		end
 
@@ -1315,7 +1544,146 @@ function PetListUIComponent:_initPetBtnListener(button, index)
 	end
 end
 
+function PetListUIComponent:canHandleGamepadPetTeamInput()
+	if not pg.game.input:isUsingGamepad() or not self:checkUIShow() or self.quickSwitchPetTeamPanelOpened then
+		return false
+	end
+
+	local hudV2 = pg.global.ui.hudV2
+
+	if hudV2 and hudV2.RD and hudV2.RD.skill and hudV2.RD.skill.blockEvents then
+		return false
+	end
+
+	return not pg.global.ui:checkUIOpen(UIConst.UI_ID_INTERACT_GESTURE)
+end
+
+function PetListUIComponent:handleGamepadSwitchPetList(inputInfo)
+	if inputInfo.phase == "Canceled" then
+		if not self.gamepadPetTeamPressControl then
+			return true
+		end
+
+		local isShortPress = self.gamepadPetTeamLongPressTimer ~= nil
+		local button = self.gamepadPetTeamShortPressButton
+
+		self:cancelGamepadPetTeamLongPress()
+
+		if isShortPress and button and self:canHandleGamepadPetTeamInput() then
+			button:OnClickSimulate()
+		end
+
+		return false
+	end
+
+	if inputInfo.phase == "Performed" and self:canHandleGamepadPetTeamInput() then
+		self:cancelGamepadPetTeamLongPress()
+
+		self.gamepadPetTeamPressControl = inputInfo.inputControl
+		self.gamepadPetTeamPressStartTime = Time.realtimeSinceStartup
+		self.gamepadPetTeamLongPressTimer = self:startTimer(function()
+			self:killTimer(self.gamepadPetTeamLongPressTimer)
+
+			self.gamepadPetTeamLongPressTimer = nil
+
+			self:refreshGamepadPetTeamLongPressProgress()
+
+			if self:canHandleGamepadPetTeamInput() then
+				self:openQuickSwitchPetTeamPanel()
+			end
+		end, GamePadConst.LONG_PRESS_THRESHOLD)
+
+		self:refreshGamepadPetTeamLongPressProgress()
+	end
+
+	return true
+end
+
+function PetListUIComponent:cancelGamepadPetTeamLongPress()
+	self:killTimer(self.gamepadPetTeamLongPressTimer)
+
+	self.gamepadPetTeamLongPressTimer = nil
+	self.gamepadPetTeamPressControl = nil
+	self.gamepadPetTeamShortPressButton = nil
+	self.gamepadPetTeamPressStartTime = nil
+
+	self:refreshGamepadPetTeamLongPressProgress()
+end
+
+function PetListUIComponent:refreshGamepadPetTeamLongPressProgress()
+	local container = self.petTeamLongPressProgressContainer
+	local progress = NotNil(container) and container.content or nil
+
+	if not NotNil(progress) then
+		return
+	end
+
+	if not self.gamepadPetTeamLongPressTimer or not progress.gameObject.activeInHierarchy then
+		progress:ProgressToValue(0, nil, 0)
+
+		return
+	end
+
+	local elapsed = Time.realtimeSinceStartup - self.gamepadPetTeamPressStartTime
+	local fillDuration = GamePadConst.LONG_PRESS_THRESHOLD - PET_TEAM_PROGRESS_START_TIME
+	local fillTime = math.min(math.max(elapsed - PET_TEAM_PROGRESS_START_TIME, 0), fillDuration)
+	local delay = math.max(PET_TEAM_PROGRESS_START_TIME - elapsed, 0)
+
+	progress:ProgressToValue(fillTime / fillDuration, nil, 0)
+	progress:ProgressToValue(1, nil, fillDuration - fillTime, delay, CS.DG.Tweening.Ease.Linear)
+end
+
+function PetListUIComponent:refreshQuickSwitchPetTeamHotKeys()
+	local isGamepad = pg.game.input:isUsingGamepad()
+	local showGamepadPetTeamHint = isGamepad and pg.global.inputMgr:CheckActionPathInCurDevice("Hud/SwitchPetList")
+
+	if self.switchPetTeamHotKeyContent then
+		if showGamepadPetTeamHint then
+			self.switchPetTeamHotKeyContent:SetHotKeyIconKey("DpadFull")
+		else
+			self.switchPetTeamHotKeyContent:SetHotKeyPaths("Hud/SwitchPetTeam")
+		end
+	end
+
+	if NotNil(self.petTeamLongPressProgressContainer) then
+		self.petTeamLongPressProgressContainer:SetActive(showGamepadPetTeamHint)
+	end
+
+	if self.keyHotKeyContent then
+		if isGamepad and pg.global.inputMgr:CheckActionPathInCurDevice("Hud/InteractScroll") then
+			self.keyHotKeyContent:SetHotKeyIconKey("InteractScroll")
+		else
+			self.keyHotKeyContent:SetHotKeyPaths("Hud/InteractScroll")
+		end
+	end
+end
+
+function PetListUIComponent:refreshConfirmHotKey()
+	if not self.confirmHotKeyContent then
+		return
+	end
+
+	local actionPath = pg.game.input:isUsingGamepad() and GamePadConst.INDEX_TO_PATH[GamePadConst.FUNCTION_INDEX.A] or "Hud/SwitchPetTeam"
+
+	self.confirmHotKeyContent:SetHotKeyPaths(actionPath)
+end
+
+function PetListUIComponent:onPetTeamInputChanged()
+	self:cancelGamepadPetTeamLongPress()
+	self:refreshQuickSwitchPetTeamHotKeys()
+	self:refreshConfirmHotKey()
+end
+
+function PetListUIComponent:onHide()
+	self:cancelGamepadPetTeamLongPress()
+
+	if self.quickSwitchPetTeamLoading then
+		self:onTriggerCloseQuickSwitchPanel(false)
+	end
+end
+
 function PetListUIComponent:onPlayerCombatStatusUpdate(status)
+	self:onQuickSwitchPetTeamStateChanged()
 	self:refreshRecommendOnCombatChanged(status)
 
 	if status == Const.COMBAT_STATUS_NORMAL then
@@ -1323,7 +1691,6 @@ function PetListUIComponent:onPlayerCombatStatusUpdate(status)
 		pg.game.markShare:muteInfoStampSystem(false)
 	elseif status == Const.COMBAT_STATUS_IN_COMBAT then
 		pg.global.ui.hatredArrowTip:enableDangerTips(true)
-		self:onTriggerCloseQuickSwitchPanel(false)
 		pg.game.markShare:muteInfoStampSystem(true)
 	end
 end
@@ -1515,7 +1882,7 @@ function PetListUIComponent:enterLevelUpInCatch(info)
 end
 
 function PetListUIComponent:isShowkeyHintUWidget()
-	return self.showPetList and not pg.game.input:isUsingGamepad() and not pg.global.ui:runPlatformByMobile() and (not pg.space or not pg.space.isGrabEgg or not pg.space:isGrabEgg()) and not Utils.isSelfInSpaceDungeon()
+	return self:getQuickSwitchPetTeamVisible() and not pg.global.ui:runPlatformByMobile() and (not pg.game.input:isUsingGamepad() or pg.global.inputMgr:CheckActionPathInCurDevice("Hud/SwitchPetList"))
 end
 
 function PetListUIComponent:leaveLevelUpInCatch()
@@ -1741,21 +2108,47 @@ function PetListUIComponent:refreshQuickSwitchPetTeamVisible(formCntDirty)
 	if visible ~= self.showQuickSwitchPetTeam then
 		self.showQuickSwitchPetTeam = visible
 
-		LuaUIUtils.setUIViewVisible(self.keyHintUWidget, visible)
+		self.keyHintUWidget:SetActiveFastest(visible, true)
 	end
 end
 
 function PetListUIComponent:getQuickSwitchPetTeamVisible(formCntDirty)
 	local player = pg.me
+
+	if not player then
+		return false
+	end
+
 	local isInRogue = player and player.space and player.space:isRogueEnv()
-	local isGrabEgg = pg.space and pg.space:isGrabEgg()
 	local isDuel = pg.space and (pg.space:isNpcDuel() or pg.space:isPlayerDuel())
 
 	if formCntDirty then
 		self.prepareFormationCnt = Utils.getPetPrepareFormationCnt(player)
 	end
 
-	return self.showPetList and player.petTeamType == Const.PET_TEAM_TYPE_DEFAULT and self.prepareFormationCnt > 1 and not isInRogue and not isGrabEgg and not isDuel and not Utils.isSelfInSpaceDungeon()
+	local hasTemporaryTeam = player:isInQuickLinkFormation()
+
+	return self.showPetList and player.petTeamType == Const.PET_TEAM_TYPE_DEFAULT and (self.prepareFormationCnt > 1 or hasTemporaryTeam) and not isInRogue and not isDuel and not Utils.isSelfInSpaceDungeon() and PetListUIComponent.canOpenQuickSwitchPetTeamPanel()
+end
+
+function PetListUIComponent:onQuickSwitchPetTeamStateChanged()
+	if self.quickSwitchPetTeamPanelOpened then
+		self:onTriggerCloseQuickSwitchPanel(false)
+	else
+		self:refreshQuickSwitchPetTeamVisible()
+	end
+end
+
+function PetListUIComponent:onQuickSwitchPetTeamSkillMapChanged(args)
+	if args[1] == pg.pawn and args[3] ~= false then
+		self:onQuickSwitchPetTeamStateChanged()
+	end
+end
+
+function PetListUIComponent:onQuickSwitchPetTeamControlStateChanged(info)
+	if pg.me and info.playerId == pg.me.uid then
+		self:onQuickSwitchPetTeamStateChanged()
+	end
 end
 
 function PetListUIComponent:initQuickSwitchPetTeamView()
@@ -1763,12 +2156,17 @@ function PetListUIComponent:initQuickSwitchPetTeamView()
 
 	local switchPetKey = "Hud/SwitchPetTeam"
 
-	self.switchPetTeamHotKeyContent:SetHotKeyPaths(switchPetKey)
+	self.keyUButton:SetGamepadAction("")
+	self:refreshQuickSwitchPetTeamHotKeys()
+
+	if NotNil(self.petTeamLongPressProgressContainer) then
+		self.petTeamLongPressProgressContainer:LoadDefaultUrlManually(function()
+			self:refreshGamepadPetTeamLongPressProgress()
+		end)
+	end
 
 	function self.keyUButton.luaClick()
-		if pg.game.input:isUsingGamepad() then
-			-- block empty
-		else
+		if not pg.game.input:isUsingGamepad() then
 			self:openQuickSwitchPetTeamPanel()
 		end
 	end
@@ -1780,9 +2178,7 @@ function PetListUIComponent:initQuickSwitchPetTeamView()
 
 	function keyBinding.luaTrigger(inputInfo)
 		if inputInfo.phase == "Performed" then
-			if pg.game.input:isUsingGamepad() then
-				-- block empty
-			else
+			if not pg.game.input:isUsingGamepad() then
 				self:openQuickSwitchPetTeamPanel()
 			end
 
@@ -1792,17 +2188,13 @@ function PetListUIComponent:initQuickSwitchPetTeamView()
 		return true
 	end
 
-	if self.quickSwitchPetTeamUList ~= nil then
-		self:setQuickSwitchPetTeamList()
-	end
-
 	self:addExitPanelTrigger("ExitByESC", "Common/Cancel", false)
 	self:addExitPanelTrigger("ExitByV", switchPetKey, true)
 	self:addExitPanelTrigger("ExitByLeftButton", "Common/MouseLeftButton", true)
 end
 
 function PetListUIComponent:setQuickSwitchPetTeamList()
-	self.keyHotKeyContent:SetHotKeyPaths("Hud/InteractScroll")
+	self:refreshQuickSwitchPetTeamHotKeys()
 
 	local scrollBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.quickSwitchTeamPanelTransform.gameObject, "quickSwitchPetTeamScroll")
 
@@ -1826,25 +2218,7 @@ function PetListUIComponent:setQuickSwitchPetTeamList()
 	end
 
 	function self.quickSwitchPetTeamUList.luaSelectedChanged(uList)
-		if self.lastQuickSwitchSelectIndex == self.curQuickSwitchSelectIndex then
-			return
-		end
-
-		if self.lastQuickSwitchSelectIndex then
-			local ret, lastSelectedBtn = uList:TryGetChildAt(self.lastQuickSwitchSelectIndex)
-
-			if ret then
-				self:refreshPetCellSelected(lastSelectedBtn)
-			end
-		end
-
-		if self.curQuickSwitchSelectIndex then
-			local ret, curSelectedBtn = uList:TryGetChildAt(self.curQuickSwitchSelectIndex)
-
-			if ret then
-				self:refreshPetCellSelected(curSelectedBtn)
-			end
-		end
+		self:onQuickSwitchPetTeamSelectionChanged(uList)
 	end
 
 	function self.quickSwitchPetTeamUList.luaClick(button, data)
@@ -1860,59 +2234,195 @@ function PetListUIComponent:setQuickSwitchPetTeamList()
 	end
 end
 
+function PetListUIComponent:onQuickSwitchPetTeamSelectionChanged(uList)
+	local previousIndex = self.lastQuickSwitchSelectIndex
+	local selectedIndex = uList.selectedIndex
+
+	self.lastQuickSwitchSelectIndex = selectedIndex
+	self.curQuickSwitchSelectIndex = selectedIndex
+
+	if previousIndex and previousIndex >= 0 and previousIndex ~= selectedIndex then
+		local exists, button = uList:TryGetChildAt(previousIndex)
+
+		if exists then
+			self:refreshPetCellSelected(button)
+		end
+	end
+
+	if selectedIndex >= 0 then
+		local exists, button = uList:TryGetChildAt(selectedIndex)
+
+		if exists then
+			self:refreshPetCellSelected(button)
+		end
+	end
+
+	if self.temporaryTeamButton then
+		self:refreshPetCellSelected(self.temporaryTeamButton)
+	end
+end
+
 function PetListUIComponent:setupPetTeamEntry(button, index, data)
-	local objectReference = button:GetComponent("ObjectReference")
-	local cellUComponent = objectReference:GetRefValue("cellUComponent")
-	local teamNameText = objectReference:GetRefValue("teamNameText")
-	local teamUList = objectReference:GetRefValue("teamUList")
-	local keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
-	local actionPath = string.format("Raw/KeyNum%d", index + 1 == 10 and 0 or index + 1)
+	local row = button.customData
 
-	keyHotKeyContent:SetHotKeyPaths(actionPath)
+	if not row then
+		local objectReference = button:GetComponent("ObjectReference")
 
-	local keyBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.quickSwitchTeamPanelTransform.gameObject, index + 1)
+		LuaUIUtils.setUIViewVisible(objectReference:GetRefValue("keyHotKeyContent"), false)
 
-	keyBinding.actionPath = actionPath
-	keyBinding.isVirtual = true
+		row = {
+			teamNumUWidget = objectReference:GetRefValue("teamNumUWidget"),
+			teamNameText = objectReference:GetRefValue("teamNameText"),
+			originalTeamText = objectReference:GetRefValue("originalTeamText"),
+			teamNumberText = objectReference:GetRefValue("txtNumUSDFText"),
+			headTemplates = {
+				objectReference:GetRefValue("petHeadTemplate"),
+				objectReference:GetRefValue("emptyPetHeadTemplate")
+			},
+			slots = {}
+		}
 
-	function keyBinding.luaTrigger(inputInfo)
-		if inputInfo.phase == "Performed" then
-			self.lastQuickSwitchSelectIndex = self.curQuickSwitchSelectIndex
-			self.curQuickSwitchSelectIndex = index
+		local capacity = Utils.getCombatPetMaxNum(Const.COMBAT_TYPE_DEFAULT)
 
-			self.quickSwitchPetTeamUList:GoToIndexMinCost(self.curQuickSwitchSelectIndex)
-			self:onTriggerCloseQuickSwitchPanel(true)
+		for slotIndex = 1, capacity do
+			local key = "petHeadSlot" .. slotIndex
+			local transform = objectReference:GetRefValue(key)
+
+			if IsNil(transform) then
+				logger:error("Missing quick formation row slot, key: ", key)
+
+				return
+			end
+
+			row.slots[slotIndex] = {
+				transform = transform
+			}
 		end
 
+		button.customData = row
+	end
+
+	if row.slotCount ~= data.slotCount then
+		for slotIndex, slot in ipairs(row.slots) do
+			local visible = slotIndex <= data.slotCount
+			local slotObject = slot.transform.gameObject
+
+			if slotObject.activeSelf ~= visible then
+				slotObject:SetActive(visible)
+			end
+		end
+
+		row.slotCount = data.slotCount
+	end
+
+	self:refreshPetCellSelected(button)
+	button:TryChangePage("Formation", data.isOriginal and 1 or 0)
+	ClientTextUtils.setText(row.originalTeamText, pg.getGameString("ORIGIN_TEAM_NAME"))
+	row.teamNumUWidget:SetActiveFastestAndMarkIgnoreLayout(not data.isTemporary)
+
+	if row.index ~= data.index then
+		ClientTextUtils.setText(row.teamNumberText, data.index)
+
+		row.index = data.index
+	end
+
+	if row.displayName ~= data.displayName then
+		ClientTextUtils.setText(row.teamNameText, data.displayName)
+
+		row.displayName = data.displayName
+	end
+
+	for slotIndex = 1, data.slotCount do
+		local slot = row.slots[slotIndex]
+		local petData = data.petsData[slotIndex]
+
+		if not slot.activeHead or not self:isSameQuickSwitchPet(slot.petData, petData) then
+			self:refreshQuickSwitchPetHead(row, slot, slotIndex, petData)
+		end
+
+		if petData then
+			self:refreshQuickSwitchPetRestraint(slot.activeHead, petData)
+		end
+	end
+end
+
+function PetListUIComponent:isSameQuickSwitchPet(previousPet, pet)
+	if previousPet == pet then
 		return true
 	end
 
-	function teamUList.luaRenderItem(button, index, data)
-		if data.tIndex ~= 1 then
-			self:setupPetCellInfo(button, index, data)
+	if not previousPet or not pet or previousPet.id ~= pet.id or previousPet.iconName ~= pet.iconName or previousPet.gender ~= pet.gender or previousPet.label ~= pet.label or previousPet.mainElementType ~= pet.mainElementType then
+		return false
+	end
+
+	local previousElements = previousPet.elementNames
+	local elements = pet.elementNames
+
+	if #previousElements ~= #elements then
+		return false
+	end
+
+	for index, element in ipairs(elements) do
+		if previousElements[index].element ~= element.element then
+			return false
 		end
 	end
 
-	if button.isSelected then
-		cellUComponent:TryChangePage("Select", 1)
-	else
-		cellUComponent:TryChangePage("Select", 0)
+	return true
+end
+
+function PetListUIComponent:hasQuickSwitchRowChanged(previousRow, row)
+	if previousRow.displayName ~= row.displayName or previousRow.slotCount ~= row.slotCount or previousRow.isOriginal ~= row.isOriginal then
+		return true
 	end
 
-	if string.isNilOrEmpty(data.teamName) then
-		ClientTextUtils.setText(teamNameText, string.format("%s %d", pg.getGameString("DEFAULT_TEAM_NAME"), data.index))
-	else
-		ClientTextUtils.setText(teamNameText, data.teamName)
+	for slotIndex = 1, row.slotCount do
+		if not self:isSameQuickSwitchPet(previousRow.petsData[slotIndex], row.petsData[slotIndex]) then
+			return true
+		end
 	end
 
-	teamUList:SetList(data.petsData)
+	return false
+end
+
+function PetListUIComponent:refreshQuickSwitchPetHead(row, slot, slotIndex, petData)
+	local hasPet = petData ~= nil
+	local templateIndex = hasPet and 1 or 2
+	local head = slot[templateIndex]
+
+	if not head then
+		head = CS.UnityEngine.Object.Instantiate(row.headTemplates[templateIndex], slot.transform, false)
+		head.buttonType = CS.XGUI.EButtonType.Default
+		slot[templateIndex] = head
+	end
+
+	if slot.activeHead ~= head then
+		if slot.activeHead then
+			slot.activeHead:SetActive(false)
+		end
+
+		head:SetActive(true)
+
+		slot.activeHead = head
+	end
+
+	if hasPet then
+		self:setupPetCellInfo(head, slotIndex - 1, petData)
+	end
+
+	slot.petData = petData
 end
 
 function PetListUIComponent:refreshPetCellSelected(button)
 	local objectReference = button:GetComponent("ObjectReference")
 	local cellUComponent = objectReference:GetRefValue("cellUComponent")
+	local selected = button.isSelected
 
-	if button.isSelected then
+	if button == self.temporaryTeamButton then
+		selected = self.curQuickSwitchSelectIndex == -1
+	end
+
+	if selected then
 		cellUComponent:TryChangePage("Select", 1)
 	else
 		cellUComponent:TryChangePage("Select", 0)
@@ -1927,6 +2437,89 @@ function PetListUIComponent:setupPetCellInfo(button, index, data)
 	iconUImage.url = iconUrl
 
 	LuaUIUtils.showPetCellElements(objectReference, data.elementNames)
+end
+
+function PetListUIComponent:refreshQuickSwitchPetRestraint(button, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local addOnUComponent = objectReference:GetRefValue("addOnUComponent")
+	local lockedActorId = pg.me.lockedActorId or 0
+	local lockedEnt = pg.getEntityByActorId(lockedActorId)
+	local state = 0
+
+	if lockedEnt then
+		local factor = CombatActionTool.getElementAgainstValue(data.mainElementType, lockedEnt.elementTypes)
+
+		if factor > 1 then
+			state = 1
+		elseif factor < 1 then
+			state = 2
+		end
+	end
+
+	local _, previousState = addOnUComponent:TryGetCurrentPage("RestraintState")
+
+	addOnUComponent:TryChangePage("RestraintState", state)
+
+	if previousState == state then
+		return
+	end
+
+	local headData = button.customData or {}
+
+	button.customData = headData
+
+	self:killTimer(headData.restraintWarnTimer)
+
+	headData.restraintWarnTimer = nil
+
+	addOnUComponent:TryChangePage("ResistWarn", state == 1 and 1 or 0)
+
+	if state == 1 then
+		headData.restraintWarnTimer = self:startTimer(function()
+			self:killTimer(headData.restraintWarnTimer)
+
+			headData.restraintWarnTimer = nil
+
+			if NotNil(addOnUComponent) then
+				addOnUComponent:TryChangePage("ResistWarn", 0)
+			end
+		end, UIConst.DISPLAY_RESIST_TIME)
+	end
+end
+
+function PetListUIComponent:refreshQuickSwitchPetTeamRestraint()
+	local teamList = self.quickSwitchPetTeamUList
+
+	if not teamList then
+		return
+	end
+
+	for index = 0, teamList.itemCount - 1 do
+		local ret, button = teamList:TryGetChildAt(index)
+		local row = ret and button.customData
+
+		if row then
+			for slotIndex = 1, row.slotCount do
+				local slot = row.slots[slotIndex]
+
+				if slot.petData then
+					self:refreshQuickSwitchPetRestraint(slot.activeHead, slot.petData)
+				end
+			end
+		end
+	end
+
+	local temporaryRow = self.temporaryPetTeamData and self.temporaryTeamButton and self.temporaryTeamButton.customData
+
+	if temporaryRow then
+		for slotIndex = 1, temporaryRow.slotCount do
+			local slot = temporaryRow.slots[slotIndex]
+
+			if slot.petData then
+				self:refreshQuickSwitchPetRestraint(slot.activeHead, slot.petData)
+			end
+		end
+	end
 end
 
 function PetListUIComponent:addExitPanelTrigger(name, actionPath, isSelect)
@@ -1948,7 +2541,13 @@ function PetListUIComponent:addExitPanelTrigger(name, actionPath, isSelect)
 end
 
 function PetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIndex)
-	if isSelect and pg.me then
+	if not self.quickSwitchPetTeamPanelOpened then
+		return
+	end
+
+	self.quickSwitchPetTeamPanelOpened = false
+
+	if isSelect and self.quickSwitchPetTeamUList and pg.me then
 		if pg.me:isInCombat() then
 			pg.global.showBubbleMessage(NoticeDef.SWITCH_PET_IN_COMBAT)
 		elseif pg.me:isControllingExploreEnt() then
@@ -1979,69 +2578,228 @@ function PetListUIComponent:onTriggerCloseQuickSwitchPanel(isSelect, formationIn
 	end
 
 	pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.PET_TEAM_QUICK_SWITCH, false)
+	pg.global.ui.hudV2:restoreBaseComponentsState(UIConst.UI_HIDE_KEY.PET_TEAM_QUICK_SWITCH)
+	self:refreshQuickSwitchPetTeamVisible()
 end
 
 function PetListUIComponent:triggerOnMouseScroll(deltaZoom)
+	if self.curQuickSwitchMaxIndex < 0 then
+		return
+	end
+
 	self.lastQuickSwitchSelectIndex = self.curQuickSwitchSelectIndex
 
-	if deltaZoom > 0 then
+	if self.curQuickSwitchSelectIndex == -1 then
+		if deltaZoom > 0 then
+			return
+		end
+
+		self.curQuickSwitchSelectIndex = 0
+
+		for index, data in ipairs(self.curPetTeamFormationData) do
+			if data.isOriginal then
+				self.curQuickSwitchSelectIndex = index - 1
+
+				break
+			end
+		end
+	elseif deltaZoom > 0 then
 		self.curQuickSwitchSelectIndex = math.max(0, self.curQuickSwitchSelectIndex - 1)
 	else
 		self.curQuickSwitchSelectIndex = math.min(self.curQuickSwitchMaxIndex, self.curQuickSwitchSelectIndex + 1)
 	end
 
-	self.quickSwitchPetTeamUList:GoToIndexMinCost(self.curQuickSwitchSelectIndex)
+	self.quickSwitchPetTeamUList:GoToIndexMinCost(self.curQuickSwitchSelectIndex, true, self.lastQuickSwitchSelectIndex == -1)
 end
 
 function PetListUIComponent.canOpenQuickSwitchPetTeamPanel()
-	if not pg.me or pg.me:isInCombat() then
+	local player = pg.me
+	local pawn = pg.pawn
+
+	if not player or not pawn or player:isInCombat() or player:QTE_ST() or player.isHudInSkillExState or player.inTeammateView or player:isControllingExploreEnt() or player:RIDING_ST() or player:SPECIAL_VEHICLE_RIDE_ST() then
 		return false
 	end
 
-	if pg.space and pg.space.isGrabEgg and pg.space:isGrabEgg() then
+	local characterState = pawn.characterState
+
+	if CharacterStateConst.isExploreState(characterState) or CharacterStateConst.isChildOfState(characterState, CharacterStateConst.FLYING) or CharacterStateConst.isChildOfState(characterState, CharacterStateConst.CLIMBWATERFALL) or CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SURF) or CharacterStateConst.isChildOfState(characterState, CharacterStateConst.SWIMMIMICRY) then
 		return false
 	end
 
-	return true
+	return pg.game:checkModuleEnable(ClientConst.ModuleKey.Skill) and pg.game:checkModuleEnable(ClientConst.ModuleKey.NormalAttack) and pg.game:checkModuleEnable(ClientConst.ModuleKey.Dash) and (not pg.space or not pg.space.isGrabEgg or not pg.space:isGrabEgg())
+end
+
+function PetListUIComponent:loadQuickSwitchPetTeamPanel()
+	local container = self.panelTeamSelUContainer
+
+	if self.quickSwitchPetTeamLoading == container then
+		return
+	end
+
+	self.quickSwitchPetTeamLoading = container
+
+	container:LoadDefaultUrlManually(function(content)
+		if self.panelTeamSelUContainer ~= container then
+			return
+		end
+
+		self.quickSwitchPetTeamLoading = nil
+
+		if IsNil(content) then
+			self:onTriggerCloseQuickSwitchPanel(false)
+
+			return
+		end
+
+		self.panelTeamComponent = content
+
+		local objectReference = content:GetComponent("ObjectReference")
+
+		self.quickSwitchPetTeamUList = objectReference:GetRefValue("quickSwitchPetTeamUList")
+		self.confirmUButton = objectReference:GetRefValue("confirmUButton")
+
+		local confirmObjectReference = self.confirmUButton:GetComponent("ObjectReference")
+
+		self.confirmHotKeyContent = confirmObjectReference:GetRefValue("keyHotKeyContent")
+
+		self:refreshConfirmHotKey()
+
+		self.exitUButton = objectReference:GetRefValue("exitUButton")
+		self.keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+
+		self:setQuickSwitchPetTeamList()
+
+		self.temporaryTeam = objectReference:GetRefValue("temporaryTeam")
+
+		self:setTemporaryPetTeamList()
+
+		if self.quickSwitchPetTeamPanelOpened then
+			if self:checkUIShow() and self:getQuickSwitchPetTeamVisible() then
+				self:refreshQuickSwitchPetTeamList()
+			else
+				self:onTriggerCloseQuickSwitchPanel(false)
+			end
+		end
+	end)
+end
+
+function PetListUIComponent:refreshQuickSwitchPetTeamList()
+	local teamList = self.quickSwitchPetTeamUList
+	local previousData = self.curPetTeamFormationData
+	local player = pg.me
+	local slotCount = Utils.getCombatPetMaxNum(player.combatMode)
+	local slotCapacity = Utils.getCombatPetMaxNum(Const.COMBAT_TYPE_DEFAULT)
+
+	if slotCount < 1 or slotCapacity < slotCount then
+		logger:error("Invalid quick formation slot count, combatMode, slotCount, capacity: ", player.combatMode, slotCount, slotCapacity)
+
+		return
+	end
+
+	self:setTemporaryPetTeamList()
+
+	local petTeamFormationData = LuaUIUtils.getAllPetPrepareBattleTeamInfo()
+	local curPetFormationIndex = player.curPetFormationIndex
+	local previousSelectedIndex = teamList.selectedIndex
+	local replaceList = not previousData or #previousData ~= #petTeamFormationData
+	local selectedIndex = 0
+	local scrollIndex = 0
+
+	for idx, data in ipairs(petTeamFormationData) do
+		data.slotCount = slotCount
+		data.isOriginal = self.temporaryPetTeamData ~= nil and data.index == curPetFormationIndex
+
+		if string.isNilOrEmpty(data.teamName) then
+			data.displayName = string.format("%s %d", pg.getGameString("DEFAULT_TEAM_NAME"), data.index)
+		else
+			data.displayName = data.teamName
+		end
+
+		if not replaceList and previousData[idx].index ~= data.index then
+			replaceList = true
+		end
+
+		if data.index == curPetFormationIndex then
+			selectedIndex = idx - 1
+			scrollIndex = selectedIndex
+		end
+	end
+
+	if self.temporaryPetTeamData then
+		selectedIndex = -1
+	end
+
+	self.curQuickSwitchMaxIndex = #petTeamFormationData - 1
+	self.curQuickSwitchSelectIndex = selectedIndex
+
+	if replaceList then
+		self.lastQuickSwitchSelectIndex = nil
+		self.curPetTeamFormationData = petTeamFormationData
+
+		teamList:SetList(petTeamFormationData)
+	else
+		self.lastQuickSwitchSelectIndex = previousSelectedIndex
+
+		for idx, data in ipairs(petTeamFormationData) do
+			local previousRow = previousData[idx]
+
+			if self:hasQuickSwitchRowChanged(previousRow, data) then
+				previousRow.displayName = data.displayName
+				previousRow.slotCount = data.slotCount
+				previousRow.isOriginal = data.isOriginal
+				previousRow.petsData = data.petsData
+
+				teamList:RefreshElement(idx - 1)
+			end
+		end
+	end
+
+	if #petTeamFormationData > 0 then
+		if replaceList or previousSelectedIndex ~= selectedIndex then
+			teamList:SelectItem(selectedIndex)
+		end
+
+		teamList:GoToIndex(scrollIndex, true)
+	end
+
+	if self.temporaryTeamButton then
+		self:refreshPetCellSelected(self.temporaryTeamButton)
+	end
+
+	self:refreshQuickSwitchPetTeamRestraint()
 end
 
 function PetListUIComponent:openQuickSwitchPetTeamPanel()
-	if not PetListUIComponent.canOpenQuickSwitchPetTeamPanel() then
-		return
+	if self.quickSwitchPetTeamPanelOpened or not self:getQuickSwitchPetTeamVisible() then
+		return false
 	end
 
 	local player = pg.me
 
-	if not player then
-		return
-	end
-
-	local curPetFormationIndex = player.curPetFormationIndex
-
 	self.panelUComponent:TryChangePage("TeamSel", 1)
 
-	local petTeamFormationData = LuaUIUtils.getAllPetPrepareBattleTeamInfo(true)
-
-	self.curQuickSwitchMaxIndex = #petTeamFormationData - 1
-	self.curPetTeamFormationData = petTeamFormationData
-	self.lastQuickSwitchSelectIndex = nil
-	self.curQuickSwitchSelectIndex = 0
-
-	for idx, data in ipairs(petTeamFormationData) do
-		if data.index == curPetFormationIndex then
-			self.curQuickSwitchSelectIndex = idx - 1
-
-			break
-		end
+	if self.quickSwitchPetTeamUList then
+		self:refreshQuickSwitchPetTeamList()
 	end
-
-	self.quickSwitchPetTeamUList:SetList(petTeamFormationData)
-	self.quickSwitchPetTeamUList:SelectItem(self.curQuickSwitchSelectIndex)
-	self.quickSwitchPetTeamUList:GoToIndex(self.curQuickSwitchSelectIndex, true)
 
 	player.forbidCameraZoom = true
 
 	pg.global.ui.interact:setUIHide(UIConst.UI_HIDE_KEY.PET_TEAM_QUICK_SWITCH, true)
+
+	self.quickSwitchPetTeamPanelOpened = true
+
+	pg.global.ui.hudV2:hideBaseComponentsWithState({
+		HudSplicingCfg.componentName.skillRD,
+		HudSplicingCfg.componentName.mobileSkill,
+		HudSplicingCfg.componentName.mobile3C
+	}, UIConst.UI_HIDE_KEY.PET_TEAM_QUICK_SWITCH)
+	self:refreshQuickSwitchPetTeamVisible()
+
+	if not self.quickSwitchPetTeamUList then
+		self:loadQuickSwitchPetTeamPanel()
+	end
+
+	return self.quickSwitchPetTeamPanelOpened
 end
 
 function PetListUIComponent:getValidShieldPetIdx(petEnt)
@@ -2256,7 +3014,26 @@ function PetListUIComponent:killPetShieldBreakTimer(petIdx)
 end
 
 function PetListUIComponent:onPetFormationModified()
+	if self.petBtnRefList and self.petInfoList then
+		for idx, btnRefInfo in ipairs(self.petBtnRefList) do
+			local data = self.petInfoList[idx]
+
+			if btnRefInfo.button and data and data.tIndex == 0 then
+				self:refreshPetTemporaryTeamTag(btnRefInfo.button, btnRefInfo.objRef)
+			end
+		end
+	end
+
 	self:refreshQuickSwitchPetTeamVisible(true)
+	self:setTemporaryPetTeamList()
+
+	if self.quickSwitchPetTeamPanelOpened and self.quickSwitchPetTeamUList then
+		if self:getQuickSwitchPetTeamVisible() then
+			self:refreshQuickSwitchPetTeamList()
+		else
+			self:onTriggerCloseQuickSwitchPanel(false)
+		end
+	end
 end
 
 function PetListUIComponent:onPetCrownStateChange(info)
@@ -2277,10 +3054,16 @@ function PetListUIComponent:onPetCrownStateChange(info)
 	end
 end
 
-function PetListUIComponent:registerSupportPetSkillBtn(skillBtn, petBtn, petIdx)
+function PetListUIComponent:registerSupportPetSkillBtn(skillBtn, petBtn, petIdx, skillInfo)
+	local skillQteHandled = false
+
 	skillBtn.enabledLongPress = true
 
 	function skillBtn.luaBeginLongPress()
+		if skillQteHandled then
+			return
+		end
+
 		local curPetEntity = Utils.getPlayerPetByTeamIndex(pg.me, petIdx)
 
 		if not curPetEntity or not ToBool(curPetEntity.coreAbilityId) then
@@ -2289,6 +3072,14 @@ function PetListUIComponent:registerSupportPetSkillBtn(skillBtn, petBtn, petIdx)
 	end
 
 	function skillBtn.luaPress()
+		skillQteHandled = false
+
+		if AbilityUIUtils.handleMobileSkillButtonQte(skillInfo) then
+			skillQteHandled = true
+
+			return
+		end
+
 		if not self.showPetList then
 			return
 		end
@@ -2312,10 +3103,13 @@ function PetListUIComponent:registerSupportPetSkillBtn(skillBtn, petBtn, petIdx)
 		end
 
 		local rePressSkillSlotInfo = curPetEntity.rePressSkillSlotInfo and curPetEntity.rePressSkillSlotInfo[abilityId]
+		local gameTime = curPetEntity:getGameTime()
 
-		if rePressSkillSlotInfo and curPetEntity:getGameTime() < rePressSkillSlotInfo.endTime then
-			curPetEntity:serverMsg("RPC_CS_RePressSkillSlot", abilityId)
-			curPetEntity.subject:notify(AbilityConst.COMBAT_EVENT_ON_RE_PRESS_SKILL_SLOT, abilityId)
+		if rePressSkillSlotInfo and gameTime < rePressSkillSlotInfo.endTime then
+			if not rePressSkillSlotInfo.triggerStartTime or gameTime > rePressSkillSlotInfo.triggerStartTime then
+				curPetEntity:serverMsg("RPC_CS_RePressSkillSlot", abilityId)
+				curPetEntity.subject:notify(AbilityConst.COMBAT_EVENT_ON_RE_PRESS_SKILL_SLOT, abilityId)
+			end
 
 			return
 		end
@@ -2339,6 +3133,12 @@ function PetListUIComponent:registerSupportPetSkillBtn(skillBtn, petBtn, petIdx)
 	end
 
 	function skillBtn.luaRelease()
+		if skillQteHandled then
+			skillQteHandled = false
+
+			return
+		end
+
 		local curPetEntity = Utils.getPlayerPetByTeamIndex(pg.me, petIdx)
 
 		if not curPetEntity or not ToBool(curPetEntity.coreAbilityId) then
@@ -2359,6 +3159,10 @@ function PetListUIComponent:onModuleEnableChanged(changeInfo)
 	if moduleKey == ClientConst.ModuleKey.PetList then
 		self:refreshPetListVisible()
 	end
+
+	if moduleKey == ClientConst.ModuleKey.PetList or moduleKey == ClientConst.ModuleKey.Skill or moduleKey == ClientConst.ModuleKey.NormalAttack or moduleKey == ClientConst.ModuleKey.Dash then
+		self:onQuickSwitchPetTeamStateChanged()
+	end
 end
 
 function PetListUIComponent:onExtraTempPetStateChange()
@@ -2372,6 +3176,10 @@ function PetListUIComponent:refreshPossessHp(petIdx, ov, nv)
 end
 
 function PetListUIComponent:refreshPetListOnLockedTgtChange()
+	if self.quickSwitchPetTeamPanelOpened then
+		self:refreshQuickSwitchPetTeamRestraint()
+	end
+
 	for idx = 1, self.curPetMaxCnt do
 		local button = self:getButtonByIdx(idx)
 
@@ -2407,7 +3215,7 @@ function PetListUIComponent:refreshChangeState(abilityId)
 						self:refreshSupportSkillCD(skillUContainer.content, skillUContainer, petEntity, i, self.refreshPetSupportSkillBtnReady)
 					end
 				elseif data.tIndex == 1 then
-					self:refreshSupportPet(button, i)
+					self:refreshSupportPetSkillState(button, i, true)
 				end
 			end
 		end
@@ -2738,6 +3546,12 @@ function PetListUIComponent:refreshPetListOnDelayExploreChange()
 end
 
 function PetListUIComponent:onCharacterStateChanged()
+	if self.quickSwitchPetTeamPanelOpened and not self:getQuickSwitchPetTeamVisible() then
+		self:onTriggerCloseQuickSwitchPanel(false)
+	else
+		self:refreshQuickSwitchPetTeamVisible()
+	end
+
 	if pg.me:EXTRA_TEMP_PET_ST() then
 		return
 	end
@@ -2781,7 +3595,6 @@ function PetListUIComponent:_cachePetBtnComponent(button, idx)
 	local icon = objectReference:GetRefValue("iconUImage")
 
 	if btnRefInfo.icon ~= icon then
-		btnRefInfo.iconLoadingUrl = nil
 		btnRefInfo.displayedPetIconUrl = nil
 	end
 
@@ -2796,14 +3609,6 @@ function PetListUIComponent:_cachePetBtnComponent(button, idx)
 	btnRefInfo.skillUContainer:SetActiveByOutOfView(not isSelected)
 
 	btnRefInfo.supportSkillVisible = not isSelected
-
-	local isMobile = pg.global.ui.uiMgr:CheckIsMobileInteract()
-
-	if not isMobile then
-		local vXGlowUContainer = objectReference:GetRefValue("vXGlowUContainer")
-
-		vXGlowUContainer:LoadDefaultUrlManually()
-	end
 end
 
 function PetListUIComponent:setBloodKeyHintVisible(visible)
@@ -2824,6 +3629,9 @@ function PetListUIComponent:_cacheSupportPetBtnComponent(button, idx)
 	local objectReference = button:GetComponent("ObjectReference")
 	local btnRefInfo = self.petBtnRefList[idx]
 
+	btnRefInfo.supportSkillInfo = nil
+	btnRefInfo.supportSkillBtnRefInfo = nil
+	btnRefInfo.supportSkillNameTextCache = nil
 	btnRefInfo.button = button
 	btnRefInfo.objRef = objectReference
 	btnRefInfo.supportSkillBtn = objectReference:GetRefValue("btnSkillUButton")
@@ -2831,7 +3639,6 @@ function PetListUIComponent:_cacheSupportPetBtnComponent(button, idx)
 	local icon = objectReference:GetRefValue("imgPetUImage")
 
 	if btnRefInfo.icon ~= icon then
-		btnRefInfo.iconLoadingUrl = nil
 		btnRefInfo.displayedPetIconUrl = nil
 	end
 
@@ -2845,10 +3652,12 @@ function PetListUIComponent:_cachePetSupportSkillComponent(button, idx)
 	btnRefInfo.petCoreAbilityId = nil
 	btnRefInfo.supportSkillEpCost = nil
 	btnRefInfo.petSupportSkillBtn = button
+	btnRefInfo.skillCostData = btnRefInfo.skillCostData or {}
 	btnRefInfo.petSupportSkillCountDown = objectReference:GetRefValue("cDUCountDown")
 	btnRefInfo.petSupportSkillCountDownVisible = false
 	btnRefInfo.iconSkillUImage = objectReference:GetRefValue("iconUImage")
 	btnRefInfo.skillCostUSDFText = objectReference:GetRefValue("numUSDFText")
+	btnRefInfo.skillReadyFxUContainer = objectReference:GetRefValue("vXRefreshUContainer")
 end
 
 function PetListUIComponent:getButtonByIdx(index)
@@ -2901,6 +3710,68 @@ function PetListUIComponent:playHideAnim()
 	if self.showAnim then
 		self.showAnim:InvokeCallback(CS.XGUI.EInvokeTime.Hide)
 	end
+end
+
+function PetListUIComponent:setTemporaryPetTeamList()
+	local container = self.temporaryTeam
+
+	if IsNil(container) then
+		return
+	end
+
+	local player = pg.me
+	local petId = player and player:getQuickLinkPetId()
+	local visible = not string.isNilOrEmpty(petId)
+
+	container:SetActive(visible)
+
+	if not visible then
+		self.temporaryPetTeamData = nil
+
+		return
+	end
+
+	local petInfo = player:getPetInfo(petId)
+	local teamName = pg.getGameString("TEMPORARY_TEAM_NAME")
+
+	self.temporaryPetTeamData = {
+		isTemporary = true,
+		index = 0,
+		displayName = teamName,
+		slotCount = Utils.getCombatPetMaxNum(player.combatMode),
+		petsData = petInfo and {
+			LuaUIUtils.getPetCardMiniTeamInfo(petInfo)
+		} or {}
+	}
+
+	if self.temporaryPetTeamLoading then
+		return
+	end
+
+	self.temporaryPetTeamLoading = container
+
+	container:SetUrlWithCallback("$UI_Node_Hud_TeamListCell.prefab", function(button)
+		if self.temporaryTeam ~= container or pg.me ~= player then
+			return
+		end
+
+		self.temporaryPetTeamLoading = nil
+
+		local data = self.temporaryPetTeamData
+
+		if IsNil(button) or not data then
+			return
+		end
+
+		self.temporaryTeamButton = button
+		button.buttonType = CS.XGUI.EButtonType.Default
+
+		function button.luaClick()
+			self:onTriggerCloseQuickSwitchPanel(false)
+		end
+
+		self:setupPetTeamEntry(button, -1, data)
+	end)
 end
 
 return PetListUIComponent

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenuUnlock\\FuncMenuUnlockView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenuUnlock\\FuncMenuUnlockView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Quest\\QuestSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Quest\\QuestSystem.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -14,7 +14,7 @@ local LoggerConst = require("Core.Log.LoggerConst")
 local ClientUtils = require("Utils.ClientUtils")
 local Time = require("Core.Common.Time")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("QuestSystem")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
@@ -248,6 +248,7 @@ function QuestSystem:onInit()
 	self.clueQuestTargetsInfo = {}
 	self.curActivityQuestId = self.curSelectQuestId
 	self.activityQuestWaitingCheck = nil
+	self.curtainAcceptTipFlag = {}
 end
 
 function QuestSystem:onPlayerEnterScene()
@@ -434,8 +435,47 @@ function QuestSystem:onQuestCanClaim(questConfig)
 	self:refreshQuestHudMark(questConfig.id)
 end
 
+function QuestSystem:tryShowCurtainAcceptTip(questId)
+	if not QuestUtils.isCurtainQuest(questId) then
+		return
+	end
+
+	if QuestUtils.isQuestOfClueQuestType(questId) then
+		return
+	end
+
+	if not QuestUtils.isQuestVisible(questId) then
+		return
+	end
+
+	if not QuestUtils.isShowNewQuestAccTip(questId) then
+		return
+	end
+
+	if self.curtainAcceptTipFlag == nil then
+		self.curtainAcceptTipFlag = {}
+	end
+
+	if self.curtainAcceptTipFlag[questId] then
+		return
+	end
+
+	local tips = pg.global.ui and pg.global.ui.tips
+
+	if tips == nil then
+		return
+	end
+
+	self.curtainAcceptTipFlag[questId] = true
+
+	tips:questSectionAccept({
+		questId = questId
+	})
+end
+
 function QuestSystem:onQuestClaim(questConfig, state)
 	self:cleanupReceiveNpcPathfinding(questConfig.id)
+	self:tryShowCurtainAcceptTip(questConfig.id)
 
 	if QuestUtils.isQuestVisible(questConfig.id) and QuestUtils.isChildQuest(questConfig.id) then
 		pg.game.audio:triggerEvent("ui_task_hudrefresh")
@@ -967,7 +1007,7 @@ function QuestSystem:addQuestMark(questData, isSwitchTab)
 				targetsInfo.posInfo[i].markId = markId
 				isAddMark = true
 				hasQuestMark = true
-			elseif not isSwitchTab and isClueQuest and QuestUtils.isClueReveal(questId) then
+			elseif not isSwitchTab and isClueQuest and QuestUtils.isClueReveal(questId) and not QuestUtils.isClueQuestMutexBlocked(questId) then
 				local markId = pg.game.map:addOrUpdateTempMark(sceneId, pos[1], pos[2], pos[3], questId, Const.MAP_MARK_CLUE, arg, nil, nil, trackInfo)
 
 				targetsInfo.posInfo[i].markId = markId
@@ -1294,6 +1334,7 @@ function QuestSystem:onClear()
 	table.clear(self.addQuestPathInfo)
 	table.clear(self.dialogueQuestTargetsInfo)
 	table.clear(self.clueQuestTargetsInfo)
+	table.clear(self.curtainAcceptTipFlag)
 end
 
 function QuestSystem:onDestroy()

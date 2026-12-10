@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_54931245.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_54931245.lua
 
 return {
 	startNodeId = 1,
@@ -45,8 +45,8 @@ return {
 					hideMarkShare = true,
 					toplogoComList = {
 						teamSpeech = true,
-						quest = true,
-						photo = true,
+						vlog = true,
+						actionState = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -57,9 +57,9 @@ return {
 						callFriends = true,
 						bubble = false,
 						alert = true,
-						battleRoom = true,
-						actionState = true,
-						vlog = true
+						quest = true,
+						photo = true,
+						battleRoom = true
 					}
 				}
 			},
@@ -114,9 +114,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
+				blendTimeVInput = 2,
 				blendFuncVInput = "EaseIn",
 				blendExponentVInput = 0,
-				blendTimeVInput = 2,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -134,14 +134,14 @@ return {
 				}
 			},
 			fields = {
-				openDof = false,
-				focalDistance = 200,
-				fStop = 4,
-				cameraId = 73268679,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0
+				recombineQuality = 0,
+				openDof = false,
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 73268679
 			},
 			flowIn = {
 				In = 0
@@ -182,6 +182,9 @@ return {
 			kind = 21,
 			inputs = {
 				blendTimeVInput = 1.5
+			},
+			fields = {
+				disableAllCameras = false
 			},
 			flowIn = {
 				In = 0
@@ -243,7 +246,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				entityIdVInput = 62092740,
+				entityIdVInput = "62092740",
 				dialogueIdVInput = 70009019,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -252,6 +255,13 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				duration = 8.12,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "EnvBehav_WorryLoop",
+				activePanelAnim = false,
 				npcStaticId = 75989842,
 				npcId = 401027,
 				matchAudioDuration = true,
@@ -259,9 +269,6 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				duration = 8.12,
-				anim = "EnvBehav_WorryLoop",
-				portCount = 1,
 				skipTime = 1,
 				animCfg = {
 					[1] = "EnvBehav_WorryLoop",
@@ -286,7 +293,7 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				entityIdVInput = 62092740,
+				entityIdVInput = "62092740",
 				dialogueIdVInput = 70002104,
 				dialogsetCameraMovementAxisVInput = {
 					0,
@@ -295,6 +302,13 @@ return {
 				}
 			},
 			fields = {
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				duration = 5.38,
+				animInName = "UI_Ani_Dialogue_Show",
+				portCount = 1,
+				anim = "EnvBehav_WorryLoop",
+				activePanelAnim = false,
 				npcStaticId = 75989842,
 				npcId = 401027,
 				matchAudioDuration = true,
@@ -302,9 +316,6 @@ return {
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				duration = 5.38,
-				anim = "EnvBehav_WorryLoop",
-				portCount = 1,
 				skipTime = 1,
 				animCfg = {
 					[1] = "EnvBehav_WorryLoop",

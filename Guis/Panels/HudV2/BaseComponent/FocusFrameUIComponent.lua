@@ -1,7 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FocusFrameUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FocusFrameUIComponent.lua
 
 local Class = require("Core.Framework.Class")
-local MessageName = require("Const.MessageName")
 local HudBaseComponent = require("Guis.Panels.HudV2.HudBaseComponent")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -10,23 +9,28 @@ local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local InputCommand = require("GameApp.Input.InputCommand")
 local FocusFrameUIComponent = Class.LightClass("FocusFrameUIComponent", HudBaseComponent)
 
-FocusFrameUIComponent.messages = {
-	[MessageName.DUNGEON_TEAMMATEVIEW_CHANGE] = {
-		"onTeammateViewChange",
-		true
-	}
-}
+FocusFrameUIComponent.messages = {}
 
 function FocusFrameUIComponent:findObjects()
 	return
 end
 
 function FocusFrameUIComponent:initView()
-	LuaUIUtils.setUIViewVisible(self.transform.gameObject, false)
+	self:onTeammateViewChange()
 end
 
 function FocusFrameUIComponent:onTeammateViewChange()
-	LuaUIUtils.setUIViewVisible(self.transform.gameObject, pg.me.inTeammateView)
+	local visible = pg.me ~= nil and pg.me.inTeammateView == true
+
+	if not self.transform then
+		if visible then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
+	LuaUIUtils.setUIViewVisible(self.transform.gameObject, visible)
 end
 
 return FocusFrameUIComponent

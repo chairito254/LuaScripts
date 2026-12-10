@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91065623.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91065623.lua
 
 return {
 	startNodeId = 1,
@@ -109,39 +109,39 @@ return {
 						typeName = "VignetteComponent",
 						parameters = {
 							m_VignetteColor = {
-								valueType = "color",
 								overrideState = true,
+								valueType = "color",
 								value = {
+									a = 1,
 									g = 0,
 									b = 0,
-									r = 0,
-									a = 1
+									r = 0
 								}
 							},
 							m_EdgeWidth = {
+								overrideState = true,
 								value = 2,
-								valueType = "float",
-								overrideState = true
+								valueType = "float"
 							},
 							m_EdgeSoftness = {
+								overrideState = true,
 								value = 0,
-								valueType = "float",
-								overrideState = true
+								valueType = "float"
 							},
 							m_VignetteAlpha = {
+								overrideState = true,
 								value = 1,
-								valueType = "float",
-								overrideState = true
+								valueType = "float"
 							},
 							m_FisheyeFovDeg = {
+								overrideState = true,
 								value = 0,
-								valueType = "float",
-								overrideState = true
+								valueType = "float"
 							},
 							m_FollowAspect = {
+								overrideState = true,
 								value = true,
-								valueType = "bool",
-								overrideState = true
+								valueType = "bool"
 							}
 						}
 					}
@@ -248,16 +248,20 @@ return {
 				}
 			},
 			fields = {
+				matchAudioDuration = true,
+				duration = 6.38,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 6.38,
-				disableCamera = false
+				npcId = 0
 			},
 			flowIn = {
 				In = 0
@@ -282,16 +286,20 @@ return {
 				}
 			},
 			fields = {
+				matchAudioDuration = true,
+				duration = 10.5,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 10.5,
-				disableCamera = false
+				npcId = 0
 			},
 			flowIn = {
 				In = 0
@@ -316,16 +324,20 @@ return {
 				}
 			},
 			fields = {
+				matchAudioDuration = true,
+				duration = 12,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 12,
-				disableCamera = false
+				npcId = 0
 			},
 			flowIn = {
 				In = 0
@@ -373,7 +385,6 @@ return {
 			},
 			fields = {
 				setPosition = true,
-				reset = false,
 				setRotation = true
 			},
 			flowIn = {

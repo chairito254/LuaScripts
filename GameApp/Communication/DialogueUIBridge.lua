@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueUIBridge.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueUIBridge.lua
 
 local ClientConst = require("Const.ClientConst")
 local DialogueConst = require("Const.DialogueConst")
@@ -30,7 +30,7 @@ function M.invokeFinishCallbacks()
 	end
 end
 
-function M.closeDialogUI(key)
+function M.closeDialogUI(key, setting)
 	local ui = pg.global.ui
 	local npcCall = ui:tryGetCtrlByUid(UIConst.UI_ID_NPC_CALL)
 
@@ -75,6 +75,12 @@ function M.closeDialogUI(key)
 		ui.whiteScreen:startCloseScreen()
 	end
 
+	local sandboxScreen = ui:tryGetCtrlByUid(UIConst.UI_ID_SANDBOX_SWITCH_BLACK_SCREEN)
+
+	if sandboxScreen ~= nil and sandboxScreen:checkUIOpen() == true and sandboxScreen:isInDialogueGraphSystem() == true and sandboxScreen:isDialogueGraphScreen() == true and key ~= DialogueConst.DIALOGUE_CLOSE_KEY.DIALOG_CLOSE_NODE then
+		sandboxScreen:startCloseScreen()
+	end
+
 	if ui:checkUIShow(UIConst.UI_ID_DIALOG_REVIEW) then
 		ui:close(UIConst.UI_ID_DIALOG_REVIEW)
 	end
@@ -104,6 +110,12 @@ function M.hideDialogueTextUI()
 	if pg.global.ui:checkUIShow(UIConst.UI_ID_WHITE_SCREEN) then
 		pg.global.ui.whiteScreen:closeScreen()
 	end
+
+	local sandboxScreen = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_SANDBOX_SWITCH_BLACK_SCREEN)
+
+	if sandboxScreen ~= nil and sandboxScreen:checkUIOpen() == true and sandboxScreen:isInDialogueGraphSystem() == true and sandboxScreen:isDialogueGraphScreen() == true then
+		sandboxScreen:closeScreen()
+	end
 end
 
 function M.enableDialogUIMonopoly(enable)
@@ -124,7 +136,8 @@ function M.enableDialogUIMonopoly(enable)
 			[UIConst.UI_ID_COMMON_CONFIRM] = true,
 			[UIConst.UI_ID_DIALOGUE_SKIP] = true,
 			[UIConst.UI_ID_BLACK_SCREEN_SKIP_PANEL] = true,
-			[UIConst.UI_ID_WHITE_SCREEN] = true
+			[UIConst.UI_ID_WHITE_SCREEN] = true,
+			[UIConst.UI_ID_SANDBOX_SWITCH_BLACK_SCREEN] = true
 		})
 	else
 		pg.global.ui:restoreAllUIByCustomKey(UIConst.UI_HIDE_KEY.Dialogue)

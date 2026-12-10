@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientModelUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientModelUtils.lua
 
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -9,6 +9,7 @@ local bit = bit
 local Const = require("Common.Const.Const")
 local PetData = require("Data.pet_data")
 local AppearanceData = require("Data.appearance_data")
+local AppearanceOutfitSlotUtils = require("Common.Utils.AppearanceOutfitSlotUtils")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
 local ColorJewelryData = require("Data.appearance_color_jewelry_data")
 local AppearancePointEnum = require("Data.appearance_point_enum")
@@ -33,15 +34,11 @@ local PERIPHERAL_POINT_MAX = AppearancePointEnum.Effect
 local MERGED_FORM_ATTACH_BONE = "_BoneRoot"
 local MERGED_FORM_PERIPHERAL_CONFIGS = {
 	{
-		variableKey = "MERGED_FORM_FOOT_DUST",
-		defaultVisible = true,
-		pointId = AppearancePointEnum.FootPrint
-	},
-	{
 		variableKey = "MERGED_FORM_EFFECT",
 		pointId = AppearancePointEnum.Effect
 	}
 }
+local ExtraSkeletonAniModelPartData = CS.FunPlus.WorldX.Model.ExtraSkeletonAniModelPartData
 
 function ClientModelUtils.refreshModels(entity, modelView, forceDestroy)
 	if forceDestroy == nil then
@@ -184,7 +181,7 @@ function ClientModelUtils.applyModelAppearance(modelInfo, data, extraInfo)
 
 	local partItems
 
-	if IsNil(extraInfo) then
+	if not extraInfo then
 		modelInfo.height = data.topbarHeight or data.modelHeight or 1.5
 		modelInfo.physiqueModelInfo.modelPathID = data.prefabResID or data.modelResId or ""
 		modelInfo.physiqueModelInfo.modelScale = data.modelScale or 1
@@ -195,6 +192,18 @@ function ClientModelUtils.applyModelAppearance(modelInfo, data, extraInfo)
 		modelInfo.physiqueModelInfo.modelPathID = extraInfo.prefabResID or data.prefabResID or data.modelResId or ""
 		modelInfo.physiqueModelInfo.modelScale = extraInfo.modelScale or data.modelScale or 1
 		modelInfo.physiqueModelInfo.modelNeedBones = extraInfo.modelNeedBones or false
+
+		if extraInfo.subSkeletonParts then
+			local Utils = require("Common.Utils.Utils")
+			local parts = modelInfo.extraSkeletonAniModelData
+
+			for point, part in pairs(extraInfo.subSkeletonParts) do
+				local mount = part.extraMountSkeleton
+
+				parts:Add(ExtraSkeletonAniModelPartData.New(point, mount.resId, mount.skeletonResource, mount.bone, part.isLight or false, Utils.deepCopyTable(mount.stateSupport)))
+			end
+		end
+
 		partItems = extraInfo.partItems or data.partItems
 	end
 
@@ -557,9 +566,9 @@ function ClientModelUtils.initClothesModelInfo(entity, overrideCurShow)
 
 	local clothesParts = ClientModelUtils.getModelClothesParts(entity, overrideCurShow)
 
-	AppearanceEffectUtils.replaceRange(entity, AppearancePointEnum.Coat, AppearancePointEnum.Shoes)
+	AppearanceEffectUtils.replaceRange(entity, AppearancePointEnum.Coat, AppearancePointEnum.Cloak)
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = clothesParts[partId]
 
 		if clothesId then
@@ -943,7 +952,7 @@ function ClientModelUtils.getModelClothesParts(entity, overrideCurShow)
 	local res = {}
 	local curShow = overrideCurShow or entity.curShow
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		if curShow then
 			local clothesId = curShow.customShow[partId]
 
@@ -959,7 +968,7 @@ end
 function ClientModelUtils.getClothStainDataList(curShow)
 	local res = {}
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		if curShow and curShow.clothesDesigns then
 			local unit = curShow.clothesDesigns[partId]
 
@@ -970,6 +979,32 @@ function ClientModelUtils.getClothStainDataList(curShow)
 	end
 
 	return res
+end
+
+function ClientModelUtils.normalizeSecondUVDyeParts(parts)
+	local result = {}
+
+	for key, part in pairs(parts or {}) do
+		if type(part) == "table" then
+			local copy = {}
+
+			for field, value in pairs(part) do
+				copy[field] = value
+			end
+
+			if copy.partIndex == nil then
+				copy.partIndex = tonumber(key)
+			end
+
+			result[#result + 1] = copy
+		end
+	end
+
+	table.sort(result, function(a, b)
+		return (tonumber(a.partIndex) or 0) < (tonumber(b.partIndex) or 0)
+	end)
+
+	return result
 end
 
 function ClientModelUtils.parseStainMatInfo(unit)
@@ -994,6 +1029,16 @@ function ClientModelUtils.parseStainMatInfo(unit)
 				v.secondUVDyeInfo.dyeEnable = v.secondUVDyeInfo.dyeEnable ~= false
 				v.secondUVDyeInfo.dyePartCount = v.secondUVDyeInfo.dyePartCount or table.maxn(v.secondUVDyeParts)
 				v.secondUVDyeInfo.dyeParts = v.secondUVDyeParts
+			end
+
+			if type(v) == "table" and type(v.secondUVDyeInfo) == "table" and v.secondUVDyeInfo.dyeParts ~= nil then
+				local suv = v.secondUVDyeInfo
+
+				suv.dyeParts = ClientModelUtils.normalizeSecondUVDyeParts(suv.dyeParts)
+
+				if #suv.dyeParts > 0 then
+					suv.dyePartCount = #suv.dyeParts
+				end
 			end
 
 			if type(v) == "table" and v.simpleDyeInfo == nil and v.simpleDyeColor ~= nil then
@@ -1086,7 +1131,7 @@ function ClientModelUtils.applyClothesStainInfo(entity, curShow)
 		return
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = curShow.customShow and curShow.customShow[partId]
 		local unit = ClientModelUtils.getClothesDesignUnit(curShow, partId, clothesId)
 
@@ -1135,7 +1180,7 @@ function ClientModelUtils.applyClothStainInfo(entity, part, unit, sourceClothesD
 					return false
 				end
 
-				for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+				for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 					if designs[slotId] == unit then
 						return true
 					end
@@ -1184,7 +1229,7 @@ function ClientModelUtils.applyOutfitClothesStain(entity, outfitId)
 	local partModel = entity.eModel.modelModelView.partModel
 	local appliedStainSlots = {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId
 
 		if outfitId then
@@ -1213,7 +1258,13 @@ function ClientModelUtils.applyOutfitClothesStain(entity, outfitId)
 				if not partModel:IsPartModelLoaded(stainSlotId) then
 					-- block empty
 				else
-					local design = clothesDesigns[stainSlotId] or clothesDesigns[slotId]
+					local design
+
+					if outfitCustom then
+						design = AppearanceOutfitSlotUtils.getClothesDesign(outfitCustom, stainSlotId, clothesId)
+					else
+						design = clothesDesigns[stainSlotId] or clothesDesigns[slotId]
+					end
 
 					if design then
 						ClientModelUtils.applyClothStainInfo(entity, stainSlotId, design, clothesDesigns, outfitId)
@@ -1650,10 +1701,10 @@ function ClientModelUtils.showPetTempAccesses(ent)
 			local slotInfo = ent.tempJewelryInfo[slot]
 			local savedInfo
 
-			if ent.useTempJewelrySnapshot then
+			if ent.useTempJewelrySnapshot or not realPetId then
 				savedInfo = slotInfo
 			else
-				savedInfo = PetJewelryOssCache.getSavedTransform(realPetId, accessoryId, nil)
+				savedInfo = PetJewelryOssCache.getSavedTransform(realPetId, accessoryId, slotInfo)
 			end
 
 			if savedInfo then
@@ -1687,7 +1738,33 @@ function ClientModelUtils.addPetModelAttach(ent, slot, info)
 	AppearanceEffectUtils.setPetAccessory(ent, slot, info.configId, instanceId)
 end
 
-function ClientModelUtils.addPetDefaultModelAttach(ent, slot, accessoryId)
+function ClientModelUtils.addPetAccessoryHeightFallback(modelInfo, ent, resId, instanceId)
+	if not modelInfo or not resId or not instanceId then
+		return false
+	end
+
+	local adjustHeight = ent and ent.adjustHeight
+
+	if not adjustHeight then
+		local height
+
+		if ent and ent.getPetHeight then
+			height = ent:getPetHeight()
+		elseif ent and ent.getHeight then
+			height = ent:getHeight()
+		end
+
+		adjustHeight = (height or 1) * 1.2
+	end
+
+	local startOffset = Vector3.New(adjustHeight / 2, adjustHeight, 0)
+
+	modelInfo:AddAttachInfo(resId, instanceId, nil, startOffset, Vector3.zero, Vector3.one)
+
+	return true
+end
+
+function ClientModelUtils.addPetDefaultModelAttach(ent, slot, accessoryId, petTemplateId)
 	local instanceId = string.format("%d_%d", slot, accessoryId)
 	local itemData = AccessoryData[accessoryId]
 
@@ -1697,26 +1774,40 @@ function ClientModelUtils.addPetDefaultModelAttach(ent, slot, accessoryId)
 
 	local resId = itemData.res
 	local modelView = ent.eModel.modelModelView
-	local petTemplateId = ent.templateId
+	local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
+
+	if PetAccessoryConfigUtils.defer(ent, "defaultAccessories", function()
+		if ent.reloadAccessory then
+			ent:reloadAccessory()
+		else
+			ent:refreshAppearance()
+		end
+	end, function()
+		return not ent.destroyed and ent.eModel and ent.eModel.modelModelView == modelView
+	end) then
+		return
+	end
+
 	local Utils = require("Common.Utils.Utils")
 
 	if Utils.isHomePet(ent) and ent.petInfo then
 		petTemplateId = ent.petInfo.templateId
 	end
 
+	petTemplateId = petTemplateId or ent.templateId
+
 	local petData = PetData[petTemplateId]
 	local refId = petData and petData.refId or petTemplateId
 	local t = pgUtils.GetAccessoryConfigFromLocal(petTemplateId, accessoryId)
 
-	t = t or pgUtils.GetAccessoryConfigFromLocal(refId, accessoryId)
+	if not t and refId ~= petTemplateId then
+		t = pgUtils.GetAccessoryConfigFromLocal(refId, accessoryId)
+	end
 
 	if t then
 		ClientModelUtils.addPetAttachInfo(modelView.modelInfo, resId, instanceId, t.attachHp, t.localPosition, t.localRotation, Vector3.New(t.scale, t.scale, t.scale), ent)
 	else
-		local halfHeight = ent.adjustHeight / 2
-		local startOffset = Vector3.New(halfHeight, ent.adjustHeight, 0)
-
-		modelView.modelInfo:AddAttachInfo(resId, instanceId, nil, startOffset, Vector3.zero, Vector3.one)
+		ClientModelUtils.addPetAccessoryHeightFallback(modelView.modelInfo, ent, resId, instanceId)
 	end
 
 	AppearanceEffectUtils.setPetAccessory(ent, slot, accessoryId, instanceId)

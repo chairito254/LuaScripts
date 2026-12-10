@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementFree\\PetManagementFreeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagementFree\\PetManagementFreeCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetManagementFreeCtrl")
 local MessageName = require("Const.MessageName")
@@ -64,7 +64,6 @@ function PetManagementFreeCtrl:addListener()
 
 	for _, list in ipairs(petLists) do
 		list.groupType = CS.XGUI.EGroupType.None
-		list.enabledItemTooltip = false
 
 		function list.luaRenderItem(button, index, data)
 			self:onRenderPetHead(button, index, data)
@@ -193,14 +192,23 @@ function PetManagementFreeCtrl:onRenderPetHead(button, index, data)
 	button.draggable = false
 
 	LuaUIUtils.renderPetHead(button, data, {
-		forceHideEvo = true
+		forceHideEvo = true,
+		addonOwner = self
 	})
 
 	function button.luaNavFocused()
+		if not self.view then
+			return
+		end
+
 		self.view.consoleBarConsoleBar:SetState("openPetDetail", true)
 	end
 
 	function button.luaNavUnfocused()
+		if not self.view then
+			return
+		end
+
 		self.view.consoleBarConsoleBar:SetState("openPetDetail", false)
 	end
 
@@ -460,44 +468,44 @@ end
 function PetManagementFreeCtrl:getTagData(rarePets)
 	local tagInfos = {
 		{
-			key = "isRainbow",
 			name = "PET_MANAGEMENT_RAINBOW",
+			key = "isRainbow",
 			icon = AddressDataConst.FILTER_RARITY5
 		},
 		{
-			key = "isShiny",
 			name = "PET_MANAGEMENT_SHINY",
+			key = "isShiny",
 			icon = AddressDataConst.FILTER_RARITY2
 		},
 		{
-			key = "isDark",
 			name = "PET_MANAGEMENT_DARK",
+			key = "isDark",
 			icon = AddressDataConst.FILTER_RARITY6
 		},
 		{
-			key = "isBoss",
 			name = "PET_MANAGEMENT_BOSS",
+			key = "isBoss",
 			icon = AddressDataConst.FILTER_RARITY3
 		},
 		{
-			key = "shiningStar8",
+			name = "PET_TALENT_DOUBLE_8",
 			icon = "$UI_Img_Filter_Rarity_QualityGold_1.png",
-			name = "PET_TALENT_DOUBLE_8"
+			key = "shiningStar8"
 		},
 		{
-			key = "shiningStar9",
+			name = "PET_TALENT_DOUBLE_9",
 			icon = "$UI_Img_Filter_Rarity_QualityGold_2.png",
-			name = "PET_TALENT_DOUBLE_9"
+			key = "shiningStar9"
 		},
 		{
-			key = "shiningStar10",
+			name = "PET_TALENT_DOUBLE_10",
 			icon = "$UI_Img_Filter_Rarity_QualityGol_QualityGold.png",
-			name = "PET_TALENT_DOUBLE_10"
+			key = "shiningStar10"
 		},
 		{
-			key = "isCultivated",
+			name = "PET_MANAGEMENT_CULTIVATION",
 			icon = "$UI_Img_Filter_Rarity_Cultivate.png",
-			name = "PET_MANAGEMENT_CULTIVATION"
+			key = "isCultivated"
 		}
 	}
 

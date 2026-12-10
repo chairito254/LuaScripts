@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BITipArea\\ControlPanelItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\BITipArea\\ControlPanelItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
+local TipAreaConst = require("Guis.Panels.Tips.TipAreaConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
@@ -23,6 +24,24 @@ function ControlPanelItem:pushData(data)
 	if not self:isWaitingOrRunning() then
 		self:enqueue(data)
 	end
+end
+
+function ControlPanelItem:checkRunState()
+	if #self.runList == 0 then
+		local data = self:peek()
+
+		if data and data.waitAIHelperId and self.owner:checkHasItem("AIHelperTips") then
+			local aiTips = self.owner:tryGetItem("AIHelperTips")
+
+			for _, tip in ipairs(aiTips.dataQueue) do
+				if tip.id == data.waitAIHelperId then
+					return TipAreaConst.ITEM_RUN_STATE.EMPTY
+				end
+			end
+		end
+	end
+
+	return ControlPanelItem.super.checkRunState(self)
 end
 
 function ControlPanelItem:onStart()
@@ -59,6 +78,18 @@ function ControlPanelItem:refreshRemainTime()
 	end
 
 	local data = self.runList[1]
+
+	if data.progressGetter then
+		local progress = data.progressGetter()
+
+		if progress == nil then
+			self:recycleToast(data)
+		elseif NotNil(data.progressUProgress) then
+			data.progressUProgress.value = progress
+		end
+
+		return
+	end
 
 	if Time.realSecondCache < data.endTime then
 		return
@@ -104,6 +135,15 @@ function ControlPanelItem:renderItem(button, data)
 
 	progressUProgress.minValue = 0
 	progressUProgress.maxValue = 1
+
+	if data.progressGetter then
+		progressUProgress:KillProcessAnim()
+
+		data.progressUProgress = progressUProgress
+		progressUProgress.value = data.progressGetter() or 0
+
+		return
+	end
 
 	local remainDuration = math.max(0, data.endTime - Time.realSecondCache)
 	local totalDuration = data.startTime and data.endTime - data.startTime or 0

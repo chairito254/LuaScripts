@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Eat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Eat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,23 +11,23 @@ local PBT_Com_Eat = {
 		properties = {},
 		pars = {
 			{
-				value = "5",
+				const = 5,
 				type = "float",
-				name = "eatTimeOut",
-				const = 5
+				value = "5",
+				name = "eatTimeOut"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "8",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "9",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -61,8 +61,8 @@ local PBT_Com_Eat = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "10",
+						class = "Action",
 						properties = {
 							{
 								Method = {

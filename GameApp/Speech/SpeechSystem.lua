@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Speech\\SpeechSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Speech\\SpeechSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -8,7 +8,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local json = require("json")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,15 +16,15 @@ local logger = LoggerManager.getLogger("GMEManager")
 local NoticeDef = require("Common.NoticeDef")
 local SpeechSystem = Class.LightClass("SpeechSystem", SystemBase)
 local SpeechRoomStateIndex = {
+	Muted = 3,
 	Speaking = 2,
-	InRoom = 1,
-	Muted = 3
+	InRoom = 1
 }
 
 SpeechSystem.AudioPlaySourceType = {
+	ServerDownload = 2,
 	SelfRecord = 1,
-	Unknown = 0,
-	ServerDownload = 2
+	Unknown = 0
 }
 
 function SpeechSystem:toggleMembers(memberSet, uids, stateIndex, forceSet)
@@ -297,7 +297,7 @@ function SpeechSystem:updateSpeechRoomMembers(uids, forceSet)
 
 	self:refreshMemberSpeakingTopLogoState()
 	pg.global.ui.tips:refreshShortCutKey()
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE)
+	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE, uids)
 end
 
 function SpeechSystem:updateSpeakingMembers(uids, forceSet)
@@ -311,7 +311,7 @@ function SpeechSystem:updateSpeakingMembers(uids, forceSet)
 
 	self:toggleMembers(self.speechRoomMembers, inRoomUids, SpeechRoomStateIndex.Speaking, forceSet)
 	self:refreshMemberSpeakingTopLogoState()
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE)
+	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE, inRoomUids)
 
 	local hooks = SpeechSystem._platformHooks
 
@@ -366,11 +366,13 @@ function SpeechSystem:applyMemberMute(uid, forceApply)
 
 	self.appliedMutedMembers[key] = isMuted
 
-	self:toggleMembers(self.speechRoomMembers, {
+	local changedUids = {
 		uid
-	}, SpeechRoomStateIndex.Muted, isMuted)
+	}
+
+	self:toggleMembers(self.speechRoomMembers, changedUids, SpeechRoomStateIndex.Muted, isMuted)
 	self:refreshMemberSpeakingTopLogoState()
-	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE)
+	facade:SendMessageCommand(MessageName.SPEECH_ROOM_MEMBER_STATE_CHANGE, changedUids)
 end
 
 function SpeechSystem:updateMutedMembers(uid, isMuted)

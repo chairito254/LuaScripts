@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\RankBaseInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\RankBaseInfoComponent.lua
 
 local Class = require("Core.Framework.Class")
-local RankConst = require("Const.RankConst")
+local ClientRankConst = require("Const.ClientRankConst")
 local RankDisplayValueData = require("Data.rank_display_value_data")
 local UIComponent = require("Guis.Helper.UIComponent")
 local RankBaseDisplayRegistry = require("Guis.Panels.RankBase.Component.RankBaseDisplayRegistry")
@@ -9,14 +9,14 @@ local PetInfoTipPresenter = require("Guis.Utils.PetInfoTipPresenter")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local RankBaseInfoComponent = Class.LightClass("RankBaseInfoComponent", UIComponent)
 local CURRENT_PERIOD_THIRD_TAB = {
-	tIndex = 0,
 	clickCallback = "onCurrentPeriodRankClick",
-	textKey = "RANK_CURRENT_PERIOD"
+	textKey = "RANK_CURRENT_PERIOD",
+	tIndex = 0
 }
 local PREVIOUS_PERIOD_THIRD_TAB = {
-	tIndex = 2,
 	clickCallback = "onPreviousPeriodRankClick",
-	textKey = "RANK_PREVIOUS_PERIOD"
+	textKey = "RANK_PREVIOUS_PERIOD",
+	tIndex = 2
 }
 local DEFAULT_THIRD_TAB_LIST = {
 	CURRENT_PERIOD_THIRD_TAB,
@@ -27,6 +27,7 @@ local BUTTON_STATE_SELECTED = 5
 local RANKING_TYPE_ONE_TEAM = 0
 local RANKING_TYPE_TWO_NUM = 1
 local RANKING_ITEM_BTN_INFO_RES_ID = "$UI_Node_RankingItem_BtnInfo.prefab"
+local PERCENTILE_POINTS_PER_PERCENT = 100
 
 local function hasDisplayInfo(displayId)
 	return displayId ~= nil and displayId ~= 0
@@ -263,7 +264,7 @@ function RankBaseInfoComponent:renderDisplayColumn(layoutBox, displayId, rankDat
 		return
 	end
 
-	local resId = RankConst.DisplayNodeResIds[handler.targetType]
+	local resId = ClientRankConst.DisplayNodeResIds[handler.targetType]
 
 	if resId == nil then
 		return
@@ -337,16 +338,41 @@ function RankBaseInfoComponent:showColumnInfoButton(layoutBox)
 	btnInfoUButton:SetActive(true)
 end
 
+local function formatPercentile(percentile)
+	local percentileValue = tonumber(percentile)
+
+	if percentileValue == nil or percentileValue <= 0 then
+		return nil
+	end
+
+	local percentText = string.format("%.2f", percentileValue / PERCENTILE_POINTS_PER_PERCENT)
+
+	percentText = percentText:gsub("0+$", ""):gsub("%.$", "")
+
+	return pg.getFormatText(pg.getGameString("RANK_REWARD_RATE"), percentText)
+end
+
+function RankBaseInfoComponent:getRankAndPercentile(rankData)
+	return rankData.Rank or 0, formatPercentile(rankData.Percentile)
+end
+
 function RankBaseInfoComponent:renderRankColumn(objectReference, rankData)
 	local txtOrderNumUSDFText = objectReference:GetRefValue("txtOrderNumUSDFText")
+	local rank, percentile = self:getRankAndPercentile(rankData)
 
-	if rankData.Rank <= 0 then
-		ClientTextUtils.setText(txtOrderNumUSDFText, pg.getGameString("RANK_NOT_LISTED"))
+	if rank > 0 then
+		ClientTextUtils.setText(txtOrderNumUSDFText, rank)
 
 		return
 	end
 
-	ClientTextUtils.setText(txtOrderNumUSDFText, rankData.Rank)
+	if percentile ~= nil then
+		ClientTextUtils.setText(txtOrderNumUSDFText, percentile)
+
+		return
+	end
+
+	ClientTextUtils.setText(txtOrderNumUSDFText, pg.getGameString("RANK_NOT_LISTED"))
 end
 
 function RankBaseInfoComponent:getOrderState(rank)
@@ -368,7 +394,7 @@ function RankBaseInfoComponent:isFriendRankData(rankData)
 		return true
 	end
 
-	local teamInfo = rankData.Info[tostring(RankConst.DisplayInfoType.TEAM_INFO)]
+	local teamInfo = rankData.Info[tostring(ClientRankConst.DisplayInfoType.TEAM_INFO)]
 
 	if teamInfo == nil then
 		return false

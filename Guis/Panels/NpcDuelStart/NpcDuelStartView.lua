@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("NpcDuelStartView")
 local Class = require("Core.Framework.Class")
@@ -34,6 +34,9 @@ function NpcDuelStartView:findObjects()
 	self.rewardTransform = objectReference:GetRefValue("rewardTransform")
 	self.panelTimeObjectReference = objectReference:GetRefValue("panelTimeObjectReference")
 	self.btnRecommendUButton = objectReference:GetRefValue("btnRecommendUButton")
+	self.newModTagUButton = objectReference:GetRefValue("newModTagUButton")
+	self.newModTagTextUSDFText = objectReference:GetRefValue("newModTagTextUSDFText")
+	self.disableTipsUSDFText = objectReference:GetRefValue("disableTipsUSDFText")
 
 	self:initLeft(self.palyerNameObjectReference)
 	self:initRight(self.curatorNameObjectReference)

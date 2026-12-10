@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGrabEggComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGrabEggComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -34,10 +34,11 @@ local ClientUtils = require("Utils.ClientUtils")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local RobEggLootItemList = require("CustomTypes.RobEggLootItemList")
 local RobEggLootItemMap = require("CustomTypes.RobEggLootItemMap")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local DungeonDifficultLevelData = require("Data.dungeon_difficult_level_data")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local RandomMapBatchUtils = require("Common.Utils.RandomMapBatchUtils")
+local RobEggSeasonUtils = require("Common.Utils.RobEggSeasonUtils")
 local ClientGrabEggComponent = class.Component("ClientGrabEggComponent")
 local MessageName = require("Const.MessageName")
 local Time = require("Core.Common.Time")
@@ -61,6 +62,16 @@ end
 
 function ClientGrabEggComponent:start()
 	notifyNoviceProtectionChanged()
+end
+
+function ClientGrabEggComponent:on_curRobEggSeasonId_changed(oldVal, newVal)
+	facade:SendMessageCommand(MessageName.GRAB_EGG_SEASON_CHANGED)
+	notifyGrabEggRedDotChanged()
+end
+
+function ClientGrabEggComponent:on_curRobEggSeasonStage_changed(oldVal, newVal)
+	facade:SendMessageCommand(MessageName.GRAB_EGG_SEASON_CHANGED)
+	notifyGrabEggRedDotChanged()
 end
 
 function ClientGrabEggComponent:on_eggLv_changed(oldVal, newVal)
@@ -93,6 +104,11 @@ function ClientGrabEggComponent:on_rankRewardFlag_changed(oldVal, newVal)
 	notifyGrabEggRedDotChanged()
 end
 
+function ClientGrabEggComponent:on_onceRewardFlag_changed(oldVal, newVal)
+	facade:SendMessageCommand(MessageName.GRAB_EGG_RANK_PROGRESS_CHANGED)
+	notifyGrabEggRedDotChanged()
+end
+
 function ClientGrabEggComponent:on_rewardBoxList_id_changed(oldVal, newVal, index)
 	facade:SendMessageCommand(MessageName.GRAB_EGG_REWARD_BOX_CHANGED)
 	notifyGrabEggRedDotChanged()
@@ -114,6 +130,18 @@ function ClientGrabEggComponent:on_eggUnlockTalent_entry_added(talentId, unlocke
 	end
 
 	facade:SendMessageCommand(MessageName.GRAB_EGG_TALENT_UNLOCKED, talentId)
+end
+
+function ClientGrabEggComponent:onGrabEggTalentLevelChanged()
+	facade:SendMessageCommand(MessageName.GRAB_EGG_TALENT_LEVEL_CHANGED)
+	notifyGrabEggRedDotChanged()
+end
+
+function ClientGrabEggComponent:onTalentLevelValueChanged(oldLevel, newLevel, talentId)
+	local upgradedId = oldLevel and oldLevel > 0 and oldLevel < newLevel and talentId or nil
+
+	facade:SendMessageCommand(MessageName.GRAB_EGG_TALENT_LEVEL_CHANGED, upgradedId)
+	notifyGrabEggRedDotChanged()
 end
 
 function ClientGrabEggComponent:on_robEggEvtProps_changed()
@@ -237,14 +265,14 @@ function ClientGrabEggComponent:on_curLoadBearing_changed(oldVal, newVal)
 	facade:SendMessageCommand(MessageName.GRAB_EGG_CUR_LOAD)
 end
 
-function ClientGrabEggComponent:on_eggGameSuccessTimes_changed(oldVal, newVal)
+function ClientGrabEggComponent:on_totalRobEggSuccessTimes_changed(oldVal, newVal)
 	if oldVal == 0 and newVal == 1 then
 		facade:SendMessageCommand(MessageName.GRAB_EGG_GAME_SUCCESS_TIMES_CHANGED)
 	end
 end
 
 function ClientGrabEggComponent:grabEgg_isTalentEntryUnlocked()
-	return (self.eggGameSuccessTimes or 0) > 0
+	return (self.totalRobEggSuccessTimes or 0) > 0
 end
 
 function ClientGrabEggComponent:on_harvest_changed()
@@ -514,6 +542,12 @@ end
 
 function ClientGrabEggComponent:grabEgg_tryEnterPrepRoom(dungeonSceneId, difficultLv)
 	dungeonSceneId = dungeonSceneId or Const.ROB_EGG_SCENE_CLIP_ID
+
+	if Utils.isRobEggSceneId(dungeonSceneId) and RobEggSeasonUtils.isEntryClosed() then
+		pg.global.ui.tips:showTextTip(RobEggSeasonUtils.getEntryClosedText())
+
+		return
+	end
 
 	pg.global.ui:open(UIConst.UI_ID_TEAM_ROOM)
 

@@ -1,26 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91634111.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91634111.lua
 
 return {
-	dialogueId = 91634111,
 	schema = 1,
-	startNodeId = 1,
+	startNodeId = 0,
+	dialogueId = 91634111,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 8,
 			flowOut = {
 				Start = {
 					{
 						portId = "In",
-						nodeId = 2
+						nodeId = 1
 					}
 				}
 			}
@@ -37,13 +28,13 @@ return {
 				["0"] = {
 					{
 						portId = "In",
-						nodeId = 3
+						nodeId = 2
 					}
 				},
 				["1"] = {
 					{
 						portId = "Play",
-						nodeId = 5
+						nodeId = 4
 					}
 				}
 			}
@@ -64,9 +55,35 @@ return {
 				CloseOut = {
 					{
 						portId = "In",
-						nodeId = 4
+						nodeId = 5
 					}
 				}
+			}
+		},
+		{
+			kind = 6,
+			fields = {
+				retFlag = 0
+			},
+			flowIn = {
+				End = 0
+			}
+		},
+		{
+			kind = 31,
+			inputs = {
+				audioEventVInput = "BGM_Story_SongOfListening_ByDaila",
+				isBGMVInput = true
+			},
+			fields = {
+				fadeOutTime = 0,
+				fadeInTime = 0,
+				enableFadeOut = false,
+				enableFadeIn = false
+			},
+			flowIn = {
+				Stop = 1,
+				Play = 0
 			}
 		},
 		{
@@ -81,32 +98,15 @@ return {
 				["0"] = {
 					{
 						portId = "End",
-						nodeId = 0
+						nodeId = 3
 					}
 				},
 				["1"] = {
 					{
 						portId = "Stop",
-						nodeId = 5
+						nodeId = 4
 					}
 				}
-			}
-		},
-		{
-			kind = 31,
-			inputs = {
-				isBGMVInput = true,
-				audioEventVInput = "BGM_Story_SongOfListening_ByDaila"
-			},
-			fields = {
-				enableFadeIn = false,
-				fadeOutTime = 0,
-				fadeInTime = 0,
-				enableFadeOut = false
-			},
-			flowIn = {
-				Stop = 1,
-				Play = 0
 			}
 		}
 	}

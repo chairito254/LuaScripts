@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\QuickUseUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\QuickUseUtils.lua
 
 local ItemEffectData = require("Data.item_effect_data")
 local ItemCompoundMaterial2Id = require("Data.item_compound_material2id")

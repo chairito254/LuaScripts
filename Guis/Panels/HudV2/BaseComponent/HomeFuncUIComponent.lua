@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\HomeFuncUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\HomeFuncUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeFuncUIComponent")
 local Class = require("Core.Framework.Class")
@@ -19,7 +19,6 @@ local FlyFeedbackConst = require("Common.Const.FlyFeedbackConst")
 local HomeBookRedDotUtils = require("Utils.HomeBookRedDotUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
-local HomelandWishStarData = require("Common.Homeland.HomelandWishStarData")
 local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
 local HOMECAR_RED_DOT_REFRESH_INTERVAL = 5
 
@@ -346,6 +345,10 @@ function HomeFuncUIComponent:releaseGamepadHomeCapture()
 	end
 end
 
+function HomeFuncUIComponent:isGamepadHomeCaptureActive()
+	return pg.game.input:isUsingGamepad() and self.isHomeLTHeld == true and self.vehicleInteractionHidden ~= true and NotNil(self.homeLTBind) and self.homeLTBind.enabled and NotNil(self.transform) and self.transform.gameObject.activeInHierarchy
+end
+
 function HomeFuncUIComponent:setHomeHotKeyContentVisible(content, visible)
 	if content and NotNil(content) then
 		content.gameObject:SetActiveEx(visible)
@@ -380,7 +383,7 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 		kb.actionPath = nil
 
 		function kb.luaTrigger(inputInfo)
-			if self.vehicleInteractionHidden then
+			if not self:isGamepadHomeCaptureActive() then
 				return true
 			end
 
@@ -388,7 +391,7 @@ function HomeFuncUIComponent:initGamepadHotKeys()
 				btn.luaClick()
 			end
 
-			return true
+			return false
 		end
 
 		return kb
@@ -538,15 +541,7 @@ function HomeFuncUIComponent:initRedDot()
 
 		return pg.global.ui.homelandPetManageNew.model:redDot_GetPetBoxCapacityState()
 	end)
-	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.HOMELAND_AREA_MANAGE, self.btnHomeManageUButton, function()
-		local snapshot = HomelandWishStarData.getSnapshot(pg.space or pg.me.space)
-
-		if snapshot.hasBottle and snapshot.isFull then
-			return RedDotConst.RedDotStyle.POINT
-		end
-
-		return RedDotConst.RedDotStyle.NONE
-	end)
+	ClientHomelandUtils.bindAreaManageRedDot(self.btnHomeManageUButton)
 end
 
 function HomeFuncUIComponent:onHomeBookDataChanged()

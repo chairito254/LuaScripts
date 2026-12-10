@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreatePlayer\\Component\\CreatePlayerGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreatePlayer\\Component\\CreatePlayerGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -8,8 +8,8 @@ local GamePadNavigation = require("Utils.GamePadNavigation")
 function CreatePlayerGamePadComponent:findObjects()
 	self.navigation = GamePadNavigation.new(self)
 	self.navigation.AREAS = {
-		AREA_RENAME = 2,
-		AREA_TAG = 1
+		AREA_TAG = 1,
+		AREA_RENAME = 2
 	}
 	self.navigation.MODE_TAG_CHOSE = {
 		[self.navigation.MOVE_DIRECTION.UP] = self.navigation.AREAS.AREA_TAG,

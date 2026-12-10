@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientHomePet.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientHomePet.lua
 
 local class = require("Core.Framework.Class")
 local ClientPuppet = require("Entities.SpaceEntities.ClientPuppet")
@@ -15,6 +15,7 @@ local InteractionConst = require("Common.Const.InteractionConst")
 local ClientPetAccessoryComponent = require("Entities.SpaceEntities.CommonComponent.ClientPetAccessoryComponent")
 local HomelandConfigData = require("Data.homeland_config_data")
 local ClientModelUtils = require("Utils.ClientModelUtils")
+local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local ClientHomePet = class.Class("ClientHomePet", ClientPuppet)
 local HomePetComponents = {
@@ -57,6 +58,22 @@ function ClientHomePet:init(bdict)
 	self.useSimpleTimeScale = true
 
 	return true
+end
+
+function ClientHomePet:onEnterSpace()
+	ClientHomePet.super.onEnterSpace(self)
+
+	if not EnableBotTest then
+		pg.game.home:onHomePetEnterSpace(self)
+	end
+end
+
+function ClientHomePet:onLeaveSpace()
+	if not EnableBotTest then
+		pg.game.home:onHomePetLeaveSpace(self)
+	end
+
+	ClientHomePet.super.onLeaveSpace(self)
 end
 
 function ClientHomePet:getHomelandConfigData()
@@ -125,9 +142,16 @@ function ClientHomePet:getMasterEntityByUid()
 end
 
 function ClientHomePet:getCareerNameFromEnt()
-	local master = self:getMasterEntityByUid()
+	if string.isNilOrEmpty(self.ownerUid) then
+		return nil
+	end
 
-	return master and master.playerName or ""
+	local master = self:getMasterEntityByUid()
+	local name = LuaUIUtils.getPlayerDisplayName(self.ownerUid, master and master.playerName, true)
+
+	if not string.isNilOrEmpty(name) then
+		return name
+	end
 end
 
 return ClientHomePet

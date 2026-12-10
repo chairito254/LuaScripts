@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphSectionNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphSectionNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local NodeFunc = require("Const.DialogueGraphConst").NODE_FUNC_TYPE
@@ -36,7 +36,7 @@ local function buildCameraData(ctx)
 		cameraId = cameraId,
 		cameraBlendInTime = ctx:getInput("dialogsetCameraBlendInTimeVInput", -1),
 		cameraBlendOutTime = ctx:getInput("dialogsetCameraBlendOutTimeVInput", -1),
-		cameraBlendFuction = enumValue(ctx:getInput("dialogsetCameraBlendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2),
+		cameraBlendFunction = enumValue(ctx:getInput("dialogsetCameraBlendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2),
 		cameraOpenDOF = ctx:getInput("dialogsetCameraOpenDOFVInput", false)
 	}
 	local movementType = enumValue(ctx:getInput("dialogsetCameraMovementTypeVInput", 0), DialogueGraphConst.MovementType, 0)
@@ -113,82 +113,192 @@ local function evaluateConditionNode(ctx, nodeId, kind)
 	return ctx:callCmd(NodeFunc.CONDITION_CHECK_STATUS, condition) == true
 end
 
-local function resolveTargetNode(ctx, nodeId, fallbackPort, branch, choicePorts, normalPorts)
-	if nodeId == nil then
-		return
+function DialogueGraphSectionNode.mergeBranchInfo(result, childResult)
+	local choiceNodes = result.choiceNodes
+	local normalPorts = result.normalPorts
+
+	for _, nodeId in ipairs(childResult.choiceNodes) do
+		choiceNodes[#choiceNodes + 1] = nodeId
+	end
+
+	for _, port in ipairs(childResult.normalPorts) do
+		normalPorts[#normalPorts + 1] = port
+	end
+end
+
+function DialogueGraphSectionNode.filterBranchInfo(ctx, result)
+	local choiceNodes = {}
+	local choiceNodeIds = {}
+	local getNodeField = ctx.getNodeField
+
+	for _, nodeId in ipairs(result.choiceNodes) do
+		local dialogueId = asNumber(getNodeField(ctx, nodeId, "dialogueId", 0), 0)
+
+		if dialogueId > 0 and choiceNodeIds[nodeId] ~= true then
+			choiceNodes[#choiceNodes + 1] = nodeId
+			choiceNodeIds[nodeId] = true
+		end
+	end
+
+	result.choiceNodes = choiceNodes
+
+	if next(choiceNodes) ~= nil then
+		result.normalPorts = {}
+
+		return result
+	end
+
+	local normalPorts = {}
+	local normalNodeIds = {}
+
+	for _, port in ipairs(result.normalPorts) do
+		if normalNodeIds[port.targetNodeId] ~= true then
+			normalPorts[#normalPorts + 1] = port
+			normalNodeIds[port.targetNodeId] = true
+		end
+	end
+
+	result.normalPorts = normalPorts
+
+	return result
+end
+
+local function resolveTargetNode(ctx, nodeId, fallbackPort, searchPath)
+	local result = {
+		choiceNodes = {},
+		normalPorts = {}
+	}
+
+	if nodeId == nil or searchPath[nodeId] == true then
+		return result
 	end
 
 	local kind = ctx:getNodeKindByNodeId(nodeId)
 
-	if kind == DialogueGraphNodeConst.DialogueGraphChoiceNode then
-		appendChoice(ctx, nodeId, branch, choicePorts)
-
-		return
+	if kind == nil then
+		return result
 	end
 
-	if kind == DialogueGraphNodeConst.DialogueGraphFlowSplitNode then
+	searchPath[nodeId] = true
+
+	if kind == DialogueGraphNodeConst.DialogueGraphChoiceNode then
+		result.choiceNodes[1] = nodeId
+	elseif kind == DialogueGraphNodeConst.DialogueGraphFlowSplitNode then
 		local portCount = asNumber(ctx:getNodeField(nodeId, "portCount", 0), 0)
+		local getFlowTargets = ctx.getFlowTargetsFromNode
+		local mergeBranchInfo = DialogueGraphSectionNode.mergeBranchInfo
 
 		for index = 0, portCount - 1 do
 			local subPort = tostring(index)
-			local targets = ctx:getFlowTargetsFromNode(nodeId, subPort)
+			local targets = getFlowTargets(ctx, nodeId, subPort)
 			local target = targets and targets[1] or nil
 
 			if target ~= nil then
-				resolveTargetNode(ctx, target.nodeId, {
+				local childResult = resolveTargetNode(ctx, target.nodeId, {
 					nodeId = nodeId,
 					portId = subPort
-				}, branch, choicePorts, normalPorts)
+				}, searchPath)
+
+				mergeBranchInfo(result, childResult)
 			end
 		end
-
-		return
-	end
-
-	if kind == DialogueGraphNodeConst.DialogueGraphConditionNode or kind == DialogueGraphNodeConst.DialogueGraphTriggerConditionNode or kind == DialogueGraphNodeConst.DialogueGraphSwitchBoolNode then
+	elseif kind == DialogueGraphNodeConst.DialogueGraphConditionNode or kind == DialogueGraphNodeConst.DialogueGraphTriggerConditionNode or kind == DialogueGraphNodeConst.DialogueGraphSwitchBoolNode then
 		local passed = evaluateConditionNode(ctx, nodeId, kind)
-		local portId = passed and "True" or "False"
+		local portId = passed == true and "True" or "False"
 		local targets = ctx:getFlowTargetsFromNode(nodeId, portId)
 		local target = targets and targets[1] or nil
 
-		if target == nil then
-			return
+		if target ~= nil then
+			local childResult = resolveTargetNode(ctx, target.nodeId, {
+				nodeId = nodeId,
+				portId = portId
+			}, searchPath)
+
+			DialogueGraphSectionNode.mergeBranchInfo(result, childResult)
 		end
-
-		resolveTargetNode(ctx, target.nodeId, {
-			nodeId = nodeId,
-			portId = portId
-		}, branch, choicePorts, normalPorts)
-
-		return
+	else
+		result.normalPorts[1] = {
+			targetNodeId = nodeId,
+			nodeId = fallbackPort.nodeId,
+			portId = fallbackPort.portId
+		}
 	end
 
-	normalPorts[#normalPorts + 1] = fallbackPort
+	searchPath[nodeId] = nil
+
+	return DialogueGraphSectionNode.filterBranchInfo(ctx, result)
 end
 
 local function buildBranchInfo(ctx, portCount)
 	local branch = {}
-	local normalPorts = {}
 	local choicePorts = {}
-	local hasChoice = false
+	local result = {
+		choiceNodes = {},
+		normalPorts = {}
+	}
+	local searchPath = {}
 	local sectionNodeId = ctx:nodeId()
+	local getFlowTargets = ctx.getFlowTargets
+	local mergeBranchInfo = DialogueGraphSectionNode.mergeBranchInfo
 
 	for index = 0, portCount - 1 do
 		local portId = tostring(index)
-		local targets = ctx:getFlowTargets(portId)
+		local targets = getFlowTargets(ctx, portId)
 		local target = targets and targets[1] or nil
 
 		if target ~= nil then
-			resolveTargetNode(ctx, target.nodeId, {
+			local childResult = resolveTargetNode(ctx, target.nodeId, {
 				nodeId = sectionNodeId,
 				portId = portId
-			}, branch, choicePorts, normalPorts)
+			}, searchPath)
+
+			mergeBranchInfo(result, childResult)
 		end
 	end
 
-	hasChoice = #choicePorts > 0
+	result = DialogueGraphSectionNode.filterBranchInfo(ctx, result)
 
-	return hasChoice, branch, normalPorts, choicePorts
+	for _, nodeId in ipairs(result.choiceNodes) do
+		appendChoice(ctx, nodeId, branch, choicePorts)
+	end
+
+	return next(choicePorts) ~= nil, branch, result.normalPorts, choicePorts
+end
+
+function DialogueGraphSectionNode.completeDialog(ctx, hasChoice, branchId)
+	if ctx:tryConsumeRunToken() ~= true then
+		return
+	end
+
+	if hasChoice == true then
+		local choicePorts = ctx:stateGet("choicePorts", {})
+		local choicePort = choicePorts[asNumber(branchId, 1)]
+
+		if choicePort ~= nil then
+			ctx:triggerNodeFlow(choicePort.nodeId, choicePort.portId)
+		end
+
+		return
+	end
+
+	local normalPorts = ctx:stateGet("normalPorts", {})
+	local triggerNodeFlow = ctx.triggerNodeFlow
+
+	for _, normalPort in ipairs(normalPorts) do
+		triggerNodeFlow(ctx, normalPort.nodeId, normalPort.portId)
+	end
+
+	ctx:triggerFlow("ShowFinOut")
+end
+
+function DialogueGraphSectionNode.onDialogFinished(ctx, hasChoice, branchId)
+	if ctx:isValid() ~= true then
+		return
+	end
+
+	ctx:delayFrame(1, function()
+		DialogueGraphSectionNode.completeDialog(ctx, hasChoice, branchId)
+	end)
 end
 
 local function buildShowDialogParam(ctx, hasChoice)
@@ -196,38 +306,7 @@ local function buildShowDialogParam(ctx, hasChoice)
 	local chatType = asNumber(ctx:getField("chatType", 0), 0)
 
 	function param.callback(branchId, index)
-		if not ctx:isValid() then
-			return
-		end
-
-		local branchIndex = asNumber(branchId, 0) - 1
-
-		ctx:delayFrame(1, function()
-			if not ctx:tryConsumeRunToken() then
-				return
-			end
-
-			if hasChoice then
-				local choicePorts = ctx:stateGet("choicePorts", {})
-				local choicePort = choicePorts[branchIndex + 1]
-
-				if choicePort ~= nil then
-					ctx:triggerNodeFlow(choicePort.nodeId, choicePort.portId)
-				end
-			end
-
-			local normalPorts = ctx:stateGet("normalPorts", {})
-
-			for normalIndex, normalPort in ipairs(normalPorts) do
-				if not hasChoice or normalIndex - 1 ~= branchIndex then
-					ctx:triggerNodeFlow(normalPort.nodeId, normalPort.portId)
-				end
-			end
-
-			if not hasChoice then
-				ctx:triggerFlow("ShowFinOut")
-			end
-		end)
+		DialogueGraphSectionNode.onDialogFinished(ctx, hasChoice, branchId)
 	end
 
 	if chatType > 0 then
@@ -326,6 +405,20 @@ local function buildShowDialogParam(ctx, hasChoice)
 		end
 	end
 
+	param.activePanelAnim = ctx:getField("activePanelAnim", false) == true
+
+	if param.activePanelAnim == true then
+		param.animInName = ctx:getField("animInName", "")
+		param.animOutName = ctx:getField("animOutName", "")
+
+		local animLoopEInvoke = ctx:getField("animLoopEInvoke", nil)
+		local animLoopEInvokeNumber = tonumber(animLoopEInvoke)
+
+		if animLoopEInvokeNumber == nil or animLoopEInvokeNumber >= 0 then
+			param.animLoopEInvoke = animLoopEInvoke
+		end
+	end
+
 	return param
 end
 
@@ -335,7 +428,7 @@ function DialogueGraphSectionNode.run(ctx)
 	local portCount = asNumber(ctx:getField("portCount", 1), 1)
 	local hasChoice, branch, normalPorts, choicePorts = buildBranchInfo(ctx, portCount)
 
-	if dialogueId == 0 and chatType ~= 5 and chatType ~= 7 then
+	if dialogueId == 0 and chatType ~= 5 and chatType ~= 7 and chatType ~= 11 then
 		ctx:fail("dialogueId is not configured")
 
 		return

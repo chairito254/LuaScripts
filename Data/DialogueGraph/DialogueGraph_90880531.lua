@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90880531.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90880531.lua
 
 return {
+	dialogueId = 90880531,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 90880531,
 	nodes = {
 		[0] = {
 			kind = 6,

@@ -1,6 +1,6 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\PetResearchDetailV2Model.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\PetResearchDetailV2Model.lua
 
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")

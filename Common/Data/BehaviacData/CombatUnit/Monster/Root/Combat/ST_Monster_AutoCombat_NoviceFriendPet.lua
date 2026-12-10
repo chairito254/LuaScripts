@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NoviceFriendPet.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NoviceFriendPet.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,26 +6,26 @@ local ST_Monster_AutoCombat_NoviceFriendPet = {
 	behavior = {
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NoviceFriendPet",
 		version = 15,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NoviceFriendPet",
 		properties = {},
 		pars = {
 			{
+				const = 0,
 				name = "disToTgtForSkillMon",
 				type = "float",
-				const = 0,
 				value = "0"
 			},
 			{
+				const = 0,
 				name = "goBackDist",
 				type = "float",
-				const = 0,
 				value = "0"
 			},
 			{
+				const = 0,
 				name = "tPlayersPetID",
 				type = "int",
-				const = 0,
 				value = "0"
 			}
 		},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\HairComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\Component\\HairComponent.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -609,7 +609,12 @@ function HairComponent:sortConfig(hairId)
 	end
 
 	if hairPresetKey then
-		local AvatarHairData = require(string.format("Data.Avatar.hair.hair_%s_data", hairPresetKey))
+		local moduleName = string.format("Data.Avatar.hair.hair_%s_data", hairPresetKey)
+		local ok, AvatarHairData = pcall(require, moduleName)
+
+		if not ok then
+			AvatarHairData = nil
+		end
 
 		self.originConfig = {}
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TotemWorship\\TotemWorshipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TotemWorship\\TotemWorshipCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,8 +19,8 @@ local CameraConst = require("GameApp.Camera.CameraConst")
 local ClientConst = require("Const.ClientConst")
 local TotemWorshipCtrl = Class.LightClass("TotemWorshipCtrl", UICtrl)
 local TotemRewardType = {
-	Item = 0,
-	Ability = 1
+	Ability = 1,
+	Item = 0
 }
 
 TotemWorshipCtrl.messages = {
@@ -182,8 +182,8 @@ function TotemWorshipCtrl:getPlayerTotemInfo()
 	local playerTotemInfo = pg.me.totemMap[self.totemId]
 
 	playerTotemInfo = playerTotemInfo or {
-		level = 0,
-		exp = 0
+		exp = 0,
+		level = 0
 	}
 
 	return playerTotemInfo
@@ -194,8 +194,8 @@ function TotemWorshipCtrl:refreshSubmitItemInfo(level, exp)
 	local requireItemId = totemUpgradeInfo.itemId
 	local itemCount = ClientUtils.getItemCountById(requireItemId)
 	local remainCount = totemUpgradeInfo.count - exp
-	local consumeText = self.view.itemConsume:Find("Num"):GetComponent("USDFText")
-	local consumeTitle = self.view.itemConsume:Find("Text"):GetComponent("USDFText")
+	local consumeText = self.view.consumeCountUSDFText
+	local consumeTitle = self.view.consumeTitleUSDFText
 	local objectReference = self.view.submitBtn2:GetComponent("ObjectReference")
 	local submitTitle = objectReference:GetRefValue("txtNameUText")
 
@@ -213,8 +213,8 @@ function TotemWorshipCtrl:refreshSubmitItemInfo(level, exp)
 		self.view.submitBtn2.interactable = true
 	end
 
-	local itemIcon = self.view.itemConsume:Find("Button/Bg"):GetComponent("UImage")
-	local itemButton = self.view.itemConsume:Find("Button"):GetComponent("UButton")
+	local itemIcon = self.view.consumeIconUImage
+	local itemButton = self.view.consumeUButton
 
 	function itemButton.luaPress()
 		if pg.global.ui:checkUIShow(UIConst.UI_ID_COMMON_ITEM_TIP) then
@@ -294,11 +294,11 @@ function TotemWorshipCtrl:refreshLevelInfo(level, exp)
 
 	ClientTextUtils.setText(self.view.levelNum, level)
 
-	local valueText = self.view.progressGroup:Find("ValueText"):GetComponent("USDFText")
+	local valueText = self.view.progressValueUSDFText
 
 	ClientTextUtils.setText(valueText, exp, "/", totemUpgradeInfo.count)
 
-	local progress = self.view.progressGroup:Find("Progress1"):GetComponent("UProgress")
+	local progress = self.view.progressUProgress
 
 	progress.maxValue = 1
 	progress.value = exp / totemUpgradeInfo.count
@@ -335,7 +335,7 @@ function TotemWorshipCtrl:onAddTotemExp(data)
 		self:refreshFullLevelInfo(level)
 	end
 
-	local progress = self.view.progressGroup:Find("Progress1"):GetComponent("UProgress")
+	local progress = self.view.progressUProgress
 
 	self.view.widget:InvokeCallback(CS.XGUI.EInvokeTime.User1)
 

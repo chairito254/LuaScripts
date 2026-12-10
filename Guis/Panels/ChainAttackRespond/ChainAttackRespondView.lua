@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChainAttackRespond\\ChainAttackRespondView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChainAttackRespond\\ChainAttackRespondView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -10,6 +10,7 @@ function ChainAttackRespondView:findObjects()
 	self.clickBtn = objectReference:GetRefValue("clickBtn")
 	self.progressUProgress = objectReference:GetRefValue("progressUProgress")
 	self.keyHotKeyContent = objectReference:GetRefValue("keyHotKeyContent")
+	self.listUList = objectReference:GetRefValue("listUList")
 end
 
 return ChainAttackRespondView

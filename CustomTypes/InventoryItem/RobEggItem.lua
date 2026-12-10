@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\InventoryItem\\RobEggItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\InventoryItem\\RobEggItem.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemData = require("Data.item_data")
+local RobEggEquipMainProp = require("Data.robegg_equip_main_attribute_config_data")
 local RobEggItem = class.LiteClass("RobEggItem", CustomDict)
 local bit = bit
 
@@ -284,6 +285,26 @@ function RobEggItem:forEachAntiqueAffix(cb)
 
 		if affixData then
 			cb(i, affixData.affixId, affixData.score)
+		end
+	end
+end
+
+function RobEggItem:foreachEquipMainAttr(cb)
+	if not cb then
+		return
+	end
+
+	local equipData = self.props[ItemConst.ItemPropertyDef.EquipData]
+
+	if not equipData or not ToBool(equipData.mainAttrId) then
+		return
+	end
+
+	local mainPropCfg = RobEggEquipMainProp[equipData.mainAttrId]
+
+	if mainPropCfg and ToBool(mainPropCfg.effect) then
+		for propName, propValue in pairs(mainPropCfg.effect) do
+			cb(propName, propValue)
 		end
 	end
 end

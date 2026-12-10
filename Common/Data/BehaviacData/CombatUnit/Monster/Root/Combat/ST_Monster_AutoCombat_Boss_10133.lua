@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10133.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10133.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10133 = {
 	behavior = {
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10133",
-		agenttype = "PuppetAgent",
 		version = 96,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
+				const = 0,
+				type = "int",
 				name = "tSkill_ComboAttack",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "ability_11331110",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "ability_11331520",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "ability_11339901",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "float",
 				name = "skillStopDist",
-				const = 0,
-				value = "0",
-				type = "float"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "tPlayer",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "ability_11331410",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "11331410_Count",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
+				const = 0,
+				type = "int",
 				name = "ability_11331200",
-				const = 0,
-				value = "0",
-				type = "int"
+				value = "0"
 			},
 			{
-				name = "ability_11331300",
 				const = 0,
-				value = "0",
-				type = "int"
+				type = "int",
+				name = "ability_11331300",
+				value = "0"
 			}
 		},
 		attachments = {},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VehicleInteration\\VehicleInterationCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VehicleInteration\\VehicleInterationCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -12,6 +12,7 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local Time = require("Core.Common.Time")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local NoticeDef = require("Common.NoticeDef")
+local VehicleUtils = require("Common.Utils.VehicleUtils")
 local SPECIAL_VEHICLE_RIDE_JUMP_ACTION = "special_vehicle_ride_jump"
 
 VehicleInterationCtrl.messages = {
@@ -159,7 +160,7 @@ function VehicleInterationCtrl:showPictures()
 	if self.model.SEAT_ENTITY_TYPE.PET == seatState or self.model.SEAT_ENTITY_TYPE.PLAYER == seatState then
 		local interactionList = self.model:getVehicleSeatInterationList(pg.pawn.seatId)
 
-		if self:isVehicleRideDriver() then
+		if self:isVehicleRideDriver() and self:shouldShowRideJump() then
 			interactionList[#interactionList + 1] = {
 				icon = "$UI_SkillIcon_VehicleJumping.png",
 				actionType = SPECIAL_VEHICLE_RIDE_JUMP_ACTION,
@@ -179,6 +180,16 @@ function VehicleInterationCtrl:isSpecialVehicleRide()
 	end
 
 	return vehicle:getVehicleConfig().specialVehicleRide == true
+end
+
+function VehicleInterationCtrl:shouldShowRideJump()
+	local vehicle = self.info and pg.getEntity(self.info.vehicleId)
+
+	if not vehicle or not vehicle.getVehicleConfig then
+		return false
+	end
+
+	return VehicleUtils.shouldShowRideJump(vehicle:getVehicleConfig())
 end
 
 function VehicleInterationCtrl:isVehicleRideDriver()
@@ -285,7 +296,7 @@ function VehicleInterationCtrl:onSkillClick(data, index)
 	end
 
 	if data.actionType == SPECIAL_VEHICLE_RIDE_JUMP_ACTION then
-		if self:isVehicleRideDriver() then
+		if self:isVehicleRideDriver() and self:shouldShowRideJump() then
 			pg.game.controller:onHandleJump(true)
 		end
 

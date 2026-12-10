@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuidePopupPanel\\GuidePopupPanelCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GuidePopupPanel\\GuidePopupPanelCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local UICtrl = require("Guis.UICtrl")
@@ -139,8 +139,12 @@ end
 function GuidePopupPanelCtrl:refreshGuidePanel(guideStepId)
 	local guideStepData = GuideStepData[guideStepId]
 
-	ClientTextUtils.setText(self.view.titleUText, pg.getLocalizationText(guideStepData.title, true))
-	ClientTextUtils.setText(self.view.txtScrollRect.content, pg.getLocalizationText(guideStepData.msg, true))
+	ClientTextUtils.setText(self.view.titleUText, pg.getLocalizationText(guideStepData.title, {
+		iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+	}))
+	ClientTextUtils.setText(self.view.txtScrollRect.content, pg.getLocalizationText(guideStepData.msg, {
+		iconSuffix = Const.TMP_FONT_RES_SUFFIX.DARK
+	}))
 
 	local isCountDown, countDownTime = self:checkIsCountDown(guideStepData)
 

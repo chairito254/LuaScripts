@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetFavoriteUIProxy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementUtils\\PetFavoriteUIProxy.lua
 
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -6,17 +6,17 @@ local PetHandbookConfigData = require("Data.pet_handbook_config_data")
 
 return function(PetManagementUtils)
 	PetManagementUtils.FavoriteTypes = {
+		HEAL = 3,
+		SUP = 2,
+		DPS = 1,
+		NULL = 0,
 		SHINNY_STAR = 10,
 		HIGH_VALUE = 9,
 		RARE_STAR = 8,
 		LOVE_STAR = 7,
 		FIVE_STAR = 6,
 		ENERGY = 5,
-		BREAK = 4,
-		HEAL = 3,
-		SUP = 2,
-		DPS = 1,
-		NULL = 0
+		BREAK = 4
 	}
 
 	function PetManagementUtils.onClickFavoriteBtn(petId)
@@ -34,13 +34,19 @@ return function(PetManagementUtils)
 	end
 
 	function PetManagementUtils._resetBtnState()
+		local button = PetManagementUtils.btnFavoriteUButton
+
+		if IsNil(button) then
+			return
+		end
+
 		local petInfo = pg.me:getPetInfo(PetManagementUtils.petId)
 
 		if not petInfo then
 			return
 		end
 
-		PetManagementUtils.refreshFavoriteBtn(PetManagementUtils.btnFavoriteUButton, petInfo.favoriteType)
+		PetManagementUtils.refreshFavoriteBtn(button, petInfo.favoriteType)
 	end
 
 	function PetManagementUtils.getPetFavoriteIconUrl(favoriteType)

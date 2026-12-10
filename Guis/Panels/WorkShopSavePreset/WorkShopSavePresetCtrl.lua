@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopSavePreset\\WorkShopSavePresetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopSavePreset\\WorkShopSavePresetCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -83,6 +83,10 @@ function WorkShopSavePresetCtrl:onBtnConfirm()
 
 	local newPresetName = ClientTextUtils.normalizeInputFieldText(self.view.inputField, SysConfigData.playerNameMaxLen)
 
+	if not ClientTextUtils.checkPlainTextInput(newPresetName) then
+		return
+	end
+
 	if string.isNilOrEmpty(newPresetName) then
 		pg.global.showBubbleMessageRaw(pg.getGameString("APPEARANCE_TITLE_PROMPT"))
 
@@ -90,6 +94,10 @@ function WorkShopSavePresetCtrl:onBtnConfirm()
 	end
 
 	pg.me:sensitiveWordsCheck(newPresetName, function(text)
+		if text ~= newPresetName and not ClientTextUtils.checkPlainTextInput(text) then
+			return
+		end
+
 		self:idleAvatar()
 		self.argData.confirmCallback(text)
 		self:dismiss()

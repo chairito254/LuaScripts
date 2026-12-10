@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientInteractComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -412,6 +412,18 @@ function ClientInteractComponent:RPC_SC_PlayAppearanceActionResult(ret, playerNa
 end
 
 function ClientInteractComponent:RPC_SC_NotifyRewardByOtherOpenChest(playerName)
+	if self == pg.me and self.space and self.space.spaceType == Const.SPACE_TYPE_TEAM_PVE_DUNGEON and playerName == self.playerName then
+		local teammateName = self:getCurTeammatePlayerName()
+
+		if teammateName then
+			pg.global.showBubbleMessageRaw(pg.getFormatText(pg.getGameString("SANDBOX_SHARECHEST_HELP_NOTICE"), teammateName))
+		else
+			pg.global.showBubbleMessageRaw(pg.getGameString("SANDBOX_SHARECHEST_HELP_NOTICE"))
+		end
+
+		return
+	end
+
 	local msg = pg.getFormatText(pg.getGameString("SANDBOX_SHARECHEST_NOTICE"), playerName)
 
 	pg.global.showBubbleMessageRaw(msg)

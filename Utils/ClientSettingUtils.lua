@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientSettingUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientSettingUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -12,8 +12,10 @@ local UIConst = require("Const.UIConst")
 local SettingSelectorText = require("Data.setting_selector_text_data")
 local Utils = require("Common.Utils.Utils")
 local SettingConst = require("Const.SettingConst")
+local KeyboardCharacterMapData = require("Data.keyboard_character_map_data")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
+local MessageName = require("Const.MessageName")
 local ClientUtils = require("Utils.ClientUtils")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local KeyboardLayoutAdapter = CS.FunPlus.WorldX.GameApp.Input.KeyboardLayoutAdapter
@@ -601,26 +603,23 @@ ClientSettingUtils.gamepadShowKeyList = {
 	"Bind/FunctionMenu"
 }
 ClientSettingUtils.gamepadShowKeyDefaultPathMap = {
-	["Bind/MoveGamepad"] = "<Gamepad>/leftStick",
-	["Bind/FunctionMenu"] = "<Gamepad>/start",
+	["Bind/OpenChat"] = "<Gamepad>/select",
 	["Bind/Interact"] = "<Gamepad>/buttonNorth",
 	["Bind/MoveCameraGamepad"] = "<Gamepad>/rightStick",
-	["Bind/OpenChat"] = "<Gamepad>/select"
+	["Bind/MoveGamepad"] = "<Gamepad>/leftStick",
+	["Bind/FunctionMenu"] = "<Gamepad>/start"
 }
 ClientSettingUtils.gamepadShowKeyDescMap = {
-	["Bind/MoveGamepad"] = "GAMEPAD_PLAYER_MOVE",
-	["Bind/FunctionMenu"] = "GAMEPAD_OPEN_MENU",
+	["Bind/OpenChat"] = "CONSOLE_BAR_MAP",
 	["Bind/Interact"] = 1424614952,
 	["Bind/MoveCameraGamepad"] = "CONSOLE_BAR_MOVE_CAMERA",
-	["Bind/OpenChat"] = "CONSOLE_BAR_MAP"
+	["Bind/MoveGamepad"] = "GAMEPAD_PLAYER_MOVE",
+	["Bind/FunctionMenu"] = "GAMEPAD_OPEN_MENU"
 }
 ClientSettingUtils.gamepadFixedTextMap = {
-	KeyYLong = "CONSOLE_OPEN_WHEEL"
+	keyYLongUText = "CONSOLE_OPEN_WHEEL"
 }
 ClientSettingUtils.gamepadGenericPathMap = {
-	["Hud/PetManagementButtonFun14"] = "<Gamepad>/dpad/right",
-	["Hud/PetManagementButtonFun13"] = "<Gamepad>/dpad/left",
-	["Hud/PetManagementButtonFun12"] = "<Gamepad>/dpad/down",
 	["Hud/PetManagementButtonFun11"] = "<Gamepad>/dpad/up",
 	["Hud/PetManagementButtonFun10"] = "<Gamepad>/rightShoulder",
 	["Hud/PetManagementButtonFun9"] = "<Gamepad>/leftShoulder",
@@ -650,7 +649,10 @@ ClientSettingUtils.gamepadGenericPathMap = {
 	["<SwitchProControllerHID>/select"] = "<Gamepad>/select",
 	["<DualShockGamepad>/touchpadButton"] = "<Gamepad>/select",
 	["<GXDKGamepad>/select"] = "<Gamepad>/select",
-	["<XInputController>/select"] = "<Gamepad>/select"
+	["<XInputController>/select"] = "<Gamepad>/select",
+	["Hud/PetManagementButtonFun14"] = "<Gamepad>/dpad/right",
+	["Hud/PetManagementButtonFun13"] = "<Gamepad>/dpad/left",
+	["Hud/PetManagementButtonFun12"] = "<Gamepad>/dpad/down"
 }
 
 function ClientSettingUtils.getGamepadGenericPath(path)
@@ -697,8 +699,7 @@ function ClientSettingUtils.getGamepadShowKeyText(actionName, replaceModel)
 	return pg.getLocalizationText(desc)
 end
 
-function ClientSettingUtils.getGamepadTextList(root)
-	local objectReference = root:GetComponent("ObjectReference")
+function ClientSettingUtils.getGamepadTextList(objectReference)
 	local gamepadTextMap = {}
 	local keySelectUText = objectReference:GetRefValue("keySelectUText")
 
@@ -732,8 +733,8 @@ function ClientSettingUtils.getGamepadTextList(root)
 	gamepadTextMap["<Gamepad>/rightStick"] = objectReference:GetRefValue("keyRUText")
 	gamepadTextMap["<Gamepad>/rightStickPress"] = objectReference:GetRefValue("keyRSUText")
 
-	for nodeName in pairs(ClientSettingUtils.gamepadFixedTextMap) do
-		gamepadTextMap[nodeName] = root:Find(nodeName):GetComponent("UBaseText")
+	for refKey in pairs(ClientSettingUtils.gamepadFixedTextMap) do
+		gamepadTextMap[refKey] = objectReference:GetRefValue(refKey)
 	end
 
 	return gamepadTextMap
@@ -835,40 +836,53 @@ ClientSettingUtils.keyboardList = {
 	}
 }
 ClientSettingUtils.key2Index = {
-	backspace = 1,
-	space = 2,
-	tab = 1,
-	leftShift = 1,
-	enter = 2,
-	empty = 1,
-	rightCtrl = 1,
 	capsLock = 1,
 	backslash = 1,
+	empty = 1,
+	leftShift = 1,
+	enter = 2,
+	space = 2,
+	rightCtrl = 1,
+	tab = 1,
+	backspace = 1,
 	ctrl = 1,
 	rightShift = 2
 }
 ClientSettingUtils.keyListColorSort = {
-	White = 4,
 	Purple = 3,
 	Green = 2,
 	Grey = 1,
-	Yellow = 5
+	Yellow = 5,
+	White = 4
 }
 ClientSettingUtils.key2PosIndex = {}
 
 function ClientSettingUtils.getKeyboardKeyList()
 	local keyList = {}
+	local thaiCharacterByControlPath = {}
+	local useThaiKeyboard = pg.game.setting:getKeyboardType() == SettingConst.KeyboardType.Thai
+
+	if useThaiKeyboard then
+		for keyValue, mapping in pairs(KeyboardCharacterMapData) do
+			local controlPath = SettingConst.KeyboardControlPaths[keyValue]
+
+			if controlPath and not string.isNilOrEmpty(mapping.language_12) then
+				thaiCharacterByControlPath[controlPath] = mapping.language_12
+			end
+		end
+	end
 
 	for i, keys in ipairs(ClientSettingUtils.keyboardList) do
 		keyList[i] = {}
 
 		for j, key in ipairs(keys) do
-			local showKey = key == "backquote" and "~" or KeyboardLayoutAdapter.ToDisplayPath(key)
+			local showKeyText = thaiCharacterByControlPath[key] or key == "backquote" and "~" or KeyboardLayoutAdapter.ToDisplayPath(key)
 
 			keyList[i][j] = {
 				isEmpty = true,
 				tIndex = ClientSettingUtils.key2Index[key] or 0,
-				key = showKey
+				key = showKeyText,
+				keyText = showKeyText
 			}
 			ClientSettingUtils.key2PosIndex[key] = {
 				x = i,
@@ -951,13 +965,13 @@ function ClientSettingUtils.tryAddOption(optionData, value)
 end
 
 local FrameGenerationOptionMode = {
-	Four = 4,
-	Three = 3,
-	Two = 2,
 	One = 1,
 	None = 0,
 	Dynamic = 6,
-	Five = 5
+	Five = 5,
+	Four = 4,
+	Three = 3,
+	Two = 2
 }
 
 local function isDynamicFrameGenerationSupported()
@@ -976,7 +990,71 @@ local function isNeuralRenderingSupported()
 	return CS.FunPlus.WorldX.Setting.VideoSetting.CheckNeuralRenderingSupport()
 end
 
+function ClientSettingUtils.isPSSRSupported()
+	local checkSupport = CS.FunPlus.WorldX.Setting.VideoSetting.CheckPSSRSupport
+
+	return checkSupport ~= nil and checkSupport()
+end
+
+function ClientSettingUtils.isQSSRSupported()
+	local checkSupport = CS.FunPlus.WorldX.Setting.VideoSetting.CheckQSSRSupport
+
+	return checkSupport ~= nil and checkSupport()
+end
+
+function ClientSettingUtils.isMetalFXSupported()
+	if UnityPlatform ~= "OSXPlayer" and UnityPlatform ~= "OSXEditor" then
+		return false
+	end
+
+	local checkSupport = CS.FunPlus.WorldX.Setting.VideoSetting.CheckMetalFXSupport
+
+	return checkSupport ~= nil and checkSupport()
+end
+
+function ClientSettingUtils.getDefaultConsoleAntialiasing()
+	local platform = pg.global.platform
+
+	if platform ~= nil and platform:isPS() then
+		if platform:isPS5Pro() then
+			if ClientSettingUtils.isPSSRSupported() then
+				return "PSSR"
+			end
+		elseif ClientSettingUtils.isQSSRSupported() then
+			return "QSSR"
+		end
+	end
+
+	return "FidelityFXSuperResolution"
+end
+
 function ClientSettingUtils.getOptionsData(data)
+	if data.info.funcType == ClientConst.SettingFuncType.GamepadRumbleMode then
+		local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+		local options = {
+			{
+				tIndex = 0,
+				value = modes.RUMBLE,
+				label = pg.getGameString("SETTING_GAMEPAD_RUMBLE_LEGACY")
+			},
+			{
+				tIndex = 0,
+				value = modes.OFF,
+				label = pg.getGameString("SETTING_GAMEPAD_RUMBLE_OFF")
+			}
+		}
+
+		if pg.game.setting:isDualSenseRumbleGamepad() then
+			table.insert(options, 1, {
+				tIndex = 0,
+				value = modes.WWISE,
+				label = pg.getGameString("SETTING_GAMEPAD_RUMBLE_WWISE")
+			})
+		end
+
+		return options
+	end
+
 	local optionDataText = {}
 	local widgetTxt = data.info.widgetTxt or {}
 
@@ -1029,25 +1107,9 @@ function ClientSettingUtils.getOptionsData(data)
 		if insertIndex then
 			table.insert(optionData, insertIndex, {
 				label = 45,
-				value = 45,
-				tIndex = 0
+				tIndex = 0,
+				value = 45
 			})
-		end
-	end
-
-	local qualityRecommend = pg.game.setting:getVideoQualityRecommend()
-
-	if pg.game.setting:isMobileRenderPlatform() and data.info.funcType == ClientConst.SettingFuncType.TargetFramerate and qualityRecommend == Const.VIDEO_QUALITY.LOW then
-		local removeIndex = -1
-
-		for idx, option in ipairs(optionData) do
-			if option.value == 60 then
-				removeIndex = idx
-			end
-		end
-
-		if removeIndex > 0 then
-			table.remove(optionData, removeIndex)
 		end
 	end
 
@@ -1145,7 +1207,152 @@ local function getSettingFuncTypeIndex()
 	return settingFuncTypeIndex
 end
 
+local PS5_FLIGHT_GYRO_WIDGET_TYPES = {
+	flightGyroMode = 1,
+	flightGyroInvertPitch = 1,
+	flightGyroInvertTurn = 1,
+	flightGyroSensitivity = 1
+}
+
+local function flightGyroContains(values, value)
+	if type(values) ~= "table" and type(values) ~= "userdata" then
+		return values == value
+	end
+
+	for _, item in ipairs(values) do
+		if item == value then
+			return true
+		end
+	end
+
+	return false
+end
+
+function ClientSettingUtils.isPS5FlightGyroSetting(info)
+	return info ~= nil and (PS5_FLIGHT_GYRO_WIDGET_TYPES[info.funcType] ~= nil or info.buttonFunc ~= nil and info.buttonFunc[1] == "ps5FlightGyroCalibrate")
+end
+
+function ClientSettingUtils.isPS5FlightGyroPlatformOpen(info)
+	if not ClientSettingUtils.isPS5FlightGyroSetting(info) then
+		return false
+	end
+
+	local platform = CS.UnityEngine.Application.platform
+
+	if platform == CS.UnityEngine.RuntimePlatform.WindowsEditor then
+		if not flightGyroContains(info.realPlatform, 3) then
+			return false
+		end
+
+		if info.platform ~= nil then
+			local consoleLayout = CS.XGUI.EPlatform.Console
+
+			if type(consoleLayout) ~= "number" then
+				consoleLayout = consoleLayout:GetHashCode()
+			end
+
+			if not flightGyroContains(info.platform, consoleLayout) then
+				return false
+			end
+		end
+	elseif platform ~= CS.UnityEngine.RuntimePlatform.PS5 then
+		return false
+	elseif not pg.global or not pg.global.platform or not ClientUtils.checkIsOpenToCurPlatform(info) then
+		return false
+	end
+
+	return true
+end
+
+local function finiteFlightGyroNumber(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+local function validFlightGyroConfig(info, funcType)
+	local widgetType = PS5_FLIGHT_GYRO_WIDGET_TYPES[funcType]
+
+	if not info or info.funcType ~= funcType or not widgetType or info.widgetType ~= widgetType or not ClientSettingUtils.isPS5FlightGyroPlatformOpen(info) then
+		return false
+	end
+
+	local params, defaultValue = info.widgetParam, info.widgetDefaultValue
+
+	if type(params) ~= "table" and type(params) ~= "userdata" then
+		return false
+	end
+
+	local texts = info.widgetTxt
+
+	if type(texts) ~= "table" and type(texts) ~= "userdata" then
+		return false
+	end
+
+	local count = (funcType == "flightGyroSensitivity" or funcType == "flightGyroMode") and 3 or 2
+
+	for i = 1, count do
+		if not finiteFlightGyroNumber(params[i]) or not texts[i] then
+			return false
+		end
+	end
+
+	if params[count + 1] or texts[count + 1] then
+		return false
+	end
+
+	if funcType == "flightGyroSensitivity" then
+		return params[1] > 0 and params[1] < params[2] and params[2] < params[3] and params[3] <= 2 and defaultValue == params[2]
+	end
+
+	return params[1] == 0 and params[2] == 1 and (count == 2 or params[3] == 2) and defaultValue == 0
+end
+
+local flightGyroInfoIds
+
+function ClientSettingUtils.getPS5FlightGyroSetting(funcType)
+	if not PS5_FLIGHT_GYRO_WIDGET_TYPES[funcType] then
+		return nil
+	end
+
+	local list = getSettingFuncTypeIndex()[funcType]
+
+	if not flightGyroInfoIds then
+		flightGyroInfoIds = {}
+
+		for id, info in pairs(SettingFuncListData) do
+			if PS5_FLIGHT_GYRO_WIDGET_TYPES[info.funcType] then
+				flightGyroInfoIds[info] = id
+			end
+		end
+	end
+
+	for _, info in ipairs(list or {}) do
+		local id = flightGyroInfoIds[info]
+
+		if id ~= nil and SettingFuncListData[id] == info and validFlightGyroConfig(info, funcType) then
+			return info
+		end
+	end
+
+	local selected, selectedId
+
+	for id, info in pairs(SettingFuncListData) do
+		if info.funcType == funcType and validFlightGyroConfig(info, funcType) and (selectedId == nil or id < selectedId) then
+			selected, selectedId = info, id
+		end
+	end
+
+	if selected then
+		flightGyroInfoIds[selected] = selectedId
+	end
+
+	return selected
+end
+
 function ClientSettingUtils.getDefaultSettingValue(funcType, funcParam)
+	if funcType == "antialiasing" and pg.global.platform ~= nil and pg.global.platform:isPS() then
+		return ClientSettingUtils.getDefaultConsoleAntialiasing()
+	end
+
 	local list = getSettingFuncTypeIndex()[funcType == nil and NO_FUNC_TYPE or funcType]
 
 	if list == nil then
@@ -1249,6 +1456,139 @@ end
 
 function ClientSettingUtils.set_voiceVol(volume)
 	pg.game.setting:setVolume(AudioConst.VolumeType.Vox, volume)
+end
+
+ClientSettingUtils.MAC_OPTION_SPRITE_NAME = "UI_KeyAlt_PC_Mac"
+ClientSettingUtils.MAC_ALT_SPRITE_NAMES = {
+	"UI_KeyAlt_PC",
+	"UI_KeyAlt_PC_Light",
+	"UI_HUD_PC_Key_LeftAlt",
+	"UI_HUD_PC_Key_LeftAlt_Light",
+	"UI_HUD_PC_Key_RightAlt",
+	"UI_HUD_PC_Key_RightAlt_Light"
+}
+ClientSettingUtils.MAC_ALT_DARK_SPRITE_NAMES = {
+	"UI_KeyAlt_PC_Dark",
+	"UI_HUD_PC_Key_LeftAlt_Dark",
+	"UI_HUD_PC_Key_RightAlt_Dark"
+}
+
+function ClientSettingUtils.findMacOptionSprite(defaultAsset, optionName, altName)
+	local tmp = CS.TMPro
+	local spriteAsset, optionIndex = tmp.TMP_SpriteAsset.SearchForSpriteByHashCode(defaultAsset, tmp.TMP_TextUtilities.GetSimpleHashCode(optionName), true)
+
+	if IsNil(spriteAsset) or optionIndex < 0 then
+		return
+	end
+
+	local option = spriteAsset.spriteCharacterTable[optionIndex]
+	local altIndex = spriteAsset:GetSpriteIndexFromHashcode(tmp.TMP_TextUtilities.GetSimpleHashCode(altName))
+
+	if option.name ~= optionName or altIndex < 0 then
+		return
+	end
+
+	return spriteAsset, option
+end
+
+function ClientSettingUtils.setMacAltSpriteAliases(spriteAsset, option, spriteNames)
+	local tmp = CS.TMPro
+	local characters = spriteAsset.spriteCharacterTable
+	local changed = false
+
+	for _, spriteName in ipairs(spriteNames) do
+		local index = spriteAsset:GetSpriteIndexFromHashcode(tmp.TMP_TextUtilities.GetSimpleHashCode(spriteName))
+		local character
+
+		if index < 0 then
+			character = tmp.TMP_SpriteCharacter()
+			character.name = spriteName
+			character.unicode = 65534
+
+			characters:Add(character)
+		else
+			character = characters[index]
+		end
+
+		if index < 0 or character.glyphIndex ~= option.glyphIndex or character.scale ~= option.scale then
+			character.glyphIndex = option.glyphIndex
+			character.scale = option.scale
+			changed = true
+		end
+	end
+
+	return changed
+end
+
+function ClientSettingUtils.applyMacAltSprites()
+	if UnityPlatform ~= "OSXPlayer" and UnityPlatform ~= "OSXEditor" then
+		return
+	end
+
+	local defaultAsset = CS.TMPro.TMP_Settings.defaultSpriteAsset
+
+	if IsNil(defaultAsset) then
+		return
+	end
+
+	local optionName = ClientSettingUtils.MAC_OPTION_SPRITE_NAME
+	local normalNames = ClientSettingUtils.MAC_ALT_SPRITE_NAMES
+	local darkNames = ClientSettingUtils.MAC_ALT_DARK_SPRITE_NAMES
+	local spriteAsset, option = ClientSettingUtils.findMacOptionSprite(defaultAsset, optionName, normalNames[1])
+
+	if IsNil(spriteAsset) then
+		return
+	end
+
+	local darkAsset, darkOption = ClientSettingUtils.findMacOptionSprite(defaultAsset, optionName .. "_Dark", darkNames[1])
+
+	darkAsset = darkAsset or spriteAsset
+
+	local normalChanged = ClientSettingUtils.setMacAltSpriteAliases(spriteAsset, option, normalNames)
+	local darkChanged = ClientSettingUtils.setMacAltSpriteAliases(darkAsset, darkOption or option, darkNames)
+
+	if darkAsset == spriteAsset then
+		normalChanged = normalChanged or darkChanged
+	elseif darkChanged then
+		darkAsset:UpdateLookupTables()
+	end
+
+	if normalChanged then
+		spriteAsset:UpdateLookupTables()
+	end
+end
+
+function ClientSettingUtils.initKeyboardMapping()
+	local controlPaths = {}
+	local iconNames = {}
+
+	for keyValue, data in pairs(KeyboardCharacterMapData) do
+		local iconName = data.language_12Icon
+		local character = data.language_12
+
+		if not string.isNilOrEmpty(character) or not string.isNilOrEmpty(iconName) then
+			local controlPath = SettingConst.KeyboardControlPaths[keyValue]
+
+			if not controlPath or string.isNilOrEmpty(character) or string.isNilOrEmpty(iconName) then
+				error(string.format("Keyboard character mapping: keyValue=%s requires controlPath, language_12 and language_12Icon", keyValue))
+			end
+
+			controlPaths[#controlPaths + 1] = controlPath
+			iconNames[#iconNames + 1] = iconName
+		end
+	end
+
+	KeyboardLayoutAdapter.ConfigureThaiKeys(controlPaths, iconNames)
+	ClientSettingUtils.applyMacAltSprites()
+end
+
+function ClientSettingUtils.get_keyboardType(optionDatas)
+	return ClientSettingUtils.getCurOptionsIndex(optionDatas, pg.game.setting:getKeyboardType())
+end
+
+function ClientSettingUtils.set_keyboardType(value)
+	pg.game.setting:setKeyboardType(value)
+	facade:SendMessageCommand(MessageName.HOTKEY_UPDATE)
 end
 
 function ClientSettingUtils.get_language(optionDatas)
@@ -1773,6 +2113,42 @@ function ClientSettingUtils.set_neuralRendering(value)
 	pg.game.setting:setNeuralRendering(value)
 end
 
+function ClientSettingUtils.get_neuralRenderingToneStrength()
+	return pg.game.setting:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingToneStrength)
+end
+
+function ClientSettingUtils.set_neuralRenderingToneStrength(value)
+	pg.game.setting:setNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingToneStrength, value)
+end
+
+function ClientSettingUtils.setDefault_neuralRenderingToneStrength()
+	pg.game.setting:resetNeuralRenderingStrengthSetting(ClientConst.SettingFuncType.NeuralRenderingToneStrength)
+end
+
+function ClientSettingUtils.get_neuralRenderingStructureStrength()
+	return pg.game.setting:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingStructureStrength)
+end
+
+function ClientSettingUtils.set_neuralRenderingStructureStrength(value)
+	pg.game.setting:setNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingStructureStrength, value)
+end
+
+function ClientSettingUtils.setDefault_neuralRenderingStructureStrength()
+	pg.game.setting:resetNeuralRenderingStrengthSetting(ClientConst.SettingFuncType.NeuralRenderingStructureStrength)
+end
+
+function ClientSettingUtils.get_neuralRenderingCharacterStrength()
+	return pg.game.setting:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingCharacterStrength)
+end
+
+function ClientSettingUtils.set_neuralRenderingCharacterStrength(value)
+	pg.game.setting:setNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingCharacterStrength, value)
+end
+
+function ClientSettingUtils.setDefault_neuralRenderingCharacterStrength()
+	pg.game.setting:resetNeuralRenderingStrengthSetting(ClientConst.SettingFuncType.NeuralRenderingCharacterStrength)
+end
+
 function ClientSettingUtils.setDefault_vSync()
 	local defaultValue = ClientSettingUtils.getDefaultSettingValue(ClientConst.SettingFuncType.VSync)
 
@@ -1807,6 +2183,68 @@ end
 
 function ClientSettingUtils.set_preset(value)
 	pg.game.setting:setPreset(value)
+end
+
+function ClientSettingUtils.get_flightGyroMode(options)
+	return ClientSettingUtils.getCurOptionsIndex(options, pg.game.setting:getPS5FlightGyroMode())
+end
+
+function ClientSettingUtils.set_flightGyroMode(value)
+	return pg.game.setting:setPS5FlightGyroMode(value)
+end
+
+function ClientSettingUtils.get_flightGyroSensitivity(options)
+	return ClientSettingUtils.getCurOptionsIndex(options, pg.game.setting:getPS5FlightGyroTurnSensitivity())
+end
+
+function ClientSettingUtils.set_flightGyroSensitivity(value)
+	return pg.game.setting:setPS5FlightGyroSensitivity(value)
+end
+
+function ClientSettingUtils.get_flightGyroInvertTurn(options)
+	return ClientSettingUtils.getCurOptionsIndex(options, pg.game.setting:getPS5FlightGyroInvertTurn() and 1 or 0)
+end
+
+function ClientSettingUtils.set_flightGyroInvertTurn(value)
+	return pg.game.setting:setPS5FlightGyroInvertTurn(value)
+end
+
+function ClientSettingUtils.get_flightGyroInvertPitch(options)
+	return ClientSettingUtils.getCurOptionsIndex(options, pg.game.setting:getPS5FlightGyroInvertPitch() and 1 or 0)
+end
+
+function ClientSettingUtils.set_flightGyroInvertPitch(value)
+	return pg.game.setting:setPS5FlightGyroInvertPitch(value)
+end
+
+for funcType in pairs(PS5_FLIGHT_GYRO_WIDGET_TYPES) do
+	local key = funcType
+
+	ClientSettingUtils["setDefault_" .. key] = function()
+		local info = ClientSettingUtils.getPS5FlightGyroSetting(key)
+
+		return info ~= nil and ClientSettingUtils["set_" .. key](info.widgetDefaultValue)
+	end
+end
+
+function ClientSettingUtils.ps5FlightGyroCalibrate()
+	pg.game.setting:requestPS5FlightGyroCalibration(true)
+end
+
+function ClientSettingUtils.setDefault_gamepadRumbleMode()
+	pg.game.setting:setGamepadRumbleMode(pg.game.setting:getDefaultGamepadRumbleMode())
+end
+
+function ClientSettingUtils.get_gamepadRumbleMode(optionDatas)
+	local mode = pg.game.setting:getGamepadRumbleMode()
+
+	if mode ~= nil then
+		return ClientSettingUtils.getCurOptionsIndex(optionDatas, mode)
+	end
+end
+
+function ClientSettingUtils.set_gamepadRumbleMode(mode)
+	return pg.game.setting:setGamepadRumbleMode(mode)
 end
 
 ClientSettingUtils.RatioMap = {
@@ -2573,11 +3011,11 @@ function ClientSettingUtils.openExchangeCodeUI()
 			return true
 		end,
 		extraConfig = {
+			noSensitiveWordsCheck = true,
+			placeHolderUText = "EXCHANGE_CODE_INPUT",
 			characterLimit = 0,
 			hideInputTitle = true,
-			confirmBtnText = "EXCHANGE_CODE_CONFIRM",
-			noSensitiveWordsCheck = true,
-			placeHolderUText = "EXCHANGE_CODE_INPUT"
+			confirmBtnText = "EXCHANGE_CODE_CONFIRM"
 		}
 	})
 end
@@ -2622,7 +3060,7 @@ end
 function ClientSettingUtils.uploadPlayerLog()
 	local ClientLogUploadUtils = require("Utils.ClientLogUploadUtils")
 
-	ClientLogUploadUtils.uploadLog()
+	ClientLogUploadUtils.uploadLog("设置上传")
 end
 
 function ClientSettingUtils.get_isShowResist(optionDatas)

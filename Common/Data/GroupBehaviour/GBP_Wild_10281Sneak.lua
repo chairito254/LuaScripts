@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10281Sneak.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10281Sneak.lua
 
 local data = {
+	CDAfterEnd = 0.1,
 	behavID = "BP_Wild_GroupBehav_10281Sneak",
 	GroupBehavVisionArea = "visionAreaLow",
-	CDAfterEnd = 0.1,
 	roleList = {
 		{
 			roleType = "炽焰兽",

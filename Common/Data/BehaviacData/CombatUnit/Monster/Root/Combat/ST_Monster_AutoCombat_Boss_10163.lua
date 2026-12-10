@@ -1,129 +1,129 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10163.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10163.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10163 = {
 	behavior = {
-		version = 104,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10163",
+		version = 104,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_ComboAttack",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11630400",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631200",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631300",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631301",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631302",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631303",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631400",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631500",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631501",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631600",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11631700",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "float",
 				name = "skillStopDist",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tPlayer",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = false,
-				type = "bool",
 				name = "tMechanismed",
-				value = "false"
+				const = false,
+				value = "false",
+				type = "bool"
 			},
 			{
-				const = 0,
-				type = "int",
 				name = "tSkill_11630430",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				const = 0,
-				type = "float",
 				name = "tBoxDist",
-				value = "0"
+				const = 0,
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "198",
 			class = "Sequence",
+			id = "198",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "152",
 						class = "Assignment",
+						id = "152",
 						properties = {
 							{
 								CastRight = "false"
@@ -145,8 +145,8 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 				},
 				{
 					node = {
-						id = "311",
 						class = "Action",
+						id = "311",
 						properties = {
 							{
 								Method = {
@@ -171,8 +171,8 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 				},
 				{
 					node = {
-						id = "466",
 						class = "Action",
+						id = "466",
 						properties = {
 							{
 								Method = {
@@ -197,8 +197,8 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "DecoratorLoop",
+						id = "3",
 						properties = {
 							{
 								Count = {
@@ -216,336 +216,357 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 						children = {
 							{
 								node = {
-									id = "4",
 									class = "Sequence",
+									id = "531",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "8",
-												class = "Assignment",
-												properties = {
-													{
-														CastRight = "false"
-													},
-													{
-														Opl = {
-															field = "tgt"
-														}
-													},
-													{
-														Opr = {
-															func = "getTarget"
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "5",
-												class = "Condition",
-												properties = {
-													{
-														Operator = "NotEqual"
-													},
-													{
-														Opl = {
-															field = "tgt"
-														}
-													},
-													{
-														Opr = {
-															const = 0
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "6",
-												class = "Assignment",
-												properties = {
-													{
-														CastRight = "false"
-													},
-													{
-														Opl = {
-															field = "distToTgt"
-														}
-													},
-													{
-														Opr = {
-															func = "getDistByTgt",
-															params = {
-																{
-																	field = "tgt"
-																},
-																{
-																	const = false
-																},
-																{
-																	const = false
-																},
-																{
-																	const = 0
-																}
-															}
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "7",
-												class = "Assignment",
-												properties = {
-													{
-														CastRight = "false"
-													},
-													{
-														Opl = {
-															field = "distToTgtForSkill"
-														}
-													},
-													{
-														Opr = {
-															func = "getDistByTgt",
-															params = {
-																{
-																	field = "tgt"
-																},
-																{
-																	const = false
-																},
-																{
-																	const = true
-																},
-																{
-																	const = 0
-																}
-															}
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "251",
-												class = "Assignment",
-												properties = {
-													{
-														CastRight = "false"
-													},
-													{
-														Opl = {
-															field = "tPlayer"
-														}
-													},
-													{
-														Opr = {
-															func = "getAuthorityPlayer"
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "526",
-												class = "Assignment",
-												properties = {
-													{
-														CastRight = "false"
-													},
-													{
-														Opl = {
-															field = "tBoxDist"
-														}
-													},
-													{
-														Opr = {
-															func = "getDistByTgt",
-															params = {
-																{
-																	field = "tgt"
-																},
-																{
-																	const = false
-																},
-																{
-																	const = false
-																},
-																{
-																	const = 0
-																}
-															}
-														}
-													}
-												},
-												attachments = {},
-												children = {}
-											}
-										},
-										{
-											node = {
-												id = "256",
-												class = "IfElse",
+												class = "Selector",
+												id = "528",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "301",
-															class = "And",
-															properties = {},
-															attachments = {},
-															children = {
+															class = "Action",
+															id = "527",
+															properties = {
 																{
-																	node = {
-																		id = "506",
-																		class = "Condition",
-																		properties = {
+																	Method = {
+																		func = "castSkill",
+																		params = {
 																			{
-																				Operator = "Equal"
+																				const = 0
 																			},
 																			{
-																				Opl = {
-																					func = "checkTargetHasBuffById",
-																					params = {
-																						{
-																							field = "tgt"
-																						},
-																						{
-																							const = 91163042
-																						},
-																						{
-																							const = 1
-																						}
-																					}
-																				}
+																				const = 11630110
 																			},
 																			{
-																				Opr = {
-																					const = true
-																				}
+																				const = false
+																			},
+																			{
+																				const = 0
+																			},
+																			{
+																				const = true
+																			},
+																			{
+																				const = BaseEnum.CastAbilitySourceType.Normal
 																			}
-																		},
-																		attachments = {},
-																		children = {}
+																		}
 																	}
 																},
 																{
-																	node = {
-																		id = "302",
-																		class = "Condition",
-																		properties = {
-																			{
-																				Operator = "Equal"
-																			},
-																			{
-																				Opl = {
-																					func = "checkCanUseSkill",
-																					params = {
-																						{
-																							field = "tgt"
-																						},
-																						{
-																							const = 11631200
-																						}
-																					}
-																				}
-																			},
-																			{
-																				Opr = {
-																					const = true
-																				}
+																	ResultOption = "BT_INVALID"
+																},
+																{
+																	ResultResumeOption = "BT_NextNode"
+																}
+															},
+															attachments = {
+																{
+																	precondition = true,
+																	class = "Precondition",
+																	effector = false,
+																	transition = false,
+																	id = "651",
+																	properties = {
+																		{
+																			BinaryOperator = "And"
+																		},
+																		{
+																			Operator = "Equal"
+																		},
+																		{
+																			Opl = {
+																				func = "checkIsInSneak"
 																			}
 																		},
-																		attachments = {},
-																		children = {}
+																		{
+																			Opr2 = {
+																				const = true
+																			}
+																		},
+																		{
+																			Phase = "Enter"
+																		}
 																	}
 																}
-															}
+															},
+															children = {}
 														}
 													},
 													{
 														node = {
-															id = "260",
-															class = "Sequence",
+															class = "True",
+															id = "529",
+															properties = {},
+															attachments = {},
+															children = {}
+														}
+													}
+												}
+											}
+										},
+										{
+											node = {
+												class = "Sequence",
+												id = "530",
+												properties = {},
+												attachments = {
+													{
+														precondition = true,
+														class = "Precondition",
+														effector = false,
+														transition = false,
+														id = "705",
+														properties = {
+															{
+																BinaryOperator = "And"
+															},
+															{
+																Operator = "Equal"
+															},
+															{
+																Opl = {
+																	func = "checkIsInSneak"
+																}
+															},
+															{
+																Opr2 = {
+																	const = false
+																}
+															},
+															{
+																Phase = "Enter"
+															}
+														}
+													}
+												},
+												children = {
+													{
+														node = {
+															class = "Assignment",
+															id = "8",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "tgt"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getTarget"
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "Condition",
+															id = "5",
+															properties = {
+																{
+																	Operator = "NotEqual"
+																},
+																{
+																	Opl = {
+																		field = "tgt"
+																	}
+																},
+																{
+																	Opr = {
+																		const = 0
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "Assignment",
+															id = "6",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "distToTgt"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getDistByTgt",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = 0
+																			}
+																		}
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "Assignment",
+															id = "7",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "distToTgtForSkill"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getDistByTgt",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = true
+																			},
+																			{
+																				const = 0
+																			}
+																		}
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "Assignment",
+															id = "251",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "tPlayer"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getAuthorityPlayer"
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "Assignment",
+															id = "526",
+															properties = {
+																{
+																	CastRight = "false"
+																},
+																{
+																	Opl = {
+																		field = "tBoxDist"
+																	}
+																},
+																{
+																	Opr = {
+																		func = "getDistByTgt",
+																		params = {
+																			{
+																				field = "tgt"
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = false
+																			},
+																			{
+																				const = 0
+																			}
+																		}
+																	}
+																}
+															},
+															attachments = {},
+															children = {}
+														}
+													},
+													{
+														node = {
+															class = "IfElse",
+															id = "256",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "296",
-																		class = "Assignment",
-																		properties = {
-																			{
-																				CastRight = "false"
-																			},
-																			{
-																				Opl = {
-																					field = "skillStopDist"
-																				}
-																			},
-																			{
-																				Opr = {
-																					func = "getSkillStopBoxDist",
-																					params = {
-																						{
-																							const = 11631200
-																						}
-																					}
-																				}
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																},
-																{
-																	node = {
-																		id = "294",
-																		class = "IfElse",
+																		class = "And",
+																		id = "301",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "297",
 																					class = "Condition",
+																					id = "506",
 																					properties = {
 																						{
-																							Operator = "LessEqual"
+																							Operator = "Equal"
 																						},
 																						{
 																							Opl = {
-																								func = "getMaxSkillDist",
+																								func = "checkTargetHasBuffById",
 																								params = {
 																									{
-																										const = 11631200
+																										field = "tgt"
+																									},
+																									{
+																										const = 91163042
+																									},
+																									{
+																										const = 1
 																									}
 																								}
 																							}
 																						},
 																						{
 																							Opr = {
-																								field = "distToTgtForSkill"
+																								const = true
 																							}
 																						}
 																					},
@@ -555,32 +576,101 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																			},
 																			{
 																				node = {
-																					id = "295",
-																					class = "Sequence",
+																					class = "Condition",
+																					id = "302",
+																					properties = {
+																						{
+																							Operator = "Equal"
+																						},
+																						{
+																							Opl = {
+																								func = "checkCanUseSkill",
+																								params = {
+																									{
+																										field = "tgt"
+																									},
+																									{
+																										const = 11631200
+																									}
+																								}
+																							}
+																						},
+																						{
+																							Opr = {
+																								const = true
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			}
+																		}
+																	}
+																},
+																{
+																	node = {
+																		class = "Sequence",
+																		id = "260",
+																		properties = {},
+																		attachments = {},
+																		children = {
+																			{
+																				node = {
+																					class = "Assignment",
+																					id = "296",
+																					properties = {
+																						{
+																							CastRight = "false"
+																						},
+																						{
+																							Opl = {
+																								field = "skillStopDist"
+																							}
+																						},
+																						{
+																							Opr = {
+																								func = "getSkillStopBoxDist",
+																								params = {
+																									{
+																										const = 11631200
+																									}
+																								}
+																							}
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "IfElse",
+																					id = "294",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "298",
-																								class = "Assignment",
+																								class = "Condition",
+																								id = "297",
 																								properties = {
 																									{
-																										CastRight = "false"
+																										Operator = "LessEqual"
 																									},
 																									{
 																										Opl = {
-																											field = "skillStopDist"
-																										}
-																									},
-																									{
-																										Opr = {
-																											func = "getSkillStopBoxDist",
+																											func = "getMaxSkillDist",
 																											params = {
 																												{
 																													const = 11631200
 																												}
 																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											field = "distToTgtForSkill"
 																										}
 																									}
 																								},
@@ -590,8 +680,1090 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																						},
 																						{
 																							node = {
-																								id = "299",
+																								class = "Sequence",
+																								id = "295",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "298",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "skillStopDist"
+																													}
+																												},
+																												{
+																													Opr = {
+																														func = "getSkillStopBoxDist",
+																														params = {
+																															{
+																																const = 11631200
+																															}
+																														}
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Action",
+																											id = "299",
+																											properties = {
+																												{
+																													Method = {
+																														func = "moveToTarget",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																field = "skillStopDist"
+																															},
+																															{
+																																const = 5
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = true
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = BaseEnum.MoveUpdateLevel.Once
+																															},
+																															{
+																																const = BaseEnum.PathFindType.Auto
+																															},
+																															{
+																																const = BaseEnum.SpeedRateType.Fast
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeSelf"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Noop",
+																								id = "293",
+																								properties = {},
+																								attachments = {},
+																								children = {}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Action",
+																					id = "261",
+																					properties = {
+																						{
+																							Method = {
+																								func = "castSkill",
+																								params = {
+																									{
+																										field = "tPlayer"
+																									},
+																									{
+																										const = 11631200
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = 0
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = BaseEnum.CastAbilitySourceType.Normal
+																									}
+																								}
+																							}
+																						},
+																						{
+																							ResultOption = "BT_INVALID"
+																						},
+																						{
+																							ResultResumeOption = "BT_ResumeSelf"
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Action",
+																					id = "479",
+																					properties = {
+																						{
+																							Method = {
+																								func = "playAction",
+																								params = {
+																									{
+																										const = "Behav_AlertLoop"
+																									},
+																									{
+																										const = -1
+																									},
+																									{
+																										const = ""
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = 0
+																									},
+																									{
+																										const = BaseEnum.AIAnimationRootMotionType.Default
+																									}
+																								}
+																							}
+																						},
+																						{
+																							ResultOption = "BT_INVALID"
+																						},
+																						{
+																							ResultResumeOption = "BT_ResumeTree"
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Action",
+																					id = "480",
+																					properties = {
+																						{
+																							Method = {
+																								func = "playAction",
+																								params = {
+																									{
+																										const = "Behav_AlertEnd"
+																									},
+																									{
+																										const = -1
+																									},
+																									{
+																										const = ""
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = false
+																									},
+																									{
+																										const = 0
+																									},
+																									{
+																										const = BaseEnum.AIAnimationRootMotionType.Default
+																									}
+																								}
+																							}
+																						},
+																						{
+																							ResultOption = "BT_INVALID"
+																						},
+																						{
+																							ResultResumeOption = "BT_ResumeTree"
+																						}
+																					},
+																					attachments = {},
+																					children = {}
+																				}
+																			}
+																		}
+																	}
+																},
+																{
+																	node = {
+																		class = "Selector",
+																		id = "303",
+																		properties = {},
+																		attachments = {},
+																		children = {
+																			{
+																				node = {
+																					class = "Sequence",
+																					id = "304",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "305",
+																								properties = {
+																									{
+																										Operator = "LessEqual"
+																									},
+																									{
+																										Opl = {
+																											func = "getHpPercent",
+																											params = {
+																												{
+																													field = "selfId"
+																												}
+																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 0.8
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "307",
+																								properties = {
+																									{
+																										Operator = "Equal"
+																									},
+																									{
+																										Opl = {
+																											func = "checkCanUseSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11631400
+																												}
+																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = true
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "IfElse",
+																								id = "308",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											class = "Condition",
+																											id = "309",
+																											properties = {
+																												{
+																													Operator = "GreaterEqual"
+																												},
+																												{
+																													Opl = {
+																														field = "distToTgt"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 8
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Sequence",
+																											id = "313",
+																											properties = {},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														class = "Action",
+																														id = "315",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "castSkill",
+																																	params = {
+																																		{
+																																			field = "tgt"
+																																		},
+																																		{
+																																			const = 11631400
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = 0
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = BaseEnum.CastAbilitySourceType.Normal
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_ResumeTree"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Action",
+																														id = "316",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "castSkill",
+																																	params = {
+																																		{
+																																			field = "tgt"
+																																		},
+																																		{
+																																			const = 11631700
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = 0
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = BaseEnum.CastAbilitySourceType.Normal
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_ResumeTree"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												}
+																											}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Sequence",
+																											id = "310",
+																											properties = {},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														class = "Selector",
+																														id = "320",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	class = "Condition",
+																																	id = "321",
+																																	properties = {
+																																		{
+																																			Operator = "GreaterEqual"
+																																		},
+																																		{
+																																			Opl = {
+																																				func = "getTimerValue",
+																																				params = {
+																																					{
+																																						const = "shieldSys"
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 50
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Condition",
+																																	id = "322",
+																																	properties = {
+																																		{
+																																			Operator = "LessEqual"
+																																		},
+																																		{
+																																			Opl = {
+																																				func = "getTimerValue",
+																																				params = {
+																																					{
+																																						const = "shieldSys"
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				const = 0
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															}
+																														}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Action",
+																														id = "312",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "startTimer",
+																																	params = {
+																																		{
+																																			const = "shieldSys"
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_None"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Action",
+																														id = "318",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "castSkill",
+																																	params = {
+																																		{
+																																			field = "tgt"
+																																		},
+																																		{
+																																			const = 11631400
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = 0
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = BaseEnum.CastAbilitySourceType.Normal
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_ResumeTree"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Action",
+																														id = "319",
+																														properties = {
+																															{
+																																Method = {
+																																	func = "castSkill",
+																																	params = {
+																																		{
+																																			field = "tgt"
+																																		},
+																																		{
+																																			const = 11631700
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = 0
+																																		},
+																																		{
+																																			const = false
+																																		},
+																																		{
+																																			const = BaseEnum.CastAbilitySourceType.Normal
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																ResultOption = "BT_INVALID"
+																															},
+																															{
+																																ResultResumeOption = "BT_ResumeTree"
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												}
+																											}
+																										}
+																									}
+																								}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "Sequence",
+																					id = "438",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "439",
+																								properties = {
+																									{
+																										Operator = "LessEqual"
+																									},
+																									{
+																										Opl = {
+																											func = "getHpPercent",
+																											params = {
+																												{
+																													field = "selfId"
+																												}
+																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 0.5
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "441",
+																								properties = {
+																									{
+																										Operator = "Equal"
+																									},
+																									{
+																										Opl = {
+																											field = "fightCd"
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 0
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "443",
+																								properties = {
+																									{
+																										Operator = "Equal"
+																									},
+																									{
+																										Opl = {
+																											func = "checkCanUseSkill",
+																											params = {
+																												{
+																													field = "tgt"
+																												},
+																												{
+																													const = 11631303
+																												}
+																											}
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = true
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Assignment",
+																								id = "442",
+																								properties = {
+																									{
+																										CastRight = "false"
+																									},
+																									{
+																										Opl = {
+																											field = "fightCd"
+																										}
+																									},
+																									{
+																										Opr = {
+																											const = 1
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
+																								class = "Sequence",
+																								id = "450",
+																								properties = {},
+																								attachments = {},
+																								children = {
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "446",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "skillStopDist"
+																													}
+																												},
+																												{
+																													Opr = {
+																														func = "getSkillStopBoxDist",
+																														params = {
+																															{
+																																const = 11631303
+																															}
+																														}
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "IfElse",
+																											id = "451",
+																											properties = {},
+																											attachments = {},
+																											children = {
+																												{
+																													node = {
+																														class = "Condition",
+																														id = "449",
+																														properties = {
+																															{
+																																Operator = "LessEqual"
+																															},
+																															{
+																																Opl = {
+																																	func = "getMaxSkillDist",
+																																	params = {
+																																		{
+																																			const = 11631303
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																Opr = {
+																																	field = "distToTgtForSkill"
+																																}
+																															}
+																														},
+																														attachments = {},
+																														children = {}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Sequence",
+																														id = "452",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
+																																	class = "Assignment",
+																																	id = "453",
+																																	properties = {
+																																		{
+																																			CastRight = "false"
+																																		},
+																																		{
+																																			Opl = {
+																																				field = "skillStopDist"
+																																			}
+																																		},
+																																		{
+																																			Opr = {
+																																				func = "getSkillStopBoxDist",
+																																				params = {
+																																					{
+																																						const = 11631303
+																																					}
+																																				}
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "Action",
+																																	id = "447",
+																																	properties = {
+																																		{
+																																			Method = {
+																																				func = "moveToTarget",
+																																				params = {
+																																					{
+																																						field = "tgt"
+																																					},
+																																					{
+																																						field = "skillStopDist"
+																																					},
+																																					{
+																																						const = 5
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = false
+																																					},
+																																					{
+																																						const = true
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = BaseEnum.MoveUpdateLevel.Once
+																																					},
+																																					{
+																																						const = BaseEnum.PathFindType.Auto
+																																					},
+																																					{
+																																						const = BaseEnum.SpeedRateType.Fast
+																																					},
+																																					{
+																																						const = 0
+																																					},
+																																					{
+																																						const = false
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			ResultOption = "BT_INVALID"
+																																		},
+																																		{
+																																			ResultResumeOption = "BT_ResumeSelf"
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {}
+																																}
+																															}
+																														}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Noop",
+																														id = "448",
+																														properties = {},
+																														attachments = {},
+																														children = {}
+																													}
+																												}
+																											}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Action",
+																											id = "445",
+																											properties = {
+																												{
+																													Method = {
+																														func = "castSkill",
+																														params = {
+																															{
+																																field = "tgt"
+																															},
+																															{
+																																const = 11631303
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = BaseEnum.CastAbilitySourceType.Normal
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeTree"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Action",
+																											id = "493",
+																											properties = {
+																												{
+																													Method = {
+																														func = "playAction",
+																														params = {
+																															{
+																																const = "Behav_AlertLoop"
+																															},
+																															{
+																																const = -1
+																															},
+																															{
+																																const = ""
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = BaseEnum.AIAnimationRootMotionType.Default
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeTree"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Action",
+																											id = "494",
+																											properties = {
+																												{
+																													Method = {
+																														func = "playAction",
+																														params = {
+																															{
+																																const = "Behav_AlertEnd"
+																															},
+																															{
+																																const = -1
+																															},
+																															{
+																																const = ""
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = false
+																															},
+																															{
+																																const = 0
+																															},
+																															{
+																																const = BaseEnum.AIAnimationRootMotionType.Default
+																															}
+																														}
+																													}
+																												},
+																												{
+																													ResultOption = "BT_INVALID"
+																												},
+																												{
+																													ResultResumeOption = "BT_ResumeTree"
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									}
+																								}
+																							}
+																						}
+																					}
+																				}
+																			},
+																			{
+																				node = {
+																					class = "IfElse",
+																					id = "9",
+																					properties = {},
+																					attachments = {},
+																					children = {
+																						{
+																							node = {
+																								class = "Condition",
+																								id = "10",
+																								properties = {
+																									{
+																										Operator = "GreaterEqual"
+																									},
+																									{
+																										Opl = {
+																											field = "tBoxDist"
+																										}
+																									},
+																									{
+																										Opr = {
+																											field = "maxKeepBoxDist"
+																										}
+																									}
+																								},
+																								attachments = {},
+																								children = {}
+																							}
+																						},
+																						{
+																							node = {
 																								class = "Action",
+																								id = "11",
 																								properties = {
 																									{
 																										Method = {
@@ -601,7 +1773,7 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																													field = "tgt"
 																												},
 																												{
-																													field = "skillStopDist"
+																													field = "bestKeepBoxDist"
 																												},
 																												{
 																													const = 5
@@ -625,7 +1797,7 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																													const = BaseEnum.PathFindType.Auto
 																												},
 																												{
-																													const = BaseEnum.SpeedRateType.Fast
+																													const = BaseEnum.SpeedRateType.Mid
 																												},
 																												{
 																													const = 0
@@ -646,714 +1818,30 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																								attachments = {},
 																								children = {}
 																							}
-																						}
-																					}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "293",
-																					class = "Noop",
-																					properties = {},
-																					attachments = {},
-																					children = {}
-																				}
-																			}
-																		}
-																	}
-																},
-																{
-																	node = {
-																		id = "261",
-																		class = "Action",
-																		properties = {
-																			{
-																				Method = {
-																					func = "castSkill",
-																					params = {
-																						{
-																							field = "tPlayer"
-																						},
-																						{
-																							const = 11631200
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = 0
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = BaseEnum.CastAbilitySourceType.Normal
-																						}
-																					}
-																				}
-																			},
-																			{
-																				ResultOption = "BT_INVALID"
-																			},
-																			{
-																				ResultResumeOption = "BT_ResumeSelf"
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																},
-																{
-																	node = {
-																		id = "479",
-																		class = "Action",
-																		properties = {
-																			{
-																				Method = {
-																					func = "playAction",
-																					params = {
-																						{
-																							const = "Behav_AlertLoop"
-																						},
-																						{
-																							const = -1
-																						},
-																						{
-																							const = ""
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = 0
-																						},
-																						{
-																							const = BaseEnum.AIAnimationRootMotionType.Default
-																						}
-																					}
-																				}
-																			},
-																			{
-																				ResultOption = "BT_INVALID"
-																			},
-																			{
-																				ResultResumeOption = "BT_ResumeTree"
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																},
-																{
-																	node = {
-																		id = "480",
-																		class = "Action",
-																		properties = {
-																			{
-																				Method = {
-																					func = "playAction",
-																					params = {
-																						{
-																							const = "Behav_AlertEnd"
-																						},
-																						{
-																							const = -1
-																						},
-																						{
-																							const = ""
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = false
-																						},
-																						{
-																							const = 0
-																						},
-																						{
-																							const = BaseEnum.AIAnimationRootMotionType.Default
-																						}
-																					}
-																				}
-																			},
-																			{
-																				ResultOption = "BT_INVALID"
-																			},
-																			{
-																				ResultResumeOption = "BT_ResumeTree"
-																			}
-																		},
-																		attachments = {},
-																		children = {}
-																	}
-																}
-															}
-														}
-													},
-													{
-														node = {
-															id = "303",
-															class = "Selector",
-															properties = {},
-															attachments = {},
-															children = {
-																{
-																	node = {
-																		id = "304",
-																		class = "Sequence",
-																		properties = {},
-																		attachments = {},
-																		children = {
-																			{
-																				node = {
-																					id = "305",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "LessEqual"
-																						},
-																						{
-																							Opl = {
-																								func = "getHpPercent",
-																								params = {
-																									{
-																										field = "selfId"
-																									}
-																								}
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = 0.8
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "307",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "Equal"
-																						},
-																						{
-																							Opl = {
-																								func = "checkCanUseSkill",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 11631400
-																									}
-																								}
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = true
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "308",
-																					class = "IfElse",
-																					properties = {},
-																					attachments = {},
-																					children = {
-																						{
-																							node = {
-																								id = "309",
-																								class = "Condition",
-																								properties = {
-																									{
-																										Operator = "GreaterEqual"
-																									},
-																									{
-																										Opl = {
-																											field = "distToTgt"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 8
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
 																						},
 																						{
 																							node = {
-																								id = "313",
 																								class = "Sequence",
+																								id = "458",
 																								properties = {},
 																								attachments = {},
 																								children = {
 																									{
 																										node = {
-																											id = "315",
-																											class = "Action",
+																											class = "Assignment",
+																											id = "454",
 																											properties = {
 																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																field = "tgt"
-																															},
-																															{
-																																const = 11631400
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeTree"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "316",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																field = "tgt"
-																															},
-																															{
-																																const = 11631700
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeTree"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									}
-																								}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "310",
-																								class = "Sequence",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "320",
-																											class = "Selector",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "321",
-																														class = "Condition",
-																														properties = {
-																															{
-																																Operator = "GreaterEqual"
-																															},
-																															{
-																																Opl = {
-																																	func = "getTimerValue",
-																																	params = {
-																																		{
-																																			const = "shieldSys"
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																Opr = {
-																																	const = 50
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "322",
-																														class = "Condition",
-																														properties = {
-																															{
-																																Operator = "LessEqual"
-																															},
-																															{
-																																Opl = {
-																																	func = "getTimerValue",
-																																	params = {
-																																		{
-																																			const = "shieldSys"
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																Opr = {
-																																	const = 0
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "312",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "startTimer",
-																														params = {
-																															{
-																																const = "shieldSys"
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_None"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "318",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																field = "tgt"
-																															},
-																															{
-																																const = 11631400
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeTree"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "319",
-																											class = "Action",
-																											properties = {
-																												{
-																													Method = {
-																														func = "castSkill",
-																														params = {
-																															{
-																																field = "tgt"
-																															},
-																															{
-																																const = 11631700
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = 0
-																															},
-																															{
-																																const = false
-																															},
-																															{
-																																const = BaseEnum.CastAbilitySourceType.Normal
-																															}
-																														}
-																													}
-																												},
-																												{
-																													ResultOption = "BT_INVALID"
-																												},
-																												{
-																													ResultResumeOption = "BT_ResumeTree"
-																												}
-																											},
-																											attachments = {},
-																											children = {}
-																										}
-																									}
-																								}
-																							}
-																						}
-																					}
-																				}
-																			}
-																		}
-																	}
-																},
-																{
-																	node = {
-																		id = "438",
-																		class = "Sequence",
-																		properties = {},
-																		attachments = {},
-																		children = {
-																			{
-																				node = {
-																					id = "439",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "LessEqual"
-																						},
-																						{
-																							Opl = {
-																								func = "getHpPercent",
-																								params = {
-																									{
-																										field = "selfId"
-																									}
-																								}
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = 0.5
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "441",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "Equal"
-																						},
-																						{
-																							Opl = {
-																								field = "fightCd"
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = 0
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "443",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "Equal"
-																						},
-																						{
-																							Opl = {
-																								func = "checkCanUseSkill",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										const = 11631303
-																									}
-																								}
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = true
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "442",
-																					class = "Assignment",
-																					properties = {
-																						{
-																							CastRight = "false"
-																						},
-																						{
-																							Opl = {
-																								field = "fightCd"
-																							}
-																						},
-																						{
-																							Opr = {
-																								const = 1
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "450",
-																					class = "Sequence",
-																					properties = {},
-																					attachments = {},
-																					children = {
-																						{
-																							node = {
-																								id = "446",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "skillStopDist"
-																										}
-																									},
-																									{
-																										Opr = {
-																											func = "getSkillStopBoxDist",
-																											params = {
-																												{
-																													const = 11631303
-																												}
-																											}
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "451",
-																								class = "IfElse",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "449",
-																											class = "Condition",
-																											properties = {
-																												{
-																													Operator = "LessEqual"
+																													CastRight = "false"
 																												},
 																												{
 																													Opl = {
-																														func = "getMaxSkillDist",
-																														params = {
-																															{
-																																const = 11631303
-																															}
-																														}
+																														field = "tSkill_ComboAttack"
 																													}
 																												},
 																												{
 																													Opr = {
-																														field = "distToTgtForSkill"
+																														const = 0
 																													}
 																												}
 																											},
@@ -1363,787 +1851,243 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																									},
 																									{
 																										node = {
-																											id = "452",
-																											class = "Sequence",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "453",
-																														class = "Assignment",
-																														properties = {
-																															{
-																																CastRight = "false"
-																															},
-																															{
-																																Opl = {
-																																	field = "skillStopDist"
-																																}
-																															},
-																															{
-																																Opr = {
-																																	func = "getSkillStopBoxDist",
-																																	params = {
-																																		{
-																																			const = 11631303
-																																		}
-																																	}
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "447",
-																														class = "Action",
-																														properties = {
-																															{
-																																Method = {
-																																	func = "moveToTarget",
-																																	params = {
-																																		{
-																																			field = "tgt"
-																																		},
-																																		{
-																																			field = "skillStopDist"
-																																		},
-																																		{
-																																			const = 5
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = false
-																																		},
-																																		{
-																																			const = true
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = BaseEnum.MoveUpdateLevel.Once
-																																		},
-																																		{
-																																			const = BaseEnum.PathFindType.Auto
-																																		},
-																																		{
-																																			const = BaseEnum.SpeedRateType.Fast
-																																		},
-																																		{
-																																			const = 0
-																																		},
-																																		{
-																																			const = false
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																ResultOption = "BT_INVALID"
-																															},
-																															{
-																																ResultResumeOption = "BT_ResumeSelf"
-																															}
-																														},
-																														attachments = {},
-																														children = {}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "448",
-																											class = "Noop",
-																											properties = {},
-																											attachments = {},
-																											children = {}
-																										}
-																									}
-																								}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "445",
-																								class = "Action",
-																								properties = {
-																									{
-																										Method = {
-																											func = "castSkill",
-																											params = {
-																												{
-																													field = "tgt"
-																												},
-																												{
-																													const = 11631303
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = 0
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = BaseEnum.CastAbilitySourceType.Normal
-																												}
-																											}
-																										}
-																									},
-																									{
-																										ResultOption = "BT_INVALID"
-																									},
-																									{
-																										ResultResumeOption = "BT_ResumeTree"
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "493",
-																								class = "Action",
-																								properties = {
-																									{
-																										Method = {
-																											func = "playAction",
-																											params = {
-																												{
-																													const = "Behav_AlertLoop"
-																												},
-																												{
-																													const = -1
-																												},
-																												{
-																													const = ""
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = 0
-																												},
-																												{
-																													const = BaseEnum.AIAnimationRootMotionType.Default
-																												}
-																											}
-																										}
-																									},
-																									{
-																										ResultOption = "BT_INVALID"
-																									},
-																									{
-																										ResultResumeOption = "BT_ResumeTree"
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "494",
-																								class = "Action",
-																								properties = {
-																									{
-																										Method = {
-																											func = "playAction",
-																											params = {
-																												{
-																													const = "Behav_AlertEnd"
-																												},
-																												{
-																													const = -1
-																												},
-																												{
-																													const = ""
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = false
-																												},
-																												{
-																													const = 0
-																												},
-																												{
-																													const = BaseEnum.AIAnimationRootMotionType.Default
-																												}
-																											}
-																										}
-																									},
-																									{
-																										ResultOption = "BT_INVALID"
-																									},
-																									{
-																										ResultResumeOption = "BT_ResumeTree"
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						}
-																					}
-																				}
-																			}
-																		}
-																	}
-																},
-																{
-																	node = {
-																		id = "9",
-																		class = "IfElse",
-																		properties = {},
-																		attachments = {},
-																		children = {
-																			{
-																				node = {
-																					id = "10",
-																					class = "Condition",
-																					properties = {
-																						{
-																							Operator = "GreaterEqual"
-																						},
-																						{
-																							Opl = {
-																								field = "tBoxDist"
-																							}
-																						},
-																						{
-																							Opr = {
-																								field = "maxKeepBoxDist"
-																							}
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "11",
-																					class = "Action",
-																					properties = {
-																						{
-																							Method = {
-																								func = "moveToTarget",
-																								params = {
-																									{
-																										field = "tgt"
-																									},
-																									{
-																										field = "bestKeepBoxDist"
-																									},
-																									{
-																										const = 5
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = false
-																									},
-																									{
-																										const = true
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = BaseEnum.MoveUpdateLevel.Once
-																									},
-																									{
-																										const = BaseEnum.PathFindType.Auto
-																									},
-																									{
-																										const = BaseEnum.SpeedRateType.Mid
-																									},
-																									{
-																										const = 0
-																									},
-																									{
-																										const = false
-																									}
-																								}
-																							}
-																						},
-																						{
-																							ResultOption = "BT_INVALID"
-																						},
-																						{
-																							ResultResumeOption = "BT_ResumeSelf"
-																						}
-																					},
-																					attachments = {},
-																					children = {}
-																				}
-																			},
-																			{
-																				node = {
-																					id = "458",
-																					class = "Sequence",
-																					properties = {},
-																					attachments = {},
-																					children = {
-																						{
-																							node = {
-																								id = "454",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_ComboAttack"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "457",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11630430"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "455",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631301"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "459",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631302"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "463",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631303"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "461",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631500"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "456",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631501"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "462",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631600"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "460",
-																								class = "Assignment",
-																								properties = {
-																									{
-																										CastRight = "false"
-																									},
-																									{
-																										Opl = {
-																											field = "tSkill_11631700"
-																										}
-																									},
-																									{
-																										Opr = {
-																											const = 0
-																										}
-																									}
-																								},
-																								attachments = {},
-																								children = {}
-																							}
-																						},
-																						{
-																							node = {
-																								id = "12",
-																								class = "Selector",
-																								properties = {},
-																								attachments = {},
-																								children = {
-																									{
-																										node = {
-																											id = "13",
-																											class = "SelectorProbability",
+																											class = "Assignment",
+																											id = "457",
 																											properties = {
 																												{
-																													UntilSuccessOrEnd = false
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11630430"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
 																												}
 																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "455",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631301"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "459",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631302"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "463",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631303"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "461",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631500"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "456",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631501"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "462",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631600"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Assignment",
+																											id = "460",
+																											properties = {
+																												{
+																													CastRight = "false"
+																												},
+																												{
+																													Opl = {
+																														field = "tSkill_11631700"
+																													}
+																												},
+																												{
+																													Opr = {
+																														const = 0
+																													}
+																												}
+																											},
+																											attachments = {},
+																											children = {}
+																										}
+																									},
+																									{
+																										node = {
+																											class = "Selector",
+																											id = "12",
+																											properties = {},
 																											attachments = {},
 																											children = {
 																												{
 																													node = {
-																														id = "15",
-																														class = "DecoratorWeight",
+																														class = "SelectorProbability",
+																														id = "13",
 																														properties = {
 																															{
-																																DecorateWhenChildEnds = "false"
-																															},
-																															{
-																																Weight = {
-																																	field = "attackWeight"
-																																}
+																																UntilSuccessOrEnd = false
 																															}
 																														},
 																														attachments = {},
 																														children = {
 																															{
 																																node = {
-																																	id = "470",
-																																	class = "Sequence",
-																																	properties = {},
+																																	class = "DecoratorWeight",
+																																	id = "15",
+																																	properties = {
+																																		{
+																																			DecorateWhenChildEnds = "false"
+																																		},
+																																		{
+																																			Weight = {
+																																				field = "attackWeight"
+																																			}
+																																		}
+																																	},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "472",
-																																				class = "IfElse",
-																																				properties = {},
-																																				attachments = {},
-																																				children = {
-																																					{
-																																						node = {
-																																							id = "471",
-																																							class = "Condition",
-																																							properties = {
-																																								{
-																																									Operator = "Greater"
-																																								},
-																																								{
-																																									Opl = {
-																																										func = "getHpPercent",
-																																										params = {
-																																											{
-																																												field = "selfId"
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									Opr = {
-																																										const = 0.5
-																																									}
-																																								}
-																																							},
-																																							attachments = {},
-																																							children = {}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "467",
-																																							class = "Selector",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "468",
-																																										class = "Condition",
-																																										properties = {
-																																											{
-																																												Operator = "GreaterEqual"
-																																											},
-																																											{
-																																												Opl = {
-																																													func = "getTimerValue",
-																																													params = {
-																																														{
-																																															const = "fightInterval"
-																																														}
-																																													}
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 1.5
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "469",
-																																										class = "Condition",
-																																										properties = {
-																																											{
-																																												Operator = "LessEqual"
-																																											},
-																																											{
-																																												Opl = {
-																																													func = "getTimerValue",
-																																													params = {
-																																														{
-																																															const = "fightInterval"
-																																														}
-																																													}
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "478",
-																																							class = "True",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {}
-																																						}
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "24",
 																																				class = "Sequence",
+																																				id = "470",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "46",
-																																							class = "Sequence",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "49",
-																																										class = "Compute",
-																																										properties = {
-																																											{
-																																												Operator = "Add"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "sideWalkWeight"
-																																												}
-																																											},
-																																											{
-																																												Opr1 = {
-																																													field = "sideWalkWeight"
-																																												}
-																																											},
-																																											{
-																																												Opr2 = {
-																																													const = 100
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "50",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "attackWeight"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 100
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "323",
 																																							class = "IfElse",
+																																							id = "472",
 																																							properties = {},
 																																							attachments = {},
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "324",
 																																										class = "Condition",
+																																										id = "471",
 																																										properties = {
 																																											{
-																																												Operator = "LessEqual"
+																																												Operator = "Greater"
 																																											},
 																																											{
 																																												Opl = {
@@ -2167,4268 +2111,33 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																								},
 																																								{
 																																									node = {
-																																										id = "353",
-																																										class = "IfElse",
+																																										class = "Selector",
+																																										id = "467",
 																																										properties = {},
 																																										attachments = {},
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "354",
 																																													class = "Condition",
+																																													id = "468",
 																																													properties = {
 																																														{
 																																															Operator = "GreaterEqual"
 																																														},
 																																														{
 																																															Opl = {
-																																																field = "distToTgt"
-																																															}
-																																														},
-																																														{
-																																															Opr = {
-																																																const = 4
-																																															}
-																																														}
-																																													},
-																																													attachments = {},
-																																													children = {}
-																																												}
-																																											},
-																																											{
-																																												node = {
-																																													id = "382",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "386",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "384",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631303
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "383",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631303"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "385",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "393",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "392",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631501
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "395",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631501"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "394",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "388",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "387",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631301
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "389",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631301"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "390",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "432",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "431",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631600
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "433",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631600"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 80
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "430",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "391",
-																																																class = "Compute",
-																																																properties = {
-																																																	{
-																																																		Operator = "Add"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr1 = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr2 = {
-																																																			const = 50
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											},
-																																											{
-																																												node = {
-																																													id = "364",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "366",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "365",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11630430
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "367",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11630430"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "368",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "379",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "378",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631501
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "380",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631501"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 250
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "381",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "370",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "369",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631303
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "371",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631303"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 100
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "372",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "375",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "374",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631600
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "376",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631600"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "377",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "373",
-																																																class = "Compute",
-																																																properties = {
-																																																	{
-																																																		Operator = "Add"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr1 = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr2 = {
-																																																			const = 100
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "187",
-																																										class = "IfElse",
-																																										properties = {},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "186",
-																																													class = "Condition",
-																																													properties = {
-																																														{
-																																															Operator = "GreaterEqual"
-																																														},
-																																														{
-																																															Opl = {
-																																																field = "distToTgt"
-																																															}
-																																														},
-																																														{
-																																															Opr = {
-																																																const = 4
-																																															}
-																																														}
-																																													},
-																																													attachments = {},
-																																													children = {}
-																																												}
-																																											},
-																																											{
-																																												node = {
-																																													id = "190",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "194",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "192",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631302
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "191",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631302"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "202",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "204",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "203",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631301
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "205",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631301"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "206",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "361",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "360",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631500
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "362",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631500"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 100
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "363",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "436",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "435",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631600
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "437",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631600"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 80
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "434",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "232",
-																																																class = "Compute",
-																																																properties = {
-																																																	{
-																																																		Operator = "Add"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr1 = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr2 = {
-																																																			const = 50
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											},
-																																											{
-																																												node = {
-																																													id = "200",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "240",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "239",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11630430
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "241",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11630430"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "242",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "236",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "235",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631500
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "237",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631500"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 250
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "238",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "274",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "273",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631302
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "275",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631302"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 100
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "276",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "289",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "288",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "Equal"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "checkCanUseSkill",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								const = 11631600
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = true
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "290",
-																																																			class = "Assignment",
-																																																			properties = {
-																																																				{
-																																																					CastRight = "false"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "tSkill_11631600"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						const = 200
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "291",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "243",
-																																																class = "Compute",
-																																																properties = {
-																																																	{
-																																																		Operator = "Add"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr1 = {
-																																																			field = "tSkill_ComboAttack"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr2 = {
-																																																			const = 100
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "156",
-																																							class = "SelectorProbability",
-																																							properties = {
-																																								{
-																																									UntilSuccessOrEnd = false
-																																								}
-																																							},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "157",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_ComboAttack"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "38",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "159",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "158",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						field = "maxAttackDist"
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "146",
-																																																			class = "Action",
-																																																			properties = {
-																																																				{
-																																																					Method = {
-																																																						func = "moveToTarget",
-																																																						params = {
-																																																							{
-																																																								field = "tgt"
-																																																							},
-																																																							{
-																																																								field = "attackStopBoxDist"
-																																																							},
-																																																							{
-																																																								const = 5
-																																																							},
-																																																							{
-																																																								const = true
-																																																							},
-																																																							{
-																																																								const = false
-																																																							},
-																																																							{
-																																																								const = true
-																																																							},
-																																																							{
-																																																								const = 0
-																																																							},
-																																																							{
-																																																								const = BaseEnum.MoveUpdateLevel.Once
-																																																							},
-																																																							{
-																																																								const = BaseEnum.PathFindType.Auto
-																																																							},
-																																																							{
-																																																								const = BaseEnum.SpeedRateType.Fast
-																																																							},
-																																																							{
-																																																								const = 0
-																																																							},
-																																																							{
-																																																								const = false
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					ResultOption = "BT_INVALID"
-																																																				},
-																																																				{
-																																																					ResultResumeOption = "BT_ResumeSelf"
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "160",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "41",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castNormalAtkCombo",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 3
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = 2
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "165",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11630430"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "162",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "169",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11630430
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "153",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "149",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11630430
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "212",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "211",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11630430
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "120",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "154",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "166",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11630430
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "189",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631301"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "183",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "179",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631301
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "184",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "182",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631301
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "215",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "216",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631301
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "180",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "181",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "178",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631301
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "491",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AngryLoop"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "492",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AngryEnd"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "407",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631302"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "405",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "401",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631302
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "406",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "404",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631302
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "408",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "409",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631302
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "402",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "403",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "400",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631302
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "268",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631500"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "265",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "269",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631500
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "266",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "270",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631500
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "267",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "271",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631500
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "263",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "264",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "272",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631500
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "283",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631501"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "280",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "284",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631501
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "281",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "285",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631501
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "282",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "286",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631501
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "278",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "279",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "287",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631501
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "497",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AlertLoop"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "498",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AlertEnd"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "414",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631600"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "411",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "415",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631600
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "412",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "416",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631600
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "413",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "417",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631600
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "418",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "410",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "419",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631600
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "424",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631700"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "421",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "425",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631700
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "422",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "426",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631700
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "423",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "427",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631700
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "428",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "420",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "429",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631700
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "177",
-																																										class = "DecoratorWeight",
-																																										properties = {
-																																											{
-																																												DecorateWhenChildEnds = "false"
-																																											},
-																																											{
-																																												Weight = {
-																																													field = "tSkill_11631303"
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "175",
-																																													class = "Sequence",
-																																													properties = {},
-																																													attachments = {},
-																																													children = {
-																																														{
-																																															node = {
-																																																id = "171",
-																																																class = "Assignment",
-																																																properties = {
-																																																	{
-																																																		CastRight = "false"
-																																																	},
-																																																	{
-																																																		Opl = {
-																																																			field = "skillStopDist"
-																																																		}
-																																																	},
-																																																	{
-																																																		Opr = {
-																																																			func = "getSkillStopBoxDist",
-																																																			params = {
-																																																				{
-																																																					const = 11631303
-																																																				}
-																																																			}
-																																																		}
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "176",
-																																																class = "IfElse",
-																																																properties = {},
-																																																attachments = {},
-																																																children = {
-																																																	{
-																																																		node = {
-																																																			id = "174",
-																																																			class = "Condition",
-																																																			properties = {
-																																																				{
-																																																					Operator = "LessEqual"
-																																																				},
-																																																				{
-																																																					Opl = {
-																																																						func = "getMaxSkillDist",
-																																																						params = {
-																																																							{
-																																																								const = 11631303
-																																																							}
-																																																						}
-																																																					}
-																																																				},
-																																																				{
-																																																					Opr = {
-																																																						field = "distToTgtForSkill"
-																																																					}
-																																																				}
-																																																			},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "213",
-																																																			class = "Sequence",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {
-																																																				{
-																																																					node = {
-																																																						id = "214",
-																																																						class = "Assignment",
-																																																						properties = {
-																																																							{
-																																																								CastRight = "false"
-																																																							},
-																																																							{
-																																																								Opl = {
-																																																									field = "skillStopDist"
-																																																								}
-																																																							},
-																																																							{
-																																																								Opr = {
-																																																									func = "getSkillStopBoxDist",
-																																																									params = {
-																																																										{
-																																																											const = 11631303
-																																																										}
-																																																									}
-																																																								}
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				},
-																																																				{
-																																																					node = {
-																																																						id = "172",
-																																																						class = "Action",
-																																																						properties = {
-																																																							{
-																																																								Method = {
-																																																									func = "moveToTarget",
-																																																									params = {
-																																																										{
-																																																											field = "tgt"
-																																																										},
-																																																										{
-																																																											field = "skillStopDist"
-																																																										},
-																																																										{
-																																																											const = 5
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = false
-																																																										},
-																																																										{
-																																																											const = true
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = BaseEnum.MoveUpdateLevel.Once
-																																																										},
-																																																										{
-																																																											const = BaseEnum.PathFindType.Auto
-																																																										},
-																																																										{
-																																																											const = BaseEnum.SpeedRateType.Fast
-																																																										},
-																																																										{
-																																																											const = 0
-																																																										},
-																																																										{
-																																																											const = false
-																																																										}
-																																																									}
-																																																								}
-																																																							},
-																																																							{
-																																																								ResultOption = "BT_INVALID"
-																																																							},
-																																																							{
-																																																								ResultResumeOption = "BT_ResumeSelf"
-																																																							}
-																																																						},
-																																																						attachments = {},
-																																																						children = {}
-																																																					}
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		node = {
-																																																			id = "173",
-																																																			class = "Noop",
-																																																			properties = {},
-																																																			attachments = {},
-																																																			children = {}
-																																																		}
-																																																	}
-																																																}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "170",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "castSkill",
-																																																			params = {
-																																																				{
-																																																					field = "tgt"
-																																																				},
-																																																				{
-																																																					const = 11631303
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = BaseEnum.CastAbilitySourceType.Normal
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "495",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AlertLoop"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														},
-																																														{
-																																															node = {
-																																																id = "496",
-																																																class = "Action",
-																																																properties = {
-																																																	{
-																																																		Method = {
-																																																			func = "playAction",
-																																																			params = {
-																																																				{
-																																																					const = "Behav_AlertEnd"
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = ""
-																																																				},
-																																																				{
-																																																					const = false
-																																																				},
-																																																				{
-																																																					const = true
-																																																				},
-																																																				{
-																																																					const = 0
-																																																				},
-																																																				{
-																																																					const = BaseEnum.AIAnimationRootMotionType.Default
-																																																				}
-																																																			}
-																																																		}
-																																																	},
-																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeTree"
-																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
-																																															}
-																																														}
-																																													}
-																																												}
-																																											}
-																																										}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "233",
-																																							class = "Sequence",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "155",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_ComboAttack"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "244",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11630430"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "196",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631301"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "277",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631302"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "396",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631303"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "397",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631500"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "197",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631501"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "398",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631600"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "399",
-																																										class = "Assignment",
-																																										properties = {
-																																											{
-																																												CastRight = "false"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "tSkill_11631700"
-																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = 0
-																																												}
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								},
-																																								{
-																																									node = {
-																																										id = "465",
-																																										class = "Action",
-																																										properties = {
-																																											{
-																																												Method = {
-																																													func = "startTimer",
-																																													params = {
-																																														{
-																																															const = "fightInterval"
-																																														}
-																																													}
-																																												}
-																																											},
-																																											{
-																																												ResultOption = "BT_INVALID"
-																																											},
-																																											{
-																																												ResultResumeOption = "BT_None"
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					}
-																																				}
-																																			}
-																																		}
-																																	}
-																																}
-																															}
-																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "17",
-																														class = "DecoratorWeight",
-																														properties = {
-																															{
-																																DecorateWhenChildEnds = "false"
-																															},
-																															{
-																																Weight = {
-																																	field = "sideWalkWeight"
-																																}
-																															}
-																														},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "16",
-																																	class = "False",
-																																	properties = {},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															}
-																														}
-																													}
-																												}
-																											}
-																										}
-																									},
-																									{
-																										node = {
-																											id = "53",
-																											class = "Sequence",
-																											properties = {},
-																											attachments = {},
-																											children = {
-																												{
-																													node = {
-																														id = "59",
-																														class = "Sequence",
-																														properties = {},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "60",
-																																	class = "Compute",
-																																	properties = {
-																																		{
-																																			Operator = "Add"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "attackWeight"
-																																			}
-																																		},
-																																		{
-																																			Opr1 = {
-																																				field = "attackWeight"
-																																			}
-																																		},
-																																		{
-																																			Opr2 = {
-																																				const = 50
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "61",
-																																	class = "Assignment",
-																																	properties = {
-																																		{
-																																			CastRight = "false"
-																																		},
-																																		{
-																																			Opl = {
-																																				field = "sideWalkWeight"
-																																			}
-																																		},
-																																		{
-																																			Opr = {
-																																				const = 0
-																																			}
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {}
-																																}
-																															}
-																														}
-																													}
-																												},
-																												{
-																													node = {
-																														id = "217",
-																														class = "IfElse",
-																														properties = {},
-																														attachments = {},
-																														children = {
-																															{
-																																node = {
-																																	id = "228",
-																																	class = "And",
-																																	properties = {},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "74",
-																																				class = "Condition",
-																																				properties = {
-																																					{
-																																						Operator = "LessEqual"
-																																					},
-																																					{
-																																						Opl = {
-																																							field = "distToTgt"
-																																						}
-																																					},
-																																					{
-																																						Opr = {
-																																							field = "minAttackDist"
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "75",
-																																				class = "Condition",
-																																				properties = {
-																																					{
-																																						Operator = "Equal"
-																																					},
-																																					{
-																																						Opl = {
-																																							func = "isGoBackCd"
-																																						}
-																																					},
-																																					{
-																																						Opr = {
-																																							const = false
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {}
-																																			}
-																																		}
-																																	}
-																																}
-																															},
-																															{
-																																node = {
-																																	id = "218",
-																																	class = "SelectorProbability",
-																																	properties = {
-																																		{
-																																			UntilSuccessOrEnd = false
-																																		}
-																																	},
-																																	attachments = {},
-																																	children = {
-																																		{
-																																			node = {
-																																				id = "219",
-																																				class = "DecoratorWeight",
-																																				properties = {
-																																					{
-																																						DecorateWhenChildEnds = "false"
-																																					},
-																																					{
-																																						Weight = {
-																																							const = 30
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {
-																																					{
-																																						node = {
-																																							id = "76",
-																																							class = "Selector",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "230",
-																																										class = "Sequence",
-																																										properties = {},
-																																										attachments = {},
-																																										children = {
-																																											{
-																																												node = {
-																																													id = "78",
-																																													class = "Action",
-																																													properties = {
-																																														{
-																																															Method = {
-																																																func = "jumpBackByLinkAngle",
+																																																func = "getTimerValue",
 																																																params = {
 																																																	{
-																																																		field = "tgt"
-																																																	},
-																																																	{
-																																																		const = 0
-																																																	},
-																																																	{
-																																																		field = "attackStopBoxDist"
-																																																	},
-																																																	{
-																																																		const = BaseEnum.RootMotionSyncPointEnum.AICustomPoint1
-																																																	},
-																																																	{
-																																																		const = false
-																																																	},
-																																																	{
-																																																		const = 0
+																																																		const = "fightInterval"
 																																																	}
 																																																}
 																																															}
 																																														},
 																																														{
-																																															ResultOption = "BT_INVALID"
-																																														},
-																																														{
-																																															ResultResumeOption = "BT_ResumeSelf"
+																																															Opr = {
+																																																const = 1.5
+																																															}
 																																														}
 																																													},
 																																													attachments = {},
@@ -6437,8 +2146,65 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "234",
+																																													class = "Condition",
+																																													id = "469",
+																																													properties = {
+																																														{
+																																															Operator = "LessEqual"
+																																														},
+																																														{
+																																															Opl = {
+																																																func = "getTimerValue",
+																																																params = {
+																																																	{
+																																																		const = "fightInterval"
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "True",
+																																										id = "478",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Sequence",
+																																							id = "24",
+																																							properties = {},
+																																							attachments = {},
+																																							children = {
+																																								{
+																																									node = {
+																																										class = "Sequence",
+																																										id = "46",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {
+																																											{
+																																												node = {
 																																													class = "Compute",
+																																													id = "49",
 																																													properties = {
 																																														{
 																																															Operator = "Add"
@@ -6462,101 +2228,1461 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																													attachments = {},
 																																													children = {}
 																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "50",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "attackWeight"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 100
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
 																																											}
 																																										}
 																																									}
 																																								},
 																																								{
 																																									node = {
-																																										id = "80",
-																																										class = "Action",
-																																										properties = {
+																																										class = "IfElse",
+																																										id = "323",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {
 																																											{
-																																												Method = {
-																																													func = "runBack",
-																																													params = {
+																																												node = {
+																																													class = "Condition",
+																																													id = "324",
+																																													properties = {
 																																														{
-																																															field = "tgt"
+																																															Operator = "LessEqual"
 																																														},
 																																														{
-																																															field = "attackStopBoxDist"
+																																															Opl = {
+																																																func = "getHpPercent",
+																																																params = {
+																																																	{
+																																																		field = "selfId"
+																																																	}
+																																																}
+																																															}
 																																														},
 																																														{
-																																															const = 2
+																																															Opr = {
+																																																const = 0.5
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "IfElse",
+																																													id = "353",
+																																													properties = {},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Condition",
+																																																id = "354",
+																																																properties = {
+																																																	{
+																																																		Operator = "GreaterEqual"
+																																																	},
+																																																	{
+																																																		Opl = {
+																																																			field = "distToTgt"
+																																																		}
+																																																	},
+																																																	{
+																																																		Opr = {
+																																																			const = 4
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {}
+																																															}
 																																														},
 																																														{
-																																															const = 0.5
+																																															node = {
+																																																class = "Sequence",
+																																																id = "382",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "386",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "384",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631303
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "383",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631303"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "385",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "393",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "392",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631501
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "395",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631501"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "394",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "388",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "387",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631301
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "389",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631301"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "390",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "432",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "431",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631600
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "433",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631600"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 80
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "430",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Compute",
+																																																			id = "391",
+																																																			properties = {
+																																																				{
+																																																					Operator = "Add"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr1 = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr2 = {
+																																																						const = 50
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "364",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "366",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "365",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11630430
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "367",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11630430"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "368",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "379",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "378",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631501
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "380",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631501"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 250
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "381",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "370",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "369",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631303
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "371",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631303"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 100
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "372",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "375",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "374",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631600
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "376",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631600"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "377",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Compute",
+																																																			id = "373",
+																																																			properties = {
+																																																				{
+																																																					Operator = "Add"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr1 = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr2 = {
+																																																						const = 100
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
 																																														}
 																																													}
 																																												}
 																																											},
 																																											{
-																																												ResultOption = "BT_INVALID"
-																																											},
-																																											{
-																																												ResultResumeOption = "BT_ResumeSelf"
-																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
-																																									}
-																																								}
-																																							}
-																																						}
-																																					}
-																																				}
-																																			}
-																																		},
-																																		{
-																																			node = {
-																																				id = "220",
-																																				class = "DecoratorWeight",
-																																				properties = {
-																																					{
-																																						DecorateWhenChildEnds = "false"
-																																					},
-																																					{
-																																						Weight = {
-																																							const = 30
-																																						}
-																																					}
-																																				},
-																																				attachments = {},
-																																				children = {
-																																					{
-																																						node = {
-																																							id = "151",
-																																							class = "Sequence",
-																																							properties = {},
-																																							attachments = {},
-																																							children = {
-																																								{
-																																									node = {
-																																										id = "101",
-																																										class = "Condition",
-																																										properties = {
-																																											{
-																																												Operator = "Equal"
-																																											},
-																																											{
-																																												Opl = {
-																																													field = "canWalkLeftOrRight"
+																																												node = {
+																																													class = "IfElse",
+																																													id = "187",
+																																													properties = {},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Condition",
+																																																id = "186",
+																																																properties = {
+																																																	{
+																																																		Operator = "GreaterEqual"
+																																																	},
+																																																	{
+																																																		Opl = {
+																																																			field = "distToTgt"
+																																																		}
+																																																	},
+																																																	{
+																																																		Opr = {
+																																																			const = 4
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {}
+																																															}
+																																														},
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "190",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "194",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "192",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631302
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "191",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631302"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "202",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "204",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "203",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631301
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "205",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631301"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "206",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "361",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "360",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631500
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "362",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631500"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 100
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "363",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "436",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "435",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631600
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "437",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631600"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 80
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "434",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Compute",
+																																																			id = "232",
+																																																			properties = {
+																																																				{
+																																																					Operator = "Add"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr1 = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr2 = {
+																																																						const = 50
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "200",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "240",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "239",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11630430
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "241",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11630430"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "242",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "236",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "235",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631500
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "237",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631500"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 250
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "238",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "274",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "273",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631302
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "275",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631302"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 100
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "276",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "289",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "288",
+																																																						properties = {
+																																																							{
+																																																								Operator = "Equal"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "checkCanUseSkill",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											const = 11631600
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = true
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Assignment",
+																																																						id = "290",
+																																																						properties = {
+																																																							{
+																																																								CastRight = "false"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "tSkill_11631600"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									const = 200
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "291",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Compute",
+																																																			id = "243",
+																																																			properties = {
+																																																				{
+																																																					Operator = "Add"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr1 = {
+																																																						field = "tSkill_ComboAttack"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr2 = {
+																																																						const = 100
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
 																																												}
-																																											},
-																																											{
-																																												Opr = {
-																																													const = true
-																																												}
 																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
+																																										}
 																																									}
 																																								},
 																																								{
 																																									node = {
-																																										id = "102",
 																																										class = "SelectorProbability",
+																																										id = "156",
 																																										properties = {
 																																											{
 																																												UntilSuccessOrEnd = false
@@ -6566,15 +3692,15 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																										children = {
 																																											{
 																																												node = {
-																																													id = "104",
 																																													class = "DecoratorWeight",
+																																													id = "157",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
 																																														},
 																																														{
 																																															Weight = {
-																																																const = 30
+																																																field = "tSkill_ComboAttack"
 																																															}
 																																														}
 																																													},
@@ -6582,40 +3708,154 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "105",
-																																																class = "Action",
-																																																properties = {
+																																																class = "Sequence",
+																																																id = "38",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
 																																																	{
-																																																		Method = {
-																																																			func = "sideWalk",
-																																																			params = {
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "159",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
 																																																				{
-																																																					field = "tgt"
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "158",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									field = "maxAttackDist"
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
 																																																				},
 																																																				{
-																																																					const = 1.5
+																																																					node = {
+																																																						class = "Action",
+																																																						id = "146",
+																																																						properties = {
+																																																							{
+																																																								Method = {
+																																																									func = "moveToTarget",
+																																																									params = {
+																																																										{
+																																																											field = "tgt"
+																																																										},
+																																																										{
+																																																											field = "attackStopBoxDist"
+																																																										},
+																																																										{
+																																																											const = 5
+																																																										},
+																																																										{
+																																																											const = true
+																																																										},
+																																																										{
+																																																											const = false
+																																																										},
+																																																										{
+																																																											const = true
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = BaseEnum.MoveUpdateLevel.Once
+																																																										},
+																																																										{
+																																																											const = BaseEnum.PathFindType.Auto
+																																																										},
+																																																										{
+																																																											const = BaseEnum.SpeedRateType.Fast
+																																																										},
+																																																										{
+																																																											const = 0
+																																																										},
+																																																										{
+																																																											const = false
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								ResultOption = "BT_INVALID"
+																																																							},
+																																																							{
+																																																								ResultResumeOption = "BT_ResumeSelf"
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
 																																																				},
 																																																				{
-																																																					const = -35
-																																																				},
-																																																				{
-																																																					const = -1
-																																																				},
-																																																				{
-																																																					const = false
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "160",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
 																																																				}
 																																																			}
 																																																		}
 																																																	},
 																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "41",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castNormalAtkCombo",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 3
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = 2
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
 																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
+																																																}
 																																															}
 																																														}
 																																													}
@@ -6623,15 +3863,15 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																											},
 																																											{
 																																												node = {
-																																													id = "108",
 																																													class = "DecoratorWeight",
+																																													id = "165",
 																																													properties = {
 																																														{
 																																															DecorateWhenChildEnds = "false"
 																																														},
 																																														{
 																																															Weight = {
-																																																const = 30
+																																																field = "tSkill_11630430"
 																																															}
 																																														}
 																																													},
@@ -6639,43 +3879,2429 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																													children = {
 																																														{
 																																															node = {
-																																																id = "109",
-																																																class = "Action",
-																																																properties = {
+																																																class = "Sequence",
+																																																id = "162",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
 																																																	{
-																																																		Method = {
-																																																			func = "sideWalk",
-																																																			params = {
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "169",
+																																																			properties = {
 																																																				{
-																																																					field = "tgt"
+																																																					CastRight = "false"
 																																																				},
 																																																				{
-																																																					const = 1.5
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
 																																																				},
 																																																				{
-																																																					const = 35
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11630430
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "153",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "149",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11630430
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
 																																																				},
 																																																				{
-																																																					const = -1
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "212",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "211",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11630430
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "120",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
 																																																				},
 																																																				{
-																																																					const = false
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "154",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
 																																																				}
 																																																			}
 																																																		}
 																																																	},
 																																																	{
-																																																		ResultOption = "BT_INVALID"
-																																																	},
-																																																	{
-																																																		ResultResumeOption = "BT_ResumeSelf"
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "166",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11630430
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
 																																																	}
-																																																},
-																																																attachments = {},
-																																																children = {}
+																																																}
 																																															}
 																																														}
 																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "189",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631301"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "183",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "179",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631301
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "184",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "182",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631301
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "215",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "216",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631301
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "180",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "181",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "178",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631301
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "491",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AngryLoop"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "492",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AngryEnd"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "407",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631302"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "405",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "401",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631302
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "406",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "404",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631302
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "408",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "409",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631302
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "402",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "403",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "400",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631302
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "268",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631500"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "265",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "269",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631500
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "266",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "270",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631500
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "267",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "271",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631500
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "263",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "264",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "272",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631500
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "283",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631501"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "280",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "284",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631501
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "281",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "285",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631501
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "282",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "286",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631501
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "278",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "279",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "287",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631501
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "497",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AlertLoop"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "498",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AlertEnd"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "414",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631600"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "411",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "415",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631600
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "412",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "416",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631600
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "413",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "417",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631600
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "418",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "410",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "419",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631600
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "424",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631700"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "421",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "425",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631700
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "422",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "426",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631700
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "423",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "427",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631700
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "428",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "420",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "429",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631700
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "DecoratorWeight",
+																																													id = "177",
+																																													properties = {
+																																														{
+																																															DecorateWhenChildEnds = "false"
+																																														},
+																																														{
+																																															Weight = {
+																																																field = "tSkill_11631303"
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "Sequence",
+																																																id = "175",
+																																																properties = {},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Assignment",
+																																																			id = "171",
+																																																			properties = {
+																																																				{
+																																																					CastRight = "false"
+																																																				},
+																																																				{
+																																																					Opl = {
+																																																						field = "skillStopDist"
+																																																					}
+																																																				},
+																																																				{
+																																																					Opr = {
+																																																						func = "getSkillStopBoxDist",
+																																																						params = {
+																																																							{
+																																																								const = 11631303
+																																																							}
+																																																						}
+																																																					}
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "IfElse",
+																																																			id = "176",
+																																																			properties = {},
+																																																			attachments = {},
+																																																			children = {
+																																																				{
+																																																					node = {
+																																																						class = "Condition",
+																																																						id = "174",
+																																																						properties = {
+																																																							{
+																																																								Operator = "LessEqual"
+																																																							},
+																																																							{
+																																																								Opl = {
+																																																									func = "getMaxSkillDist",
+																																																									params = {
+																																																										{
+																																																											const = 11631303
+																																																										}
+																																																									}
+																																																								}
+																																																							},
+																																																							{
+																																																								Opr = {
+																																																									field = "distToTgtForSkill"
+																																																								}
+																																																							}
+																																																						},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Sequence",
+																																																						id = "213",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {
+																																																							{
+																																																								node = {
+																																																									class = "Assignment",
+																																																									id = "214",
+																																																									properties = {
+																																																										{
+																																																											CastRight = "false"
+																																																										},
+																																																										{
+																																																											Opl = {
+																																																												field = "skillStopDist"
+																																																											}
+																																																										},
+																																																										{
+																																																											Opr = {
+																																																												func = "getSkillStopBoxDist",
+																																																												params = {
+																																																													{
+																																																														const = 11631303
+																																																													}
+																																																												}
+																																																											}
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							},
+																																																							{
+																																																								node = {
+																																																									class = "Action",
+																																																									id = "172",
+																																																									properties = {
+																																																										{
+																																																											Method = {
+																																																												func = "moveToTarget",
+																																																												params = {
+																																																													{
+																																																														field = "tgt"
+																																																													},
+																																																													{
+																																																														field = "skillStopDist"
+																																																													},
+																																																													{
+																																																														const = 5
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = false
+																																																													},
+																																																													{
+																																																														const = true
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = BaseEnum.MoveUpdateLevel.Once
+																																																													},
+																																																													{
+																																																														const = BaseEnum.PathFindType.Auto
+																																																													},
+																																																													{
+																																																														const = BaseEnum.SpeedRateType.Fast
+																																																													},
+																																																													{
+																																																														const = 0
+																																																													},
+																																																													{
+																																																														const = false
+																																																													}
+																																																												}
+																																																											}
+																																																										},
+																																																										{
+																																																											ResultOption = "BT_INVALID"
+																																																										},
+																																																										{
+																																																											ResultResumeOption = "BT_ResumeSelf"
+																																																										}
+																																																									},
+																																																									attachments = {},
+																																																									children = {}
+																																																								}
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					node = {
+																																																						class = "Noop",
+																																																						id = "173",
+																																																						properties = {},
+																																																						attachments = {},
+																																																						children = {}
+																																																					}
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "170",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "castSkill",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 11631303
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = BaseEnum.CastAbilitySourceType.Normal
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "495",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AlertLoop"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	},
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "496",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "playAction",
+																																																						params = {
+																																																							{
+																																																								const = "Behav_AlertEnd"
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = ""
+																																																							},
+																																																							{
+																																																								const = false
+																																																							},
+																																																							{
+																																																								const = true
+																																																							},
+																																																							{
+																																																								const = 0
+																																																							},
+																																																							{
+																																																								const = BaseEnum.AIAnimationRootMotionType.Default
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeTree"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "Sequence",
+																																										id = "233",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "155",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_ComboAttack"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "244",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11630430"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "196",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631301"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "277",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631302"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "396",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631303"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "397",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631500"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "197",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631501"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "398",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631600"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Assignment",
+																																													id = "399",
+																																													properties = {
+																																														{
+																																															CastRight = "false"
+																																														},
+																																														{
+																																															Opl = {
+																																																field = "tSkill_11631700"
+																																															}
+																																														},
+																																														{
+																																															Opr = {
+																																																const = 0
+																																															}
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											},
+																																											{
+																																												node = {
+																																													class = "Action",
+																																													id = "465",
+																																													properties = {
+																																														{
+																																															Method = {
+																																																func = "startTimer",
+																																																params = {
+																																																	{
+																																																		const = "fightInterval"
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															ResultOption = "BT_INVALID"
+																																														},
+																																														{
+																																															ResultResumeOption = "BT_None"
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
 																																												}
 																																											}
 																																										}
@@ -6692,27 +6318,70 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																															},
 																															{
 																																node = {
-																																	id = "221",
+																																	class = "DecoratorWeight",
+																																	id = "17",
+																																	properties = {
+																																		{
+																																			DecorateWhenChildEnds = "false"
+																																		},
+																																		{
+																																			Weight = {
+																																				field = "sideWalkWeight"
+																																			}
+																																		}
+																																	},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "False",
+																																				id = "16",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															}
+																														}
+																													}
+																												},
+																												{
+																													node = {
+																														class = "Sequence",
+																														id = "53",
+																														properties = {},
+																														attachments = {},
+																														children = {
+																															{
+																																node = {
 																																	class = "Sequence",
+																																	id = "59",
 																																	properties = {},
 																																	attachments = {},
 																																	children = {
 																																		{
 																																			node = {
-																																				id = "222",
-																																				class = "Condition",
+																																				class = "Compute",
+																																				id = "60",
 																																				properties = {
 																																					{
-																																						Operator = "Equal"
+																																						Operator = "Add"
 																																					},
 																																					{
 																																						Opl = {
-																																							field = "canWalkLeftOrRight"
+																																							field = "attackWeight"
 																																						}
 																																					},
 																																					{
-																																						Opr = {
-																																							const = true
+																																						Opr1 = {
+																																							field = "attackWeight"
+																																						}
+																																					},
+																																					{
+																																						Opr2 = {
+																																							const = 50
 																																						}
 																																					}
 																																				},
@@ -6722,8 +6391,97 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "225",
+																																				class = "Assignment",
+																																				id = "61",
+																																				properties = {
+																																					{
+																																						CastRight = "false"
+																																					},
+																																					{
+																																						Opl = {
+																																							field = "sideWalkWeight"
+																																						}
+																																					},
+																																					{
+																																						Opr = {
+																																							const = 0
+																																						}
+																																					}
+																																				},
+																																				attachments = {},
+																																				children = {}
+																																			}
+																																		}
+																																	}
+																																}
+																															},
+																															{
+																																node = {
+																																	class = "IfElse",
+																																	id = "217",
+																																	properties = {},
+																																	attachments = {},
+																																	children = {
+																																		{
+																																			node = {
+																																				class = "And",
+																																				id = "228",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Condition",
+																																							id = "74",
+																																							properties = {
+																																								{
+																																									Operator = "LessEqual"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "distToTgt"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										field = "minAttackDist"
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "Condition",
+																																							id = "75",
+																																							properties = {
+																																								{
+																																									Operator = "Equal"
+																																								},
+																																								{
+																																									Opl = {
+																																										func = "isGoBackCd"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										const = false
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			node = {
 																																				class = "SelectorProbability",
+																																				id = "218",
 																																				properties = {
 																																					{
 																																						UntilSuccessOrEnd = false
@@ -6733,8 +6491,8 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "226",
 																																							class = "DecoratorWeight",
+																																							id = "219",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -6749,40 +6507,126 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "223",
-																																										class = "Action",
-																																										properties = {
+																																										class = "Selector",
+																																										id = "76",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {
 																																											{
-																																												Method = {
-																																													func = "sideWalk",
-																																													params = {
+																																												node = {
+																																													class = "Sequence",
+																																													id = "230",
+																																													properties = {},
+																																													attachments = {},
+																																													children = {
 																																														{
-																																															field = "tgt"
+																																															node = {
+																																																class = "Action",
+																																																id = "78",
+																																																properties = {
+																																																	{
+																																																		Method = {
+																																																			func = "jumpBackByLinkAngle",
+																																																			params = {
+																																																				{
+																																																					field = "tgt"
+																																																				},
+																																																				{
+																																																					const = 0
+																																																				},
+																																																				{
+																																																					field = "attackStopBoxDist"
+																																																				},
+																																																				{
+																																																					const = BaseEnum.RootMotionSyncPointEnum.AICustomPoint1
+																																																				},
+																																																				{
+																																																					const = false
+																																																				},
+																																																				{
+																																																					const = 0
+																																																				}
+																																																			}
+																																																		}
+																																																	},
+																																																	{
+																																																		ResultOption = "BT_INVALID"
+																																																	},
+																																																	{
+																																																		ResultResumeOption = "BT_ResumeSelf"
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {}
+																																															}
 																																														},
 																																														{
-																																															const = 1.5
-																																														},
-																																														{
-																																															const = -35
-																																														},
-																																														{
-																																															const = -1
-																																														},
-																																														{
-																																															const = false
+																																															node = {
+																																																class = "Compute",
+																																																id = "234",
+																																																properties = {
+																																																	{
+																																																		Operator = "Add"
+																																																	},
+																																																	{
+																																																		Opl = {
+																																																			field = "sideWalkWeight"
+																																																		}
+																																																	},
+																																																	{
+																																																		Opr1 = {
+																																																			field = "sideWalkWeight"
+																																																		}
+																																																	},
+																																																	{
+																																																		Opr2 = {
+																																																			const = 100
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {}
+																																															}
 																																														}
 																																													}
 																																												}
 																																											},
 																																											{
-																																												ResultOption = "BT_INVALID"
-																																											},
-																																											{
-																																												ResultResumeOption = "BT_ResumeSelf"
+																																												node = {
+																																													class = "Action",
+																																													id = "80",
+																																													properties = {
+																																														{
+																																															Method = {
+																																																func = "runBack",
+																																																params = {
+																																																	{
+																																																		field = "tgt"
+																																																	},
+																																																	{
+																																																		field = "attackStopBoxDist"
+																																																	},
+																																																	{
+																																																		const = 2
+																																																	},
+																																																	{
+																																																		const = 0.5
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															ResultOption = "BT_INVALID"
+																																														},
+																																														{
+																																															ResultResumeOption = "BT_ResumeSelf"
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
 																																											}
-																																										},
-																																										attachments = {},
-																																										children = {}
+																																										}
 																																									}
 																																								}
 																																							}
@@ -6790,8 +6634,8 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "227",
 																																							class = "DecoratorWeight",
+																																							id = "220",
 																																							properties = {
 																																								{
 																																									DecorateWhenChildEnds = "false"
@@ -6806,40 +6650,324 @@ local ST_Monster_AutoCombat_Boss_10163 = {
 																																							children = {
 																																								{
 																																									node = {
-																																										id = "224",
-																																										class = "Action",
-																																										properties = {
+																																										class = "Sequence",
+																																										id = "151",
+																																										properties = {},
+																																										attachments = {},
+																																										children = {
 																																											{
-																																												Method = {
-																																													func = "sideWalk",
-																																													params = {
+																																												node = {
+																																													class = "Condition",
+																																													id = "101",
+																																													properties = {
 																																														{
-																																															field = "tgt"
+																																															Operator = "Equal"
 																																														},
 																																														{
-																																															const = 1.5
+																																															Opl = {
+																																																field = "canWalkLeftOrRight"
+																																															}
 																																														},
 																																														{
-																																															const = 35
-																																														},
-																																														{
-																																															const = -1
-																																														},
-																																														{
-																																															const = false
+																																															Opr = {
+																																																const = true
+																																															}
 																																														}
-																																													}
+																																													},
+																																													attachments = {},
+																																													children = {}
 																																												}
 																																											},
 																																											{
-																																												ResultOption = "BT_INVALID"
+																																												node = {
+																																													class = "SelectorProbability",
+																																													id = "102",
+																																													properties = {
+																																														{
+																																															UntilSuccessOrEnd = false
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {
+																																														{
+																																															node = {
+																																																class = "DecoratorWeight",
+																																																id = "104",
+																																																properties = {
+																																																	{
+																																																		DecorateWhenChildEnds = "false"
+																																																	},
+																																																	{
+																																																		Weight = {
+																																																			const = 30
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "105",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "sideWalk",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 1.5
+																																																							},
+																																																							{
+																																																								const = -35
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = false
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															node = {
+																																																class = "DecoratorWeight",
+																																																id = "108",
+																																																properties = {
+																																																	{
+																																																		DecorateWhenChildEnds = "false"
+																																																	},
+																																																	{
+																																																		Weight = {
+																																																			const = 30
+																																																		}
+																																																	}
+																																																},
+																																																attachments = {},
+																																																children = {
+																																																	{
+																																																		node = {
+																																																			class = "Action",
+																																																			id = "109",
+																																																			properties = {
+																																																				{
+																																																					Method = {
+																																																						func = "sideWalk",
+																																																						params = {
+																																																							{
+																																																								field = "tgt"
+																																																							},
+																																																							{
+																																																								const = 1.5
+																																																							},
+																																																							{
+																																																								const = 35
+																																																							},
+																																																							{
+																																																								const = -1
+																																																							},
+																																																							{
+																																																								const = false
+																																																							}
+																																																						}
+																																																					}
+																																																				},
+																																																				{
+																																																					ResultOption = "BT_INVALID"
+																																																				},
+																																																				{
+																																																					ResultResumeOption = "BT_ResumeSelf"
+																																																				}
+																																																			},
+																																																			attachments = {},
+																																																			children = {}
+																																																		}
+																																																	}
+																																																}
+																																															}
+																																														}
+																																													}
+																																												}
+																																											}
+																																										}
+																																									}
+																																								}
+																																							}
+																																						}
+																																					}
+																																				}
+																																			}
+																																		},
+																																		{
+																																			node = {
+																																				class = "Sequence",
+																																				id = "221",
+																																				properties = {},
+																																				attachments = {},
+																																				children = {
+																																					{
+																																						node = {
+																																							class = "Condition",
+																																							id = "222",
+																																							properties = {
+																																								{
+																																									Operator = "Equal"
+																																								},
+																																								{
+																																									Opl = {
+																																										field = "canWalkLeftOrRight"
+																																									}
+																																								},
+																																								{
+																																									Opr = {
+																																										const = true
+																																									}
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							class = "SelectorProbability",
+																																							id = "225",
+																																							properties = {
+																																								{
+																																									UntilSuccessOrEnd = false
+																																								}
+																																							},
+																																							attachments = {},
+																																							children = {
+																																								{
+																																									node = {
+																																										class = "DecoratorWeight",
+																																										id = "226",
+																																										properties = {
+																																											{
+																																												DecorateWhenChildEnds = "false"
 																																											},
 																																											{
-																																												ResultResumeOption = "BT_ResumeSelf"
+																																												Weight = {
+																																													const = 30
+																																												}
 																																											}
 																																										},
 																																										attachments = {},
-																																										children = {}
+																																										children = {
+																																											{
+																																												node = {
+																																													class = "Action",
+																																													id = "223",
+																																													properties = {
+																																														{
+																																															Method = {
+																																																func = "sideWalk",
+																																																params = {
+																																																	{
+																																																		field = "tgt"
+																																																	},
+																																																	{
+																																																		const = 1.5
+																																																	},
+																																																	{
+																																																		const = -35
+																																																	},
+																																																	{
+																																																		const = -1
+																																																	},
+																																																	{
+																																																		const = false
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															ResultOption = "BT_INVALID"
+																																														},
+																																														{
+																																															ResultResumeOption = "BT_ResumeSelf"
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											}
+																																										}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										class = "DecoratorWeight",
+																																										id = "227",
+																																										properties = {
+																																											{
+																																												DecorateWhenChildEnds = "false"
+																																											},
+																																											{
+																																												Weight = {
+																																													const = 30
+																																												}
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {
+																																											{
+																																												node = {
+																																													class = "Action",
+																																													id = "224",
+																																													properties = {
+																																														{
+																																															Method = {
+																																																func = "sideWalk",
+																																																params = {
+																																																	{
+																																																		field = "tgt"
+																																																	},
+																																																	{
+																																																		const = 1.5
+																																																	},
+																																																	{
+																																																		const = 35
+																																																	},
+																																																	{
+																																																		const = -1
+																																																	},
+																																																	{
+																																																		const = false
+																																																	}
+																																																}
+																																															}
+																																														},
+																																														{
+																																															ResultOption = "BT_INVALID"
+																																														},
+																																														{
+																																															ResultResumeOption = "BT_ResumeSelf"
+																																														}
+																																													},
+																																													attachments = {},
+																																													children = {}
+																																												}
+																																											}
+																																										}
 																																									}
 																																								}
 																																							}

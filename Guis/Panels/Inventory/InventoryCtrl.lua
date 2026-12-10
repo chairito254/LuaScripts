@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\InventoryCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\InventoryCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local ItemConst = require("Common.Const.ItemConst")
@@ -15,6 +15,8 @@ local HotkeyConst = require("Const.HotkeyConst")
 local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
+local AppearanceVariableData = require("Data.appearance_variable_data")
+local ItemEffectData = require("Data.item_effect_data")
 local PropListComponent = require("Guis.Panels.Inventory.Component.PropListComponent")
 local PropDetailComponent = require("Guis.Panels.Inventory.Component.PropDetailComponent")
 local DecomposeComponent = require("Guis.Panels.Inventory.Component.DecomposeComponent")
@@ -715,7 +717,7 @@ function InventoryCtrl:playItemCdEndGlow(container)
 	end, 0.5)
 end
 
-function InventoryCtrl:playItemCd(container, remain, total, endTs)
+function InventoryCtrl:playItemCd(container, itemId, remain, total, endTs)
 	local countDown = self:getItemCdCountDown(container)
 
 	if not countDown then
@@ -724,7 +726,7 @@ function InventoryCtrl:playItemCd(container, remain, total, endTs)
 
 	local playing = self.playingByContainer[container]
 
-	if playing and math.abs(playing.endTs - endTs) < 1 and math.abs(playing.total - total) < 0.25 and container.gameObject.activeSelf then
+	if playing and playing.itemId == itemId and math.abs(playing.endTs - endTs) < 1 and math.abs(playing.total - total) < 0.25 and container.gameObject.activeSelf then
 		return
 	end
 
@@ -736,7 +738,16 @@ function InventoryCtrl:playItemCd(container, remain, total, endTs)
 		animation.gameObject:SetActiveEx(false)
 	end
 
+	if itemId == AppearanceVariableData.BODY_TRANSFORM_ITEM then
+		function countDown.onGetL10nFormatText()
+			return LuaUIUtils.getCountDownString(math.max(1, endTs - Time.secondCache), UIConst.TimeType.Short, true)
+		end
+	else
+		countDown.onGetL10nFormatText = nil
+	end
+
 	self.playingByContainer[container] = {
+		itemId = itemId,
 		endTs = endTs,
 		total = total
 	}
@@ -776,7 +787,7 @@ function InventoryCtrl:syncItemCd(container, itemId)
 	container:SetActive(true)
 
 	if container:CheckURLLoaded() then
-		self:playItemCd(container, remain, total, endTs)
+		self:playItemCd(container, itemId, remain, total, endTs)
 
 		return
 	end
@@ -838,8 +849,15 @@ function InventoryCtrl:getItemCdEndTs(itemId)
 		return nil
 	end
 
-	local propTs
 	local me = pg.me
+
+	if itemId == AppearanceVariableData.BODY_TRANSFORM_ITEM then
+		local effect = ItemEffectData[itemId]
+
+		return me and me.roleTransformCDEndTime, effect and effect.cd
+	end
+
+	local propTs
 	local cdMap = me and me.itemCanUseTime
 
 	if cdMap then
@@ -856,7 +874,7 @@ function InventoryCtrl:getItemCdEndTs(itemId)
 end
 
 function InventoryCtrl:getItemCdRemain(itemId)
-	local endTs = self:getItemCdEndTs(itemId)
+	local endTs, total = self:getItemCdEndTs(itemId)
 
 	if not endTs then
 		return 0, 0
@@ -868,7 +886,7 @@ function InventoryCtrl:getItemCdRemain(itemId)
 		return 0, 0
 	end
 
-	local total = self.cdTotalByItemId[itemId]
+	total = total or self.cdTotalByItemId[itemId]
 
 	if not total or total < remain then
 		total = remain
@@ -912,7 +930,7 @@ function InventoryCtrl:event_ItemCdChanged(info)
 		self.propInventory:refreshItemCd(itemId)
 	end
 
-	if self.propDetail then
+	if self.propDetail and self.propDetail:checkUIShow() then
 		self.propDetail:refreshUseButtonCd()
 	end
 end

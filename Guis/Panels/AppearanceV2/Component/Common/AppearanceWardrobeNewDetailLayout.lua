@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceWardrobeNewDetailLayout.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceWardrobeNewDetailLayout.lua
 
 local Layout = {}
 
@@ -6,27 +6,30 @@ function Layout.centerDropButton(row, items, width, itemSize, columns)
 	local padding = items:GetPaddings()
 	local gridWidth = columns * itemSize + (columns - 1) * (items.colSpacing or 16)
 	local anchorX = (padding[2] + gridWidth / 2) / math.max(1, width)
-	local drop = row.transform:Find("BtnDrop")
-	local hitWidth = math.min(width, drop:Find("ImgDropDown").rect.width)
+	local refs = row:GetComponent("ObjectReference")
+	local dropDown = refs:GetRefValue("dropDownRectTransform")
+	local dropArrow = refs:GetRefValue("dropArrowRectTransform")
+	local dropRayBox = refs:GetRefValue("dropRayBoxRectTransform")
+	local hitWidth = math.min(width, dropDown.rect.width)
 
-	for _, name in ipairs({
-		"ImgDropDown",
-		"Arrow",
-		"RayBox"
+	for _, rect in ipairs({
+		dropDown,
+		dropArrow,
+		dropRayBox
 	}) do
-		local rect = drop:Find(name)
-
 		rect.anchorMin = CS.UnityEngine.Vector2(anchorX, rect.anchorMin.y)
 		rect.anchorMax = CS.UnityEngine.Vector2(anchorX, rect.anchorMax.y)
 		rect.anchoredPosition = CS.UnityEngine.Vector2(0, rect.anchoredPosition.y)
 
-		if name == "RayBox" then
+		if rect == dropRayBox then
 			rect.sizeDelta = CS.UnityEngine.Vector2(hitWidth, rect.sizeDelta.y)
 		end
 	end
 end
 
 function Layout.content(row, items, width, hasTitle, navigable)
+	local refs = row:GetComponent("ObjectReference")
+
 	row.adaptiveWidth = false
 	row.adaptiveHeight = true
 
@@ -39,18 +42,16 @@ function Layout.content(row, items, width, hasTitle, navigable)
 
 	items:SetSizeX(width)
 
-	for _, name in ipairs({
-		"TxtName",
-		"BtnDrop"
+	for _, widget in ipairs({
+		refs:GetRefValue("txtNameUSDFText"),
+		refs:GetRefValue("btnDropUButton")
 	}) do
-		local widget = row.transform:Find(name):GetComponent("UWidget")
-
 		widget:SetSizeX(width)
 	end
 
-	local line = row.transform:Find("Line"):GetComponent("UWidget")
-	local arrow = line.transform:Find("ImgBtn"):GetComponent("UButton")
-	local ray = line.transform:Find("RayBox"):GetComponent("UWidget")
+	local line = refs:GetRefValue("lineUWidget")
+	local arrow = refs:GetRefValue("lineArrowUButton")
+	local ray = refs:GetRefValue("lineRayBoxUWidget")
 
 	arrow.luaClick = nil
 
@@ -58,7 +59,7 @@ function Layout.content(row, items, width, hasTitle, navigable)
 	ray.gameObject:SetActiveEx(navigable == true)
 
 	if navigable then
-		local titleHeight = row.transform:Find("TxtName").rect.height
+		local titleHeight = refs:GetRefValue("txtNameUSDFText").rectTransform.rect.height
 		local rect = ray.rectTransform
 
 		rect.anchorMin = CS.UnityEngine.Vector2(0, 1)
@@ -76,7 +77,7 @@ function Layout.content(row, items, width, hasTitle, navigable)
 		rect.anchoredPosition = CS.UnityEngine.Vector2(-16, (titleHeight - rect.rect.height) / 2)
 	end
 
-	line.transform:Find("ImgLine"):GetComponent("UImage").url = "$UI_Com_Line_TwoPoint.png"
+	refs:GetRefValue("lineUImage").url = "$UI_Com_Line_TwoPoint.png"
 
 	line:SetForceActive(CS.XGUI.ForceActiveSource.Business, hasTitle == true)
 	line:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, hasTitle ~= true)
@@ -93,7 +94,7 @@ function Layout.content(row, items, width, hasTitle, navigable)
 			templateSize = rootSize
 		end
 
-		local visual = template.transform:Find("Widget/Contect")
+		local visual = template:GetComponent("ObjectReference"):GetRefValue("visualRectTransform")
 
 		if NotNil(visual) then
 			templateSize = math.max(templateSize, visual.rect.width * math.abs(visual.localScale.x), visual.rect.height * math.abs(visual.localScale.y))
@@ -118,8 +119,8 @@ function Layout.sizeContentItem(button, size, template, templateSize)
 		return
 	end
 
-	local original = template.transform:Find("Widget/Contect")
-	local visual = button.transform:Find("Widget/Contect")
+	local original = template:GetComponent("ObjectReference"):GetRefValue("visualRectTransform")
+	local visual = button:GetComponent("ObjectReference"):GetRefValue("visualRectTransform")
 
 	if NotNil(original) and NotNil(visual) then
 		local scale = original.localScale
@@ -162,9 +163,10 @@ function Layout.privilege(row, width)
 		layout:SetSizeY(height)
 	end
 
-	local title = row.transform:Find("Title"):GetComponent("UWidget")
-	local line = row.transform:Find("Line"):GetComponent("UImage")
-	local list = row.transform:Find("List"):GetComponent("UList")
+	local refs = row:GetComponent("ObjectReference")
+	local title = refs:GetRefValue("titleUSDFText")
+	local line = refs:GetRefValue("lineUImage")
+	local list = refs:GetRefValue("listUList")
 
 	place(title, 0, width, titleHeight)
 	place(line, titleHeight, width, 16)

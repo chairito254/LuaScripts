@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RunAway.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RunAway.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RunAway = {
 	behavior = {
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_RunAway",
-		version = 11,
 		useForRoute = false,
+		version = 11,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				value = "0",
-				name = "remainBuffTime",
+				const = 0,
 				type = "float",
-				const = 0
+				name = "remainBuffTime"
 			}
 		},
 		attachments = {},

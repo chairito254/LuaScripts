@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\EventStateCheck.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\EventStateCheck.lua
 
 local ServerEventConst = require("Const.ServerEventConst")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")

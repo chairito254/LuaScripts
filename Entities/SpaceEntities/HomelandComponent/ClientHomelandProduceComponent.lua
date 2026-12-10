@@ -1,9 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandProduceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomelandComponent\\ClientHomelandProduceComponent.lua
 
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
+local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local Const = require("Common.Const.Const")
 local CallbackHandler = require("Core.Common.CallbackHandler")
 local NoticeDef = require("Common.NoticeDef")
@@ -11,7 +13,7 @@ local ConflictTypes = require("Common.ConflictTypes")
 local MessageName = require("Const.MessageName")
 local ClientUtils = require("Utils.ClientUtils")
 local ClientSwitch = require("Common.ClientSwitch")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local HomelandDemoCmdImplement = require("GameApp.CmdSocket.HomelandDemoCmdImplement")
 local ClientHomelandProduceComponent = Class.Component("ClientHomelandProduceComponent")
 
@@ -138,7 +140,31 @@ function ClientHomelandProduceComponent:on_demoMode_changed(ov, nv)
 end
 
 function ClientHomelandProduceComponent:on_facility_changed(ov, nv, key)
+	local locksChanged = ov ~= nv and not Utils.isTableEqual(ov and ov.lockedPets or EMPTY_TABLE, nv.lockedPets)
+
+	if locksChanged then
+		if ov then
+			HomeLandUtils.updateFacilityPetWorkLockIndex(self, key, ov.lockedPets, nv.lockedPets)
+		else
+			self.petWorkLockIndex = nil
+		end
+	end
+
 	pg.game.home:onFacilityChanged(key, self.facility[key])
+
+	if locksChanged then
+		facade:sendMsgToUI(MessageName.HOMELAND_PET_WORK_LOCK_CHANGED, key)
+	end
+end
+
+function ClientHomelandProduceComponent:on_facility_lockedPets_changed(ov, nv, ornamentId)
+	if ov == nv or not ov then
+		self.petWorkLockIndex = nil
+	else
+		HomeLandUtils.updateFacilityPetWorkLockIndex(self, ornamentId, ov, nv)
+	end
+
+	facade:sendMsgToUI(MessageName.HOMELAND_PET_WORK_LOCK_CHANGED, ornamentId)
 end
 
 function ClientHomelandProduceComponent:on_facility_disable_changed(ov, nv, ornamentId)
@@ -150,7 +176,17 @@ function ClientHomelandProduceComponent:on_facility_added(k, v)
 end
 
 function ClientHomelandProduceComponent:on_facility_deleted(k, v)
+	local hasLocks = #v.lockedPets > 0
+
+	if hasLocks then
+		HomeLandUtils.updateFacilityPetWorkLockIndex(self, k, v.lockedPets, EMPTY_TABLE)
+	end
+
 	pg.game.home:onFacilityDeleted(k)
+
+	if hasLocks then
+		facade:sendMsgToUI(MessageName.HOMELAND_PET_WORK_LOCK_CHANGED, k)
+	end
 end
 
 function ClientHomelandProduceComponent:on_allocation_changed(ov, nv, key)
@@ -317,6 +353,14 @@ end
 
 function ClientHomelandProduceComponent:batchAccelerateHomelandPlant(ornamentIds, callback)
 	pg.me:serverMsg("RPC_CS_BatchAccelerateHomelandPlant", ornamentIds, callback)
+end
+
+function ClientHomelandProduceComponent:setHomePetWorkLocked(petId, ornamentId, posIndex, locked, callback)
+	pg.me:serverMsg("RPC_CS_SetHomePetWorkLocked", petId, ornamentId, posIndex, locked, callback)
+end
+
+function ClientHomelandProduceComponent:replaceHomePetWork(petId, ornamentId, posIndex, expectedPetId)
+	pg.me:serverMsg("RPC_CS_ReplaceHomePetWork", petId, ornamentId, posIndex, expectedPetId)
 end
 
 function ClientHomelandProduceComponent:allocateHomePetWork(petId, ornamentId, opId, forceSet)

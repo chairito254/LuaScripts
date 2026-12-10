@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseRDComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseLayoutComponent\\BaseRDComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BaseRDComponent")
 local Class = require("Core.Framework.Class")
@@ -37,7 +37,7 @@ function BaseRDComponent:findObjects()
 end
 
 function BaseRDComponent:initView()
-	return
+	self.exploreBtn:refreshHudExplorePageState()
 end
 
 function BaseRDComponent:bindComponent()
@@ -51,12 +51,12 @@ function BaseRDComponent:bindComponent()
 		compName = HudSplicingCfg.componentName.carryEntOperate
 	})
 	self.exploreBtn = ExploreBtnComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiNode.transform,
 		compName = HudSplicingCfg.componentName.exploreBtn
 	})
 	self.aim = AimUIComponent.new(self, nil, {
-		isAutoLoad = true,
+		isAutoLoad = false,
 		parentTrans = self.view.uiWorldNode.transform,
 		compName = HudSplicingCfg.componentName.aim
 	})
@@ -73,13 +73,14 @@ end
 function BaseRDComponent:onExploreModeChanged(inExplore, exploreSkillOnly)
 	if self.skill and self.skill.transform then
 		local isRacing = pg.space and Utils.isWorldRacingDungeonSpaceType(pg.space.spaceType)
+		local visibilityRefreshed = self.skill:setExploreSkillOnly(exploreSkillOnly)
 
-		self.skill:setExploreSkillOnly(exploreSkillOnly)
-
-		if not inExplore and self.skill.panelSkill then
+		if self.skill.panelSkill and not visibilityRefreshed then
 			self.skill:refreshSkillUIVisible()
 		end
 
+		self.skill:refreshExploreBtnList()
+		self.skill:refreshCostStateWithoutCD()
 		LuaUIUtils.setUIViewVisible(self.skill.transform.gameObject, not inExplore or isRacing or exploreSkillOnly)
 	end
 end

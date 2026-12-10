@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoHelper.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,7 +11,7 @@ local Time = require("Core.Common.Time")
 local AddressDataConst = require("Const.AddressDataConst")
 local TablePool = require("Common.Container.TablePool")
 local CircularQueue = require("Core.Framework.CircularQueue")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local SetUIViewInVisible = Const.RecycleGameObjectType.SetUIViewInVisible
 local SetUIViewVisible = Const.RecycleGameObjectType.SetUIViewVisible
 local DisableGo = Const.RecycleGameObjectType.DisableGo
@@ -530,9 +530,9 @@ function TopLogoHelper:debugDumpPoolStatus()
 	local function bucket(resId)
 		resId = tostring(resId or "nil")
 		byResId[resId] = byResId[resId] or {
-			loaded = 0,
 			hasCacheZone = 0,
 			loading = 0,
+			loaded = 0,
 			registered = 0
 		}
 

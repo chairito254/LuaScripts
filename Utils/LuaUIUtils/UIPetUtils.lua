@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIPetUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIPetUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -53,6 +53,7 @@ local LeylineFlowerUtils = require("Common.Utils.LeylineFlowerUtils")
 local SysConfigData = require("Data.sys_config_data")
 local PetShinyStyleData = require("Data.pet_shiny_style_data")
 local CaptureUtils = require("Common.Utils.CaptureUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ToBool = ToBool
 local PET_RESEARCH_COLLECTION_NATION = 1000
 local DEFAULT_MANAGEMENT_PET_BACKGROUND = "$UI_Img_PetType_BallBg_110001.png"
@@ -62,20 +63,20 @@ local DEFAULT_PET_BALL_FIGURE = "$UI_Img_PetType_Shading.png"
 return function(LuaUIUtils)
 	LuaUIUtils.PET_CAREER_TRAIT_TEXT_KEYS = {
 		[UIConst.NEW_PET_BATTLE_TYPE.BREAK] = {
-			buttonTextKey = "CAREER_DES_BREAK_BUTTON",
-			descTextKey = "CAREER_DES_BREAK"
+			descTextKey = "CAREER_DES_BREAK",
+			buttonTextKey = "CAREER_DES_BREAK_BUTTON"
 		},
 		[UIConst.NEW_PET_BATTLE_TYPE.SUP] = {
-			buttonTextKey = "CAREER_DES_SUP_BUTTON",
-			descTextKey = "CAREER_DES_SUP"
+			descTextKey = "CAREER_DES_SUP",
+			buttonTextKey = "CAREER_DES_SUP_BUTTON"
 		},
 		[UIConst.NEW_PET_BATTLE_TYPE.ENERGY] = {
-			buttonTextKey = "CAREER_DES_ENERGY_BUTTON",
-			descTextKey = "CAREER_DES_SUP"
+			descTextKey = "CAREER_DES_SUP",
+			buttonTextKey = "CAREER_DES_ENERGY_BUTTON"
 		},
 		[UIConst.NEW_PET_BATTLE_TYPE.HEAL] = {
-			buttonTextKey = "CAREER_DES_HEAL_BUTTON",
-			descTextKey = "CAREER_DES_SUP"
+			descTextKey = "CAREER_DES_SUP",
+			buttonTextKey = "CAREER_DES_HEAL_BUTTON"
 		}
 	}
 
@@ -268,8 +269,9 @@ return function(LuaUIUtils)
 			needRestraintTip = false
 		end
 
-		local icon = button:Find("Panel/Icon"):GetComponent("UImage")
-		local txtGrade = button:Find("Panel/TxtGrade"):GetComponent("UBaseText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local icon = objectReference:GetRefValue("iconUImage")
+		local txtGrade = objectReference:GetRefValue("level")
 		local elementId = ElementNameToId[elementName]
 
 		if not elementId then
@@ -430,8 +432,8 @@ return function(LuaUIUtils)
 		end
 
 		pg.global.ui:open(UIConst.UI_ID_APPEARANCE_V2, {
-			enterPage = "pet",
 			enableCameraMode = true,
+			enterPage = "pet",
 			curPetId = curPetId,
 			closeCallback = closeCb
 		})
@@ -999,15 +1001,12 @@ return function(LuaUIUtils)
 
 		detailWidget:TryChangePage("HaveLimited", page)
 
-		if NotNil(detailWidget.transform) and NotNil(detailWidget.transform.parent) then
-			local panelWidget = detailWidget.transform.parent:GetComponent("UComponent")
-
-			if NotNil(panelWidget) and panelWidget ~= detailWidget and panelWidget.TryChangePage then
-				panelWidget:TryChangePage("HaveLimited", page)
-			end
-		end
-
 		local objectReference = detailWidget:GetComponent("ObjectReference")
+		local panelWidget = NotNil(objectReference) and objectReference:GetRefValue("panelUComponent")
+
+		if NotNil(panelWidget) and panelWidget ~= detailWidget and panelWidget.TryChangePage then
+			panelWidget:TryChangePage("HaveLimited", page)
+		end
 
 		if not NotNil(objectReference) then
 			return
@@ -1531,8 +1530,56 @@ return function(LuaUIUtils)
 		return headScene
 	end
 
+	function LuaUIUtils.setHomePetCancelButton(container, show, isCurrent, onClick)
+		container:SetActive(show)
+
+		if not show then
+			if IsNil(container.content) then
+				UIContainerAsyncUtils.hide(container)
+			end
+
+			return
+		end
+
+		local function bind(content)
+			if IsNil(content) then
+				return
+			end
+
+			content.gameObject:SetActiveEx(true)
+
+			function content.luaClick()
+				if isCurrent() and container.content == content and container.gameObject.activeSelf then
+					onClick()
+				end
+			end
+		end
+
+		if container.forceSyncLoad then
+			if isCurrent() then
+				container:LoadDefaultUrlManually(bind)
+			end
+		else
+			UIContainerAsyncUtils.load(container, nil, isCurrent, bind)
+		end
+	end
+
 	function LuaUIUtils.renderHomePetHead(button, data, dispatchState, extraParam)
 		local objectReference = button:GetComponent("ObjectReference")
+
+		if extraParam and extraParam.workLockOrnamentId then
+			button.dataFromUList = data
+
+			LuaUIUtils.renderPetWorkLock(button, objectReference, data, extraParam.workLockOrnamentId)
+		else
+			local lockContainer = objectReference:GetRefValue("petLockUContainer")
+
+			if lockContainer and lockContainer.gameObject.activeSelf then
+				lockContainer:SetActive(false)
+				UIContainerAsyncUtils.hide(lockContainer)
+			end
+		end
+
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 		local btnCancelWorkingUContainer = objectReference:GetRefValue("btnCancelWorkingUContainer")
 		local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
@@ -1749,18 +1796,22 @@ return function(LuaUIUtils)
 		return Utils.isPetCatchReporting(pg and pg.me, petId) == true
 	end
 
-	function LuaUIUtils.renderPetHeadRound(button, data, selectedIndex)
+	function LuaUIUtils.renderPetHeadRound(button, data, selectedIndex, options)
 		local objectReference = button:GetComponent("ObjectReference")
 		local petIdDisplay = objectReference:GetRefValue("petIdDisplay")
 		local iconUImage = objectReference:GetRefValue("iconUImage")
-		local numCPUText = objectReference:GetRefValue("numCPUSDFText")
-		local singleElement = objectReference:GetRefValue("singleElement")
-		local doubleElement1 = objectReference:GetRefValue("doubleElement1")
-		local doubleElement2 = objectReference:GetRefValue("doubleElement2")
 		local addonUComponent = objectReference:GetRefValue("addonUComponent")
 		local listCharUList = objectReference:GetRefValue("listCharUList")
 
+		if not data then
+			UIContainerAsyncUtils.hide(objectReference:GetRefValue("panelCPUContainer"))
+			button:TryChangePage("state", 2)
+
+			return
+		end
+
 		if data.isEmpty then
+			UIContainerAsyncUtils.hide(objectReference:GetRefValue("panelCPUContainer"))
 			button:TryChangePage("state", 2)
 
 			iconUImage.url = nil
@@ -1772,7 +1823,6 @@ return function(LuaUIUtils)
 			petIdDisplay.gameObject.name = "Null"
 
 			addonUComponent:TryChangePage("hasNoExplore", 1)
-			addonUComponent:TryChangePage("DetailState", 0)
 			addonUComponent:TryChangePage("ShowElementIcon", 0)
 			addonUComponent:TryChangePage("number", 0)
 			addonUComponent:TryChangePage("batchRelease", 0)
@@ -1786,13 +1836,6 @@ return function(LuaUIUtils)
 		end)
 
 		local pet = pg.me:getPetInfo(data.id)
-		local hideRoundCp = LuaUIUtils.isCatchReportingPet(data)
-
-		if hideRoundCp then
-			ClientTextUtils.setText(numCPUText, "???")
-		else
-			ClientTextUtils.setText(numCPUText, data.cp or "")
-		end
 
 		addonUComponent:TryChangePage("eveState", data.canEvolve and 1 or 0)
 
@@ -1814,15 +1857,8 @@ return function(LuaUIUtils)
 			addonUComponent:TryChangePage("hasNoExplore", 0)
 		end
 
-		if #data.elementNames <= 0 then
-			addonUComponent:TryChangePage("DetailState", 0)
-		elseif #data.elementNames == 1 then
-			addonUComponent:TryChangePage("DetailState", 1)
-			LuaUIUtils.setElementButtonNew(singleElement, data.elementNames[1].element, false)
-		else
-			addonUComponent:TryChangePage("DetailState", 2)
-			LuaUIUtils.setElementButtonNew(doubleElement1, data.elementNames[1].element, false)
-			LuaUIUtils.setElementButtonNew(doubleElement2, data.elementNames[2].element, false)
+		if not options or not options.deferPetHeadStats then
+			LuaUIUtils.renderPetHeadCP(button, data, true, options)
 		end
 
 		if selectedIndex then
@@ -1906,8 +1942,9 @@ return function(LuaUIUtils)
 		return UIConst.PET_CROWN_STATE.NONE
 	end
 
-	local petCrownDesiredById = {}
-	local petCrownLoadingById = {}
+	local petCrownPendingById = setmetatable({}, {
+		__mode = "v"
+	})
 
 	function LuaUIUtils.applyPetCrownPage(crownUComponent, crownState, replay)
 		if IsNil(crownUComponent) then
@@ -1917,14 +1954,11 @@ return function(LuaUIUtils)
 		if replay == true and crownState ~= UIConst.PET_CROWN_STATE.NONE then
 			crownUComponent:TryChangePage("Crown", UIConst.PET_CROWN_STATE.NONE)
 
-			local replayWidgetTrans = crownUComponent.transform:Find("Widget")
+			local objectReference = crownUComponent:GetComponent("ObjectReference")
+			local replayWidget = objectReference:GetRefValue("widgetUWidget")
 
-			if NotNil(replayWidgetTrans) then
-				local replayWidget = replayWidgetTrans:GetComponent("UWidget")
-
-				if NotNil(replayWidget) then
-					replayWidget.renderOpacity = 1
-				end
+			if NotNil(replayWidget) then
+				replayWidget.renderOpacity = 1
 			end
 		end
 
@@ -1934,54 +1968,62 @@ return function(LuaUIUtils)
 			return
 		end
 
-		local widgetTrans = crownUComponent.transform:Find("Widget")
+		local objectReference = crownUComponent:GetComponent("ObjectReference")
+		local widget = objectReference:GetRefValue("widgetUWidget")
 
-		if NotNil(widgetTrans) then
-			local widget = widgetTrans:GetComponent("UWidget")
-
-			if NotNil(widget) then
-				widget.renderOpacity = 0
-			end
+		if NotNil(widget) then
+			widget.renderOpacity = 0
 		end
 	end
 
-	function LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState)
+	function LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState, replay)
 		if IsNil(petCrownUContainer) or IsNil(petCrownUContainer.gameObject) then
 			return
 		end
 
 		local instanceId = petCrownUContainer.gameObject:GetInstanceID()
+		local pending = petCrownPendingById[instanceId]
 
-		petCrownDesiredById[instanceId] = crownState
+		if pending then
+			if replay or pending.state ~= crownState then
+				pending.replay = replay
+			end
+
+			pending.state = crownState
+
+			return
+		end
 
 		if petCrownUContainer:CheckURLLoaded() then
-			petCrownLoadingById[instanceId] = nil
-
 			if crownState == UIConst.PET_CROWN_STATE.NONE then
 				petCrownUContainer:DestroyContent()
 
 				return
 			end
 
-			LuaUIUtils.applyPetCrownPage(petCrownUContainer.content, crownState)
+			LuaUIUtils.applyPetCrownPage(petCrownUContainer.content, crownState, replay)
 
 			return
 		end
 
-		if crownState == UIConst.PET_CROWN_STATE.NONE or petCrownLoadingById[instanceId] then
+		if crownState == UIConst.PET_CROWN_STATE.NONE then
 			return
 		end
 
-		petCrownLoadingById[instanceId] = true
+		pending = {
+			state = crownState,
+			replay = replay
+		}
+		petCrownPendingById[instanceId] = pending
 
 		petCrownUContainer:LoadDefaultUrlManually(function(content)
-			petCrownLoadingById[instanceId] = nil
+			petCrownPendingById[instanceId] = nil
 
 			if IsNil(petCrownUContainer) then
 				return
 			end
 
-			local state = petCrownDesiredById[instanceId]
+			local state = pending.state
 
 			if state == nil or state == UIConst.PET_CROWN_STATE.NONE then
 				petCrownUContainer:DestroyContent()
@@ -1989,72 +2031,24 @@ return function(LuaUIUtils)
 				return
 			end
 
-			LuaUIUtils.applyPetCrownPage(content, state)
-		end)
-	end
+			if IsNil(content) then
+				logger:error("Pet crown load returned no content, containerId, state, url: ", instanceId, state, petCrownUContainer.defaultUrl)
 
-	local PET_HEAD_BUSINESS_OVERLAY_KEYS = {
-		"battleNumUContainer",
-		"listCharUContainer",
-		"panelAbilityUContainer",
-		"abilityContentUContainer",
-		"superRecommendUContainer",
-		"praiseUWidget",
-		"iconInBoxUImage",
-		"btnDelUContainer",
-		"petQualityUContainer",
-		"petRareUContainer",
-		"petRareNmlUContainer",
-		"tagUContainer",
-		"txtUsedUSDFText"
-	}
-
-	function LuaUIUtils.resetPetHeadBusinessOverlays(button, objectReference, data)
-		if IsNil(objectReference:GetRefValue("btnDelUContainer")) or IsNil(objectReference:GetRefValue("listCharUContainer")) then
-			return
-		end
-
-		if not button.isDragging then
-			button.draggable = false
-		end
-
-		button.navForceNonInteractable = false
-		button.navForceInteractable = false
-		button.interactable = not data or not data.disabled
-		button.visualInteractable = not data or not data.visualDisabled
-
-		button:TryChangePage("Batch", 0, true, false, false)
-		button:TryChangePage("DragState", 0, true, false, false)
-		button:TryChangePage("Home", 0, true, false, false)
-		button:TryChangePage("Expired", 0, true, false, false)
-		button:TryChangePage("button", button.isSelected and 5 or 0, true, false, false)
-
-		local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
-
-		txtBoxUImage:SetActive(true)
-
-		txtBoxUImage.renderOpacity = 0
-
-		for _, key in ipairs(PET_HEAD_BUSINESS_OVERLAY_KEYS) do
-			local widget = objectReference:GetRefValue(key)
-
-			if NotNil(widget) then
-				widget:SetActive(false)
+				return
 			end
-		end
 
-		LuaUIUtils.setPetHeadBoxBanned(button, false)
+			LuaUIUtils.applyPetCrownPage(content, state, pending.replay)
+		end)
 	end
 
 	function LuaUIUtils.renderPetHead(button, data, extraData)
 		if data.isEmpty then
+			LuaUIUtils.hidePetHeadAddons(button)
+
 			return
 		end
 
 		local objectReference = button:GetComponent("ObjectReference")
-
-		LuaUIUtils.resetPetHeadBusinessOverlays(button, objectReference, data)
-
 		local batchUButton = objectReference:GetRefValue("batchUButton")
 
 		if batchUButton then
@@ -2065,31 +2059,7 @@ return function(LuaUIUtils)
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 		local iconHomeUImage = objectReference:GetRefValue("iconHomeUImage")
 		local battleNumUContainer = objectReference:GetRefValue("battleNumUContainer")
-		local panelCPUContainer = objectReference:GetRefValue("panelCPUContainer")
-		local panelCharListUContainer = objectReference:GetRefValue("panelCharListUContainer")
-		local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
-
-		panelCPUContainer:SetActive(true)
-
-		panelCPUContainer.renderOpacity = 1
-
-		panelCharListUContainer:SetActive(true)
-
-		panelCharListUContainer.renderOpacity = 1
-
-		panelCPUContainer:LoadDefaultUrlManually()
-		panelCharListUContainer:LoadDefaultUrlManually()
-		panelCharListUContainer.content.gameObject:SetActiveEx(false)
-		iconFavUContainer:LoadDefaultUrlManually()
-		iconFavUContainer.content.gameObject:SetActiveEx(false)
-
-		local listCharUList = panelCharListUContainer.content:GetComponent("UList")
-		local objectReference1 = panelCPUContainer.content:GetComponent("ObjectReference")
-		local numCPUText = objectReference1:GetRefValue("numCPUSDFText")
-		local singleElement = objectReference1:GetRefValue("singleElement")
-		local doubleElement1 = objectReference1:GetRefValue("doubleElement1")
-		local doubleElement2 = objectReference1:GetRefValue("doubleElement2")
 		local iconEvolveUImage = objectReference:GetRefValue("iconEvolveUImage")
 		local umbralUContainer = objectReference:GetRefValue("umbralUContainer")
 		local petCrownUContainer = objectReference:GetRefValue("petCrownUContainer")
@@ -2098,9 +2068,6 @@ return function(LuaUIUtils)
 		local crownState = LuaUIUtils.resolvePetCrownState(pet, data, extraData)
 
 		LuaUIUtils.refreshPetCrownContainer(petCrownUContainer, crownState)
-
-		local flashBgUContainer = objectReference:GetRefValue("flashBgUContainer")
-		local flashFrameUContainer = objectReference:GetRefValue("flashFrameUContainer")
 
 		if rainBowUContainer then
 			local isRainbow = data.isRainbow == true
@@ -2145,14 +2112,6 @@ return function(LuaUIUtils)
 			setIconFunc()
 		end
 
-		local hideCp = LuaUIUtils.isCatchReportingPet(data)
-
-		if hideCp then
-			ClientTextUtils.setText(numCPUText, "???")
-		else
-			ClientTextUtils.setText(numCPUText, data.cp or "")
-		end
-
 		LuaUIUtils.m_renderPetHeadEvolveArrow(iconEvolveUImage, data, extraData and extraData.forceHideEvo)
 
 		if data.isShiny then
@@ -2173,58 +2132,19 @@ return function(LuaUIUtils)
 		local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 
 		PetManagementDataHelper.tryChangePetHeadBossTagPage(button, data.label)
-
-		if data.isFavorite then
-			iconFavUContainer.content.gameObject:SetActiveEx(true)
-			iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User3)
-		end
-
 		button:TryChangePage("Dead", data.hpRatio <= 0 and 1 or 0)
 
 		petIdDisplay.gameObject.name = data.id
-
-		if #data.elementNames <= 0 then
-			panelCPUContainer.content.gameObject:SetActiveEx(false)
-		elseif #data.elementNames == 1 then
-			panelCPUContainer.content.gameObject:SetActiveEx(true)
-			panelCPUContainer.content:TryChangePage("DetailState", 0)
-			LuaUIUtils.setElementButtonNew(singleElement, data.elementNames[1].element, false)
-		else
-			panelCPUContainer.content.gameObject:SetActiveEx(true)
-			panelCPUContainer.content:TryChangePage("DetailState", 1)
-			LuaUIUtils.setElementButtonNew(doubleElement1, data.elementNames[1].element, false)
-			LuaUIUtils.setElementButtonNew(doubleElement2, data.elementNames[2].element, false)
-		end
 
 		if iconHomeUImage then
 			local isHomePet = data.isPutInHomeland or data.isInHomeCamp
 			local isHomePetMode = extraData and extraData.isHomePetMode == true
 			local showHomeIcon = isHomePet and not isHomePetMode
 
-			iconHomeUImage.url = iconHomeUImage.defaultImageUrl
-
 			iconHomeUImage:SetActive(showHomeIcon)
 		end
 
-		local tempExploreLevelAllData = {}
-
-		for k, v in pairs(data.exploreSkillsLevel or EMPTY_TABLE) do
-			local temp = {
-				exploreName = k,
-				exploreLevel = v
-			}
-
-			tempExploreLevelAllData[#tempExploreLevelAllData + 1] = temp
-		end
-
-		if listCharUList then
-			function listCharUList.luaRenderItem(button1, _, data1)
-				button1:TryChangePage("PetChar", AbilityConst.SPECIFIC_ABILITY_NAME_2_INDEX[data1.exploreName])
-				button1:TryChangePage("quality", data1.exploreLevel - 1)
-			end
-
-			listCharUList:SetList(tempExploreLevelAllData)
-		end
+		LuaUIUtils.renderPetHeadAddons(button, data, extraData)
 	end
 
 	local petHeadBannedSeqById = {}
@@ -2617,16 +2537,16 @@ return function(LuaUIUtils)
 
 			if Utils.isLabelRainbow(label) then
 				tagDatas[#tagDatas + 1] = {
-					tIndex = 2,
 					isBoss = false,
+					tIndex = 2,
 					isMini = true,
 					labelMask = Const.PET_LABEL_MASK.RAINBOW
 				}
 			elseif Utils.isLabelElite(label) then
 				tagDatas[#tagDatas + 1] = {
+					isBoss = true,
 					tIndex = 2,
 					isMini = false,
-					isBoss = true,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -2648,16 +2568,16 @@ return function(LuaUIUtils)
 
 			if petInfo.isMini then
 				tagDatas[#tagDatas + 1] = {
-					tIndex = 2,
 					isBoss = false,
+					tIndex = 2,
 					isMini = true,
 					labelMask = Const.PET_LABEL_MASK.RAINBOW
 				}
 			elseif petInfo.isBoss then
 				tagDatas[#tagDatas + 1] = {
+					isBoss = true,
 					tIndex = 2,
 					isMini = false,
-					isBoss = true,
 					labelMask = Const.PET_LABEL_MASK.ELITE
 				}
 			end
@@ -3027,7 +2947,7 @@ return function(LuaUIUtils)
 					local ret = {}
 
 					ret.petsData = petsData
-					ret.teamName = formationInfo.customName
+					ret.teamName = formationInfo:getDisplayName()
 					ret.index = index
 
 					table.insert(info, ret)
@@ -3059,8 +2979,8 @@ return function(LuaUIUtils)
 			if padding then
 				for _ = #petsData + 1, 4 do
 					table.insert(petsData, {
-						tIndex = 1,
-						isEmpty = true
+						isEmpty = true,
+						tIndex = 1
 					})
 				end
 			end
@@ -3068,7 +2988,7 @@ return function(LuaUIUtils)
 			local ret = {}
 
 			ret.petsData = petsData
-			ret.teamName = formationInfo.customName
+			ret.teamName = formationInfo:getDisplayName()
 			ret.index = index
 			ret.isEmpty = #petIds == 0
 
@@ -3109,6 +3029,7 @@ return function(LuaUIUtils)
 			petInfo.elementIds = elementIds
 			petInfo.elementNames = elementNames
 			petInfo.elementType = pData.elementType
+			petInfo.mainElementType = pData.mainElementType
 			petInfo.id = pet.id
 		end
 
@@ -3162,6 +3083,8 @@ return function(LuaUIUtils)
 
 		petManagementModel:setSelectBoxId(box)
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+			enableQuickLinkFormation = true,
+			petId = petId,
 			selectSlot = slot,
 			cancelBlur = cancelBlur
 		})
@@ -3774,7 +3697,6 @@ return function(LuaUIUtils)
 				end
 
 				local extraProp
-				local floatExtraPropV = 0
 
 				if v1.propMerge and v1.propMerge == 1 and not string.isNilOrEmpty(curPropStrKey) then
 					local extraPropStrKey = curPropStrKey:gsub("^(.*)_.*$", "%1_v")
@@ -4353,10 +4275,6 @@ return function(LuaUIUtils)
 		local recommendTransform = objectReference:GetRefValue("recommendRectTransform")
 
 		if IsNil(recommendTransform) then
-			recommendTransform = petButton.transform:Find("Recommend")
-		end
-
-		if IsNil(recommendTransform) then
 			return
 		end
 
@@ -4368,7 +4286,7 @@ return function(LuaUIUtils)
 			local _, elementNames = LuaUIUtils.getElementInfo(pData.elementType)
 
 			if not petData.empty and recommendElements then
-				for _, elementInfo in ipairs(elementNames or {}) do
+				for _, elementInfo in ipairs(elementNames or EMPTY_TABLE) do
 					if table.contains(recommendElements, elementInfo.element) then
 						recommended = true
 
@@ -4457,12 +4375,17 @@ return function(LuaUIUtils)
 
 					if petData.empty then
 						petButton:TryChangePage("state", 2)
+						LuaUIUtils.renderPetHeadFlashBgAndFrame(petObjRef, false)
 
 						return
 					end
 
 					petButton:TryChangePage("state", 0)
-					petButton:TryChangePage("Type", petData.isShiny and 1 or 0)
+
+					local pet = pg.me:getPetInfo(petData.id)
+					local shinyStyle = petData.shinyStyle or pet and pet.shinyStyle or 0
+
+					LuaUIUtils.renderPetHeadFlashBgAndFrame(petObjRef, petData.isShiny, shinyStyle)
 
 					local iconUImage = petObjRef:GetRefValue("iconUImage") or petObjRef:GetRefValue("icon")
 
@@ -4579,8 +4502,12 @@ return function(LuaUIUtils)
 
 	function LuaUIUtils.refreshPetPanelInfoBackground(petCubeItemId, panelInfoObjectReference)
 		local panelInfoUComponent = panelInfoObjectReference:GetRefValue("uINodePetPanelInfoUComponent")
+		local ballCfg = petCubeItemId and petCubeItemId ~= 0 and CaptureUtils.getBallCfg(petCubeItemId)
+		local petType = ballCfg and ballCfg.petBallPetType or 0
 
-		panelInfoUComponent:TryChangePage("PetType", petCubeItemId == 110014 and 9 or 0)
+		if not panelInfoUComponent:TryChangePage("PetType", petType) then
+			panelInfoUComponent:TryChangePage("PetType", 0)
+		end
 
 		local _, state = panelInfoUComponent:TryGetCurrentPage("State")
 		local backgroundRefName, backgroundCfgName, defaultBackground
@@ -4597,7 +4524,6 @@ return function(LuaUIUtils)
 			return
 		end
 
-		local ballCfg = petCubeItemId and petCubeItemId ~= 0 and CaptureUtils.getBallCfg(petCubeItemId)
 		local backgroundUImage = panelInfoObjectReference:GetRefValue(backgroundRefName)
 
 		if backgroundUImage then
@@ -4650,6 +4576,43 @@ return function(LuaUIUtils)
 		return shinyText, formName, petName
 	end
 
+	local hatchProbabilityDescKeys = {
+		zh_CN = "PET_HATCH_PROBABILITY_DESC_ID_ZH_CN",
+		ko_KR = "PET_HATCH_PROBABILITY_DESC_ID_KO",
+		ja_JP = "PET_HATCH_PROBABILITY_DESC_ID_JP",
+		zh_TW = "PET_HATCH_PROBABILITY_DESC_ID_ZH_TW"
+	}
+
+	function LuaUIUtils.getPetHatchProbabilityRule()
+		return nil
+	end
+
+	function LuaUIUtils.getMatchPetHatchProbabilityRule()
+		local language = pg.game.setting:getLanguage()
+
+		if language == "zh_CN" then
+			return nil
+		end
+
+		local configKey = hatchProbabilityDescKeys[language] or "PET_HATCH_PROBABILITY_DESC_ID_EN"
+		local ruleId = SysConfigData[configKey]
+		local rule = ruleId and LuaUIUtils.getDescriptionData(ruleId)
+
+		if rule and rule.title and rule.content and rule.content.info1 then
+			return rule
+		end
+	end
+
+	function LuaUIUtils.openPetHatchProbabilityRule()
+		local rule = LuaUIUtils.getPetHatchProbabilityRule()
+
+		if rule then
+			rule.useTextLinkHotkey = true
+
+			pg.global.ui.tips:openCommonPopUpTip(rule)
+		end
+	end
+
 	function LuaUIUtils.checkSealedEggCanHatch(itemId)
 		local player = pg.me
 		local sealedPetInfo = player and player.sealedPetMap and player.sealedPetMap[itemId]
@@ -4695,19 +4658,14 @@ return function(LuaUIUtils)
 		uComponent:TryChangePage(pageName, pageIndex or 0)
 	end
 
-	function LuaUIUtils.generalRefreshCarryCertifyComp(contactTransform, certifiedBaseFormPetId)
+	function LuaUIUtils.generalRefreshCarryCertifyComp(contactTransform, certifiedBaseFormPetId, iconPetContactUImage)
 		if NotNil(contactTransform) then
 			local isCoreCarryCertified = certifiedBaseFormPetId ~= nil and certifiedBaseFormPetId ~= 0
 
 			contactTransform.gameObject:SetActiveEx(isCoreCarryCertified)
 
-			if isCoreCarryCertified then
-				local iconPetContactTransform = contactTransform and contactTransform:Find("Pet/Mask/IconPetContact")
-				local iconPetContactUImage = iconPetContactTransform and iconPetContactTransform:GetComponent("UImage")
-
-				if NotNil(iconPetContactUImage) then
-					iconPetContactUImage.url = LuaUIUtils.getPetIconByTemplateId(certifiedBaseFormPetId, LuaUIUtils.PET_ICON) or ""
-				end
+			if isCoreCarryCertified and NotNil(iconPetContactUImage) then
+				iconPetContactUImage.url = LuaUIUtils.getPetIconByTemplateId(certifiedBaseFormPetId, LuaUIUtils.PET_ICON) or ""
 			end
 		end
 	end

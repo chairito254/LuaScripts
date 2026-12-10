@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\UILibs\\Pets\\UILib_HomeCampPetDispatchInfo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\UILibs\\Pets\\UILib_HomeCampPetDispatchInfo.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -21,7 +21,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local PetData = require("Data.pet_data")
 local PetConfigData = require("Data.pet_config_data")
 local PetLevelData = require("Data.pet_level_data")
@@ -68,10 +68,7 @@ function UILib_HomeCampPetDispatchInfo:ctor(rootUComponent, parentCtrl)
 	self.txtReceiveUSDFText = objectReference:GetRefValue("txtReceiveUSDFText")
 	self.confirmUSDFText = objectReference:GetRefValue("confirmUSDFText")
 	self.confirmUImage = objectReference:GetRefValue("confirmUImage")
-
-	local modalControlsTransform = self.listUList.transform.parent:Find("LayoutBox")
-
-	self.modalControlsUWidget = modalControlsTransform and modalControlsTransform:GetComponent("UWidget")
+	self.modalControlsUWidget = objectReference:GetRefValue("modalControlsUWidget")
 
 	function self.listUList.luaRenderItem(button, index, data)
 		self:m_renderItem(button, index, data)
@@ -142,7 +139,7 @@ function UILib_HomeCampPetDispatchInfo:resetSelectedData()
 		self.m_focusDispatchTypeTimerId = nil
 	end
 
-	self.m_selectDispatchTypeId = HomeCampUtils.getCampPreSelectedDispatchedId()
+	self.m_selectDispatchTypeId = ClientHomeCampUtils.getCampPreSelectedDispatchedId()
 	self.m_readyToRemovePetsMap = {}
 	self.m_isReadyToDispatch = false
 	self.m_prePageIndex = -1
@@ -216,7 +213,7 @@ function UILib_HomeCampPetDispatchInfo:m_refreshList()
 		isShowDispatchTyps = true
 		self.m_dispathButtomItmes = {}
 
-		local dispatchTypes = HomeCampUtils:getCampPetDispatchSortTypes() or {}
+		local dispatchTypes = ClientHomeCampUtils:getCampPetDispatchSortTypes() or {}
 
 		for _, dispatchTypeCfg in ipairs(dispatchTypes) do
 			itemsData[#itemsData + 1] = {
@@ -230,7 +227,7 @@ function UILib_HomeCampPetDispatchInfo:m_refreshList()
 
 	if not isShowDispatchTyps then
 		local campCarEnt = self:getCampCarEnt()
-		local campPets = HomeCampUtils.getUICacheCampPetsList(self.parentModel:getUICacheCampPetIds(), campCarEnt)
+		local campPets = ClientHomeCampUtils.getUICacheCampPetsList(self.parentModel:getUICacheCampPetIds(), campCarEnt)
 		local petCanSetCnt = campCarEnt:getCarPetCanSetCount()
 		local maxPetCnt = UIConst.HOME_CAMP_PETS_SLOT_MAXCNT
 		local campPetCnt = #campPets
@@ -369,7 +366,7 @@ end
 
 function UILib_HomeCampPetDispatchInfo:m_getIsExistCampPets()
 	local campCarEnt = self:getCampCarEnt()
-	local campPets = HomeCampUtils.getUICacheCampPetsList(self.parentModel:getUICacheCampPetIds(), campCarEnt)
+	local campPets = ClientHomeCampUtils.getUICacheCampPetsList(self.parentModel:getUICacheCampPetIds(), campCarEnt)
 
 	return campPets and next(campPets)
 end
@@ -383,13 +380,9 @@ function UILib_HomeCampPetDispatchInfo:m_tryRefreshSelectedToRemovePets(button, 
 	local isToRemove = petId and self.m_readyToRemovePetsMap[petId]
 	local btnCancelWorkingUContainer = button:GetComponent("ObjectReference"):GetRefValue("btnCancelWorkingUContainer")
 
-	if btnCancelWorkingUContainer then
-		btnCancelWorkingUContainer:SetActive(ToBool(isToRemove))
-	end
-
-	function btnCancelWorkingUContainer.content.luaClick()
+	self:bindPetHeadCancelButton(button, data, btnCancelWorkingUContainer, ToBool(isToRemove), function()
 		pg.me.space:deallocateHomePetWork(data.petId, nil, true)
-	end
+	end)
 end
 
 function UILib_HomeCampPetDispatchInfo:m_setPetHeadCancelBtn(button, data, index)
@@ -399,9 +392,19 @@ function UILib_HomeCampPetDispatchInfo:m_setPetHeadCancelBtn(button, data, index
 
 	local btnCancelWorkingUContainer = button:GetComponent("ObjectReference"):GetRefValue("btnCancelWorkingUContainer")
 
-	function btnCancelWorkingUContainer.content.luaClick()
+	self:bindPetHeadCancelButton(button, data, btnCancelWorkingUContainer, ToBool(data.isShowCancel), function()
 		self:m_onClickPetItem(button, index, data)
-	end
+	end)
+end
+
+function UILib_HomeCampPetDispatchInfo:bindPetHeadCancelButton(button, data, container, show, onClick)
+	local parent = self.parentCtrl
+	local view = parent.view
+	local pageType = self.m_pageType
+
+	LuaUIUtils.setHomePetCancelButton(container, show, function()
+		return self.isCreated and self.parentCtrl == parent and parent.view == view and not view._destroyed and not parent:checkUIClosing() and self.m_pageType == pageType and NotNil(button) and button.dataFromUList == data
+	end, onClick)
 end
 
 function UILib_HomeCampPetDispatchInfo:renderDispatchTypeItem(button, index, data)
@@ -470,7 +473,7 @@ function UILib_HomeCampPetDispatchInfo:m_onClickDispatchType(button, index, data
 
 	self.m_selectDispatchTypeId = dispatchTypeInfo.id
 
-	HomeCampUtils.setCampPreSelectedDispatchedId(dispatchTypeInfo.id)
+	ClientHomeCampUtils.setCampPreSelectedDispatchedId(dispatchTypeInfo.id)
 
 	button.isSelected = true
 
@@ -492,7 +495,7 @@ function UILib_HomeCampPetDispatchInfo:m_toolTipDispatchType(_, component)
 		local objectReference = component:GetComponent("ObjectReference")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 		local campId = self.parentCtrl:getSelectedExploreAreaId()
-		local rewardInfo = HomeCampUtils.getCarDispatchBelongTypeRewardInfo(self:getCampCarEnt(), self.m_selectDispatchTypeId, campId)
+		local rewardInfo = ClientHomeCampUtils.getCarDispatchBelongTypeRewardInfo(self:getCampCarEnt(), self.m_selectDispatchTypeId, campId)
 
 		ClientTextUtils.setText(txtNameUSDFText, ClientTextUtils.getLocalizationText(rewardInfo.itemDescKey or "") or "")
 	end
@@ -557,7 +560,7 @@ function UILib_HomeCampPetDispatchInfo:m_refreshBtnConfirm()
 			iconUrl = "$UI_Img_Home_CampManage_Recall.png"
 		else
 			local dispatchTypeId = self:getCampCarDispatchId()
-			local dispCfg = HomeCampUtils.getCampPetsDispatchCfg(dispatchTypeId)
+			local dispCfg = ClientHomeCampUtils.getCampPetsDispatchCfg(dispatchTypeId)
 
 			iconUrl = dispCfg and dispCfg.iconId
 

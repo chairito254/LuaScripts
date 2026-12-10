@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Config\\RpcCSArgDict.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Config\\RpcCSArgDict.lua
 
 local Config = {
 	RPC_CS_SendBallMsg = {
@@ -185,6 +185,17 @@ local Config = {
 	},
 	RPC_CS_OnAttachBreak = {},
 	RPC_CS_OnAbilityHitBreakableItem = {},
+	RPC_CS_TryAttachPassenger = {
+		"int"
+	},
+	RPC_CS_CancelAttachPassenger = {
+		"int",
+		"int"
+	},
+	RPC_CS_TryDetachPassenger = {
+		"int",
+		"float"
+	},
 	RPC_CS_SyncAIState = {
 		"int"
 	},
@@ -253,6 +264,10 @@ local Config = {
 		"int",
 		"string"
 	},
+	RPC_CS_InteractSpaceFurnitureState = {
+		"int",
+		"int"
+	},
 	RPC_CS_EnableInteractCallFriend = {
 		"boolean",
 		"number"
@@ -319,7 +334,10 @@ local Config = {
 		"number"
 	},
 	RPC_CS_StopCombatActionTimeline = {
-		"boolean"
+		"boolean",
+		"number",
+		"number",
+		"number"
 	},
 	RPC_CS_AddProjectile = {
 		"table",
@@ -401,6 +419,8 @@ local Config = {
 		"number"
 	},
 	RPC_CS_StopTimelineByTime = {
+		"number",
+		"number",
 		"number"
 	},
 	RPC_CS_SetKnockState = {
@@ -575,7 +595,6 @@ local Config = {
 		"number",
 		"table"
 	},
-	RPC_CS_OnPawnMovedDistanceReachThreshold = {},
 	RPC_CS_OnCSProjectileHit = {
 		"number",
 		"number",
@@ -601,17 +620,7 @@ local Config = {
 		"number",
 		"number"
 	},
-	RPC_CS_InterruptCombatActionTimeline = {
-		"number",
-		"number",
-		"number",
-		"string",
-		"boolean"
-	},
 	RPC_CS_DisableReturnAbilityConsumes = {
-		"number"
-	},
-	RPC_CS_CharacterStateChange = {
 		"number"
 	},
 	RPC_CS_AddEntityTag = {
@@ -620,10 +629,13 @@ local Config = {
 	RPC_CS_RemoveEntityTag = {
 		"int"
 	},
-	RPC_CS_OnReachImpulseThreshold = {},
 	RPC_CS_SetEntityCacheValue = {
 		"string",
 		"number"
+	},
+	RPC_CS_SetEntityCacheValueAny = {
+		"string",
+		"table"
 	},
 	RPC_CS_RemoveEntityCacheValue = {
 		"string"
@@ -632,6 +644,23 @@ local Config = {
 		"int"
 	},
 	RPC_CS_NotifyAbilityTeleportByUltimate = {},
+	RPC_CS_RequestAddTrainFollowTargetByEcology = {
+		"string",
+		"number",
+		"number",
+		"int",
+		"number",
+		"number"
+	},
+	RPC_CS_RequestJoinTrainFollowByEcology = {
+		"string",
+		"number",
+		"number",
+		"int",
+		"number",
+		"number"
+	},
+	RPC_CS_RequestStopTrainFollowByEcology = {},
 	RPC_CS_EnterTrigger = {
 		"string",
 		"number"
@@ -703,6 +732,13 @@ local Config = {
 		"int",
 		"int"
 	},
+	RPC_CS_UpdateVehicleIndependentData = {
+		"int",
+		"int",
+		"int",
+		"int",
+		"int"
+	},
 	RPC_CS_DismountVehicleSeat = {
 		"int"
 	},
@@ -716,6 +752,9 @@ local Config = {
 		"int"
 	},
 	RPC_CS_PetAttractHatred = {},
+	RPC_CS_ReqWeekCatchAcceptTasks = {
+		"int"
+	},
 	RPC_CS_ReqActReceiveTaskReward = {
 		"int"
 	},
@@ -799,6 +838,12 @@ local Config = {
 		"int"
 	},
 	RPC_CS_GrowthGiftReceiveEgg = {},
+	RPC_CS_GrowthGiftWatchVideo = {
+		"int"
+	},
+	RPC_CS_GrowthGiftReceiveVideoReward = {
+		"int"
+	},
 	RPC_CS_ReceiveBindAccountAward = {
 		"int"
 	},
@@ -825,11 +870,11 @@ local Config = {
 	RPC_CS_AckAppearanceExpiredNotices = {
 		"table"
 	},
+	RPC_CS_RoleTransform = {
+		"table"
+	},
 	RPC_CS_SetAvatarConfig = {
 		"string",
-		"int"
-	},
-	RPC_CS_CheckAvatarSuitUnlocked = {
 		"int"
 	},
 	RPC_CS_SetAvatarMakeupConfig = {
@@ -1013,6 +1058,18 @@ local Config = {
 	RPC_CS_TriggerPlayerTeamExtremeChain = {
 		"number"
 	},
+	RPC_CS_ElfinChat = {
+		"table"
+	},
+	RPC_CS_ElfinAppraise = {
+		"table"
+	},
+	RPC_CS_ElfinDislike = {
+		"table"
+	},
+	RPC_CS_ElfinDislikeOptions = {
+		"string"
+	},
 	RPC_CS_ReportChat = {
 		"table"
 	},
@@ -1066,6 +1123,16 @@ local Config = {
 		"table",
 		"table"
 	},
+	RPC_CS_SetDialogueGraphPosition = {
+		"int",
+		"int"
+	},
+	RPC_CS_SetDialoguePresetPosition = {
+		"int",
+		"int",
+		"string",
+		"table"
+	},
 	RPC_CS_ForbidPositionCheck = {
 		"table"
 	},
@@ -1102,6 +1169,9 @@ local Config = {
 		"int"
 	},
 	RPC_CS_RequestCreateClientEntity = {
+		"string"
+	},
+	RPC_CS_ReleaseClientEntity = {
 		"string"
 	},
 	RPC_CS_ClientLoggerReport = {
@@ -1159,6 +1229,9 @@ local Config = {
 	},
 	RPC_CS_StartReTriggerEvent = {
 		"boolean"
+	},
+	RPC_CS_RequestEcsExplosion = {
+		"string"
 	},
 	RPC_CS_doEventFromClient = {
 		"string",
@@ -1560,7 +1633,9 @@ local Config = {
 		"int",
 		"int"
 	},
-	RPC_CS_NotifyExitSupportPetControl = {},
+	RPC_CS_NotifyExitSupportPetControl = {
+		"int"
+	},
 	RPC_CS_PetShinyAssign = {
 		"string"
 	},
@@ -1800,6 +1875,9 @@ local Config = {
 		"string",
 		"table"
 	},
+	RPC_CS_UnlockPrepareFormation = {
+		"int"
+	},
 	RPC_CS_ModifyPrepareFormation = {
 		"int",
 		"table",
@@ -1868,6 +1946,10 @@ local Config = {
 	},
 	RPC_CS_SyncPhotographyStudioContent = {
 		"string",
+		"string"
+	},
+	RPC_CS_BatchSyncPhotographyStudioContent = {
+		"table",
 		"string"
 	},
 	RPC_CS_InvitePhotographyStudio = {
@@ -1963,6 +2045,19 @@ local Config = {
 	RPC_CS_CatchRogueOp = {
 		"int",
 		"table"
+	},
+	RPC_CS_ReportColdWindBuffEligibility = {
+		"int",
+		"int",
+		"string",
+		"int"
+	},
+	RPC_CS_NotifyColdWindAreaExit = {
+		"int",
+		"int"
+	},
+	RPC_CS_NotifyColdWindControlChange = {
+		"boolean"
 	},
 	RPC_CS_TestCreateStumpPuppet = {
 		"int",
@@ -2109,6 +2204,21 @@ local Config = {
 	RPC_CS_ReceiveOrnamentSetReward = {
 		"int"
 	},
+	RPC_CS_AddHomeSeasonBuildingDecoration = {
+		"int",
+		"int",
+		"table"
+	},
+	RPC_CS_ScaleHomeSeasonBuildingDecoration = {
+		"int",
+		"int",
+		"int",
+		"double"
+	},
+	RPC_CS_ReceiveHomeSeasonBuildingReward = {
+		"int",
+		"int"
+	},
 	RPC_CS_ReceiveHomeSeasonConstructionReward = {
 		"int"
 	},
@@ -2126,6 +2236,7 @@ local Config = {
 	RPC_CS_ReceiveHomeSeasonTaskReward = {
 		"int"
 	},
+	RPC_CS_ReceiveAllHomeSeasonTaskReward = {},
 	RPC_CS_SubmitHomeSeasonOrder = {
 		"int"
 	},
@@ -2161,6 +2272,14 @@ local Config = {
 	RPC_CS_RespondHelp = {
 		"string"
 	},
+	RPC_CS_SubmitHomeSeasonVote = {
+		"int",
+		"table"
+	},
+	RPC_CS_ReceiveHomeSeasonVoteReward = {
+		"int",
+		"int"
+	},
 	RPC_CS_GetSimulateOutputRecord = {},
 	RPC_CS_SetHomelandBgm = {
 		"int"
@@ -2184,7 +2303,9 @@ local Config = {
 		"table",
 		"table",
 		"int",
-		"int"
+		"int",
+		"int",
+		"table"
 	},
 	RPC_CS_QueryHomeBlueprintByCode = {
 		"string"
@@ -2218,7 +2339,8 @@ local Config = {
 		"table",
 		"int",
 		"int",
-		"table"
+		"table",
+		"int"
 	},
 	RPC_CS_AddOrnament = {
 		"table",
@@ -2348,6 +2470,18 @@ local Config = {
 		"int",
 		"int"
 	},
+	RPC_CS_SetHomePetWorkLocked = {
+		"string",
+		"int",
+		"int",
+		"boolean"
+	},
+	RPC_CS_ReplaceHomePetWork = {
+		"string",
+		"int",
+		"int",
+		"string"
+	},
 	RPC_CS_AllocateHomePet = {
 		"string",
 		"int",
@@ -2465,6 +2599,7 @@ local Config = {
 		"string",
 		"string"
 	},
+	RPC_CS_IgnoreHornNotify = {},
 	RPC_CS_SetHeadIcon = {
 		"int"
 	},
@@ -2689,6 +2824,7 @@ local Config = {
 	},
 	RPC_CS_GetAllPvpRankReward = {},
 	RPC_CS_PVPClientReady = {},
+	RPC_CS_ReqDouyinRevisitReward = {},
 	RPC_CS_ReportPushToken = {
 		"string",
 		"string",
@@ -2775,6 +2911,10 @@ local Config = {
 		"int",
 		"int",
 		"int"
+	},
+	RPC_CS_ReportCameraObservation = {
+		"int",
+		"boolean"
 	},
 	RPC_CS_InteractRegEggEntity = {
 		"string",
@@ -2884,6 +3024,9 @@ local Config = {
 	},
 	RPC_CS_GetAllCanGetReward = {},
 	RPC_CS_UnlockRobEggTalent = {
+		"int"
+	},
+	RPC_CS_UpdateRobEggTalent = {
 		"int"
 	},
 	RPC_CS_ReceiveRogueBookBuffReward = {
@@ -3062,13 +3205,21 @@ local Config = {
 	},
 	RPC_CS_GetSpecialTrainBadgeContinuousReward = {},
 	RPC_CS_FirstOpenSpecialTrainInterface = {},
+	RPC_CS_UpdateSplineTeleportAreas = {
+		"table"
+	},
+	RPC_CS_SplineTeleportEffectFinished = {
+		"table"
+	},
 	RPC_CS_QueryTeamMemberCount = {
 		"string"
 	},
 	RPC_CS_DisbandTeam = {},
 	RPC_CS_LeaveTeam = {},
 	RPC_CS_InviteTeamMember = {
-		"string"
+		"string",
+		"int",
+		"int"
 	},
 	RPC_CS_AcceptTeamInvite = {
 		"string",
@@ -3097,11 +3248,11 @@ local Config = {
 		"int"
 	},
 	RPC_CS_KickRtcRoomMember = {
-		"int",
+		"string",
 		"table"
 	},
 	RPC_CS_SetRtcRoomMute = {
-		"int",
+		"string",
 		"string",
 		"boolean"
 	},
@@ -3129,6 +3280,10 @@ local Config = {
 	},
 	RPC_CS_RepeatApplyTeamDungeon = {},
 	RPC_CS_QueryDungeonEnterTips = {
+		"int",
+		"int"
+	},
+	RPC_CS_CheckTeamMemberCondition = {
 		"int",
 		"int"
 	},
@@ -3327,30 +3482,6 @@ local Config = {
 	RPC_CS_ShopMallCartBuyCommodity = {
 		"table"
 	},
-	RPC_CS_ApplyTeamDungeon = {
-		"int",
-		"int",
-		"boolean"
-	},
-	RPC_CS_CancelTeamDungeon = {},
-	RPC_CS_PrepareTeamDungeon = {},
-	RPC_CS_CancelPrepareTeamDungeon = {},
-	RPC_CS_StartTeam = {
-		"boolean"
-	},
-	RPC_CS_StartRobEgg = {
-		"boolean",
-		"int"
-	},
-	RPC_CS_StartTeamDungeon = {},
-	RPC_CS_StartMatchTeam = {
-		"int",
-		"int"
-	},
-	RPC_CS_CancelMatchTeam = {},
-	RPC_CS_ConfirmMatchReadyTeams = {
-		"int"
-	},
 	RPC_CS_OnClientSetConditionValue = {
 		"int",
 		"int",
@@ -3400,6 +3531,11 @@ local Config = {
 		"number",
 		"table"
 	},
+	RPC_CS_ReportWildColdWindBuffEligibility = {
+		"int",
+		"int",
+		"int"
+	},
 	RPC_CS_BotTrySwitchToSupportPet = {
 		"int"
 	},
@@ -3423,6 +3559,13 @@ local Config = {
 		"int",
 		"string"
 	},
+	RPC_CS_SandboxAssetSwitchStatus = {
+		"string",
+		"string",
+		"string",
+		"boolean",
+		"string"
+	},
 	RPC_CS_LevelItemServerMsg = {
 		"string",
 		"int",
@@ -3441,22 +3584,6 @@ local Config = {
 	},
 	RPC_CS_DebugGetSandboxInfo = {
 		"string"
-	},
-	RPC_CS_EcsUploadState = {
-		"string",
-		"table"
-	},
-	RPC_CS_EcsRequestFullState = {
-		"string",
-		"table"
-	},
-	RPC_CS_EcsAuthorityReady = {
-		"string",
-		"table"
-	},
-	RPC_CS_EcsBuffCountChangeBatch = {
-		"string",
-		"table"
 	},
 	RPC_CS_CreateEnvEntity = {
 		"string",

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HandheldAppearanceUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HandheldAppearanceUIUtils.lua
 
 local HandheldAppearanceUIUtils = {}
 
@@ -254,12 +254,12 @@ function HandheldAppearanceUIUtils.buildOptionList(configs, pointId, equippedId,
 
 	if supportsEmptyState(pointId) then
 		table.insert(result, 1, {
+			quality = 0,
 			claimed = true,
-			itemId = -1,
-			handheldId = 0,
 			isEmpty = true,
 			showRedDot = false,
-			quality = 0,
+			handheldId = 0,
+			itemId = -1,
 			pointId = pointId,
 			equipped = not equippedId or equippedId <= 0,
 			state = EMPTY_OPTION_STATE
@@ -300,38 +300,38 @@ function HandheldAppearanceUIUtils.resolveSelection(equippedId, item)
 		if supportsUnequipState(item.pointId) then
 			if not equippedId or equippedId <= 0 then
 				return {
-					action = "KEEP",
 					equippedId = 0,
-					commit = false
+					commit = false,
+					action = "KEEP"
 				}
 			end
 
 			return {
-				action = "UNEQUIP",
 				equippedId = 0,
-				commit = true
+				commit = true,
+				action = "UNEQUIP"
 			}
 		end
 
 		return {
-			action = "IGNORE",
 			commit = false,
+			action = "IGNORE",
 			equippedId = equippedId
 		}
 	end
 
 	if not item or not item.handheldId or not item.res or item.res == "" then
 		return {
-			action = "IGNORE",
 			commit = false,
+			action = "IGNORE",
 			equippedId = equippedId
 		}
 	end
 
 	if not item.claimed then
 		return {
-			action = "PREVIEW",
 			commit = false,
+			action = "PREVIEW",
 			equippedId = equippedId
 		}
 	end
@@ -339,22 +339,22 @@ function HandheldAppearanceUIUtils.resolveSelection(equippedId, item)
 	if item.handheldId == equippedId then
 		if item.pointId == HANDHELD_POINT_ID then
 			return {
-				action = "UNEQUIP",
 				equippedId = 0,
-				commit = true
+				commit = true,
+				action = "UNEQUIP"
 			}
 		end
 
 		return {
-			action = "KEEP",
 			commit = false,
+			action = "KEEP",
 			equippedId = equippedId
 		}
 	end
 
 	return {
-		action = "EQUIP",
 		commit = true,
+		action = "EQUIP",
 		equippedId = item.handheldId
 	}
 end

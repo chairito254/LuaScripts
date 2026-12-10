@@ -1,63 +1,63 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToPoint.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToPoint.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveToPoint = {
 	behavior = {
-		version = 5,
-		useForRoute = false,
-		agenttype = "WxAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_MoveToPoint",
+		useForRoute = false,
+		version = 5,
+		agenttype = "WxAgent",
 		properties = {},
 		pars = {
 			{
-				value = "0:",
 				name = "tMovePos",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
-				value = "15",
-				const = 15,
 				name = "tMoveMaxTime",
-				type = "float"
+				type = "float",
+				value = "15",
+				const = 15
 			},
 			{
-				value = "-1",
-				const = -1,
 				name = "tMoveSpeed",
-				type = "float"
+				type = "float",
+				value = "-1",
+				const = -1
 			},
 			{
-				value = "Mid",
 				name = "tBehaviorSpeedRateType",
 				type = "SpeedRateType",
+				value = "Mid",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tUseAccurateArrive",
-				type = "bool"
+				type = "bool",
+				value = "false",
+				const = false
 			},
 			{
-				value = "false",
-				const = false,
 				name = "tTeleportIfCannotMove",
-				type = "bool"
+				type = "bool",
+				value = "false",
+				const = false
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "6",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "4",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -106,15 +106,15 @@ local PBT_MoveToPoint = {
 				},
 				{
 					node = {
-						class = "IfElse",
 						id = "8",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "13",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -136,8 +136,8 @@ local PBT_MoveToPoint = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "7",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -165,8 +165,8 @@ local PBT_MoveToPoint = {
 							},
 							{
 								node = {
-									class = "DecoratorAlwaysFailure",
 									id = "12",
+									class = "DecoratorAlwaysFailure",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -176,8 +176,8 @@ local PBT_MoveToPoint = {
 									children = {
 										{
 											node = {
-												class = "Noop",
 												id = "11",
+												class = "Noop",
 												properties = {},
 												attachments = {},
 												children = {}

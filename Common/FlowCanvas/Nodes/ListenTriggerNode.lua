@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ListenTriggerNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\ListenTriggerNode.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -23,6 +23,9 @@ function ListenTriggerNode:registerPorts()
 	end)
 	self.valueOutput_entityId = self:addValueOutput("entityId", function(flow)
 		return self:getContextValue(flow, self.valueOutput_entityId)
+	end)
+	self.valueOutput_staticId = self:addValueOutput("staticId", function(flow)
+		return self:getContextValue(flow, self.valueOutput_staticId)
 	end)
 end
 
@@ -54,6 +57,7 @@ function ListenTriggerNode:On_In_PortCalled(context, inputPortName)
 		local ent = pg.getEntityByActorId(actorId)
 
 		self:setContextValue(context, self.valueOutput_entityId, ent and ent.id)
+		self:setContextValue(context, self.valueOutput_staticId, ent and ent.staticId)
 
 		if isEnter then
 			self.flowOut_Enter:call(context)

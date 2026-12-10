@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\Component\\TradeMarketGoodsDetailItemSubPageComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\Component\\TradeMarketGoodsDetailItemSubPageComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TradeMarketGoodsDetailSubPageComponent = require("Guis.Panels.TradeMarketGoodsDetail.Component.TradeMarketGoodsDetailSubPageComponent")

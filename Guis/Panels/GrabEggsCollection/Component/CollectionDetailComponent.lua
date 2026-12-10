@@ -1,11 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionDetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\Component\\CollectionDetailComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
-local UIConst = require("Const.UIConst")
 local RedDotConst = require("Const.RedDotConst")
 local RobEggBookCollectionData = require("Data.egg_book_Collection_data")
 local RobEggCollectionCalcineRankData = require("Data.rob_egg_collection_calcine_rank_data")
@@ -14,7 +13,6 @@ local Time = require("Core.Common.Time")
 local ItemData = require("Data.item_data")
 local ItemConst = require("Common.Const.ItemConst")
 local CollectionDetailComponent = Class.LightClass("CollectionDetailComponent")
-local BASE_CASE_ID = 1001
 local ANTIQUE_DATA_KEY = ItemConst.ItemPropertyDef.AntiqueData
 local MIN_ANTIQUE_LEVEL = ItemConst.AntiqueLevel.LEVEL_C
 local MAX_ANTIQUE_LEVEL = ItemConst.AntiqueLevel.LEVEL_SSS
@@ -110,7 +108,7 @@ function CollectionDetailComponent:onReviewBtnClick()
 		modelScale = self.ctrl.modelComponent:getSlotModelScale(self.selectedSlotTransform)
 	end
 
-	pg.global.ui:open(UIConst.UI_ID_GRAB_EGGS_COLLECTION_DETAIL, {
+	self.ctrl:openCollectionPreview({
 		slotId = slotId,
 		item = slotItem,
 		initialRotation = initialRotation,
@@ -133,9 +131,9 @@ function CollectionDetailComponent:onRetrieveBtnClick()
 	local ctrl = self.ctrl
 
 	pg.global.ui.commonUseConfirm:open({
-		type = 4,
 		muteCheckEnough = true,
 		hideCurrency = 1,
+		type = 4,
 		title = pg.getGameString("GRAB_EGG_Collection_Retrieve_popup_Title"),
 		tipTop = string.format(pg.getGameString("GRAB_EGG_Collection_Retrieve_popup_Text"), itemName),
 		data = {},
@@ -186,7 +184,7 @@ function CollectionDetailComponent:getShowCaseSlotItem(slotId)
 		return nil
 	end
 
-	local showCase = pg.me.showCases[BASE_CASE_ID]
+	local showCase = pg.me.showCases[self.ctrl:getCaseId()]
 
 	if not showCase then
 		return nil
@@ -325,7 +323,7 @@ function CollectionDetailComponent:getSceneSlotList()
 	local slotList = {}
 
 	for slotId, slotConfig in pairs(RobEggBookCollectionData) do
-		if slotConfig.collectGroup == BASE_CASE_ID then
+		if slotConfig.collectGroup == self.ctrl:getCaseId() then
 			table.insert(slotList, {
 				slotId = slotId,
 				slotConfig = slotConfig,
@@ -403,23 +401,24 @@ function CollectionDetailComponent:scrollCollectionListToSelected(list)
 		return
 	end
 
-	self:goToCollectionListIndex(selectedIndex)
-	self:focusCollectionListIndex(selectedIndex)
-	TimerManager.addNextFrameCb(function()
-		if self.collectionList then
-			self:goToCollectionListIndex(selectedIndex)
-			self:focusCollectionListIndex(selectedIndex)
+	local selectedSlotId = self.selectedSlotData and self.selectedSlotData.slotId
+
+	local function restoreFocus()
+		if not self.collectionList or not self.ctrl or not self.ctrl:checkUIVisible() or not self.ctrl:isCollectionDetailStage() or not self:isSameSlotId(selectedSlotId, self.selectedSlotData and self.selectedSlotData.slotId) then
+			return
 		end
-	end)
-	TimerManager.addSpecificFrameCb(2, false, function()
-		if self.collectionList then
-			self:focusCollectionListIndex(selectedIndex)
-		end
-	end)
+
+		self:goToCollectionListIndex(selectedIndex)
+		self:focusCollectionListIndex(selectedIndex)
+	end
+
+	restoreFocus()
+	TimerManager.addNextFrameCb(restoreFocus)
+	TimerManager.addSpecificFrameCb(2, false, restoreFocus)
 end
 
 function CollectionDetailComponent:focusCollectionListIndex(index)
-	if not self.collectionList or index == nil then
+	if not self.collectionList or index == nil or not self.ctrl or not self.ctrl:checkUIVisible() or not self.ctrl:isCollectionDetailStage() then
 		return
 	end
 
@@ -491,7 +490,13 @@ function CollectionDetailComponent:onCollectionItemClick(data)
 end
 
 function CollectionDetailComponent:onCollectionItemFocused(data)
-	if not data then
+	if not data or not self.ctrl or not self.ctrl:checkUIVisible() or not self.ctrl:isCollectionDetailStage() then
+		return
+	end
+
+	local returnState = self.ctrl.previewReturnState
+
+	if returnState and not self:isSameSlotId(data.slotId, returnState.slotId) then
 		return
 	end
 

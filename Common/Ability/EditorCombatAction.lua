@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\EditorCombatAction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\EditorCombatAction.lua
 
 local Class = require("Core.Framework.Class")
 local ClientCombatAction = require("GameApp.Ability.ClientCombatAction")
@@ -100,7 +100,7 @@ function EditorCombatAction:doActionInternal(actionData, combatContext, isNodeId
 					if AbilityDebugTool.debugActionType[actionData.name] ~= 1 and isNodeId then
 						CS.FunPlus.WorldX.FlowCanvas.SkillBPRuntimeData.CallXLuaEntServerMsg(ownerEntityActorId, "RPC_CS_DebugModeCallDoAction", {
 							actionData.NodeID,
-							combatContext:getDynamicInfo()
+							combatContext:getRPCDynamicInfo()
 						}, function(isOk, result)
 							AbilityDebugTool.abilityDebugModeCallBack(actionData.NodeID, isOk, result)
 						end)
@@ -190,7 +190,7 @@ function EditorCombatAction:doActionInternal(actionData, combatContext, isNodeId
 	elseif isNodeId and AbilityDebugTool.debugActionType[actionData.name] == 2 and AbilityDebugTool.checkRuntimeDebug(combatContext) then
 		CS.FunPlus.WorldX.FlowCanvas.SkillBPRuntimeData.CallXLuaEntServerMsg(ownerEntityActorId, "RPC_CS_DebugModeCallDoAction", {
 			actionData.NodeID,
-			combatContext:getDynamicInfo()
+			combatContext:getRPCDynamicInfo()
 		}, function(isOk, result)
 			AbilityDebugTool.abilityDebugModeCallBack(actionData.NodeID, isOk, result)
 		end)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\SpecialVehicleRideController.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\SpecialVehicleRideController.lua
 
 local Class = require("Core.Framework.Class")
 local BenchController = require("GameApp.Controller.BenchController")
@@ -9,6 +9,7 @@ local ConflictTypes = require("Common.ConflictTypes")
 local SpecialVehicleRideConst = require("Common.Const.SpecialVehicleRideConst")
 local TimerManager = require("Core.Timer.TimerManager")
 local VehicleRiderAnimationController = require("GameApp.Controller.VehicleRiderAnimationController")
+local VehicleUtils = require("Common.Utils.VehicleUtils")
 local MotionState = SpecialVehicleRideConst.MotionState
 local PositionSyncReason = Const.TEMP_POS_SYNC_REASON.SPECIAL_VEHICLE_RIDE
 
@@ -383,6 +384,12 @@ function SpecialVehicleRideController:onHandleJump(isPress)
 
 	if controller ~= self then
 		return controller:onHandleJump(isPress)
+	end
+
+	local vehicleConfig = self.vehicle and self.vehicle.getVehicleConfig and self.vehicle:getVehicleConfig()
+
+	if not VehicleUtils.shouldShowRideJump(vehicleConfig) then
+		return
 	end
 
 	local cannotJump = not isPress or self.exited or not self.controlActive or self.pawn:isVehicleRideExitPending()

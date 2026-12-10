@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\HomeCmdImplement.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\CmdSocket\\HomeCmdImplement.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -513,8 +513,8 @@ end
 
 function HomeCmdImplement._asyncOk(extra)
 	local data = {
-		async = true,
-		dispatched = true
+		dispatched = true,
+		async = true
 	}
 
 	if extra then
@@ -578,9 +578,9 @@ function HomeCmdImplement._getOrnamentResultRing()
 
 	if not ring then
 		ring = {
+			head = 0,
 			size = 0,
 			seq = 0,
-			head = 0,
 			items = {}
 		}
 
@@ -2189,15 +2189,15 @@ end
 
 function HomeCmdImplement._getEnvTypeDesc(kind)
 	local map = {
+		envRequireOperate = "环境状态匹配",
 		facilityState = "设施状态",
 		envWorkRatio = "环境效率",
-		electric = "电力",
 		operate = "操作",
+		environmentState = "环境状态",
 		humidity = "湿度",
 		temperature = "温度",
 		light = "光照",
-		environmentState = "环境状态",
-		envRequireOperate = "环境状态匹配"
+		electric = "电力"
 	}
 
 	return map[kind] or tostring(kind)
@@ -4027,9 +4027,9 @@ function HomeCmdImplement._buildPlaceHomePetsPlanData(params)
 	end
 
 	return {
-		safetyRule = "批量放宠物只选择玩家背包中可加入家园的宠物；跳过出战、探索、已在家园宠物；按家园宠物剩余容量截断。",
 		snapshotId = "placeHomePetsPlan",
 		bridgeVersion = "v2",
+		safetyRule = "批量放宠物只选择玩家背包中可加入家园的宠物；跳过出战、探索、已在家园宠物；按家园宠物剩余容量截断。",
 		planStatus = status,
 		petBox = petBox,
 		requestedCount = requestedCount,
@@ -5540,9 +5540,9 @@ function HomeCmdImplement.placeHomePets(self_, connId, params)
 
 	if #petIds <= 0 then
 		return HomeCmdImplement._ok({
-			async = false,
 			dispatched = false,
 			reason = "no pets selected",
+			async = false,
 			planStatus = plan.planStatus,
 			plan = plan
 		})
@@ -5639,9 +5639,9 @@ function HomeCmdImplement.recallAllPets(self_, connId, params)
 	if #petIds <= 0 then
 		return HomeCmdImplement._ok({
 			dispatched = false,
+			async = false,
 			alreadyEmpty = true,
 			count = 0,
-			async = false,
 			petIds = {}
 		})
 	end
@@ -6144,8 +6144,8 @@ function HomeCmdImplement.placeFacility(self_, connId, params)
 	end
 
 	return HomeCmdImplement._asyncOk({
-		callbackWaitSeconds = 2,
 		callbackHint = "home.getLastOrnamentResult",
+		callbackWaitSeconds = 2,
 		homeTemplateId = placement.homeTemplateId,
 		position = placement.position,
 		yawAngle = placement.yawAngle,
@@ -6164,8 +6164,8 @@ function HomeCmdImplement.checkPlacement(self_, connId, params)
 
 	if valid then
 		return HomeCmdImplement._ok({
-			reason = "可以放置",
-			valid = true
+			valid = true,
+			reason = "可以放置"
 		})
 	end
 
@@ -6254,8 +6254,8 @@ function HomeCmdImplement.moveFacility(self_, connId, params)
 	end
 
 	local data = {
-		callbackWaitSeconds = 2,
 		callbackHint = "home.getLastOrnamentResult",
+		callbackWaitSeconds = 2,
 		facilityId = fid,
 		position = placement.position,
 		callbackSinceSeq = sinceSeq
@@ -6423,8 +6423,8 @@ function HomeCmdImplement._findPlacementPointInZone(zone, homeTemplateId)
 				z = z
 			}
 		}, {
-			skipCount = true,
-			skipInventory = true
+			skipInventory = true,
+			skipCount = true
 		})
 
 		if not valid then
@@ -6533,8 +6533,8 @@ function HomeCmdImplement.findPlacementPoint(self_, connId, params)
 			z = zone.center.z or 0
 		}
 	}, {
-		skipBounds = true,
-		skipCollision = true
+		skipCollision = true,
+		skipBounds = true
 	})
 
 	if not staticValid then
@@ -6625,9 +6625,9 @@ function HomeCmdImplement.resolveName(self_, connId, params)
 
 	local typeFilter = params.type or "any"
 	local validTypes = {
+		item = true,
 		facility = true,
 		any = true,
-		item = true,
 		pet = true
 	}
 
@@ -7000,8 +7000,8 @@ function HomeCmdImplement.placeOrnamentBatch(self_, connId, params)
 			yawAngle = yawAngle,
 			scale = HomeCmdImplement._positionDataFromArray(scale)
 		}, {
-			skipCount = true,
-			skipInventory = true
+			skipInventory = true,
+			skipCount = true
 		})
 
 		if not valid then

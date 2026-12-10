@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewTrainingComponent2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewTrainingComponent2.lua
 
 local Time = require("Core.Common.Time")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -91,10 +91,7 @@ function NewTrainingComponent2:findObjects()
 	local talentObjectReference = self.talentUWidget:GetComponent("ObjectReference")
 
 	self.attriUWidget = talentObjectReference:GetRefValue("attriUWidget")
-
-	local talentCellTs = self.talentUWidget.transform:Find("TalentCell")
-
-	self.talentCellUButton = talentCellTs and talentCellTs:GetComponent("UButton")
+	self.talentCellUButton = talentObjectReference:GetRefValue("talentCellUButton")
 	self.valueUWidget = talentObjectReference:GetRefValue("valueUWidget")
 	self.valueListUList = talentObjectReference:GetRefValue("listUList")
 	self.txtMaxUSDFText = talentObjectReference:GetRefValue("txtMaxUSDFText")
@@ -106,10 +103,7 @@ function NewTrainingComponent2:findObjects()
 	self.txtTotalUSDFText = objectReference:GetRefValue("txtTotalUSDFText")
 	self.iconTrainUImage = objectReference:GetRefValue("iconTrainUImage")
 	self.fxBonusUWidget = objectReference:GetRefValue("fxBonusUWidget")
-
-	local btnResetTs = self.view.newTalentUComponent.content.transform:Find("TalentInfo/BtnReset")
-
-	self.btnReset = btnResetTs and btnResetTs:GetComponent("UButton")
+	self.btnReset = objectReference:GetRefValue("btnResetUButton")
 	self.m_isCreated = true
 end
 
@@ -281,8 +275,7 @@ function NewTrainingComponent2:renderSingleBtn(btn, propLevels, index, isPlayVx,
 	local sliderAddMaxUSlider = objectReference:GetRefValue("sliderAddMaxUSlider")
 	local sliderGlowUWidget = objectReference:GetRefValue("sliderGlowUWidget")
 	local fxHandleUWidget = objectReference:GetRefValue("fxHandleUWidget")
-	local sixPropInfoUButtoTs = btn.transform:Find("Scale/Attribute/BtnInfo")
-	local sixPropInfoUButton = sixPropInfoUButtoTs and sixPropInfoUButtoTs:GetComponent("UButton")
+	local sixPropInfoUButton = objectReference:GetRefValue("sixPropInfoUButton")
 	local propLevelInfo = propLevels[index] or {}
 	local isDetailInfo = extraInfo and extraInfo.isDetailInfo
 
@@ -326,8 +319,7 @@ function NewTrainingComponent2:renderSingleBtn(btn, propLevels, index, isPlayVx,
 	end
 
 	if propLevelInfo.isMax and NotNil(btn.transform) then
-		local maxTs = btn.transform:Find("Scale/Talent/LayoutLv/TxtMax")
-		local maxUSDFText = maxTs and maxTs:GetComponent("USDFText")
+		local maxUSDFText = objectReference:GetRefValue("maxUSDFText")
 
 		if NotNil(maxUSDFText) then
 			ClientTextUtils.setText(maxUSDFText, pg.getGameString("PET_TRAINING_MAX"))
@@ -359,8 +351,7 @@ function NewTrainingComponent2:renderSingleBtn(btn, propLevels, index, isPlayVx,
 		sliderAddRatio = total / maxLevel
 		sliderAddMaxRatio = sliderAddRatio - 1
 
-		local txtAddTs = btn.transform:Find("Scale/Talent/LayoutLv/TxtAdd")
-		local textAddUSDFText = txtAddTs and txtAddTs:GetComponent("USDFText")
+		local textAddUSDFText = objectReference:GetRefValue("addUSDFText")
 
 		if NotNil(textAddUSDFText) then
 			ClientTextUtils.setText(textAddUSDFText, "+" .. passiveExtra)
@@ -368,8 +359,7 @@ function NewTrainingComponent2:renderSingleBtn(btn, propLevels, index, isPlayVx,
 
 		btn:TryChangePage("Extra", 1)
 
-		local btnAddUButtonTs = btn.transform:Find("Scale/Talent/LayoutLv/TxtAdd/BtnAdd")
-		local btnAddUButton = btnAddUButtonTs and btnAddUButtonTs:GetComponent("UButton")
+		local btnAddUButton = objectReference:GetRefValue("btnAddUButton")
 
 		if NotNil(btnAddUButton) then
 			function btnAddUButton.luaRenderTooltip(_, component)
@@ -688,12 +678,8 @@ function NewTrainingComponent2:m_refreshValueDesc(valueDescCompObjRef, propLevel
 	self.txtBaseUSDFText = valueDescCompObjRef:GetRefValue("txtBaseUSDFText")
 	self.txtAddUSDFText = valueDescCompObjRef:GetRefValue("txtAddUSDFText")
 	self.imgLine2UWidget = valueDescCompObjRef:GetRefValue("imgLine2UWidget")
-
-	local txtBaseValueTs = self.valueUWidget.transform:Find("LayoutBox/TxtBaseValue")
-	local txtAddValueTs = self.valueUWidget.transform:Find("LayoutBox/TxtAddValue")
-
-	self.txtBaseValueUSDFText = txtBaseValueTs and txtBaseValueTs:GetComponent("USDFText")
-	self.txtAddValueUSDFText = txtAddValueTs and txtAddValueTs:GetComponent("USDFText")
+	self.txtBaseValueUSDFText = valueDescCompObjRef:GetRefValue("txtBaseValueUSDFText")
+	self.txtAddValueUSDFText = valueDescCompObjRef:GetRefValue("txtAddValueUSDFText")
 
 	ClientTextUtils.setText(self.txtBaseUSDFText, pg.getGameString("PET_BASE_VALUE_DESC"))
 	ClientTextUtils.setText(self.txtAddUSDFText, pg.getGameString("PET_ADD_VALUE_DESC"))

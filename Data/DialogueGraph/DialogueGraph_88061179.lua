@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_88061179.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_88061179.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 88061179,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = false,
-					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = false,
@@ -43,12 +39,11 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
 					toplogoComList = {
-						alert = true,
-						vlog = true,
-						teamSpeech = true,
-						actionState = true,
-						quest = true,
 						photo = true,
 						petFertility = true,
 						petExchange = true,
@@ -58,7 +53,12 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true
+						bubble = true,
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true
 					}
 				}
 			},
@@ -100,12 +100,12 @@ return {
 				}
 			},
 			fields = {
-				resetOrientation = true,
-				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
 				enableDefaultLookAt = true,
-				cameraPreset = 0
+				cameraPreset = 0,
+				resetOrientation = true,
+				reactPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -136,17 +136,21 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				chatType = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0.5,
+				anim = "Skill_MagicFlower",
+				activePanelAnim = false,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201508,
 				matchAudioDuration = true,
 				duration = 3,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "Skill_MagicFlower",
 				animCfg = {
 					[1] = "Skill_MagicFlower",
 					[2] = {
@@ -184,17 +188,21 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				blackScreenPlayType = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				chatType = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				skipTime = 0.5,
+				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
 				portCount = 1,
 				npcStaticId = -1,
 				npcId = 201508,
 				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				anim = "EnvBehav_ScreenShowStart",
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {

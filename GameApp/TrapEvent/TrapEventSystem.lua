@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\TrapEvent\\TrapEventSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\TrapEvent\\TrapEventSystem.lua
 
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")

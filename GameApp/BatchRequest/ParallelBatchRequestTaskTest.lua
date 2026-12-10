@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestTaskTest.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\ParallelBatchRequestTaskTest.lua
 
 local ParallelBatchRequestTaskTest = {}
 
@@ -23,9 +23,9 @@ function ParallelBatchRequestTaskTest.run()
 	local completed = {}
 	local failed = {}
 	local task = ParallelBatchRequestTask({
+		sendInterval = 0.1,
 		maxRetries = 2,
 		batchTimeout = 1,
-		sendInterval = 0.1,
 		items = {
 			{
 				id = 1
@@ -94,9 +94,9 @@ function ParallelBatchRequestTaskTest.run()
 	local retryNow = 0
 	local retrySends = {}
 	local retryTask = ParallelBatchRequestTask({
+		sendInterval = 0.1,
 		maxRetries = 2,
 		batchTimeout = 1,
-		sendInterval = 0.1,
 		items = {
 			{
 				id = 10
@@ -141,9 +141,9 @@ function ParallelBatchRequestTaskTest.run()
 
 	local failedFinished
 	local failedTask = ParallelBatchRequestTask({
+		sendInterval = 0.1,
 		maxRetries = 0,
 		batchTimeout = 1,
-		sendInterval = 0.1,
 		items = {
 			{
 				id = 20

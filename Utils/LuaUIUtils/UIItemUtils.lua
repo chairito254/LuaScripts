@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIItemUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIItemUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -19,6 +19,7 @@ local AddressDataConst = require("Const.AddressDataConst")
 local RobEggCollectionTagData = require("Data.rob_egg_collection_tag_data")
 local RobEggCollectionCalcineRankData = require("Data.rob_egg_collection_calcine_rank_data")
 local RobEggCollectionVisualUtils = require("Utils.RobEggCollectionVisualUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local logger = LoggerManager.getLogger("LuaUIUtils")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
@@ -28,8 +29,10 @@ local ClientUtils = require("Utils.ClientUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeSeasonData = require("Data.home_season_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local SceneData = require("Data.scene_data")
 local RobEggEquipData = require("Data.robegg_equip_data")
+local RobEggEquipMainAttributeData = require("Data.robegg_equip_main_attribute_config_data")
 local HoldItemData = require("Data.hold_item_data")
 local HoldEntPanelConfig = require("Data.hold_ent_panel_config_data")
 local RobEggChipData = require("Data.robegg_chip_data")
@@ -203,9 +206,9 @@ end
 
 local function createContentReadyTracker(onReady)
 	return {
-		pending = 0,
 		finished = false,
 		sealed = false,
+		pending = 0,
 		onReady = onReady
 	}
 end
@@ -254,6 +257,15 @@ local function loadContainerWithTracker(container, tracker, onLoaded)
 end
 
 local itemInfoTTLRenderTokens = setmetatable({}, {
+	__mode = "k"
+})
+local itemInfoRenderTokens = setmetatable({}, {
+	__mode = "k"
+})
+local deferredItemContentLoads = setmetatable({}, {
+	__mode = "k"
+})
+local grabEggItemInfoTokens = setmetatable({}, {
 	__mode = "k"
 })
 
@@ -743,7 +755,7 @@ return function(LuaUIUtils)
 		local btnDelUButton = objectReference:GetRefValue("btnDelUButton")
 		local selectedULayoutBox = objectReference:GetRefValue("selectedULayoutBox")
 		local stateLockUWidget = objectReference:GetRefValue("stateLockUWidget")
-		local genIdTransform = objectReference:GetRefValue("genIdTransform")
+		local genIdValueTransform = objectReference:GetRefValue("genIdValueRectTransform")
 		local stateNewULayoutBox = objectReference:GetRefValue("stateNewULayoutBox")
 		local slotIndex = objectReference:GetRefValue("slotIndex")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUText")
@@ -758,7 +770,7 @@ return function(LuaUIUtils)
 
 		if showType == UIConst.INVENTORY_CARD.CARD_IDX then
 			button.gameObject.name = propData.itemId
-			genIdTransform:GetChild(0).gameObject.name = propData.index
+			genIdValueTransform.gameObject.name = propData.index
 		end
 
 		selectedULayoutBox.gameObject:SetActiveEx(false)
@@ -849,7 +861,85 @@ return function(LuaUIUtils)
 		return GRAB_EGG_CALCINATION_TAG_UNKNOWN_PAGE
 	end
 
-	function LuaUIUtils.showCollectiblesTagTooltip(tooltip, param)
+	local function cancelDeferredItemContent(container)
+		local pending = deferredItemContentLoads[container]
+
+		if pending then
+			deferredItemContentLoads[container] = nil
+
+			UIContainerAsyncUtils.hide(container)
+
+			if pending.onSettled then
+				pending.onSettled()
+			end
+		end
+	end
+
+	local function renderDeferredItemContent(container, render, isCurrent, onSettled)
+		local pending = deferredItemContentLoads[container]
+
+		if pending then
+			local previousOnSettled = pending.onSettled
+
+			pending.render = render
+			pending.isCurrent = isCurrent
+			pending.onSettled = onSettled
+
+			if previousOnSettled then
+				previousOnSettled()
+			end
+
+			return
+		end
+
+		if container:CheckURLLoaded() then
+			local content = container.content
+
+			render(content)
+			content.gameObject:SetActiveEx(true)
+
+			if onSettled then
+				onSettled()
+			end
+
+			return
+		end
+
+		pending = {
+			render = render,
+			isCurrent = isCurrent,
+			onSettled = onSettled
+		}
+		deferredItemContentLoads[container] = pending
+
+		local starting = true
+
+		UIContainerAsyncUtils.load(container, nil, function()
+			return deferredItemContentLoads[container] == pending
+		end, function(content)
+			deferredItemContentLoads[container] = nil
+
+			if not pending.isCurrent(starting) then
+				content.gameObject:SetActiveEx(false)
+			else
+				pending.render(content)
+			end
+
+			if pending.onSettled then
+				pending.onSettled()
+			end
+		end, function()
+			deferredItemContentLoads[container] = nil
+
+			if pending.onSettled then
+				pending.onSettled()
+			end
+		end)
+
+		starting = false
+	end
+
+	function LuaUIUtils.showCollectiblesTagTooltip(tooltip, param, popupCtrl)
 		if not tooltip or not param then
 			return
 		end
@@ -918,16 +1008,14 @@ return function(LuaUIUtils)
 			btnDetailUButton:SetActive(false)
 		end
 
-		if collectiblesTagUContainer then
+		if NotNil(collectiblesTagUContainer) then
 			collectiblesTagUContainer:SetActive(true)
 
 			local tagLevel = tagCfg.tagLevel or 1
+			local popupInfo = popupCtrl and popupCtrl.info
+			local sourceButton = param.sourceButton
 
 			local function myRenderFunc(content)
-				if not content then
-					return
-				end
-
 				content:TryChangePage("Level", LuaUIUtils.getGrabEggCalcinationTagLevelPage(tagLevel))
 
 				local contentRef = content:GetComponent("ObjectReference")
@@ -938,15 +1026,21 @@ return function(LuaUIUtils)
 				end
 			end
 
-			if collectiblesTagUContainer:CheckURLLoaded() then
-				myRenderFunc(collectiblesTagUContainer.content)
-			else
-				collectiblesTagUContainer.forceSyncLoad = true
+			renderDeferredItemContent(collectiblesTagUContainer, myRenderFunc, function(starting)
+				if IsNil(tooltip) or tooltip.isClosing or IsNil(sourceButton) or sourceButton.dataFromUList ~= tagData then
+					return false
+				end
 
-				collectiblesTagUContainer:LoadDefaultUrlManually(function(content)
-					myRenderFunc(content)
-				end)
-			end
+				if not starting and (not tooltip.gameObject.activeInHierarchy or not LuaUIUtils.isUIViewVisible(sourceButton)) then
+					return false
+				end
+
+				if popupCtrl then
+					return popupCtrl.info == popupInfo and not popupCtrl:checkUIClosing()
+				end
+
+				return starting or sourceButton.isTooltipOpen
+			end)
 		end
 	end
 
@@ -956,14 +1050,14 @@ return function(LuaUIUtils)
 		end
 
 		LuaUIUtils.popupClueSeekTip({
+			useCustomLayout = true,
 			autoVer = false,
 			autoHor = true,
-			useCustomLayout = true,
 			targetRect = param.targetRect,
 			verAlign = CS.XGUI.EVerticalAlignment.Top,
 			padding = param.padding or 32,
 			customRefresh = function(tooltip)
-				LuaUIUtils.showCollectiblesTagTooltip(tooltip, param)
+				LuaUIUtils.showCollectiblesTagTooltip(tooltip, param, pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_CLUE_SEEK_TIP))
 			end
 		})
 	end
@@ -984,7 +1078,7 @@ return function(LuaUIUtils)
 			return nil
 		end
 
-		return ClientTextUtils.concatByLanguage(progressName, string.format("+%d", pointPerItem))
+		return ClientTextUtils.concatByLanguage(progressName, string.format("+%d", pointPerItem)), seasonId
 	end
 
 	function LuaUIUtils.refreshUnOpenUContainer(param, container)
@@ -1074,43 +1168,69 @@ return function(LuaUIUtils)
 		return LuaUIUtils.formatItemTTLStatusText(textKey, item, now)
 	end
 
-	function LuaUIUtils.refreshGrabEggTipEquipChipSlots(container, itemConfig, itemId, visible)
-		if not container then
+	function LuaUIUtils.refreshGrabEggTipCoreInfo(container, item, itemType, isCurrent, tracker)
+		if IsNil(container) then
 			return
 		end
 
-		if not visible then
-			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, false)
-
-			return
-		end
-
-		local itemType = itemConfig and itemConfig.type
 		local isEquip = itemType == ItemConst.ITEM_TYPE.WEAPON or itemType == ItemConst.ITEM_TYPE.ARMOR
+		local equipData = isEquip and item and item.props and item.props[ItemConst.ItemPropertyDef.EquipData]
+		local cfg = equipData and RobEggEquipMainAttributeData[equipData.mainAttrId]
 
-		if not isEquip then
+		if not cfg or not cfg.attrDesc then
 			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, false)
-
-			return
-		end
-
-		local equipCfg = RobEggEquipData[itemId]
-		local slots = equipCfg and equipCfg.slot
-
-		if not slots or #slots == 0 then
-			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, false)
+			cancelDeferredItemContent(container)
 
 			return
 		end
 
 		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, true)
 
-		local function renderFunc()
-			if IsNil(container.content) then
-				return
-			end
+		local onSettled
 
-			local innerRef = container.content:GetComponent("ObjectReference")
+		if tracker then
+			addContentReady(tracker)
+
+			function onSettled()
+				finishOneContentReady(tracker)
+			end
+		end
+
+		renderDeferredItemContent(container, function(content)
+			local ref = content:GetComponent("ObjectReference")
+
+			content:TryChangePage("Stage", 1)
+			ClientTextUtils.setText(ref:GetRefValue("titleUBaseText"), pg.getGameString("GRAB_EGG_EQUIP_CORE_ATTR"))
+			ClientTextUtils.setText(ref:GetRefValue("textContentUBaseText"), pg.getLocalizationText(cfg.attrDesc))
+
+			local tagUWidget = ref:GetRefValue("tagUWidget")
+
+			tagUWidget:SetActive(cfg.recommendTarget ~= nil)
+			ClientTextUtils.setText(ref:GetRefValue("textAttrUBaseText"), cfg.recommendTarget and pg.getLocalizationText(cfg.recommendTarget) or "")
+		end, isCurrent, onSettled)
+	end
+
+	function LuaUIUtils.refreshGrabEggTipEquipChipSlots(container, itemConfig, itemId, visible, isCurrent, tracker)
+		if IsNil(container) then
+			return
+		end
+
+		local itemType = itemConfig and itemConfig.type
+		local isEquip = itemType == ItemConst.ITEM_TYPE.WEAPON or itemType == ItemConst.ITEM_TYPE.ARMOR
+		local equipCfg = visible and isEquip and RobEggEquipData[itemId]
+		local slots = equipCfg and equipCfg.slot
+
+		if not slots or #slots == 0 then
+			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, false)
+			cancelDeferredItemContent(container)
+
+			return
+		end
+
+		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(container, true)
+
+		local function renderFunc(content)
+			local innerRef = content:GetComponent("ObjectReference")
 
 			if not innerRef then
 				return
@@ -1153,15 +1273,17 @@ return function(LuaUIUtils)
 			end
 		end
 
-		if container:CheckURLLoaded() then
-			renderFunc()
-		else
-			container.forceSyncLoad = true
+		local onSettled
 
-			container:LoadDefaultUrlManually(function()
-				renderFunc()
-			end)
+		if tracker then
+			addContentReady(tracker)
+
+			function onSettled()
+				finishOneContentReady(tracker)
+			end
 		end
+
+		renderDeferredItemContent(container, renderFunc, isCurrent, onSettled)
 	end
 
 	function LuaUIUtils.refreshGrabEggTipAntiquePanel(rootWidget, panelRef, item, calcinationlistUList, levelTagUWidget)
@@ -1231,7 +1353,8 @@ return function(LuaUIUtils)
 						genID = item.genID,
 						tagData = data,
 						item = item,
-						targetRect = rootWidget
+						targetRect = rootWidget,
+						sourceButton = button
 					})
 				end or nil
 			end
@@ -1364,6 +1487,65 @@ return function(LuaUIUtils)
 			btn.customLongPressSetting = false
 			btn.longPressAdsorb = false
 		end
+	end
+
+	function LuaUIUtils.bindGrabEggSelectEffect(button, container)
+		if IsNil(button) or IsNil(container) then
+			return
+		end
+
+		local state = container.customData
+
+		if not state or not button.luaTryChangePage then
+			if not state then
+				container.customData = {}
+			end
+
+			function button.luaTryChangePage(controllerName)
+				if controllerName == "button" then
+					LuaUIUtils.loadGrabEggSelectEffect(container)
+				end
+			end
+		end
+
+		LuaUIUtils.loadGrabEggSelectEffect(container)
+	end
+
+	function LuaUIUtils.loadGrabEggSelectEffect(container)
+		if IsNil(container) or container.bDestroy or not container.bActive or container:CheckURLLoaded() then
+			return
+		end
+
+		local state = container.customData
+
+		if state.loading then
+			return
+		end
+
+		state.loading = true
+
+		local success = pcall(container.LoadDefaultUrlManually, container, function(content)
+			state.loading = false
+
+			if IsNil(content) then
+				return
+			end
+		end)
+
+		if not success then
+			state.loading = false
+		end
+	end
+
+	function LuaUIUtils.changeGrabEggSafeBoxPage(button, container, slotIndex, page)
+		if IsNil(button) then
+			return
+		end
+
+		local found, lastPage = button:TryGetCurrentPage("Safebox")
+
+		button:TryChangePage("Safebox", page)
+		LuaUIUtils.refreshGrabEggDragEffect(button, container, slotIndex, page == 2, found and lastPage == 2 and page ~= 2)
 	end
 
 	function LuaUIUtils.refreshGrabEggDragEffect(button, container, contextOwner, contextId, needPlay)
@@ -1552,8 +1734,64 @@ return function(LuaUIUtils)
 		end
 	end
 
-	function LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
-		if not durableUContainer then
+	function LuaUIUtils.refreshGrabEggPlayerNum(container, teamOrder)
+		if IsNil(container) then
+			return
+		end
+
+		local state = container.customData
+
+		if not state then
+			if not teamOrder then
+				return
+			end
+
+			state = {}
+			container.customData = state
+		end
+
+		state.teamOrder = teamOrder
+
+		if not teamOrder then
+			return
+		end
+
+		if container:CheckURLLoaded() then
+			LuaUIUtils.onGrabEggPlayerNumLoaded(state, container.content)
+		elseif not state.loading then
+			state.loading = true
+
+			local success = pcall(container.LoadDefaultUrlManually, container, function(content)
+				LuaUIUtils.onGrabEggPlayerNumLoaded(state, content)
+			end)
+
+			if not success then
+				state.loading = false
+			end
+		end
+	end
+
+	function LuaUIUtils.onGrabEggPlayerNumLoaded(state, content)
+		state.loading = false
+
+		if IsNil(content) then
+			return
+		end
+
+		local objectReference = content:GetComponent("ObjectReference")
+		local textPlayerNum = objectReference and objectReference:GetRefValue("textPlayerNumUBaseText")
+
+		if IsNil(textPlayerNum) then
+			return
+		end
+
+		if state.teamOrder then
+			ClientTextUtils.setText(textPlayerNum, string.format("%sP", state.teamOrder))
+		end
+	end
+
+	function LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, ctrl, button)
+		if IsNil(durableUContainer) then
 			return
 		end
 
@@ -1579,6 +1817,7 @@ return function(LuaUIUtils)
 		end
 
 		if not max or max <= 0 then
+			cancelDeferredItemContent(durableUContainer)
 			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(durableUContainer, false)
 
 			return
@@ -1612,10 +1851,12 @@ return function(LuaUIUtils)
 			end
 		end
 
-		local function renderFunc()
-			durableUContainer.content:TryChangePage("Durable", page)
+		local session = ctrl.durableLoadSession
 
-			local innerRef = durableUContainer.content:GetComponent("ObjectReference")
+		local function renderFunc(content)
+			content:TryChangePage("Durable", page)
+
+			local innerRef = content:GetComponent("ObjectReference")
 			local sliderUSlider = innerRef and innerRef:GetRefValue("sliderUSlider")
 
 			if sliderUSlider then
@@ -1629,15 +1870,9 @@ return function(LuaUIUtils)
 			end
 		end
 
-		if durableUContainer:CheckURLLoaded() then
-			renderFunc()
-		else
-			durableUContainer.forceSyncLoad = true
-
-			durableUContainer:LoadDefaultUrlManually(function()
-				renderFunc()
-			end)
-		end
+		renderDeferredItemContent(durableUContainer, renderFunc, function(starting)
+			return session ~= nil and ctrl.durableLoadSession == session and not ctrl:checkUIClosing() and NotNil(button) and button.dataFromUList == data and (starting or button.gameObject.activeInHierarchy)
+		end)
 	end
 
 	function LuaUIUtils.refreshGrabEggAntiqueTags(itemWidget, data)
@@ -1708,7 +1943,8 @@ return function(LuaUIUtils)
 					genID = data.genID or item.genID,
 					tagData = tagData,
 					targetRect = button,
-					item = item
+					item = item,
+					sourceButton = button
 				})
 			end
 		end
@@ -1842,7 +2078,9 @@ return function(LuaUIUtils)
 			end
 		end
 
-		return isInHomeOrCamp
+		local hasContent = NotNil(homeFormulaUContainer) and homeFormulaUContainer.gameObject.activeSelf or NotNil(homeListProvideUList) and homeListProvideUList.gameObject.activeSelf or NotNil(homeMachinableUContainer) and homeMachinableUContainer.gameObject.activeSelf or NotNil(prizeUContainer) and prizeUContainer.gameObject.activeSelf
+
+		return isInHomeOrCamp, hasContent
 	end
 
 	function LuaUIUtils.getItemOperateButtonDataList(param, showConfirmBtn, numSelector)
@@ -2041,7 +2279,7 @@ return function(LuaUIUtils)
 		return carryPage
 	end
 
-	function LuaUIUtils.refreshGrabEggItemInfo(button, param, itemId, itemConfig)
+	function LuaUIUtils.refreshGrabEggItemInfo(button, param, itemId, itemConfig, isCurrent, bagItem)
 		local objectReference = button:GetComponent("ObjectReference")
 		local showGrabEgg = param.showGrabEgg and true or false
 
@@ -2050,7 +2288,8 @@ return function(LuaUIUtils)
 		local grabEggChipUContainer = objectReference:GetRefValue("grabEggChipUContainer")
 		local grabEggInfoListUList = objectReference:GetRefValue("grabEggInfoListUList")
 
-		LuaUIUtils.refreshGrabEggTipEquipChipSlots(grabEggChipUContainer, itemConfig, itemId, showGrabEgg)
+		LuaUIUtils.refreshGrabEggTipCoreInfo(objectReference:GetRefValue("grabEggCoreInfoUContainer"), showGrabEgg and bagItem, itemConfig and itemConfig.type, isCurrent, param.contentTracker)
+		LuaUIUtils.refreshGrabEggTipEquipChipSlots(grabEggChipUContainer, itemConfig, itemId, showGrabEgg, isCurrent, param.contentTracker)
 		LuaUIUtils.refreshGrabEggTipInfoList(grabEggInfoListUList, itemConfig, itemId, showGrabEgg)
 
 		return showGrabEgg and 2 or 0
@@ -2161,7 +2400,8 @@ return function(LuaUIUtils)
 		ClientTextUtils.setText(titleGainUSDFText, param.sourceTitle or pg.getGameString("GET_CHANNEL"))
 
 		function sourceTree.luaRenderItem(button, _, data)
-			local subDesc = button:Find("Widget/TxtName"):GetComponent("UBaseText")
+			local sourceObjectReference = button:GetComponent("ObjectReference")
+			local subDesc = sourceObjectReference:GetRefValue("txtNameUSDFText")
 
 			ClientTextUtils.setText(subDesc, pg.getLocalizationText(data.buttonTxt))
 			LuaUIUtils.itemSourceTrigger(button, data, nil, nil, cbFunc)
@@ -2420,7 +2660,7 @@ return function(LuaUIUtils)
 		price = price > 0 and price or sellPrice
 
 		ClientTextUtils.setText(txtValue, ClientTextUtils.formatSeparatedNumber(price))
-		txtValue.transform.parent.gameObject:SetActiveEx(not param.hideGrabEggPrice)
+		objectReference:GetRefValue("priceRectTransform").gameObject:SetActiveEx(not param.hideGrabEggPrice)
 
 		local weight = param.weight or itemConfig.weight or 0
 
@@ -2779,7 +3019,7 @@ return function(LuaUIUtils)
 		local isCarry = not isTowerBuff and isCarryItem
 		local isGrabEgg = not isTowerBuff and not isCarry and param.showGrabEgg == true
 		local countItemConfig = ItemData[countItemId]
-		local isHome = countItemConfig and countItemConfig.isHomeItem == 1
+		local isHome = not isTowerBuff and not isCarry and not isGrabEgg and countItemConfig and countItemConfig.isHomeItem == 1
 		local isNormal = not isTowerBuff and not isCarry and not isGrabEgg and not isHome
 
 		if NotNil(itemUContainer) then
@@ -2888,6 +3128,14 @@ return function(LuaUIUtils)
 		end
 
 		if IsNil(useCountUContainer) then
+			return
+		end
+
+		local showUseCount = param.genID ~= nil and ((effectData.reuseTimes or 0) > 1 or effectData.countLimit ~= nil)
+
+		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(useCountUContainer, showUseCount)
+
+		if not showUseCount then
 			return
 		end
 
@@ -3040,7 +3288,8 @@ return function(LuaUIUtils)
 
 		LuaUIUtils.refreshItemOperateButtons(param, showNumSelector, showConfirmBtn, btnBoxNewUButton, btnListUList, numSelector)
 
-		local panelTransform = NotNil(itemInfoWidget) and itemInfoWidget.transform:Find("Panel") or nil
+		local itemInfoObjectReference = NotNil(itemInfoWidget) and itemInfoWidget:GetComponent("ObjectReference") or nil
+		local panelTransform = itemInfoObjectReference and itemInfoObjectReference:GetRefValue("panelRectTransform") or nil
 		local ttlRenderToken = {}
 
 		if NotNil(panelTransform) then
@@ -3051,7 +3300,7 @@ return function(LuaUIUtils)
 			return NotNil(panelTransform) and itemInfoTTLRenderTokens[panelTransform] == ttlRenderToken and (not param.validate or param.validate())
 		end
 
-		local legacyTTLStatusTransform = NotNil(panelTransform) and panelTransform:Find("TTLStatusLegacy") or nil
+		local legacyTTLStatusTransform = NotNil(panelTransform) and itemInfoObjectReference:GetRefValue("legacyTTLStatusRectTransform") or nil
 
 		if NotNil(legacyTTLStatusTransform) then
 			legacyTTLStatusTransform.gameObject:SetActiveEx(false)
@@ -3061,27 +3310,15 @@ return function(LuaUIUtils)
 			return
 		end
 
-		local ttlStatusTransform, ttlStatusRectTransform, ttlStatusUWidget, ttlStatusUText, ttlStatusTMPText, ttlStatusBgImage
+		local ttlStatusTransform = itemInfoObjectReference and itemInfoObjectReference:GetRefValue("ttlStatusRectTransform") or nil
+		local ttlStatusRectTransform = ttlStatusTransform
+		local ttlStatusUWidget, ttlStatusUText, ttlStatusTMPText, ttlStatusBgImage
 
-		if NotNil(panelTransform) then
-			for i = 0, panelTransform.childCount - 1 do
-				local child = panelTransform:GetChild(i)
-				local childText = child:Find("Text")
-
-				if child.name == "UnOpen" and IsNil(child:GetComponent("UContainer")) and NotNil(childText) then
-					ttlStatusTransform = child
-					ttlStatusRectTransform = child:GetComponent("RectTransform")
-					ttlStatusUWidget = child:GetComponent("UWidget")
-					ttlStatusUText = childText:GetComponent("USDFText")
-					ttlStatusTMPText = childText:GetComponent(typeof(CS.TMPro.TextMeshProUGUI))
-
-					local bgTransform = child:Find("ImgBgUnOpen")
-
-					ttlStatusBgImage = NotNil(bgTransform) and bgTransform:GetComponent("UImage") or nil
-
-					break
-				end
-			end
+		if NotNil(ttlStatusTransform) then
+			ttlStatusUWidget = itemInfoObjectReference:GetRefValue("ttlStatusUWidget")
+			ttlStatusUText = itemInfoObjectReference:GetRefValue("ttlStatusUSDFText")
+			ttlStatusTMPText = ttlStatusUText:GetComponent(typeof(CS.TMPro.TextMeshProUGUI))
+			ttlStatusBgImage = itemInfoObjectReference:GetRefValue("ttlStatusBgUImage")
 		end
 
 		if NotNil(ttlStatusTransform) then
@@ -3133,8 +3370,8 @@ return function(LuaUIUtils)
 						content:TryChangePage("Type", 1, true)
 					end
 
-					local templateBgTransform = content.transform:Find("ImgBgUnOpen")
-					local templateBgImage = NotNil(templateBgTransform) and templateBgTransform:GetComponent("UImage") or nil
+					local templateObjectReference = content:GetComponent("ObjectReference")
+					local templateBgImage = templateObjectReference:GetRefValue("imgBgUnOpenUImage")
 
 					if NotNil(templateBgImage) then
 						ttlStatusBgImage.color = templateBgImage.color
@@ -3157,13 +3394,15 @@ return function(LuaUIUtils)
 					return
 				end
 
-				local statusTransform = panelTransform:Find("TTLStatusLegacy")
+				local statusTransform = itemInfoObjectReference:GetRefValue("legacyTTLStatusRectTransform")
 				local statusGameObject
 
 				if IsNil(statusTransform) then
 					statusGameObject = CS.UnityEngine.Object.Instantiate(content.gameObject, panelTransform, false)
 					statusGameObject.name = "TTLStatusLegacy"
 					statusTransform = statusGameObject.transform
+
+					itemInfoObjectReference:SetRefValue("legacyTTLStatusRectTransform", statusTransform)
 				else
 					statusGameObject = statusTransform.gameObject
 				end
@@ -3226,8 +3465,26 @@ return function(LuaUIUtils)
 		local conditionSourceItemId = sourceParam.conditionSourceItemId or sourceParam.id or sourceParam.itemId
 
 		param = LuaUIUtils.getItemDisplayData(sourceParam, false, conditionSourceItemId)
+
+		local renderToken = {}
+
+		itemInfoRenderTokens[uWidget] = renderToken
+
+		local validate = param.validate
+
+		function param.validate()
+			return NotNil(uWidget) and itemInfoRenderTokens[uWidget] == renderToken and (not validate or validate())
+		end
+
 		param.conditionSourceItemId = param.sourceItemId
 		param.sourceItemId = sourceParam.sourceItemId
+
+		local grabEggPage = param.showGrabEgg and 2 or 0
+		local grabEggToken = grabEggPage == 2 and {} or nil
+
+		grabEggItemInfoTokens[uWidget] = grabEggToken
+
+		local grabEggTipAnchor = sourceParam.targetRect or oriBtn
 
 		if sourceParam.countItemId then
 			param.countItemId = LuaUIUtils.getDisplayItemId(sourceParam.countItemId, sourceParam.skipConditionConvert)
@@ -3276,8 +3533,24 @@ return function(LuaUIUtils)
 		scrollInfo:GoToPos(Vector2.zero, false)
 
 		local itemId = param.id or param.itemId
+		local seasonCollectionTipText, seasonId
 
-		param.seasonCollectionTipText = LuaUIUtils.getHomeSeasonCollectionTipText(itemId)
+		if uiStyle ~= UIConst.ITEM_INFO_STATE.SHOP then
+			seasonCollectionTipText, seasonId = LuaUIUtils.getHomeSeasonCollectionTipText(itemId)
+		end
+
+		local seasonCropsUWidget = oc:GetRefValue("seasonCropsUWidget")
+
+		LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(seasonCropsUWidget, seasonCollectionTipText ~= nil)
+
+		if seasonCollectionTipText then
+			local seasonRef = seasonCropsUWidget:GetComponent("ObjectReference")
+			local seasonSkin = HomeSeasonSkinResourceData[seasonId]
+
+			seasonRef:GetRefValue("imgBgSeasonUImage").url = seasonSkin and seasonSkin.orderImage
+
+			ClientTextUtils.setText(seasonRef:GetRefValue("txtCropsNumUSDFText"), seasonCollectionTipText)
+		end
 
 		local bagItem = param.invId and param.genID and ItemUtils.getItem(pg.me, param.invId, param.genID) or nil
 
@@ -3312,17 +3585,6 @@ return function(LuaUIUtils)
 		local itemCfg = ItemData[itemId]
 		local propData = LuaUIUtils.getItemClientInfoById(itemId, param.invId, bagItem or param.oriData, true)
 		local funcRepText = pg.getLocalizationText(propData.funcRep)
-
-		if param.seasonCollectionTipText then
-			if string.isNilOrEmpty(funcRepText) then
-				funcRepText = param.seasonCollectionTipText
-			else
-				funcRepText = table.concat({
-					funcRepText,
-					param.seasonCollectionTipText
-				}, "\n")
-			end
-		end
 
 		if Utils.isSealedPetEgg(itemId) then
 			local shinyText, formName, petName = LuaUIUtils.getSealedEggDescArgs(itemId)
@@ -3436,15 +3698,19 @@ return function(LuaUIUtils)
 
 		uWidget:TryChangePage("isCarry", carryPage)
 
-		local grabEggPage = param.showGrabEgg and 2 or 0
-
 		if NotNil(grabEggUContainer) then
 			LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(grabEggUContainer, grabEggPage == 2)
 		end
 
 		if grabEggPage == 2 then
+			local function isCurrent(starting)
+				return grabEggItemInfoTokens[uWidget] == grabEggToken and NotNil(uWidget) and NotNil(rootComponent) and not rootComponent.isClosing and (not param.validate or param.validate()) and (starting or uWidget.gameObject.activeInHierarchy and (not grabEggTipAnchor or LuaUIUtils.isUIViewVisible(grabEggTipAnchor)))
+			end
+
 			LuaUIUtils.refreshItemInfoContainer(grabEggUContainer, function(content)
-				LuaUIUtils.refreshGrabEggItemInfo(content, param, itemId, itemCfg)
+				if isCurrent(true) then
+					LuaUIUtils.refreshGrabEggItemInfo(content, param, itemId, itemCfg, isCurrent, bagItem)
+				end
 			end, contentTracker)
 		end
 
@@ -3515,7 +3781,9 @@ return function(LuaUIUtils)
 					return
 				end
 
-				LuaUIUtils.refreshHomeItemInfo(content, itemId, countItemId, param, inheritSellPrice)
+				local _, hasHomeContent = LuaUIUtils.refreshHomeItemInfo(content, itemId, countItemId, param, inheritSellPrice)
+
+				LuaUIUtils.setUIViewActiveAndMarkIgnoreLayout(homeUContainer, hasHomeContent)
 			end, contentTracker)
 		end
 
@@ -3538,8 +3806,8 @@ return function(LuaUIUtils)
 					return
 				end
 
-				local expiredExchangeButtonTransform = expiredExchangeUContainer.content.transform:Find("BtnExpiredExchange")
-				local expiredExchangeUButton = NotNil(expiredExchangeButtonTransform) and expiredExchangeButtonTransform:GetComponent("UButton") or nil
+				local expiredExchangeObjectReference = expiredExchangeUContainer.content:GetComponent("ObjectReference")
+				local expiredExchangeUButton = expiredExchangeObjectReference:GetRefValue("btnExpiredExchangeUButton")
 
 				if NotNil(expiredExchangeUButton) then
 					ClientTextUtils.setText(expiredExchangeUButton.title, pg.getGameString("EXPIRED_EXCHANGE_CONVERT"))
@@ -3815,7 +4083,8 @@ return function(LuaUIUtils)
 			return
 		end
 
-		local carryItemTransform = objRef.transform:Find("PanelCardRoot/PanelCard/Addon/CarryItem")
+		local carryItem = objRef:GetRefValue("carryItem")
+		local carryItemTransform = carryItem.transform
 		local isCarryCore = data.type == ItemConst.ITEM_TYPE_CARRY_CORE
 
 		if isCarryCore then
@@ -3824,13 +4093,14 @@ return function(LuaUIUtils)
 			carryItemTransform.gameObject:SetActiveEx(isCarryItem)
 
 			if isCarryItem then
-				local equip = carryItemTransform and carryItemTransform:Find("LayoutBox/Equip")
-				local equipPetIconTs = equip and equip:Find("Mask/Icon")
-				local equipPetIconUImage = equipPetIconTs and equipPetIconTs:GetComponent("UImage")
+				local carryItemObjectReference = carryItem:GetComponent("ObjectReference")
+				local equip = carryItemObjectReference:GetRefValue("equip")
+				local equipPetIconUImage = carryItemObjectReference:GetRefValue("iconPet")
 				local carryInfo = isCarryCore and data.packSlot and ItemUtils.getPropertyWithType(data.packSlot) or data
-				local contactTransform = carryItemTransform and carryItemTransform:Find("Contact")
+				local contact = carryItemObjectReference:GetRefValue("contactUWidget")
+				local iconPetContact = carryItemObjectReference:GetRefValue("iconPetContactUImage")
 
-				LuaUIUtils.generalRefreshCarryCertifyComp(contactTransform, carryInfo.certifiedBaseFormPet)
+				LuaUIUtils.generalRefreshCarryCertifyComp(contact, carryInfo.certifiedBaseFormPet, iconPetContact)
 
 				local ownerPetId = carryInfo.ownerPetId
 				local equipPetInfo = ownerPetId and ownerPetId ~= "" and pg.me and pg.me:getPetInfo(ownerPetId) or nil
@@ -4122,6 +4392,7 @@ return function(LuaUIUtils)
 		elseif data.type == LuaUIUtils.ITEM_SOURCE_TYPE_EVENT then
 			local context = {
 				uiOpenCb = cb,
+				sourceId = sourceId or data.clueSeekID,
 				commercialPopSource = eventContext and eventContext.commercialPopSource
 			}
 
@@ -4370,32 +4641,6 @@ return function(LuaUIUtils)
 		end
 
 		rewardBtn.draggable = not isForbidDraggable
-	end
-
-	function LuaUIUtils.renderPOIRewardItem(rewardBtn, index, data)
-		data = LuaUIUtils.getItemDisplayData(data)
-
-		local numTxt = rewardBtn:GetChild("TxtNum"):GetComponent("UBaseText")
-		local iconImg = rewardBtn:GetChild("ImgItem"):GetComponent("UImage")
-
-		ClientTextUtils.setText(numTxt, tostring(data.itemCount))
-
-		iconImg.url = LuaUIUtils.getIconByItemId(data.itemId, nil, true)
-
-		local itemConfig = ItemData[data.itemId]
-
-		if itemConfig then
-			rewardBtn:TryChangePage("Quality", itemConfig.quality)
-		end
-
-		function rewardBtn.luaClick()
-			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				skipConditionConvert = true,
-				id = data.itemId,
-				num = data.itemCount,
-				targetRect = rewardBtn
-			})
-		end
 	end
 
 	function LuaUIUtils.getSpecialItemInfo(itemId, itemCount, skipConditionConvert)
@@ -4990,8 +5235,41 @@ return function(LuaUIUtils)
 		end
 	end
 
+	function LuaUIUtils.refreshBattlePassExpBadge(rewardBtn, container, show)
+		if IsNil(container) then
+			return
+		end
+
+		container:SetActive(show)
+
+		if not show then
+			cancelDeferredItemContent(container)
+
+			return
+		end
+
+		local rowButton = rewardBtn:GetComponent("UButton")
+		local boundData = NotNil(rowButton) and rowButton.dataFromUList or nil
+
+		renderDeferredItemContent(container, function(content)
+			local button = content:GetComponent("UButton")
+
+			if NotNil(button) then
+				button.interactable = false
+				button.enabledTooltip = false
+				button.luaClick = nil
+				button.luaRenderTooltip = nil
+			end
+		end, function(starting)
+			return NotNil(rewardBtn) and (IsNil(rowButton) or rowButton.dataFromUList == boundData) and (starting or container.gameObject.activeInHierarchy)
+		end)
+	end
+
 	function LuaUIUtils.renderRewardAbility(rewardBtn, data)
 		local objectReference = rewardBtn:GetComponent("ObjectReference")
+
+		LuaUIUtils.refreshBattlePassExpBadge(rewardBtn, objectReference:GetRefValue("btnUp"), false)
+
 		local itemIconUImage = objectReference:GetRefValue("itemIconUImage")
 		local txtNumUText = objectReference:GetRefValue("txtNumUText")
 		local itemNameUText = objectReference:GetRefValue("itemNameUText")
@@ -5032,6 +5310,12 @@ return function(LuaUIUtils)
 		data = LuaUIUtils.getItemDisplayData(data, true)
 
 		if data.tIndex == 1 then
+			local objectReference = rewardBtn:GetComponent("ObjectReference")
+
+			if NotNil(objectReference) then
+				LuaUIUtils.refreshBattlePassExpBadge(rewardBtn, objectReference:GetRefValue("btnUp"), false)
+			end
+
 			return
 		end
 
@@ -5107,28 +5391,7 @@ return function(LuaUIUtils)
 			buttonUpUButton:SetActive(data.isExtra == true)
 		end
 
-		if btnUpUContainer then
-			local showBattlePassExpUp = data.showBattlePassExpUp == true
-
-			btnUpUContainer:SetActive(showBattlePassExpUp)
-
-			if showBattlePassExpUp and not btnUpUContainer:CheckURLLoaded() then
-				btnUpUContainer.forceSyncLoad = true
-
-				btnUpUContainer:LoadDefaultUrlManually()
-			end
-
-			if showBattlePassExpUp and btnUpUContainer.content then
-				local btnUpUButton = btnUpUContainer.content:GetComponent("UButton")
-
-				if btnUpUButton then
-					btnUpUButton.interactable = false
-					btnUpUButton.enabledTooltip = false
-					btnUpUButton.luaClick = nil
-					btnUpUButton.luaRenderTooltip = nil
-				end
-			end
-		end
+		LuaUIUtils.refreshBattlePassExpBadge(rewardBtn, btnUpUContainer, data.showBattlePassExpUp == true)
 
 		if tagFirsRewardUWidget then
 			if data.firstReward then
@@ -5532,6 +5795,9 @@ return function(LuaUIUtils)
 
 	function LuaUIUtils.renderRewardPet(rewardBtn, data)
 		local objectReference = rewardBtn:GetComponent("ObjectReference")
+
+		LuaUIUtils.refreshBattlePassExpBadge(rewardBtn, objectReference:GetRefValue("btnUp"), false)
+
 		local txtNumUText = objectReference:GetRefValue("txtNumUText")
 
 		if txtNumUText then
@@ -5581,10 +5847,10 @@ return function(LuaUIUtils)
 				pg.global.ui:close(UIConst.UI_ID_COMMON_PET_TIP)
 			else
 				pg.global.ui:open(UIConst.UI_ID_COMMON_PET_TIP, {
-					autoVer = true,
-					autoHor = true,
 					addSibling = 1,
 					checkTouchBegin = false,
+					autoVer = true,
+					autoHor = true,
 					templateId = data.petId,
 					targetRect = rewardBtn
 				})

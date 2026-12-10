@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\SkillState.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Ability\\SkillState\\SkillState.lua
 
 local Class = require("Core.Framework.Class")
 local EventBus = require("Common.Ability.Buff.EventBus")
@@ -132,7 +132,7 @@ function SkillState:addCurAnimStateEndCallback(cb)
 		end
 	else
 		if self.curAnimEndTimer then
-			self.owner:removeTimer(self.curAnimEndTimer)
+			self.owner:removeTimeDilationTimer(self.curAnimEndTimer)
 
 			self.curAnimEndTimer = nil
 		end
@@ -143,7 +143,7 @@ function SkillState:addCurAnimStateEndCallback(cb)
 			if curAnimLen == 0 then
 				cb(PlayableConst.END_REASON.PLAYBACK)
 			else
-				self.curAnimEndTimer = self.owner:addTimer(curAnimLen, function()
+				self.curAnimEndTimer = self.owner:addTimeDilationTimer(curAnimLen, function()
 					cb(PlayableConst.END_REASON.PLAYBACK)
 				end)
 			end
@@ -170,7 +170,7 @@ function SkillState:stopSkillStateAnimation()
 		self.serverAnimState = nil
 
 		if self.curAnimEndTimer then
-			self.owner:removeTimer(self.curAnimEndTimer)
+			self.owner:removeTimeDilationTimer(self.curAnimEndTimer)
 
 			self.curAnimEndTimer = nil
 		end

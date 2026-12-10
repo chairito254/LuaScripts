@@ -1,80 +1,80 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Common = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common",
 		useForRoute = false,
-		version = 97,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common",
+		version = 98,
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				name = "CurrentDistToTarget",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "CurrentBoxDistToTarget",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "goBackDist",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "skillStopDist",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 100,
-				value = "100",
 				name = "tWeight_Group_SideWalk",
-				type = "int"
+				type = "int",
+				const = 100,
+				value = "100"
 			},
 			{
-				const = 100,
-				value = "100",
 				name = "tWeight_Group_Wait",
-				type = "int"
-			},
-			{
+				type = "int",
 				const = 100,
-				value = "100",
+				value = "100"
+			},
+			{
 				name = "tWeight_Group_Angry",
-				type = "int"
+				type = "int",
+				const = 100,
+				value = "100"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "tSkillRecoverCount",
-				type = "int"
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "CurrentHpPercent",
-				type = "float"
+				type = "float",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "tSkillBuffCount",
-				type = "int"
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				name = "tSkillControlCount",
-				type = "int"
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -923,84 +923,36 @@ local ST_Monster_AutoCombat_Common = {
 																																		},
 																																		{
 																																			node = {
-																																				id = "191",
-																																				class = "Sequence",
+																																				id = "439",
+																																				class = "IfElse",
 																																				properties = {},
 																																				attachments = {},
 																																				children = {
 																																					{
 																																						node = {
-																																							id = "189",
-																																							class = "Action",
+																																							id = "440",
+																																							class = "Condition",
 																																							properties = {
 																																								{
-																																									Method = {
-																																										func = "switchToFly",
+																																									Operator = "Equal"
+																																								},
+																																								{
+																																									Opl = {
+																																										func = "checkCharacterState",
 																																										params = {
 																																											{
-																																												const = 3
+																																												const = "FLYING"
 																																											},
-																																											{
-																																												const = 5
-																																											}
-																																										}
-																																									}
-																																								},
-																																								{
-																																									ResultOption = "BT_INVALID"
-																																								},
-																																								{
-																																									ResultResumeOption = "BT_ResumeSelf"
-																																								}
-																																							},
-																																							attachments = {},
-																																							children = {}
-																																						}
-																																					},
-																																					{
-																																						node = {
-																																							id = "307",
-																																							class = "Action",
-																																							properties = {
-																																								{
-																																									Method = {
-																																										func = "flyToTarget",
-																																										params = {
 																																											{
 																																												field = "tgt"
-																																											},
-																																											{
-																																												const = 2
-																																											},
-																																											{
-																																												const = 2
-																																											},
-																																											{
-																																												const = 5
-																																											},
-																																											{
-																																												const = false
-																																											},
-																																											{
-																																												const = 0
-																																											},
-																																											{
-																																												const = false
-																																											},
-																																											{
-																																												const = false
-																																											},
-																																											{
-																																												const = 0
 																																											}
 																																										}
 																																									}
 																																								},
 																																								{
-																																									ResultOption = "BT_INVALID"
-																																								},
-																																								{
-																																									ResultResumeOption = "BT_ResumeSelf"
+																																									Opr = {
+																																										const = true
+																																									}
 																																								}
 																																							},
 																																							attachments = {},
@@ -1009,34 +961,212 @@ local ST_Monster_AutoCombat_Common = {
 																																					},
 																																					{
 																																						node = {
-																																							id = "190",
-																																							class = "Action",
-																																							properties = {
+																																							id = "441",
+																																							class = "Sequence",
+																																							properties = {},
+																																							attachments = {},
+																																							children = {
 																																								{
-																																									Method = {
-																																										func = "switchToState",
-																																										params = {
+																																									node = {
+																																										id = "442",
+																																										class = "Action",
+																																										properties = {
 																																											{
-																																												const = "LOCOMOTION"
+																																												Method = {
+																																													func = "switchToFly",
+																																													params = {
+																																														{
+																																															const = 3
+																																														},
+																																														{
+																																															const = 5
+																																														}
+																																													}
+																																												}
 																																											},
 																																											{
-																																												const = 5
+																																												ResultOption = "BT_INVALID"
 																																											},
 																																											{
-																																												const = ""
+																																												ResultResumeOption = "BT_ResumeSelf"
 																																											}
-																																										}
+																																										},
+																																										attachments = {},
+																																										children = {}
 																																									}
 																																								},
 																																								{
-																																									ResultOption = "BT_INVALID"
+																																									node = {
+																																										id = "443",
+																																										class = "Action",
+																																										properties = {
+																																											{
+																																												Method = {
+																																													func = "flyToTarget",
+																																													params = {
+																																														{
+																																															field = "tgt"
+																																														},
+																																														{
+																																															const = 2
+																																														},
+																																														{
+																																															const = 2
+																																														},
+																																														{
+																																															const = 5
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = 0
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = 0
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												ResultOption = "BT_INVALID"
+																																											},
+																																											{
+																																												ResultResumeOption = "BT_ResumeSelf"
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								}
+																																							}
+																																						}
+																																					},
+																																					{
+																																						node = {
+																																							id = "191",
+																																							class = "Sequence",
+																																							properties = {},
+																																							attachments = {},
+																																							children = {
+																																								{
+																																									node = {
+																																										id = "189",
+																																										class = "Action",
+																																										properties = {
+																																											{
+																																												Method = {
+																																													func = "switchToFly",
+																																													params = {
+																																														{
+																																															const = 3
+																																														},
+																																														{
+																																															const = 5
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												ResultOption = "BT_INVALID"
+																																											},
+																																											{
+																																												ResultResumeOption = "BT_ResumeSelf"
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
 																																								},
 																																								{
-																																									ResultResumeOption = "BT_ResumeSelf"
+																																									node = {
+																																										id = "307",
+																																										class = "Action",
+																																										properties = {
+																																											{
+																																												Method = {
+																																													func = "flyToTarget",
+																																													params = {
+																																														{
+																																															field = "tgt"
+																																														},
+																																														{
+																																															const = 2
+																																														},
+																																														{
+																																															const = 2
+																																														},
+																																														{
+																																															const = 5
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = 0
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = false
+																																														},
+																																														{
+																																															const = 0
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												ResultOption = "BT_INVALID"
+																																											},
+																																											{
+																																												ResultResumeOption = "BT_ResumeSelf"
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
+																																								},
+																																								{
+																																									node = {
+																																										id = "190",
+																																										class = "Action",
+																																										properties = {
+																																											{
+																																												Method = {
+																																													func = "switchToState",
+																																													params = {
+																																														{
+																																															const = "LOCOMOTION"
+																																														},
+																																														{
+																																															const = 5
+																																														},
+																																														{
+																																															const = ""
+																																														}
+																																													}
+																																												}
+																																											},
+																																											{
+																																												ResultOption = "BT_INVALID"
+																																											},
+																																											{
+																																												ResultResumeOption = "BT_ResumeSelf"
+																																											}
+																																										},
+																																										attachments = {},
+																																										children = {}
+																																									}
 																																								}
-																																							},
-																																							attachments = {},
-																																							children = {}
+																																							}
 																																						}
 																																					}
 																																				}
@@ -4731,10 +4861,10 @@ local ST_Monster_AutoCombat_Common = {
 																																										},
 																																										attachments = {
 																																											{
-																																												effector = false,
 																																												id = "438",
 																																												transition = false,
 																																												class = "Precondition",
+																																												effector = false,
 																																												precondition = true,
 																																												properties = {
 																																													{

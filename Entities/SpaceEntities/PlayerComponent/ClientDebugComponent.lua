@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDebugComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDebugComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -859,14 +859,6 @@ end
 
 function ClientDebugComponent:drawCodeLine(draw)
 	self.showLineDefine = draw
-end
-
-function ClientDebugComponent:switchAICtrSimpleDebugMode(open, actorId)
-	ConditionUtils.switchSimpleDebugMode(open, actorId)
-end
-
-function ClientDebugComponent:getAIStackInfo()
-	return ConditionUtils.getAIStackInfo()
 end
 
 function ClientDebugComponent:switchAICtrBreakDebugMode(graphId, open)

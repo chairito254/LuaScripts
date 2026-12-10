@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDispatcherComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientDispatcherComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -36,6 +36,8 @@ function ClientDispatcherComponent:ctor()
 end
 
 function ClientDispatcherComponent:destroy()
+	self:clearTerrainDeferredEntities()
+
 	for entityId, _ in pairs(self.entities) do
 		local entity = EntityManager.getEntity(entityId)
 
@@ -58,6 +60,18 @@ function ClientDispatcherComponent:destroy()
 end
 
 function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityClientMsg(entId, index, parameters)
+	local deferred = self:queueTerrainEntityMessage(entId, function()
+		self:applyOtherEntityClientMsg(entId, index, parameters)
+	end)
+
+	if deferred then
+		return
+	end
+
+	self:applyOtherEntityClientMsg(entId, index, parameters)
+end
+
+function ClientDispatcherComponent:applyOtherEntityClientMsg(entId, index, parameters)
 	local ent = EntityManager.getEntity(entId)
 
 	if ent == nil then
@@ -101,6 +115,16 @@ function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityClientMsg(entId, in
 end
 
 function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityPropertySync(entId, parameters)
+	if self:queueTerrainEntityMessage(entId, function()
+		self:applyOtherEntityPropertySync(entId, parameters)
+	end) then
+		return
+	end
+
+	self:applyOtherEntityPropertySync(entId, parameters)
+end
+
+function ClientDispatcherComponent:applyOtherEntityPropertySync(entId, parameters)
 	local ent = EntityManager.getEntity(entId)
 
 	if ent == nil then
@@ -117,6 +141,16 @@ function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityPropertySync(entId,
 end
 
 function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityPropertyIdSync(entId, parameters)
+	if self:queueTerrainEntityMessage(entId, function()
+		self:applyOtherEntityPropertyIdSync(entId, parameters)
+	end) then
+		return
+	end
+
+	self:applyOtherEntityPropertyIdSync(entId, parameters)
+end
+
+function ClientDispatcherComponent:applyOtherEntityPropertyIdSync(entId, parameters)
 	local ent = EntityManager.getEntity(entId)
 
 	if ent == nil then
@@ -133,6 +167,8 @@ function ClientDispatcherComponent:RPC_SC_DispatchOtherEntityPropertyIdSync(entI
 end
 
 function ClientDispatcherComponent:onLeaveSpace()
+	self:clearTerrainDeferredEntities()
+
 	for entityId, _ in pairs(self.entities) do
 		local entity = EntityManager.getEntity(entityId)
 
@@ -197,6 +233,13 @@ end
 
 function ClientDispatcherComponent:RPC_SC_CreateMultiClientEntity(isSimpleInfo, rebind, aoiEntityData, gamePlayData, ownPetEntityData, createMode)
 	local oldEntitieKeys = lume.keys(self.entities)
+
+	for entityId, _ in pairs(self.terrainDeferredEntities or {}) do
+		if not self.entities[entityId] then
+			oldEntitieKeys[#oldEntitieKeys + 1] = entityId
+		end
+	end
+
 	local newEntities = {}
 
 	for _, entityData in ipairs(ownPetEntityData) do
@@ -283,6 +326,7 @@ function ClientDispatcherComponent:RPC_SC_CreateClientEntityInfo(entityId, entit
 end
 
 function ClientDispatcherComponent:RPC_SC_RequestCreateClientEntityFailed(entityId)
+	self:removeTerrainDeferredEntity(entityId)
 	pg.game.entityCount:removeEntityInfo(entityId)
 end
 
@@ -306,6 +350,10 @@ function ClientDispatcherComponent:_createClientEntity(entityType, entityId, ent
 	if self:shouldDelayBlockedHomelandEntryClientEntityCreate() then
 		self:delayBlockedHomelandEntryClientEntityCreate(entityType, entityId, entityContent, rebind)
 
+		return
+	end
+
+	if self:deferTerrainEntityCreate(entityType, entityId, entityContent, rebind) then
 		return
 	end
 
@@ -337,6 +385,8 @@ function ClientDispatcherComponent:_createClientEntity(entityType, entityId, ent
 end
 
 function ClientDispatcherComponent:RPC_SC_DestroyClientEntity(entityId, reason)
+	self:removeTerrainDeferredEntity(entityId)
+
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:log2Tag("LuaVerbose", "RPC_SC_DestroyClientEntity %s", entityId)
 	end
@@ -359,6 +409,8 @@ function ClientDispatcherComponent:RPC_SC_DestroyClientEntity(entityId, reason)
 end
 
 function ClientDispatcherComponent:_destroyClientEntity(entityId, immediate)
+	self:removeTerrainDeferredEntity(entityId)
+
 	if immediate then
 		self:_cancelDelayDestroy(entityId)
 	end
@@ -447,6 +499,16 @@ function ClientDispatcherComponent:forceDestroyDelayedEntity(entityId)
 end
 
 function ClientDispatcherComponent:RPC_SC_ClientEntityMsg(entityId, index, params)
+	if self:queueTerrainEntityMessage(entityId, function()
+		self:applyClientEntityMsg(entityId, index, params)
+	end) then
+		return
+	end
+
+	self:applyClientEntityMsg(entityId, index, params)
+end
+
+function ClientDispatcherComponent:applyClientEntityMsg(entityId, index, params)
 	local entity = pg.getEntity(entityId)
 
 	if entity == nil then
@@ -480,6 +542,149 @@ function ClientDispatcherComponent:RPC_SC_ClientEntityMsg(entityId, index, param
 	end
 
 	method(CoreConst.ACCESSOR_SERVER, entity, unpack(params))
+end
+
+function ClientDispatcherComponent:deferTerrainEntityCreate(entityType, entityId, content, rebind)
+	local space = self.space
+	local process = space and space.sandboxAssetSwitchProcess
+	local requestId = process and process:getCreationGateRequestId()
+
+	if not requestId then
+		return false
+	end
+
+	if entityId == self.id then
+		return false
+	end
+
+	if space and entityId == space.id then
+		return false
+	end
+
+	if entityType == "ClientSpace" then
+		return false
+	end
+
+	if EntityManager.getEntity(entityId) then
+		return false
+	end
+
+	if self.terrainDeferredSpace and self.terrainDeferredSpace ~= space then
+		self:clearTerrainDeferredEntities()
+	end
+
+	self.terrainDeferredSpace = space
+	self.terrainDeferredEntities = self.terrainDeferredEntities or {}
+	self.terrainDeferredOrder = self.terrainDeferredOrder or {}
+
+	local data = self.terrainDeferredEntities[entityId]
+
+	if not data or data.requestId ~= requestId then
+		data = {
+			entityId = entityId,
+			requestId = requestId
+		}
+		self.terrainDeferredEntities[entityId] = data
+	end
+
+	self.terrainDeferredOrder[#self.terrainDeferredOrder + 1] = {
+		data = data,
+		entityType = entityType,
+		content = content,
+		rebind = rebind
+	}
+
+	return true
+end
+
+function ClientDispatcherComponent:queueTerrainEntityMessage(entityId, callback)
+	local data = self.terrainDeferredEntities and self.terrainDeferredEntities[entityId]
+
+	if not data then
+		return false
+	end
+
+	self.terrainDeferredOrder[#self.terrainDeferredOrder + 1] = {
+		data = data,
+		callback = callback
+	}
+
+	return true
+end
+
+function ClientDispatcherComponent:removeTerrainDeferredEntity(entityId)
+	local pending = self.terrainDeferredEntities
+
+	if pending then
+		pending[entityId] = nil
+	end
+
+	if self.terrainReplayingEntities then
+		self.terrainReplayingEntities[entityId] = nil
+	end
+end
+
+function ClientDispatcherComponent:clearTerrainDeferredEntities()
+	self.terrainDeferredEntities = nil
+	self.terrainDeferredOrder = nil
+	self.terrainDeferredSpace = nil
+	self.terrainReplayingEntities = nil
+end
+
+function ClientDispatcherComponent:finishTerrainDeferredEntities(requestId, replay)
+	local pending, order = self.terrainDeferredEntities, self.terrainDeferredOrder
+
+	if not pending then
+		return
+	end
+
+	local replaySpace = self.terrainDeferredSpace
+	local active = {}
+
+	for entityId, data in pairs(pending) do
+		if data.requestId == requestId then
+			active[entityId] = data
+			pending[entityId] = nil
+		end
+	end
+
+	self.terrainReplayingEntities = active
+	self.terrainDeferredOrder = {}
+
+	for _, operation in ipairs(order) do
+		if self.space ~= replaySpace or self.terrainDeferredEntities ~= pending or self.terrainReplayingEntities ~= active then
+			return
+		end
+
+		local data = operation.data
+
+		if data.requestId ~= requestId then
+			if pending[data.entityId] == data then
+				self.terrainDeferredOrder[#self.terrainDeferredOrder + 1] = operation
+			end
+		elseif replay and active[data.entityId] == data then
+			ClientUtils.tryWithLogError(function()
+				if operation.callback then
+					if not self:queueTerrainEntityMessage(data.entityId, operation.callback) then
+						local process = replaySpace.sandboxAssetSwitchProcess
+						local gate = process and process:getCreationGateRequestId()
+
+						if not gate or gate == requestId then
+							operation.callback()
+						end
+					end
+				else
+					self:_createClientEntity(operation.entityType, data.entityId, operation.content, operation.rebind)
+				end
+			end)
+		end
+	end
+
+	self.terrainReplayingEntities = nil
+
+	if next(pending) == nil then
+		self:clearTerrainDeferredEntities()
+	end
 end
 
 function ClientDispatcherComponent:serverSpaceMsg(methodName, params, callback)

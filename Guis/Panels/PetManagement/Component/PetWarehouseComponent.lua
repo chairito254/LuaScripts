@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\PetWarehouseComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\PetWarehouseComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -268,6 +268,27 @@ function PetWarehouseComponent:cacheWarehousePetCrownsFromBag(petIds)
 	end
 end
 
+function PetWarehouseComponent:getPetHeadAddonOptions(isValid)
+	local ctrl, filter, boxIndex = self.ctrl, self.filter, self.currentBoxIndex
+	local filterVersion = filter and filter.version
+
+	return {
+		addonComponent = self,
+		detachedPetHead = isValid ~= nil,
+		addonIsValid = function()
+			return not self._destroyed and self._visible and self.ctrl == ctrl and self.filter == filter and self.currentBoxIndex == boxIndex and (not filter or filter.version == filterVersion) and (not isValid or isValid())
+		end
+	}
+end
+
+function PetWarehouseComponent:refreshWarehousePetHeadStats(button, data, isValid)
+	local cp = button:GetComponent("ObjectReference"):GetRefValue("panelCPUContainer")
+	local options = self:getPetHeadAddonOptions(isValid)
+
+	LuaUIUtils.renderPetHeadCP(button, data, NotNil(cp) and cp.gameObject.activeSelf and cp.renderOpacity ~= 0, options)
+	LuaUIUtils.renderPetHeadElements(button, data, false, options)
+end
+
 function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 	local objectReference = btn:GetComponent("ObjectReference")
 
@@ -314,6 +335,8 @@ function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 		if NotNil(panelAbilityUContainer) then
 			panelAbilityUContainer:DestroyContent()
 		end
+
+		self:refreshWarehousePetHeadStats(btn, data, isValid)
 
 		return
 	end
@@ -412,7 +435,22 @@ function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 		end
 
 		if NotNil(petQualityUContainer) then
-			PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, isValid)
+			local ctrl = self.ctrl
+			local filter = self.filter
+			local filterVersion = filter.version
+			local boxIndex = self.currentBoxIndex
+
+			PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, function()
+				if self._destroyed or not self._visible or self.ctrl ~= ctrl or not ctrl._isOpen or self.filter ~= filter or filter.version ~= filterVersion or not filter.showLabelInfo or filter.query.sortId ~= sortCondition or self.currentBoxIndex ~= boxIndex or IsNil(btn) then
+					return false
+				end
+
+				if isValid then
+					return isValid()
+				end
+
+				return btn.dataFromUList == data
+			end)
 		end
 
 		if NotNil(petRareUContainer) then
@@ -513,6 +551,8 @@ function PetWarehouseComponent:showWarehouseSortLabel(btn, data, isValid)
 			end
 		end
 	end
+
+	self:refreshWarehousePetHeadStats(btn, data, isValid)
 end
 
 function PetWarehouseComponent:applyDraggingReplicaSortLabel(button, data, isValid)
@@ -534,23 +574,9 @@ function PetWarehouseComponent:refreshWarehouseHeadExtras(button, data)
 		return
 	end
 
-	local iconFav = refs:GetRefValue("iconFavUContainer")
+	local favoriteType = data and data.favoriteType or 0
 
-	if NotNil(iconFav) and NotNil(iconFav.content) then
-		local favoriteType = data and data.favoriteType or 0
-
-		iconFav.content.gameObject:SetActiveEx(favoriteType > 0)
-
-		if favoriteType > 0 then
-			iconFav.content:InvokeCallback(CS.XGUI.EInvokeTime.User3)
-
-			local icon = iconFav.content:GetComponent("ObjectReference"):GetRefValue("iconUImage")
-
-			if icon then
-				icon.url = PetManagementUtils.getPetFavoriteIconUrl(favoriteType)
-			end
-		end
-	end
+	LuaUIUtils.renderPetHeadFavorite(button, data, favoriteType > 0, favoriteType > 0 and CS.XGUI.EInvokeTime.User3 or nil, favoriteType > 0 and PetManagementUtils.getPetFavoriteIconUrl(favoriteType) or nil, self:getPetHeadAddonOptions())
 end
 
 function PetWarehouseComponent:isSnapshotPetInLockedBox(petId)
@@ -599,11 +625,11 @@ function PetWarehouseComponent:getWarehouseLockStatus(data)
 
 	return {
 		inRogue = false,
-		isActivityDipatching = false,
 		isInHomeCamp = false,
 		isInHomeland = false,
 		inExplore = false,
 		inBattle = false,
+		isActivityDipatching = false,
 		isValidFavorite = favoriteType > 0,
 		favoriteType = favoriteType,
 		isSpecial = isForbidden,
@@ -2010,15 +2036,14 @@ function PetWarehouseComponent:refreshBrowseCrossAreaKeys()
 		browseHide = not managing
 	end
 
-	local focusWarehouse = self:getNavFocusDomain() == PetWarehouseConst.DOMAIN.WAREHOUSE
+	local focusDomain = self:getNavFocusDomain()
 
-	self:setBagNoKeyHidden(view, browseHide == true and focusWarehouse)
+	self:setBagNoKeyHidden(view, browseHide == true and focusDomain == PetWarehouseConst.DOMAIN.WAREHOUSE)
+	self:setWarehouseNoKeyHidden(browseHide == true and focusDomain == PetWarehouseConst.DOMAIN.BAG)
 	self:setCrossAreaHotkeyStyle(view, browseHide)
 end
 
-function PetWarehouseComponent:setBagNoKeyHidden(view, hidden)
-	local root = view and view.midPanelUComponent
-
+function PetWarehouseComponent:setNoKeyHidden(root, hidden)
 	if IsNil(root) or not root.TryChangePage then
 		return
 	end
@@ -2030,6 +2055,28 @@ function PetWarehouseComponent:setBagNoKeyHidden(view, hidden)
 	end
 
 	root:TryChangePage("NoKey", page, true)
+end
+
+function PetWarehouseComponent:setBagNoKeyHidden(view, hidden)
+	self:setNoKeyHidden(view and view.midPanelUComponent, hidden)
+end
+
+function PetWarehouseComponent:setWarehouseNoKeyHidden(hidden)
+	local root
+
+	if NotNil(self.transform) then
+		root = self.transform:GetComponent("UComponent")
+	end
+
+	self:setNoKeyHidden(root, hidden)
+
+	local manageButton
+
+	if NotNil(self.objectReference) and self.objectReference.GetRefValue then
+		manageButton = self.objectReference:GetRefValue("btnRelease2UButton")
+	end
+
+	self:setNoKeyHidden(manageButton, hidden)
 end
 
 function PetWarehouseComponent:glyphModeForSide(isWarehouseSide, browseHide)
@@ -2458,7 +2505,7 @@ function PetWarehouseComponent:raiseWarehouseLockAboveRowRaycast(button)
 		return
 	end
 
-	local rayBox = button.transform:Find("RayBox")
+	local rayBox = button:GetComponent("ObjectReference"):GetRefValue("rowRayBoxRectTransform")
 
 	if IsNil(rayBox) then
 		return
@@ -2906,6 +2953,7 @@ function PetWarehouseComponent:renameWarehouseBox(boxId)
 		end
 	end, {
 		characterLimit = 12,
+		plainTextOnly = true,
 		text = text
 	})
 end
@@ -3002,9 +3050,9 @@ function PetWarehouseComponent:refreshWarehouse()
 
 			for slot = #listData + 1, slotCount do
 				listData[slot] = {
-					isEmpty = true,
 					_warehouseSlot = true,
 					tIndex = 1,
+					isEmpty = true,
 					slot = slot
 				}
 			end
@@ -3021,9 +3069,9 @@ function PetWarehouseComponent:refreshWarehouse()
 					listData[#listData + 1] = self:decorateWarehouseHeadData(summary)
 				else
 					listData[#listData + 1] = {
-						isEmpty = true,
 						_warehouseSlot = true,
 						tIndex = 1,
+						isEmpty = true,
 						slot = slot
 					}
 				end
@@ -3038,6 +3086,7 @@ function PetWarehouseComponent:refreshWarehouse()
 			button.dataFromUList = data
 
 			if data.isEmpty then
+				LuaUIUtils.hidePetHeadAddons(button)
 				self:refreshWarehousePetCrown(button, data)
 				self:bindWarehousePetDrag(button, data)
 
@@ -3060,7 +3109,10 @@ function PetWarehouseComponent:refreshWarehouse()
 			button:TryChangePage("state", 0)
 			self:decorateWarehouseHeadData(data)
 			LuaUIUtils.renderPetHead(button, data, {
+				deferPetHeadFavorite = true,
+				deferPetHeadStats = true,
 				forceHideEvo = true,
+				addonComponent = self,
 				petInfo = self.manager:getPetInfo(data.id),
 				crownState = data.crownState
 			})
@@ -3323,59 +3375,6 @@ function PetWarehouseComponent:setBottomChromeHidden(hidden)
 	end
 end
 
-function PetWarehouseComponent:activateDragReleaseHintContent(area)
-	if IsNil(area) then
-		return
-	end
-
-	local function activate(node)
-		if IsNil(node) then
-			return
-		end
-
-		if node.SetActiveEx then
-			node:SetActiveEx(true)
-		end
-
-		if node.gameObject and node.gameObject.SetActiveEx then
-			node.gameObject:SetActiveEx(true)
-		end
-	end
-
-	local function findNode(root, path)
-		if IsNil(root) then
-			return nil
-		end
-
-		if root.Find then
-			return root:Find(path)
-		end
-
-		local transform = root.transform
-
-		if IsNil(transform) and root.gameObject then
-			transform = root.gameObject.transform
-		end
-
-		if NotNil(transform) and transform.Find then
-			return transform:Find(path)
-		end
-
-		return nil
-	end
-
-	local paths = {
-		"PetReleaseDefault/Text",
-		"PetReleaseDefault/Icon",
-		"Text",
-		"Icon"
-	}
-
-	for index = 1, #paths do
-		activate(findNode(area, paths[index]))
-	end
-end
-
 function PetWarehouseComponent:activeDragReleaseArea(active)
 	active = active and self:canShowDragReleaseArea()
 
@@ -3392,7 +3391,6 @@ function PetWarehouseComponent:activeDragReleaseArea(active)
 
 	if active then
 		area.gameObject:SetActiveEx(true)
-		self:activateDragReleaseHintContent(area)
 		area:TryChangePage("StateDel", 1)
 
 		function area.luaHover()
@@ -3662,21 +3660,16 @@ function PetWarehouseComponent:scheduleBagSelectionRestore()
 end
 
 function PetWarehouseComponent:clearWarehouseDragReplica(button)
-	button = button or self._draggingButton or self._warehouseDragReplicaButton
 	self._warehouseDragReplicaToken = (self._warehouseDragReplicaToken or 0) + 1
 
-	local replica
+	local owner = self._warehouseDragReplicaButton
 
-	if NotNil(button) then
-		replica = button.replicaWidget
+	if IsNil(owner) then
+		owner = button or self._draggingButton
 	end
 
-	if IsNil(replica) and NotNil(self._warehouseDragReplicaButton) then
-		replica = self._warehouseDragReplicaButton.replicaWidget
-	end
-
-	if NotNil(replica) and replica.ClearReplicaWidgetExtendLoadCont then
-		replica:ClearReplicaWidgetExtendLoadCont()
+	if NotNil(owner) then
+		owner:ClearReplicaWidgetExtendLoadCont()
 	end
 
 	self._warehouseDragReplicaButton = nil
@@ -6124,20 +6117,9 @@ function PetWarehouseComponent:setCachedPetTipVisible(visible)
 		popup:SetActiveEx(visible)
 	end
 
-	local blocker = self._warehouseTipBlocker
-
-	if IsNil(blocker) and NotNil(popup.transform) then
-		local parent = popup.transform.parent
-
-		if parent and parent.Find then
-			local node = parent:Find("PopupRaycastBlocker")
-
-			if NotNil(node) then
-				blocker = node
-				self._warehouseTipBlocker = blocker
-			end
-		end
-	end
+	local popupButton = self._warehouseTipPopupButton
+	local popupTool = NotNil(popupButton) and popupButton.PopupTool or nil
+	local blocker = popupTool and popupTool:GetRaycastBlocker(popup)
 
 	if NotNil(blocker) then
 		if NotNil(blocker.gameObject) and blocker.gameObject.SetActiveEx then
@@ -6337,7 +6319,6 @@ function PetWarehouseComponent:destroyPetTip()
 
 	self._warehouseTipPopup = nil
 	self._warehouseTipPopupButton = nil
-	self._warehouseTipBlocker = nil
 	self._tooltipButton = nil
 	self._tooltipDomain = nil
 	self._tipsModal = false
@@ -6468,8 +6449,8 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 		end, {
 			includePopup = true,
 			tooltipTemplateUrl = "$UI_Node_PetManag_Tips.prefab",
-			hierarchy = 1,
 			enabledAutoClose = true,
+			hierarchy = 1,
 			popupDirection = domain == PetWarehouseConst.DOMAIN.BAG and CS.XGUI.EPopupDirection.Right or CS.XGUI.EPopupDirection.Left,
 			verticalAlignment = CS.XGUI.EVerticalAlignment.Middle,
 			renderPetInfo = function(popup, info, triggerButton)
@@ -6558,7 +6539,6 @@ function PetWarehouseComponent:tryOpenSelectedPetDetails()
 				if IsNil(self._warehouseTipPopup) then
 					self._warehouseTipPopup = nil
 					self._warehouseTipPopupButton = nil
-					self._warehouseTipBlocker = nil
 				end
 
 				self._tooltipDomain = nil

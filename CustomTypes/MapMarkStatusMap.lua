@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\MapMarkStatusMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\MapMarkStatusMap.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -161,12 +161,23 @@ if IS_CLIENT then
 	local statusCacheMeta = {
 		__index = getFilterCache
 	}
+	local localStatuses = setmetatable({}, {
+		__mode = "k"
+	})
 
 	local function getStatusCache(caches, statusMap)
 		local cache = setmetatable({}, statusCacheMeta)
 
 		caches[statusMap] = cache
 		statusCacheOwners[cache] = statusMap
+
+		for sceneId, scene in pairs(localStatuses[statusMap] or {}) do
+			for markType, marks in pairs(scene) do
+				for staticId, status in pairs(marks) do
+					cache[NORMAL_CACHE_KEY][sceneId][markType][staticId] = status
+				end
+			end
+		end
 
 		return cache
 	end
@@ -192,6 +203,40 @@ if IS_CLIENT then
 
 	function MapMarkStatusMap.clearAllStatusCache()
 		statusCaches = createStatusCaches()
+	end
+
+	function MapMarkStatusMap:setLocalStatus(sceneId, markType, staticId, status)
+		if status ~= nil then
+			localStatuses[self] = localStatuses[self] or {}
+
+			local scene = localStatuses[self][sceneId] or {}
+
+			localStatuses[self][sceneId] = scene
+			scene[markType] = scene[markType] or {}
+			scene[markType][staticId] = status
+		else
+			local scenes = localStatuses[self]
+			local scene = scenes and scenes[sceneId]
+			local marks = scene and scene[markType]
+
+			if marks then
+				marks[staticId] = nil
+
+				if not next(marks) then
+					scene[markType] = nil
+				end
+
+				if not next(scene) then
+					scenes[sceneId] = nil
+				end
+
+				if not next(scenes) then
+					localStatuses[self] = nil
+				end
+			end
+		end
+
+		self:overwriteStatusCache(sceneId, markType, staticId, status)
 	end
 
 	function MapMarkStatusMap:getStatus(sceneId, markType, staticId)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChangeAvatar\\ChangeAvatarCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChangeAvatar\\ChangeAvatarCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("ChangeAvatarCtrl")
 local MessageName = require("Const.MessageName")
@@ -130,10 +130,10 @@ function ChangeAvatarCtrl:refreshCurSelectedIconInfo(headIconId, headFrameId)
 	end
 
 	local data = {
-		showAvatarFrame = true,
-		showAvatar = true,
 		isEquip = false,
 		isLock = false,
+		showAvatarFrame = true,
+		showAvatar = true,
 		avatarIconId = headIconId,
 		avatarFrameIconId = headFrameId
 	}

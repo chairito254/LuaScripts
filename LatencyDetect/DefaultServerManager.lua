@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\LatencyDetect\\DefaultServerManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\LatencyDetect\\DefaultServerManager.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local Class = require("Core.Framework.Class")

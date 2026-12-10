@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityGot\\VitalityGotView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityGot\\VitalityGotView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("VitalityGotView")
 local Class = require("Core.Framework.Class")
@@ -13,10 +13,7 @@ function VitalityGotView:findObjects()
 	self.btnCancel = self.objectReference:GetRefValue("btnCancel")
 	self.btnConfirm = self.objectReference:GetRefValue("btnConfirm")
 	self.itemListNew = self.objectReference:GetRefValue("itemList")
-
-	local itemListTransform = self.itemListNew and self.itemListNew.transform.parent:Find("ItemList")
-
-	self.itemList = itemListTransform and itemListTransform:GetComponent("UList")
+	self.itemList = self.objectReference:GetRefValue("itemListLegacy")
 	self.consumeTip = self.objectReference:GetRefValue("consumeTip")
 	self.recoverTime = self.objectReference:GetRefValue("recoverTime")
 end

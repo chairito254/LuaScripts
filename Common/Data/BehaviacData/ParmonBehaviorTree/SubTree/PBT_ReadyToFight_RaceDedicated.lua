@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFight_RaceDedicated.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFight_RaceDedicated.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,27 +6,27 @@ local PBT_ReadyToFight_RaceDedicated = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/PBT_ReadyToFight_RaceDedicated",
 		version = 12,
-		agenttype = "CombatAgent",
 		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				type = "int",
+				value = "0",
 				name = "tSensorTgtId",
-				value = "0"
-			},
-			{
 				const = 0,
-				type = "float",
-				name = "tRandomWaitTime",
-				value = "0"
+				type = "int"
 			},
 			{
-				const = false,
-				type = "bool",
+				value = "0",
+				name = "tRandomWaitTime",
+				const = 0,
+				type = "float"
+			},
+			{
+				value = "false",
 				name = "tShowExclamation",
-				value = "false"
+				const = false,
+				type = "bool"
 			}
 		},
 		attachments = {},

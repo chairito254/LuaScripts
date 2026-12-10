@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceDownload\\Component\\DownloadProgressComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ResourceDownload\\Component\\DownloadProgressComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -25,11 +25,11 @@ function DownloadProgressComponent:onCtor(info)
 	self.clickFunc = info and info.clickFunc
 	self.downloadDetails = {}
 	self.downloadSummary = {
-		isComplete = false,
-		isDownloading = false,
 		progress = 0,
 		totalSize = 0,
-		curSize = 0
+		curSize = 0,
+		isComplete = false,
+		isDownloading = false
 	}
 	self.downloadRateCache = {}
 end

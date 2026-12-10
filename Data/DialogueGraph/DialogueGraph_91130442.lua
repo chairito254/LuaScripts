@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91130442.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91130442.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 91130442,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -29,6 +29,11 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					blockEvent = false,
+					modeType = 0,
+					blockCameraZoom = false,
+					hideTopLogo = false,
+					hideMarkShare = false,
 					hideInteractionSign = false,
 					showHud = false,
 					hideAllUI = false,
@@ -37,12 +42,7 @@ return {
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = false,
 					exitCatchMode = false,
-					resetAllActions = false,
-					blockEvent = false,
-					modeType = 0,
-					blockCameraZoom = false,
-					hideTopLogo = false,
-					hideMarkShare = false
+					resetAllActions = false
 				}
 			},
 			flowIn = {
@@ -51,8 +51,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -68,20 +68,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				},
 				["1"] = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				},
 				["2"] = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -97,8 +97,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -111,8 +111,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}
@@ -136,28 +136,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							value = 0,
+							time = 0,
 							inWeight = 0,
 							outTangent = 1,
-							value = 0,
 							inTangent = 0,
-							time = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							weightedMode = 0
 						},
 						{
+							value = 1,
+							time = 1,
 							inWeight = 0,
 							outTangent = 0,
-							value = 1,
 							inTangent = 1,
-							time = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							weightedMode = 0
 						}
 					}
 				}
@@ -185,28 +184,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							value = 0,
+							time = 0,
 							inWeight = 0,
 							outTangent = 1,
-							value = 0,
 							inTangent = 0,
-							time = 0,
-							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							weightedMode = 0
 						},
 						{
+							value = 1,
+							time = 1,
 							inWeight = 0,
 							outTangent = 0,
-							value = 1,
 							inTangent = 1,
-							time = 1,
-							weightedMode = 0,
-							outWeight = 0
+							outWeight = 0,
+							weightedMode = 0
 						}
 					}
 				}

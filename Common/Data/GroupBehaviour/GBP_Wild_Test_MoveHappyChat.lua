@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_Test_MoveHappyChat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_Test_MoveHappyChat.lua
 
 local data = {
-	behavID = "BP_Wild_GroupBehav_Test_MoveHappyChat",
 	CDAfterEnd = 3,
+	behavID = "BP_Wild_GroupBehav_Test_MoveHappyChat",
 	roleList = {
 		{
 			roleType = "role1"

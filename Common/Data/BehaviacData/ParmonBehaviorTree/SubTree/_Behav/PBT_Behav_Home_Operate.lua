@@ -1,43 +1,43 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Operate.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Operate.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Operate = {
 	behavior = {
 		useForRoute = false,
-		version = 28,
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Operate",
 		agenttype = "CombatAgent",
+		version = 28,
 		properties = {},
 		pars = {
 			{
 				const = "",
+				name = "tAnimationKey",
 				value = "",
-				type = "string",
-				name = "tAnimationKey"
+				type = "string"
 			},
 			{
 				const = "",
+				name = "tFaceAnimationkey",
 				value = "",
-				type = "string",
-				name = "tFaceAnimationkey"
+				type = "string"
 			},
 			{
+				name = "tTargetPos",
 				value = "0:",
 				type = "vector<float>",
-				name = "tTargetPos",
 				const = {}
 			},
 			{
 				const = 0,
+				name = "tYaw",
 				value = "0",
-				type = "float",
-				name = "tYaw"
+				type = "float"
 			},
 			{
+				name = "tWorkPos",
 				value = "0:",
 				type = "vector<float>",
-				name = "tWorkPos",
 				const = {}
 			}
 		},
@@ -119,11 +119,11 @@ local PBT_Behav_Home_Operate = {
 						},
 						attachments = {
 							{
-								transition = false,
-								class = "Precondition",
-								precondition = true,
 								effector = false,
+								precondition = true,
+								class = "Precondition",
 								id = "10",
+								transition = false,
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -152,11 +152,11 @@ local PBT_Behav_Home_Operate = {
 								}
 							},
 							{
-								transition = false,
-								class = "Effector",
-								precondition = false,
 								effector = true,
+								precondition = false,
+								class = "Effector",
 								id = "11",
+								transition = false,
 								properties = {
 									{
 										Operator = "Invalid"
@@ -177,11 +177,11 @@ local PBT_Behav_Home_Operate = {
 								}
 							},
 							{
-								transition = false,
-								class = "Effector",
-								precondition = false,
 								effector = true,
+								precondition = false,
+								class = "Effector",
 								id = "16",
+								transition = false,
 								properties = {
 									{
 										Operator = "Invalid"

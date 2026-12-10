@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotSpeedUpComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetManage\\Component\\PlotSpeedUpComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -124,8 +124,8 @@ function PlotSpeedUpComponent:refreshSelection()
 				local homeObjectData = HomeObjectData[ornamentInfo.homeId] or {}
 
 				plotInfo = {
-					costNum = 0,
 					count = 0,
+					costNum = 0,
 					type = facilityType,
 					itemId = itemId,
 					ownedCount = accelerateInfo.ownedCount,

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\FriendTabComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\FriendTabComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -30,23 +30,23 @@ local FriendChannelType = {
 }
 local FriendChannelListData = {
 	{
-		type = 10,
 		tabName = "CHAT_TAB_FRIEND_LIST",
+		type = 10,
 		channelType = FriendChannelType.Friend
 	},
 	{
-		type = 13,
 		tabName = "CHAT_TAB_GROUP",
+		type = 13,
 		channelType = FriendChannelType.Group
 	},
 	{
-		type = 11,
 		tabName = "CHAT_TAB_ACCEPT_FRIEND",
+		type = 11,
 		channelType = FriendChannelType.Apply
 	},
 	{
-		type = 14,
 		tabName = "CHAT_TAB_ADD_FRIEND",
+		type = 14,
 		channelType = FriendChannelType.AddFriend
 	}
 }
@@ -334,8 +334,9 @@ function FriendTabComponent:addListener()
 
 			ClientTextUtils.setText(textStateUSDFText, playerInfo.online and pg.getGameString("ONLINE") or lastLogoutTime)
 
-			local playerSignText = string.isNilOrEmpty(playerInfo.showSignature) and pg.getGameString("NO_PLAYER_SIGNATURE") or playerInfo.showSignature
+			local playerSignText = ClientTextUtils.removeRichText(playerInfo.showSignature)
 
+			playerSignText = playerSignText == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or playerSignText
 			playerSignText = _h and _h.setPlayerBaseInfoSign and _h.setPlayerBaseInfoSign(playerInfo, playerSignText) or playerSignText
 
 			ClientTextUtils.setText(textSignatureUSDFText, playerSignText)
@@ -890,8 +891,9 @@ function FriendTabComponent:renderFriendItemState(button, data, playerInfo, obje
 
 	ClientTextUtils.setText(onlineStateUSDFText, onlineStateText)
 
-	local playerSignText = string.isNilOrEmpty(playerInfo.showSignature) and pg.getGameString("NO_PLAYER_SIGNATURE") or playerInfo.showSignature
+	local playerSignText = ClientTextUtils.removeRichText(playerInfo.showSignature)
 
+	playerSignText = playerSignText == "" and pg.getGameString("NO_PLAYER_SIGNATURE") or playerSignText
 	playerSignText = _h and _h.setPlayerBaseInfoSign and _h.setPlayerBaseInfoSign(playerInfo, playerSignText) or playerSignText
 
 	ClientTextUtils.setText(signatureUSDFText, playerSignText)

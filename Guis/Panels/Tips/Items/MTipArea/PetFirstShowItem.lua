@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\MTipArea\\PetFirstShowItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\MTipArea\\PetFirstShowItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -103,13 +103,13 @@ function PetFirstShowItem:GMPushData(data)
 	for i = 1, 5 do
 		local pData = PetData[1001200]
 		local p = {
+			label = 1,
+			spLabel = "测试LB",
+			isBoss = true,
 			isRare = true,
 			templateId = 1001200,
 			lv = 1,
 			gender = 0,
-			label = 1,
-			spLabel = "测试LB",
-			isBoss = true,
 			headIconName = pData.iconName,
 			name = pData.BossShowName,
 			spCode = LuaUIUtils.SP_CODE.SP_FEATURE

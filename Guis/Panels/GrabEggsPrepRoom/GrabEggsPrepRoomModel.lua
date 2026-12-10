@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsPrepRoom\\GrabEggsPrepRoomModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsPrepRoom\\GrabEggsPrepRoomModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsPrepRoomModel")
 local Class = require("Core.Framework.Class")
@@ -10,6 +10,7 @@ local PlayerHeadIconData = require("Data.player_head_icon_data")
 local LevelData = require("Data.level_data")
 local SceneData = require("Data.scene_data")
 local Utils = require("Common.Utils.Utils")
+local TeamUtils = require("Utils.TeamUtils")
 
 function GrabEggsPrepRoomModel:setAutoFill(autoFill)
 	self.autoFill = autoFill or false
@@ -26,7 +27,7 @@ end
 
 function GrabEggsPrepRoomModel:tryParseTeamInfo()
 	local me = pg.me
-	local teamInfo = me:getShowTeamInfo()
+	local teamInfo = TeamUtils.getTeamInfoForFormationPreview(me:getShowTeamInfo())
 	local data = {
 		members = {}
 	}

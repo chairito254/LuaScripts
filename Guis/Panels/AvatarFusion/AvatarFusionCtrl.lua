@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarFusion\\AvatarFusionCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarFusion\\AvatarFusionCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -19,8 +19,8 @@ local avatarMakeup = pg.global.avatarMgr.avatarMakeup
 
 AvatarFusionCtrl.messages = {}
 AvatarFusionCtrl.SLOT_INDEX = {
-	BOT_RIGHT = "botRight",
 	UP = "up",
+	BOT_RIGHT = "botRight",
 	BOT_LEFT = "botLeft"
 }
 AvatarFusionCtrl.JOYSTICK_RANGE = 250
@@ -565,6 +565,12 @@ end
 function AvatarFusionCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 	self.avatarScene:addCameraZoomKeyBinding(self.view.root.gameObject)
+
+	self.reportCreationFusion = info ~= nil and not info.isFeedTrial and not pg.me
+
+	if self.reportCreationFusion then
+		pg.global.sdkManager:reportLoadingStep("open_avatar_fusion", "success")
+	end
 end
 
 function AvatarFusionCtrl:refreshConsoleBarState()
@@ -641,6 +647,8 @@ function AvatarFusionCtrl:compareRecordedFusionData()
 end
 
 function AvatarFusionCtrl:closePanel()
+	local reportCreationFusion = self.reportCreationFusion
+
 	if self.backFunc ~= nil then
 		self.backFunc()
 	end
@@ -648,6 +656,10 @@ function AvatarFusionCtrl:closePanel()
 	self.avatarScene.pauseAutoSave = false
 
 	pg.global.ui:close(UIConst.UI_ID_AVATAR_FUSION)
+
+	if reportCreationFusion then
+		pg.global.sdkManager:reportLoadingStep("finish_avatar_fusion", "success")
+	end
 end
 
 function AvatarFusionCtrl:onVisibleChange(visible)
@@ -763,15 +775,15 @@ function AvatarFusionCtrl:calculateRatios(x, y, enableA, enableB, enableC)
 
 	if enabledCount == 0 then
 		return {
+			C = 0,
 			B = 0,
-			A = 0,
-			C = 0
+			A = 0
 		}
 	end
 
 	local pointA = {
-		x = 0,
-		y = 1
+		y = 1,
+		x = 0
 	}
 	local pointB = {
 		y = -0.5,

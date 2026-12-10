@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopGiftPackComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\CashShopGiftPackComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -79,7 +79,7 @@ function CashShopGiftPackComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listTabUList = objectReference:GetRefValue("listTabUList")
 	self.fixUList = objectReference:GetRefValue("fixUList")
@@ -561,8 +561,10 @@ function CashShopGiftPackComponent:refreshLinkGiftPackPage()
 	end
 
 	if not self._linkGiftLoaded then
-		if self.growupUContainer.transform.childCount > 0 then
-			self:setupLinkGiftPackObjects()
+		local content = self.growupUContainer.content
+
+		if NotNil(content) then
+			self:setupLinkGiftPackObjects(content)
 		elseif not self._linkGiftLoading then
 			self._linkGiftLoading = true
 			self._linkGiftLoadToken = (self._linkGiftLoadToken or 0) + 1
@@ -576,11 +578,11 @@ function CashShopGiftPackComponent:refreshLinkGiftPackPage()
 
 				self._linkGiftLoading = false
 
-				if not content then
+				if IsNil(content) then
 					return
 				end
 
-				self:setupLinkGiftPackObjects()
+				self:setupLinkGiftPackObjects(content)
 
 				if self.model and self.model:isLinkGiftPackTab(self.curTabId) and self.refUContainer and self.refUContainer.gameObjectActive then
 					self:refreshPage()
@@ -740,7 +742,7 @@ function CashShopGiftPackComponent:updateLinkGiftPackList(uList, data, noListAni
 	end
 end
 
-function CashShopGiftPackComponent:setupLinkGiftPackObjects()
+function CashShopGiftPackComponent:setupLinkGiftPackObjects(content)
 	if self.linkGiftList then
 		self.linkGiftList.luaFinishRender = nil
 	end
@@ -749,7 +751,7 @@ function CashShopGiftPackComponent:setupLinkGiftPackObjects()
 		self.linkGiftList:UnRegisterToScrollEvent(self._linkGiftScrollCallback)
 	end
 
-	local objectReference = self.growupUContainer.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = content:GetComponent("ObjectReference")
 
 	self.linkGiftList = objectReference:GetRefValue("listUList")
 	self.linkGiftLastReward = objectReference:GetRefValue("lastRewardUComponent")
@@ -996,8 +998,8 @@ function CashShopGiftPackComponent:handleLinkGiftPackCostShortage(commodityId, c
 		end
 
 		RechargeUtils.openQuickPay({
-			itemId = 0,
 			itemNum = 0,
+			itemId = 0,
 			needCount = needCount,
 			currencyID = itemId,
 			categoryType = CashShopConst.CategoryType.GIFTPACK,
@@ -1517,10 +1519,22 @@ function CashShopGiftPackComponent:renderFixTabItem(button, data)
 		ClientTextUtils.setText(getTxt, showLimitTag and pg.getGameString("CASH_LIMIT_TITLE") or "")
 	end
 
-	local coupon = ClientCashShopUtils.getCommodityDiscountCoupon(data.id)
+	local coupon
 
-	if moneyUButton then
-		ClientCashShopUtils.refreshDiscountMoney(moneyUButton, ClientCashShopUtils.getCommodityDiscountPrice(data.id, coupon))
+	if giftData.giftPackType == 4 then
+		if ClientCashShopUtils.getCommodityLeftLimit(data.id) <= 0 then
+			ClientTextUtils.setText(freeGetTextUBaseText, pg.getGameString("CASH_SHOP_SOLD_OUT"))
+		else
+			local productInfo = RechargeUtils.getGiftPackProductInfo(commodityData.itemId)
+
+			ClientTextUtils.setText(freeGetTextUBaseText, RechargeUtils.getProductsPrice(productInfo))
+		end
+	else
+		coupon = ClientCashShopUtils.getCommodityDiscountCoupon(data.id)
+
+		if moneyUButton then
+			ClientCashShopUtils.refreshDiscountMoney(moneyUButton, ClientCashShopUtils.getCommodityDiscountPrice(data.id, coupon))
+		end
 	end
 
 	root:TryChangePage("DiscountState", coupon and 1 or 0)

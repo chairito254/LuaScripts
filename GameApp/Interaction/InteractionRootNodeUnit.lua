@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionRootNodeUnit.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Interaction\\InteractionRootNodeUnit.lua
 
 local ItemData = require("Data.item_data")
 local SceneData = require("Data.scene_data")
@@ -99,6 +99,10 @@ function InteractionRootNodeUnit:getInteractName()
 		end
 
 		if entity.needDoGroupReward then
+			return self.interactUnits[1]:getActionName()
+		end
+
+		if #self.interactUnits == 1 and self.interactUnits[1].info.isTakeInteraction then
 			return self.interactUnits[1]:getActionName()
 		end
 
@@ -275,8 +279,8 @@ end
 
 function InteractionRootNodeUnit:getInteractItemSellPriceInfos()
 	local ret = {
-		quality = 0,
-		richText = ""
+		richText = "",
+		quality = 0
 	}
 
 	if not self:isDisplayCollectItemPriceDesc() then

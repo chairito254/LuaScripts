@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetBallComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetBallComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,7 +6,7 @@ local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
 local PetResearchContentData = require("Data.pet_research_content_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientPetBallComponent = class.Component("ClientPetBallComponent")
 
 function ClientPetBallComponent:onActionPoint_changed(ov, nv)

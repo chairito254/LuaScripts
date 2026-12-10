@@ -1,17 +1,18 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ECSConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ECSConst.lua
 
 local bit = bit
 local ECSConst = {
+	ELEMENT_TYPE_WATER = 1,
+	ELEMENT_TYPE_FIRE = 0,
 	STATE_ELECTRIC_KEY = 3,
 	STATE_FROZEN_KEY = 2,
 	STATE_AFLAME_KEY = 1,
+	PHY_FROZEN_SHELL_ATTACH_ID = 11002,
 	ELEMENT_TYPE_NONE = 6,
 	ELEMENT_TYPE_WIND = 5,
 	ELEMENT_TYPE_SOIL = 4,
 	ELEMENT_TYPE_CONNECT = 3,
-	ELEMENT_TYPE_ICE = 2,
-	ELEMENT_TYPE_WATER = 1,
-	ELEMENT_TYPE_FIRE = 0
+	ELEMENT_TYPE_ICE = 2
 }
 
 ECSConst.ELEMENT_TYPE_2_ECS_ELEMENT = {
@@ -23,7 +24,6 @@ ECSConst.ELEMENT_TYPE_2_ECS_ELEMENT = {
 	[9] = ECSConst.ELEMENT_TYPE_WIND
 }
 ECSConst.SYS_EVENT_NAME = {
-	FlammableStart = "FlammableStart",
 	StateExplosive = "StateExplosive",
 	WaterConductEnd = "WaterConductEnd",
 	WaterConductStart = "WaterConductStart",
@@ -41,17 +41,18 @@ ECSConst.SYS_EVENT_NAME = {
 	FlammableSkillFire = "FlammableSkillFire",
 	FlammableAccumulate = "FlammableAccumulate",
 	FlammableStop = "FlammableStop",
-	FlammableEnd = "FlammableEnd"
+	FlammableEnd = "FlammableEnd",
+	FlammableStart = "FlammableStart"
 }
 ECSConst.SERVER_SYS_EVENT_NAME = {
-	FlammableStart = "FlammableStart",
-	ConductEnd = "ConductEnd",
-	ConductStart = "ConductStart",
-	StateWetStart = "StateWetStart",
 	StateFrozenStart = "StateFrozenStart",
 	StateWetEnd = "StateWetEnd",
 	StateFrozenEnd = "StateFrozenEnd",
-	FlammableEnd = "FlammableEnd"
+	FlammableEnd = "FlammableEnd",
+	FlammableStart = "FlammableStart",
+	ConductEnd = "ConductEnd",
+	ConductStart = "ConductStart",
+	StateWetStart = "StateWetStart"
 }
 
 local EcsStateDef = {
@@ -89,14 +90,14 @@ ECSConst.AI_ABILITY_CONVERTER = {
 	STATE_Freezable_KEY = EcsAbilityDef.Freezable
 }
 ECSConst.ELEMENT_TYPE_NAME = {
-	Count = 6,
-	Wind = 5,
-	Soil = 4,
-	Electric = 3,
 	Ice = 2,
 	Water = 1,
 	Fire = 0,
-	None = 7
+	None = 7,
+	Count = 6,
+	Wind = 5,
+	Soil = 4,
+	Electric = 3
 }
 ECSConst.ELEMENT_NAMES = {
 	[0] = "Fire",
@@ -108,11 +109,11 @@ ECSConst.ELEMENT_NAMES = {
 	"None"
 }
 ECSConst.ECS_DESTROY_REASON = {
-	Explosive = 3,
-	Flammable = 1,
-	None = 0,
 	Impulse = 4,
-	Melt = 2
+	Melt = 2,
+	Flammable = 1,
+	Explosive = 3,
+	None = 0
 }
 ECSConst.CREATE_ENV_REASON = {
 	ITEM_EFFECT = 2,

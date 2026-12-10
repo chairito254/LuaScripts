@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerBuffDetail\\TowerBuffDetailView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerBuffDetail\\TowerBuffDetailView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -26,7 +26,7 @@ end
 
 function TowerBuffDetailView:registerObjects()
 	if self.skillPanelUComponent then
-		self.skillEmpty = self.skillPanelUComponent:Find("Empty")
+		self.skillEmpty = self.transform:GetComponent("ObjectReference"):GetRefValue("skillEmptyUWidget")
 	end
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AbilityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\AbilityComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -203,11 +203,23 @@ function AbilityComponent:getEntityCacheVal(key)
 end
 
 function AbilityComponent:addEntityTimer(duration, fun)
-	return self.entityTimer:add(duration, fun)
+	local timerId = self.entityTimer:add(duration, fun)
+
+	return timerId
 end
 
 function AbilityComponent:removeEntityTimer(id)
 	if self.entityTimer then
+		local task = self.entityTimer.tasks[id]
+
+		if task and task.combatContext then
+			local owner = CombatActionTool.getOwnerEntity(task.combatContext)
+
+			if owner and owner.returnCombatContext then
+				owner:returnCombatContext(task.combatContext)
+			end
+		end
+
 		self.entityTimer:remove(id)
 	end
 end
@@ -299,6 +311,10 @@ function AbilityComponent:onLeaveSpace()
 end
 
 function AbilityComponent:updateHitBoxParam()
+	if not self.aoi then
+		return
+	end
+
 	if Utils.isCreation(self) then
 		local scale = self.curModelScale
 
@@ -445,7 +461,13 @@ function AbilityComponent:removeAttackCombatTimelineRef(abilityId)
 	self.combatTimelineRef.cnt = self.combatTimelineRef.cnt - 1
 end
 
-function AbilityComponent:checkCastAbilityByFlyST(inFly, abilityParamData)
+function AbilityComponent:checkCastAbilityByFlyST(inFly, abilityParamData, abilityId)
+	local castAbilityId = abilityId and self:getRealCastAbilityId(abilityId)
+
+	if castAbilityId ~= abilityId then
+		abilityParamData = pg.global.abilityMgr:getAbilityParamData(castAbilityId)
+	end
+
 	if inFly then
 		return abilityParamData.specialStateCanCast and abilityParamData.specialStateCanCast.FLY_ST
 	else
@@ -475,15 +497,19 @@ function AbilityComponent:initNorAtkAbilityList(inFly)
 		if not ability.isSubAbility and abilityData.abilityType == EnumAbilityType.Attack then
 			local abilityParamData = abilityMgr:getAbilityParamData(abilityId)
 
-			if self:checkCastAbilityByFlyST(inFly, abilityParamData) then
+			if self:checkCastAbilityByFlyST(inFly, abilityParamData, abilityId) then
 				table.insert(normalAtkAbilityList, abilityId)
 			end
 
 			for _, subAbilityId in ipairs(abilityData.subAbilityIds or EMPTY_TABLE) do
-				local subAbilityParamData = abilityMgr:getAbilityParamData(abilityId)
-
-				if self:checkCastAbilityByFlyST(inFly, subAbilityParamData) then
+				if self:checkCastAbilityByFlyST(inFly, abilityParamData, subAbilityId) then
 					normalAtkAbilityList[#normalAtkAbilityList + 1] = subAbilityId
+				end
+			end
+
+			for _, relatedAbilityId in ipairs(abilityData.relatedAbilityIds or EMPTY_TABLE) do
+				if self:checkCastAbilityByFlyST(inFly, abilityParamData, relatedAbilityId) then
+					normalAtkAbilityList[#normalAtkAbilityList + 1] = relatedAbilityId
 				end
 			end
 		end
@@ -495,7 +521,8 @@ function AbilityComponent:initNorAtkAbilityList(inFly)
 	self.rawMaxAttackDist = 0
 
 	for _, abilityId in ipairs(self.normalAtkAbilityList) do
-		local attackDist = abilityMgr:getAbilityParamData(abilityId).searchTargetRangeRadius or 0
+		local castAbilityId = self:getRealCastAbilityId(abilityId)
+		local attackDist = abilityMgr:getAbilityParamData(castAbilityId).searchTargetRangeRadius or 0
 
 		self.rawMaxAttackDist = math.max(attackDist, self.rawMaxAttackDist)
 	end
@@ -1176,6 +1203,147 @@ function AbilityComponent:isCastingUltimateAbility()
 	return AbilityUtils.isUltimateAbility(self:getCastingAbilityId()) or false
 end
 
+function AbilityComponent:getAbilityCdTime()
+	return self:getBuffTime()
+end
+
+function AbilityComponent:getBuffTime(gameTime)
+	return (gameTime or self:getGameTime()) * (self.authoritativeBehaviorTimeScale or 1) + (self.buffTimeOffset or 0)
+end
+
+function AbilityComponent:addTimeDilationTimer(duration, callback)
+	if not self.timeDilationTimers then
+		self.timeDilationTimers = {}
+	end
+
+	local timer = {
+		remaining = duration,
+		callback = callback,
+		anchor = Time.getTickSecond(),
+		scale = self.authoritativeBehaviorTimeScale or 1,
+		clockOffset = self.buffTimeOffset or 0,
+		clockSpaceId = self.space and self.space.id
+	}
+
+	function timer.onTimer()
+		self:onTimeDilationTimer(timer)
+	end
+
+	self.timeDilationTimers[timer] = true
+
+	self:scheduleTimeDilationTimer(timer)
+
+	return timer
+end
+
+function AbilityComponent:scheduleTimeDilationTimer(timer, remainingLimit)
+	if timer.engineId then
+		self:removeTimer(timer.engineId)
+	end
+
+	timer.engineId = nil
+
+	local now = Time.getTickSecond()
+
+	timer.remaining = math.max(0, timer.remaining - (now - timer.anchor) * timer.scale)
+
+	if remainingLimit then
+		timer.remaining = math.min(timer.remaining, remainingLimit)
+	end
+
+	timer.anchor = now
+
+	local scale = self.authoritativeBehaviorTimeScale or 1
+
+	timer.scale = scale
+	timer.clockOffset, timer.clockSpaceId = self.buffTimeOffset or 0, self.space and self.space.id
+
+	if scale > 0 then
+		timer.engineId = self:addTimer(timer.remaining / scale, timer.onTimer)
+	end
+end
+
+function AbilityComponent:onTimeDilationTimer(timer)
+	if not self.timeDilationTimers or not self.timeDilationTimers[timer] then
+		return
+	end
+
+	timer.engineId = nil
+
+	local remaining = timer.remaining - (Time.getTickSecond() - timer.anchor) * timer.scale
+
+	if remaining > 1e-06 then
+		self:scheduleTimeDilationTimer(timer)
+
+		return
+	end
+
+	local callback = timer.callback
+
+	self:removeTimeDilationTimer(timer)
+	callback()
+end
+
+function AbilityComponent:removeTimeDilationTimer(timer)
+	if not timer or not self.timeDilationTimers or not self.timeDilationTimers[timer] then
+		return
+	end
+
+	self.timeDilationTimers[timer] = nil
+
+	if timer.engineId then
+		self:removeTimer(timer.engineId)
+	end
+
+	timer.engineId, timer.callback, timer.onTimer = nil
+	timer.clockOffset, timer.clockSpaceId, timer.clockCorrectionReady, timer.clockCorrectionLimit = nil
+end
+
+function AbilityComponent:refreshTimeDilationTimers(correctClientClock)
+	if not self.timeDilationTimers then
+		return
+	end
+
+	local gameTime = correctClientClock and self:getGameTime()
+	local scale, offset = self.authoritativeBehaviorTimeScale or 1, self.buffTimeOffset or 0
+
+	for timer in pairs(self.timeDilationTimers) do
+		local remainingLimit
+		local establishBaseline = false
+
+		if correctClientClock then
+			local sameSpace = timer.clockSpaceId == (self.space and self.space.id)
+
+			if sameSpace and timer.clockCorrectionReady then
+				local correction = gameTime * (scale - timer.scale) + offset - timer.clockOffset
+
+				timer.remaining = timer.remaining - correction
+				remainingLimit = timer.clockCorrectionLimit
+			else
+				establishBaseline = true
+			end
+
+			timer.clockCorrectionReady = sameSpace
+		end
+
+		self:scheduleTimeDilationTimer(timer, remainingLimit)
+
+		if establishBaseline then
+			timer.clockCorrectionLimit = timer.remaining
+		end
+	end
+end
+
+function AbilityComponent:clearTimeDilationTimers()
+	if not self.timeDilationTimers then
+		return
+	end
+
+	for timer in pairs(self.timeDilationTimers) do
+		self:removeTimeDilationTimer(timer)
+	end
+end
+
 function AbilityComponent:updateAbilityTimeScale()
 	local scale = self:getCurFrameFreezeScale()
 
@@ -1486,7 +1654,7 @@ function AbilityComponent:checkHitTargetSet(actorId, abilityId, actionData)
 
 	local maxHitEntityCnt = actionData.hitBoxMaxHitEntityCnt
 
-	if ToBool(maxHitEntityCnt) and hitEntities[actorId] == nil and maxHitEntityCnt <= table.getCount(hitEntities) then
+	if ToBool(maxHitEntityCnt) and hitEntities[actorId] == nil and maxHitEntityCnt <= (hitEntities.count or 0) then
 		return false
 	end
 
@@ -1527,9 +1695,14 @@ function AbilityComponent:addHitTargetActorId(actorId, abilityId, actionData)
 		hitEntities = {
 			[actorId] = 1
 		}
+		hitEntities.count = 1
 		abilitySetInfo[hitBoxId] = hitEntities
 
 		return true
+	end
+
+	if hitEntities[actorId] == nil then
+		hitEntities.count = (hitEntities.count or 0) + 1
 	end
 
 	hitEntities[actorId] = (hitEntities[actorId] or 0) + 1
@@ -1543,7 +1716,9 @@ function AbilityComponent:clearHitBox(abilityId, hitBoxId)
 	elseif self.hitTargetSetMap[abilityId] then
 		lume.clear(self.hitTargetSetMap[abilityId])
 
-		self.hitTargetSetMap[abilityId][hitBoxId] = {}
+		self.hitTargetSetMap[abilityId][hitBoxId] = {
+			count = 0
+		}
 	end
 end
 
@@ -1590,6 +1765,8 @@ function AbilityComponent:clearHitTargetCd(abilityId)
 end
 
 function AbilityComponent:destroy()
+	self:clearTimeDilationTimers()
+
 	if self.actorTimeline then
 		self.actorTimeline:stopAll()
 
@@ -1597,6 +1774,12 @@ function AbilityComponent:destroy()
 	end
 
 	if self.entityTimer then
+		for id, task in pairs(self.entityTimer.tasks) do
+			if task.combatContext then
+				self:removeEntityTimer(id)
+			end
+		end
+
 		self.entityTimer:clear()
 	end
 
@@ -1669,24 +1852,28 @@ function AbilityComponent:isTimeScaleNoEffect()
 	return self.actorBuff:hasTag(AbilityConst.BUFF_TAG_TIMESCALE_NO_EFFECT)
 end
 
-function AbilityComponent:switchSkill(from, to, endTime)
+function AbilityComponent:switchSkill(from, to, endTime, useBuffClock)
 	if not ToBool(from) then
 		return
 	end
 
 	self.switchSkillData[from] = to
 
+	if AbilityUtils.isNormalAttack(from) then
+		self:initNorAtkAbilityList(CharacterStateConst.isChildOfState(self.characterState, CharacterStateConst.FLYING))
+	end
+
 	if not ToBool(to) then
 		return
 	end
 
-	self:postComponentMethod("onSkillSwitched", from, to, from ~= to, endTime)
+	self:postComponentMethod("onSkillSwitched", from, to, from ~= to, endTime, useBuffClock)
 end
 
 function AbilityComponent:clearSwitchSkillRecoverTimer(from)
 	if from == nil then
 		for fromId, timerId in pairs(self.switchSkillTimerMap) do
-			self:removeTimer(timerId)
+			self:removeTimeDilationTimer(timerId)
 
 			self.switchSkillTimerMap[fromId] = nil
 			self.switchSkillRecoverEndTimeMap[fromId] = nil
@@ -1698,7 +1885,7 @@ function AbilityComponent:clearSwitchSkillRecoverTimer(from)
 	local timerId = self.switchSkillTimerMap[from]
 
 	if timerId then
-		self:removeTimer(timerId)
+		self:removeTimeDilationTimer(timerId)
 
 		self.switchSkillTimerMap[from] = nil
 	end
@@ -1710,7 +1897,7 @@ function AbilityComponent:startSwitchSkillRecoverTimer(from, duration, recoverEn
 	self:clearSwitchSkillRecoverTimer(from)
 
 	self.switchSkillRecoverEndTimeMap[from] = recoverEndTime
-	self.switchSkillTimerMap[from] = self:addTimer(duration, function()
+	self.switchSkillTimerMap[from] = self:addTimeDilationTimer(duration, function()
 		self.switchSkillTimerMap[from] = nil
 
 		self:doSwitchSkillRecover(from)
@@ -1727,7 +1914,7 @@ function AbilityComponent:doSwitchSkillRecover(from)
 	self.switchSkillTimerMap[from] = nil
 	self.switchSkillRecoverEndTimeMap[from] = nil
 
-	self:switchSkill(from, from, recoverEndTime)
+	self:switchSkill(from, from, recoverEndTime, true)
 end
 
 function AbilityComponent:getCurFrameFreezeScale()
@@ -1773,13 +1960,12 @@ function AbilityComponent:stopFrameFreeze(key)
 end
 
 function AbilityComponent:startSpreadAnnularSector(actionData, combatContext)
-	for _, targetData in ipairs(actionData.target) do
-		local spreadAnnularSectorData = SpreadAnnularSectorData(self, actionData, Utils.deepCopyTable(targetData), combatContext)
+	local targetData = actionData.target[1] or actionData.target
+	local spreadAnnularSectorData = SpreadAnnularSectorData(self, actionData, Utils.deepCopyTable(targetData), combatContext)
 
-		table.insert(self.spreadAnnularSectors, spreadAnnularSectorData)
-		spreadAnnularSectorData:activate(0)
-		self:addAbilityTickReason(AbilityConst.ABILITY_TICK_REASONS.SPREAD_ANNULAR_SECTOR)
-	end
+	table.insert(self.spreadAnnularSectors, spreadAnnularSectorData)
+	spreadAnnularSectorData:activate(0)
+	self:addAbilityTickReason(AbilityConst.ABILITY_TICK_REASONS.SPREAD_ANNULAR_SECTOR)
 end
 
 function AbilityComponent:startListenStunOnCollision(observer, callback)
@@ -1851,7 +2037,7 @@ function AbilityComponent:updateKnockUpInvincibleState(state)
 	end
 end
 
-function AbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, enableCountDown)
+function AbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, enableCountDown, triggerStartTime)
 	if not abilityId then
 		return
 	end
@@ -1861,7 +2047,8 @@ function AbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, enableCo
 	else
 		self.rePressSkillSlotInfo[abilityId] = {
 			abilityId = abilityId,
-			endTime = endTime
+			endTime = endTime,
+			triggerStartTime = triggerStartTime
 		}
 	end
 end
@@ -1879,7 +2066,7 @@ function AbilityComponent:handleSwitchAbility(ability, enable)
 				local ability = self:getRawAbility(abilityId)
 				local cd = AbilityUtils.getAbilityParamCd(abilityId, self)
 
-				ability:startCoolDown(self:getGameTime() + cd)
+				ability:startCoolDown(self:getAbilityCdTime() + cd)
 			end
 		end
 	end
@@ -2107,8 +2294,29 @@ function AbilityComponent:updateMovingState(deltaSecond)
 	end
 end
 
+function AbilityComponent:changeTemporaryTp(value)
+	if Utils.checkClient() and self.authority ~= Const.AUTHORITY_MASTER then
+		return
+	end
+
+	local attribute = self.actorCombatAttribute
+	local modifier = pg.global.abilityMgr.actorAttributeModifier
+
+	if value > 0 then
+		modifier:modifyAttrib(attribute, AttributeConst.tp_temp_max, value)
+		modifier:modifyAttrib(attribute, AttributeConst.tp_temp_cur, value)
+	elseif value < 0 then
+		modifier:modifyAttrib(attribute, AttributeConst.tp_temp_cur, math.max(value, -attribute:getRawAttribValue(AttributeConst.tp_temp_cur)))
+		modifier:modifyAttrib(attribute, AttributeConst.tp_temp_max, math.max(value, -attribute:getRawAttribValue(AttributeConst.tp_temp_max)))
+	end
+end
+
 function AbilityComponent:addTempTPByHit()
 	if not Utils.isPlayerPet(self) then
+		return
+	end
+
+	if Utils.checkClient() and self.authority ~= Const.AUTHORITY_MASTER then
 		return
 	end
 
@@ -2120,36 +2328,21 @@ function AbilityComponent:addTempTPByHit()
 		return
 	end
 
-	local function removeTpFunc()
+	if self.removeTempTPByHitTimer then
+		self:removeTimer(self.removeTempTPByHitTimer)
+
 		self.removeTempTPByHitTimer = nil
 
-		local modifier = pg.global.abilityMgr.actorAttributeModifier
-		local removeTp = AbilitySettingGlobalConstData.hitStaminaValue
-
-		if self.actorCombatAttribute:getRawAttribValue(AttributeConst.tp_temp_cur) < AbilitySettingGlobalConstData.hitStaminaValue then
-			removeTp = self.actorCombatAttribute:getRawAttribValue(AttributeConst.tp_temp_cur)
-		end
-
-		local changeMaxTp = AbilitySettingGlobalConstData.hitStaminaValue
-
-		if self.actorCombatAttribute:getRawAttribValue(AttributeConst.tp_temp_max) < AbilitySettingGlobalConstData.hitStaminaValue then
-			changeMaxTp = self.actorCombatAttribute:getRawAttribValue(AttributeConst.tp_temp_max)
-		end
-
-		modifier:modifyAttrib(self.actorCombatAttribute, AttributeConst.tp_temp_cur, -removeTp)
-		modifier:modifyAttrib(self.actorCombatAttribute, AttributeConst.tp_temp_max, -changeMaxTp)
+		self:changeTemporaryTp(-AbilitySettingGlobalConstData.hitStaminaValue)
 	end
 
-	if self.removeTempTPByHitTimer then
-		removeTpFunc()
-	end
+	self:changeTemporaryTp(AbilitySettingGlobalConstData.hitStaminaValue)
 
-	local modifier = pg.global.abilityMgr.actorAttributeModifier
+	self.removeTempTPByHitTimer = self:addTimer(AbilitySettingGlobalConstData.hitStaminaValueTime, function()
+		self.removeTempTPByHitTimer = nil
 
-	modifier:modifyAttrib(self.actorCombatAttribute, AttributeConst.tp_temp_max, AbilitySettingGlobalConstData.hitStaminaValue)
-	modifier:modifyAttrib(self.actorCombatAttribute, AttributeConst.tp_temp_cur, AbilitySettingGlobalConstData.hitStaminaValue)
-
-	self.removeTempTPByHitTimer = self:addTimer(AbilitySettingGlobalConstData.hitStaminaValueTime, removeTpFunc)
+		self:changeTemporaryTp(-AbilitySettingGlobalConstData.hitStaminaValue)
+	end)
 end
 
 function AbilityComponent:doFastForward(timelineId)

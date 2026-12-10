@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeason\\HomeBookSeasonModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookSeason\\HomeBookSeasonModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -108,6 +108,7 @@ function HomeBookSeasonModel:getGroups()
 	for _, module in ipairs(HomeBookDataUtils.getCategorySeason(self.seasonId)) do
 		local items = {}
 		local collectedCount = 0
+		local totalCount = 0
 		local isSuitGroup = false
 
 		for _, entry in ipairs(module.entities or EMPTY_TABLE) do
@@ -115,7 +116,12 @@ function HomeBookSeasonModel:getGroups()
 				local item = self:buildItemData(entry)
 
 				if item then
-					items[#items + 1] = item
+					totalCount = totalCount + 1
+
+					if not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
+						items[#items + 1] = item
+					end
+
 					collectedCount = collectedCount + (item.isCollected and 1 or 0)
 					isSuitGroup = isSuitGroup or entry.sourceType == "compose"
 				end
@@ -141,7 +147,7 @@ function HomeBookSeasonModel:getGroups()
 			moduleType = moduleType,
 			title = categoryName,
 			collectedCount = collectedCount,
-			totalCount = #items,
+			totalCount = totalCount,
 			items = items,
 			entryIds = entryIds,
 			tIndex = isSuitGroup and GROUP_TEMPLATE_SUIT or GROUP_TEMPLATE_NORMAL

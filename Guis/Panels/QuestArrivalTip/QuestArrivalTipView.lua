@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestArrivalTip\\QuestArrivalTipView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestArrivalTip\\QuestArrivalTipView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -11,6 +11,7 @@ function QuestArrivalTipView:findObjects()
 	self.rootUComponent = self.objectReference:GetRefValue("rootUComponent")
 	self.widgetUWidget = self.objectReference:GetRefValue("widgetUWidget")
 	self.safeBoxMobileUWidget = self.objectReference:GetRefValue("safeBoxMobileUWidget")
+	self.nextUButton = self.objectReference:GetRefValue("nextUButton")
 end
 
 function QuestArrivalTipView:registerObjects()

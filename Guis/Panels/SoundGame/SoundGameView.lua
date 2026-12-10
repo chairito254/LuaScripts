@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SoundGame\\SoundGameView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SoundGame\\SoundGameView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -49,7 +49,8 @@ end
 
 function SoundGameView:initGamePad()
 	local content = self.interactionUContainer.content
-	local skill1 = content:Find("Skill/Skill1")
+	local objectReference = content:GetComponent("ObjectReference")
+	local skill1 = objectReference:GetRefValue("skill1UButton")
 
 	self:setSkillInfo(skill1, JUMP_BUTTON_STYLE)
 
@@ -57,19 +58,19 @@ function SoundGameView:initGamePad()
 		pg.global.ui.soundGame:hit()
 	end
 
-	local skill2 = content:Find("Skill/Skill2")
+	local skill2 = objectReference:GetRefValue("skill2UButton")
 
 	LuaUIUtils.setUIVisible(skill2, false)
 
-	local skill3 = content:Find("Skill/Skill3")
+	local skill3 = objectReference:GetRefValue("musicSkill3UButton")
 
 	LuaUIUtils.setUIVisible(skill3, false)
 
-	local skillMain = content:Find("Skill/SkillMain")
+	local skillMain = objectReference:GetRefValue("skillMainUButton")
 
 	LuaUIUtils.setUIVisible(skillMain, false)
 
-	local btnClose = content:Find("Skill/BtnClose")
+	local btnClose = objectReference:GetRefValue("btnCloseUButton")
 
 	btnClose:SetActive(true)
 

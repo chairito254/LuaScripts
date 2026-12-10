@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -16,24 +16,24 @@ local HelpModel = Class.LightClass("HelpModel", UIModel)
 function HelpModel:ctor()
 	self.entryTitle = {
 		{
-			name = "ALL",
-			tIndex = 0
+			tIndex = 0,
+			name = "ALL"
 		},
 		{
-			name = "SYSTEM",
-			tIndex = 1
+			tIndex = 1,
+			name = "SYSTEM"
 		},
 		{
-			name = "NOURISH",
-			tIndex = 1
+			tIndex = 1,
+			name = "NOURISH"
 		},
 		{
-			name = "BATTLE",
-			tIndex = 1
+			tIndex = 1,
+			name = "BATTLE"
 		},
 		{
-			name = "EXPLORE",
-			tIndex = 2
+			tIndex = 2,
+			name = "EXPLORE"
 		}
 	}
 end
@@ -76,9 +76,9 @@ function HelpModel:getTotalHelpPageEntries(sceneId)
 			if unlockState ~= Const.HELP_UNLOCK_LEVEL.UNAPPEAR then
 				if cache[data.type] == nil then
 					cache[data.type] = {
-						cnt = 0,
 						startIndex = 2,
 						unlockCnt = 0,
+						cnt = 0,
 						entries = {}
 					}
 				end
@@ -192,9 +192,9 @@ function HelpModel:getRecentlyUnlockEntries(pageId)
 				if ClientUtils.checkIsOpenToCurPlatform(data) then
 					if titleEntry == nil then
 						titleEntry = {
-							isTitle = true,
 							entryName = "RECENTLY_UNLOCKED",
-							tIndex = 0
+							tIndex = 0,
+							isTitle = true
 						}
 
 						table.insert(outEntries, titleEntry)
@@ -202,8 +202,8 @@ function HelpModel:getRecentlyUnlockEntries(pageId)
 
 					table.insert(outEntries, {
 						tIndex = 1,
-						isUnlock = true,
 						isRecent = true,
+						isUnlock = true,
 						index = info.guidenceId,
 						groupIndex = data.group,
 						id = recentCnt,

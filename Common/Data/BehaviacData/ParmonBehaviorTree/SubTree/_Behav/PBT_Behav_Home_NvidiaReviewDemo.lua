@@ -1,106 +1,106 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_NvidiaReviewDemo.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_NvidiaReviewDemo.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_NvidiaReviewDemo = {
 	behavior = {
-		agenttype = "CombatAgent",
-		version = 62,
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_NvidiaReviewDemo",
+		useForRoute = false,
+		version = 62,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "string",
 				name = "tAnimationKey",
-				value = "0",
-				const = "0"
+				type = "string",
+				const = "0",
+				value = "0"
 			},
 			{
-				type = "string",
 				name = "tEmojiKey",
-				value = "0",
-				const = "0"
+				type = "string",
+				const = "0",
+				value = "0"
 			},
 			{
-				type = "string",
 				name = "tAnimationStartKey",
-				value = "",
-				const = ""
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				type = "string",
 				name = "tAnimationLoopKey",
-				value = "",
-				const = ""
-			},
-			{
 				type = "string",
+				const = "",
+				value = ""
+			},
+			{
 				name = "tAnimationEndKey",
-				value = "",
-				const = ""
+				type = "string",
+				const = "",
+				value = ""
 			},
 			{
-				type = "float",
 				name = "tSpeed",
-				value = "2",
-				const = 2
+				type = "float",
+				const = 2,
+				value = "2"
 			},
 			{
-				type = "SpeedRateType",
 				name = "tSpeedRateType",
+				type = "SpeedRateType",
 				value = "Mid",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				type = "int",
 				name = "tActorId",
-				value = "0",
-				const = 0
+				type = "int",
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "float",
 				name = "tAnimationTime",
-				value = "0",
-				const = 0
-			},
-			{
 				type = "float",
-				name = "tEmojiTime",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
-				type = "vector<float>",
+				name = "tEmojiTime",
+				type = "float",
+				const = 0,
+				value = "0"
+			},
+			{
 				name = "tTargetPos",
+				type = "vector<float>",
 				value = "1:0",
 				const = {
 					0
 				}
 			},
 			{
-				type = "float",
 				name = "tStopDist",
-				value = "0",
-				const = 0
-			},
-			{
-				type = "bool",
-				name = "tIsFollow",
-				value = "false",
-				const = false
-			},
-			{
 				type = "float",
-				name = "tMoveDist",
-				value = "0",
-				const = 0
+				const = 0,
+				value = "0"
 			},
 			{
+				name = "tIsFollow",
 				type = "bool",
+				const = false,
+				value = "false"
+			},
+			{
+				name = "tMoveDist",
+				type = "float",
+				const = 0,
+				value = "0"
+			},
+			{
 				name = "tIsGoTargetPos",
-				value = "false",
-				const = false
+				type = "bool",
+				const = false,
+				value = "false"
 			}
 		},
 		attachments = {},

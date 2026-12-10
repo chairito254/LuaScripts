@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientFriendComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientFriendComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -20,6 +20,7 @@ local Utils = require("Common.Utils.Utils")
 local ClientConst = require("Const.ClientConst")
 local NoticeDef = require("Common.NoticeDef")
 local CommonSwitch = require("Common.CommonSwitch")
+local PlayerForbidConst = require("Common.Const.PlayerForbidConst")
 local AppearanceAction = require("Data.appearance_action_data")
 local FriendshipLevelData = require("Data.friendship_level_data")
 local FriendshipLevelFuncData = require("Data.friendship_level_func_data")
@@ -726,6 +727,10 @@ function ClientFriendComponent:applyFriend(targetId, info)
 		return
 	end
 
+	if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.PLAYER_ADD_FRIEND) then
+		return
+	end
+
 	if not self:isFriendFunctionUnlocked(targetId) then
 		pg.global.showBubbleMessageRaw(pg.getGameString("FRIEND_FUNCTION_NOT_UNLOCKED"))
 
@@ -783,6 +788,10 @@ function ClientFriendComponent:acceptFriend(applyId)
 		return
 	end
 
+	if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.PLAYER_ADD_FRIEND) then
+		return
+	end
+
 	self:callService("FriendService", "accept", {
 		self.uid,
 		applyId
@@ -831,6 +840,10 @@ function ClientFriendComponent:acceptAllFriends()
 	if not CommonSwitch.CHAT then
 		pg.global.showBubbleMessage(NoticeDef.COMMON_SWITCH_CLOSE_TIP)
 
+		return
+	end
+
+	if LuaUIUtils.checkFeatureForbid(PlayerForbidConst.PLAYER_SWITCH.PLAYER_ADD_FRIEND) then
 		return
 	end
 

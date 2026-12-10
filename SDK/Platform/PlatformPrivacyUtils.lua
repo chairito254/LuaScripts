@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPrivacyUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPrivacyUtils.lua
 
 local PlatformPrivacyUtils = {}
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 
 PlatformPrivacyUtils.state = {
-	resolved = false,
-	shouldRedactSensitiveLogs = true
+	shouldRedactSensitiveLogs = true,
+	resolved = false
 }
 
 function PlatformPrivacyUtils.resolveSandboxState()

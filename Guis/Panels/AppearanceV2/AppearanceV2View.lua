@@ -1,21 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2View.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2View.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AppearanceV2View = Class.LightClass("AppearanceV2View", UIView)
-
-local function findWardrobeWidget(root, path, kind)
-	local node = root:Find(path)
-
-	assert(NotNil(node), "[WardrobeNew] Missing node: " .. path)
-
-	local widget = node:GetComponent(kind)
-
-	assert(NotNil(widget), "[WardrobeNew] Missing " .. kind .. ": " .. path)
-
-	return widget
-end
 
 local function setWardrobeWidgetVisible(widget, value)
 	widget.gameObject:SetActiveEx(value)
@@ -97,14 +85,10 @@ function AppearanceV2View:registerObjects()
 end
 
 function AppearanceV2View:initView()
-	self.wardrobeUContainer.forceSyncLoad = true
+	return
+end
 
-	self.wardrobeUContainer:SetUrlWithCallback("$XGUI_Panel/Avatar/Node/UI_Node_Avatar_Accessories_WardrobeNew.prefab")
-
-	local native = self.wardrobeUContainer.content
-
-	assert(NotNil(native), "Appearance WardrobeNew failed to load")
-
+function AppearanceV2View:bindWardrobeContent(native)
 	self.wardrobe = native
 	self.wardrobeClones = {}
 	self.wardrobeButtonStates = {}
@@ -116,7 +100,6 @@ function AppearanceV2View:initView()
 
 	self:prepareWardrobeThumbnailLayout()
 	self:bindWardrobeReferences()
-	native.gameObject:SetActiveEx(false)
 end
 
 function AppearanceV2View:getWardrobe()
@@ -221,55 +204,36 @@ function AppearanceV2View:createWardrobeOverlay(template, parent, name)
 end
 
 function AppearanceV2View:prepareWardrobeThumbnailLayout()
-	local root = self.wardrobe.transform
+	local objectReference = self.wardrobe:GetComponent("ObjectReference")
+	local layout = objectReference:GetRefValue("thumbnailLayoutULayoutBox").transform
+	local title2 = objectReference:GetRefValue("thumbnailTitleULayoutBox").transform
 
-	if not NotNil(root:Find("LayoutBox/Title2")) then
-		local title2 = root:Find("Information/VBTitle/Title2")
-		local layout = root:Find("LayoutBox")
-
-		assert(NotNil(title2), "[WardrobeNew] Missing node: Information/VBTitle/Title2")
-		assert(NotNil(layout), "[WardrobeNew] Missing node: LayoutBox")
+	if title2.parent ~= layout then
 		title2:SetParent(layout, false)
 		title2:SetSiblingIndex(1)
 	end
 
-	for _, entry in ipairs({
-		{
-			name = "Title",
-			parent = "LayoutBox/Title2",
-			source = "Information/VBTitle/Title"
-		},
-		{
-			name = "BtnDetail",
-			parent = "LayoutBox/VBBtn2",
-			source = "Information/VBBtn/BtnDetail"
-		}
-	}) do
-		if not NotNil(root:Find(entry.parent .. "/" .. entry.name)) then
-			local node = root:Find(entry.source)
-			local parent = root:Find(entry.parent)
+	local title = objectReference:GetRefValue("titleContainer").transform
 
-			assert(NotNil(node), "[WardrobeNew] Missing node: " .. entry.source)
-			assert(NotNil(parent), "[WardrobeNew] Missing node: " .. entry.parent)
-			node:SetParent(parent, false)
-			node:SetSiblingIndex(0)
-		end
+	if title.parent ~= title2 then
+		title:SetParent(title2, false)
+		title:SetSiblingIndex(0)
+	end
+
+	local buttonLayout = objectReference:GetRefValue("buttonLayout").transform
+	local footerLayout = objectReference:GetRefValue("footerLayoutULayoutBox").transform
+
+	if buttonLayout.parent ~= footerLayout then
+		buttonLayout:SetParent(footerLayout, false)
+		buttonLayout:SetSiblingIndex(0)
 	end
 end
 
 function AppearanceV2View:bindWardrobeReferences()
-	local root = self.wardrobe.transform
 	local original = self.wardrobe:GetComponent("ObjectReference")
 	local values = {}
 
-	local function add(key, path, kind)
-		values[key] = findWardrobeWidget(root, path, kind)
-	end
-
-	local title = "LayoutBox/Title2/Title/TitleDetail"
-	local buttonPath = "LayoutBox/VBBtn2/BtnDetail"
-
-	self.wardrobeScroll = findWardrobeWidget(root, "Information/VBTitle/ScrollItem", "UScrollRect")
+	self.wardrobeScroll = original:GetRefValue("wardrobeScrollUScrollRect")
 
 	local content = self.wardrobeScroll.content
 
@@ -287,9 +251,11 @@ function AppearanceV2View:bindWardrobeReferences()
 		templateDesc.transform.parent.gameObject:SetActiveEx(false)
 	end
 
-	values.itemDesc = findWardrobeWidget(content.transform, "TxtDetails", "USDFText")
-	values.sourceListUList = findWardrobeWidget(content.transform, "SourceList", "UList")
-	values.formListUList = findWardrobeWidget(content.transform, "CuttingList", "UList")
+	local contentObjectReference = content:GetComponent("ObjectReference")
+
+	values.itemDesc = contentObjectReference:GetRefValue("itemDesc")
+	values.sourceListUList = contentObjectReference:GetRefValue("sourceListUList")
+	values.formListUList = contentObjectReference:GetRefValue("formListUList")
 
 	values.itemDesc.transform:SetAsLastSibling()
 
@@ -305,6 +271,13 @@ function AppearanceV2View:bindWardrobeReferences()
 
 	values.detailContent = content
 	values.nativeScroll = self.wardrobeScroll
+	values.suitIconUImage = original:GetRefValue("suitIconUImage")
+	values.headerArrowUImage = original:GetRefValue("headerArrowUImage")
+	values.nativeInfoButtonsRectTransform = original:GetRefValue("nativeInfoButtonsRectTransform")
+	values.headerQualityRectTransform = original:GetRefValue("headerQualityRectTransform")
+	values.headerTypeRectTransform = original:GetRefValue("headerTypeRectTransform")
+	values.tab01SelectedBackgroundUWidget = original:GetRefValue("tab01SelectedBackgroundUWidget")
+	values.tab02SelectedBackgroundUWidget = original:GetRefValue("tab02SelectedBackgroundUWidget")
 	values.productDetailsObjectReference = original:GetRefValue("productDetailsObjectReference")
 	values.countDownIfonUWidget = original:GetRefValue("countDownIfonUWidget")
 	values.countDownUCountDown = original:GetRefValue("countDownUCountDown")
@@ -328,7 +301,8 @@ function AppearanceV2View:bindWardrobeReferences()
 		"Adjust",
 		"Buy"
 	}) do
-		add("btn" .. name .. "UButton", buttonPath .. "/Btn/Btn" .. name, "UButton")
+		values["btn" .. name .. "UButton"] = original:GetRefValue("btn" .. name .. "UButton")
+
 		self:bindWardrobeButton(values["btn" .. name .. "UButton"])
 	end
 
@@ -336,32 +310,27 @@ function AppearanceV2View:bindWardrobeReferences()
 
 	values.itemName = details:GetRefValue("textNameUSDFText")
 	values.fashionValue = details:GetRefValue("fashionValue")
-
-	add("thumbnailLayoutULayoutBox", "LayoutBox", "ULayoutBox")
-	add("thumbnailTitleULayoutBox", "LayoutBox/Title2", "ULayoutBox")
-	add("footerLayoutULayoutBox", "LayoutBox/VBBtn2", "ULayoutBox")
-	add("thumbnailLogoGroupUWidget", "LayoutBox/IconAll", "UWidget")
-	add("thumbnailLogoUImage", "LayoutBox/IconAll/Icon", "UImage")
-	add("infoLayoutULayoutBox", title, "ULayoutBox")
-	add("titleContainer", "LayoutBox/Title2/Title", "ULayoutBox")
-	add("buttonLayout", buttonPath, "ULayoutBox")
-	add("buttonGroup", buttonPath .. "/Btn", "UWidget")
+	values.thumbnailLayoutULayoutBox = original:GetRefValue("thumbnailLayoutULayoutBox")
+	values.thumbnailTitleULayoutBox = original:GetRefValue("thumbnailTitleULayoutBox")
+	values.footerLayoutULayoutBox = original:GetRefValue("footerLayoutULayoutBox")
+	values.thumbnailLogoGroupUWidget = original:GetRefValue("thumbnailLogoGroupUWidget")
+	values.thumbnailLogoUImage = original:GetRefValue("thumbnailLogoUImage")
+	values.labelGlassUContainer = original:GetRefValue("labelGlassUContainer")
+	values.infoLayoutULayoutBox = original:GetRefValue("infoLayoutULayoutBox")
+	values.titleContainer = original:GetRefValue("titleContainer")
+	values.buttonLayout = original:GetRefValue("buttonLayout")
+	values.buttonGroup = original:GetRefValue("buttonGroup")
 
 	for _, index in ipairs({
 		"01",
 		"02"
 	}) do
-		local tab = values["tab" .. index .. "UButton"]
-
-		values["tab" .. index .. "TextUSDFText"] = tab:GetComponentInChildren(typeof(CS.XGUI.USDFText), true)
+		values["tab" .. index .. "TextUSDFText"] = original:GetRefValue("tab" .. index .. "TextUSDFText")
 
 		assert(NotNil(values["tab" .. index .. "TextUSDFText"]), "[WardrobeNew] Missing tab text")
 	end
 
-	local suit = findWardrobeWidget(root, buttonPath .. "/PreviewFashion", "UButton")
-	local suitText = findWardrobeWidget(suit.transform, "Widget/TxtInfo", "USDFText")
-
-	values.btnSuitUButton = suit
+	values.btnSuitUButton = original:GetRefValue("btnSuitUButton")
 
 	for _, key in ipairs({
 		"headerDivider",
@@ -372,9 +341,8 @@ function AppearanceV2View:bindWardrobeReferences()
 		assert(NotNil(values[key]), "[WardrobeNew] Missing reference: " .. key)
 	end
 
-	values.suitButtonText = suitText
-
-	add("btnDetailFashionUButton", title .. "/ProductDetails/FashionBtn", "UButton")
+	values.suitButtonText = original:GetRefValue("suitButtonText")
+	values.btnDetailFashionUButton = original:GetRefValue("fashionBtnUButton")
 
 	local fashionButton = values.btnDetailFashionUButton
 
@@ -413,12 +381,13 @@ function AppearanceV2View:setWardrobeAccessoryAdjust(callback)
 	local refs = self.wardrobeRefs
 
 	if not NotNil(refs.accessoryAdjustButton) then
-		local button = findWardrobeWidget(refs.buttonLayout.transform, "PreviewFashion2", "UButton")
+		local objectReference = self.wardrobe:GetComponent("ObjectReference")
+		local button = objectReference:GetRefValue("accessoryAdjustButton")
 
 		button:TryInit()
 
-		local text = findWardrobeWidget(button.transform, "Widget/TxtInfo", "USDFText")
-		local icon = findWardrobeWidget(button.transform, "Widget/ImgSuit", "UImage")
+		local text = objectReference:GetRefValue("accessoryAdjustTextUSDFText")
+		local icon = objectReference:GetRefValue("accessoryAdjustIconUImage")
 
 		ClientTextUtils.setText(text, pg.getGameString("ACCESSORY_ADJUST"))
 

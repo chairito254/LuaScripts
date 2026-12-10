@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotoConditionTrigger.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PhotoConditionTrigger.lua
 
 local FrontCondition = require("Data.front_condition_data")
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")

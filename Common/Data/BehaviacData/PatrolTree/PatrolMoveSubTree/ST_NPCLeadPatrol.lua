@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_NPCLeadPatrol.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_NPCLeadPatrol.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -61,8 +61,8 @@ local ST_NPCLeadPatrol = {
 		},
 		attachments = {},
 		node = {
-			id = "24",
 			class = "Parallel",
+			id = "24",
 			properties = {
 				{
 					ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -81,8 +81,8 @@ local ST_NPCLeadPatrol = {
 			children = {
 				{
 					node = {
-						id = "25",
 						class = "Assignment",
+						id = "25",
 						properties = {
 							{
 								CastRight = "false"
@@ -118,29 +118,29 @@ local ST_NPCLeadPatrol = {
 				},
 				{
 					node = {
-						id = "77",
 						class = "Selector",
+						id = "77",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "78",
 									class = "Sequence",
+									id = "78",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "15",
 												class = "IfElse",
+												id = "15",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "14",
 															class = "Condition",
+															id = "14",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -162,15 +162,15 @@ local ST_NPCLeadPatrol = {
 													},
 													{
 														node = {
-															id = "5",
 															class = "IfElse",
+															id = "5",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "4",
 																		class = "Condition",
+																		id = "4",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -197,15 +197,15 @@ local ST_NPCLeadPatrol = {
 																},
 																{
 																	node = {
-																		id = "68",
 																		class = "IfElse",
+																		id = "68",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "8",
 																					class = "Condition",
+																					id = "8",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -232,15 +232,15 @@ local ST_NPCLeadPatrol = {
 																			},
 																			{
 																				node = {
-																					id = "52",
 																					class = "Sequence",
+																					id = "52",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "53",
 																								class = "Action",
+																								id = "53",
 																								properties = {
 																									{
 																										Method = {
@@ -285,11 +285,11 @@ local ST_NPCLeadPatrol = {
 																								},
 																								attachments = {
 																									{
-																										id = "26",
+																										class = "Precondition",
+																										precondition = true,
 																										transition = false,
 																										effector = false,
-																										precondition = true,
-																										class = "Precondition",
+																										id = "26",
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -335,8 +335,8 @@ local ST_NPCLeadPatrol = {
 																						},
 																						{
 																							node = {
-																								id = "7",
 																								class = "Action",
+																								id = "7",
 																								properties = {
 																									{
 																										Method = {
@@ -370,8 +370,8 @@ local ST_NPCLeadPatrol = {
 																			},
 																			{
 																				node = {
-																					id = "69",
 																					class = "Noop",
+																					id = "69",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -382,15 +382,15 @@ local ST_NPCLeadPatrol = {
 																},
 																{
 																	node = {
-																		id = "72",
 																		class = "IfElse",
+																		id = "72",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "70",
 																					class = "Condition",
+																					id = "70",
 																					properties = {
 																						{
 																							Operator = "Equal"
@@ -417,15 +417,15 @@ local ST_NPCLeadPatrol = {
 																			},
 																			{
 																				node = {
-																					id = "54",
 																					class = "Sequence",
+																					id = "54",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "55",
 																								class = "Action",
+																								id = "55",
 																								properties = {
 																									{
 																										Method = {
@@ -456,8 +456,8 @@ local ST_NPCLeadPatrol = {
 																						},
 																						{
 																							node = {
-																								id = "56",
 																								class = "Action",
+																								id = "56",
 																								properties = {
 																									{
 																										Method = {
@@ -502,11 +502,11 @@ local ST_NPCLeadPatrol = {
 																								},
 																								attachments = {
 																									{
-																										id = "26",
+																										class = "Precondition",
+																										precondition = true,
 																										transition = false,
 																										effector = false,
-																										precondition = true,
-																										class = "Precondition",
+																										id = "26",
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -555,8 +555,8 @@ local ST_NPCLeadPatrol = {
 																			},
 																			{
 																				node = {
-																					id = "71",
 																					class = "Noop",
+																					id = "71",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -570,8 +570,8 @@ local ST_NPCLeadPatrol = {
 													},
 													{
 														node = {
-															id = "79",
 															class = "Noop",
+															id = "79",
 															properties = {},
 															attachments = {},
 															children = {}
@@ -582,8 +582,8 @@ local ST_NPCLeadPatrol = {
 										},
 										{
 											node = {
-												id = "67",
 												class = "Action",
+												id = "67",
 												properties = {
 													{
 														Method = {
@@ -628,11 +628,11 @@ local ST_NPCLeadPatrol = {
 												},
 												attachments = {
 													{
-														id = "26",
+														class = "Precondition",
+														precondition = true,
 														transition = false,
 														effector = false,
-														precondition = true,
-														class = "Precondition",
+														id = "26",
 														properties = {
 															{
 																BinaryOperator = "And"
@@ -681,8 +681,8 @@ local ST_NPCLeadPatrol = {
 							},
 							{
 								node = {
-									id = "81",
 									class = "Noop",
+									id = "81",
 									properties = {},
 									attachments = {},
 									children = {}

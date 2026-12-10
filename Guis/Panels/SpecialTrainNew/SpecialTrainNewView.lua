@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\SpecialTrainNewView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SpecialTrainNew\\SpecialTrainNewView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -291,8 +291,8 @@ function SpecialTrainNewView:getScrollContentComs(layoutBoxUWidget)
 		return nil
 	end
 
-	local parent = layoutBoxUWidget.transform.parent
-	local scrollRect = NotNil(parent) and parent:GetComponent("UScrollRect") or nil
+	local layoutObjectReference = layoutBoxUWidget:GetComponent("ObjectReference")
+	local scrollRect = layoutObjectReference:GetRefValue("scrollRectUScrollRect")
 
 	if IsNil(scrollRect) or IsNil(scrollRect.content) then
 		return nil
@@ -302,15 +302,13 @@ function SpecialTrainNewView:getScrollContentComs(layoutBoxUWidget)
 	local coms = scrollContentComs[layoutBoxUWidget]
 
 	if coms == nil or coms.content ~= content or IsNil(coms.txtContent2) then
-		local contentTrans = content.transform
-		local txtContent2 = contentTrans:Find("TxtContent2")
-		local txtContent3 = contentTrans:Find("TxtContent3")
+		local objectReference = content:GetComponent("ObjectReference")
 
 		coms = {
 			scrollRect = scrollRect,
 			content = content,
-			txtContent2 = NotNil(txtContent2) and txtContent2:GetComponent("USDFText") or nil,
-			txtContent3 = NotNil(txtContent3) and txtContent3:GetComponent("USDFText") or nil
+			txtContent2 = objectReference:GetRefValue("txtContent2USDFText"),
+			txtContent3 = objectReference:GetRefValue("txtContent3USDFText")
 		}
 		scrollContentComs[layoutBoxUWidget] = coms
 	end

@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Happy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Happy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Happy = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Happy",
+		agenttype = "CombatAgent",
 		version = 21,
 		properties = {},
 		pars = {
 			{
+				name = "tTargetActorId",
 				type = "int",
-				const = 0,
 				value = "0",
-				name = "tTargetActorId"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "42",
 			class = "Sequence",
+			id = "42",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "58",
 						class = "Sequence",
+						id = "58",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "56",
 									class = "Action",
+									id = "56",
 									properties = {
 										{
 											Method = {
@@ -59,16 +59,16 @@ local PBT_Behav_Com_Happy = {
 							},
 							{
 								node = {
-									id = "57",
 									class = "Sequence",
+									id = "57",
 									properties = {},
 									attachments = {
 										{
+											class = "Precondition",
 											transition = false,
 											effector = false,
 											precondition = true,
 											id = "113",
-											class = "Precondition",
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -97,11 +97,11 @@ local PBT_Behav_Com_Happy = {
 											}
 										},
 										{
+											class = "Precondition",
 											transition = false,
 											effector = false,
 											precondition = true,
 											id = "117",
-											class = "Precondition",
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -139,11 +139,11 @@ local PBT_Behav_Com_Happy = {
 											}
 										},
 										{
+											class = "Effector",
 											transition = false,
 											effector = true,
 											precondition = false,
 											id = "119",
-											class = "Effector",
 											properties = {
 												{
 													Operator = "Invalid"
@@ -167,8 +167,8 @@ local PBT_Behav_Com_Happy = {
 									children = {
 										{
 											node = {
-												id = "40",
 												class = "Action",
+												id = "40",
 												properties = {
 													{
 														Method = {
@@ -232,8 +232,8 @@ local PBT_Behav_Com_Happy = {
 				},
 				{
 					node = {
-						id = "45",
 						class = "Parallel",
+						id = "45",
 						properties = {
 							{
 								ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -252,8 +252,8 @@ local PBT_Behav_Com_Happy = {
 						children = {
 							{
 								node = {
-									id = "43",
 									class = "DecoratorAlwaysSuccess",
+									id = "43",
 									properties = {
 										{
 											DecorateWhenChildEnds = "false"
@@ -263,8 +263,8 @@ local PBT_Behav_Com_Happy = {
 									children = {
 										{
 											node = {
-												id = "38",
 												class = "Action",
+												id = "38",
 												properties = {
 													{
 														Method = {
@@ -301,16 +301,16 @@ local PBT_Behav_Com_Happy = {
 							},
 							{
 								node = {
-									id = "41",
 									class = "Sequence",
+									id = "41",
 									properties = {},
 									attachments = {
 										{
+											class = "Precondition",
 											transition = false,
 											effector = false,
 											precondition = true,
 											id = "35",
-											class = "Precondition",
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -351,11 +351,11 @@ local PBT_Behav_Com_Happy = {
 											}
 										},
 										{
+											class = "Effector",
 											transition = false,
 											effector = true,
 											precondition = false,
 											id = "103",
-											class = "Effector",
 											properties = {
 												{
 													Operator = "Invalid"
@@ -374,8 +374,8 @@ local PBT_Behav_Com_Happy = {
 									children = {
 										{
 											node = {
-												id = "34",
 												class = "SelectorProbability",
+												id = "34",
 												properties = {
 													{
 														UntilSuccessOrEnd = true
@@ -385,8 +385,8 @@ local PBT_Behav_Com_Happy = {
 												children = {
 													{
 														node = {
-															id = "35",
 															class = "DecoratorWeight",
+															id = "35",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -401,8 +401,8 @@ local PBT_Behav_Com_Happy = {
 															children = {
 																{
 																	node = {
-																		id = "36",
 																		class = "Action",
+																		id = "36",
 																		properties = {
 																			{
 																				Method = {
@@ -439,8 +439,8 @@ local PBT_Behav_Com_Happy = {
 													},
 													{
 														node = {
-															id = "33",
 															class = "DecoratorWeight",
+															id = "33",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -455,8 +455,8 @@ local PBT_Behav_Com_Happy = {
 															children = {
 																{
 																	node = {
-																		id = "37",
 																		class = "Action",
+																		id = "37",
 																		properties = {
 																			{
 																				Method = {
@@ -496,8 +496,8 @@ local PBT_Behav_Com_Happy = {
 										},
 										{
 											node = {
-												id = "55",
 												class = "Action",
+												id = "55",
 												properties = {
 													{
 														Method = {
@@ -525,8 +525,8 @@ local PBT_Behav_Com_Happy = {
 										},
 										{
 											node = {
-												id = "46",
 												class = "Action",
+												id = "46",
 												properties = {
 													{
 														Method = {
@@ -560,8 +560,8 @@ local PBT_Behav_Com_Happy = {
 										},
 										{
 											node = {
-												id = "54",
 												class = "Action",
+												id = "54",
 												properties = {
 													{
 														Method = {
@@ -586,8 +586,8 @@ local PBT_Behav_Com_Happy = {
 										},
 										{
 											node = {
-												id = "52",
 												class = "SelectorProbability",
+												id = "52",
 												properties = {
 													{
 														UntilSuccessOrEnd = true
@@ -597,8 +597,8 @@ local PBT_Behav_Com_Happy = {
 												children = {
 													{
 														node = {
-															id = "49",
 															class = "DecoratorWeight",
+															id = "49",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -613,8 +613,8 @@ local PBT_Behav_Com_Happy = {
 															children = {
 																{
 																	node = {
-																		id = "50",
 																		class = "Action",
+																		id = "50",
 																		properties = {
 																			{
 																				Method = {
@@ -651,8 +651,8 @@ local PBT_Behav_Com_Happy = {
 													},
 													{
 														node = {
-															id = "48",
 															class = "DecoratorWeight",
+															id = "48",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -667,8 +667,8 @@ local PBT_Behav_Com_Happy = {
 															children = {
 																{
 																	node = {
-																		id = "51",
 																		class = "Action",
+																		id = "51",
 																		properties = {
 																			{
 																				Method = {
@@ -708,8 +708,8 @@ local PBT_Behav_Com_Happy = {
 										},
 										{
 											node = {
-												id = "53",
 												class = "Action",
+												id = "53",
 												properties = {
 													{
 														Method = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceFurniture\\ClientSpaceFurnitureVehicle.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SpaceFurniture\\ClientSpaceFurnitureVehicle.lua
 
 local Class = require("Core.Framework.Class")
 local ClientBench = require("Entities.SpaceEntities.VehicleEntities.ClientBench")
@@ -6,6 +6,7 @@ local ClientModelEntity = require("Entities.ClientModelEntity")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local ClientUtils = require("Utils.ClientUtils")
+local HomeObjectData = require("Data.home_object_data")
 local SpaceFurnitureObjectData = require("Data.space_furniture_object_data")
 local HomelandConfigData = require("Data.homeland_config_data")
 local ClientModelBatchComponent = require("Entities.SpaceEntities.CommonComponent.ClientModelBatchComponent")
@@ -72,11 +73,10 @@ function ClientSpaceFurnitureVehicle:refreshAppearance()
 		ClientModelEntity.refreshAppearance(self)
 
 		if self:hasEModelComponent(Const.COMPONENT_IDX_ITEM) then
-			self:setScaleNumber(0)
-			self:setEnableRendererBatch(self:checkEnableRendererBatch())
-
 			self.bornScaleTarget = configData.prefabScale or 1
 
+			self:setScaleNumber(self:getVehicleConfig().vehicleType == "SnowSled" and self.bornScaleTarget or 0)
+			self:setEnableRendererBatch(self:checkEnableRendererBatch())
 			self.eModel:SetModelResId(Const.COMPONENT_IDX_ITEM, resId, ClientConst.InstantiatePriority.Low, ClientConst.AsyncLoadPriority.Low)
 		end
 
@@ -122,16 +122,63 @@ function ClientSpaceFurnitureVehicle:playBornScaleAnim()
 
 	self.hasPlayedBornScaleAnim = true
 
+	local tweenId = LuaUIUtils.TweenId(self.BORN_SCALE_TWEEN_ID)
+	local ease = CS.DG.Tweening.Ease.__CastFrom(Const.DoTweenEaseType.OutBack)
+
+	if self:getVehicleConfig().vehicleType == "SnowSled" then
+		local model = self.eModel.itemModel
+
+		if IsNil(model) then
+			return
+		end
+
+		local visualRoot = model.transform:Find("VisualRoot")
+
+		if IsNil(visualRoot) then
+			return
+		end
+
+		local animators = visualRoot:GetComponentsInChildren(typeof(CS.UnityEngine.Animator), true)
+
+		for i = 0, animators.Length - 1 do
+			local part = animators[i].transform
+
+			DoTweenAnimMgr.Kill(part.gameObject, tweenId, true)
+
+			local scale = part.localScale
+
+			DoTweenAnimMgr.DoFloat(part.gameObject, 0, 1, tweenId, self.BORN_SCALE_DURATION, 0, ease, nil, function(value)
+				part:SetLocalScaleEx(scale.x * value, scale.y * value, scale.z * value)
+			end, nil)
+		end
+
+		return
+	end
+
 	local targetScale = self.bornScaleTarget or self:getConfigData().prefabScale or 1
 
-	DoTweenAnimMgr.Kill(self.actorId, LuaUIUtils.TweenId(self.BORN_SCALE_TWEEN_ID), true)
-	DoTweenAnimMgr.DoFloat(self.actorId, 0, targetScale, LuaUIUtils.TweenId(self.BORN_SCALE_TWEEN_ID), self.BORN_SCALE_DURATION, 0, CS.DG.Tweening.Ease.__CastFrom(Const.DoTweenEaseType.OutBack), function()
+	DoTweenAnimMgr.Kill(self.actorId, tweenId, true)
+	DoTweenAnimMgr.DoFloat(self.actorId, 0, targetScale, tweenId, self.BORN_SCALE_DURATION, 0, ease, function()
 		return
 	end, function(value)
 		self:setScaleNumber(value)
 	end, function()
 		return
 	end, false)
+end
+
+function ClientSpaceFurnitureVehicle:destroy()
+	local config = HomeObjectData[self.homeTemplateId]
+	local position = self.isModelLoaded and config and self:getPositionClone()
+
+	ClientSpaceFurnitureVehicle.super.destroy(self)
+
+	if position then
+		pg.game.home:refreshOrnamentShadow(position, config.boundSize or {
+			1,
+			1
+		})
+	end
 end
 
 function ClientSpaceFurnitureVehicle:destroyEntity(reason, delay)

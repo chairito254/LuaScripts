@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Drunk.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Drunk.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,10 +11,10 @@ local PBT_Behav_Com_Drunk = {
 		properties = {},
 		pars = {
 			{
+				const = 3,
 				value = "3",
 				name = "tDuration",
-				type = "float",
-				const = 3
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -24,11 +24,11 @@ local PBT_Behav_Com_Drunk = {
 			properties = {},
 			attachments = {
 				{
-					transition = false,
+					id = "11",
 					class = "Effector",
+					transition = false,
 					effector = true,
 					precondition = false,
-					id = "11",
 					properties = {
 						{
 							Operator = "Invalid"

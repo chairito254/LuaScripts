@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountScheduler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\EntityCount\\EntityCountScheduler.lua
 
 local Config = require("GameApp.EntityCount.Config.EntityCountConfig")
 local InfoIndex = Config.InfoIndex
@@ -110,9 +110,9 @@ function EntityCountScheduler._bufferInsert(buffer, id, info, weight)
 
 	if count == buffer.capacity then
 		local worstWeight = buffer.weights[count]
-		local loses = buffer.descending and weight <= worstWeight or not buffer.descending and worstWeight <= weight
+		local better = buffer.descending and Score.isHigherPriority(weight, worstWeight) or not buffer.descending and Score.isHigherPriority(worstWeight, weight)
 
-		if loses then
+		if not better then
 			return id, info, weight
 		end
 	end
@@ -120,7 +120,7 @@ function EntityCountScheduler._bufferInsert(buffer, id, info, weight)
 	local position = count + 1
 
 	for i = 1, count do
-		local better = buffer.descending and weight > buffer.weights[i] or not buffer.descending and weight < buffer.weights[i]
+		local better = buffer.descending and Score.isHigherPriority(weight, buffer.weights[i]) or not buffer.descending and Score.isHigherPriority(buffer.weights[i], weight)
 
 		if better then
 			position = i
@@ -158,8 +158,9 @@ function EntityCountScheduler._bufferSort(buffer)
 
 		while slot > 1 do
 			local previous = buffer.weights[slot - 1]
+			local better = buffer.descending and Score.isHigherPriority(weight, previous) or not buffer.descending and Score.isHigherPriority(previous, weight)
 
-			if buffer.descending and weight <= previous or not buffer.descending and previous <= weight then
+			if not better then
 				break
 			end
 
@@ -305,15 +306,15 @@ end
 
 function EntityCountScheduler._newGroup(entityType, capacity)
 	return {
-		hadCreates = false,
-		hadDestroys = false,
 		deadline = 0,
 		batch = 1,
 		refreshCreates = true,
 		refreshCursor = 1,
 		changed = false,
-		dirty = false,
 		balancing = true,
+		dirty = false,
+		hadDestroys = false,
+		hadCreates = false,
 		entityType = entityType,
 		index = EntityCountScheduler._indexCreate(),
 		context = EntityCountScheduler._newContext(),
@@ -351,12 +352,12 @@ function EntityCountScheduler.create(owner)
 		context = EntityCountScheduler._newContext(),
 		anchor = EntityCountScheduler._newContext(),
 		stats = {
+			tickVisits = 0,
 			motionWakes = 0,
 			rounds = 0,
 			totalDecisions = 0,
 			totalVisits = 0,
-			tickDecisions = 0,
-			tickVisits = 0
+			tickDecisions = 0
 		}
 	}
 end
@@ -580,10 +581,6 @@ function EntityCountScheduler._weight(state, group, entityId, info, context, cre
 		return nil
 	end
 
-	if info[NO_MODEL] then
-		return owner:getNoModelInteractionDecision(group.entityType, entityId, info, context.playerPos)
-	end
-
 	return Score.getScheduledWeight(owner, group.entityType, entityId, info, context.playerPos, context.forwardX, context.forwardZ, context.forwardLengthSqr, context.cameraX, context.cameraZ)
 end
 
@@ -605,11 +602,7 @@ function EntityCountScheduler._scan(state, group, now, budget)
 			local weight
 
 			if created or owner:isCreationCandidate(entityType, entityId, info) then
-				if info[NO_MODEL] then
-					weight = owner:getNoModelInteractionDecision(entityType, entityId, info, context.playerPos)
-				else
-					weight = Score.getScheduledWeight(owner, entityType, entityId, info, context.playerPos, context.forwardX, context.forwardZ, context.forwardLengthSqr, context.cameraX, context.cameraZ)
-				end
+				weight = Score.getScheduledWeight(owner, entityType, entityId, info, context.playerPos, context.forwardX, context.forwardZ, context.forwardLengthSqr, context.cameraX, context.cameraZ)
 			end
 
 			if weight ~= nil then
@@ -619,7 +612,7 @@ function EntityCountScheduler._scan(state, group, now, budget)
 					if candidates.capacity == 1 then
 						local oldWeight = candidates.weights[1]
 
-						if oldWeight == nil or created and weight < oldWeight or not created and oldWeight < weight then
+						if oldWeight == nil or created and Score.isHigherPriority(oldWeight, weight) or not created and Score.isHigherPriority(weight, oldWeight) then
 							candidates.ids[1], candidates.infos[1], candidates.weights[1] = entityId, info, weight
 							candidates.count = 1
 						end
@@ -792,14 +785,14 @@ function EntityCountScheduler._apply(state, group, budget)
 
 	local count, limit = owner:getRealAndPendingCount(entityType), owner:getEffectiveCountLimit(entityType)
 	local add = createId and (createWeight == math.huge or count < limit)
-	local interactionOutOfRange = destroyId and destroyWeight == NEGATIVE_INFINITY and destroyInfo[NO_MODEL]
-	local remove = destroyId and (interactionOutOfRange or limit < count or not createId and destroyWeight == NEGATIVE_INFINITY)
+	local distanceExemptOutOfRange = destroyId and destroyWeight == NEGATIVE_INFINITY and (destroyInfo[NO_MODEL] or destroyInfo[InfoIndex.DISTANCE_LIMITED])
+	local remove = destroyId and (distanceExemptOutOfRange or limit < count or not createId and destroyWeight == NEGATIVE_INFINITY)
 
-	if count == limit and createId and destroyId and createWeight > destroyWeight + state.config.replaceScoreMargin then
+	if count == limit and createId and destroyId and Score.isHigherPriority(createWeight, destroyWeight, state.config.replaceScoreMargin) then
 		add, remove = true, true
 	end
 
-	if createWeight == math.huge and not interactionOutOfRange then
+	if createWeight == math.huge and not distanceExemptOutOfRange then
 		remove = false
 	end
 

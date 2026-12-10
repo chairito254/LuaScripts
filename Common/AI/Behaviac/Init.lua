@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Init.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\Behaviac\\Init.lua
 
 local Utils = require("Common.Utils.Utils")
 local lib_behaviac = {
-	_URL = "http://",
-	_DESCRIPTION = "Behaviac Lib...",
 	_LICENSE = "MIT/X11",
-	_VERSION = "1.0.0.1"
+	_VERSION = "1.0.0.1",
+	_URL = "http://",
+	_DESCRIPTION = "Behaviac Lib..."
 }
 local _M = lib_behaviac
 

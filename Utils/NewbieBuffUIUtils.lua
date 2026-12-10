@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\NewbieBuffUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\NewbieBuffUIUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local BenefitBuffUIBase = require("Utils.BenefitBuffUIBase")
@@ -39,10 +39,10 @@ function NewbieBuffUIUtils.getBuffInfo(player)
 	end
 
 	return {
-		templateId = 0,
-		isNewbieBuff = true,
 		isDisplayed = true,
 		hideCountDown = true,
+		templateId = 0,
+		isNewbieBuff = true,
 		instanceId = NEWBIE_BUFF_INSTANCE_ID,
 		icon = SysConfigData.newbie_buff_icon,
 		duration = buffTime,

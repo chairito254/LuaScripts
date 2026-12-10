@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewSkillComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\NewSkillComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -283,7 +283,7 @@ function NewSkillComponent:refreshSkillList(petId)
 				return
 			end
 
-			local presetName = petInfo.abilityPresetMap[petInfo.curAbilityPreset].name
+			local presetName = ClientTextUtils.removeRichText(petInfo.abilityPresetMap[petInfo.curAbilityPreset].name)
 
 			if presetName and presetName ~= "" then
 				ClientTextUtils.setText(self.skillPresetName, presetName)
@@ -659,6 +659,14 @@ function NewSkillComponent:refreshSkillInfoByAbilityId(petId, abilityId)
 	end
 end
 
+local function refreshSkillDescHeight(text)
+	local width = text.rectTransform.rect.width
+
+	if width > 0 then
+		text:SetSizeY(text:GetTargetHeight(width))
+	end
+end
+
 function NewSkillComponent:refreshSkillInfo(data)
 	self.skillInfoData = data or self.skillInfoData
 
@@ -706,6 +714,7 @@ function NewSkillComponent:refreshSkillInfo(data)
 	self.pairedSkillInfoCache = nil
 
 	self:refreshSwitchSkillDescButtonState()
+	refreshSkillDescHeight(txtLongDetailsUBaseText)
 end
 
 function NewSkillComponent:playRefreshAnim(index)
@@ -863,10 +872,12 @@ function NewSkillComponent:refreshSwitchSkillDescButtonState()
 end
 
 function NewSkillComponent:refreshSwitchSkillDesc(data)
+	local text = self.txtLongDetailsUSDFText.content
 	local skillDesc = LuaUIUtils.getSkillDesc(data, self.petInfo)
 
-	ClientTextUtils.setText(self.txtLongDetailsUSDFText.content, skillDesc)
+	ClientTextUtils.setText(text, skillDesc)
 	self:refreshAttributeList(data)
+	refreshSkillDescHeight(text)
 end
 
 function NewSkillComponent:refreshAttributeList(skillInfoData)

@@ -1,30 +1,30 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\HudDistanceConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\HudDistanceConst.lua
 
 local HudDistanceConst = {
-	MIN_OFFSET = -50,
 	REFERENCE_HEIGHT = 1080,
 	MAX_OFFSET = 50,
+	MIN_OFFSET = -50,
 	GROUPS = {
 		{
-			key = "joystick",
-			direction = 1,
 			textKey = "HUD_DISTANCE_JOYSTICK",
+			direction = 1,
 			previewRef = "joystickUWidget",
-			prefKey = "HudDistanceJoystick"
+			prefKey = "HudDistanceJoystick",
+			key = "joystick"
 		},
 		{
-			key = "skill",
-			direction = -1,
 			textKey = "HUD_DISTANCE_SKILL",
+			direction = -1,
 			previewRef = "skillUWidget",
-			prefKey = "HudDistanceSkill"
+			prefKey = "HudDistanceSkill",
+			key = "skill"
 		},
 		{
-			key = "petList",
-			direction = -1,
 			textKey = "HUD_DISTANCE_PET_LIST",
+			direction = -1,
 			previewRef = "petListUWidget",
-			prefKey = "HudDistancePetList"
+			prefKey = "HudDistancePetList",
+			key = "petList"
 		}
 	}
 }

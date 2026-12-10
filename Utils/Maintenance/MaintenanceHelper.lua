@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\Maintenance\\MaintenanceHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\Maintenance\\MaintenanceHelper.lua
 
 local HttpClientProxy = require("Core.Net.Http.HttpClientProxy")
 local HttpRequest = require("Core.Net.Http.HttpRequest")
@@ -13,14 +13,14 @@ local logger = LoggerManager.getLogger("MaintenanceHelper")
 local API_PATH = "/api/server-maintenance/status"
 local REQUEST_TIMEOUT_MS = 5000
 local HOST = {
-	CN_PUBLISH = "worldx-office-api.yimo.com",
 	GLOBAL_TEST = "worldx-office-api-stage.aniimo.com",
-	CN_TEST = "worldx-office-api-stage.yimo.com",
-	GLOBAL_PUBLISH = "worldx-office-api.aniimo.com"
+	CN_PUBLISH = "worldx-office-api.yimo.com",
+	GLOBAL_PUBLISH = "worldx-office-api.aniimo.com",
+	CN_TEST = "worldx-office-api-stage.yimo.com"
 }
 local OFFICIAL_WEB_URL = {
-	GLOBAL = "https://www.aniimo.com/",
-	CN = "https://www.yimo.com/"
+	CN = "https://www.yimo.com/",
+	GLOBAL = "https://www.aniimo.com/"
 }
 local MaintenanceHelper = {
 	_requestSeq = 0,

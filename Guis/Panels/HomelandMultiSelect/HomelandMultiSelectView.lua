@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMultiSelect\\HomelandMultiSelectView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandMultiSelect\\HomelandMultiSelectView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandMultiSelectView")
 local Class = require("Core.Framework.Class")
@@ -26,12 +26,7 @@ function HomelandMultiSelectView:findObjects()
 	self.toggleTabUWidget = objectReference:GetRefValue("toggleTabUWidget")
 	self.boxSelectToggleText = objectReference:GetRefValue("boxSelectToggleText")
 	self.selectBoxRect = objectReference:GetRefValue("selectBox")
-	self.btnDisplayUButton = objectReference:GetRefValue("btnDisplayUButton")
-	self.selectorMetreUSelector = objectReference:GetRefValue("selectorMetreUSelector")
-	self.txtCameraHeightUSDFText = objectReference:GetRefValue("txtNumUSDFText")
-	self.txtMUSDFText = objectReference:GetRefValue("txtMUSDFText")
-	self.txtDisplayUSDFText = objectReference:GetRefValue("txtDisplayUSDFText")
-	self.txtMetreUSDFText = objectReference:GetRefValue("txtMetreUSDFText")
+	self.boxDecorateUContainer = objectReference:GetRefValue("boxDecorateUContainer")
 end
 
 function HomelandMultiSelectView:registerObjects()

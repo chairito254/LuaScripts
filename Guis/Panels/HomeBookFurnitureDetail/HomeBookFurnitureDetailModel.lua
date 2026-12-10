@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookFurnitureDetail\\HomeBookFurnitureDetailModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookFurnitureDetail\\HomeBookFurnitureDetailModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -113,7 +113,7 @@ function HomeBookFurnitureDetailModel:getCategoryEntryIds(entry)
 	local entryIds = {}
 
 	for _, sibling in ipairs(HomeBookDataUtils.getEntriesByThirdType(entry.thirdType)) do
-		if sibling.sourceType == entry.sourceType and (sibling.sourceType == "compose" or sibling.sourceType == "furniture") and HomeBookDataUtils.isEntryReleased(sibling.id, sibling.sourceType) then
+		if sibling.sourceType == entry.sourceType and (sibling.sourceType == "compose" or sibling.sourceType == "furniture") and HomeBookDataUtils.isEntryReleased(sibling.id, sibling.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(sibling.id, sibling.sourceType) then
 			entryIds[#entryIds + 1] = sibling.id
 		end
 	end
@@ -146,7 +146,7 @@ function HomeBookFurnitureDetailModel:selectEntry(entryId, parentSuitId, navigat
 
 	local sourceType = ComposeFurnitureData[entryId] and "compose" or "furniture"
 
-	if not HomeBookDataUtils.isEntryAvailable(entryId, sourceType) then
+	if not HomeBookDataUtils.isEntryAvailable(entryId, sourceType) or HomeBookDataUtils.isEntryBlacklisted(entryId, sourceType) then
 		return false
 	end
 
@@ -161,11 +161,11 @@ function HomeBookFurnitureDetailModel:selectEntry(entryId, parentSuitId, navigat
 		for _, siblingId in ipairs(navigationEntryIds) do
 			local sibling = HomeBookDataUtils.getEntity(siblingId)
 
-			if sibling and sibling.sourceType == entry.sourceType then
+			if sibling and sibling.sourceType == entry.sourceType and not HomeBookDataUtils.isEntryBlacklisted(siblingId, sibling.sourceType) then
 				entryIds[#entryIds + 1] = siblingId
 			end
 		end
-	elseif parentSuitId and ComposeFurnitureData[parentSuitId] and HomeBookDataUtils.isEntryAvailable(parentSuitId, "compose") then
+	elseif parentSuitId and ComposeFurnitureData[parentSuitId] and HomeBookDataUtils.isEntryAvailable(parentSuitId, "compose") and not HomeBookDataUtils.isEntryBlacklisted(parentSuitId, "compose") then
 		entryIds = self:getSuitFurnitureIds(parentSuitId)
 		self.navigationParentSuitId = parentSuitId
 	elseif entry and (entry.sourceType == "compose" or entry.sourceType == "furniture") then
@@ -222,7 +222,7 @@ function HomeBookFurnitureDetailModel:findParentSuitId(furnitureId)
 
 	for suitId, suitConfig in pairs(ComposeFurnitureData) do
 		for _, childId in ipairs(suitConfig.furnitures or EMPTY_TABLE) do
-			if childId == furnitureId and HomeBookDataUtils.isEntryAvailable(suitId, "compose") and HomeBookDataUtils.isEntryReleased(suitId, "compose") then
+			if childId == furnitureId and HomeBookDataUtils.isEntryAvailable(suitId, "compose") and HomeBookDataUtils.isEntryReleased(suitId, "compose") and not HomeBookDataUtils.isEntryBlacklisted(suitId, "compose") then
 				suitIds[#suitIds + 1] = suitId
 
 				break
@@ -344,7 +344,7 @@ end
 function HomeBookFurnitureDetailModel:buildParentSuitData(suitId)
 	local suitConfig = ComposeFurnitureData[suitId]
 
-	if not suitConfig or not HomeBookDataUtils.isEntryAvailable(suitId, "compose") then
+	if not suitConfig or not HomeBookDataUtils.isEntryAvailable(suitId, "compose") or HomeBookDataUtils.isEntryBlacklisted(suitId, "compose") then
 		return nil
 	end
 
@@ -446,7 +446,7 @@ function HomeBookFurnitureDetailModel:getDetailData()
 
 	local sourceType = ComposeFurnitureData[entryId] and "compose" or "furniture"
 
-	if not HomeBookDataUtils.isEntryAvailable(entryId, sourceType) then
+	if not HomeBookDataUtils.isEntryAvailable(entryId, sourceType) or HomeBookDataUtils.isEntryBlacklisted(entryId, sourceType) then
 		return nil
 	end
 

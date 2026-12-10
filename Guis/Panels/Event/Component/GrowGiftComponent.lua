@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\GrowGiftComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\GrowGiftComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrowGiftComponent")
 local Class = require("Core.Framework.Class")
@@ -20,16 +20,17 @@ local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local GrowthGiftSelectModel = require("Guis.Panels.GrowthGiftSelect.GrowthGiftSelectModel")
 local GrowGiftComponent = Class.LightClass("GrowGiftComponent", EventContainerComponent)
 
+GrowGiftComponent.VIDEO_PREVIEW_LOAD_TIMEOUT = 10
 GrowGiftComponent.BtnGetState = {
+	Received = 3,
 	NotSelected = 2,
 	CanReceive = 1,
-	NotMeetCond = 0,
-	Received = 3
+	NotMeetCond = 0
 }
 GrowGiftComponent.CardStatus = {
+	Received = 2,
 	NotSelected = 0,
-	Selected = 1,
-	Received = 2
+	Selected = 1
 }
 
 function GrowGiftComponent:findObjects()
@@ -37,7 +38,7 @@ function GrowGiftComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.eventTitleUContainer = objectReference:GetRefValue("eventTitleUContainer")
@@ -63,6 +64,12 @@ function GrowGiftComponent:findObjects()
 	self.listRewardUList = objectReference:GetRefValue("listRewardUList")
 	self.txtCollected = objectReference:GetRefValue("txtCollected")
 	self.txtViewCollection = objectReference:GetRefValue("txtViewCollection")
+	self.videoList = objectReference:GetRefValue("videoList")
+	self.videoLeftButton = objectReference:GetRefValue("videoLeftButton")
+	self.videoRightButton = objectReference:GetRefValue("videoRightButton")
+	self.videoPageList = objectReference:GetRefValue("videoPageList")
+	self.videoRewardButton = objectReference:GetRefValue("videoRewardButton")
+	self.videoRewardDisabledText = objectReference:GetRefValue("videoRewardDisabledText")
 end
 
 function GrowGiftComponent:addListener()
@@ -96,6 +103,12 @@ function GrowGiftComponent:addListener()
 	function self.listRewardUList.luaRenderItem(button, index, data)
 		self:onRenderCollectRewardItem(button, index, data)
 	end
+
+	function self.videoRewardButton.luaClick()
+		self:openCurrentVideo()
+	end
+
+	self:initVideos()
 end
 
 function GrowGiftComponent:getBtnGetState()
@@ -251,8 +264,8 @@ function GrowGiftComponent:onClickReceive()
 	local petName = protoData and pg.getLocalizationText(protoData.name) or ""
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_USE_CONFIRM, {
-		hideCurrency = true,
 		muteCheckEnough = true,
+		hideCurrency = true,
 		title = pg.getGameString("PRISMANA_GIFTS_CONFIRM"),
 		tipTop = pg.getFormatText(pg.getGameString("PRISMANA_GIFTS_CONFIRMTEXT"), petName),
 		confirmCb = function()
@@ -298,6 +311,8 @@ function GrowGiftComponent:refreshPage()
 	end
 
 	self:refreshRedDotState()
+	self:refreshVideoFirstFrame()
+	self:refreshVideoReward()
 end
 
 function GrowGiftComponent:refreshSelectedPet()
@@ -337,7 +352,412 @@ function GrowGiftComponent:refreshSelectedPet()
 end
 
 function GrowGiftComponent:onExitPage()
+	self:clearVideoPositionTimer()
+
+	self.videoDefaultPositioned = false
+
+	self:clearVideoPreview()
 	EventContainerComponent.onExitPage(self)
+end
+
+function GrowGiftComponent:onEnterPlayEvent()
+	EventContainerComponent.onEnterPlayEvent(self)
+	self:refreshVideoList()
+	self:refreshVideoFirstFrame()
+end
+
+function GrowGiftComponent:onShow()
+	self.videoPreviewHidden = false
+
+	self:refreshVideoFirstFrame()
+end
+
+function GrowGiftComponent:onHide()
+	self:clearVideoPositionTimer()
+
+	self.videoPreviewHidden = true
+
+	self:clearVideoPreview()
+end
+
+function GrowGiftComponent:onDestroy()
+	self:clearVideoPositionTimer()
+	self:clearVideoPreview()
+
+	self.videoItems = nil
+
+	EventContainerComponent.onDestroy(self)
+end
+
+function GrowGiftComponent:initVideos()
+	self.videoDefaultPositioned = false
+	self.videoItems = {}
+	self.videos = self.model:getGrowthGiftVideoList()
+
+	function self.videoList.luaRenderItem(button, index, data)
+		local ref = button:GetComponent("ObjectReference")
+		local imgIcon = ref:GetRefValue("imgIcon")
+		local color = imgIcon.color
+
+		imgIcon.color = Color(color.r, color.g, color.b, 0)
+
+		local videoPlayer = ref:GetRefValue("videoPlayer")
+		local pVideoPlayer = ref:GetRefValue("pVideoPlayer")
+
+		self.videoItems[button] = {
+			index = index,
+			player = videoPlayer,
+			pVideoPlayer = pVideoPlayer
+		}
+
+		function button.luaClick()
+			self:openCurrentVideo()
+		end
+
+		self:refreshVideoFirstFrame()
+	end
+
+	function self.videoPageList.luaRenderItem(button, index, data)
+		button.isSelected = index == self.videoList.selectedIndex
+	end
+
+	function self.videoList.luaSelectedChanged()
+		self.videoPageList:RefreshList()
+		self:refreshVideoFirstFrame()
+		self:refreshVideoReward()
+	end
+
+	function self.videoLeftButton.luaClick()
+		self:switchVideo(self.videoList.selectedIndex - 1)
+	end
+
+	function self.videoRightButton.luaClick()
+		self:switchVideo(self.videoList.selectedIndex + 1)
+	end
+end
+
+function GrowGiftComponent:clearVideoPositionTimer()
+	if not self.videoPositionTimer then
+		return
+	end
+
+	self:killFrameTimer(self.videoPositionTimer)
+
+	self.videoPositionTimer = nil
+end
+
+function GrowGiftComponent:switchVideo(index)
+	self:clearVideoPositionTimer()
+
+	if #self.videos == 0 then
+		return
+	end
+
+	index = index % #self.videos
+
+	self.videoList:StopScroll()
+	self.videoList:GoToIndex(index, true)
+	self.videoList:RefreshList()
+	self.videoList:SelectItem(index)
+end
+
+function GrowGiftComponent:getDefaultVideoIndex()
+	local firstNotWatchedIndex
+
+	for i, data in ipairs(self.videos) do
+		local state = self:getVideoRewardState(data.videoId)
+
+		if state == ClientConst.GROWTH_GIFT_VIDEO_STATE.READY_TO_CLAIM then
+			return i - 1
+		end
+
+		if state == ClientConst.GROWTH_GIFT_VIDEO_STATE.NOT_WATCHED and firstNotWatchedIndex == nil then
+			firstNotWatchedIndex = i - 1
+		end
+	end
+
+	return firstNotWatchedIndex or 0
+end
+
+function GrowGiftComponent:refreshVideoList()
+	local selectedIndex = math.max(self.videoList.selectedIndex, 0)
+	local needDefaultPosition = not self.videoDefaultPositioned
+
+	if needDefaultPosition then
+		selectedIndex = self:getDefaultVideoIndex()
+	end
+
+	self.videoList:SetList(self.videos)
+	self.videoPageList:SetList(self.videos)
+	self.videoLeftButton:SetActive(#self.videos > 1)
+	self.videoRightButton:SetActive(#self.videos > 1)
+
+	if #self.videos > 0 then
+		self.videoDefaultPositioned = true
+
+		self:switchVideo(selectedIndex)
+
+		if needDefaultPosition then
+			self.videoPositionTimer = self:startFrameTimer(function()
+				self.videoPositionTimer = nil
+
+				if self.isDestroyed or self.videoPreviewHidden or self.enterStage ~= EventContainerComponent.EnterStage.Visible then
+					return
+				end
+
+				self:switchVideo(selectedIndex)
+				self:refreshVideoFirstFrame()
+			end, 2)
+		end
+	end
+
+	self:refreshVideoReward()
+end
+
+function GrowGiftComponent:getCurrentVideoData()
+	return self.videos and self.videos[self.videoList.selectedIndex + 1]
+end
+
+function GrowGiftComponent:getVideoRewardState(videoId)
+	local actData = self:getActData()
+	local videoStates = actData and actData.growthGiftVideoState
+
+	return videoStates and videoStates[videoId] or ClientConst.GROWTH_GIFT_VIDEO_STATE.NOT_WATCHED
+end
+
+function GrowGiftComponent:refreshVideoReward()
+	local data = self:getCurrentVideoData()
+	local cfg = EventGrowthGiftData[self.eventPhase]
+	local rewardId = data and cfg and cfg.viewReward and cfg.viewReward[data.videoId]
+
+	self.videoRewardButton:SetActive(rewardId ~= nil and rewardId > 0)
+
+	if not rewardId or rewardId <= 0 then
+		return
+	end
+
+	local eventId = self.eventId
+	local treePath = string.format(RedDotConst.RedDotPath.EVENT_GROW_GIFT_VIDEO_ITEM, eventId, data.videoId)
+	local style = ClientActivityUtils.getGrowthGiftVideoRedDotStyle(eventId, data.videoId)
+
+	pg.global.setRedDot(treePath, self.videoRewardButton, style ~= RedDotConst.RedDotStyle.NONE, style)
+
+	local state = self:getVideoRewardState(data.videoId)
+	local canClaim = state == ClientConst.GROWTH_GIFT_VIDEO_STATE.READY_TO_CLAIM
+	local claimed = state == ClientConst.GROWTH_GIFT_VIDEO_STATE.CLAIMED
+
+	self.videoRewardButton:TryChangePage("State", claimed and 1 or 0)
+
+	self.videoRewardButton.interactable = true
+
+	if claimed then
+		ClientTextUtils.setText(self.videoRewardDisabledText, pg.getGameString("GROW_GITF_VIDIEO_REWARD_CLAIMED"))
+	else
+		local textKey = canClaim and "GROW_GITF_VIDIEO_REWARD_READY_TO_CLAIM" or "GROW_GITF_VIDIEO_REWARD_NOT_WATCHED"
+
+		ClientTextUtils.setText(self.videoRewardButton.title, pg.getGameString(textKey))
+	end
+end
+
+function GrowGiftComponent:openCurrentVideo()
+	local data = self:getCurrentVideoData()
+
+	if data then
+		self:playIntroductionVideo(data)
+	end
+end
+
+function GrowGiftComponent:setVideoPlayerVisible(videoPlayer, visible)
+	if not videoPlayer then
+		return
+	end
+
+	local color = videoPlayer.color
+
+	videoPlayer.color = Color(color.r, color.g, color.b, visible and 1 or 0)
+end
+
+function GrowGiftComponent:clearVideoLoadTimer()
+	if self.videoPreviewLoadTimer then
+		self:killTimer(self.videoPreviewLoadTimer)
+
+		self.videoPreviewLoadTimer = nil
+	end
+end
+
+function GrowGiftComponent:loadVideoFirstFrame(videoPlayer, videoUrl, pVideoPlayer)
+	self:clearVideoLoadTimer()
+	self:setVideoPlayerVisible(videoPlayer, false)
+
+	self.videoRequestSerial = (self.videoRequestSerial or 0) + 1
+
+	local requestSerial = self.videoRequestSerial
+
+	self.videoPreviewRequestSerial = requestSerial
+	videoPlayer.autoPlay = false
+	videoPlayer.videoLoop = false
+
+	function videoPlayer.luaVideoPrepared()
+		if self.isDestroyed or self.videoPreviewRequestSerial ~= requestSerial then
+			return
+		end
+
+		if pVideoPlayer then
+			pVideoPlayer:SetVolume(0)
+		end
+
+		videoPlayer:PlayVideo()
+	end
+
+	function videoPlayer.luaVideoFirstFrameReady()
+		if self.isDestroyed or self.videoPreviewRequestSerial ~= requestSerial then
+			return
+		end
+
+		self:clearVideoLoadTimer()
+
+		videoPlayer.luaVideoPrepared = nil
+		videoPlayer.luaVideoFirstFrameReady = nil
+		self.videoFirstFrameTimer = self:startFrameTimer(function()
+			if self.isDestroyed or self.videoPreviewRequestSerial ~= requestSerial then
+				return
+			end
+
+			self.videoFirstFrameTimer = nil
+
+			videoPlayer:PauseVideo()
+			self:setVideoPlayerVisible(videoPlayer, true)
+		end, 2)
+	end
+
+	self.videoPreviewLoadTimer = self:startTimer(function()
+		if self.isDestroyed or self.videoPreviewRequestSerial ~= requestSerial then
+			return
+		end
+
+		self.videoPreviewLoadTimer = nil
+
+		self:clearVideoPreview()
+	end, GrowGiftComponent.VIDEO_PREVIEW_LOAD_TIMEOUT)
+
+	videoPlayer:SetVideoUrlWithCallback(videoUrl, nil, function()
+		if self.isDestroyed or self.videoPreviewRequestSerial ~= requestSerial then
+			return
+		end
+
+		self:clearVideoPreview()
+	end)
+end
+
+function GrowGiftComponent:clearVideoPreview()
+	self.videoPreviewRequestSerial = nil
+
+	self:clearVideoLoadTimer()
+
+	if self.videoFirstFrameTimer then
+		self:killFrameTimer(self.videoFirstFrameTimer)
+
+		self.videoFirstFrameTimer = nil
+	end
+
+	local videoPlayer = self.videoPreviewPlayer
+
+	self.videoPreviewPlayer = nil
+
+	if videoPlayer then
+		videoPlayer.luaVideoPrepared = nil
+		videoPlayer.luaVideoFirstFrameReady = nil
+
+		self:setVideoPlayerVisible(videoPlayer, false)
+
+		videoPlayer.url = ""
+	end
+end
+
+function GrowGiftComponent:refreshVideoFirstFrame()
+	local actData = self:getActData()
+
+	if self.isDestroyed or self.enterStage ~= EventContainerComponent.EnterStage.Visible or self.videoPreviewHidden or not actData or actData.receivedPetFlag ~= 1 then
+		self:clearVideoPreview()
+
+		return
+	end
+
+	local selectedIndex = self.videoList.selectedIndex
+	local selectedData = self:getCurrentVideoData()
+	local player, pVideoPlayer
+	local buttons = self.videoList:GetAllChildrenButtons()
+
+	for i = 0, buttons.Length - 1 do
+		local button = buttons[i]
+		local videoItem = self.videoItems and self.videoItems[button]
+
+		if videoItem and videoItem.index == selectedIndex and button.gameObject.activeInHierarchy then
+			player = videoItem.player
+			pVideoPlayer = videoItem.pVideoPlayer
+
+			break
+		end
+	end
+
+	local videoUrl = selectedData and self.model:getGrowthGiftVideoUrl(selectedData.video)
+
+	if player and player == self.videoPreviewPlayer and videoUrl == player.url then
+		return
+	end
+
+	self:clearVideoPreview()
+
+	if not player or string.isNilOrEmpty(videoUrl) then
+		return
+	end
+
+	self.videoPreviewPlayer = player
+
+	self:loadVideoFirstFrame(player, videoUrl, pVideoPlayer)
+end
+
+function GrowGiftComponent:playIntroductionVideo(data)
+	local videoUrl = self.model:getGrowthGiftVideoUrl(data.video)
+
+	if string.isNilOrEmpty(videoUrl) then
+		return
+	end
+
+	if self.introductionVideoShowing then
+		return
+	end
+
+	self.introductionVideoShowing = true
+
+	local videos = {}
+
+	for _, video in ipairs(self.videos) do
+		videos[#videos + 1] = {
+			videoId = video.videoId,
+			videoName = video.videoName,
+			url = self.model:getGrowthGiftVideoUrl(video.video)
+		}
+	end
+
+	local info = {
+		eventId = self.eventId,
+		videoId = data.videoId,
+		videos = videos
+	}
+
+	pg.global.ui:open(UIConst.UI_ID_GROW_GIFT_VIDEO, info, nil, function()
+		self.introductionVideoShowing = false
+
+		if self.isDestroyed then
+			return
+		end
+
+		self.videoDefaultPositioned = false
+
+		self:refreshVideoList()
+		self:refreshVideoFirstFrame()
+	end)
 end
 
 return GrowGiftComponent

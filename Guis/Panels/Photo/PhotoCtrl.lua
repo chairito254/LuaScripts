@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoCtrl.lua
 
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -21,10 +21,11 @@ local PetData = require("Data.pet_data")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PhotoCtrl = Class.LightClass("PhotoCtrl", UICtrl)
 local GamePadNavigation = require("Utils.GamePadNavigation")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local PhotoIdentifyData = require("Data.photo_identify_data")
 local ResPointUtils = require("Common.Utils.ResPointUtils")
+local json = require("json")
 local Utils = require("Common.Utils.Utils")
 local ClientSettingUtils = require("Utils.ClientSettingUtils")
 local PetTraitData = require("Data.pet_trait_data")
@@ -47,8 +48,15 @@ local SUBJECT_TYPE_TO_MASK_BIT = {
 local PHOTO_TOPLOGO_KEEP_COMPONENTS = {
 	[UIConst.TOPLOGO_COMPONENT.PHOTO] = true
 }
+local PHOTO_OPEN_WHITE_LIST = {
+	[UIConst.UI_ID_MUSIC_MAIN] = true
+}
 
 PhotoCtrl.FRAME_OPACITY = 0.25
+PhotoCtrl.GAMEPAD_FOCUS_AXIS_DEADZONE = 0.2
+PhotoCtrl.GAMEPAD_FOCUS_HINT = "CONSOLE_BAR_FIELD_OF_VIEW"
+PhotoCtrl.GAMEPAD_FOCUS_SHORT_PRESS_TIME = 0.25
+PhotoCtrl.GAMEPAD_FOCUS_HOLD_TIME = 0.55
 PhotoCtrl.messages = {
 	[MessageName.PHOTO_TRAIT_RESEARCH] = {
 		"refreshCapturePhotoInfo",
@@ -76,18 +84,18 @@ PhotoCtrl.messages = {
 	}
 }
 PhotoCtrl.ModeType = {
-	NORMAL_MODE = "normal",
 	TASK_DIALOGUE = "dialogue",
 	PHOTO_IDENTIFY = "photoIdentify",
 	QUICK_MODE = "quick",
-	HOMELAND_MODE = "homeland"
+	HOMELAND_MODE = "homeland",
+	NORMAL_MODE = "normal"
 }
 
 function PhotoCtrl:open(info, cb, closeCb, sceneParams, onSceneLoadedCb, forceNoBlack)
 	local isHomelandMode = info and info.photoMode == self.ModeType.HOMELAND_MODE
 
 	if not self:checkUIOpen() and not isHomelandMode then
-		pg.global.ui:closeAllNormalPanel()
+		pg.global.ui:closeAllNormalPanel(PHOTO_OPEN_WHITE_LIST)
 	end
 
 	UICtrl.open(self, info, cb, closeCb, sceneParams, onSceneLoadedCb, forceNoBlack)
@@ -118,10 +126,17 @@ function PhotoCtrl:onCreate(info)
 	self.photoCameraTargetInfo = info.photoCameraTargetInfo
 	self.cameraRotateRate = 4
 	self.mouseLookActive = false
+
+	self:resetGamepadFocusInput()
+
 	self.snapshotCloseRequested = nil
 	self.lastTakePhotoTime = 0
 	self.takePhotoInterval = 1
 	self.photoMode = info.photoMode or self.ModeType.NORMAL_MODE
+	self.model.isPortraitMode = false
+
+	self.view.rootComponent:TryChangePage("SceneState", 0)
+
 	self.openPhotoType = info.photoType
 	self.keepPetActionOnExit = false
 	self.preset = info.preset
@@ -142,6 +157,9 @@ function PhotoCtrl:onCreate(info)
 	self.updateTimer = self:startTimer(function()
 		self:update()
 	end, 0.1, true)
+	self.gamepadFocusTimer = self:startTimer(function()
+		self:gamepadFocusTick()
+	end, 0, true)
 	pg.me.enableLockTarget = false
 
 	local cb
@@ -314,6 +332,7 @@ function PhotoCtrl:onDestroy()
 	pg.game.input.hudShowVirtualMouseCursor = false
 	self.gamepadMenuKeyProgressPress = nil
 
+	self:clearGamepadFocus()
 	UICtrl.onDestroy(self)
 end
 
@@ -630,6 +649,7 @@ end
 function PhotoCtrl:onHide()
 	self:setMouseLookActive(false)
 	pg.game.input:enableControlInput(true, HotkeyConst.INPUT_BLOCK_FLAG.Photo)
+	self:resetGamepadFocusInput()
 end
 
 function PhotoCtrl:onVisibleChange(visible)
@@ -637,6 +657,7 @@ function PhotoCtrl:onVisibleChange(visible)
 		self:refreshGuideLabel()
 	else
 		self:setMouseLookActive(false)
+		self:resetGamepadFocusInput()
 	end
 end
 
@@ -783,6 +804,86 @@ function PhotoCtrl:addListener()
 
 				photoProcessor:handleMoveWeight()
 			end
+		end
+
+		return true
+	end
+
+	local focusHoldBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.widget.gameObject, "PhotoFocusHold")
+
+	focusHoldBind.isVirtual = true
+	focusHoldBind.priority = 99999
+	focusHoldBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress
+
+	local focusProgress = {
+		ProgressToValue = function(_, value)
+			self:setGamepadFocusProgress(value)
+		end
+	}
+
+	local function onFocusReady()
+		self.gamepadFocusReady = self.gamepadFocusPressed == true
+	end
+
+	local function onFocusReleased()
+		self.gamepadFocusPressed = false
+		self.gamepadFocusReady = false
+
+		self:setGamepadFocusProgress(0)
+	end
+
+	function focusHoldBind.luaTrigger(inputInfo)
+		if not self.gamepadFocusEnabled or not pg.game.input:isUsingGamepad() or self.shouldBlockAction or self:needBlockNormalBtn() then
+			self:resetGamepadFocusInput()
+
+			return true
+		end
+
+		local path = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress
+		local shortPress = inputInfo.phase == "Canceled" and self.gamepadFocusPressed and not inputInfo.isPressed and self[path .. "press"] ~= nil and self[path .. "pressTime"] <= self.GAMEPAD_FOCUS_SHORT_PRESS_TIME
+
+		if inputInfo.phase == "Performed" then
+			self.gamepadFocusPressed = true
+			self.gamepadFocusReady = false
+		end
+
+		UICtrl.longClickLuafunction(self, inputInfo, path, self.GAMEPAD_FOCUS_HOLD_TIME, self.GAMEPAD_FOCUS_SHORT_PRESS_TIME, onFocusReady, focusProgress, onFocusReleased, true)
+
+		if shortPress then
+			self.view.btnTimePauseUButton:TryOnClickSimulate(true)
+		end
+
+		return false
+	end
+
+	self.gamepadFocusKeyList = self.view.transform:GetComponent("ObjectReference"):GetRefValue("gamepadFocusKeyListUList")
+
+	function self.gamepadFocusKeyList.luaFinishRender(list)
+		self:refreshGamepadFocusProgress(list)
+	end
+
+	self:refreshCanMoveCameraState()
+	self:refreshGamepadFocusProgress(self.gamepadFocusKeyList)
+
+	local focusAxisBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.widget.gameObject, "PhotoFocusAxis")
+
+	focusAxisBind.isVirtual = true
+	focusAxisBind.priority = 99999
+	focusAxisBind.actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadCamera_ViewAxis
+
+	function focusAxisBind.luaTrigger(inputInfo)
+		if inputInfo.phase == "Performed" then
+			self.gamepadFocusAxisX = inputInfo.valueVec2.x
+			self.gamepadFocusAxisY = inputInfo.valueVec2.y
+		elseif inputInfo.phase == "Canceled" then
+			self.gamepadFocusAxisX = 0
+			self.gamepadFocusAxisY = 0
+		end
+
+		if self:isGamepadFocusActive() then
+			pg.game.input:setViewAxis(0, 0)
+
+			return false
 		end
 
 		return true
@@ -994,6 +1095,16 @@ function PhotoCtrl:refreshCanMoveCameraState()
 	local raised = self.photoFuncMenuUIComponent and self.photoFuncMenuUIComponent.isMenuRaised and self.photoFuncMenuUIComponent:isMenuRaised()
 
 	pg.global.navMgr:SetConsoleBarState("CanMoveCamera", not raised)
+
+	local canMoveFocus = not raised and self.photoComponent and self.photoComponent.moveFocusPosition and self:isInNormal() or false
+
+	pg.global.navMgr:SetConsoleBarState("CanMoveFocus", canMoveFocus)
+
+	self.gamepadFocusEnabled = canMoveFocus and pg.game.input:isUsingGamepad()
+
+	if not self.gamepadFocusEnabled then
+		self:resetGamepadFocusInput()
+	end
 end
 
 function PhotoCtrl:closePanel()
@@ -1057,8 +1168,22 @@ function PhotoCtrl:update()
 	end
 end
 
+function PhotoCtrl:getPhotoCaptureRect()
+	if not self.model.isPortraitMode then
+		return
+	end
+
+	return Utils.getPhotoCaptureRect(self.view.portraitAreaRectTransform)
+end
+
 function PhotoCtrl:takePhoto(cb, autoSave)
 	if self.lastTakePhotoTime + self.takePhotoInterval > Time.realSecondCache then
+		return
+	end
+
+	local capturePosition, captureSize = self:getPhotoCaptureRect()
+
+	if self.model.isPortraitMode and not captureSize then
 		return
 	end
 
@@ -1089,7 +1214,7 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 	}, 5)
 
 	if photoLogoReady and not GmToolUtils.closePhotoMark then
-		photoLogo:showLogo()
+		photoLogo:showLogo(nil, self.model.isPortraitMode)
 	end
 
 	if photoLogoReady then
@@ -1337,7 +1462,7 @@ function PhotoCtrl:takePhoto(cb, autoSave)
 		if cb and not waitForPhotoSave then
 			cb()
 		end
-	end)
+	end, capturePosition, captureSize)
 end
 
 function PhotoCtrl:applyPhotoCameraTarget()
@@ -1415,7 +1540,9 @@ function PhotoCtrl:refreshCapturePhotoInfo(info)
 	local iconUrl = self:getTraitIcon(info)
 
 	if iconUrl then
-		self.view.ecologyUWidget.transform:Find("Icon"):GetComponent("UImage").url = iconUrl
+		local objectReference = self.view.transform:GetComponent("ObjectReference")
+
+		objectReference:GetRefValue("ecologyIconUImage").url = iconUrl
 	end
 
 	self.view.captureNewFeatures:SetActive(true)
@@ -1554,7 +1681,15 @@ function PhotoCtrl:isHomelandMode()
 	return self.photoMode == self.ModeType.HOMELAND_MODE
 end
 
+function PhotoCtrl:isMusicianPerformanceActive()
+	return pg.me:isMusicModeActive()
+end
+
 function PhotoCtrl:tryTriggerAllPetsAction()
+	if self:isMusicianPerformanceActive() then
+		return
+	end
+
 	if self.photoFuncMenuUIComponent then
 		self.photoFuncMenuUIComponent:tryTriggerAllPetsAction()
 	end
@@ -1594,7 +1729,7 @@ function PhotoCtrl:tryCloseOtherUI()
 	end
 end
 
-function PhotoCtrl:savePhotoPreset(key)
+function PhotoCtrl:savePhotoPreset(key, luaPreset)
 	if string.isNilOrEmpty(key) then
 		return
 	end
@@ -1603,49 +1738,59 @@ function PhotoCtrl:savePhotoPreset(key)
 		return
 	end
 
-	local luaPreset = self:saveToPreset()
-	local cSharpPreset = pg.game.camera.photoCameraMode.cameraMode:GetPhotoPreset(key, luaPreset.sceneId)
-	local playerPos = luaPreset.playerPos
-	local playerRot = luaPreset.playerRot
-	local cameraPos = luaPreset.cameraPos
-	local cameraRot = luaPreset.cameraRot
+	local vc = pg.global.cameraMgr and pg.global.cameraMgr.vcManager
 
-	cSharpPreset:SetPlayerInfo(Vector3(playerPos.x, playerPos.y, playerPos.z), Vector3(playerRot.x, playerRot.y, playerRot.z), luaPreset.playerPoseId, luaPreset.gazeType)
-	cSharpPreset:SetCameraFunc(Vector3(cameraPos.x, cameraPos.y, cameraPos.z), Vector3(cameraRot.x, cameraRot.y, cameraRot.z), luaPreset.photoType, luaPreset.photoCameraMode)
-	cSharpPreset:SetLensParam(luaPreset.fov, luaPreset.dof, luaPreset.dofRange, luaPreset.exposure, luaPreset.saturation, luaPreset.brightness, luaPreset.contrast, luaPreset.vignette, luaPreset.rotate)
-
-	if luaPreset.lightId then
-		cSharpPreset:SetLighting(luaPreset.lightId, luaPreset.lightValue)
+	if not vc then
+		return
 	end
 
-	if luaPreset.filterId then
-		cSharpPreset:SetFilter(luaPreset.filterId, luaPreset.filterValue)
+	local existOk, existText = pcall(function()
+		return vc:GetOfficialPresetJson(key)
+	end)
+
+	if not existOk then
+		pg.global.ui.tips:showTextTip("写入官方预设 JSON 失败，先生成 Lua Wrap")
+
+		return
 	end
 
-	cSharpPreset:SetWeatherAndTime(luaPreset.weatherId, luaPreset.timeId)
+	if not string.isNilOrEmpty(existText) then
+		pg.global.ui.tips:showTextTip("官方预设 " .. key .. " 已存在，不能覆盖")
 
-	local diyInfoList = luaPreset.diyInfo
-
-	if not IsNil(diyInfoList) then
-		for k, info in ipairs(diyInfoList) do
-			local pos = info.position
-
-			cSharpPreset:AddDIYInfo(info.id, Vector2(pos.x, pos.y), info.rotation, info.scale)
-		end
+		return
 	end
 
-	local petInfoList = luaPreset.petInfo
-
-	if not IsNil(petInfoList) then
-		for k, info in ipairs(petInfoList) do
-			local pos = info.position
-			local rot = info.rotation
-
-			cSharpPreset:AddPetInfo(info.id, Vector3(pos.x, pos.y, pos.z), Vector3(rot.x, rot.y, rot.z), info.petPoseId or 0, info.gazeType or 1)
-		end
+	if type(luaPreset) ~= "table" then
+		luaPreset = self:saveToPreset()
 	end
 
-	cSharpPreset:SaveToConfig()
+	luaPreset.key = key
+
+	local encodeOk, text = pcall(json.encode, luaPreset)
+
+	if not encodeOk then
+		pg.global.ui.tips:showTextTip("官方预设编码失败")
+
+		return
+	end
+
+	local ok, saved = pcall(function()
+		return vc:SaveOfficialPresetJson(key, text)
+	end)
+
+	if not ok or not saved then
+		pg.global.ui.tips:showTextTip("写入官方预设 JSON 失败，先生成 Lua Wrap")
+
+		return
+	end
+
+	local id = Utils.genPhotoPresetUniqueId(true, key)
+
+	if self.model and self.model.templateIdMap then
+		self.model.templateIdMap[id] = nil
+	end
+
+	pg.global.ui.tips:showTextTip("已写入官方预设 " .. key)
 end
 
 function PhotoCtrl:saveToPreset()
@@ -1824,6 +1969,9 @@ function PhotoCtrl:onInputDeviceChanged(deviceType)
 	if self.photoComponent and self.photoComponent.refreshMoveOperateUI then
 		self.photoComponent:refreshMoveOperateUI()
 	end
+
+	self:resetGamepadFocusInput()
+	self:refreshCanMoveCameraState()
 end
 
 function PhotoCtrl:_checkValidScanCode(codeStr)
@@ -1967,6 +2115,149 @@ function PhotoCtrl:setGamepadMenuLongPressProgress(value)
 	end
 
 	progress:ProgressToValue(value or 0, nil, 0)
+end
+
+function PhotoCtrl:isGamepadFocusActive()
+	if not self.gamepadFocusReady or not self.gamepadFocusPressed or not pg.game.input:isUsingGamepad() or self.shouldBlockAction or self:needBlockNormalBtn() then
+		return false
+	end
+
+	if not self.photoComponent or not self.photoComponent.moveFocusPosition or not self:isInNormal() then
+		return false
+	end
+
+	local photoProcessor = pg.game.input:getInputMapProcessor(HotkeyConst.INPUT_MAP_ACTION_KEY.Photo)
+
+	return photoProcessor and photoProcessor.isEnabled and photoProcessor:getActiveMoveCtrl() == self
+end
+
+function PhotoCtrl:gamepadFocusTick()
+	if not self:isGamepadFocusActive() then
+		return
+	end
+
+	pg.game.input:setViewAxis(0, 0)
+
+	local x = self.gamepadFocusAxisX
+	local y = self.gamepadFocusAxisY
+
+	if x * x + y * y > self.GAMEPAD_FOCUS_AXIS_DEADZONE * self.GAMEPAD_FOCUS_AXIS_DEADZONE then
+		self.photoComponent:moveFocusPosition(x, y, Time.unscaledDeltaTime)
+	end
+end
+
+function PhotoCtrl:resetGamepadFocusInput()
+	local path = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadLeftStickPress
+
+	if self[path .. "press"] then
+		self:killTimer(self[path .. "press"])
+
+		self[path .. "press"] = nil
+	end
+
+	self[path .. "pressTime"] = 0
+	self.gamepadFocusPressed = false
+	self.gamepadFocusReady = false
+	self.gamepadFocusAxisX = 0
+	self.gamepadFocusAxisY = 0
+
+	self:setGamepadFocusProgress(0)
+end
+
+function PhotoCtrl:setGamepadFocusProgress(value)
+	self.gamepadFocusProgressValue = value
+
+	local ring = self.gamepadFocusRing
+
+	if ring and NotNil(ring.progress) then
+		ring.progress:ProgressToValue(value, nil, 0)
+	end
+end
+
+function PhotoCtrl:findGamepadFocusHintRefs(list)
+	local label = pg.getGameString(self.GAMEPAD_FOCUS_HINT)
+
+	for i = 0, list.itemCount - 1 do
+		local found, button = list:TryGetChildAt(i)
+
+		if found then
+			local refs = button.transform:GetComponent("ObjectReference")
+			local text = refs:GetRefValue("btnTipsUText").text
+
+			if text == self.GAMEPAD_FOCUS_HINT or label and label ~= "" and text == label then
+				return refs
+			end
+		end
+	end
+end
+
+function PhotoCtrl:refreshGamepadFocusProgress(list)
+	local previous = self.gamepadFocusRing
+
+	if previous and NotNil(previous.rect) then
+		previous.rect.anchorMin = previous.min
+		previous.rect.anchorMax = previous.max
+		previous.rect.anchoredPosition = previous.pos
+	end
+
+	self.gamepadFocusRing = nil
+
+	if not list then
+		if previous and NotNil(previous.container) then
+			previous.container:SetActive(false)
+		end
+
+		return
+	end
+
+	local refs = self:findGamepadFocusHintRefs(list)
+
+	if not refs then
+		return
+	end
+
+	local container = refs:GetRefValue("progressPressContainerUContainer")
+	local ring = container.rectTransform
+	local keyRefs = refs:GetRefValue("keyHotKeyContent"):GetComponent("ObjectReference")
+	local left = keyRefs:GetRefValue("progressPressContainerSet1UContainer").rectTransform
+	local state = {
+		rect = ring,
+		min = ring.anchorMin,
+		max = ring.anchorMax,
+		pos = ring.anchoredPosition,
+		container = container
+	}
+
+	self.gamepadFocusRing = state
+	ring.anchorMin = left.anchorMin
+	ring.anchorMax = left.anchorMax
+	ring.anchoredPosition = left.anchoredPosition
+
+	container:SetActive(true)
+	container:LoadDefaultUrlManually(function()
+		if self.gamepadFocusRing == state and NotNil(container.content) then
+			state.progress = container.content:GetComponent("XGUI.UProgress")
+
+			self:setGamepadFocusProgress(self.gamepadFocusProgressValue or 0)
+		end
+	end)
+end
+
+function PhotoCtrl:clearGamepadFocus()
+	self:resetGamepadFocusInput()
+	pg.global.navMgr:SetConsoleBarState("CanMoveFocus", false)
+
+	if NotNil(self.gamepadFocusKeyList) then
+		self.gamepadFocusKeyList.luaFinishRender = nil
+	end
+
+	self:refreshGamepadFocusProgress(nil)
+
+	if self.gamepadFocusTimer then
+		self:killTimer(self.gamepadFocusTimer)
+
+		self.gamepadFocusTimer = nil
+	end
 end
 
 return PhotoCtrl

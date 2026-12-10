@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlayableConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlayableConst.lua
 
 local PlayableConstImp = require("Common.Data.PlayableConstImp")
 local PlayableConst = {}
@@ -13,17 +13,21 @@ PlayableConst.END_REASON = {
 	INTERRUPT = 1,
 	PLAYBACK = 0
 }
+PlayableConst.ReplayMode = {
+	FromStart = 1,
+	Continue = 0
+}
 PlayableConst.AnimGroupKey = {
+	Default = 1,
 	Max = 4,
-	PetLift = 2,
-	Default = 1
+	PetLift = 2
 }
 PlayableConst.AnimationLayer = {
+	LAYER_FULLBODY = 2,
+	HUMAN_LAYER_FULLBODYADDITIVE = 3,
 	HUMAN_LAYER_FULLBODY = 2,
 	HUMAN_LAYER_FULLBODYLOWPRIORITY = 1,
-	HUMAN_LAYER_BASE = 0,
-	LAYER_FULLBODY = 2,
-	HUMAN_LAYER_FULLBODYADDITIVE = 3
+	HUMAN_LAYER_BASE = 0
 }
 PlayableConst.FacialConst = {
 	Happy = PlayableConstImp.Face_Happy,
@@ -47,17 +51,17 @@ PlayableConst.PackType = {
 	State = 1
 }
 PlayableConst.PlayableTransitionType = {
-	NormalizedTime = 1,
-	FixedTime = 0,
 	NormalizedTimeAndNormalizedOffset = 4,
-	FixedTimeAndNormalizedOffset = 2
+	FixedTimeAndNormalizedOffset = 2,
+	NormalizedTime = 1,
+	FixedTime = 0
 }
 PlayableConst.BaseSyncBlendTree = {
-	Max = 15,
-	HoldMoveT = 3,
 	HoldMove = 2,
 	Move = 1,
-	None = 0
+	None = 0,
+	Max = 15,
+	HoldMoveT = 3
 }
 
 return PlayableConst

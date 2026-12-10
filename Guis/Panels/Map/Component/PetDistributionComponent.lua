@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\PetDistributionComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\PetDistributionComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -15,7 +15,7 @@ PetDistributionComponent.DELAY_LOAD = 0.5
 
 function PetDistributionComponent:findObjects()
 	self.ctrl:startTimer(function()
-		if pg.game.map.activeDistributionPetTemplateId then
+		if self.ctrl.petDistributionComponent == self and not self.ctrl:checkUIClosing() and pg.game.map.activeDistributionPetTemplateId then
 			local distributionShowTab = self.ctrl.distributionShowTab
 			local resetDistributionShowTab = self.ctrl.resetDistributionShowTab
 
@@ -28,17 +28,28 @@ function PetDistributionComponent:findObjects()
 end
 
 function PetDistributionComponent:openDistributionMode()
-	if not self.view.petDistributionUContainer:CheckURLLoaded() then
-		self.view.petDistributionUContainer:LoadDefaultUrlManually(function(obj)
-			self:renderDistributionTop(obj)
-		end)
-	else
-		self:renderDistributionTop(self.view.petDistributionUContainer.content)
+	if not pg.game.map.activeDistributionPetTemplateId then
+		return
 	end
+
+	local container = self.view.petDistributionUContainer
+
+	self.view:setMapContainerActive(container, true)
+	self.view:loadMapContainer(container, function(content)
+		if NotNil(content) and pg.game.map.activeDistributionPetTemplateId then
+			self:renderDistributionTop(content)
+		elseif IsNil(content) then
+			self:closeDistributionMode()
+		end
+	end)
 end
 
 function PetDistributionComponent:_refreshContent()
-	self:renderDistributionTop(self.view.petDistributionUContainer.content)
+	local container = self.view.petDistributionUContainer
+
+	if self.view:isWidgetActive(container) and container:CheckURLLoaded() and pg.game.map.activeDistributionPetTemplateId then
+		self:renderDistributionTop(container.content)
+	end
 end
 
 function PetDistributionComponent:renderDistributionTop(content)
@@ -96,7 +107,10 @@ function PetDistributionComponent:closeDistributionMode()
 end
 
 function PetDistributionComponent:destroy()
-	self.view.petDistributionUContainer:DestroyContent()
+	local container = self.view.petDistributionUContainer
+
+	self.view:setMapContainerActive(container, false)
+	self.view:cancelMapContainerRender(container, true)
 
 	if self.view.petDistributionUImage then
 		MapPetAreaBlockHighlight.clear(self.view.petDistributionUImage)

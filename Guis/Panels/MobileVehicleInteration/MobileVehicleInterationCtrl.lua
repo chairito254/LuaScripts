@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MobileVehicleInteration\\MobileVehicleInterationCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MobileVehicleInteration\\MobileVehicleInterationCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local VehicleUtils = require("Common.Utils.VehicleUtils")
 local MobileVehicleInterationCtrl = Class.LightClass("MobileVehicleInterationCtrl", UICtrl)
 
 MobileVehicleInterationCtrl.messages = {
@@ -94,15 +95,16 @@ function MobileVehicleInterationCtrl:setButtonContent(button, text, icon)
 end
 
 function MobileVehicleInterationCtrl:refreshButtons()
+	local vehicle = self.info and pg.getEntity(self.info.vehicleId)
+	local config = vehicle and vehicle.getVehicleConfig and vehicle:getVehicleConfig()
 	local isController = self:isVehicleController()
+	local showJump = isController and VehicleUtils.shouldShowRideJump(config)
 
-	self.mainButtonIsJump = isController
+	self.mainButtonIsJump = showJump
 
-	if not isController then
+	if not showJump then
 		self:releaseJump()
 	end
-
-	local vehicle = pg.getEntity(self.info.vehicleId)
 
 	if not vehicle then
 		self.view.mainButton:SetActiveFastest(false)
@@ -111,10 +113,9 @@ function MobileVehicleInterationCtrl:refreshButtons()
 		return
 	end
 
-	local config = vehicle:getVehicleConfig()
-	local canLeaveSeat = config.canLeaveSeat == 1
+	local canLeaveSeat = config ~= nil and config.canLeaveSeat == 1
 
-	if isController then
+	if showJump then
 		local jumpText = pg.getLocalizationText(pg.getGameString("VEHICLE_JUMP"))
 
 		self:setButtonContent(self.view.mainButton, jumpText, "$UI_SkillIcon_VehicleJumping.png")
@@ -122,7 +123,7 @@ function MobileVehicleInterationCtrl:refreshButtons()
 		self:setButtonContent(self.view.mainButton, pg.getGameString("VEHICLE_EXIT"), "$UI_SkillIcon_CloseBig.png")
 	end
 
-	self.view.mainButton:SetActiveFastest(isController or canLeaveSeat, true)
+	self.view.mainButton:SetActiveFastest(showJump or not isController and canLeaveSeat, true)
 	self.view.closeButton:SetActiveFastest(isController and canLeaveSeat, true)
 end
 

@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LeaveTargetAndDestroy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LeaveTargetAndDestroy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_LeaveTargetAndDestroy = {
 	behavior = {
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_LeaveTargetAndDestroy",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_LeaveTargetAndDestroy",
 		version = 7,
 		properties = {},
 		pars = {

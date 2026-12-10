@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomInterceptTipComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoom\\Component\\TeamRoomInterceptTipComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -74,12 +74,12 @@ local INTERCEPT_PROMPT_CAPTAIN_DESC_KEY = "GRAB_EGG_INTERCEPT_PROMPT_CAPTAIN_DES
 local ROB_EGG_BAG_CLEANUP_TITLE_KEY = "GRAB_EGG_PVP_TXT_6"
 local ROB_EGG_BAG_CLEANUP_DESC_KEY = "GRAB_EGG_PVP_TXT_7"
 local INTERCEPT_TYPE = {
-	EQUIP_QUALITY_LOW = 2,
 	EQUIP_MISSING = 1,
 	BACKPACK_NEEDS_MANUAL_CLEANUP = 6,
 	HEALING_PET_MISSING = 5,
 	BACKPACK_MISSING = 4,
-	EQUIP_DURABILITY_LOW = 3
+	EQUIP_DURABILITY_LOW = 3,
+	EQUIP_QUALITY_LOW = 2
 }
 
 local function getEquippedItem(context, slotIndex)

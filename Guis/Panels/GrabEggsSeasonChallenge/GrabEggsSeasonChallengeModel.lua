@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonChallenge\\GrabEggsSeasonChallengeModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -214,8 +214,8 @@ function GrabEggsSeasonChallengeModel:buildChallengeList()
 			local tabConfig = ChallengeTabData[lastTab]
 
 			list[#list + 1] = {
-				tIndex = 0,
 				isShowRedDot = false,
+				tIndex = 0,
 				tab = lastTab,
 				title = localize(tabConfig and tabConfig.tabName),
 				redDotTmpKey = RedDotConst.RedDotStyle.NONE

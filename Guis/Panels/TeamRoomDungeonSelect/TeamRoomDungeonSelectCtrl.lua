@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoomDungeonSelect\\TeamRoomDungeonSelectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TeamRoomDungeonSelect\\TeamRoomDungeonSelectCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -7,6 +7,7 @@ local TimerManager = require("Core.Timer.TimerManager")
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
 local WorldRacingTrackData = require("Data.world_racing_track_data")
+local RobEggSeasonUtils = require("Common.Utils.RobEggSeasonUtils")
 local logger = require("Core.Log.LoggerManager").getLogger("TeamRoomDungeonSelectCtrl")
 local TeamRoomDungeonSelectCtrl = Class.LightClass("TeamRoomDungeonSelectCtrl", UICtrl)
 
@@ -17,6 +18,10 @@ TeamRoomDungeonSelectCtrl.messages = {
 	},
 	[MessageName.EVENT_CUR_PAGE_REFRESH] = {
 		"refreshDungeonList",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
 		true
 	}
 }
@@ -51,6 +56,49 @@ function TeamRoomDungeonSelectCtrl:addListener()
 
 	function self.view.btnConfirmUButton.luaClick()
 		self:onClickConfirm()
+	end
+end
+
+function TeamRoomDungeonSelectCtrl:onShow()
+	self:refreshDungeonList()
+
+	self.lastSeasonEntryClosedText = RobEggSeasonUtils.getEntryClosedText()
+
+	if self.seasonEntryTimer then
+		self:killTimer(self.seasonEntryTimer)
+	end
+
+	self.seasonEntryTimer = self:startTimer(function()
+		local entryClosedText = RobEggSeasonUtils.getEntryClosedText()
+
+		if self.lastSeasonEntryClosedText ~= entryClosedText then
+			self.lastSeasonEntryClosedText = entryClosedText
+
+			self:refreshSeasonEntryState()
+		end
+	end, 1, true)
+end
+
+function TeamRoomDungeonSelectCtrl:onRobEggSeasonChanged()
+	if not self:checkUIShow() then
+		return
+	end
+
+	self.lastSeasonEntryClosedText = RobEggSeasonUtils.getEntryClosedText()
+
+	self:refreshSeasonEntryState()
+end
+
+function TeamRoomDungeonSelectCtrl:refreshSeasonEntryState()
+	self.view.listUList:RefreshList(true)
+	self:refreshSelectState()
+end
+
+function TeamRoomDungeonSelectCtrl:onHide()
+	if self.seasonEntryTimer then
+		self:killTimer(self.seasonEntryTimer)
+
+		self.seasonEntryTimer = nil
 	end
 end
 
@@ -306,6 +354,18 @@ function TeamRoomDungeonSelectCtrl:setLevelSelected(data)
 end
 
 function TeamRoomDungeonSelectCtrl:onClickConfirm()
+	local selectState, tips = self.model:getSelectState(self.selectedDungeonId, self.selectedDungeonLevel, self.selectedCategoryId)
+
+	if not self.model:isCanConfirmState(selectState) then
+		self:refreshDungeonList()
+
+		if tips and tips ~= "" then
+			pg.global.showBubbleMessageRaw(tips, 3)
+		end
+
+		return
+	end
+
 	pg.me:applyTeamDungeon(self.selectedDungeonId, self.selectedDungeonLevel, true)
 	self:close()
 end

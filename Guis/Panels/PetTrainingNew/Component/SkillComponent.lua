@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SkillComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\SkillComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -172,7 +172,7 @@ function SkillComponent:refreshSkillList(petId)
 				return
 			end
 
-			local presetName = petInfo.abilityPresetMap[petInfo.curAbilityPreset].name
+			local presetName = ClientTextUtils.removeRichText(petInfo.abilityPresetMap[petInfo.curAbilityPreset].name)
 
 			if presetName and presetName ~= "" then
 				ClientTextUtils.setText(self.skillPresetName, presetName)

@@ -1,50 +1,50 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveAroundTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveAroundTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveAroundTarget = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "WxAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_MoveAroundTarget",
 		version = 9,
+		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_MoveAroundTarget",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				name = "tTargetActorId",
+				value = "0",
 				type = "int",
-				value = "0"
-			},
-			{
 				const = 0,
-				name = "tRadius",
-				type = "float",
-				value = "0"
+				name = "tTargetActorId"
 			},
 			{
+				value = "0",
+				type = "float",
 				const = 0,
-				name = "tSpeed",
-				type = "float",
-				value = "0"
+				name = "tRadius"
 			},
 			{
-				name = "tSpeedRateType",
-				type = "SpeedRateType",
+				value = "0",
+				type = "float",
+				const = 0,
+				name = "tSpeed"
+			},
+			{
 				value = "Mid",
+				type = "SpeedRateType",
+				name = "tSpeedRateType",
 				const = BaseEnum.SpeedRateType.Mid
 			},
 			{
-				const = false,
-				name = "tClockwise",
+				value = "false",
 				type = "bool",
-				value = "false"
+				const = false,
+				name = "tClockwise"
 			},
 			{
-				const = 0,
-				name = "tTimeout",
+				value = "0",
 				type = "float",
-				value = "0"
+				const = 0,
+				name = "tTimeout"
 			}
 		},
 		attachments = {},

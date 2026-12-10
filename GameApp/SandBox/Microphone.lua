@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Microphone.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Microphone.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,9 +11,9 @@ local AudioConst = require("Const.AudioConst")
 local Microphone = Class.LightClass("Microphone", LevelItem)
 local logger = LoggerManager.getLogger("Microphone")
 local MICROPHONE_STATE = {
-	PERFORMANCE = 2,
 	CAMERA = 1,
-	STOP = 0
+	STOP = 0,
+	PERFORMANCE = 2
 }
 local VOCAL_PREFIX = "VOX_Emotion_Parmon"
 local VOCAL_LAST_TIME = 5

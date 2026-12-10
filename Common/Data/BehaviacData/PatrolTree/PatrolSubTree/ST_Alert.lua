@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Alert.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Alert.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Alert = {
 	behavior = {
-		useForRoute = true,
-		version = 6,
-		agenttype = "CombatAgent",
 		name = "PatrolTree/PatrolSubTree/ST_Alert",
+		version = 6,
+		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "6",
 			class = "Selector",
+			id = "6",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "5",
 						class = "Sequence",
+						id = "5",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "7",
 									class = "Condition",
+									id = "7",
 									properties = {
 										{
 											Operator = "Equal"
@@ -54,8 +54,8 @@ local ST_Alert = {
 							},
 							{
 								node = {
-									id = "3",
 									class = "Action",
+									id = "3",
 									properties = {
 										{
 											Method = {
@@ -101,8 +101,8 @@ local ST_Alert = {
 				},
 				{
 					node = {
-						id = "4",
 						class = "Action",
+						id = "4",
 						properties = {
 							{
 								Method = {

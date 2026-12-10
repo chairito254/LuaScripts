@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerSelectPet\\TowerSelectPetCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerSelectPet\\TowerSelectPetCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TowerSelectPetCtrl")
 local MessageName = require("Const.MessageName")
@@ -9,6 +9,7 @@ local PetManagementUtils = require("Utils.PetManagementUtils")
 local RogueDifficultyData = require("Data.rogue_difficulty_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local CatchRoguePhaseData = require("Data.catch_rogue_phase_data")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -271,8 +272,8 @@ function TowerSelectPetCtrl:initUI()
 	end
 
 	PetManagementUtils.initTemplate(self.view.rightPanelTransform, self.view.midPanelTransform, {
-		hideBtnFavorite = true,
 		noNeedTabIndex = true,
+		hideBtnFavorite = true,
 		uiScene = self.uiScene
 	})
 
@@ -297,9 +298,20 @@ function TowerSelectPetCtrl:initUI()
 		self.view.catchRogueTipsTxt:SetActive(true)
 		ClientTextUtils.setText(self.view.catchRogueTipsTxt, pg.getGameString("CATCH_ROGUE_LEVEL"))
 	elseif self.fromType == UIConst.ROGUE_FROM_TYPE.BOSS_RUSH then
-		BossRushUtils.initSelectPetTitleInfo(self.view.roomTitleBossUContainer, self.levelId)
+		local view, levelId = self.view, self.levelId
+		local container = view.roomTitleBossUContainer
 
-		local levelData = BossRushLevelData[self.levelId]
+		if container:CheckURLLoaded() then
+			BossRushUtils.initSelectPetTitleInfo(container, levelId)
+		else
+			UIContainerAsyncUtils.load(container, nil, function()
+				return self.view == view and not view._destroyed and not self:checkUIClosing() and self.fromType == UIConst.ROGUE_FROM_TYPE.BOSS_RUSH and self.levelId == levelId and view.roomTitleBossUContainer == container
+			end, function()
+				BossRushUtils.initSelectPetTitleInfo(container, levelId)
+			end)
+		end
+
+		local levelData = BossRushLevelData[levelId]
 
 		recommendEles = levelData.elementRecmmend or {}
 	else
@@ -426,8 +438,8 @@ function TowerSelectPetCtrl:getPetListData()
 				index = 4
 			},
 			{
-				isEmpty = true,
 				index = 5,
+				isEmpty = true,
 				isLock = not RogueTalentUtils.func(pg.me, "rogueExtraSlot")
 			}
 		}

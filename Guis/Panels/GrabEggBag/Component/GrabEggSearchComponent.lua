@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggSearchComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggSearchComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggSearchComponent")
 local Class = require("Core.Framework.Class")
@@ -6,8 +6,11 @@ local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
 local UIComponent = require("Guis.Helper.UIComponent")
 local GrabEggSearchComponent = Class.LightClass("GrabEggSearchComponent", UIComponent)
+local CallbackHandler = require("Core.Common.CallbackHandler")
+local ClientUtils = require("Utils.ClientUtils")
 local StringEx = require("Core.Framework.String")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local UIConst = require("Const.UIConst")
@@ -15,6 +18,9 @@ local Const = require("Common.Const.Const")
 local ItemData = require("Data.item_data")
 local AnimSearchLoop = "VX_Node_GrabEggs_Searching_EmojiLoop"
 local AnimSearchGood = "VX_Node_GrabEggs_Searching_EmojiGood"
+local searchVisualLoads = setmetatable({}, {
+	__mode = "k"
+})
 local DISCOVER_END_MARGIN = 0.5
 local Quality2SearchResultAnim = {
 	[0] = "VX_Node_GrabEggs_Searching_Normal",
@@ -56,6 +62,7 @@ function GrabEggSearchComponent:findContainerObjects()
 	self.iconBag = objectReference:GetRefValue("iconBag")
 	self.iconEgg = objectReference:GetRefValue("iconEgg")
 	self.textLootName = objectReference:GetRefValue("textLootName")
+	self.searchingTextId = self.textLootName.textId
 
 	function self.itemListUList.luaRenderItem(button, index, data)
 		self:onRenderNormalItem(button, index, data, self.itemListUList)
@@ -104,7 +111,43 @@ function GrabEggSearchComponent:onHide()
 	LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 end
 
+function GrabEggSearchComponent:beginSession(info)
+	self:resetSession()
+
+	self.searchSession = {}
+	self.resourceBoxName = pg.getLocalizationText(info.name) or info.name
+
+	self.model:setResourceBoxName(self.resourceBoxName)
+end
+
+function GrabEggSearchComponent:resetSession()
+	self:cancelContainerLoad()
+
+	if self.discoveringTimer then
+		TimerManager.removeTimer(self.discoveringTimer)
+
+		self.discoveringTimer = nil
+	end
+
+	self.discoveringSlot = nil
+	self.lastDiscoveringSlot = nil
+	self.startReqInFlight = false
+	self.searchSession = nil
+
+	self.model:clearNearbySlotMap()
+end
+
+function GrabEggSearchComponent:clearSearchLists()
+	if self.container:CheckURLLoaded() then
+		self.listLootUList:SetList({})
+		self.itemListUList:SetList({})
+	end
+end
+
 function GrabEggSearchComponent:onDestroy()
+	self.searchSession = nil
+
+	self:cancelContainerLoad()
 	self:onHide()
 
 	if self.discoveringTimer then
@@ -117,12 +160,33 @@ function GrabEggSearchComponent:onDestroy()
 	UIComponent.onDestroy(self)
 end
 
+function GrabEggSearchComponent:onVisibleChange(visible)
+	if not visible then
+		LuaUIUtils.stopGrabEggListDragEffects(self.itemListUList)
+		LuaUIUtils.stopGrabEggListDragEffects(self.listLootUList)
+
+		if NotNil(self.btnBag) then
+			LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
+		end
+
+		if NotNil(self.btnEgg) then
+			LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
+		end
+	end
+end
+
 function GrabEggSearchComponent:initContainer(callback)
+	self.pendingContainerCallback = callback
+
 	if self.isContainerLoading then
 		return
 	end
 
 	if self.container:CheckURLLoaded() then
+		self.pendingContainerCallback = nil
+
+		self.container:SetActive(true)
+
 		if callback then
 			callback()
 		end
@@ -132,16 +196,60 @@ function GrabEggSearchComponent:initContainer(callback)
 
 	self.isContainerLoading = true
 
-	self.container:LoadDefaultUrlManually(function()
+	local ok = ClientUtils.tryWithLogErrorEx(self.container.LoadDefaultUrlManually, self.container, CallbackHandler(self, "onContainerLoaded"))
+
+	if not ok and self.view and not self.ctrl:checkUIClosing() then
+		self.ctrl.sceneViewReusable = false
+
+		self:cancelContainerLoad()
+		self.ctrl:dismiss()
+	end
+end
+
+function GrabEggSearchComponent:onContainerLoaded()
+	if not self.view or not self.isContainerLoading then
+		return
+	end
+
+	if self.ctrl:checkUIClosing() then
+		self:cancelContainerLoad()
+
+		return
+	end
+
+	local ok = ClientUtils.tryWithLogErrorEx(self.initLoadedContainer, self)
+
+	if not ok and self.view and not self.ctrl:checkUIClosing() then
+		self.ctrl.sceneViewReusable = false
+
+		self:cancelContainerLoad()
+		self.ctrl:dismiss()
+	end
+end
+
+function GrabEggSearchComponent:initLoadedContainer()
+	self:findContainerObjects()
+
+	local callback = self.pendingContainerCallback
+
+	self.pendingContainerCallback = nil
+	self.isContainerLoading = false
+
+	self.container:SetActive(true)
+
+	if callback then
+		callback()
+	end
+end
+
+function GrabEggSearchComponent:cancelContainerLoad()
+	self.pendingContainerCallback = nil
+
+	if self.isContainerLoading then
 		self.isContainerLoading = false
 
-		self:findContainerObjects()
-		self.container:SetActive(true)
-
-		if callback then
-			callback()
-		end
-	end)
+		self.container:DestroyContent()
+	end
 end
 
 function GrabEggSearchComponent:showResourceBox(slots)
@@ -178,6 +286,10 @@ function GrabEggSearchComponent:showPlayerBag(slots)
 end
 
 function GrabEggSearchComponent:showNearbyItems()
+	if self:refreshNearbyEmptyState() then
+		return
+	end
+
 	self:initContainer(function()
 		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
 		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
@@ -186,6 +298,113 @@ function GrabEggSearchComponent:showNearbyItems()
 		self.searchBarUComponent:TryChangePage("State", 1)
 		ClientTextUtils.setText(self.textLootName, self.resourceBoxName)
 		self:refreshLootList()
+	end)
+end
+
+function GrabEggSearchComponent:refreshNearbyEmptyState()
+	local isEmpty = self.model:getResourceBoxItemCount() == 0
+
+	self.view.rootUComponent:TryChangePage("Empty", isEmpty and 1 or 0)
+
+	if not isEmpty then
+		return false
+	end
+
+	self.container:SetActive(false)
+	self:cancelContainerLoad()
+	self.model:clearNearbySlotMap()
+
+	local hoverData = self.model:getHoverData()
+
+	if hoverData and not hoverData.isMyBag then
+		self.model:setHoverData(nil)
+		self.ctrl:clearBottomBarGamepad()
+	end
+
+	if self.container:CheckURLLoaded() then
+		LuaUIUtils.stopGrabEggListDragEffects(self.listLootUList)
+		self.listLootUList:SetList({})
+	end
+
+	return true
+end
+
+function GrabEggSearchComponent:loadSearchVisual(container, button, data, play, onFailed)
+	local session = self.searchSession
+	local pending = searchVisualLoads[container]
+
+	if pending then
+		pending.owner = self
+		pending.button = button
+		pending.session = session
+		pending.data = data
+		pending.play = play
+		pending.onFailed = onFailed
+
+		return
+	end
+
+	if container:CheckURLLoaded() then
+		local content = container.content
+
+		content.gameObject:SetActiveEx(true)
+		play(content)
+
+		return
+	end
+
+	pending = {
+		owner = self,
+		button = button,
+		session = session,
+		data = data,
+		play = play,
+		onFailed = onFailed
+	}
+	searchVisualLoads[container] = pending
+
+	local starting = true
+
+	local function isCurrent()
+		local owner, row = pending.owner, pending.button
+
+		return pending.session ~= nil and pending.session == owner.searchSession and not owner.ctrl:checkUIClosing() and NotNil(row) and row.dataFromUList == pending.data and (starting or LuaUIUtils.isUIViewVisible(row))
+	end
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return searchVisualLoads[container] == pending
+	end, function(content)
+		searchVisualLoads[container] = nil
+
+		if isCurrent() then
+			pending.play(content)
+		else
+			content.gameObject:SetActiveEx(false)
+		end
+	end, function()
+		searchVisualLoads[container] = nil
+
+		if pending.onFailed and isCurrent() then
+			pending.onFailed()
+		end
+	end)
+
+	starting = false
+end
+
+function GrabEggSearchComponent:playSearchLoop(button, container, data)
+	if IsNil(container) then
+		return
+	end
+
+	self:loadSearchVisual(container, button, data, function(content)
+		if data.needDiscovery and self.discoveringSlot == data.slotIndex or data.searchingUid then
+			local objectReference = content:GetComponent("ObjectReference")
+
+			UIUtils.PlayAnimation(objectReference:GetRefValue("anim"), AnimSearchLoop)
+		else
+			content.gameObject:SetActiveEx(false)
+		end
 	end)
 end
 
@@ -207,6 +426,13 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 	end
 
 	button.draggable = false
+
+	local objectReference = button:GetComponent("ObjectReference")
+	local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
+
+	if not haveData or data.needDiscovery or data.searchingUid then
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
+	end
 
 	LuaUIUtils.refreshGrabEggSkillChipIcon(button, haveData and data.itemId or nil)
 
@@ -247,44 +473,26 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 
 	if data.needDiscovery then
 		if self.discoveringSlot == data.slotIndex then
-			local objectReference = button:GetComponent("ObjectReference")
 			local emojiUContainer = objectReference:GetRefValue("emojiUContainer")
 			local iconPlayerUImage = objectReference:GetRefValue("iconPlayerUImage")
 
-			emojiUContainer.forceSyncLoad = true
-
-			emojiUContainer:LoadDefaultUrlManually(function(obj)
-				local objectReference = obj.transform:GetComponent("ObjectReference")
-				local anim = objectReference:GetRefValue("anim")
-
-				UIUtils.PlayAnimation(anim, AnimSearchLoop)
-			end)
 			iconPlayerUImage:SetActive(false)
 			button:TryChangePage("State", 1)
+			self:playSearchLoop(button, emojiUContainer, data)
 		else
 			button:TryChangePage("State", 0)
 		end
 	elseif data.searchingUid then
-		local objectReference = button:GetComponent("ObjectReference")
 		local emojiUContainer = objectReference:GetRefValue("emojiUContainer")
 		local iconPlayerUImage = objectReference:GetRefValue("iconPlayerUImage")
-
-		if emojiUContainer then
-			emojiUContainer.forceSyncLoad = true
-
-			emojiUContainer:LoadDefaultUrlManually(function(obj)
-				local objectReference = obj.transform:GetComponent("ObjectReference")
-				local anim = objectReference:GetRefValue("anim")
-
-				UIUtils.PlayAnimation(anim, AnimSearchLoop)
-			end)
-		end
 
 		if iconPlayerUImage then
 			iconPlayerUImage:SetActive(true)
 			button:TryChangePage("Teammate", pg.me:getTeamOrder(data.searchingUid) - 1)
 			button:TryChangePage("State", 1)
 		end
+
+		self:playSearchLoop(button, emojiUContainer, data)
 	else
 		button.draggable = true
 		button.interactable = true
@@ -293,13 +501,14 @@ function GrabEggSearchComponent:onRenderNormalItem(button, index, data, list)
 		local txtNumUBaseText = objectReference:GetRefValue("txtNumUBaseText")
 		local weightPanelUWidget = objectReference:GetRefValue("weightPanelUWidget")
 		local txtValueUBaseText = objectReference:GetRefValue("txtValueUBaseText")
-		local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
+
+		LuaUIUtils.bindGrabEggSelectEffect(button, objectReference:GetRefValue("vXSelectUContainer"))
 
 		itemIconUImage.forceSyncLoad = true
 		itemIconUImage.url = data.icon
 
 		ClientTextUtils.setText(txtNumUBaseText, self.model:getItemCountText(data, false, true))
-		LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, self.ctrl, button)
 		weightPanelUWidget:TryChangePage("Type", self.model:getItemValuePanelType(data, self.model:isShowWeight() and 0 or 1))
 
 		local price = LuaUIUtils.getPropDecomposeNum(data, itemData.sellPrice)
@@ -432,6 +641,8 @@ function GrabEggSearchComponent:refreshBagState()
 
 	self.btnBag.draggable = bagCapacity > 0
 
+	local boxEntityId = self.model:getBoxEntityId()
+
 	if bagCapacity == 0 then
 		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnBag)
 		self.btnBag:TryChangePage("BagState", 1)
@@ -447,8 +658,9 @@ function GrabEggSearchComponent:refreshBagState()
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.Search, bagData.slotIndex)
 	end
 
-	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, self.model:getBoxEntityId(), bagData.itemId, needPlayDragEffect)
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, boxEntityId, bagData.itemId, needPlayDragEffect)
 	self.btnBag:TryChangePage("BagState", 0)
+	LuaUIUtils.bindGrabEggSelectEffect(self.btnBag, objectReference:GetRefValue("vXSelectUContainer"))
 	self.btnBag:TryChangePage("Quality", bagData.quality)
 
 	self.iconBag.url = bagData.icon
@@ -492,6 +704,8 @@ function GrabEggSearchComponent:refreshEgg()
 
 	self.btnEgg.draggable = haveEgg
 
+	local boxEntityId = self.model:getBoxEntityId()
+
 	if eggCapacity == 0 then
 		LuaUIUtils.stopGrabEggButtonDragEffect(self.btnEgg)
 		self.btnEgg:TryChangePage("EggState", 2)
@@ -512,9 +726,13 @@ function GrabEggSearchComponent:refreshEgg()
 		self.ctrl:unRegisterDragEffect(self.ctrl.CompName.Search, eggData.slotIndex)
 	end
 
-	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, self.model:getBoxEntityId(), eggData.itemId, needPlayDragEffect)
+	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, boxEntityId, eggData.itemId, needPlayDragEffect)
 	self.btnEgg:TryChangePage("EggState", 0)
 	self.btnEgg:TryChangePage("Quality", eggData.quality)
+
+	local itemObjectReference = objectReference:GetRefValue("itemObjectReference")
+
+	LuaUIUtils.bindGrabEggSelectEffect(self.btnEgg, itemObjectReference:GetRefValue("vXSelectUContainer"))
 
 	self.iconEgg.url = eggData.icon
 
@@ -547,14 +765,14 @@ function GrabEggSearchComponent:refreshLootList(slots)
 	local dataList = {}
 
 	if isCollect then
+		if self:refreshNearbyEmptyState() then
+			return
+		end
+
 		dataList = self.model:getCollectItemList()
 
 		self.listLootUList:SetList(dataList)
-
-		local isEmpty = self.model:getResourceBoxItemCount() == 0
-
-		self.view.rootUComponent:TryChangePage("Empty", isEmpty and 1 or 0)
-		self.container:SetActive(not isEmpty)
+		self.container:SetActive(true)
 	elseif not slots then
 		dataList = self.model:getNormalResourceDataList()
 
@@ -624,6 +842,7 @@ function GrabEggSearchComponent:onStartSearch(slotIndex, endTime)
 end
 
 function GrabEggSearchComponent:onFinishSearch(slotIndex)
+	local searchSession = self.searchSession
 	local list
 	local bagType = self.model:getBagType()
 
@@ -655,40 +874,52 @@ function GrabEggSearchComponent:onFinishSearch(slotIndex)
 			data.tIndex = 0
 			data.searchingUid = nil
 
-			local goodQuality = data.quality >= 6
-
 			local function endSearch()
-				list:SetElement(index, data)
-				self:playBtnResultEffect(slotIndex)
+				if self.searchSession ~= searchSession or self.ctrl:checkUIClosing() then
+					return
+				end
+
+				if index < list.itemData.Count and list.itemData[index] == data then
+					list:SetElement(index, data)
+					self:playBtnResultEffect(slotIndex)
+				end
+
 				self:trySearchNext()
 			end
 
-			if goodQuality then
+			if data.quality >= 6 then
 				local btnList = list:GetAllButtons()
 
 				for i = 0, btnList.Length - 1 do
 					local button = btnList[i]
-					local data = button.dataFromUList
 
-					if data.slotIndex == slotIndex then
+					if button.dataFromUList == data and LuaUIUtils.isUIViewVisible(button) then
 						local objectReference = button:GetComponent("ObjectReference")
 						local emojiUContainer = objectReference:GetRefValue("emojiUContainer")
 
-						emojiUContainer.forceSyncLoad = true
+						if NotNil(emojiUContainer) and emojiUContainer:CheckURLLoaded() and not searchVisualLoads[emojiUContainer] then
+							local content = emojiUContainer.content
+							local contentRef = content:GetComponent("ObjectReference")
+							local anim = contentRef:GetRefValue("anim")
+							local clip = NotNil(anim) and anim:GetClip(AnimSearchGood) or nil
 
-						emojiUContainer:LoadDefaultUrlManually(function(obj)
-							local objectReference = obj.transform:GetComponent("ObjectReference")
-							local anim = objectReference:GetRefValue("anim")
+							if NotNil(clip) then
+								content.gameObject:SetActiveEx(true)
 
-							UIUtils.PlayAnimation(anim, AnimSearchGood, endSearch)
-						end)
+								if UIUtils.PlayAnimation(anim, AnimSearchGood) then
+									self:startTimer(endSearch, clip.length, false)
+
+									return
+								end
+							end
+						end
 
 						break
 					end
 				end
-			else
-				endSearch()
 			end
+
+			endSearch()
 
 			break
 		end
@@ -715,30 +946,34 @@ function GrabEggSearchComponent:playBtnResultEffect(slotIndex)
 		local button = btnList[i]
 		local data = button.dataFromUList
 
-		if data.slotIndex == slotIndex then
+		if data and data.slotIndex == slotIndex and LuaUIUtils.isUIViewVisible(button) then
 			local objectReference = button:GetComponent("ObjectReference")
 			local btnAnimation = objectReference:GetRefValue("btnAnimation")
 			local resultAnim = Quality2SearchResultAnim[data.quality]
-
-			if resultAnim then
-				local vXFxUContainer = objectReference:GetRefValue("vXFxUContainer")
-
-				if vXFxUContainer then
-					btnAnimation:Stop()
-					UIUtils.SampleAnimation(btnAnimation, 0, resultAnim)
-
-					vXFxUContainer.forceSyncLoad = true
-
-					vXFxUContainer:LoadDefaultUrlManually()
-				end
-
-				UIUtils.PlayAnimation(btnAnimation, resultAnim)
-			end
-
 			local resultSound = Quality2SearchResultSound[data.quality]
 
-			if resultSound then
-				pg.game.audio:playEvent(resultSound)
+			local function playResult()
+				if resultAnim then
+					UIUtils.PlayAnimation(btnAnimation, resultAnim)
+				end
+
+				if resultSound then
+					pg.game.audio:playEvent(resultSound)
+				end
+			end
+
+			local vXFxUContainer = objectReference:GetRefValue("vXFxUContainer")
+
+			if resultAnim and NotNil(vXFxUContainer) then
+				btnAnimation:Stop()
+				UIUtils.SampleAnimation(btnAnimation, 0, resultAnim)
+				self:loadSearchVisual(vXFxUContainer, button, data, function()
+					btnAnimation:Stop()
+					UIUtils.SampleAnimation(btnAnimation, 0, resultAnim)
+					playResult()
+				end, playResult)
+			else
+				playResult()
 			end
 
 			break
@@ -754,7 +989,13 @@ function GrabEggSearchComponent:onInterruptedSearch(slotIndex)
 
 		self.startReqInFlight = true
 
+		local searchSession = self.searchSession
+
 		self.model:startDiscoverItem(slotIndex, function(errorCode)
+			if self.searchSession ~= searchSession then
+				return
+			end
+
 			self.startReqInFlight = false
 
 			if errorCode ~= Const.LootErrCode.Success then
@@ -765,6 +1006,10 @@ function GrabEggSearchComponent:onInterruptedSearch(slotIndex)
 end
 
 function GrabEggSearchComponent:onRefreshResourceData(slots)
+	if not self.container:CheckURLLoaded() then
+		slots = nil
+	end
+
 	local bagType = self.model:getBagType()
 
 	if bagType == UIConst.GRAB_EGG_BAG_TYPE.RESOURCE_BOX then
@@ -814,7 +1059,13 @@ function GrabEggSearchComponent:trySearchNext(errorIndex)
 	if searchIndex then
 		self.startReqInFlight = true
 
+		local searchSession = self.searchSession
+
 		self.model:startDiscoverItem(searchIndex, function(errorCode)
+			if self.searchSession ~= searchSession then
+				return
+			end
+
 			self.startReqInFlight = false
 
 			if errorCode == Const.LootErrCode.Success then
@@ -834,7 +1085,9 @@ function GrabEggSearchComponent:trySearchNext(errorIndex)
 
 	self.searchBarUComponent:TryChangePage("State", searchIndex and 0 or 1)
 
-	if not searchIndex then
+	if searchIndex then
+		ClientTextUtils.setTextWithId(self.textLootName, self.searchingTextId)
+	else
 		ClientTextUtils.setText(self.txtBoxName, self.resourceBoxName)
 		ClientTextUtils.setText(self.textLootName, self.resourceBoxName)
 	end
@@ -1097,6 +1350,10 @@ function GrabEggSearchComponent:showDragArea(active)
 end
 
 function GrabEggSearchComponent:showWeight(show)
+	if not self.container:CheckURLLoaded() then
+		return
+	end
+
 	local list
 	local bagType = self.model:getBagType()
 

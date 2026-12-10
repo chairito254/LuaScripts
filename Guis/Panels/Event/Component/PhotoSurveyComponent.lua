@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PhotoSurveyComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PhotoSurveyComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoSurveyComponent")
 local Class = require("Core.Framework.Class")
@@ -23,7 +23,7 @@ function PhotoSurveyComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.rootWidget = self.objectReference:GetRefValue("rootWidget")
 	self.listRewardUList = self.objectReference:GetRefValue("listRewardUList")
 	self.curProgressUBaseText = self.objectReference:GetRefValue("curProgressUBaseText")

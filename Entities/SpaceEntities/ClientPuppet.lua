@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPuppet.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPuppet.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -16,11 +16,10 @@ local ClientPawnEntity = require("Entities.ClientPawnEntity")
 local SkillHitDisplacementControl = require("GameApp.Controller.Utils.SkillHitDisplacementControl")
 local PuppetData = require("Data.puppet_data")
 local ClientModelUtils = require("Utils.ClientModelUtils")
-local ActivityUtils = require("Common.Utils.ActivityUtils")
-local ActivityConst = require("Common.Const.ActivityConst")
+local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local GlobalData = require("Core.Client.GlobalData")
 local AudioConst = require("Const.AudioConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local EffectUtils = require("GameApp.Effect.EffectUtils")
 local AIUtils = require("Common.Utils.AIUtils")
 local EBTRootState = BaseEnum.EBTRootState
@@ -65,10 +64,15 @@ local ClientResPointComponent = require("Entities.SpaceEntities.CommonComponent.
 local ClientRVOComponent = require("Entities.SpaceEntities.CommonComponent.ClientRVOComponent")
 local ClientBossSpecialInteractionComponent = require("Entities.SpaceEntities.CommonComponent.ClientBossSpecialInteractionComponent")
 local ClientAttachComponent = require("Entities.SpaceEntities.CommonComponent.ClientAttachComponent")
+local ClientTrainFollowComponent = require("Entities.SpaceEntities.CommonComponent.ClientTrainFollowComponent")
+local ClientCarrierComponent = require("Entities.SpaceEntities.CommonComponent.ClientCarrierComponent")
 local ClientAreaHandlerComponent = require("Entities.SpaceEntities.CommonComponent.ClientAreaHandlerComponent")
+local ClientColdWindRecipientComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindRecipientComponent")
+local ClientColdWindSettlementComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindSettlementComponent")
 local ClientGhostEyeDetectedComponent = require("Entities.SpaceEntities.PlayerComponent.ClientGhostEyeDetectedComponent")
 local ClientDynamicFeatureComponent = require("Entities.SpaceEntities.CommonComponent.ClientDynamicFeatureComponent")
 local ClientEntityCacheValComponent = require("Entities.SpaceEntities.CommonComponent.ClientEntityCacheValComponent")
+local ClientCameraObservationComponent = require("Entities.SpaceEntities.CommonComponent.ClientCameraObservationComponent")
 local ClientDummyCloneComponent = require("Entities.SpaceEntities.CommonComponent.ClientDummyCloneComponent")
 local ClientTrapComponent = require("Entities.SpaceEntities.CommonComponent.ClientTrapComponent")
 local ClientNpcAIReactionComponent = require("Entities.SpaceEntities.CommonComponent.ClientNpcAIReactionComponent")
@@ -81,12 +85,15 @@ local ClientVoxelComponent = require("Entities.SpaceEntities.CommonComponent.Cli
 local ClientVehicleOpComponent = require("Entities.SpaceEntities.CommonComponent.ClientVehicleOpComponent")
 local ClientStateCheckComponent = require("Entities.SpaceEntities.CommonComponent.ClientStateCheckComponent")
 local ClientSandboxSpecialStateComponent = require("Entities.SpaceEntities.CommonComponent.ClientSandboxSpecialStateComponent")
+local ClientBeTakeComponent = require("Entities.SpaceEntities.CommonComponent.ClientBeTakeComponent")
+local ClientEventEliteEffectComponent = require("Entities.SpaceEntities.CommonComponent.ClientEventEliteEffectComponent")
 local PuppetComponents = {
 	AutoPathFindComponent,
 	CharacterController,
 	ClientVoxelComponent,
 	ClientStateCheckComponent,
 	ClientSandboxSpecialStateComponent,
+	ClientEventEliteEffectComponent,
 	ClientDyingComponent,
 	ClientVehicleOpComponent,
 	ClientAuthorityComponent,
@@ -117,15 +124,21 @@ local PuppetComponents = {
 	AIGroupBehaviorComponent,
 	ClientBossSpecialInteractionComponent,
 	ClientAttachComponent,
+	ClientTrainFollowComponent,
+	ClientCarrierComponent,
 	ClientDynamicFeatureComponent,
 	ClientAreaHandlerComponent,
+	ClientColdWindRecipientComponent,
+	ClientColdWindSettlementComponent,
 	ClientGhostEyeDetectedComponent,
 	ClientEntityCacheValComponent,
+	ClientCameraObservationComponent,
 	ClientDummyCloneComponent,
 	ClientTrapComponent,
 	ClientNpcAIReactionComponent,
 	ClientModelTransmogComponent,
-	ClientEcsComponent
+	ClientEcsComponent,
+	ClientBeTakeComponent
 }
 
 if EnableBotTest then
@@ -285,8 +298,8 @@ function ClientPuppet:onEnterScene()
 
 	if self:inBreak() then
 		facade:SendMessageCommand(MessageName.BREAK_STATE_CHANGE, {
-			isInit = true,
 			isBreak = true,
+			isInit = true,
 			ent = self
 		})
 	end
@@ -358,6 +371,19 @@ function ClientPuppet:refreshModel(configData, extraData)
 	end
 
 	self:postComponentMethod("Event_BeforeRefreshModels", modelView)
+
+	local accessories = configData.accessory_config
+
+	if accessories and accessories[1] then
+		modelView:InitAttachModel()
+
+		local petTemplateId = configData.spriteIdAfterCatch or configData.petPrototypeId
+
+		for _, accessory in ipairs(accessories) do
+			ClientModelUtils.addPetDefaultModelAttach(self, accessory[2], accessory[1], petTemplateId)
+		end
+	end
+
 	self:setModelScale(ClientConst.MODEL_SCALE_KEY.AVATAR, bodySize)
 	ClientModelUtils.refreshModels(self, modelView)
 
@@ -968,8 +994,7 @@ function ClientPuppet:isFishingCaptureBoss()
 		return
 	end
 
-	local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.FishingCapture)
-	local phase = activityData and activityData:getCurPhase()
+	local phase = ClientActivityUtils.getFishingCaptureUIPhase()
 
 	if not phase or phase <= 0 then
 		return

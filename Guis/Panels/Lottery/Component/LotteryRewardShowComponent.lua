@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\Component\\LotteryRewardShowComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\Component\\LotteryRewardShowComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -174,6 +174,9 @@ function LotteryRewardShowComponent:renderLeftItem(button, index, data)
 	local newUWidget = objectReference:GetRefValue("newUWidget")
 	local pullUWidget = objectReference:GetRefValue("pullUWidget")
 	local itemConfig = ItemData[data.itemId]
+
+	ClientCashShopUtils.renderItemGlassLabel(objectReference:GetRefValue("labelGlassUWidget"), itemConfig)
+
 	local isCommodity = data.rewardShowType == "commodity"
 	local showDiscount = isCommodity and tonumber(data.onlyExchange) == 1
 

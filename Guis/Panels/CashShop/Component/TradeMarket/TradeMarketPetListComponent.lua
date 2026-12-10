@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\TradeMarket\\TradeMarketPetListComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashShop\\Component\\TradeMarket\\TradeMarketPetListComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -230,8 +230,8 @@ end
 
 function TradeMarketPetListComponent:openPetFilterPanel()
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT_FILTER, {
-		noTab = true,
 		disableSessionCache = true,
+		noTab = true,
 		filterType = UIConst.PET_SLOT_DISPLAY_TYPE.TradeMarketPetOverview,
 		filter = self.petOverviewFilter,
 		doFilterCallback = function(filter)

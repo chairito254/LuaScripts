@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeVehicleComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\Home\\ClientHomeVehicleComponent.lua
 
 local Class = require("Core.Framework.Class")
 local InteractionConst = require("Common.Const.InteractionConst")
@@ -19,8 +19,8 @@ function ClientHomeVehicleComponent:EVENT_InitInteractionList()
 
 	if vehicleInteractId then
 		self.homeVehicleInteractData = {
-			skipHomelandCheck = true,
 			checkEntity = true,
+			skipHomelandCheck = true,
 			actionPrototypeId = vehicleInteractId,
 			overrideType = InteractionConst.INTERACTION_TYPE_SWITCH,
 			globalId = self:getGlobalId(),

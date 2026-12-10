@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\Dialogue\\DialogueView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\Dialogue\\DialogueView.lua
 
 local UIView = require("Guis.UIView")
 local Class = require("Core.Framework.Class")
@@ -11,6 +11,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 function DialogueView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
 	self.panelObj = self.objectReference:GetRefValue("panelObj")
+	self.panelUWidget = self.objectReference:GetRefValue("panelUWidget")
 	self.panelAnim = self.objectReference:GetRefValue("panelAnim")
 	self.dialoguePanel = self.objectReference:GetRefValue("dialoguePanel")
 	self.nextIcon = self.objectReference:GetRefValue("nextIcon")
@@ -21,12 +22,14 @@ function DialogueView:findObjects()
 	self.btnLayout = self.objectReference:GetRefValue("btnLayout")
 	self.dialogueBranchListBtnTransform = self.objectReference:GetRefValue("dialogueBranchListBtnTransform")
 	self.reviewLogBtn = self.objectReference:GetRefValue("reviewLogBtn")
+	self.reviewLogHotKeyContent = self.objectReference:GetRefValue("reviewLogHotKeyContent")
 	self.reviewLogIcon = self.objectReference:GetRefValue("reviewLogIcon")
 	self.boxDialogueUComponent = self.objectReference:GetRefValue("boxDialogueUComponent")
 	self.listCurrencyUList = self.objectReference:GetRefValue("listCurrencyUList")
 	self.btnTipsUSDFText = self.objectReference:GetRefValue("btnTipsUSDFText")
 	self.belogginginUWidget = self.objectReference:GetRefValue("belogginginUWidget")
 	self.imgNextUWidget = self.objectReference:GetRefValue("imgNextUWidget")
+	self.dialogueAnim = self.objectReference:GetRefValue("dialogueAnimation")
 end
 
 function DialogueView:initView()

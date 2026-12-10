@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemBase.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -11,7 +11,7 @@ local Utils = require("Common.Utils.Utils")
 local TopLogoConst = require("Const.TopLogoConst")
 local LuaTopLogoUtils = require("Utils.LuaTopLogoUtils")
 local perFrameUpdateComponents = TopLogoConst.TOPLOGO_PER_FRAME_UPDATE_COMPONENTS
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local DisableGo = Const.RecycleGameObjectType.DisableGo
 local EnableGo = Const.RecycleGameObjectType.EnableGo
 local IsNil = IsNil
@@ -22,17 +22,21 @@ local function shouldComponentTickPerFrame(compName)
 	return perFrameUpdateComponents and perFrameUpdateComponents[compName] == true
 end
 
-local function isExpectedNpcCombatMutex(compNames)
+local function isExpectedCombatPair(compNames)
 	if #compNames ~= 2 then
 		return false
 	end
 
-	local firstCompName = compNames[1]
-	local secondCompName = compNames[2]
-	local npcCompName = UIConst.TOPLOGO_COMPONENT.NPC
-	local combatCompName = UIConst.TOPLOGO_COMPONENT.COMBAT
+	local components = UIConst.TOPLOGO_COMPONENT
+	local otherCompName
 
-	return firstCompName == npcCompName and secondCompName == combatCompName or firstCompName == combatCompName and secondCompName == npcCompName
+	if compNames[1] == components.COMBAT then
+		otherCompName = compNames[2]
+	elseif compNames[2] == components.COMBAT then
+		otherCompName = compNames[1]
+	end
+
+	return otherCompName == components.NPC or otherCompName == components.WORK_STATE
 end
 
 local function tryGetRootContainerGameObject(rootContainerT)
@@ -64,18 +68,6 @@ local function tryGetRootContainerComponent(rootContainerT)
 
 	if NotNil(rootContainer) then
 		return rootContainer
-	end
-end
-
-local function tryFindChildTransform(parentT, childName)
-	if not isValidRootContainerTransform(parentT) or Utils.strIsNilOrEmpty(childName) then
-		return nil
-	end
-
-	local childT = parentT:Find(childName)
-
-	if isValidRootContainerTransform(childT) then
-		return childT
 	end
 end
 
@@ -266,10 +258,12 @@ function TopLogoItemBase:destroyTopLogo()
 		local refContainers = self:resetTopLogoPrefab()
 
 		self.objectInfo.refContainers = refContainers
+		self.objectInfo.cacheZoneRootContainerTransforms = self.cacheZoneRootContainerTransforms
 
 		self.topLogoHelper:returnTopLogoPrefab(self.resId, self.objectInfo)
 	end
 
+	self.cacheZoneRootContainerTransforms = nil
 	self.objectInfo = nil
 	self.transform = nil
 	self.gameObject = nil
@@ -292,6 +286,8 @@ function TopLogoItemBase:_onTopLogoLoaded(objectInfo)
 	self.gameObject = objectInfo.gameObject
 	self.topLogoScript = objectInfo.topLogoScript
 	self.transform = objectInfo.transform
+	self.cacheZoneRootContainerTransforms = objectInfo.cacheZoneRootContainerTransforms or {}
+	objectInfo.cacheZoneRootContainerTransforms = self.cacheZoneRootContainerTransforms
 
 	self.topLogoScript:ForceInitWidget()
 
@@ -643,19 +639,6 @@ function TopLogoItemBase:getOrAddCompRootContainerGo(componentName)
 	end
 
 	local newName = LuaTopLogoUtils.getTopLogoCompRootContainerGoName(componentName)
-
-	if newName then
-		local rootContainerT = tryFindChildTransform(parentZoneT, newName)
-		local rootContainerGo = tryGetRootContainerGameObject(rootContainerT)
-
-		if rootContainerGo then
-			rootContainerGo:RecycleCacheGameObject(EnableGo)
-			self:pushRootUContainer(componentName, rootContainerT, newName)
-
-			return rootContainerGo
-		end
-	end
-
 	local compRootContainerUrl = AddressDataConst.TOPLOGO_COMP_ROOTCONTAINER_GENERAL
 	local rootContainerGo = self.topLogoHelper:getTopLogoUContainerGo(parentZoneT, compRootContainerUrl)
 	local rootContainerT = tryGetGameObjectTransform(rootContainerGo)
@@ -726,7 +709,7 @@ function TopLogoItemBase:findZoneTransform(zoneName)
 		return
 	end
 
-	local zoneTransform = self.transform:Find(zoneName)
+	local zoneTransform = self.objectReference:GetRefValue(zoneName)
 
 	if isValidRootContainerTransform(zoneTransform) then
 		return zoneTransform
@@ -779,30 +762,32 @@ function TopLogoItemBase:resetZoneSibling(zoneName)
 		local checkTransform = resetZone[compName]
 
 		if isValidRootContainerTransform(checkTransform) then
-			if config.mutexGroup then
-				mutexGroupCheck[config.mutexGroup] = mutexGroupCheck[config.mutexGroup] or {}
+			if self.components and self.components[compName] then
+				if config.mutexGroup then
+					mutexGroupCheck[config.mutexGroup] = mutexGroupCheck[config.mutexGroup] or {}
 
-				table.insert(mutexGroupCheck[config.mutexGroup], compName)
+					table.insert(mutexGroupCheck[config.mutexGroup], compName)
+				end
+
+				local sortValue = config.sort or math.huge
+
+				table.insert(sortedComponents, {
+					compName = compName,
+					transform = checkTransform,
+					sort = sortValue
+				})
 			end
-
-			local sortValue = config.sort or math.huge
-
-			table.insert(sortedComponents, {
-				compName = compName,
-				transform = checkTransform,
-				sort = sortValue
-			})
 		elseif checkTransform ~= nil then
 			resetZone[compName] = nil
 		end
 	end
 
-	if LoggerManager.checkLogger(LoggerConst.ERROR) and mutexGroupCheck then
+	if LoggerManager.checkLogger(LoggerConst.WARN) then
 		for _, compNames in pairs(mutexGroupCheck) do
-			if #compNames >= 2 and not isExpectedNpcCombatMutex(compNames) then
+			if #compNames >= 2 and not isExpectedCombatPair(compNames) then
 				local mutexGroupStr = table.concat(compNames, ", ")
 
-				logger:error("%s-topLogo 存在互斥组件, [%s]", self.entity.actorId, mutexGroupStr)
+				logger:warn("%s-topLogo 存在互斥组件, [%s]", self.entity.actorId, mutexGroupStr)
 			end
 		end
 	end

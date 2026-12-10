@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\FishingCaptureConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\FishingCaptureConst.lua
 
 local FISHING_CAPTURE_CONFIG_DATA = require("Data.fishing_capture_config_data")
 local FishingCaptureConst = {}
@@ -23,23 +23,23 @@ FishingCaptureConst.SeasonCubeState = {
 	Insufficient = 0
 }
 FishingCaptureConst.Phase = {
-	SETTLE = 5,
 	CAPTURE = 4,
 	TRANSITION = 3,
 	BATTLE = 2,
-	READY = 1
+	READY = 1,
+	SETTLE = 5
 }
 FishingCaptureConst.EntranceType = {
 	Final = 2,
 	Weekly = 1
 }
 FishingCaptureConst.SettleReason = {
-	PLAYER_DEAD = 6,
 	DISCONNECT = 5,
 	PLAYER_QUIT = 4,
 	BOSS_ESCAPE = 3,
 	TIMEOUT = 2,
-	CAPTURE_SUCCESS = 1
+	CAPTURE_SUCCESS = 1,
+	PLAYER_DEAD = 6
 }
 FishingCaptureConst.TICKET_ITEM_ID = 1018
 FishingCaptureConst.TICKET_SHOP_ITEM_ID = 360005
@@ -50,9 +50,9 @@ FishingCaptureConst.SFX_CUBE_MADE = "SFX_FC_CUBE_MADE"
 FishingCaptureConst.SFX_CONTRACT_SHOW = "SFX_FC_CONTRACT_SHOW"
 FishingCaptureConst.SFX_CONTRACT_STAY = "SFX_FC_CONTRACT_STAY"
 FishingCaptureConst.SFX_CONTRACT_DOWN = "SFX_FC_CONTRACT_DOWN"
-FishingCaptureConst.SFX_CAPTURE_SUCCESS = "SFX_UI_BossCatch_CaptureSuccess"
+FishingCaptureConst.SFX_CAPTURE_SUCCESS = "SFX_UI_BossCatch_lrilySuccess"
+FishingCaptureConst.SFX_RETURN_REVEAL = "SFX_UI_Activit_LegendaryAniimoReturn"
 FishingCaptureConst.BGM_CUBE_BUILD_UI = "BGM_UI_BuildTheCube_Irily"
-FishingCaptureConst.BGM_CONTRACT_END = "BGM_Operations_Catch_Irily_02"
 FishingCaptureConst.BLACK_FOG_SCREEN_EFFECT_KEY = "Eff_Env_Sceneobject_BossCatch_BlackFog_Screen"
 FishingCaptureConst.IRIS_ITEM_ID = 1017
 FishingCaptureConst.WINDKISS_COMMISSION_LETTER = 1027
@@ -61,6 +61,10 @@ FishingCaptureConst.CubeType = {
 	SEASON = 2
 }
 FishingCaptureConst.SOURCE = {
+	EVENT_SHOP = 1005,
+	MEDAL_SHOP = 5000,
+	FADED_RAINBOW = 20040,
+	CLUE_TRACKING = 10050,
 	ANIIMO_RESEARCH = 2006,
 	SILVER_BADGE = 2028,
 	LEYLINE_TREE_NOURISHMENT = 5101,
@@ -68,11 +72,7 @@ FishingCaptureConst.SOURCE = {
 	BOSS_FIRST_CLEAR = 9005,
 	GATHERING = 2007,
 	JOURNEY_QUESTS = 10058,
-	MAIN_STORY = 2009,
-	EVENT_SHOP = 1005,
-	MEDAL_SHOP = 5000,
-	FADED_RAINBOW = 20040,
-	CLUE_TRACKING = 10050
+	MAIN_STORY = 2009
 }
 FishingCaptureConst.CUBE_REWARD_COUNT = 1
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_63004907.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_63004907.lua
 
 return {
 	schema = 1,
@@ -29,6 +29,8 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -41,9 +43,10 @@ return {
 					resetAllActions = true,
 					blockEvent = true,
 					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						bubble = true,
+						alert = true,
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -55,10 +58,7 @@ return {
 						multiPlayer = true,
 						combat = true,
 						chat = true,
-						callFriends = true,
-						bubble = true,
-						alert = true,
-						actionState = true
+						callFriends = true
 					}
 				}
 			},
@@ -135,29 +135,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
+							outTangent = 1,
+							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
-							inTangent = 0,
+							time = 0,
 							value = 0,
-							time = 0
+							inTangent = 0
 						},
 						{
+							outTangent = 0,
+							inWeight = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
-							inTangent = 1,
+							time = 1,
 							value = 1,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -204,11 +203,11 @@ return {
 				}
 			},
 			fields = {
+				playAniType = 1,
+				isLooping = false,
 				entityType = 0,
 				templateId = 401,
 				processingTime = 4.667,
-				playAniType = 1,
-				isLooping = false,
 				aniStateList = {
 					"Story_TouchHigh_Start",
 					"Story_TouchHigh_Loop",
@@ -262,14 +261,14 @@ return {
 				}
 			},
 			fields = {
+				cameraId = 90882373,
+				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 200,
-				fStop = 4,
-				cameraId = 90882373,
-				visualizeDOF = false
+				fStop = 4
 			},
 			flowIn = {
 				In = 0

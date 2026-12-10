@@ -1,255 +1,255 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIAreaData.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\AIAbility\\AIAreaData.lua
 
 local AIAreaData = {
 	PetFollowSpeedUpArea = {
-		movementStrategyType = "SpeedUp",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "SpeedUp",
 		areaDataList = {
 			{
-				minDist = 2,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 2
 			},
 			{
-				minDist = 2,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 2
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	PetFollowSlowDownArea = {
-		movementStrategyType = "SlowDown",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "SlowDown",
 		areaDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	PetFollowCameraNormalArea = {
-		movementStrategyType = "FaceCameraSameMove",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "FaceCameraSameMove",
 		areaDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 30,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -30,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	PetFollowCameraChangeSpeedArea = {
-		movementStrategyType = "FaceCameraChangeSpeedMove",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "FaceCameraChangeSpeedMove",
 		areaDataList = {
 			{
-				minDist = 2,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 30,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 2
 			},
 			{
-				minDist = 2,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -30,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 2
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	PetFollowNormalArea = {
-		movementStrategyType = "Normal",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "Normal",
 		areaDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -20,
-				maxDist = 4.5
+				maxDist = 4.5,
+				minDist = 0.5
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	PetFollowMoveAwayArea = {
-		movementStrategyType = "MoveAway",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "MoveAway",
 		areaDataList = {
 			{
-				minDist = 1.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 20,
-				maxDist = 4
+				maxDist = 4,
+				minDist = 1.5
 			},
 			{
-				minDist = 1.5,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -20,
-				maxDist = 4
+				maxDist = 4,
+				minDist = 1.5
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	},
 	NPCFollowNormalArea = {
-		movementStrategyType = "Normal",
 		areaSelectStrategyType = "FollowSelect",
+		movementStrategyType = "Normal",
 		areaDataList = {
 			{
-				minDist = 1,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 50,
-				maxDist = 2.5
+				maxDist = 2.5,
+				minDist = 1
 			},
 			{
-				minDist = 1,
 				simpleNum = 4,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -50,
-				maxDist = 2.5
+				maxDist = 2.5,
+				minDist = 1
 			}
 		},
 		backupPosDataList = {
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = 0,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			},
 			{
-				minDist = 0.5,
 				simpleNum = 1,
 				areaDataType = "RelativeFocusPos",
 				targetAngle = -180,
-				maxDist = 1.5
+				maxDist = 1.5,
+				minDist = 0.5
 			}
 		}
 	}

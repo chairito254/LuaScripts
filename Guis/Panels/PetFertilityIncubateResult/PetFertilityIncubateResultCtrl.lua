@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubateResult\\PetFertilityIncubateResultCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetFertilityIncubateResult\\PetFertilityIncubateResultCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetFertilityIncubateResultCtrl")
 local MessageName = require("Const.MessageName")
@@ -42,13 +42,19 @@ function PetFertilityIncubateResultCtrl:addListener()
 		pg.game.soulEggEvolution:playPetDetail(curPage == 0)
 	end
 
-	function self.view.btnHaveitUButton.luaClick()
+	local claimButton = self.view.btnHaveitUButton
+
+	function claimButton.luaClick()
 		if self._closeCallBack then
 			self._closeCallBack()
 		end
 
 		self:dismiss()
 	end
+
+	self:bindHotKeyPerform("Common/Space", function()
+		return not claimButton:TryOnClickSimpleSimulate()
+	end, claimButton.gameObject)
 
 	function self.view.btnFertilityUButton.luaClick()
 		if self._closeCallBack then
@@ -115,6 +121,7 @@ end
 
 function PetFertilityIncubateResultCtrl:init()
 	self.view.rootUComponent:TryChangePage("State", 0)
+	ClientTextUtils.setText(self.view.btnHaveitUButton.title, pg.getGameString("CONSOLE_BAR_CONFIRM"))
 
 	self.view.careerIcon.url = self._petInfo.petFunctionIcon
 

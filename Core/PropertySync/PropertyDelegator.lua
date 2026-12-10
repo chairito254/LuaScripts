@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\PropertyDelegator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\PropertyDelegator.lua
 
 local class = require("Core.Framework.Class")
 local PropertyDelegator = class.Class("PropertyDelegator")

@@ -1,44 +1,44 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164009.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPlayer\\PBT_BotPlayer_Combat_164009.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPlayer_Combat_164009 = {
 	behavior = {
-		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_164009",
 		useForRoute = false,
-		version = 158,
+		name = "CombatUnit/NPC/BotPlayer/PBT_BotPlayer_Combat_164009",
 		agenttype = "BotPlayerAgent",
+		version = 158,
 		properties = {},
 		pars = {
 			{
 				name = "tCurrentPet",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tCurrentPetHpPercent",
-				value = "0",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tSwitchPetId",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tTargetSkillId",
-				value = "0",
 				const = 0,
-				type = "int"
+				type = "int",
+				value = "0"
 			},
 			{
 				name = "tCurrentEp",
-				value = "0",
 				const = 0,
-				type = "float"
+				type = "float",
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -1900,9 +1900,9 @@ local PBT_BotPlayer_Combat_164009 = {
 																		attachments = {
 																			{
 																				effector = false,
-																				precondition = true,
 																				transition = false,
 																				id = "155",
+																				precondition = true,
 																				class = "Precondition",
 																				properties = {
 																					{
@@ -1973,9 +1973,9 @@ local PBT_BotPlayer_Combat_164009 = {
 															attachments = {
 																{
 																	effector = false,
-																	precondition = true,
 																	transition = false,
 																	id = "155",
+																	precondition = true,
 																	class = "Precondition",
 																	properties = {
 																		{

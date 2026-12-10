@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Avatar\\AvatarSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Avatar\\AvatarSystem.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -24,8 +24,8 @@ local AppearanceFacePresetUtils = require("Common.Utils.AppearanceFacePresetUtil
 local AvatarSystem = Class.LightClass("AvatarSystem", SystemBase)
 
 AvatarSystem.BODY = {
-	GIRL = 11,
-	BOY = 21
+	BOY = 21,
+	GIRL = 11
 }
 AvatarSystem.TEMPLATE_ID = {
 	[AvatarSystem.BODY.GIRL] = 3,

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientTempPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientTempPlayer.lua
 
 local class = require("Core.Framework.Class")
 local IDManager = require("Core.Common.IDManager")
@@ -225,7 +225,7 @@ function ClientTempPlayer:refreshModel(configData, extraData)
 		local other = pawn:getEModelComponent(Const.COMPONENT_INDEX_MODEL)
 
 		if NotNil(other) then
-			self.eModel:SeizeModel(Const.COMPONENT_INDEX_MODEL, other)
+			self.eModel:SeizeModel(Const.COMPONENT_INDEX_MODEL, other, false)
 		end
 	end
 end

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91341909.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91341909.lua
 
 return {
-	schema = 1,
 	startNodeId = 2,
 	dialogueId = 91341909,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -39,12 +39,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = false,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					applyStateConflict = false,
 					pauseNearbyMonsterAI = false,
 					enhanceAmbientIntensity = false,
@@ -53,13 +47,13 @@ return {
 					blockEvent = false,
 					modeType = 1,
 					blockCameraZoom = false,
+					hideTopLogo = true,
+					hideMarkShare = false,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					toplogoComList = {
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -69,7 +63,13 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						battleRoom = true
+						battleRoom = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -142,9 +142,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
-				reset = false,
-				setRotation = true
+				setRotation = true,
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -184,16 +183,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				speedVInput = 0.85,
+				playableStateVInput = "Skill_Inhale",
 				staticIdVInput = 91338620,
-				playableStateVInput = "Skill_Inhale"
+				speedVInput = 0.85
 			},
 			fields = {
+				templateId = 990028,
 				processingTime = 2.75,
 				playAniType = 1,
 				isLooping = false,
-				entityType = 2,
-				templateId = 990028
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -219,10 +218,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				moveModeVInput = 1,
-				moveTypeVInput = 2,
-				staticIdVInput = 91338620,
 				faceMoveDirectionVInput = false,
+				staticIdVInput = 91338620,
+				moveTypeVInput = 2,
+				moveModeVInput = 1,
 				targetEulerAngleVInput = {
 					0,
 					33.617,
@@ -235,29 +234,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
-							time = 0,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							inTangent = 0,
-							value = 0
+							outTangent = 1,
+							outWeight = 0,
+							weightedMode = 0,
+							value = 0,
+							inWeight = 0,
+							time = 0
 						},
 						{
-							time = 1,
-							weightedMode = 0,
-							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							inTangent = 1,
-							value = 1
+							outTangent = 0,
+							outWeight = 0,
+							weightedMode = 0,
+							value = 1,
+							inWeight = 0,
+							time = 1
 						}
 					}
 				}
@@ -269,8 +267,8 @@ return {
 		{
 			kind = 15,
 			inputs = {
-				lookAtEntityStaticIdVInput = 91338640,
-				staticIdVInput = 91338624
+				staticIdVInput = 91338624,
+				lookAtEntityStaticIdVInput = 91338640
 			},
 			flowIn = {
 				In = 0
@@ -288,15 +286,15 @@ return {
 			kind = 5,
 			inputs = {
 				staticIdVInput = 91338624,
-				playStartLoopEndVInput = true,
-				playableStateVInput = "Squat_Start"
+				playableStateVInput = "Squat_Start",
+				playStartLoopEndVInput = true
 			},
 			fields = {
+				templateId = 303,
 				processingTime = 1.7,
 				playAniType = 1,
 				isLooping = false,
 				entityType = 0,
-				templateId = 303,
 				aniStateList = {
 					"Squat_Start",
 					"Squat_Loop",
@@ -319,6 +317,7 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
 				npcId = 990018,
 				matchAudioDuration = true,
 				duration = 2,
@@ -327,8 +326,11 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -398,9 +400,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
-				reset = false,
-				setRotation = true
+				setRotation = true,
+				setPosition = true
 			},
 			flowIn = {
 				In = 0

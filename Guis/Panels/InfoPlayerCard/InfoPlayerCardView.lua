@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InfoPlayerCard\\InfoPlayerCardView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -37,11 +37,16 @@ function InfoPlayerCardView:findObjects()
 	self.togetherUWidget = self.infoPlayerPanelObjectReference:GetRefValue("togetherUWidget")
 	self.hongGatherUButton = self.infoPlayerPanelObjectReference:GetRefValue("hongGatherUButton")
 	self.newbieUButton = self.infoPlayerPanelObjectReference:GetRefValue("newbieUButton")
+	self.sparkGatherUButton = self.infoPlayerPanelObjectReference:GetRefValue("sparkGatherUButton")
 
 	local hongGatherObjectReference = self.hongGatherUButton:GetComponent("ObjectReference")
 
 	self.hongGatherTxtNameUSDFText = hongGatherObjectReference:GetRefValue("txtNameUSDFText")
 	self.listBadgeUList = self.infoPlayerPanelObjectReference:GetRefValue("listBadgeUList")
+
+	local sparkGatherObjectReference = self.sparkGatherUButton:GetComponent("ObjectReference")
+
+	self.sparkGatherUSDFText = sparkGatherObjectReference:GetRefValue("txtNameUSDFText")
 end
 
 return InfoPlayerCardView

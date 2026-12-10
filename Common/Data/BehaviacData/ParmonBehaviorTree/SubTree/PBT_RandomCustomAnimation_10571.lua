@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10571.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10571.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RandomCustomAnimation_10571 = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_10571",
 		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_10571",
 		version = 8,
 		useForRoute = false,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "SelectorProbability",
+			id = "2",
 			properties = {
 				{
 					UntilSuccessOrEnd = false
@@ -23,8 +23,8 @@ local PBT_RandomCustomAnimation_10571 = {
 			children = {
 				{
 					node = {
-						id = "4",
 						class = "DecoratorWeight",
+						id = "4",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -39,15 +39,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "27",
 									class = "Sequence",
+									id = "27",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "26",
 												class = "Action",
+												id = "26",
 												properties = {
 													{
 														Method = {
@@ -81,8 +81,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "3",
 												class = "Action",
+												id = "3",
 												properties = {
 													{
 														Method = {
@@ -131,8 +131,8 @@ local PBT_RandomCustomAnimation_10571 = {
 				},
 				{
 					node = {
-						id = "6",
 						class = "DecoratorWeight",
+						id = "6",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -147,15 +147,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "29",
 									class = "Sequence",
+									id = "29",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "28",
 												class = "Action",
+												id = "28",
 												properties = {
 													{
 														Method = {
@@ -189,8 +189,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "5",
 												class = "Action",
+												id = "5",
 												properties = {
 													{
 														Method = {
@@ -239,8 +239,8 @@ local PBT_RandomCustomAnimation_10571 = {
 				},
 				{
 					node = {
-						id = "19",
 						class = "DecoratorWeight",
+						id = "19",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -255,15 +255,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "31",
 									class = "Sequence",
+									id = "31",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "30",
 												class = "Action",
+												id = "30",
 												properties = {
 													{
 														Method = {
@@ -297,8 +297,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "18",
 												class = "Action",
+												id = "18",
 												properties = {
 													{
 														Method = {
@@ -347,8 +347,8 @@ local PBT_RandomCustomAnimation_10571 = {
 				},
 				{
 					node = {
-						id = "21",
 						class = "DecoratorWeight",
+						id = "21",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -363,15 +363,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "33",
 									class = "Sequence",
+									id = "33",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "32",
 												class = "Action",
+												id = "32",
 												properties = {
 													{
 														Method = {
@@ -405,8 +405,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "20",
 												class = "Action",
+												id = "20",
 												properties = {
 													{
 														Method = {
@@ -455,8 +455,8 @@ local PBT_RandomCustomAnimation_10571 = {
 				},
 				{
 					node = {
-						id = "22",
 						class = "DecoratorWeight",
+						id = "22",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -471,15 +471,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "34",
 									class = "Sequence",
+									id = "34",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "35",
 												class = "Action",
+												id = "35",
 												properties = {
 													{
 														Method = {
@@ -513,8 +513,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "23",
 												class = "Action",
+												id = "23",
 												properties = {
 													{
 														Method = {
@@ -563,8 +563,8 @@ local PBT_RandomCustomAnimation_10571 = {
 				},
 				{
 					node = {
-						id = "24",
 						class = "DecoratorWeight",
+						id = "24",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -579,15 +579,15 @@ local PBT_RandomCustomAnimation_10571 = {
 						children = {
 							{
 								node = {
-									id = "36",
 									class = "Sequence",
+									id = "36",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "37",
 												class = "Action",
+												id = "37",
 												properties = {
 													{
 														Method = {
@@ -621,8 +621,8 @@ local PBT_RandomCustomAnimation_10571 = {
 										},
 										{
 											node = {
-												id = "25",
 												class = "Action",
+												id = "25",
 												properties = {
 													{
 														Method = {

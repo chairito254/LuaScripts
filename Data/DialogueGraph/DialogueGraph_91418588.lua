@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91418588.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91418588.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91418588,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -51,8 +51,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6516201,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -60,6 +60,12 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 5120102,
@@ -67,9 +73,7 @@ return {
 				duration = 4.5,
 				disableCamera = false,
 				chatType = 6,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -86,8 +90,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				disablePresetLookAtVInput = true,
 				dialogueIdVInput = 6516202,
+				disablePresetLookAtVInput = true,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -95,6 +99,12 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -102,9 +112,7 @@ return {
 				duration = 3.25,
 				disableCamera = false,
 				chatType = 6,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -219,12 +227,12 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				fovBlendOutFuncVInput = "Linear",
+				cancelSetPlayerCamShoulderVInput = true,
 				cancelModifyYawSpeedRatioVInput = true,
 				cancelModifyPitchSpeedRatioVInput = true,
 				cancelFocusToTargetVInput = true,
-				cancelBlendFovVInput = true,
-				fovBlendOutFuncVInput = "Linear",
-				cancelSetPlayerCamShoulderVInput = true
+				cancelBlendFovVInput = true
 			},
 			flowIn = {
 				In = 0

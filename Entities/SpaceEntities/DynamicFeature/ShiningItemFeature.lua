@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\ShiningItemFeature.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\DynamicFeature\\ShiningItemFeature.lua
 
 local Class = require("Core.Framework.Class")
 local iFeature = require("Entities.SpaceEntities.DynamicFeature.iFeature")
@@ -6,7 +6,7 @@ local SysConfigData = require("Data.sys_config_data")
 local LuaTimeline = require("GameApp.Timeline.LuaTimeline")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ShiningItemFeature = Class.LiteClass("ShiningItemFeature", iFeature)
 
 function ShiningItemFeature:ctor()

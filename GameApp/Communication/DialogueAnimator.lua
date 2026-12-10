@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueAnimator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Communication\\DialogueAnimator.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -132,7 +132,7 @@ function M:__faceToTargetAndCrouch(selfEnt, target)
 	return targetRotation
 end
 
-function M:__faceToTargetNpc(targetNpcEntity, callback, dialogueGraphId, cameraPreset, endState)
+function M:__faceToTargetNpc(targetNpcEntity, callback, dialogueGraphId, nodeId, cameraPreset, endState)
 	cameraPreset = cameraPreset or DialogueConst.CAMERA_MODE.FREEDOM
 	self.cameraPresetType = cameraPreset
 
@@ -142,12 +142,7 @@ function M:__faceToTargetNpc(targetNpcEntity, callback, dialogueGraphId, cameraP
 		local needTurn = cameraPreset ~= DialogueConst.CAMERA_MODE.IMMERSIVE
 		local targetPos = self:preCalculateTargetPos(pg.pawn, targetNpcEntity)
 
-		pg.me:serverMsg("RPC_CS_ForbidPositionCheck", {
-			0,
-			dialogueGraphId or 0,
-			targetPos,
-			targetNpcEntity.staticId or 0
-		})
+		pg.me:ReqSetDialoguePresetPosition(dialogueGraphId, nodeId, targetNpcEntity.id, targetPos)
 
 		local npcTargetRotation = self:__faceToTarget(targetNpcEntity, pg.pawn, false, needTurn)
 		local playerTargetRotation = self:__facePlayerToTargetNpc(targetNpcEntity, cameraPreset, needTurn)
@@ -446,7 +441,9 @@ function M:turnToRotation(targetNpcEntity, rotation, needHideInteract)
 	local npcTurnTime = AnimationUtils.getAnimationTurnTime(targetNpcEntity, rotation)
 
 	if npcTurnTime and npcTurnTime < 0.01 then
-		targetNpcEntity:faceToRotation(rotation)
+		if targetNpcEntity.faceToRotation ~= nil then
+			targetNpcEntity:faceToRotation(rotation)
+		end
 
 		targetNpcEntity.isInInteractTurnAnim = true
 
@@ -461,7 +458,9 @@ function M:turnToRotation(targetNpcEntity, rotation, needHideInteract)
 		return
 	end
 
-	targetNpcEntity:turnToRotation(rotation)
+	if targetNpcEntity.turnToRotation ~= nil then
+		targetNpcEntity:turnToRotation(rotation)
+	end
 
 	if targetNpcEntity.startInteractTurnTimer ~= nil then
 		if needHideInteract then

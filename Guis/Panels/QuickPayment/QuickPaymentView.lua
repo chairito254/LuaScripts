@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuickPayment\\QuickPaymentView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuickPayment\\QuickPaymentView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("QuickPaymentView")
 local Class = require("Core.Framework.Class")

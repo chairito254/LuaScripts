@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\StateClassify.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\StateClassify.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local log = LoggerManager.getLogger("StateClassify")
@@ -59,6 +59,7 @@ local STATE_CLASS = {
 	CLOUD_ST = C(GROUP_CHAR),
 	SPECIAL_RIDE_BOSS_ST = C(GROUP_CHAR),
 	RIDING_ST = C(GROUP_CHAR),
+	PHY_FROZEN_ST = C(GROUP_CHAR),
 	SKILL_ST = C(GROUP_MASK),
 	ATTACK_ST = C(GROUP_MASK),
 	HIT_ST = C(GROUP_MASK),
@@ -91,6 +92,7 @@ local STATE_CLASS = {
 	NEAR_DEAD_ST = C(GROUP_LIFE),
 	FORCE_DISPLACEMENT_ST = S(),
 	FORCE_DISPLACEMENT_NOT_BLOCK_INPUT_ST = S(),
+	TRAIN_FOLLOW_ST = S(),
 	SKILL_AIM_ST = S(),
 	IN_BALL_ST = S(),
 	LEVEL_INTERACT_ST = S(),
@@ -109,6 +111,7 @@ local STATE_CLASS = {
 	PLAY_SLOT_MACHINE_ST = S(),
 	EXTRA_TEMP_PET_ST = S(),
 	PET_PROTECTED_ST = S(),
+	TIME_FROZEN_ST = S(),
 	NOT_SUMMON_ST = S(),
 	GM_OBSERVE_ST = S(),
 	FALLEN_AID_ST = S(),
@@ -167,6 +170,8 @@ local STATE_CLASS = {
 	REPAIR_GEAR_ST = S(),
 	SHAPE_SHIFT_ST = S(),
 	COMBAT_ST = S(),
+	TAKE_ST = R(),
+	BE_TAKE_ST = R(),
 	REPORTER_ST = R(),
 	BURROW_ST = R(),
 	BREAK_RECOVER_ST = R(),
@@ -185,6 +190,7 @@ local STATE_CLASS = {
 	EGG_BE_CARRIED_ST = R(),
 	PLAY_ANIMATION_SCRIPT = R(),
 	AFK_ST = R(),
+	GENDER_SWITCH_ST = R(),
 	SOCIAL_ANIM_ST = R(),
 	SPACE_FOLLOW_ST = R(),
 	PAINT_AREA_CAM_ST = R(),

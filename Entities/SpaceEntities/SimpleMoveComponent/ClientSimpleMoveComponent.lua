@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SimpleMoveComponent\\ClientSimpleMoveComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\SimpleMoveComponent\\ClientSimpleMoveComponent.lua
 
 local class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -8,7 +8,7 @@ local ClientConst = require("Const.ClientConst")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local TablePool = require("Common.Container.TablePool")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local AIUtils = require("Common.Utils.AIUtils")
 local LoggerConst = require("Core.Log.LoggerConst")
 local LoggerManager = require("Core.Log.LoggerManager").getLogger("ClientSimpleMoveComponent")

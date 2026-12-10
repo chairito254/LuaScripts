@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformConnectivityService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformConnectivityService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -12,10 +12,10 @@ local PlatformConnectivityService = {}
 PlatformConnectivityService.MAX_RETRY = 5
 PlatformConnectivityService.RETRY_DELAY = 2
 PlatformConnectivityService.state = {
+	initialized = false,
 	retryCount = 0,
 	tipShown = false,
-	callbackRegistered = false,
-	initialized = false
+	callbackRegistered = false
 }
 
 function PlatformConnectivityService.isConnectivityHealthy(hint)

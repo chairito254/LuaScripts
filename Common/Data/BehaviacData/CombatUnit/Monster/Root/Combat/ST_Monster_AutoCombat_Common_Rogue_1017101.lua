@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_1017101.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Common_Rogue_1017101.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Common_Rogue_1017101 = {
 	behavior = {
+		useForRoute = false,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Common_Rogue_1017101",
 		agenttype = "PuppetAgent",
 		version = 92,
-		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0",
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0",
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
-				value = "0",
+				const = 0,
 				type = "float",
-				const = 0
+				value = "0",
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0",
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0",
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
-				value = "0",
+				const = 0,
 				type = "int",
-				const = 0
+				value = "0",
+				name = "tWeight_Group_Angry"
 			}
 		},
 		attachments = {},

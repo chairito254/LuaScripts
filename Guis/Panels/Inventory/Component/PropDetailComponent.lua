@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\PropDetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Inventory\\Component\\PropDetailComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
@@ -22,12 +22,16 @@ local PetConfigData = require("Data.pet_config_data")
 local ItemData = require("Data.item_data")
 local ItemEffectData = require("Data.item_effect_data")
 local PetShinyModel = require("Guis.Panels.PetShiny.PetShinyModel")
+local MusicianMusicInstrumentData = require("Data.musician_music_instrument_data")
 local ItemTTLUtils = require("Common.Utils.ItemTTLUtils")
 local PetFormChangeData = require("Data.pet_form_change_data")
 local LimitData = require("Data.limit_data")
 local PetCharacterData = require("Data.pet_character_data")
 local layer = require("Common.Const.PhysicsLayerConst")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
+local SysConfigData = require("Data.sys_config_data")
+local SceneData = require("Data.scene_data")
+local SocialConst = require("Common.Const.SocialConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local PropDetailComponent = Class.LightClass("PropDetailComponent", UIComponent)
 
@@ -55,8 +59,9 @@ function PropDetailComponent:onHide()
 	UIComponent.onHide(self)
 	self:stopUseButtonCdTimer()
 
-	self.useButtonCdShowing = false
+	self.useButtonCdSecond = nil
 
+	self.view.numCost:SetActive(false)
 	self.view.layoutBoxUse:SetActive(false)
 	self.view.btnUse1:SetActive(false)
 end
@@ -110,22 +115,30 @@ function PropDetailComponent:refreshItemInfo()
 	LuaUIUtils.renderItemInfo(self.container, self.itemInfoParam)
 end
 
-function PropDetailComponent:refreshNumCost(effectData)
-	local costText = ""
-	local showCost = false
+function PropDetailComponent:refreshUseInfoText(effectData, cooldownSeconds)
+	local parts = {}
 
 	if effectData and effectData.needItem and #effectData.needItem == 1 then
 		local needItem = effectData.needItem[1]
 		local itemId, itemCount = needItem[1], needItem[2]
 
 		if itemId and itemCount then
-			costText = LuaUIUtils.getItemCountConsumeShowNoColorText(itemId, itemCount)
-			showCost = true
+			parts[#parts + 1] = LuaUIUtils.getItemCountConsumeShowNoColorText(itemId, itemCount)
 		end
 	end
 
-	self.view.numCost:SetActive(showCost)
-	ClientTextUtils.setText(self.view.numCost, costText)
+	if cooldownSeconds then
+		parts[#parts + 1] = "<style=Nml_D><sprite name=\"UI_ComIcon_Time_Mini\" tint=1> " .. ClientTextUtils.getLocalizationCountDown(cooldownSeconds) .. "</style>"
+	end
+
+	local text = table.concat(parts, "  ")
+
+	if cooldownSeconds and self.cdUseButton == self.view.btnUse2 then
+		text = "<align=right>" .. text .. "</align>"
+	end
+
+	self.view.numCost:SetActive(#parts > 0)
+	ClientTextUtils.setText(self.view.numCost, text)
 end
 
 function PropDetailComponent:openItemCompositePopup()
@@ -150,9 +163,9 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 
 		self:stopUseButtonCdTimer()
 
-		self.useButtonCdShowing = false
+		self.useButtonCdSecond = nil
 
-		self:refreshNumCost(nil)
+		self:refreshUseInfoText(nil)
 		LuaUIUtils.refreshItemInfoContainer(self.container, function(content)
 			content:TryChangePage("isEmpty", 1)
 		end)
@@ -185,9 +198,6 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	local hideUseButton = ItemTTLUtils.shouldHideUseButton(ttlState, ttlChangeItem)
 	local hideCompoundButton = ItemTTLUtils.shouldHideCompoundButton(ttlState, ttlChangeItem)
 	local effectData = ItemEffectData[itemId]
-
-	self:refreshNumCost(effectData)
-
 	local showBtnUse = false
 
 	if effectData == nil then
@@ -201,7 +211,7 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 			useTxt = ballBtnState.text
 		elseif effectData.buttonTxt ~= nil then
 			useTxt = pg.getLocalizationText(effectData.buttonTxt)
-		elseif effectData.canUseAll == 1 and effectData.sType ~= ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST then
+		elseif effectData.canUseAll == 1 and effectData.sType ~= ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST and effectData.sType ~= ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST_CONDITION then
 			useTxt = pg.getGameString("INVENTORY_USE_ALL")
 		else
 			useTxt = pg.getGameString("USE")
@@ -287,7 +297,7 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	local visualInteractable = true
 
 	if isSocialItem then
-		visualInteractable = not pg.me:isInTeam() and (pg.me.space.sceneId == ClientConst.SCENE_MAIN_SINGLE_WORLD or Utils.isSpacePhase(pg.me.space.sceneId) == ClientConst.SCENE_MAIN_SINGLE_WORLD)
+		visualInteractable = not pg.me:isInTeam() and ItemUtils.canUseHornInScene(pg.me.space.sceneId)
 	elseif isChangeFormItem then
 		local petInfos = PetManagementDataHelper.getGroupInfoById(PetManagementDataHelper.getSelectGroupId())
 		local curPetInfo = petInfos[1]
@@ -305,11 +315,8 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	local isDirectUse = showBtnUse and not isBall and (not effectData or effectData.sType ~= ItemConst.USEITEM_TYPE_VIEWABLE)
 
 	self.cdUseButton = isDirectUse and (showLayoutBox and self.view.btnUse2 or self.view.btnUse1) or nil
-	self.useButtonCdSecond = nil
-	self.useButtonCdShowing = false
 
-	self:stopUseButtonCdTimer()
-	self:refreshUseButtonCd()
+	self:refreshUseButtonCd(true)
 
 	local isLock = false
 
@@ -318,8 +325,8 @@ function PropDetailComponent:showPropDetails(propData, fromSlot)
 	end
 
 	self.itemInfoParam = {
-		fromParamCount = true,
 		skipFoldHotkey = true,
+		fromParamCount = true,
 		itemId = itemId,
 		itemCount = propData.count,
 		invId = propData.invId,
@@ -363,8 +370,8 @@ function PropDetailComponent:getCatchBallBtnState()
 
 	if isFull then
 		return {
-			visualInteractable = false,
 			typePage = 0,
+			visualInteractable = false,
 			text = pg.getGameString("INVENTORY_CATCHBALL_FULL")
 		}
 	end
@@ -461,7 +468,7 @@ function PropDetailComponent:onClickUseBtn()
 		return
 	end
 
-	if self.ctrl:isItemCooling(itemId) then
+	if self.ctrl and self.ctrl:isItemCooling(itemId) then
 		pg.global.showBubbleMessageRaw(self.ctrl:getItemCdToastText())
 
 		return
@@ -536,15 +543,17 @@ function PropDetailComponent:onClickUseBtn()
 		pg.global.ui:open(UIConst.UI_ID_EXCHANGE_ITEM, {
 			propData = self.propData
 		})
-	elseif effectData.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE or effectData.sType == ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT or effectData.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_LABEL or effectData.sType == ItemConst.USEITEM_TYPE_MODIFY_PET_LABEL or effectData.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE then
+	elseif effectData.sType == ItemConst.USEITEM_TYPE_PROPERTY_ENHANCE or effectData.sType == ItemConst.USEITEM_TYPE_PET_RECOMMEND_ENHANCE or effectData.sType == ItemConst.USEITEM_TYPE_RANDOM_TO_TALENT or effectData.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_LABEL or effectData.sType == ItemConst.USEITEM_TYPE_MODIFY_PET_LABEL or effectData.sType == ItemConst.USEITEM_TYPE_CHANGE_PET_SIZE_TYPE then
 		pg.global.ui:open(UIConst.UI_ID_INVENTORY_PET_PROP_USE, {
 			propData = self.propData,
 			sType = effectData.sType
 		})
-	elseif effectData.sType == ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST then
+	elseif effectData.sType == ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST or effectData.sType == ItemConst.USEITEM_TYPE_MULTI_CHOOSE_CHEST_CONDITION then
 		pg.global.ui:open(UIConst.UI_ID_MULTI_CHOOSE_CHEST, {
 			itemId = itemId
 		})
+	elseif effectData.sType == ItemConst.USEITEM_TYPE_SPAWN_INSTRUMENT then
+		self:tryPlaceInstrument(itemId, effectData)
 	elseif effectData.sType == ItemConst.USEITEM_TYPE_SPAWN_ENVOBJ then
 		local ret, hitInfo = pg.global.physicsMgr:GetSpawnEnvHit()
 
@@ -558,9 +567,61 @@ function PropDetailComponent:onClickUseBtn()
 			pos = hitInfo.point,
 			normal = hitInfo.normal
 		})
+	elseif effectData.sType == ItemConst.USEITEM_TYPE_GENDER_TRANSITION then
+		local sceneData = SceneData[pg.me.space.sceneId]
+		local sceneType = sceneData and sceneData.type
+
+		if not table.contains(SysConfigData.BODY_SWITCH_SCENE_TYPE, sceneType) then
+			pg.global.ui.commonUseConfirm:open({
+				muteCheckEnough = true,
+				hideCurrency = true,
+				type = 4,
+				title = pg.getGameString("HINT"),
+				tipTop = pg.getGameString("GENDER_TRANSITION_SCENE_TELEPORT_DESC"),
+				data = {},
+				confirmCb = function()
+					if not pg.me or pg.me.destroyed then
+						return
+					end
+
+					self.ctrl:closePanel()
+					ClientUtils.playTeleportDissolveEffectAndTeleport(SocialConst.ARK_SCENE_ID)
+				end
+			})
+
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_GENDER_TRANSITION)
 	else
 		self:useItemInner(itemId, effectData)
 	end
+end
+
+function PropDetailComponent:tryPlaceInstrument(itemId, effectData)
+	if pg.me and pg.me:isInCombat() then
+		return
+	end
+
+	local instrumentId = effectData.params and effectData.params[1]
+	local instrumentData = MusicianMusicInstrumentData[instrumentId]
+	local placement = pg.game.instrumentPlacement
+
+	if not instrumentId or not instrumentData or not placement then
+		return
+	end
+
+	local started = placement:beginPlace(itemId, self.propData.invIdx, self.propData.index, instrumentId)
+
+	if not started then
+		return
+	end
+
+	self.ctrl:closePanel()
+	pg.global.ui:close(UIConst.UI_ID_FUNC_MENU)
+	pg.global.ui:open(UIConst.UI_ID_MUSIC_MAIN, {
+		openPage = "musicalInstruments"
+	})
 end
 
 function PropDetailComponent:tryUsePropertyItem(itemId)
@@ -787,7 +848,7 @@ end
 
 function PropDetailComponent:useItem(itemId, invId, genId, num, clientArgs)
 	if Utils.itemId2CastItemId(itemId) then
-		self.view.closeBtn.luaClick()
+		self.ctrl:closePanel()
 		pg.global.ui:close(UIConst.UI_ID_FUNC_MENU)
 
 		local player = pg.me
@@ -846,9 +907,6 @@ function PropDetailComponent:applyCatchBallBtnState()
 
 	self.view.btnUse1.visualInteractable = state.visualInteractable
 	self.view.btnUse2.visualInteractable = state.visualInteractable
-	self.useButtonVisualInteractable = state.visualInteractable
-
-	self:refreshUseButtonCd()
 end
 
 function PropDetailComponent:stopUseButtonCdTimer()
@@ -865,52 +923,25 @@ function PropDetailComponent:stopUseButtonCdTimer()
 	end
 end
 
-function PropDetailComponent:restoreUseButtonFromCd()
-	local button = self.cdUseButton
-
-	if NotNil(button) then
-		local interactable = self.useButtonVisualInteractable
-
-		if interactable == nil then
-			interactable = true
-		end
-
-		ClientTextUtils.setText(button.title, self.useButtonTitle or pg.getGameString("USE"))
-
-		button.visualInteractable = interactable
-	end
-
-	self.useButtonCdShowing = false
-	self.useButtonCdSecond = nil
-end
-
-function PropDetailComponent:refreshUseButtonCd()
+function PropDetailComponent:refreshUseButtonCd(forceRefresh)
 	local itemId = self.propData and self.propData.itemId
 	local button = self.cdUseButton
+	local remain = NotNil(button) and self.ctrl:getItemCdRemain(itemId) or 0
+	local seconds = remain > 0 and math.max(1, math.floor(remain)) or nil
 
-	if IsNil(button) or not self.ctrl:isItemCooling(itemId) then
-		if self.useButtonCdShowing then
-			self:restoreUseButtonFromCd()
-		end
-
-		self:stopUseButtonCdTimer()
-
-		return
-	end
-
-	local remain = self.ctrl:getItemCdRemain(itemId)
-	local seconds = math.max(1, math.floor(remain))
-
-	if self.useButtonCdSecond ~= seconds then
+	if forceRefresh or self.useButtonCdSecond ~= seconds then
 		self.useButtonCdSecond = seconds
 
-		ClientTextUtils.setText(button.title, (self.useButtonTitle or pg.getGameString("USE")) .. "(" .. seconds .. ")")
+		self:refreshUseInfoText(ItemEffectData[itemId], seconds)
+
+		if NotNil(button) then
+			button.visualInteractable = seconds == nil and self.useButtonVisualInteractable ~= false
+		end
 	end
 
-	button.visualInteractable = false
-	self.useButtonCdShowing = true
-
-	if not self.useButtonCdTimer then
+	if not seconds then
+		self:stopUseButtonCdTimer()
+	elseif not self.useButtonCdTimer then
 		self.useButtonCdTimer = self:startTimer(function()
 			if not self.ctrl or self.ctrl._destroyed then
 				self:stopUseButtonCdTimer()

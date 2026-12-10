@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\RunAfterProgramStart.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\RunAfterProgramStart.lua
 
 local RunAfterProgramStart = {}
 
@@ -30,7 +30,10 @@ function RunAfterProgramStart.run(isReload)
 
 		MonitorServiceHelper.init()
 	elseif pg.component == "client" then
-		-- block empty
+		local GmToolUtils = require("Utils.GmToolUtils")
+		local GmConsoleVariableRegistry = require("Utils.GmConsoleVariableRegistry")
+
+		GmConsoleVariableRegistry.start(GmToolUtils)
 	end
 end
 

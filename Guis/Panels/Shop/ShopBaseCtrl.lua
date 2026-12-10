@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopBaseCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopBaseCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -19,6 +19,12 @@ local RechargeUtils = require("GameApp.Recharge.RechargeUtils")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ShopBaseCtrl = Class.LightClass("ShopBaseCtrl", UICtrl)
+
+function ShopBaseCtrl:initCtrl(uiConfig, uid, adapter)
+	UICtrl.initCtrl(self, setmetatable({}, {
+		__index = uiConfig
+	}), uid, adapter)
+end
 
 function ShopBaseCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
@@ -44,8 +50,13 @@ function ShopBaseCtrl:_rebuildShopContext(info)
 		self.shopClassCfg = nil
 	end
 
-	if self.view.backgroundUImage and self.shopClassCfg and not string.isNilOrEmpty(self.shopClassCfg.bgRes) then
-		self.view.backgroundUImage.url = self.shopClassCfg.bgRes
+	local bgRes = self.shopClassCfg and self.shopClassCfg.bgRes
+	local hasCustomBg = not string.isNilOrEmpty(bgRes)
+
+	self.view.uIPrefabShopPanelUComponent:TryChangePage("BgType", hasCustomBg and 1 or 0)
+
+	if hasCustomBg and self.view.backgroundUImage then
+		self.view.backgroundUImage.url = bgRes
 	end
 end
 
@@ -63,6 +74,14 @@ function ShopBaseCtrl:checkCanOpen(showNotice, info)
 	return true
 end
 
+function ShopBaseCtrl:getShopBgm(info)
+	local bgm = self.shopClassCfg and self.shopClassCfg.shopBgm
+
+	if not string.isNilOrEmpty(bgm) then
+		return bgm
+	end
+end
+
 function ShopBaseCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
@@ -71,6 +90,14 @@ function ShopBaseCtrl:onOpen(info)
 	if newShopId ~= nil and newShopId ~= self.shopId then
 		self:_rebuildShopContext(info)
 		self:Init()
+	end
+
+	local previousBgm = self.uiConfig.bgm
+
+	self.uiConfig.bgm = self:getShopBgm(info)
+
+	if self.uiConfig.bgm ~= previousBgm and self:checkUIVisible() then
+		self.adapter:refreshUIBgm()
 	end
 
 	if info and info.onFishingCaptureShopOpened then
@@ -96,7 +123,7 @@ function ShopBaseCtrl:navigateTo(tabId, groupId, commodityId)
 	if tabId and not self.isRogue then
 		local shopTags = self.shopBuyComponent.shopTags
 
-		if not self.model:containsShopTag(shopTags or {}, tabId) or not self.model:isShopTagOpen(tabId) then
+		if not self.model:containsShopTag(shopTags or {}, tabId) and not self.model:isShopRefreshPending(tabId) or not self.model:isShopTagOpen(tabId) then
 			pg.global.ui.tips:showTextTip(pg.getGameString("FUNCTION_NOT_OPEN"))
 
 			return
@@ -229,11 +256,7 @@ function ShopBaseCtrl:onShopBuyItemsCallback(data, shopEventCfg)
 end
 
 function ShopBaseCtrl:onItemConditionConvertChanged()
-	local shopBuyComponent = self.shopBuyComponent
-
-	if shopBuyComponent and shopBuyComponent.curShopTagType then
-		self:refreshVisibleShopList()
-	end
+	self:refreshVisibleShopList()
 end
 
 function ShopBaseCtrl:onMoneyChanged(data)
@@ -399,13 +422,13 @@ function ShopBaseCtrl:onShopTagSelected(shopTagType)
 end
 
 function ShopBaseCtrl:refreshVisibleShopList()
-	if not self.shopBuyComponent or not self.shopBuyComponent.curShopTagType then
+	if not self.shopBuyComponent or not self.shopBuyComponent.candidateShopTags then
 		return
 	end
 
 	local shopBuyComponent = self.shopBuyComponent
 
-	shopBuyComponent:onRefreshBuyShopList(shopBuyComponent.curShopTagType, shopBuyComponent.curShopItemId, shopBuyComponent.paginationId)
+	shopBuyComponent:refreshVisibleShopTabs()
 	shopBuyComponent:refreshCurrentBuyShopItemDetail(false)
 end
 

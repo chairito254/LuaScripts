@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\InteractGestureUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\InteractGestureUIComponent.lua
 
 local AppearanceOptionComponent = require("Guis.Panels.AppearanceV2.Component.Common.AppearanceOptionComponent")
 local AppearanceData = require("Data.appearance_data")
@@ -161,12 +161,15 @@ function InteractGestureUIComponent:findObjects()
 	self.listTabUList = objectReference:GetRefValue("listTabUList")
 	self.scrollHotKeyContent = objectReference:GetRefValue("scrollHotKeyContent")
 	self.scrollTextUSDFText = objectReference:GetRefValue("scrollTextUSDFText")
-	self.tipNameUSDFText = objectReference:GetRefValue("tipNameUSDFText")
-	self.tipDescTextPlus = objectReference:GetRefValue("tipDescTextPlus")
-	self.tipGoUButton = objectReference:GetRefValue("tipGoUButton")
-	self.tipGoUSDFText = objectReference:GetRefValue("tipGoUSDFText")
-	self.tipGoHotKeyContent = objectReference:GetRefValue("tipGoHotKeyContent")
 	self.tipUComponent = objectReference:GetRefValue("tipUComponent")
+
+	local tipsReference = self.tipUComponent:GetComponent("ObjectReference")
+
+	self.tipNameUSDFText = tipsReference:GetRefValue("tipNameUSDFText")
+	self.tipDescTextPlus = tipsReference:GetRefValue("tipDescTextPlus")
+	self.tipGoUButton = tipsReference:GetRefValue("tipGoUButton")
+	self.tipGoUSDFText = tipsReference:GetRefValue("tipGoUSDFText")
+	self.tipGoHotKeyContent = tipsReference:GetRefValue("tipGoHotKeyContent")
 	self.btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	self.keyLeftHotKeyContent = objectReference:GetRefValue("keyLeftHotKeyContent")
 	self.keyRightHotKeyContent = objectReference:GetRefValue("keyRightHotKeyContent")
@@ -177,6 +180,9 @@ function InteractGestureUIComponent:findObjects()
 	self.textSuitEmptyUSDFText = objectReference:GetRefValue("textSuitEmptyUSDFText")
 	self.listPoseUList = objectReference:GetRefValue("listPoseUList")
 	self.vXWidgetUWidget = objectReference:GetRefValue("vXWidgetUWidget")
+	self.cutUWidget = objectReference:GetRefValue("cutUWidget")
+	self.btnUpUButton = objectReference:GetRefValue("btnUpUButton")
+	self.btnDownUButton = objectReference:GetRefValue("btnDownUButton")
 end
 
 function InteractGestureUIComponent:initView()
@@ -200,6 +206,18 @@ function InteractGestureUIComponent:initView()
 	end, self.gameObject, "Hud/InteractScroll")
 
 	scrollBind.priority = 60000
+
+	function self.btnUpUButton.luaClick()
+		local delta = -1
+
+		self:handleSwitchGesturePage(delta)
+	end
+
+	function self.btnDownUButton.luaClick()
+		local delta = 1
+
+		self:handleSwitchGesturePage(delta)
+	end
 
 	function self.btnCloseUButton.luaClick()
 		self:closeEmoticonPanel()
@@ -293,9 +311,12 @@ function InteractGestureUIComponent:initView()
 end
 
 function InteractGestureUIComponent:renderInteractGestureButton(button, index, data)
+	local bindName = "gestureActionSlot"
+
 	button.navForceNonInteractable = data.isEmpty == true
 
-	button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, data.isEmpty == true)
+	button:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, false)
+	button:SetActiveFastest(true)
 
 	if data.itemId and ItemData[data.itemId] then
 		button:TryChangePage("Quality", ItemData[data.itemId].quality or 0)
@@ -313,15 +334,23 @@ function InteractGestureUIComponent:renderInteractGestureButton(button, index, d
 		button.luaUnhover = nil
 		button.luaNavFocused = nil
 
+		button:ClearRedDot()
+
+		local binding = KeyBindingPro.GetKeyBindingByName(button.gameObject, bindName)
+
+		if binding then
+			binding.actionPath = ""
+		end
+
 		local objectReference = button:GetComponent("ObjectReference")
 
+		objectReference:GetRefValue("packUpUWidget").gameObject:SetActiveEx(false)
 		objectReference:GetRefValue("propsUImage").gameObject:SetActiveEx(false)
 
 		objectReference:GetRefValue("costItemUImage").url = ""
 
 		return
 	else
-		button:SetActiveFastest(true)
 		button:TryChangePage("Empty", 0)
 
 		button.interactable = true
@@ -416,7 +445,7 @@ function InteractGestureUIComponent:renderInteractGestureButton(button, index, d
 		button.luaClick()
 
 		return false
-	end, button.gameObject, actionPath)
+	end, button.gameObject, bindName)
 
 	actionBind.priority = 60000
 
@@ -438,7 +467,7 @@ function InteractGestureUIComponent:renderInteractGestureButton(button, index, d
 			local sourceData = ItemSourceData[sourceId]
 
 			ClientTextUtils.setText(self.tipGoUSDFText, pg.getLocalizationText(sourceData.buttonTxt))
-			self.tipGoUButton.gameObject:SetActiveEx(true)
+			self.tipUComponent:TryChangePage("Condition", 0)
 			self.tipGoUButton:TryChangePage("Gain", 0)
 			self.tipGoHotKeyContent:SetHotKeyPaths("Hud/InteractGestureGo")
 
@@ -448,7 +477,7 @@ function InteractGestureUIComponent:renderInteractGestureButton(button, index, d
 
 			self:bindHotKeyPerform("Hud/InteractGestureGo", self.tipGoUButton.luaClick, self.tipGoUButton.gameObject, "Hud/InteractGestureGo")
 		else
-			self.tipGoUButton.gameObject:SetActiveEx(false)
+			self.tipUComponent:TryChangePage("Condition", 1)
 		end
 
 		self.tipUComponent.gameObject:SetActiveEx(not pg.game.input:isUsingGamepad())
@@ -456,6 +485,10 @@ function InteractGestureUIComponent:renderInteractGestureButton(button, index, d
 
 	function button.luaUnhover()
 		self.tipUComponent.gameObject:SetActiveEx(false)
+	end
+
+	if button.isPointerInside then
+		button.luaHover()
 	end
 
 	function button.luaNavFocused()
@@ -500,36 +533,44 @@ end
 function InteractGestureUIComponent:refreshGestureDataList(offset)
 	self:handleTabChanged()
 
-	local ret = {}
-	local hasGestureData = false
 	local gestureDataGroup = self.gestureDatas[self.curInteractAction] and self.gestureDatas[self.curInteractAction].actions or {}
 	local gestureMaxNumber = self:getGestureMaxNumber()
+	local isMobile = pg.global.ui:runPlatformByMobile()
 
-	if pg.global.ui:runPlatformByMobile() then
+	self.listUList.EnableDrag = isMobile
+	self.listPoseUList.EnableDrag = isMobile
+
+	local pageCount = isMobile and 1 or math.max(1, math.ceil(#gestureDataGroup / gestureMaxNumber))
+	local _, module = self.uWidget:TryGetCurrentPage("Module")
+
+	self.cutUWidget.gameObject:SetActiveEx(module == 2 and pageCount > 1)
+
+	if pageCount == 1 and offset ~= 0 then
+		return
+	end
+
+	local ret = {}
+
+	if isMobile then
 		for i, data in ipairs(gestureDataGroup) do
 			ret[i] = data
 		end
 
 		self:setGestureList(ret)
 	else
+		offset = offset % pageCount
+
 		for i = offset * gestureMaxNumber + 1, offset * gestureMaxNumber + gestureMaxNumber do
-			if gestureDataGroup[i] then
-				hasGestureData = true
-				ret[#ret + 1] = gestureDataGroup[i]
-			else
-				ret[#ret + 1] = {
-					isEmpty = true
-				}
-			end
+			ret[#ret + 1] = gestureDataGroup[i] or {
+				isEmpty = true
+			}
 		end
 
-		if hasGestureData or offset == 0 then
-			self:setGestureList(ret)
+		self:setGestureList(ret)
 
-			self.gestureDataOffset = offset
+		self.gestureDataOffset = offset
 
-			ClientTextUtils.setText(self.scrollTextUSDFText, offset + 1)
-		end
+		ClientTextUtils.setText(self.scrollTextUSDFText, offset + 1)
 	end
 end
 
@@ -700,7 +741,7 @@ function InteractGestureUIComponent:onSuitFormClicked()
 		local realAbilityId = pawn:getRealCastAbilityId(skillId)
 		local ability = pawn:getRawAbility(realAbilityId)
 
-		if ability and ability.cdEndTime and ability.cdEndTime > pawn:getGameTime() then
+		if ability and ability.cdEndTime and ability.cdEndTime > pawn:getAbilityCdTime() then
 			pg.game.controller:showUseSkillFailedMsg(skillId, false, AbilityConst.ABILITY_CAST_FAILED_IN_CD)
 
 			return false

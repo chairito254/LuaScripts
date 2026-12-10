@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRogueBookComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRogueBookComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -93,6 +93,10 @@ function ClientPlayerRogueBookComponent:getGroupAll(bookId)
 end
 
 function ClientPlayerRogueBookComponent:isBuffUnlock(buffId)
+	if not RogueBookBuffData[buffId] then
+		return true
+	end
+
 	if self.rogueBookBuffMap[buffId] == nil then
 		return false
 	end
@@ -101,6 +105,10 @@ function ClientPlayerRogueBookComponent:isBuffUnlock(buffId)
 end
 
 function ClientPlayerRogueBookComponent:isBuffRewardGot(buffId)
+	if not RogueBookBuffData[buffId] then
+		return true
+	end
+
 	if self.rogueBookBuffMap[buffId] == nil then
 		return false
 	end
@@ -109,8 +117,8 @@ function ClientPlayerRogueBookComponent:isBuffRewardGot(buffId)
 end
 
 function ClientPlayerRogueBookComponent:checkCanGetReward()
-	for _, val in pairs(self.rogueBookBuffMap) do
-		if val == RogueBookStatus.REWARD_PENDING then
+	for buffId, val in pairs(self.rogueBookBuffMap) do
+		if val == RogueBookStatus.REWARD_PENDING and RogueBookBuffData[buffId] then
 			return true
 		end
 	end
@@ -119,7 +127,7 @@ function ClientPlayerRogueBookComponent:checkCanGetReward()
 end
 
 function ClientPlayerRogueBookComponent:checkCanGetRewardBuff(buffId)
-	if self.rogueBookBuffMap[buffId] == nil then
+	if not RogueBookBuffData[buffId] then
 		return false
 	end
 
@@ -127,6 +135,10 @@ function ClientPlayerRogueBookComponent:checkCanGetRewardBuff(buffId)
 end
 
 function ClientPlayerRogueBookComponent:isEventUnlock(eventType, eventIndex)
+	if not self:hasRogueBookEventConfig(eventType, eventIndex) then
+		return true
+	end
+
 	local eventMap = self.rogueBookEventMap or {}
 	local eventTypeMap = eventMap[eventType] or eventMap[tostring(eventType)]
 	local state = eventTypeMap and (eventTypeMap[eventIndex] or eventTypeMap[tostring(eventIndex)])
@@ -139,6 +151,10 @@ function ClientPlayerRogueBookComponent:isEventUnlock(eventType, eventIndex)
 end
 
 function ClientPlayerRogueBookComponent:isEventRewardGot(eventType, eventIndex)
+	if not self:hasRogueBookEventConfig(eventType, eventIndex) then
+		return true
+	end
+
 	local eventMap = self.rogueBookEventMap or {}
 	local eventTypeMap = eventMap[eventType] or eventMap[tostring(eventType)]
 	local state = eventTypeMap and (eventTypeMap[eventIndex] or eventTypeMap[tostring(eventIndex)])
@@ -152,11 +168,9 @@ end
 
 function ClientPlayerRogueBookComponent:checkEventBookCanGetReward()
 	for eventType, eventTypeMap in pairs(self.rogueBookEventMap or {}) do
-		if tonumber(eventType) ~= 2 then
-			for _, val in pairs(eventTypeMap) do
-				if val == RogueBookStatus.REWARD_PENDING then
-					return true
-				end
+		for eventIndex, val in pairs(eventTypeMap) do
+			if val == RogueBookStatus.REWARD_PENDING and self:hasRogueBookEventConfig(eventType, eventIndex) then
+				return true
 			end
 		end
 	end
@@ -165,7 +179,7 @@ function ClientPlayerRogueBookComponent:checkEventBookCanGetReward()
 end
 
 function ClientPlayerRogueBookComponent:checkCanGetRewardEvent(eventType, eventIndex)
-	if tonumber(eventType) == 2 then
+	if not self:hasRogueBookEventConfig(eventType, eventIndex) then
 		return false
 	end
 
@@ -181,27 +195,47 @@ function ClientPlayerRogueBookComponent:checkCanGetRewardEvent(eventType, eventI
 end
 
 function ClientPlayerRogueBookComponent:isBossUnlock(buffSeries, index)
+	local seriesConfig = RogueBookBossData[buffSeries] or {}
+
+	if not seriesConfig[index] then
+		return true
+	end
+
 	local seriesMap = self.rogueBookBossMap and self.rogueBookBossMap[buffSeries]
 
 	return seriesMap ~= nil and seriesMap[index] ~= nil
 end
 
 function ClientPlayerRogueBookComponent:isBossRewardGot(buffSeries, index)
+	local seriesConfig = RogueBookBossData[buffSeries] or {}
+
+	if not seriesConfig[index] then
+		return true
+	end
+
 	local seriesMap = self.rogueBookBossMap and self.rogueBookBossMap[buffSeries]
 
 	return seriesMap ~= nil and seriesMap[index] == RogueBookStatus.REWARD_CLAIMED
 end
 
 function ClientPlayerRogueBookComponent:checkCanGetRewardBoss(buffSeries, index)
+	local seriesConfig = RogueBookBossData[buffSeries] or {}
+
+	if not seriesConfig[index] then
+		return false
+	end
+
 	local seriesMap = self.rogueBookBossMap and self.rogueBookBossMap[buffSeries]
 
 	return seriesMap ~= nil and seriesMap[index] == RogueBookStatus.REWARD_PENDING
 end
 
 function ClientPlayerRogueBookComponent:checkBossBookCanGetReward()
-	for _, seriesMap in pairs(self.rogueBookBossMap or {}) do
-		for _, status in pairs(seriesMap) do
-			if status == RogueBookStatus.REWARD_PENDING then
+	for buffSeries, seriesMap in pairs(self.rogueBookBossMap or {}) do
+		local seriesConfig = RogueBookBossData[buffSeries] or {}
+
+		for index, status in pairs(seriesMap) do
+			if status == RogueBookStatus.REWARD_PENDING and seriesConfig[index] then
 				return true
 			end
 		end
@@ -269,6 +303,19 @@ function ClientPlayerRogueBookComponent:getRogueBookUnlockCount()
 		totalCount = buffCount + eventCount + bossCount,
 		total = buffTotal + eventTotal + bossTotal
 	}
+end
+
+function ClientPlayerRogueBookComponent:hasRogueBookEventConfig(eventType, eventIndex)
+	eventType = tonumber(eventType)
+	eventIndex = tonumber(eventIndex)
+
+	for _, eventConfig in pairs(RogueBookEventData) do
+		if eventConfig.type == eventType and eventConfig.eventId == eventIndex then
+			return true
+		end
+	end
+
+	return false
 end
 
 return ClientPlayerRogueBookComponent

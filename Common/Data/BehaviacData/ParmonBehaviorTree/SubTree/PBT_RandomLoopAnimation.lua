@@ -1,49 +1,49 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomLoopAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomLoopAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RandomLoopAnimation = {
 	behavior = {
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_RandomLoopAnimation",
-		version = 6,
 		useForRoute = true,
+		version = 6,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "1:0",
-				name = "tWeightList",
 				type = "vector<float>",
+				name = "tWeightList",
+				value = "1:0",
 				const = {
 					0
 				}
 			},
 			{
-				value = "1:",
-				name = "tStateList",
 				type = "vector<string>",
+				name = "tStateList",
+				value = "1:",
 				const = {
 					""
 				}
 			},
 			{
-				value = "",
-				name = "tAnimState",
 				type = "string",
+				name = "tAnimState",
+				value = "",
 				const = ""
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Assignment",
 						id = "5",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -73,8 +73,8 @@ local PBT_RandomLoopAnimation = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "4",
+						class = "Action",
 						properties = {
 							{
 								Method = {

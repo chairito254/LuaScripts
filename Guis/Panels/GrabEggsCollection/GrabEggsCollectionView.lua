@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\GrabEggsCollectionView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollection\\GrabEggsCollectionView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsCollectionView")
 local Class = require("Core.Framework.Class")
@@ -11,12 +11,14 @@ function GrabEggsCollectionView:findObjects()
 	self.panel = objectReference:GetRefValue("panel")
 	self.btnBackUButton = objectReference:GetRefValue("btnBackUButton")
 	self.btnBackUButtonTxt = objectReference:GetRefValue("btnBackUButtonTxt")
+	self.tipButton = objectReference:GetRefValue("tipButton")
 	self.switchPanel = objectReference:GetRefValue("switchPanel")
 	self.preBtn = objectReference:GetRefValue("preBtn")
 	self.nextBtn = objectReference:GetRefValue("nextBtn")
 	self.switchTitle = objectReference:GetRefValue("switchTitle")
 	self.switchLineList = objectReference:GetRefValue("switchLineList")
 	self.seasonList = objectReference:GetRefValue("seasonList")
+	self.rewardBar = objectReference:GetRefValue("rewardBar")
 	self.panelRedDot = objectReference:GetRefValue("panelRedDot")
 	self.panelRedDot = objectReference:GetRefValue("panelRedDot")
 	self.popUp = objectReference:GetRefValue("popUp")

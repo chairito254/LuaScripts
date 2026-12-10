@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerRename\\PlayerRenameCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerRename\\PlayerRenameCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -171,10 +171,26 @@ function PlayerRenameCtrl:onBtnConfirm()
 			return
 		end
 
-		pg.me:sensitiveWordsCheck(self.newArgs, function(text)
+		local inputText = self.newArgs
+
+		if not ClientTextUtils.checkPlainTextInput(inputText) then
+			return
+		end
+
+		local args = self.argData
+
+		pg.me:sensitiveWordsCheck(inputText, function(text)
+			if self.argData ~= args or self:checkUIClosing() then
+				return
+			end
+
+			if text ~= inputText and not ClientTextUtils.checkPlainTextInput(text) then
+				return
+			end
+
 			self:close()
-			self.argData.confirmCallback(text)
-		end, nil, self.argData.sensitiveWordsCheckExtraInfo)
+			args.confirmCallback(text)
+		end, nil, args.sensitiveWordsCheckExtraInfo)
 	else
 		self:close()
 		self.argData.confirmCallback(self.newArgs)

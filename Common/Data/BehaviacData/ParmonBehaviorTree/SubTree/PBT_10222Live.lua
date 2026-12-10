@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10222Live.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_10222Live.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_10222Live = {
 	behavior = {
-		agenttype = "CombatAgent",
+		useForRoute = true,
 		name = "ParmonBehaviorTree/SubTree/PBT_10222Live",
 		version = 15,
-		useForRoute = true,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				value = "10",
+				const = 10,
 				name = "happyTimeOut",
-				type = "float",
-				const = 10
+				value = "10",
+				type = "float"
 			}
 		},
 		attachments = {},

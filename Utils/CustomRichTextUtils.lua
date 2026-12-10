@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\CustomRichTextUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\CustomRichTextUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -125,7 +125,51 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 		end
 	end
 
-	function resolver._getCalcDesc(calcData, format, isDecimal, calcDataLinkPayload)
+	local function snapshotKey(tableName, id, param, level)
+		return string.format("%s,%d,%s,%d", tableName, id, param, tableName == "timeline" and 1 or level)
+	end
+
+	local capture
+
+	function resolver.captureBuffDescValues(buff, buffDesc, getCalcValue)
+		local level = buff.buffData.level
+		local values, sourceAttributes
+
+		local function saveValue(key, data)
+			if not values then
+				values = {
+					level = level
+				}
+
+				local source = buff:getSrcEntity()
+
+				sourceAttributes = source and source.actorCombatAttribute
+			end
+
+			if sourceAttributes and values[key] == nil then
+				values[key] = getCalcValue(data, sourceAttributes)
+			end
+		end
+
+		local previous = capture
+
+		capture = {
+			level = level,
+			saveValue = saveValue
+		}
+
+		local ok, err = xpcall(getLocalizationText, debug.traceback, buffDesc)
+
+		capture = previous
+
+		if ok then
+			return values
+		end
+
+		return nil, err
+	end
+
+	function resolver._getCalcDesc(calcData, format, isDecimal, calcDataLinkPayload, snapshotValue)
 		if calcData.calcValue then
 			local result = math.abs(calcData.calcValue) or 0
 
@@ -144,16 +188,16 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 			local petInfo = resolver.customRichTextData.petInfo
 			local explictData = FormulaExplictData[calcData.formulaExplictId]
 			local value = 0
-			local attributeMap = petInfo and getPetAttributeMap(petInfo) or nil
+			local attributeMap = snapshotValue == nil and petInfo and getPetAttributeMap(petInfo)
 
-			if not petInfo or not attributeMap then
+			if snapshotValue ~= nil then
+				value = math.abs(snapshotValue)
+			elseif not attributeMap then
 				for i = 2, 6 do
-					local resultValue = calcData.formulaByPetCacheProp[i]
+					local base = calcData.formulaByPetCacheProp[i]
 
-					if type(resultValue) == "number" then
-						local minRate = explictData.minNum
-
-						value = math.abs(resultValue * minRate)
+					if type(base) == "number" then
+						value = math.abs(base * explictData.minNum)
 
 						break
 					end
@@ -222,10 +266,29 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 		local tableName = strArray[1]
 		local key = tonumber(strArray[2])
 		local paramName = strArray[3]
-		local level = resolver.customRichTextData[strArray[4]] or tonumber(strArray[4])
+		local levelToken = strArray[4]
+		local level = tonumber(levelToken)
+
+		if capture then
+			if levelToken == "level" then
+				level = capture.level
+			end
+		else
+			level = resolver.customRichTextData[levelToken] or level
+		end
+
+		local data = getCalcDataByArgs(tableName, key, paramName, level)
+
+		if capture then
+			if data and not data.calcValue and data.formulaByPetCacheProp and data.formulaExplictId then
+				capture.saveValue(snapshotKey(tableName, key, paramName, level), data)
+			end
+
+			return "1"
+		end
+
 		local format = strArray.Length >= 6 and strArray[5]
 		local isDecimal = strArray.Length >= 7 and strArray[6] == "1"
-		local data = getCalcDataByArgs(tableName, key, paramName, level)
 		local calcDataLinkPayload = string.format("calcDataLink_%s,%s,%s,%s", tableName, key, paramName, strArray[4])
 
 		if format then
@@ -240,7 +303,10 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 			return 0
 		end
 
-		return resolver._getCalcDesc(data, format, isDecimal, calcDataLinkPayload)
+		local values = resolver.customRichTextData.descCalcValues
+		local value = values and data.formulaByPetCacheProp and values[snapshotKey(tableName, key, paramName, level)]
+
+		return resolver._getCalcDesc(data, format, isDecimal, calcDataLinkPayload, value)
 	end
 
 	function resolver.getConfigData(strArray)
@@ -279,13 +345,40 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 		return string.format("source_%d", sourceName)
 	end
 
+	function resolver.getBuffCacheVal(strArray)
+		local ownerOrMaster = strArray[1]
+		local key = strArray[2]
+		local format = strArray.Length >= 4 and strArray[3]
+		local isDecimal = strArray.Length >= 5 and strArray[4] == "1"
+		local entity = resolver.customRichTextData.buffClickCacheEntity
+
+		if ownerOrMaster == "1" then
+			entity = entity and entity.getMasterEntity and entity:getMasterEntity()
+		end
+
+		local value = entity and entity.serverEntityCacheVal and entity.serverEntityCacheVal[key]
+
+		if value == nil and entity and entity.entityCacheVal then
+			value = entity.entityCacheVal[key]
+		end
+
+		if type(value) ~= "number" then
+			return "0"
+		end
+
+		return resolver._getCalcDesc({
+			calcValue = value
+		}, format, isDecimal)
+	end
+
 	local customRichTextMap = {
 		buffConfigData = function(strArray)
 			return BuffConfigData[tonumber(strArray[1])] and BuffConfigData[tonumber(strArray[1])][strArray[2]]
 		end,
 		calcData = resolver.getCalcData,
 		getConfigData = resolver.getConfigData,
-		petItemSource = resolver.petItemSource
+		petItemSource = resolver.petItemSource,
+		getBuffCacheVal = resolver.getBuffCacheVal
 	}
 
 	resolver.customRichTextData = {}
@@ -296,6 +389,11 @@ function CustomRichTextUtils.create(getLocalizationText, getFormatText, getPetAt
 		end
 
 		local typeName = strArray[0]
+
+		if capture and (typeName ~= "calcData" or strArray.Length < 5) then
+			return "1"
+		end
+
 		local fun = customRichTextMap[typeName]
 
 		if not fun and strict then

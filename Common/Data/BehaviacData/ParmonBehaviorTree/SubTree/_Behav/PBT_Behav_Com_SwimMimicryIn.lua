@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_SwimMimicryIn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_SwimMimicryIn.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_SwimMimicryIn = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_SwimMimicryIn",
 		version = 16,
+		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_SwimMimicryIn",
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "2",
 			class = "Sequence",
+			id = "2",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "7",
 						class = "Action",
+						id = "7",
 						properties = {
 							{
 								Method = {

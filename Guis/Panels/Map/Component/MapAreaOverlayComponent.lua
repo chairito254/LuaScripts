@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapAreaOverlayComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapAreaOverlayComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -10,10 +10,10 @@ local MapHelper = require("GameApp.Map.MapHelper")
 local MapAreaOverlayComponent = Class.LightClass("MapAreaOverlayComponent", UIComponent)
 
 MapAreaOverlayComponent.AreaState = {
+	UnKnown = 0,
 	Lock = 3,
 	High = 2,
-	Reach = 1,
-	UnKnown = 0
+	Reach = 1
 }
 
 function MapAreaOverlayComponent:onCtor(info)

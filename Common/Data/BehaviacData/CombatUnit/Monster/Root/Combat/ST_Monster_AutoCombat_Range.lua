@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Range.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Range.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Range = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Range",
-		version = 17,
 		useForRoute = false,
+		version = 17,
 		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Range",
 		properties = {},
 		pars = {
 			{
@@ -2499,11 +2499,11 @@ local ST_Monster_AutoCombat_Range = {
 																																							properties = {},
 																																							attachments = {
 																																								{
+																																									effector = false,
 																																									id = "135",
 																																									transition = false,
 																																									class = "Precondition",
 																																									precondition = true,
-																																									effector = false,
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2672,11 +2672,11 @@ local ST_Monster_AutoCombat_Range = {
 																																	properties = {},
 																																	attachments = {
 																																		{
+																																			effector = false,
 																																			id = "135",
 																																			transition = false,
 																																			class = "Precondition",
 																																			precondition = true,
-																																			effector = false,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"
@@ -2770,11 +2770,11 @@ local ST_Monster_AutoCombat_Range = {
 																																													properties = {},
 																																													attachments = {
 																																														{
+																																															effector = false,
 																																															id = "104",
 																																															transition = false,
 																																															class = "Precondition",
 																																															precondition = true,
-																																															effector = false,
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"
@@ -2880,11 +2880,11 @@ local ST_Monster_AutoCombat_Range = {
 																																													properties = {},
 																																													attachments = {
 																																														{
+																																															effector = false,
 																																															id = "109",
 																																															transition = false,
 																																															class = "Precondition",
 																																															precondition = true,
-																																															effector = false,
 																																															properties = {
 																																																{
 																																																	BinaryOperator = "And"

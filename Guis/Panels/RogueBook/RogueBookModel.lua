@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\RogueBookModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\RogueBookModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -26,7 +26,7 @@ end
 function RogueBookModel:getBuffSeries()
 	local buffSeries = {}
 
-	for i = 0, 6 do
+	for i = 0, #RandomBuffSeriesName do
 		buffSeries[#buffSeries + 1] = {
 			buffSeries = i,
 			cfg = RandomBuffSeriesName[i]

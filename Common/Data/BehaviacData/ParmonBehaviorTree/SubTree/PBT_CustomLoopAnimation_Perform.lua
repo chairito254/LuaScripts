@@ -1,74 +1,74 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomLoopAnimation_Perform.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CustomLoopAnimation_Perform.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CustomLoopAnimation_Perform = {
 	behavior = {
-		agenttype = "CombatAgent",
-		version = 10,
-		name = "ParmonBehaviorTree/SubTree/PBT_CustomLoopAnimation_Perform",
 		useForRoute = true,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_CustomLoopAnimation_Perform",
+		version = 10,
 		properties = {},
 		pars = {
 			{
+				type = "float",
 				value = "0",
-				name = "tWaitTime",
-				type = "float",
-				const = 0
+				const = 0,
+				name = "tWaitTime"
 			},
 			{
-				value = "",
-				name = "tEmojiBubbleKey",
 				type = "string",
-				const = ""
+				value = "",
+				const = "",
+				name = "tEmojiBubbleKey"
 			},
 			{
+				type = "float",
 				value = "5",
-				name = "tEmojiBubbleTimeout",
+				const = 5,
+				name = "tEmojiBubbleTimeout"
+			},
+			{
+				type = "string",
+				value = "",
+				const = "",
+				name = "tAnimationStartKey"
+			},
+			{
+				type = "string",
+				value = "",
+				const = "",
+				name = "tAnimationLoopKey"
+			},
+			{
+				type = "string",
+				value = "",
+				const = "",
+				name = "tAnimationEndKey"
+			},
+			{
 				type = "float",
-				const = 5
-			},
-			{
-				value = "",
-				name = "tAnimationStartKey",
-				type = "string",
-				const = ""
-			},
-			{
-				value = "",
-				name = "tAnimationLoopKey",
-				type = "string",
-				const = ""
-			},
-			{
-				value = "",
-				name = "tAnimationEndKey",
-				type = "string",
-				const = ""
-			},
-			{
 				value = "5",
-				name = "tAnimationTimeout",
-				type = "float",
-				const = 5
+				const = 5,
+				name = "tAnimationTimeout"
 			},
 			{
-				value = "",
-				name = "tTimelineTag",
 				type = "string",
-				const = ""
+				value = "",
+				const = "",
+				name = "tTimelineTag"
 			},
 			{
-				value = "false",
-				name = "tNeedLoop",
 				type = "bool",
-				const = false
+				value = "false",
+				const = false,
+				name = "tNeedLoop"
 			},
 			{
-				value = "false",
-				name = "tAnimationPlayOnce",
 				type = "bool",
-				const = false
+				value = "false",
+				const = false,
+				name = "tAnimationPlayOnce"
 			}
 		},
 		attachments = {},

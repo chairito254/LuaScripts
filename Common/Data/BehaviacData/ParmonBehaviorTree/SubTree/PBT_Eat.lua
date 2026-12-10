@@ -1,34 +1,34 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Eat.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Eat.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Eat = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Eat",
+		useForRoute = false,
 		version = 10,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "float",
-				const = 5,
 				value = "5",
-				name = "eatTimeOut"
+				name = "eatTimeOut",
+				type = "float",
+				const = 5
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {
 				{
+					class = "Effector",
 					transition = false,
 					effector = true,
 					precondition = false,
 					id = "5",
-					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -55,8 +55,8 @@ local PBT_Eat = {
 			children = {
 				{
 					node = {
-						id = "6",
 						class = "Action",
+						id = "6",
 						properties = {
 							{
 								Method = {
@@ -84,8 +84,8 @@ local PBT_Eat = {
 				},
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -119,8 +119,8 @@ local PBT_Eat = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Action",
+						id = "3",
 						properties = {
 							{
 								Method = {

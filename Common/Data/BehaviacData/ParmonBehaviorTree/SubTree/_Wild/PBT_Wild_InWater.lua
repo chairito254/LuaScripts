@@ -1,12 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\PBT_Wild_InWater.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\PBT_Wild_InWater.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_InWater = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Wild/PBT_Wild_InWater",
-		useForRoute = false,
 		version = 11,
+		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Wild/PBT_Wild_InWater",
 		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {},

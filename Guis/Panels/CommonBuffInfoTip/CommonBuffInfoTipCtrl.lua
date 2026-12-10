@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonBuffInfoTip\\CommonBuffInfoTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonBuffInfoTip\\CommonBuffInfoTipCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -12,10 +12,14 @@ local UICtrl = require("Guis.UICtrl")
 local CommonBuffInfoTipCtrl = Class.LightClass("CommonBuffInfoTipCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local BuffUIUtils = require("Utils.BuffUIUtils")
+local HomeCarBuffUIUtils = require("Utils.HomeCarBuffUIUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local UIConst = require("Const.UIConst")
 local SysConfigData = require("Data.sys_config_data")
+local HomelandConfigData = require("Data.homeland_config_data")
 local HomeSeasonBuffUIUtils = require("Utils.HomeSeasonBuffUIUtils")
+local Time = require("Core.Common.Time")
+local EMPTY_TABLE = require("Core.Common.EmptyTable")
 
 CommonBuffInfoTipCtrl.messages = {
 	[MessageName.BUFF_LAYER_CHANGE] = {
@@ -71,6 +75,10 @@ end
 function CommonBuffInfoTipCtrl:refreshBuffInfo()
 	local data = self.iData
 
+	if data.templateId == HomelandConfigData.addOnDisplayBuffId then
+		return self:refreshHomeCarBuffInfo(data)
+	end
+
 	if data.isHomeSeasonBuff then
 		return self:refreshHomeSeasonBuffInfo(data)
 	end
@@ -87,14 +95,24 @@ function CommonBuffInfoTipCtrl:refreshBuffInfo()
 	self.view.countDownUCountDown:Stop()
 
 	local templateId = data.templateId
-	local petInfo = data.petInfo
-	local buffInstance = data.buffInstance
+	local owner = data.ownerActorId and pg.getEntityByActorId(data.ownerActorId)
+	local level = data.level
+	local values
 
-	if buffInstance and buffInstance.owner and buffInstance.owner.actorId == data.ownerActorId and buffInstance.buffData and buffInstance.buffData.instanceId == data.instanceId then
-		local srcPet = AbilityUtils.getPet(buffInstance:getSrcEntity())
+	if data.instanceId then
+		local buff = owner and owner.actorBuff and owner.actorBuff:findBuff(data.instanceId)
 
-		petInfo = srcPet and srcPet.petInfo or buffInstance.owner.petInfo or petInfo
+		values = EMPTY_TABLE
+
+		if buff and buff.buffData and not buff.isDestroyed and buff.buffData.templateId == templateId then
+			values = buff.descCalcValues or EMPTY_TABLE
+			level = values.level or buff.buffData.level
+		end
 	end
+
+	local desc = ClientAbilityUtils.getBuffDesc(templateId, data.layer, level, data.petInfo, values, owner)
+
+	ClientTextUtils.setText(self.view.buffDetailUText, pg.getLocalizationText(desc))
 
 	if BuffUIUtils.checkIsElementBuff(templateId) then
 		self.view.rootCmp:TryChangePage("InfoState", 2)
@@ -110,7 +128,6 @@ function CommonBuffInfoTipCtrl:refreshBuffInfo()
 		end
 
 		ClientTextUtils.setText(self.view.buffNameUText, pg.getLocalizationText(ClientAbilityUtils.getBuffName(templateId)))
-		ClientTextUtils.setText(self.view.buffDetailUText, pg.getLocalizationText(ClientAbilityUtils.getBuffDesc(templateId, data.layer, data.level, petInfo)))
 
 		return
 	end
@@ -140,7 +157,36 @@ function CommonBuffInfoTipCtrl:refreshBuffInfo()
 	end
 
 	ClientTextUtils.setText(self.view.buffNameUText, pg.getLocalizationText(ClientAbilityUtils.getBuffName(templateId)))
-	ClientTextUtils.setText(self.view.buffDetailUText, pg.getLocalizationText(ClientAbilityUtils.getBuffDesc(templateId, data.layer, data.level, petInfo)))
+end
+
+function CommonBuffInfoTipCtrl:refreshHomeCarBuffInfo(data)
+	self.view.rootCmp:TryChangePage("InfoState", 1)
+	self.view.rootCmp:TryChangePage("BuffType", "None")
+	self.view.rootCmp:TryChangePage("Info", 1)
+	self.view.rootCmp:TryChangePage("source", 1)
+	ClientTextUtils.setText(self.view.buffNameUText, pg.getLocalizationText(ClientAbilityUtils.getBuffName(data.templateId)))
+	ClientTextUtils.setText(self.view.buffNumUText, "")
+	ClientTextUtils.setText(self.view.buffDetailUText, HomeCarBuffUIUtils.getCurrentGainEffectText())
+
+	self.view.iconUImage.url = data.icon
+
+	local curTime = Time.getSecond()
+	local endTime = pg.me.campAddOnEndTs
+	local countDownUCountDown = self.view.countDownUCountDown
+
+	countDownUCountDown.luaFinished = nil
+
+	countDownUCountDown:Stop()
+
+	function countDownUCountDown.luaFinished()
+		self:close()
+	end
+
+	if endTime == 0 or endTime < curTime then
+		self.view.rootCmp:TryChangePage("Info", 0)
+	else
+		LuaUIUtils.setCountDownTime(countDownUCountDown, endTime, UIConst.TimeType.Full)
+	end
 end
 
 function CommonBuffInfoTipCtrl:refreshHomeSeasonBuffInfo(data)

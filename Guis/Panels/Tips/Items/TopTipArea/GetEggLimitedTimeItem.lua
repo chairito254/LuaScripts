@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\GetEggLimitedTimeItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\GetEggLimitedTimeItem.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -222,14 +222,12 @@ function GetEggLimitedTimeItem:renderItem(item, data)
 
 	self.killNum = objectReference:GetRefValue("killNum")
 	self.maxKillnum = objectReference:GetRefValue("maxKillnum")
+	self.displayedKillNum = nil
+	self.displayedStageKillNum = nil
 	self.waveNumber = objectReference:GetRefValue("waveNumber")
 	self.processbar = objectReference:GetRefValue("processbar")
 
-	local cutLine = objectReference:GetRefValue("CutLine")
-
-	if IsNil(cutLine) and NotNil(self.processbar) then
-		cutLine = self.processbar.transform:Find("CutLine")
-	end
+	local cutLine = objectReference:GetRefValue("cutLineRectTransform")
 
 	LuaUIUtils.setUIVisible(cutLine, false)
 
@@ -238,6 +236,7 @@ function GetEggLimitedTimeItem:renderItem(item, data)
 	ClientTextUtils.setText(self.curRewardTxt, pg.getGameString("GRAB_EGG_NO_REWARD"))
 
 	self.curRewardIcon = objectReference:GetRefValue("curRewardIcon")
+	self.rewardIconRootUWidget = objectReference:GetRefValue("rewardIconRootUWidget")
 	self.curRewardNum = objectReference:GetRefValue("curRewardNum")
 
 	self.root:TryChangePage("Text", 0)
@@ -440,6 +439,22 @@ function GetEggLimitedTimeItem:refreshKill(totalKill)
 	self:rollKillTo(totalKill, getTargetStage(totalKill), NORMAL_ROLL_TIME)
 end
 
+function GetEggLimitedTimeItem:refreshKillNum(killNum)
+	if NotNil(self.killNum) and self.displayedKillNum ~= killNum then
+		ClientTextUtils.setText(self.killNum, tostring(killNum))
+
+		self.displayedKillNum = killNum
+	end
+end
+
+function GetEggLimitedTimeItem:refreshStageKillNum(stageKill)
+	if NotNil(self.maxKillnum) and self.displayedStageKillNum ~= stageKill then
+		ClientTextUtils.setText(self.maxKillnum, string.format("/%d", stageKill))
+
+		self.displayedStageKillNum = stageKill
+	end
+end
+
 function GetEggLimitedTimeItem:applyKillViewStatic(totalKill)
 	totalKill = totalKill or 0
 
@@ -450,13 +465,8 @@ function GetEggLimitedTimeItem:applyKillViewStatic(totalKill)
 	local targetStage = getTargetStage(totalKill)
 	local stageKill = getStageKillNum(targetStage)
 
-	if NotNil(self.killNum) then
-		ClientTextUtils.setText(self.killNum, tostring(totalKill))
-	end
-
-	if NotNil(self.maxKillnum) then
-		ClientTextUtils.setText(self.maxKillnum, string.format("/%d", stageKill))
-	end
+	self:refreshKillNum(totalKill)
+	self:refreshStageKillNum(stageKill)
 
 	if NotNil(self.processbar) then
 		self.processbar.value = stageKill > 0 and math.clamp(totalKill / stageKill, 0, 1) or 0
@@ -468,18 +478,14 @@ function GetEggLimitedTimeItem:rollKillTo(targetKill, barStage, duration, onComp
 
 	local stageKill = getStageKillNum(barStage)
 
-	if NotNil(self.maxKillnum) then
-		ClientTextUtils.setText(self.maxKillnum, string.format("/%d", stageKill))
-	end
+	self:refreshStageKillNum(stageKill)
 
 	local go = NotNil(self.processbar) and self.processbar.gameObject or nil
 
 	if go == nil then
 		self.shownKill = targetKill
 
-		if NotNil(self.killNum) then
-			ClientTextUtils.setText(self.killNum, tostring(targetKill))
-		end
+		self:refreshKillNum(targetKill)
 
 		if onComplete then
 			onComplete()
@@ -494,9 +500,7 @@ function GetEggLimitedTimeItem:rollKillTo(targetKill, barStage, duration, onComp
 	DoTweenAnimMgr.DoFloat(go, from, targetKill, LuaUIUtils.TweenId(KILL_ROLL_TWEEN_ID), duration, 0, KILL_ROLL_EASE, nil, function(value)
 		self.shownKill = value
 
-		if NotNil(self.killNum) then
-			ClientTextUtils.setText(self.killNum, tostring(math.floor(value + 0.5)))
-		end
+		self:refreshKillNum(math.floor(value + 0.5))
 
 		if NotNil(self.processbar) then
 			self.processbar.value = stageKill > 0 and math.clamp(value / stageKill, 0, 1) or 0
@@ -504,9 +508,7 @@ function GetEggLimitedTimeItem:rollKillTo(targetKill, barStage, duration, onComp
 	end, function()
 		self.shownKill = targetKill
 
-		if NotNil(self.killNum) then
-			ClientTextUtils.setText(self.killNum, tostring(targetKill))
-		end
+		self:refreshKillNum(targetKill)
 
 		if NotNil(self.processbar) then
 			self.processbar.value = stageKill > 0 and math.clamp(targetKill / stageKill, 0, 1) or 0
@@ -706,13 +708,8 @@ function GetEggLimitedTimeItem:applyRewardIcon(rewardIcon)
 	end
 
 	local hasRewardIcon = not string.isNilOrEmpty(rewardIcon)
-	local rewardIconWidget = self.curRewardIcon.transform.parent:GetComponent(typeof(CS.XGUI.UWidget))
 
-	if NotNil(rewardIconWidget) then
-		rewardIconWidget:SetActiveFastestAndMarkIgnoreLayout(hasRewardIcon)
-	else
-		self.curRewardIcon.transform.parent.gameObject:SetActiveEx(hasRewardIcon)
-	end
+	self.rewardIconRootUWidget:SetActiveFastestAndMarkIgnoreLayout(hasRewardIcon)
 
 	if not hasRewardIcon then
 		self.curRewardIcon.url = nil

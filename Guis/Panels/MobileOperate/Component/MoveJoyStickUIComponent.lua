@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MobileOperate\\Component\\MoveJoyStickUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MobileOperate\\Component\\MoveJoyStickUIComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
 local SysConfigData = require("Data.sys_config_data")
 local ClientConst = require("Const.ClientConst")
 local MessageName = require("Const.MessageName")
+local EventConst = require("Common.Const.EventConst")
 local JoyStickDragRelay = require("Guis.Helper.JoyStickDragRelay")
 local logger = require("Core.Log.LoggerManager").getLogger("MoveJoyStickUIComponent")
 local MoveJoyStickUIComponent = Class.LightClass("MoveJoyStickUIComponent", UIComponent)
@@ -34,8 +35,10 @@ function MoveJoyStickUIComponent:findObjects()
 end
 
 function MoveJoyStickUIComponent:initView()
+	self.joystick.checkArea.gameObject.layer = ClientConst.LayerDefine.LAYER_ULTIMATE_UI
+
 	function self.joystick.luaValueChanged(x, y, z)
-		pg.global.inputMgr:SetMoveAxis(x, y, z)
+		self:_onMoveAxisChanged(x, y, z)
 	end
 
 	self.joystick.longPressDragEnabled = true
@@ -49,6 +52,21 @@ function MoveJoyStickUIComponent:initView()
 	function self.cameraGestureGesture.luaEndDrag()
 		self:onCameraDragEnd()
 	end
+end
+
+function MoveJoyStickUIComponent:_onMoveAxisChanged(x, y, z)
+	self.moveX, self.moveY, self.moveZ = x, y, z
+
+	if pg.game and pg.game.input and pg.game.input.ballDriveInputEnabled then
+		pg.global.inputMgr:SetMoveAxis(0, 0, 0)
+		pg.global.eventEmitter:emit(EventConst.BALL_DRIVE_MOVE, x, y)
+	else
+		pg.game.input:setMoveAxis(x, y, z)
+	end
+end
+
+function MoveJoyStickUIComponent:onBallDriveInputChanged()
+	self:_onMoveAxisChanged(self.moveX or 0, self.moveY or 0, self.moveZ or 0)
 end
 
 function MoveJoyStickUIComponent:installDynamicJoystickInput()
@@ -339,9 +357,10 @@ function MoveJoyStickUIComponent:onDestroy()
 end
 
 function MoveJoyStickUIComponent:resetMoveInput()
-	pg.global.inputMgr:SetMoveAxis(0, 0, 0)
+	self:_onMoveAxisChanged(0, 0, 0)
 
 	if pg.game and pg.game.input then
+		pg.game.input:setMoveAxis(0, 0, 0)
 		pg.game.input:handleMoveEvent(0, 0, 0)
 	end
 end
@@ -356,6 +375,8 @@ function MoveJoyStickUIComponent:onAppFocusChanged(focus)
 	if focus then
 		return
 	end
+
+	self:resetMoveInput()
 
 	local cameraGesture = self.cameraGestureGesture
 

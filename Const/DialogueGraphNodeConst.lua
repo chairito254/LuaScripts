@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\DialogueGraphNodeConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Const\\DialogueGraphNodeConst.lua
 
 local DialogueGraphNodeConst = {
 	"DialogueGraphSectionNode",
@@ -88,7 +88,10 @@ local DialogueGraphNodeConst = {
 	"DialogueGraphMultiEntityCancelLookAtNode",
 	"DialogueGraphMultiEntityLookAtNode",
 	"DialogueGraphSetVariableNode",
-	"DialogueGraphDisableVegetationCullingNode"
+	"DialogueGraphDisableVegetationCullingNode",
+	"DialogueGraphEnterCustomDialogsetNode",
+	"DialogueGraphEnterCustomDialogsetCameraNode",
+	"DialogueGraphEntityPlayPresetNode"
 }
 
 for kindValue, nodeKind in ipairs(DialogueGraphNodeConst) do

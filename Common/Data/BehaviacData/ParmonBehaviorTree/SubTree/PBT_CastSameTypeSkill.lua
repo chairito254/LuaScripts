@@ -1,69 +1,69 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastSameTypeSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastSameTypeSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CastSameTypeSkill = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_CastSameTypeSkill",
 		version = 7,
 		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_CastSameTypeSkill",
 		properties = {},
 		pars = {
 			{
 				type = "float",
-				value = "0",
+				const = 0,
 				name = "tWaitTime",
-				const = 0
+				value = "0"
 			},
 			{
 				type = "int",
-				value = "0",
+				const = 0,
 				name = "tSkillId",
-				const = 0
+				value = "0"
 			},
 			{
 				type = "int",
-				value = "0",
+				const = 0,
 				name = "tSkillTargetActorId",
-				const = 0
+				value = "0"
 			},
 			{
 				type = "string",
-				value = "",
+				const = "",
 				name = "tEmojiBubbleKey",
-				const = ""
+				value = ""
 			},
 			{
 				type = "float",
-				value = "5",
+				const = 5,
 				name = "tEmojiBubbleTimeout",
-				const = 5
+				value = "5"
 			},
 			{
 				type = "bool",
-				value = "false",
+				const = false,
 				name = "tRaycastOpen",
-				const = false
+				value = "false"
 			},
 			{
 				type = "CastAbilitySourceType",
-				value = "Normal",
 				name = "tCastAbilitySource",
+				value = "Normal",
 				const = BaseEnum.CastAbilitySourceType.Normal
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -88,15 +88,15 @@ local PBT_CastSameTypeSkill = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "IfElse",
+						id = "3",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "4",
 									class = "Condition",
+									id = "4",
 									properties = {
 										{
 											Operator = "Equal"
@@ -118,8 +118,8 @@ local PBT_CastSameTypeSkill = {
 							},
 							{
 								node = {
-									id = "5",
 									class = "Assignment",
+									id = "5",
 									properties = {
 										{
 											CastRight = "false"
@@ -149,8 +149,8 @@ local PBT_CastSameTypeSkill = {
 							},
 							{
 								node = {
-									id = "6",
 									class = "Noop",
+									id = "6",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -161,8 +161,8 @@ local PBT_CastSameTypeSkill = {
 				},
 				{
 					node = {
-						id = "8",
 						class = "Action",
+						id = "8",
 						properties = {
 							{
 								Method = {
@@ -196,8 +196,8 @@ local PBT_CastSameTypeSkill = {
 				},
 				{
 					node = {
-						id = "7",
 						class = "Assignment",
+						id = "7",
 						properties = {
 							{
 								CastRight = "false"
@@ -224,8 +224,8 @@ local PBT_CastSameTypeSkill = {
 				},
 				{
 					node = {
-						id = "9",
 						class = "Action",
+						id = "9",
 						properties = {
 							{
 								Method = {

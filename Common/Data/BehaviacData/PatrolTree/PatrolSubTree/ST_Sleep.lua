@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Sleep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Sleep.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Sleep = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "PatrolTree/PatrolSubTree/ST_Sleep",
-		version = 10,
 		useForRoute = true,
+		agenttype = "CombatAgent",
+		version = 10,
+		name = "PatrolTree/PatrolSubTree/ST_Sleep",
 		properties = {},
 		pars = {
 			{

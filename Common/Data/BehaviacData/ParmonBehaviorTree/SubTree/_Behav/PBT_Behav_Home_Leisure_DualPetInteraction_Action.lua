@@ -1,76 +1,76 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_DualPetInteraction_Action.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_Leisure_DualPetInteraction_Action.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_Leisure_DualPetInteraction_Action = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_DualPetInteraction_Action",
-		version = 73,
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_Leisure_DualPetInteraction_Action",
+		agenttype = "CombatAgent",
+		version = 73,
 		properties = {},
 		pars = {
 			{
-				type = "string",
 				value = "0",
-				name = "tEmojiKey",
-				const = "0"
-			},
-			{
 				type = "string",
-				value = "",
-				name = "tAnimationStartKey",
-				const = ""
+				const = "0",
+				name = "tEmojiKey"
 			},
 			{
+				value = "",
 				type = "string",
-				value = "",
-				name = "tAnimationLoopKey",
-				const = ""
+				const = "",
+				name = "tAnimationStartKey"
 			},
 			{
+				value = "",
 				type = "string",
-				value = "",
-				name = "tAnimationEndKey",
-				const = ""
+				const = "",
+				name = "tAnimationLoopKey"
 			},
 			{
+				value = "",
+				type = "string",
+				const = "",
+				name = "tAnimationEndKey"
+			},
+			{
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "tActorId",
-				const = 0
+				const = 0,
+				name = "tActorId"
 			},
 			{
-				type = "float",
 				value = "5",
-				name = "tAnimationTime",
-				const = 5
+				type = "float",
+				const = 5,
+				name = "tAnimationTime"
 			},
 			{
-				type = "float",
 				value = "5",
-				name = "tEmojiTime",
-				const = 5
+				type = "float",
+				const = 5,
+				name = "tEmojiTime"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "39",
 			class = "Sequence",
+			id = "39",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "65",
 						class = "Selector",
+						id = "65",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "45",
 									class = "Action",
+									id = "45",
 									properties = {
 										{
 											Method = {
@@ -104,8 +104,8 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Action = {
 							},
 							{
 								node = {
-									id = "66",
 									class = "Noop",
+									id = "66",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -116,22 +116,22 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Action = {
 				},
 				{
 					node = {
-						id = "48",
 						class = "Selector",
+						id = "48",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "51",
 									class = "Sequence",
+									id = "51",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "68",
 												class = "Action",
+												id = "68",
 												properties = {
 													{
 														Method = {
@@ -165,8 +165,8 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Action = {
 										},
 										{
 											node = {
-												id = "69",
 												class = "Action",
+												id = "69",
 												properties = {
 													{
 														Method = {
@@ -212,8 +212,8 @@ local PBT_Behav_Home_Leisure_DualPetInteraction_Action = {
 							},
 							{
 								node = {
-									id = "64",
 									class = "Noop",
+									id = "64",
 									properties = {},
 									attachments = {},
 									children = {}

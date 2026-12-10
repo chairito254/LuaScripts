@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\BadgeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\BadgeUtils.lua
 
 local Const = require("Common.Const.Const")
 local PlayerBadgeMainTypeMap = require("Data.player_badge_main_type_map")
@@ -54,8 +54,8 @@ BadgeUtils.SubTypeState_Show = 1
 BadgeUtils.RainBowMatPath = "$VX_Mat_Noise243_03b.mat"
 BadgeUtils.RainBowQuality = 4
 BadgeUtils.TitleDisplayType = {
-	normal = 1,
-	replaceColon = 2
+	replaceColon = 2,
+	normal = 1
 }
 
 local LastLookBadgeBoxKey = "PLAYER_BADGE_OVERVIEW_BOX_%s"

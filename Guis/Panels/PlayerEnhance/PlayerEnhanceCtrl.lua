@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\PlayerEnhanceCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerEnhance\\PlayerEnhanceCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -770,8 +770,9 @@ end
 
 function PlayerEnhanceCtrl:switchToPetEquip()
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
-		tab = 2,
+		enableQuickLinkFormation = true,
 		hideOtherTab = true,
+		tab = 2,
 		closeAction = function()
 			self.modelScene:setPlayerActive(true)
 		end

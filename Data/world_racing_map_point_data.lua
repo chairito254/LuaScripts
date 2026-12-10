@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\world_racing_map_point_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\world_racing_map_point_data.lua
 
 local data = {
 	maps = {
 		{
+			width = 2048,
 			bgUrl = "$UI_Img_Racing_BigMap.png",
 			height = 1355,
-			width = 2048,
 			zoom = {
 				other = 1.5,
 				mobile = 1.5
@@ -23,110 +23,110 @@ local data = {
 	points = {
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab",
+				u = 272,
 				targetY = 0.4,
 				targetX = 0.4,
 				markScale = 0.4,
 				v = 340,
-				u = 272
+				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 228,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 335,
-				u = 228
+				markPrefab = ""
 			}
 		},
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab",
+				u = 326,
 				targetY = 0.5,
 				targetX = 0.4,
 				markScale = 0.4,
 				v = 688,
-				u = 326
+				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 376,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 679,
-				u = 376
+				markPrefab = ""
 			}
 		},
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab",
+				u = 607,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.4,
 				v = 336,
-				u = 607
+				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 610,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 298,
-				u = 610
+				markPrefab = ""
 			}
 		},
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab",
+				u = 272,
 				targetY = 0.4,
 				targetX = 0.4,
 				markScale = 0.4,
 				v = 340,
-				u = 272
+				markPrefab = "$UI_Node_Map_Multiplayer_Select1.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 228,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 335,
-				u = 228
+				markPrefab = ""
 			}
 		},
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab",
+				u = 326,
 				targetY = 0.5,
 				targetX = 0.4,
 				markScale = 0.4,
 				v = 688,
-				u = 326
+				markPrefab = "$UI_Node_Map_Multiplayer_Select2.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 376,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 679,
-				u = 376
+				markPrefab = ""
 			}
 		},
 		{
 			{
-				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab",
+				u = 607,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.4,
 				v = 336,
-				u = 607
+				markPrefab = "$UI_Node_Map_Multiplayer_Select3.prefab"
 			},
 			{
-				markPrefab = "",
+				u = 610,
 				targetY = 0.5,
 				targetX = 0.5,
 				markScale = 0.25,
 				v = 298,
-				u = 610
+				markPrefab = ""
 			}
 		}
 	}

@@ -1,9 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashGift\\CashGiftCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CashGift\\CashGiftCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CashGiftCtrl")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local MessageName = require("Const.MessageName")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local NoticeDef = require("Common.NoticeDef")
@@ -164,7 +165,15 @@ function CashGiftCtrl:_onConfirmGiftImpl()
 		giftMsg = string.utf8sub(giftMsg, 1, maxLen)
 	end
 
+	if not ClientTextUtils.checkPlainTextInput(giftMsg) then
+		return
+	end
+
 	pg.me:sensitiveWordsCheck(giftMsg, function(text)
+		if text ~= giftMsg and not ClientTextUtils.checkPlainTextInput(text) then
+			return
+		end
+
 		if self.productInfo then
 			self:sendProductGit(text)
 		else

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\TriggerGuideNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\FlowCanvas\\Nodes\\TriggerGuideNode.lua
 
 local Class = require("Core.Framework.Class")
 local SandboxListenBaseNode = require("Common.FlowCanvas.Nodes.SandboxListenBaseNode")

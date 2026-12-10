@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncPlayerPoseUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncPlayerPoseUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncPlayerPoseUIComponent")
 local Class = require("Core.Framework.Class")
@@ -447,6 +447,10 @@ function PhotoFuncPlayerPoseUIComponent:refreshUI()
 end
 
 function PhotoFuncPlayerPoseUIComponent:applyPreset(preset)
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.PlayerPose) then
+		return
+	end
+
 	local ent = self:getTargetPlayerEntity()
 
 	self.curPlayPlayerExpressionId = preset.playerExpressionId
@@ -464,6 +468,10 @@ function PhotoFuncPlayerPoseUIComponent:applyPreset(preset)
 		if type(preset) == "table" then
 			self:applyPlayerPoseStop(preset.playerPoseStop)
 		end
+	else
+		self:clearCurPlayingPlayerAni()
+
+		self.curPlayPlayerPoseId = nil
 	end
 
 	self:applyPlayerExpression(ent)
@@ -476,6 +484,10 @@ function PhotoFuncPlayerPoseUIComponent:saveToPreset(preset)
 end
 
 function PhotoFuncPlayerPoseUIComponent:getPlayerPoseStop()
+	if self.autoPlayDynamicPose then
+		return nil
+	end
+
 	local poseState = self.currentPoseIsDynamic and self.curDynamicPoseState
 
 	if not poseState or poseState.Length <= 0 then
@@ -585,10 +597,6 @@ function PhotoFuncPlayerPoseUIComponent:clearCurPlayingPlayerAni()
 	if selfEntity then
 		selfEntity:stopLayerAnimation(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
 		selfEntity:playAnimation(defaultAnim, nil, nil, nil, self:getPlayerAnimLayer())
-	end
-
-	if self.curPlayerDynamicPoseState then
-		self.curPlayerDynamicPoseState:SetLogicLoop(false)
 	end
 
 	self.curPlayPlayerPoseAni = nil

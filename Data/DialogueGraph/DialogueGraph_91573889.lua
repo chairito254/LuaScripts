@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91573889.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91573889.lua
 
 return {
 	dialogueId = 91573889,
@@ -41,19 +41,21 @@ return {
 				modeInfo = {
 					blockEvent = true,
 					modeType = 2,
+					disableSpaceFollow = true,
+					hideAllUI = true,
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
 					toplogoComList = {
+						multiPlayer = true,
+						combat = true,
 						chat = true,
 						callFriends = true,
 						bubble = true,
@@ -67,9 +69,7 @@ return {
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
-						npc = true,
-						multiPlayer = true,
-						combat = true
+						npc = true
 					}
 				}
 			},
@@ -146,11 +146,11 @@ return {
 				playableStateVInput = "Deny"
 			},
 			fields = {
+				processingTime = 3.067,
+				playAniType = 1,
 				isLooping = false,
 				entityType = 2,
-				templateId = 990093,
-				processingTime = 3.067,
-				playAniType = 1
+				templateId = 990093
 			},
 			flowIn = {
 				In = 0
@@ -167,16 +167,20 @@ return {
 				}
 			},
 			fields = {
+				npcId = 990093,
+				matchAudioDuration = true,
+				duration = 0,
+				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
-				npcStaticId = -1,
-				npcId = 990093,
-				matchAudioDuration = true,
-				duration = 0,
-				disableCamera = false
+				npcStaticId = -1
 			},
 			flowIn = {
 				In = 0

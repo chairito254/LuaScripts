@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_WildFollow.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_WildFollow.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_WildFollow = {
 	behavior = {
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_WildFollow",
-		agenttype = "PuppetAgent",
 		version = 6,
+		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_WildFollow",
 		properties = {},
 		pars = {},
 		attachments = {},

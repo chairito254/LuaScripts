@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\PerceptibilityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Components\\PerceptibilityComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -17,6 +17,7 @@ local ListPool = require("Common.Container.ListPool")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local PetOtherInteractData = require("Data.pet_other_entity_interact_data")
 local EventConst = require("Common.Const.EventConst")
+local SysConfigData = require("Data.sys_config_data")
 local pg = pg
 local Vector3 = Vector3
 local bit_band = bit.band
@@ -265,6 +266,10 @@ function PerceptibilityComponent:initAllSensor()
 			if emergenceOverrideData then
 				perceptGroupId = string.isNilOrEmpty(emergenceOverrideData.perceptGroupId) and AiConst.DefaultPGCommonNone or emergenceOverrideData.perceptGroupId
 			end
+		elseif AIUtils.checkPuppetLabelOverrideBehav(self) then
+			local overridePerceptGroupId = SysConfigData.PET_Label_OVERRIDE_BEHAV.perceptGroupId
+
+			perceptGroupId = string.isNilOrEmpty(overridePerceptGroupId) and AiConst.DefaultPGCommonNone or overridePerceptGroupId
 		end
 
 		if perceptGroupId then

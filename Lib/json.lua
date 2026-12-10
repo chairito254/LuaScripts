@@ -1,17 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\json.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\json.lua
 
 local json = {
 	_version = "0.1.2"
 }
 local encode
 local escape_char_map = {
-	["\b"] = "\\b",
-	["\n"] = "\\n",
 	["\""] = "\\\"",
 	["\r"] = "\\r",
 	["\\"] = "\\\\",
-	["\t"] = "\\t",
-	["\f"] = "\\f"
+	["\n"] = "\\n",
+	["\f"] = "\\f",
+	["\b"] = "\\b",
+	["\t"] = "\\t"
 }
 local escape_char_map_inv = {
 	["\\/"] = "/"
@@ -133,8 +133,8 @@ local delim_chars = create_set(" ", "\t", "\r", "\n", "]", "}", ",", ":")
 local escape_chars = create_set("\\", "/", "\"", "b", "f", "n", "r", "t", "u")
 local literals = create_set("true", "false", "null")
 local literal_map = {
-	["true"] = true,
-	["false"] = false
+	["false"] = false,
+	["true"] = true
 }
 
 local function next_char(str, idx, set, negate)

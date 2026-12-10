@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\PlayerInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\PlayerInputProcessor.lua
 
 local ClientConst = require("Const.ClientConst")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -22,7 +22,7 @@ function PlayerInputProcessor:onBlockByUI(isBlock)
 	end
 end
 
-function PlayerInputProcessor:handleJumpAction(inputInfo)
+function PlayerInputProcessor:handleJumpAction(inputInfo, phaseId)
 	if pg.game.input:isUsingGamepad() and pg.game.interaction.canClimbHere then
 		return true
 	end
@@ -30,7 +30,7 @@ function PlayerInputProcessor:handleJumpAction(inputInfo)
 	local characterState = pg.pawn and pg.pawn.characterState
 	local isFly = CharacterStateConst.isChildOfState(characterState, CharacterStateConst.FLYING)
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if isFly then
 			pg.pawn:beginStraightUp()
 
@@ -40,7 +40,7 @@ function PlayerInputProcessor:handleJumpAction(inputInfo)
 		if pg.game.controller ~= nil then
 			pg.game.controller:onHandleJump(true)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		if isFly then
 			pg.pawn:endStraightUp()
 		end
@@ -51,13 +51,13 @@ function PlayerInputProcessor:handleJumpAction(inputInfo)
 	end
 end
 
-function PlayerInputProcessor:handleClimbJumpAction(inputInfo)
+function PlayerInputProcessor:handleClimbJumpAction(inputInfo, phaseId)
 	if pg.game.controller ~= nil then
 		if not pg.game.controller:checkInClimbState() then
 			return true
 		end
 
-		if inputInfo.phase == "Performed" then
+		if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 			pg.game.controller:onHandleClimbJump(true)
 		end
 
@@ -67,13 +67,13 @@ function PlayerInputProcessor:handleClimbJumpAction(inputInfo)
 	return true
 end
 
-function PlayerInputProcessor:handleClimbJump2Action(inputInfo)
+function PlayerInputProcessor:handleClimbJump2Action(inputInfo, phaseId)
 	if pg.game.controller ~= nil then
 		if not pg.game.controller:checkInClimbState() then
 			return true
 		end
 
-		if inputInfo.phase == "Performed" then
+		if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 			pg.game.controller:onHandleClimbJump(false)
 		end
 
@@ -83,24 +83,24 @@ function PlayerInputProcessor:handleClimbJump2Action(inputInfo)
 	return true
 end
 
-function PlayerInputProcessor:handleFastClimbAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function PlayerInputProcessor:handleFastClimbAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.controller ~= nil then
 			pg.game.controller:onHandleFastClimb(true)
 		end
-	elseif inputInfo.phase == "Canceled" and pg.game.controller ~= nil then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled and pg.game.controller ~= nil then
 		pg.game.controller:onHandleFastClimb(false)
 	end
 end
 
-function PlayerInputProcessor:handleStartSprintAction(inputInfo)
+function PlayerInputProcessor:handleStartSprintAction(inputInfo, phaseId)
 	if not pg.game:checkModuleEnable(ClientConst.ModuleKey.Dash) then
 		return
 	end
 
 	local actionPath = inputInfo.actionMapName .. "/" .. inputInfo.actionName
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if IsLongPressActiveForKey(actionPath) then
 			self._dashPressStartTime = Time.realtimeSinceStartup
 
@@ -112,7 +112,7 @@ function PlayerInputProcessor:handleStartSprintAction(inputInfo)
 		if pg.game.controller ~= nil then
 			pg.game.controller:onHandleDash(true)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		if self._dashPressStartTime ~= nil then
 			local pressDuration = Time.realtimeSinceStartup - self._dashPressStartTime
 
@@ -132,12 +132,12 @@ function PlayerInputProcessor:handleStartSprintAction(inputInfo)
 	end
 end
 
-function PlayerInputProcessor:handleChangeMeleeWeaponAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function PlayerInputProcessor:handleChangeMeleeWeaponAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.controller ~= nil then
 			pg.game.controller:onHandleChangeMeleeWeapon(true)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
@@ -146,38 +146,38 @@ function PlayerInputProcessor:handleCrouchAction(inputInfo)
 	return true
 end
 
-function PlayerInputProcessor:handleStartFlyAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function PlayerInputProcessor:handleStartFlyAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		local me = pg.me
 
 		if me ~= nil and me:checkFly() then
 			me:startFly()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function PlayerInputProcessor:handleCommandPetUseQSkillOnEnvObjAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function PlayerInputProcessor:handleCommandPetUseQSkillOnEnvObjAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		local me = pg.me
 
 		if me ~= nil then
 			me:commandPetUseQSkillOnEnvObj()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end
 
-function PlayerInputProcessor:handleSwitchPetCommandModeAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function PlayerInputProcessor:handleSwitchPetCommandModeAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		local me = pg.me
 
 		if me ~= nil then
 			me:switchPetCommandMode()
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		-- block empty
 	end
 end

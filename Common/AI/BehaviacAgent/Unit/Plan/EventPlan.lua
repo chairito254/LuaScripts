@@ -1,16 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\Plan\\EventPlan.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\Plan\\EventPlan.lua
 
 local class = require("Core.Framework.Class")
 local BaseEcologyPlan = require("Common.AI.BehaviacAgent.Unit.Plan.BaseEcologyPlan")
 local AiConst = require("Common.Const.AiConst")
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("EventPlan")
-local ConditionUtils = require("Common.AICt.ConditionUtils")
-local AIUtils = require("Common.Utils.AIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
-local CTRConst = require("Common.AICt.CTRConst")
-local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local PlanPool = require("Common.AI.BehaviacAgent.Unit.Plan.PlanPool")
 local EventPlan = class.LightClass("EventPlan", BaseEcologyPlan)
@@ -21,13 +17,7 @@ function EventPlan:recycleInit(flow, rawData, behaviourID)
 	self.behaviourID = behaviourID
 	self.flow = flow
 
-	if not AIUtils.checkOpenBCOptimize() then
-		function flow._finishedFunc()
-			self:breakPlan()
-		end
-	else
-		flow:setFinishFunc(self.breakPlan, self)
-	end
+	flow:setFinishFunc(self.breakPlan, self)
 
 	return true
 end
@@ -47,19 +37,11 @@ function EventPlan:initPlan(entity)
 
 	self.targetEntity = entity
 
-	if not AIUtils.checkOpenBCOptimize() then
-		return not self.flow:checkIsFinished()
-	else
-		return not self.flow:isFinish()
-	end
+	return not self.flow:isFinish()
 end
 
 function EventPlan:tryRunPlan()
-	if not AIUtils.checkOpenBCOptimize() then
-		self.flow:setContinueFlag(true)
-	else
-		self.flow:setContinueFlag()
-	end
+	self.flow:setContinueFlag()
 
 	return true
 end
@@ -97,11 +79,7 @@ function EventPlan:getInterruptType()
 end
 
 function EventPlan:checkAbortPlan()
-	if not AIUtils.checkOpenBCOptimize() then
-		return self.flow:checkInterruptable()
-	else
-		return self.flow:checkInterrupt()
-	end
+	return self.flow:checkInterrupt()
 end
 
 function EventPlan.GetEventPlan(flow, rawData, behaviourID)
@@ -133,19 +111,11 @@ function EventPlan:isGroupBehav()
 end
 
 function EventPlan:getFlowFinishType()
-	if not AIUtils.checkOpenBCOptimize() then
-		return self.flow and self.flow.__flowFinishType
-	else
-		return self.flow and self.flow.__finishType
-	end
+	return self.flow and self.flow.__finishType
 end
 
 function EventPlan:tickCheckPlanInterrupt()
-	if not AIUtils.checkOpenBCOptimize() then
-		return self.flow and self.flow:checkInterruptable()
-	else
-		return self.flow and self.flow:checkInterrupt()
-	end
+	return self.flow and self.flow:checkInterrupt()
 end
 
 function EventPlan:tickCheckPlanContinue()
@@ -153,11 +123,7 @@ function EventPlan:tickCheckPlanContinue()
 end
 
 function EventPlan:tryFlowContinue()
-	if not AIUtils.checkOpenBCOptimize() then
-		return self.flow:continue()
-	else
-		return self.flow:executeContinue()
-	end
+	return self.flow:executeContinue()
 end
 
 return EventPlan

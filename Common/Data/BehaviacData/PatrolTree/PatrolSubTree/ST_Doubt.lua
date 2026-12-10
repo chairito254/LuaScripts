@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Doubt.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Doubt.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Doubt = {
 	behavior = {
-		useForRoute = true,
-		version = 5,
 		agenttype = "CombatAgent",
 		name = "PatrolTree/PatrolSubTree/ST_Doubt",
+		version = 5,
+		useForRoute = true,
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -54,8 +54,8 @@ local ST_Doubt = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Wait",
+						id = "3",
 						properties = {
 							{
 								Time = {

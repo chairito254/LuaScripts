@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\AiConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\AiConst.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
@@ -8,35 +8,34 @@ local Const = require("Common.Const.Const")
 local AiConst = {}
 
 AiConst.AI_DEBUG = {
-	NAVMESH_LOG = false,
-	SELFIE = false,
-	PERCEPTIBILITY_NO_IMP = false,
-	PERCEPTIBILITY_ID = 0,
 	PERCEPTIBILITY = false,
 	EVENT_LOG = false,
 	PORT = 60779,
 	ENT_ID = 0,
 	MODE = true,
+	NAVMESH_LOG = false,
+	SELFIE = false,
+	PERCEPTIBILITY_NO_IMP = false,
+	PERCEPTIBILITY_ID = 0,
 	REGISTRATION_INFO = UNITY_EDITOR,
 	NODE_LOG = {
+		Console_Send_Property = false,
 		EntId = -1,
 		Enable = false,
 		Console_Receive = false,
-		Console_Send_Process = false,
-		Console_Send_Property = false
+		Console_Send_Process = false
 	}
 }
 AiConst.CPP = true
-AiConst.CT_V2 = true
 AiConst.GLOBAL_OPEN_TICK = true
 AiConst.DefaultNullTable = Const.CACHED_EMPTY_TABLE
 AiConst.BEHAVIOR_TABLE_SLOT = {
-	Additive = "additiveBehavTable",
+	All = "allBehavTable",
 	ShinningAdditive = "shinningAdditiveBehavTable",
-	AllElite = "allEliteBehavTable",
+	Additive = "additiveBehavTable",
 	EliteAdditive = "eliteAdditiveBehavTable",
-	AllShinning = "allShinningBehavTable",
-	All = "allBehavTable"
+	AllElite = "allEliteBehavTable",
+	AllShinning = "allShinningBehavTable"
 }
 AiConst.TICK_INTERVAL = {
 	Special = 1,
@@ -46,17 +45,17 @@ AiConst.STATE_MESSAGE_INTERVAL = 5
 AiConst.PERCEPTIBILITY_INTERVAL = 0.5
 AiConst.PERCEPTIBILITY_NO_IMP_INTERVAL = 1
 AiConst.LOD = {
-	VeryLow = 10,
-	Low = 5,
 	Mid = 2,
-	High = 1
+	High = 1,
+	VeryLow = 10,
+	Low = 5
 }
 AiConst.TICK_TRIGGER_LOD = {
+	AllMulti = 300,
 	VeryLow = 25,
 	Low = 10,
 	Mid = 3,
-	High = 1,
-	AllMulti = 300
+	High = 1
 }
 AiConst.TICK_TRIGGER_LOD_NAME = "TickTriggerLOD"
 AiConst.TICK_TRIGGER_NAME = "TickTrigger"
@@ -65,18 +64,12 @@ AiConst.ForceRunBtReason = {
 	AFKMode = 1
 }
 AiConst.ResetStateType = {
-	pause = 3,
-	enter = 1,
 	exit = 2,
-	resume = 4
+	resume = 4,
+	pause = 3,
+	enter = 1
 }
 AiConst.PauseBtReason = {
-	Attach = 19,
-	Photo = 18,
-	PlayAnimationScript = 17,
-	Capture = 16,
-	ClientVisible = 15,
-	Dead = 14,
 	KnockUp = 13,
 	KnockBack = 12,
 	Charm = 11,
@@ -90,47 +83,66 @@ AiConst.PauseBtReason = {
 	Visible = 3,
 	Control = 2,
 	GM = 1,
-	Default = 0,
-	NpcInteractUIEnd = 1999,
-	NpcInteractUIStart = 1000,
-	SandboxSpecial = 52,
-	Confuse = 51,
-	SceneLoading = 50,
-	PhotoTimePause = 49,
-	SneakOutByHit = 48,
-	TouchPet = 47,
-	SupportPet = 46,
-	AnimatorReady = 45,
-	ClientModelActive = 44,
-	PetCafeInteract = 43,
-	ArkPropshop = 42,
-	FishingCapture = 41,
-	NpcDuelStart = 40,
-	Vehicle = 39,
-	BeCarry = 38,
-	SheepGather = 37,
-	SupportAbility = 36,
-	UltimateAbility = 35,
-	HomeInitPetData = 34,
 	SkeletonLoaded = 33,
 	DialogueControl = 32,
-	HideShowEntityDic = 31,
-	DummyClone = 30,
-	AbilityAction = 29,
 	InPetBall = 28,
+	AbilityAction = 29,
+	DummyClone = 30,
+	Default = 0,
 	ChainAttack = 27,
 	SandBoxLoading = 26,
+	HomeInitPetData = 34,
+	UltimateAbility = 35,
+	SupportAbility = 36,
+	SheepGather = 37,
+	BeCarry = 38,
+	Vehicle = 39,
+	NpcDuelStart = 40,
+	FishingCapture = 41,
+	ArkPropshop = 42,
+	PetCafeInteract = 43,
+	ClientModelActive = 44,
+	AnimatorReady = 45,
+	SupportPet = 46,
+	TouchPet = 47,
+	SneakOutByHit = 48,
+	PhotoTimePause = 49,
+	SceneLoading = 50,
+	Confuse = 51,
+	SandboxSpecial = 52,
+	TrainFollow = 53,
+	PhyFrozen = 54,
+	ServerNoPlayerNearby = 55,
+	NpcInteractUIStart = 1000,
+	NpcInteractUIEnd = 1999,
+	HideShowEntityDic = 31,
 	SpaceLoading = 25,
 	VoxelLoading = 24,
 	Microphone = 23,
 	BeStick = 22,
 	CombatControl = 21,
-	DialogueGraph = 20
+	DialogueGraph = 20,
+	Attach = 19,
+	Photo = 18,
+	PlayAnimationScript = 17,
+	Capture = 16,
+	ClientVisible = 15,
+	Dead = 14
+}
+AiConst.AttachMotionPhase = {
+	Ready = 3,
+	Running = 2,
+	Queued = 1,
+	None = 0,
+	Failed = 7,
+	Cancelling = 6,
+	Completed = 5,
+	Finishing = 4
 }
 AiConst.IgnoreAILodReason = {
-	InPetBall = 1,
+	Route = 0,
 	GamePlay = 2,
-	Route = 0
+	InPetBall = 1
 }
 AiConst.IgnoreAILuaLodReason = 1
 AiConst.PauseBtReasonNeedBreakPlan = {
@@ -139,33 +151,33 @@ AiConst.PauseBtReasonNeedBreakPlan = {
 	[AiConst.PauseBtReason.TouchPet] = true
 }
 AiConst.SERVICE_REQUEST_TYPE = {
-	FIDN_RANDOM_POINT = 3,
 	FIND_SAMPLE_POSITION = 2,
 	FIND_PATH = 1,
-	RAYCAST_HIT = 4
+	RAYCAST_HIT = 4,
+	FIDN_RANDOM_POINT = 3
 }
 AiConst.ACTION_TYPE = {
+	Random = 2,
 	Sequence = 1,
 	Wait = 0,
 	MoveMode = 7,
 	TemplateRef = 6,
 	State = 5,
 	ShowBubble = 4,
-	PlayAnim = 3,
-	Random = 2
+	PlayAnim = 3
 }
 AiConst.PATH_STATE = {
+	ACTION_RUNNING = 2,
 	PATROL = 1,
 	EXITED = 4,
-	ACTION_EXITING = 3,
-	ACTION_RUNNING = 2
+	ACTION_EXITING = 3
 }
 AiConst.PATROL_SUB_STATE = {
+	ST_Sleep = 4,
 	ST_Rest = 3,
 	ST_PatrolRun = 2,
 	ST_PatrolWalk = 1,
-	ST_None = 0,
-	ST_Sleep = 4
+	ST_None = 0
 }
 AiConst.PATROL_MOVE_MAX_TIME = 30
 AiConst.PATROL_SPLINE_MAX_TIME = 120
@@ -177,8 +189,8 @@ for k, v in pairs(AiConst.PATROL_SUB_STATE) do
 end
 
 AiConst.CompositeType = {
-	Sequence = 0,
-	SelectorProbability = 1
+	SelectorProbability = 1,
+	Sequence = 0
 }
 AiConst.AUTO_PATH_CLOSE_LEN = 0.2
 AiConst.FOLLOW_SAME_POS_SQR_DELTA = 0.01
@@ -248,12 +260,12 @@ AiConst.TURN_YAW_MAX_TIME = 2
 AiConst.LEAVE_REPTAH_CD = 0.7
 AiConst.DEFAULT_REPATH_CD = 0.7
 AiConst.BEHAVIOR_CD_REASON = {
-	ActiveFailCD = 6,
 	FailGCD = 5,
 	SuccessGCD = 4,
 	FailCD = 3,
 	SuccessCD = 2,
-	StartCD = 1
+	StartCD = 1,
+	ActiveFailCD = 6
 }
 AiConst.MOVE_AROUND_POS_NUM = 18
 AiConst.MOVE_AROUND_POS_DELTA_ANGLE = 10
@@ -269,9 +281,9 @@ AiConst.FLY_AROUND_POS_DELTA_ANGLE = 10
 AiConst.COMBO_INTERRUPT_PROB = 0.3
 AiConst.PET_COMBO_INTERRUPT_PROB = 0.1
 AiConst.AI_CONTROL_FLAG = {
-	Default = 1,
 	Battle = 4,
-	Capture = 2
+	Capture = 2,
+	Default = 1
 }
 AiConst.PET_FEAR_LEVEL = 5
 AiConst.PET_TELEPORT_DEGREE = {
@@ -280,18 +292,18 @@ AiConst.PET_TELEPORT_DEGREE = {
 }
 AiConst.VOXEL_SEARCH_HEIGHT = 0.5
 AiConst.PATROL_STATE = {
-	MovingBehavior = 3,
-	Wait = 7,
 	Patrol = 1,
 	Init = 0,
-	IntermittentPatrol = 2,
+	Climb = 8,
 	Surf = 11,
 	ClimbWaterfall = 10,
 	Jump = 9,
-	Climb = 8,
+	Wait = 7,
 	Disable = 6,
 	WayPointBehaviorTurn = 5,
-	WayPointBehavior = 4
+	WayPointBehavior = 4,
+	MovingBehavior = 3,
+	IntermittentPatrol = 2
 }
 AiConst.CLIMB_STATE = {
 	ClimbDisable = 5,
@@ -302,22 +314,22 @@ AiConst.CLIMB_STATE = {
 	ClimbOn = 0
 }
 AiConst.CLIMB_WATERFALL_STATE = {
-	ClimbWaterfallOn = 0,
-	ClimbWaterfallDisable = 3,
 	ClimbWaterfallOff = 2,
-	ClimbWaterfallMove = 1
+	ClimbWaterfallMove = 1,
+	ClimbWaterfallOn = 0,
+	ClimbWaterfallDisable = 3
 }
 AiConst.SURF_PLAN_STATE = {
-	SurfDisable = 3,
-	SurfOff = 2,
 	SurfMove = 1,
-	SurfOn = 0
+	SurfOn = 0,
+	SurfDisable = 3,
+	SurfOff = 2
 }
 AiConst.SURF_Action = {
-	SurfJump = 2,
-	SurfLoop = 1,
 	SurfStart = 0,
-	SurfStop = 3
+	SurfStop = 3,
+	SurfJump = 2,
+	SurfLoop = 1
 }
 AiConst.SURF_ACTION_STATE = {
 	[AiConst.SURF_Action.SurfStart] = CharacterStateConst.SURFSTART,
@@ -330,15 +342,15 @@ AiConst.ClimbWaterfallEndType = {
 	JumpOut = 1
 }
 AiConst.ClimbType = {
+	ClimbMove = 0,
 	ClimbEmoji = 2,
-	ClimbWait = 1,
-	ClimbMove = 0
+	ClimbWait = 1
 }
 AiConst.CHARGE_SKILL_STATE = {
-	Uncharged = 1,
-	Skill = 4,
 	Charge = 3,
-	initCharged = 2
+	initCharged = 2,
+	Uncharged = 1,
+	Skill = 4
 }
 AiConst.DEFAULT_SENSOR_TREE_PATH_PRE = "MBTree/MBSubTree/"
 AiConst.DEFAULT_PARMON_BEHAVIOR_TREE_PATH_PRE = "ParmonBehaviorTree/SubTree/"
@@ -353,16 +365,22 @@ AiConst.DefaultAnimationTimeout = 5
 AiConst.DefaultSwitchStateTimeout = 10
 AiConst.RemoteSyncSqrtDistance = 400
 AiConst.RemoteSyncAIActionIndex = {
-	Base_StopGrabEntity = 35,
-	Base_StartGrabEntity = 34,
-	Base_StopPreset = 33,
-	Base_PlayPreset = 32,
-	Base_SendMessageToTriggerSpecial = 31,
 	Base_SendMessageToTrigger = 30,
 	Base_TriggerBluePrint = 29,
 	Base_PlaySound = 28,
 	Base_SetModelActive = 27,
 	Base_DestroyEnvObj = 26,
+	Base_PlayEffect = 1,
+	Base_PlayPreset = 32,
+	Base_SendMessageToTriggerSpecial = 31,
+	Base_PlayEffectAtTarget = 2,
+	Base_StopEffectAtTarget = 3,
+	Base_PlayLipAnimation = 4,
+	Base_StopLipAnimation = 5,
+	Base_PlayFacialAnimation = 6,
+	Base_StopPreset = 33,
+	Base_StartGrabEntity = 34,
+	Base_StopGrabEntity = 35,
 	Base_SetPetAppearance = 25,
 	Base_ShowEmojiBubbleInPetList = 24,
 	Base_LerpProperty = 23,
@@ -381,13 +399,7 @@ AiConst.RemoteSyncAIActionIndex = {
 	Base_PlaySleAnimation = 10,
 	Base_PlayAnimation = 9,
 	Base_StopAnimation = 8,
-	Base_StopFacialAnimation = 7,
-	Base_PlayFacialAnimation = 6,
-	Base_StopLipAnimation = 5,
-	Base_PlayLipAnimation = 4,
-	Base_StopEffectAtTarget = 3,
-	Base_PlayEffectAtTarget = 2,
-	Base_PlayEffect = 1
+	Base_StopFacialAnimation = 7
 }
 AiConst.RemoteSyncAIActionName = {}
 
@@ -397,12 +409,13 @@ end
 
 AiConst.DefaultGlideVelocityY = 2
 AiConst.NAVMESH_SERVICE = {
-	REQ_MAX_ID = 2147483647,
-	REQ_MIN_ID = 100,
 	REQ_LOCAL_ID = 99,
-	REQ_FAILED_ID = 0
+	REQ_FAILED_ID = 0,
+	REQ_MAX_ID = 2147483647,
+	REQ_MIN_ID = 100
 }
 AiConst.AUTO_PATH_REQ_STATE = {
+	Invalid = 0,
 	PartialSuccessExceedDistance = 9,
 	PartialSuccess = 8,
 	ForceCancel = 7,
@@ -410,8 +423,7 @@ AiConst.AUTO_PATH_REQ_STATE = {
 	ResponsePathDiscard = 5,
 	SceneIdNotMatch = 3,
 	ServicePathNotFound = 2,
-	ServiceError = 1,
-	Invalid = 0
+	ServiceError = 1
 }
 AiConst.SMDefaultBaseState = {
 	[BaseEnum.EBTRootState.ST_Root_Born] = BehaviorPathMapData.EnumNameMap.PBT_Behav_Com_Born,
@@ -444,21 +456,21 @@ AiConst.PetSMDefaultBaseState = {
 	[BaseEnum.EBTRootState.ST_Root_HomeLand] = BehaviorPathMapData.EnumNameMap.PBT_Behav_Home_IdlePatrol
 }
 AiConst.ParmonPlanType = {
-	SurfPlan = 9,
-	ClimbWaterfallPlan = 8,
+	ClimbPlan = 6,
 	None = 999,
+	ClimbWaterfallPlan = 8,
+	NPCLeadPlan = 7,
+	SurfPlan = 9,
+	SensorPlan = 5,
 	BornPlan = 4,
 	PatrolPlan = 3,
-	EventPlan = 1,
-	NPCLeadPlan = 7,
-	ClimbPlan = 6,
-	SensorPlan = 5
+	EventPlan = 1
 }
 AiConst.PatrolType = {
 	Climb = 3,
-	Normal = 1,
+	NPCLead = 4,
 	Glide = 2,
-	NPCLead = 4
+	Normal = 1
 }
 AiConst.BehavType = {
 	additive = "additive",
@@ -470,40 +482,40 @@ AiConst.AIBeInterruptedType = {
 	CanInterruptedBySelf = 2
 }
 AiConst.Follow_Type = {
-	MoveAway = 1,
 	Teleport = 5,
 	SpeedUpFollow = 4,
 	SlowDownFollow = 3,
-	NormalFollow = 2
+	NormalFollow = 2,
+	MoveAway = 1
 }
 AiConst.NpcStatusType = {
-	None = 0,
-	Finish = 2,
+	Abort = 3,
 	Running = 1,
-	Abort = 3
+	Finish = 2,
+	None = 0
 }
 AiConst.EnvObjRVOType = {
+	EnableStaticRVO = 1,
 	EnableDynamicRVO = 2,
-	Disable = 0,
-	EnableStaticRVO = 1
+	Disable = 0
 }
 AiConst.RVODisableControlType = {
-	Visible = 7,
-	Photo = 16,
+	Airing = 3,
+	Climb = 2,
+	NoCollision = 11,
+	StaticSpawn = 12,
 	SimpleMoveEntityFarDistance = 14,
+	Photo = 16,
+	Authority = 4,
+	BeStick = 6,
 	FarDistance = 14,
 	BeGrab = 13,
-	StaticSpawn = 12,
-	NoCollision = 11,
+	Visible = 7,
+	Disable = 1,
 	Dialogue = 10,
 	HomePetEvent = 9,
 	ControlPlayerSwitchToPet = 8,
-	BeUnSummoned = 5,
-	Airing = 3,
-	Climb = 2,
-	BeStick = 6,
-	Disable = 1,
-	Authority = 4
+	BeUnSummoned = 5
 }
 AiConst.TeleportMinDistance = 0.1
 AiConst.CatchMode_LowHPPercent = 0.2
@@ -521,30 +533,30 @@ AiConst.MovementConst = {
 	}
 }
 AiConst.TrapNearBy = {
-	distance = 5,
-	height = 2
+	height = 2,
+	distance = 5
 }
 AiConst.MimicryState = {
-	None = 0,
+	Fake = 2,
 	Defense = 1,
-	Fake = 2
+	None = 0
 }
 AiConst.EBehaviorPatrolMoveType = {
-	Surf = 4,
 	ClimbWaterfall = 3,
 	Jump = 1,
 	Climb = 2,
-	Common = 0
+	Common = 0,
+	Surf = 4
 }
 AiConst.HTNTaskType = {
+	Compound = 2,
 	Primitive = 1,
-	None = 0,
-	Compound = 2
+	None = 0
 }
 AiConst.AIDayTimeType = {
-	None = 0,
+	Night = 2,
 	Day = 1,
-	Night = 2
+	None = 0
 }
 AiConst.WorldDayTime2AIDayTime = {
 	[Const.TimePeriod.Morning] = AiConst.AIDayTimeType.Day,
@@ -555,40 +567,40 @@ AiConst.WorldDayTime2AIDayTime = {
 AiConst.HomePetMoveSpeed = 3
 AiConst.HomePetMoveMaxTimeDelta = 1.5
 AiConst.HomePetVoxelPatrol = {
-	moveTimeRatio = 3,
 	standSearchDistance = 3,
 	standSearchCells = 2,
 	standHeightRange = 2,
-	moveTimeDelta = 5
+	moveTimeDelta = 5,
+	moveTimeRatio = 3
 }
 AiConst.RequestBuffTimeout = 1
 AiConst.DefaultPGCommonNone = "PG_Common_None"
 AiConst.NpcReactionRange = 5
 AiConst.CombatDodgeMaxTime = 0.2
 AiConst.EAgentType = {
-	PetBallAgent = 6,
-	PetAgent = 5,
-	BotPlayerAgent = 4,
 	CombatAgent = 3,
 	WxAgent = 2,
 	luaAgent = 1,
 	VirtualAIAgent = 8,
-	PuppetAgent = 7
+	PuppetAgent = 7,
+	PetBallAgent = 6,
+	PetAgent = 5,
+	BotPlayerAgent = 4
 }
 AiConst.CombatTag = "TE_Par_GroupCombat_TokenHolder"
 AiConst.BotPlayerDefaultCombatTactic = "Common"
 AiConst.LuaMethodResetStateOffset = 1000
 AiConst.DecelerationDisableReason = {
+	AIDefault = 2,
 	Logic = 1,
-	None = 0,
-	AIDefault = 2
+	None = 0
 }
 AiConst.SimpleMoveBehaviorMode = {
-	None = 0,
-	FollowEntity = 4,
 	PlaySleAnim = 3,
 	PlaySingleAnim = 2,
-	Router = 1
+	Router = 1,
+	None = 0,
+	FollowEntity = 4
 }
 AiConst.RouteType = {
 	Default = 0,

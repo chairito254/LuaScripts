@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientFertilityCubeEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientFertilityCubeEntity.lua
 
 local Class = require("Core.Framework.Class")
 local ClientVirtualEntity = require("Entities.ClientVirtualEntity")
@@ -13,6 +13,7 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ResLoader = require("GameApp.ResLoad.ResLoader")
 local PetCubeItemData = require("Data.pet_hatch_egg_cube_data")
+local DynamicCubeRuntimeState = CS.FunPlus.WorldX.Utils.DynamicCubeRuntimeState
 local ID_EVO_SCENE_MOVE_CAMERA = "evoSceneMoveCamera"
 local CUBE_PREFAB_ROOT_PATH = "E_P_Item_Catch_CatchBall_ShinyChampionBall"
 local CUBE_BONE_PATH = CUBE_PREFAB_ROOT_PATH .. "/Bone_Root/Bone_001"
@@ -34,36 +35,7 @@ function ClientFertilityCubeEntity:_restoreDynamicCubeRuntimeState()
 		return
 	end
 
-	for _, item in ipairs(state.rootComponents) do
-		if not IsNil(item.component) then
-			item.component.enabled = item.enabled
-		end
-	end
-
-	for _, item in ipairs(state.animators) do
-		if not IsNil(item.component) then
-			item.component.enabled = item.enabled
-		end
-	end
-
-	for _, item in ipairs(state.rigidbodies) do
-		if not IsNil(item.component) then
-			item.component.isKinematic = item.isKinematic
-			item.component.useGravity = item.useGravity
-		end
-	end
-
-	for _, item in ipairs(state.colliders) do
-		if not IsNil(item.component) then
-			item.component.enabled = item.enabled
-		end
-	end
-
-	for _, item in ipairs(state.layers) do
-		if not IsNil(item.gameObject) then
-			item.gameObject.layer = item.layer
-		end
-	end
+	state:Restore()
 
 	self._dynamicCubeRuntimeState = nil
 end
@@ -88,22 +60,13 @@ function ClientFertilityCubeEntity:_clearDynamicCubeModel()
 end
 
 function ClientFertilityCubeEntity:_setDynamicCubeModelLayer(layer)
-	local go = self._dynamicCubeModel
+	local state = self._dynamicCubeRuntimeState
 
-	if IsNil(go) then
+	if not state then
 		return
 	end
 
-	local UNITY_TRANSFORM_TYPE = typeof(CS.UnityEngine.Transform)
-	local transforms = go:GetComponentsInChildren(UNITY_TRANSFORM_TYPE, true)
-
-	for i = 0, transforms.Length - 1 do
-		local transform = transforms[i]
-
-		if not IsNil(transform) then
-			transform.gameObject.layer = layer
-		end
-	end
+	state:SetLayer(layer)
 end
 
 function ClientFertilityCubeEntity:_refreshDynamicCubePresentation()
@@ -318,134 +281,6 @@ function ClientFertilityCubeEntity:_ensureDynamicCubeLoad(loadVersion)
 	self:_loadDynamicCubeModel(loadVersion)
 end
 
-function ClientFertilityCubeEntity:_captureDynamicCubeRuntimeState(go)
-	local UNITY_TRANSFORM_TYPE = typeof(CS.UnityEngine.Transform)
-	local UNITY_ANIMATOR_TYPE = typeof(CS.UnityEngine.Animator)
-	local UNITY_RIGIDBODY_TYPE = typeof(CS.UnityEngine.Rigidbody)
-	local UNITY_COLLIDER_TYPE = typeof(CS.UnityEngine.Collider)
-	local UNITY_MONO_BEHAVIOUR_TYPE = typeof(CS.UnityEngine.MonoBehaviour)
-	local CUBE_THROW_COMPONENT_TYPES = {
-		typeof(CS.FunPlus.WorldX.FlowCanvas.WxFlowScriptController),
-		typeof(CS.NodeCanvas.Framework.Blackboard),
-		typeof(CS.FunPlus.WorldX.GameApp.Capture.CatchBall)
-	}
-	local state = {
-		rootComponents = {},
-		animators = {},
-		rigidbodies = {},
-		colliders = {},
-		layers = {}
-	}
-	local allowedRootComponents = {}
-
-	for _, componentType in ipairs(CUBE_THROW_COMPONENT_TYPES) do
-		local component = go:GetComponent(componentType)
-
-		if IsNil(component) then
-			return nil
-		end
-
-		allowedRootComponents[#allowedRootComponents + 1] = component
-		state.rootComponents[#state.rootComponents + 1] = {
-			component = component,
-			enabled = component.enabled
-		}
-	end
-
-	local rootBehaviours = go:GetComponents(UNITY_MONO_BEHAVIOUR_TYPE)
-
-	for i = 0, rootBehaviours.Length - 1 do
-		local component = rootBehaviours[i]
-		local isAllowed = false
-
-		for _, allowedComponent in ipairs(allowedRootComponents) do
-			if component == allowedComponent then
-				isAllowed = true
-
-				break
-			end
-		end
-
-		if not IsNil(component) and not isAllowed then
-			return nil
-		end
-	end
-
-	local animators = go:GetComponentsInChildren(UNITY_ANIMATOR_TYPE, true)
-
-	for i = 0, animators.Length - 1 do
-		local component = animators[i]
-
-		if not IsNil(component) then
-			state.animators[#state.animators + 1] = {
-				component = component,
-				enabled = component.enabled
-			}
-		end
-	end
-
-	local rigidbodies = go:GetComponentsInChildren(UNITY_RIGIDBODY_TYPE, true)
-
-	for i = 0, rigidbodies.Length - 1 do
-		local component = rigidbodies[i]
-
-		if not IsNil(component) then
-			state.rigidbodies[#state.rigidbodies + 1] = {
-				component = component,
-				isKinematic = component.isKinematic,
-				useGravity = component.useGravity
-			}
-		end
-	end
-
-	local colliders = go:GetComponentsInChildren(UNITY_COLLIDER_TYPE, true)
-
-	for i = 0, colliders.Length - 1 do
-		local component = colliders[i]
-
-		if not IsNil(component) then
-			state.colliders[#state.colliders + 1] = {
-				component = component,
-				enabled = component.enabled
-			}
-		end
-	end
-
-	local transforms = go:GetComponentsInChildren(UNITY_TRANSFORM_TYPE, true)
-
-	for i = 0, transforms.Length - 1 do
-		local transform = transforms[i]
-
-		if not IsNil(transform) then
-			state.layers[#state.layers + 1] = {
-				gameObject = transform.gameObject,
-				layer = transform.gameObject.layer
-			}
-		end
-	end
-
-	return state
-end
-
-function ClientFertilityCubeEntity:_disableDynamicCubeRuntimeState(state)
-	for _, item in ipairs(state.rootComponents) do
-		item.component.enabled = false
-	end
-
-	for _, item in ipairs(state.animators) do
-		item.component.enabled = false
-	end
-
-	for _, item in ipairs(state.rigidbodies) do
-		item.component.isKinematic = true
-		item.component.useGravity = false
-	end
-
-	for _, item in ipairs(state.colliders) do
-		item.component.enabled = false
-	end
-end
-
 function ClientFertilityCubeEntity:_rejectDynamicCubeModel(loader)
 	loader:clear()
 
@@ -485,7 +320,7 @@ function ClientFertilityCubeEntity:_loadDynamicCubeModel(loadVersion)
 			return
 		end
 
-		local runtimeState = self:_captureDynamicCubeRuntimeState(go)
+		local runtimeState = DynamicCubeRuntimeState.TryCaptureAndQuiesce(go)
 
 		if not runtimeState then
 			self:_rejectDynamicCubeModel(loader)
@@ -493,7 +328,6 @@ function ClientFertilityCubeEntity:_loadDynamicCubeModel(loadVersion)
 			return
 		end
 
-		self:_disableDynamicCubeRuntimeState(runtimeState)
 		go.transform:SetParent(currentBoneNode, false)
 		go.transform:SetLocalPositionEx(0, 0, 0)
 		self:_applyCubeSkeletonRotation()

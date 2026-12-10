@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenuNew\\Component\\MenuWheelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenuNew\\Component\\MenuWheelComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -24,50 +24,54 @@ local HomelandReportUtils = require("Utils.HomelandReportUtils")
 local GrabEggReportUtils = require("Utils.GrabEggReportUtils")
 local MENU_ITEM_NUM = 8
 local MenuItemType = {
-	PhotoInvite = "PHOTOINVITE",
-	HomeCarManagement = "HOMECAR_MANAGEMENT",
-	PhotoAlbum = "PHOTO_ALBUM",
+	Album = "ALBUM",
 	StationManage = "STATIONMANAGE",
-	PhotoHideUI = "PHOTO_HIDE_UI",
+	SeasonLobby = "SeasonLobby",
+	HomeCampBuild = "HOMECAMPBUILD",
+	SCHOOLGUIDE = "SCHOOLGUIDE",
+	GrabEggReport = "GRABEGGREPORT",
+	CASHSHOP = "CASHSHOP",
+	HomeCampReport = "HOMECAMPREPORT",
+	RULE = "RULE",
+	HomelandReport = "HOMELANDREPORT",
+	ReturnSelfHomeCamp = "RETURN_SELF_HOME_CAMP",
+	ReturnSelfHomeland = "RETURN_SELF_HOMELAND",
+	HomelandSeason = "HOMELANDSEASON",
+	HomelandDesign = "HOMELANDDESIGN",
+	HomelandPlantHandbook = "HOMELANDPLANTHANDBOOK",
+	HomelandLog = "HOMELANDLOG",
 	TowerBuff = "TOWER_BUFF",
-	PhotoAppearance = "PHOTO_APPEARANCE",
-	PhotoSetting = "PHOTO_SETTING",
-	PhotoScanCode = "PHOTO_SCAN_CODE",
+	TowerPets = "TOWER_PETS",
 	Event = "ACTIVITYCENTER",
 	Train = "SPECIALTRAIN",
 	PVP = "PVP",
-	GrabEggReport = "GRABEGGREPORT",
 	Map = "MAP",
-	HomeCampReport = "HOMECAMPREPORT",
 	PetEntry = "PETENTRY",
-	HomelandReport = "HOMELANDREPORT",
 	PetBall = "PETBALL",
-	ReturnSelfHomeCamp = "RETURN_SELF_HOME_CAMP",
 	Help = "HELP",
-	ReturnSelfHomeland = "RETURN_SELF_HOMELAND",
 	Config = "CONFIG",
-	HomelandSeason = "HOMELANDSEASON",
+	battlepass = "battlepass",
 	Bag = "BAG",
-	HomelandDesign = "HOMELANDDESIGN",
+	GrabEggBag = "GRABEGG_BAG",
 	PetBook = "PETRESEARCH",
-	HomelandPlantHandbook = "HOMELANDPLANTHANDBOOK",
+	Appearance = "APPEARANCE",
 	Quest = "QUEST",
-	HomelandLog = "HOMELANDLOG",
+	Service = "SERVICE",
 	Photo = "TAKEPHOTO",
 	Undefined = "",
-	TowerPets = "TOWER_PETS",
-	RULE = "RULE",
-	CASHSHOP = "CASHSHOP",
-	SCHOOLGUIDE = "SCHOOLGUIDE",
-	SeasonLobby = "SeasonLobby",
-	battlepass = "battlepass",
-	GrabEggBag = "GRABEGG_BAG",
-	Appearance = "APPEARANCE",
-	Service = "SERVICE",
-	Album = "ALBUM"
+	PhotoInvite = "PHOTOINVITE",
+	PhotoAlbum = "PHOTO_ALBUM",
+	PhotoHideUI = "PHOTO_HIDE_UI",
+	PhotoAppearance = "PHOTO_APPEARANCE",
+	PhotoSetting = "PHOTO_SETTING",
+	PhotoScanCode = "PHOTO_SCAN_CODE",
+	HomeCarManagement = "HOMECAR_MANAGEMENT"
 }
 
 function MenuWheelComponent:initView()
+	self.wheelId = 1
+	self.titleKey = "GAMEPADMENU_MAIN"
+	self.areaNum = MENU_ITEM_NUM
 	self.menuWheels = {}
 	self.menuItemRedDotIds = {}
 	self.listData = {}
@@ -86,6 +90,16 @@ function MenuWheelComponent:clearWheels()
 	self.selectedWheelIndex = nil
 end
 
+function MenuWheelComponent:prepareMenu()
+	local itemCount = #self:getFunctionButtonByScene()
+
+	if pg.me.space and pg.me.space:isBossRushEnv() then
+		itemCount = itemCount + 1
+	end
+
+	self.areaNum = itemCount <= 4 and 4 or MENU_ITEM_NUM
+end
+
 function MenuWheelComponent:initMenuWheel(button)
 	local menuWheelTransform = button.transform
 	local menuObjRef = menuWheelTransform:GetComponent("ObjectReference")
@@ -94,15 +108,15 @@ function MenuWheelComponent:initMenuWheel(button)
 	local titleText = menuObjRef:GetRefValue("txtWheelUSDFText")
 
 	if titleText then
-		ClientTextUtils.setText(titleText, pg.getGameString("GAMEPADMENU_MAIN"))
+		ClientTextUtils.setText(titleText, pg.getGameString(self.titleKey))
 	end
 
-	menuWheel.areaNum = MENU_ITEM_NUM
+	menuWheel.areaNum = self.areaNum
 
 	local items = {}
 
-	for i = 1, MENU_ITEM_NUM do
-		items[i] = menuWheel.transform:GetChild(i - 1):GetComponent("UButton")
+	for i = 1, self.areaNum do
+		items[i] = menuObjRef:GetRefValue("cell" .. i - 1 .. "UButton")
 	end
 
 	local entry = {
@@ -223,7 +237,7 @@ function MenuWheelComponent:refreshMenu()
 			if menuItemInfo then
 				menuItem.customData = menuItemKey
 
-				local icon = menuItem:Find("Item/Icon"):GetComponent("UImage")
+				local icon = menuItem:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 
 				if isUnLock then
 					icon.url = menuItemInfo.icon or ""
@@ -310,12 +324,12 @@ function MenuWheelComponent:refreshMenuByScene()
 
 	local rawIndex = self.menuWheels[1].wheel.wheelIndex
 
-	if self.ctrl.isOpen and self.ctrl.curWheelListIndex == 1 and rawIndex ~= -1 then
+	if self.ctrl.isOpen and self.ctrl.curWheelListIndex == self.wheelId and rawIndex ~= -1 then
 		self.selectedWheelIndex = rawIndex
 	end
 
-	local wheelIndex = self.ctrl.curWheelListIndex == 1 and rawIndex + 1 or -1
-	local isBossRush = pg.me.space and pg.me.space:isBossRushEnv()
+	local wheelIndex = self.ctrl.curWheelListIndex == self.wheelId and rawIndex + 1 or -1
+	local isBossRush = self.wheelId == 1 and pg.me.space and pg.me.space:isBossRushEnv()
 	local extraIdx = #self.listData + 1
 	local hoverName = ""
 
@@ -441,7 +455,7 @@ function MenuWheelComponent:_renderMenuItem(menuItem, menuIndex, wheelIndex, dat
 	self:_bindMenuItemRedDot(menuItem, data.funcKey)
 
 	local isUnlocked = self:isMenuItemUnlocked(data.funcKey)
-	local icon = menuItem:Find("Item/Icon"):GetComponent("UImage")
+	local icon = menuItem:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 
 	if isUnlocked then
 		icon.url = data.icon
@@ -509,7 +523,7 @@ function MenuWheelComponent:getFunctionButtonByScene()
 			funcList[#funcList + 1] = {
 				funcKey = key,
 				name = pg.getLocalizationText(GamepadMenuItemData[key].name),
-				icon = GamepadMenuItemData[key].icon,
+				icon = LuaUIUtils.getFuncHudIcon(key, GamepadMenuItemData[key].icon),
 				btnClickFunc = function()
 					self:handleSelect(key)
 				end
@@ -534,13 +548,7 @@ function MenuWheelComponent:_getPhotoFunctionButtons()
 			return ""
 		end
 
-		local iconTrans = btn.transform:Find("Icon")
-
-		if not iconTrans then
-			return ""
-		end
-
-		local img = iconTrans:GetComponent("UImage")
+		local img = btn:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 
 		return img and img.url or ""
 	end
@@ -621,6 +629,8 @@ function MenuWheelComponent:handleSelect(menuItemType)
 		pg.global.ui.funcMenu:homeCampReport()
 	elseif menuItemType == MenuItemType.GrabEggReport then
 		pg.global.ui.funcMenu:grabEggReport()
+	elseif menuItemType == MenuItemType.HomeCampBuild then
+		pg.global.ui.funcMenu:homeCampBuild()
 	elseif menuItemType == MenuItemType.StationManage then
 		pg.global.ui.homeStationManage:open()
 	elseif menuItemType == MenuItemType.HomeCarManagement then

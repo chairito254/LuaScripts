@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\Input\\gamepad_hotkey_config.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\Input\\gamepad_hotkey_config.lua
 
 local data = {
 	groupName = "Gamepad",
@@ -352,6 +352,7 @@ local data = {
 		"Catch/SwitchCatchMode",
 		"Hud/QteC",
 		"Hud/QuitDungeonGamepad",
+		"Hud/TeamRoomButtonNorth",
 		"Fly/Drop",
 		"Fly/Rise",
 		"Raw/GamepadSelect",

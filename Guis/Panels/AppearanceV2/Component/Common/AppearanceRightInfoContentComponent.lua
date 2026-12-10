@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoContentComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceRightInfoContentComponent.lua
 
 local Class = require("Core.Framework.Class")
 local AppearanceSuitData = require("Data.appearance_suit_data")
@@ -29,6 +29,23 @@ function AppearanceRightInfoContentComponent:resolveSuitId(itemId, body)
 	end
 
 	local appearance = AppearanceData[itemId]
+	local candidate
+
+	local function consider(suitId, suit)
+		if not suit or body and Utils.isTable(suit.body) and not self:contains(suit.body, body) or self:contains(suit.shopHideJewelryList, itemId) then
+			return false
+		end
+
+		if not body and candidate and candidate ~= suitId then
+			candidate = nil
+
+			return true
+		end
+
+		candidate = suitId
+
+		return body ~= nil
+	end
 
 	if appearance and appearance.suit then
 		local suitIds = Utils.isTable(appearance.suit) and appearance.suit or {
@@ -36,23 +53,25 @@ function AppearanceRightInfoContentComponent:resolveSuitId(itemId, body)
 		}
 
 		for _, suitId in ipairs(suitIds) do
-			local suit = AppearanceSuitData[suitId]
-
-			if suit and (not body or not Utils.isTable(suit.body) or self:contains(suit.body, body)) then
-				return suitId
+			if consider(suitId, AppearanceSuitData[suitId]) then
+				break
 			end
 		end
 
-		return nil
+		return candidate
 	end
 
 	local hairId = AvatarHairSuitData[itemId] and itemId or appearance and appearance.hairId
 
 	for suitId, suit in pairs(AppearanceSuitData) do
-		if hairId and suit.hair == hairId or self:contains(suit.appearanceList, itemId) or self:contains(suit.jewelryList, itemId) or self:contains(suit.kit, itemId) then
-			return suitId
+		local matches = hairId and suit.hair == hairId or self:contains(suit.appearanceList, itemId) or self:contains(suit.jewelryList, itemId) or self:contains(suit.kit, itemId)
+
+		if matches and consider(suitId, suit) then
+			break
 		end
 	end
+
+	return candidate
 end
 
 function AppearanceRightInfoContentComponent:appendItem(items, itemId, kind)
@@ -144,8 +163,8 @@ function AppearanceRightInfoContentComponent:buildPeripheralItems(suitId)
 end
 
 AppearanceRightInfoContentComponent.SECTION_KIND = {
-	peripheral = "peripheral",
-	suit = "suit"
+	suit = "suit",
+	peripheral = "peripheral"
 }
 AppearanceRightInfoContentComponent.CONTENT_COLUMNS = 4
 AppearanceRightInfoContentComponent.CONTENT_ITEM_SIZE = 164

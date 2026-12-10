@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceSuitWearComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearanceSuitWearComponent.lua
 
 local Class = require("Core.Framework.Class")
 local AppearanceSuitData = require("Data.appearance_suit_data")
@@ -382,6 +382,128 @@ function AppearanceSuitWearComponent:getDisplayedFullSuitId()
 			end
 		end
 	end
+end
+
+local function coversItemList(required, actual)
+	local counts = {}
+
+	for _, itemId in ipairs(actual) do
+		counts[itemId] = (counts[itemId] or 0) + 1
+	end
+
+	for _, itemId in ipairs(required) do
+		local count = counts[itemId]
+
+		if not count or count < 1 then
+			return false
+		end
+
+		counts[itemId] = count - 1
+	end
+
+	return true
+end
+
+local function addPieceCounts(counts, list)
+	for _, itemId in ipairs(list or {}) do
+		if itemId ~= 0 then
+			counts[itemId] = (counts[itemId] or 0) + 1
+		end
+	end
+end
+
+local function countPieces(counts)
+	local total = 0
+
+	for _, count in pairs(counts) do
+		total = total + count
+	end
+
+	return total
+end
+
+function AppearanceSuitWearComponent:coversDisplayedSuit(selection)
+	local entity = self:getEntity()
+
+	if not selection or selection.entity ~= entity or not entity then
+		return false
+	end
+
+	local expectedJewelry, actualJewelry = {}, {}
+
+	for slotId, itemId in pairs(selection.slots) do
+		local currentId = entity:getAppearanceConfigId(slotId, true, true) or 0
+
+		if slotId >= AppearancePointEnum.Jewelry1 and slotId <= AppearancePointEnum.Jewelry10 then
+			if itemId ~= 0 then
+				expectedJewelry[itemId] = (expectedJewelry[itemId] or 0) + 1
+			end
+
+			if currentId ~= 0 then
+				actualJewelry[currentId] = (actualJewelry[currentId] or 0) + 1
+			end
+		elseif itemId ~= 0 and currentId ~= itemId then
+			return false
+		end
+	end
+
+	for itemId, count in pairs(expectedJewelry) do
+		if count > (actualJewelry[itemId] or 0) then
+			return false
+		end
+	end
+
+	return true
+end
+
+function AppearanceSuitWearComponent:getShopPoseSuitId()
+	local entity = self:getEntity()
+
+	if not entity or type(entity.getAppearanceConfigId) ~= "function" then
+		return nil
+	end
+
+	if entity.outfitPreviewScene then
+		return nil
+	end
+
+	local clothes = self:collectShownClothes(entity)
+
+	if #clothes == 0 then
+		return nil
+	end
+
+	local bestId, bestScore
+
+	for suitId, suitData in pairs(AppearanceSuitData) do
+		local appearanceList = suitData.appearanceList
+
+		if Utils.isTable(appearanceList) and #appearanceList > 0 and coversItemList(appearanceList, clothes) then
+			local selection = self:buildSelection(suitId)
+
+			if selection and self:coversDisplayedSuit(selection) then
+				local counts = {}
+
+				addPieceCounts(counts, appearanceList)
+				addPieceCounts(counts, selection.jewelryIds)
+				addPieceCounts(counts, suitData.kit)
+
+				for _, itemId in pairs(selection.hairParts) do
+					if itemId ~= 0 then
+						counts[itemId] = (counts[itemId] or 0) + 1
+					end
+				end
+
+				local score = countPieces(counts)
+
+				if not bestScore or bestScore < score or score == bestScore and bestId < suitId then
+					bestId, bestScore = suitId, score
+				end
+			end
+		end
+	end
+
+	return bestId
 end
 
 function AppearanceSuitWearComponent:isFullSuitDisplayed(suitId)

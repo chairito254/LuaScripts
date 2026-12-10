@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_FollowByRelativePos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_FollowByRelativePos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_FollowByRelativePos = {
 	behavior = {
 		version = 95,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_FollowByRelativePos",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_FollowByRelativePos",
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				type = "int",
+				const = 0,
 				name = "tTargetActorId",
-				const = 0
+				value = "0",
+				type = "int"
 			},
 			{
-				value = "0",
-				type = "float",
+				const = 0,
 				name = "tRandomValue",
-				const = 0
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},

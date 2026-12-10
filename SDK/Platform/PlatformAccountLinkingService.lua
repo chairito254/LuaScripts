@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAccountLinkingService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformAccountLinkingService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade
 local PlatformAccountLinkingService = {}
 
 PlatformAccountLinkingService.AgeGroup = {
-	Child = 1,
 	Unknown = 0,
 	Adult = 3,
-	Teen = 2
+	Teen = 2,
+	Child = 1
 }
 PlatformAccountLinkingService.state = {
-	initialized = false,
 	restrictPersonalData = false,
 	userAgeGroup = 0,
-	ownerUserId = ""
+	ownerUserId = "",
+	initialized = false
 }
 
 function PlatformAccountLinkingService.isPlatformSupported()

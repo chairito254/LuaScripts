@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ImpControllerInput.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ImpControllerInput.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -9,7 +9,7 @@ local logger = LoggerManager.getLogger("ControllerSystem")
 local NoticeDef = require("Common.NoticeDef")
 local InputCommand = require("GameApp.Input.InputCommand")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPlayer.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -26,8 +26,10 @@ local AudioConst = require("Const.AudioConst")
 local SceneData = require("Data.scene_data")
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local lume = require("Core.Common.lume")
+local ClientTextUtils = require("Utils.ClientTextUtils")
+local PropertyTypes = require("Core.PropertySync.PropertyTypes")
 local ClientPlayer = class.Class("ClientPlayer", ClientPawnEntity)
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
 local Vector3 = Vector3
@@ -35,6 +37,7 @@ local pg = pg
 local ClientAuthorityComponent = require("Entities.SpaceEntities.CommonComponent.ClientAuthorityComponent")
 local ClientCombatEntityComponent = require("Entities.SpaceEntities.CommonComponent.ClientCombatEntityComponent")
 local ClientCaptureComponent = require("Entities.SpaceEntities.PlayerComponent.ClientCaptureComponent")
+local ClientMusicianComponent = require("Entities.SpaceEntities.PlayerComponent.ClientMusicianComponent")
 local ClientPetsComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPetsComponent")
 local ClientInteractComponent = require("Entities.SpaceEntities.CommonComponent.ClientInteractComponent")
 local ClientAppearanceComponent = require("Entities.SpaceEntities.CommonComponent.ClientAppearanceComponent")
@@ -52,8 +55,11 @@ local ClientMiniGameCommonComponent = require("Entities.SpaceEntities.CommonComp
 local ClientRVOComponent = require("Entities.SpaceEntities.CommonComponent.ClientRVOComponent")
 local ClientPlayerSandboxComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerSandboxComponent")
 local ClientAreaHandlerComponent = require("Entities.SpaceEntities.CommonComponent.ClientAreaHandlerComponent")
+local ClientColdWindRecipientComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindRecipientComponent")
+local ClientColdWindSettlementComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindSettlementComponent")
 local ClientMapComponent = require("Entities.SpaceEntities.CommonComponent.ClientMapComponent")
 local ClientAttachComponent = require("Entities.SpaceEntities.CommonComponent.ClientAttachComponent")
+local ClientTrainFollowComponent = require("Entities.SpaceEntities.CommonComponent.ClientTrainFollowComponent")
 local AIGroupCombatComponent = require("Common.Components.AIGroupCombatComponent")
 local ClientPlayerInteractComponent = require("Entities.SpaceEntities.PlayerComponent.ClientPlayerInteractComponent")
 local ClientSubMagnesisComponent = require("Entities.SpaceEntities.CommonComponent.ClientSubMagnesisComponent")
@@ -83,6 +89,7 @@ local PlayerComponents = {
 	ClientVehicleOpComponent,
 	ClientAuthorityComponent,
 	ClientCaptureComponent,
+	ClientMusicianComponent,
 	ClientPetsComponent,
 	ClientInteractComponent,
 	ClientAbilityComponent,
@@ -102,8 +109,11 @@ local PlayerComponents = {
 	ClientPlayerSandboxComponent,
 	ClientPlayerHomeInteractComponent,
 	ClientAreaHandlerComponent,
+	ClientColdWindRecipientComponent,
+	ClientColdWindSettlementComponent,
 	ClientMapComponent,
 	ClientAttachComponent,
+	ClientTrainFollowComponent,
 	ClientEntityCacheValComponent,
 	AIGroupCombatComponent,
 	ClientPlayerInteractComponent,
@@ -140,6 +150,8 @@ if EnableBotTest then
 		ClientLiftComponent,
 		ClientPlayerSandboxComponent,
 		ClientAreaHandlerComponent,
+		ClientColdWindRecipientComponent,
+		ClientColdWindSettlementComponent,
 		ClientTopLogoComponent,
 		ClientEggModeComponent,
 		ClientCafeGatheringComponent
@@ -156,8 +168,48 @@ function ClientPlayer:ctor(entityId)
 	self.isClientEnt = false
 end
 
+function ClientPlayer:m_stripPlayerNameTags()
+	local playerName = self.playerName
+	local stripped = ClientTextUtils.stripPlayerNameTags(playerName)
+
+	if stripped == playerName then
+		return
+	end
+
+	self.playerName = stripped
+end
+
+local function ensureOtherPlayerNameCallback()
+	local callbacks = ClientPlayer.__PropertyCallbacks__
+
+	if callbacks == nil then
+		return
+	end
+
+	local changed = callbacks[PropertyTypes.OP_CHANGE]
+
+	if changed == nil then
+		changed = {}
+		callbacks[PropertyTypes.OP_CHANGE] = changed
+	end
+
+	if changed.playerName == nil then
+		changed.playerName = {
+			"string",
+			"on_otherPlayerName_changed"
+		}
+	end
+end
+
+function ClientPlayer:on_otherPlayerName_changed(oldV, newV)
+	self:m_stripPlayerNameTags()
+	facade:SendMessageCommand(MessageName.PLAYER_NAME_CHANGE, self.uid)
+end
+
 function ClientPlayer:init(bdict)
 	ClientPlayer.super.init(self, bdict)
+	ensureOtherPlayerNameCallback()
+	self:m_stripPlayerNameTags()
 
 	self.uid = bdict.uid
 	self.forbiddenTopLogo = false
@@ -183,8 +235,22 @@ end
 
 function ClientPlayer:onEnterSpace()
 	ClientPlayer.super.onEnterSpace(self)
+
+	if not self.isMainPlayer then
+		self:refreshSwitchPetVisible()
+	end
+
 	self:refreshSceneFootStepVolumeRTPC()
 	self:refreshGhostFollow()
+end
+
+function ClientPlayer:onLeaveSpace()
+	if not self.isMainPlayer then
+		self.remotePetInControl = nil
+		self.pendingSwitchToControlPetId = nil
+	end
+
+	ClientPlayer.super.onLeaveSpace(self)
 end
 
 function ClientPlayer:destroy()
@@ -460,8 +526,13 @@ end
 
 function ClientPlayer:refreshSwitchPetVisible()
 	local active = true
+	local controllingPet = self.remotePetInControl
 
-	if self:isControllingPet() then
+	if controllingPet == nil then
+		controllingPet = self:isControllingPet()
+	end
+
+	if controllingPet then
 		active = self.switchEndTime and Time.realSecondCache <= self.switchEndTime and true or false
 	end
 

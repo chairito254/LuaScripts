@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DungeonInvite\\DungeonInviteCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DungeonInvite\\DungeonInviteCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local HotkeyConst = require("Const.HotkeyConst")
@@ -32,9 +32,9 @@ DungeonInviteCtrl.messages = {
 	}
 }
 DungeonInviteCtrl.TabType = {
+	Friend = 0,
 	Recent = 2,
-	Channel = 1,
-	Friend = 0
+	Channel = 1
 }
 DungeonInviteCtrl.SHARE_ITEMS = {
 	{
@@ -284,18 +284,18 @@ function DungeonInviteCtrl:initUI()
 
 	self.tabDatas = {
 		{
-			textKey = "FRIEND",
 			tIndex = 0,
+			textKey = "FRIEND",
 			tabType = DungeonInviteCtrl.TabType.Friend
 		},
 		{
-			textKey = "CHAT_CHANNEL",
 			tIndex = 1,
+			textKey = "CHAT_CHANNEL",
 			tabType = DungeonInviteCtrl.TabType.Channel
 		},
 		{
-			textKey = "RECENTLY_TEAMED_PLAYER",
 			tIndex = 2,
+			textKey = "RECENTLY_TEAMED_PLAYER",
 			tabType = DungeonInviteCtrl.TabType.Recent
 		}
 	}
@@ -462,8 +462,8 @@ function DungeonInviteCtrl:sendChannelDungeonInvite(context)
 		initGroupBase = context.initGroupBase,
 		initSecondTab = context.initSecondTab
 	}, openCallback, nil, {
-		openAdditive = true,
-		ignoreDisableMainCamera = true
+		ignoreDisableMainCamera = true,
+		openAdditive = true
 	})
 end
 

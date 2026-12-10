@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComposeDetail\\HomelandFurnitureComposeDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureComposeDetail\\HomelandFurnitureComposeDetailCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandFurnitureComposeDetailCtrl")
@@ -111,7 +111,7 @@ function HomelandFurnitureComposeDetailCtrl:addListener()
 	end
 
 	function self.view.btn1stUButton.luaClick()
-		local isApplyPlan = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE and not self.isModify
+		local isApplyPlan = (self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT) and self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE and not self.isModify
 
 		if isApplyPlan then
 			self:onApplyBtnClick()
@@ -161,7 +161,7 @@ function HomelandFurnitureComposeDetailCtrl:addListener()
 		local titleUButton = objectReference:GetRefValue("titleUButton")
 		local btnInfoUButton = objectReference:GetRefValue("btnInfoUButton")
 
-		btnInfoUButton:SetActive(data.showUpgradeChainTip)
+		btnInfoUButton:SetActive(data.showUpgradeChainTip and self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE)
 
 		if data.showUpgradeChainTip then
 			LuaUIUtils.bindCommonTipInfo(btnInfoUButton, pg.getGameString("HOMELAND_COMPOSE_FURNITURE_REPLACE_TIP"))
@@ -331,7 +331,7 @@ function HomelandFurnitureComposeDetailCtrl:refreshSaveButton()
 		return
 	end
 
-	local isApplyPlan = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE and not self.isModify
+	local isApplyPlan = (self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT) and self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE and not self.isModify
 	local active = isApplyPlan or self.designIndex == UIConst.HOME_DESIGN_MODE.CREATE or self.isModify
 
 	self.view.btn1stUButton:SetActive(active)
@@ -427,6 +427,10 @@ function HomelandFurnitureComposeDetailCtrl:refreshComposeDetailInfo()
 
 	local codeText = self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_COMBINATION_CODE") or pg.getGameString("HOMELAND_COMPOSE_PLAN_CODE")
 
+	if self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		codeText = pg.getGameString("HOMELAND_COMPOSE_PLOT_CODE")
+	end
+
 	if self.designIndex == UIConst.HOME_DESIGN_MODE.SHAREDESIGN then
 		codeText = pg.getGameString("HOMELAND_COMPOSE_DESIGNER")
 	end
@@ -436,7 +440,7 @@ function HomelandFurnitureComposeDetailCtrl:refreshComposeDetailInfo()
 	if self.designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN then
 		ClientTextUtils.setText(self.view.txtIDUSDFText, self.detailData.code or "")
 	elseif self.designIndex == UIConst.HOME_DESIGN_MODE.SHAREDESIGN then
-		ClientTextUtils.setText(self.view.txtIDUSDFText, self.detailData.ownerName or "")
+		ClientTextUtils.setText(self.view.txtIDUSDFText, ClientTextUtils.removeRichText(self.detailData.ownerName))
 	end
 
 	self.view.btnDescUButton.interactable = canOperation
@@ -447,7 +451,7 @@ function HomelandFurnitureComposeDetailCtrl:refreshComposeDetailInfo()
 	local needDelete = self.designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN or self.designIndex == UIConst.HOME_DESIGN_MODE.SHAREDESIGN
 
 	self.view.btn2ndUButton:SetActive(needDelete and self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION)
-	self.view.btn3thUButton:SetActive(needDelete and self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN)
+	self.view.btn3thUButton:SetActive(needDelete and (self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT))
 	self.view.iconUWidget:SetActive(canOperation)
 	self.view.iconEditUImage:SetActive(canOperation)
 	ClientTextUtils.setText(self.view.txtPreviewUSDFText, pg.getGameString("DELETE"))
@@ -470,7 +474,7 @@ function HomelandFurnitureComposeDetailCtrl:refreshComposeDetailInfo()
 			name = pg.getGameString("HOMELAND_COMPOSE_SIZE"),
 			info = rangeSize[1] .. "×" .. rangeSize[2] .. "×" .. rangeSize[3]
 		})
-	else
+	elseif self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN then
 		local areaName = ""
 
 		if self.detailData.areaId == -1 then
@@ -670,7 +674,7 @@ end
 function HomelandFurnitureComposeDetailCtrl:onPhotoBtnClick()
 	local isCreatePhoto = self.designIndex == UIConst.HOME_DESIGN_MODE.CREATE
 	local isMyDesignPhoto = self.designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN
-	local usePhotoContext = isCreatePhoto and self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION
+	local usePhotoContext = isCreatePhoto and (self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT)
 
 	if self.isPhotoOpening or not isCreatePhoto and not isMyDesignPhoto then
 		return
@@ -741,7 +745,7 @@ function HomelandFurnitureComposeDetailCtrl:onPhotoBtnClick()
 end
 
 function HomelandFurnitureComposeDetailCtrl:setPhotoSceneActive(active)
-	if self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE or self.composeIndex ~= UIConst.HOME_COMPOSE_MODE.COMBINATION then
+	if self.designIndex ~= UIConst.HOME_DESIGN_MODE.CREATE or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN then
 		return
 	end
 
@@ -811,6 +815,29 @@ function HomelandFurnitureComposeDetailCtrl:loadCoverImage()
 end
 
 function HomelandFurnitureComposeDetailCtrl:onApplyBtnClick()
+	if self.composeIndex ~= UIConst.HOME_COMPOSE_MODE.PLAN and self.composeIndex ~= UIConst.HOME_COMPOSE_MODE.PLOT then
+		return
+	end
+
+	if self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		if not pg.me:isInSelfHomeland() then
+			pg.global.showBubbleMessageRaw(pg.getGameString("HOMELAND_COMPOSE_AREA_NOT_MATCH"))
+
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_HOMELAND_PLOT_DESIGN, {
+			isSave = false,
+			areaId = self.detailData.areaId,
+			sourceType = self.designIndex,
+			blueprintId = self.detailData.code,
+			blueprintName = self.titleName,
+			ornaments = self.detailData.ornaments
+		})
+
+		return
+	end
+
 	local data = self.detailData
 	local areaId = tonumber(data.areaId)
 	local isHomeCampPlan = areaId == HOME_CAR_AREA_ID
@@ -840,6 +867,12 @@ function HomelandFurnitureComposeDetailCtrl:onApplyBtnClick()
 		return
 	end
 
+	if isHomelandPlan and homeSpace:checkBlueprintAreaTrash(areaId) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_BLUEPRINT_APPLY_TRASH_NOT_CLEARED)
+
+		return
+	end
+
 	local requiredPlotCount = tonumber(data.occupiedPlotCount) or 0
 
 	if isHomelandPlan and requiredPlotCount > ClientHomelandUtils.getUnlockedPlotCount(areaId) then
@@ -848,7 +881,6 @@ function HomelandFurnitureComposeDetailCtrl:onApplyBtnClick()
 		return
 	end
 
-	local isFurnitureEnough = ClientHomelandUtils.checkPlanFurnitureEnough(data, areaId, homeSpace, isHomeCampPlan)
 	local blueprintId = data.code
 	local targetPos3 = data.anchorPos3
 
@@ -864,7 +896,7 @@ function HomelandFurnitureComposeDetailCtrl:onApplyBtnClick()
 		targetYawAngle = pg.game.home:getAreaOrnamentDefaultYaw(areaId) * HomeLandUtils.ORNAMENT_ROTATION_INT_BASE
 	end
 
-	local confirmText = isFurnitureEnough and pg.getGameString("HOMELAND_PLAN_APPLY_CONFIRM") or pg.getGameString("HOMELANDV_PLANV_LACK")
+	local confirmText = pg.getGameString("HOMELAND_PLAN_APPLY_CONFIRM_WITH_SHORTAGE")
 
 	pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()
 		pg.me:buildHomeBlueprint(self.designIndex, tostring(blueprintId), targetPos3, targetYawAngle, areaId, function(isAccepted)
@@ -885,8 +917,9 @@ function HomelandFurnitureComposeDetailCtrl:onSaveBtnClick()
 
 	local isCreate = self.designIndex == UIConst.HOME_DESIGN_MODE.CREATE
 	local isMyDesign = self.designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN
-	local isPlan = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN
-	local blueprintKind = isPlan and HomeBlueprintConst.BLUEPRINT_KIND.PLAN or HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION
+	local isPlan = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN or self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT
+	local isCombination = self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION
+	local blueprintKind = self.composeIndex
 
 	if not isCreate and not isMyDesign then
 		return
@@ -929,13 +962,13 @@ function HomelandFurnitureComposeDetailCtrl:onSaveBtnClick()
 	elseif isCreate then
 		local ornamentIdList = isPlan and {} or self.detailData and self.detailData.ornamentIdList or {}
 
-		if not isPlan and #ornamentIdList < 2 then
+		if isCombination and #ornamentIdList < 2 then
 			pg.global.showBubbleMessageRaw(pg.getGameString("HOMELAND_COMPOSE_CREATE_MIN_FURNITURE_COUNT"))
 
 			return
 		end
 
-		if not isPlan and #ornamentIdList > HomeBlueprintUtils.getConfig("maxFurniturePerBlueprint") then
+		if isCombination and #ornamentIdList > HomeBlueprintUtils.getConfig("maxFurniturePerBlueprint") then
 			pg.global.showBubbleMessage(NoticeDef.HOME_BLUEPRINT_FURNITURE_COUNT_LIMIT)
 
 			return
@@ -953,7 +986,7 @@ function HomelandFurnitureComposeDetailCtrl:onSaveBtnClick()
 			}
 		end
 
-		local areaId = isPlan and self.detailData.areaId or 0
+		local areaId = isCombination and 0 or self.detailData.areaId
 
 		pg.me:uploadHomeBlueprint(ornamentIdList, self.titleName, self.description, coverImageKeys, rangeSize, blueprintKind, areaId, function(isSucc)
 			self.isUploading = false
@@ -961,11 +994,13 @@ function HomelandFurnitureComposeDetailCtrl:onSaveBtnClick()
 			if isSucc then
 				self:close()
 
-				if not isPlan then
+				if isCombination then
 					pg.global.ui:close(UIConst.UI_ID_HOMELAND_MULTI_SELECT)
+				elseif blueprintKind == UIConst.HOME_COMPOSE_MODE.PLOT then
+					pg.global.ui:close(UIConst.UI_ID_HOMELAND_PLOT_DESIGN)
 				end
 			end
-		end)
+		end, self.detailData.plotId, self.detailData.outOfBoundsOrnamentIds)
 	end
 end
 
@@ -984,7 +1019,7 @@ function HomelandFurnitureComposeDetailCtrl:onDeleteBtnClick()
 		return
 	end
 
-	local confirmText = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and pg.getGameString("HOMELAND_PLAN_DELETE_CONFIRM") or pg.getGameString("HOMELAND_COMPOSE_DELETE_CONFIRM")
+	local confirmText = self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_DELETE_CONFIRM") or pg.getGameString("HOMELAND_PLAN_DELETE_CONFIRM")
 
 	pg.global.showConfirmMsgRaw(pg.getGameString("WARNING"), confirmText, function()
 		self.isDeleting = true
@@ -1006,7 +1041,13 @@ function HomelandFurnitureComposeDetailCtrl:onDeleteBtnClick()
 end
 
 function HomelandFurnitureComposeDetailCtrl:onEditNameBtnClick()
-	local maxNameLengthKey = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and "maxPlanBlueprintNameLength" or "maxBlueprintNameLength"
+	local maxNameLengthKey = "maxPlanBlueprintNameLength"
+
+	if self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION then
+		maxNameLengthKey = "maxBlueprintNameLength"
+	elseif self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		maxNameLengthKey = "maxPlotBlueprintNameLength"
+	end
 
 	pg.global.ui.tips:showCommonInput(pg.getGameString("HOMELAND_COMPOSE_EDIT_NAME_TITLE"), function(newName)
 		if not self.view or newName == nil or newName == "" then
@@ -1025,16 +1066,24 @@ function HomelandFurnitureComposeDetailCtrl:onEditNameBtnClick()
 		end
 	end, nil, {
 		errorHide = true,
+		plainTextOnly = true,
 		text = self.titleName,
 		characterLimit = HomeBlueprintUtils.getConfig(maxNameLengthKey)
 	})
 end
 
 function HomelandFurnitureComposeDetailCtrl:onEditDescBtnClick()
-	local maxDescLengthKey = self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and "maxPlanBlueprintDescLength" or "maxBlueprintDescLength"
+	local maxDescLengthKey = "maxPlanBlueprintDescLength"
+
+	if self.composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION then
+		maxDescLengthKey = "maxBlueprintDescLength"
+	elseif self.composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		maxDescLengthKey = "maxPlotBlueprintDescLength"
+	end
 
 	pg.global.ui:open(UIConst.UI_ID_COMMON_TEXT_INPUT, {
 		needSensitiveWordsCheck = true,
+		plainTextOnly = true,
 		title = pg.getGameString("HOMELAND_COMPOSE_EDIT_DESC_TITLE"),
 		initialInputText = self.description or "",
 		maxLen = HomeBlueprintUtils.getConfig(maxDescLengthKey),

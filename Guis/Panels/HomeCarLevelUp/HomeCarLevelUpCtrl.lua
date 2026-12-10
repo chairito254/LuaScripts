@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarLevelUp\\HomeCarLevelUpCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCarLevelUp\\HomeCarLevelUpCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomeCarLevelUpCtrl")
 local MessageName = require("Const.MessageName")
@@ -129,7 +129,7 @@ function HomeCarLevelUpCtrl:addListener()
 
 	function self.view.btnLvRewardUButton.luaClick()
 		self.view.levelRewardsUContainer:SetActive(true)
-		self.levelRewardsComponent:refreshPanel()
+		self.levelRewardsComponent:refreshPanel(false, true)
 	end
 
 	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_HOMECAR_UPGRADE_REWARD, self.view.btnLvRewardUButton, function()
@@ -314,8 +314,8 @@ function HomeCarLevelUpCtrl:addListener()
 
 		function button.luaClick()
 			pg.global.ui:open(UIConst.UI_ID_COMMON_ITEM_TIP, {
-				autoHor = true,
 				padding = 8,
+				autoHor = true,
 				id = data.id,
 				num = data.num,
 				targetRect = button

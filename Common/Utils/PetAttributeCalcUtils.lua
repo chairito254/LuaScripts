@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetAttributeCalcUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetAttributeCalcUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Utils = require("Common.Utils.Utils")
@@ -931,6 +931,37 @@ function PetAttributeCalcUtils.collectPetAttrNameMapByContext(context)
 	}
 end
 
+local function refreshEntityExtraSrcMap(result, entityAttributeMap)
+	if not entityAttributeMap then
+		return
+	end
+
+	local changed = false
+
+	for attrName, propIndex in pairs(PET_INDIVIDUAL_POINT_ATTR_NAME_TO_PROP_INDEX) do
+		local individualLevel = entityAttributeMap[AttributeConst[attrName]]
+		local baseProp = result.basePropertyList[propIndex]
+
+		if individualLevel ~= nil and baseProp then
+			local extraLevel = individualLevel - (baseProp.indLv or 0)
+			local extraInfo = result.extraMap[propIndex]
+
+			if extraLevel ~= (extraInfo and extraInfo.iLvEx or 0) then
+				result.extraMap[propIndex] = {
+					iLvEx = extraLevel,
+					extraSrcMap = {}
+				}
+				changed = true
+			end
+		end
+	end
+
+	if changed then
+		result.basePropertyList = PetAttributeCalcUtils.getBasePropertyList(result.context, result.extraMap)
+		result.extraSrcMap = PetAttributeCalcUtils.getBasePropertyExtraSrcMap(result.basePropertyList, result.extraMap)
+	end
+end
+
 local function calculateAttributeMap(context, petInfo, preferEntity)
 	local existEntity = preferEntity and pg.getEntity(petInfo and petInfo.id)
 
@@ -940,10 +971,19 @@ local function calculateAttributeMap(context, petInfo, preferEntity)
 
 	local attributeMap, result = PetAttributeCalcUtils.collectPetAttrNameMapByContext(context)
 
+	refreshEntityExtraSrcMap(result, existEntity and existEntity.baseAttr)
+
 	result.firstAttrNameMap = PetAttributeCalcUtils.calculateAttrNameMap(attributeMap)
 	result.convertedAttrNameMap, result.conversionAttrNameMap = PetAttributeCalcUtils.applyConversionList(attributeMap, result.conversionList)
 	result.displayAttrNameMap = PetAttributeCalcUtils.calculateAttrNameMap(result.convertedAttrNameMap, PetDisplayAttrNames)
-	result.displayAttrMap = existEntity and existEntity.baseAttr or PetAttributeCalcUtils.convertAttrNameMapToIdMap(result.displayAttrNameMap)
+
+	local forceSet = result.convertedAttrNameMap.crit_rate_v_force_set or 0
+
+	if forceSet > 0 then
+		result.displayAttrNameMap.crit_rate_v = forceSet
+	end
+
+	result.displayAttrMap = existEntity and PetAttributeCalcUtils.applyDisplayAttributeOverrides(existEntity.baseAttr) or PetAttributeCalcUtils.convertAttrNameMapToIdMap(result.displayAttrNameMap)
 	result.rawAttrNameMap = result.attrNameMap
 	result.attrNameMap = result.displayAttrNameMap
 	result.attrMap = result.displayAttrMap
@@ -983,11 +1023,29 @@ local function buildPetAttributeContext(player, petInfo)
 	return context
 end
 
+function PetAttributeCalcUtils.applyDisplayAttributeOverrides(attributeMap)
+	local forceSet = attributeMap[AttributeConst.crit_rate_v_force_set] or 0
+
+	if forceSet <= 0 or attributeMap[AttributeConst.crit_rate_v] == forceSet then
+		return attributeMap
+	end
+
+	local result = {}
+
+	for attributeId, value in pairs(attributeMap) do
+		result[attributeId] = value
+	end
+
+	result[AttributeConst.crit_rate_v] = forceSet
+
+	return result
+end
+
 function PetAttributeCalcUtils.getAttributeMapByPetInfo(player, petInfo)
 	local calculatedAttributeMap = petInfo and petInfo.calculatedAttributeMap
 
 	if Utils.isTable(calculatedAttributeMap) then
-		return calculatedAttributeMap, petInfo.extraSrcMap or {}
+		return PetAttributeCalcUtils.applyDisplayAttributeOverrides(calculatedAttributeMap), petInfo.extraSrcMap or {}
 	end
 
 	return PetAttributeCalcUtils.getAttributeMapByCalculate(buildPetAttributeContext(player, petInfo), petInfo)

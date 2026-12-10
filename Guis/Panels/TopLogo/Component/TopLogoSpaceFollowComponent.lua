@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoSpaceFollowComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoSpaceFollowComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Time = require("Core.Common.Time")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local SysConfigData = require("Data.sys_config_data")
 local TopLogoItemComponent = require("Guis.Panels.TopLogo.Component.TopLogoItemComponent")
 local TopLogoConst = require("Const.TopLogoConst")

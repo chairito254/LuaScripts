@@ -1,9 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformImpChatTeam.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\EntityMixin\\ImpPlatformImpChatTeam.lua
 
 local M = {}
 local NoticeDef = require("Common.NoticeDef")
 local PlatformCrossPlatformService = require("SDK.Platform.PlatformCrossPlatformService")
-local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
 local PlatformShellInviteService = require("SDK.Platform.PlatformShellInviteService")
 local PlatformNameMaskService = require("SDK.Platform.PlatformNameMaskService")
 local PlatformShellActivityService = require("SDK.Platform.PlatformShellActivityService")
@@ -26,17 +25,7 @@ function M.showSpaceFollowNotify(uid, playerInfo, gameStringKey)
 end
 
 function M.canHandleOfflineTeamInvitePlayerInfo(playerInfo)
-	if not PlatformShellInviteService or type(PlatformShellInviteService.isSupported) ~= "function" or PlatformShellInviteService:isSupported() ~= true then
-		return false
-	end
-
-	local platformUserId = PlatformIdentityUtils.resolvePlatformUserId(playerInfo)
-
-	if string.isNilOrEmpty(platformUserId) then
-		return false
-	end
-
-	return PlatformIdentityUtils.isPlatformFriend(playerInfo) == true or PlatformIdentityUtils.isSamePlatformFamilyUser(playerInfo) == true
+	return PlatformShellInviteService.canHandleShellInvite(playerInfo) == true
 end
 
 function M:canHandleOfflineTeamInvite(playerId, playerInfo, extraInfo)

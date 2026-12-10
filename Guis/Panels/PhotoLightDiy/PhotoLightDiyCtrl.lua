@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLightDiy\\PhotoLightDiyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotoLightDiy\\PhotoLightDiyCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -121,7 +121,7 @@ function PhotoLightDiyCtrl:refreshView()
 end
 
 function PhotoLightDiyCtrl:refreshName()
-	ClientTextUtils.setText(self.view.textNameUBaseText, self.scheme.name)
+	ClientTextUtils.setText(self.view.textNameUBaseText, self.model:getDisplaySchemeName(self.slot, self.scheme))
 end
 
 function PhotoLightDiyCtrl:refreshParamList()
@@ -226,7 +226,7 @@ function PhotoLightDiyCtrl:openRenamePopup()
 		mode = "Rename",
 		title = pg.getGameString("PHOTO_LIGHT_RENAME_TITLE"),
 		maxLen = self.model.NameMaxLength,
-		initialText = self.scheme.name,
+		initialText = self.model:getDisplaySchemeName(self.slot, self.scheme),
 		placeholder = pg.getGameString("PHOTO_LIGHT_RENAME_PLACEHOLDER"),
 		confirmCallback = function(newName)
 			self.scheme.name = newName

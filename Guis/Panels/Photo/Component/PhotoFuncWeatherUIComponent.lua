@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncWeatherUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncWeatherUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncWeatherUIComponent")
 local Class = require("Core.Framework.Class")
@@ -11,24 +11,24 @@ local MapBlockConfigData = require("Data.map_block_config_data")
 
 PhotoFuncWeatherUIComponent.WeatherConfig = {
 	{
-		controlId = 0,
-		id = 1
+		id = 1,
+		controlId = 0
 	},
 	{
-		controlId = 1,
-		id = 2
+		id = 2,
+		controlId = 1
 	},
 	{
-		controlId = 2,
-		id = 3
+		id = 3,
+		controlId = 2
 	},
 	{
-		controlId = 3,
-		id = 4
+		id = 4,
+		controlId = 3
 	},
 	{
-		controlId = 8,
-		id = 5
+		id = 5,
+		controlId = 8
 	}
 }
 PhotoFuncWeatherUIComponent.TimeConfig = {

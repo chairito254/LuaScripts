@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151002.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151002.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,141 +6,141 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 	behavior = {
 		version = 322,
 		useForRoute = false,
-		agenttype = "PetAgent",
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151002",
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
-				const = false,
-				type = "bool",
+				name = "tShow50PCBubble",
 				value = "false",
-				name = "tShow50PCBubble"
-			},
-			{
-				const = false,
 				type = "bool",
+				const = false
+			},
+			{
+				name = "tShow20PCBubble",
 				value = "false",
-				name = "tShow20PCBubble"
+				type = "bool",
+				const = false
 			},
 			{
-				const = 0,
-				type = "float",
+				name = "CurrentDistToTarget",
 				value = "0",
-				name = "CurrentDistToTarget"
-			},
-			{
-				const = 0,
 				type = "float",
-				value = "0",
-				name = "CurrentEP"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "CurrentEP",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "CurrentHpPercent"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "CurrentHpPercent",
+				value = "0",
+				type = "float",
+				const = 0
+			},
+			{
+				name = "Weight_JumpBack",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "Weight_JumpBack"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "Weight_RunBack",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "Weight_RunBack"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "Weight_Skill",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "Weight_Skill"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "Weight_CommonAttack",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "Weight_CommonAttack"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "Weight_NothingToDo",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "Weight_NothingToDo"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "maxSkillDist",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "maxSkillDist"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "skillStopDist",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "skillStopDist"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "goBackDist",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "goBackDist"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "tNewTargetForCatchMode",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "tNewTargetForCatchMode"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "CurrentBoxDistToTarget",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "CurrentBoxDistToTarget"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "tAngryPrepare",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "tAngryPrepare"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "tDrowningDepth",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "tDrowningDepth"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "tFlyHeight",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "tFlyHeight"
+				const = 0
 			},
 			{
-				const = 0,
+				name = "tVerticalDistToTgt",
+				value = "0",
 				type = "float",
-				value = "0",
-				name = "tVerticalDistToTgt"
+				const = 0
 			},
 			{
-				const = "0",
+				name = "tSkillPlan",
+				value = "0",
 				type = "string",
-				value = "0",
-				name = "tSkillPlan"
+				const = "0"
 			},
 			{
-				const = 0,
+				name = "tSkillUsed",
+				value = "0",
 				type = "int",
-				value = "0",
-				name = "tSkillUsed"
+				const = 0
 			},
 			{
-				const = "",
-				type = "string",
+				name = "tCurrentTactics",
 				value = "",
-				name = "tCurrentTactics"
+				type = "string",
+				const = ""
 			}
 		},
 		attachments = {},
@@ -1765,33 +1765,33 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																					children = {
 																						{
 																							node = {
-																								id = "1548",
+																								id = "1549",
 																								class = "ReferencedBehavior",
 																								properties = {
 																									{
 																										ReferenceBehavior = {
-																											const = "PBT_AutoCombat_KeepDis"
+																											const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																										}
 																									},
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "goBackDist",
 																												Type = "Self",
+																												Name = "goBackDist",
 																												Value = {
 																													field = "goBackDist"
 																												}
 																											},
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
@@ -4372,10 +4372,10 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																																							attachments = {
 																																								{
 																																									effector = false,
-																																									precondition = true,
-																																									class = "Precondition",
 																																									id = "356",
 																																									transition = false,
+																																									class = "Precondition",
+																																									precondition = true,
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -4516,10 +4516,10 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																																										attachments = {
 																																											{
 																																												effector = true,
-																																												precondition = false,
-																																												class = "Effector",
 																																												id = "1288",
 																																												transition = false,
+																																												class = "Effector",
+																																												precondition = false,
 																																												properties = {
 																																													{
 																																														Operator = "Invalid"
@@ -4682,10 +4682,10 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																																	attachments = {
 																																		{
 																																			effector = true,
-																																			precondition = false,
-																																			class = "Effector",
 																																			id = "1288",
 																																			transition = false,
+																																			class = "Effector",
+																																			precondition = false,
 																																			properties = {
 																																				{
 																																					Operator = "Invalid"
@@ -4784,148 +4784,148 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "tShow50PCBubble",
 																												Type = "Self",
+																												Name = "tShow50PCBubble",
 																												Value = {
 																													field = "tShow50PCBubble"
 																												}
 																											},
 																											{
-																												Name = "tShow20PCBubble",
 																												Type = "Self",
+																												Name = "tShow20PCBubble",
 																												Value = {
 																													field = "tShow20PCBubble"
 																												}
 																											},
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentEP",
 																												Type = "Self",
+																												Name = "CurrentEP",
 																												Value = {
 																													field = "CurrentEP"
 																												}
 																											},
 																											{
-																												Name = "CurrentHpPercent",
 																												Type = "Self",
+																												Name = "CurrentHpPercent",
 																												Value = {
 																													field = "CurrentHpPercent"
 																												}
 																											},
 																											{
-																												Name = "Weight_JumpBack",
 																												Type = "Self",
+																												Name = "Weight_JumpBack",
 																												Value = {
 																													field = "Weight_JumpBack"
 																												}
 																											},
 																											{
-																												Name = "Weight_RunBack",
 																												Type = "Self",
+																												Name = "Weight_RunBack",
 																												Value = {
 																													field = "Weight_RunBack"
 																												}
 																											},
 																											{
-																												Name = "Weight_Skill",
 																												Type = "Self",
+																												Name = "Weight_Skill",
 																												Value = {
 																													field = "Weight_Skill"
 																												}
 																											},
 																											{
-																												Name = "Weight_CommonAttack",
 																												Type = "Self",
+																												Name = "Weight_CommonAttack",
 																												Value = {
 																													field = "Weight_CommonAttack"
 																												}
 																											},
 																											{
-																												Name = "Weight_NothingToDo",
 																												Type = "Self",
+																												Name = "Weight_NothingToDo",
 																												Value = {
 																													field = "Weight_NothingToDo"
 																												}
 																											},
 																											{
-																												Name = "maxSkillDist",
 																												Type = "Self",
+																												Name = "maxSkillDist",
 																												Value = {
 																													field = "maxSkillDist"
 																												}
 																											},
 																											{
-																												Name = "skillStopDist",
 																												Type = "Self",
+																												Name = "skillStopDist",
 																												Value = {
 																													field = "skillStopDist"
 																												}
 																											},
 																											{
-																												Name = "goBackDist",
 																												Type = "Self",
+																												Name = "goBackDist",
 																												Value = {
 																													field = "goBackDist"
 																												}
 																											},
 																											{
-																												Name = "tNewTargetForCatchMode",
 																												Type = "Self",
+																												Name = "tNewTargetForCatchMode",
 																												Value = {
 																													field = "tNewTargetForCatchMode"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "tAngryPrepare",
 																												Type = "Self",
+																												Name = "tAngryPrepare",
 																												Value = {
 																													field = "tAngryPrepare"
 																												}
 																											},
 																											{
-																												Name = "tDrowningDepth",
 																												Type = "Self",
+																												Name = "tDrowningDepth",
 																												Value = {
 																													field = "tDrowningDepth"
 																												}
 																											},
 																											{
-																												Name = "tFlyHeight",
 																												Type = "Self",
+																												Name = "tFlyHeight",
 																												Value = {
 																													field = "tFlyHeight"
 																												}
 																											},
 																											{
-																												Name = "tVerticalDistToTgt",
 																												Type = "Self",
+																												Name = "tVerticalDistToTgt",
 																												Value = {
 																													field = "tVerticalDistToTgt"
 																												}
 																											},
 																											{
-																												Name = "tSkillPlan",
 																												Type = "Self",
+																												Name = "tSkillPlan",
 																												Value = {
 																													field = "tSkillPlan"
 																												}
 																											},
 																											{
-																												Name = "tSkillUsed",
 																												Type = "Self",
+																												Name = "tSkillUsed",
 																												Value = {
 																													field = "tSkillUsed"
 																												}
@@ -4950,15 +4950,15 @@ local PBT_BotPet_AutoCombat_DPS_151002 = {
 																									{
 																										subTreeProperties = {
 																											{
-																												Name = "CurrentDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentDistToTarget",
 																												Value = {
 																													field = "CurrentDistToTarget"
 																												}
 																											},
 																											{
-																												Name = "CurrentBoxDistToTarget",
 																												Type = "Self",
+																												Name = "CurrentBoxDistToTarget",
 																												Value = {
 																													field = "CurrentBoxDistToTarget"
 																												}

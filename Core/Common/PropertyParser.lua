@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\PropertyParser.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\PropertyParser.lua
 
 local PropertyDeclare = require("Core.PropertySync.PropertyDeclare")
 local ValueTypeDeclare = require("Core.PropertySync.ValueTypeDeclare")

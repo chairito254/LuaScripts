@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\ExplorePetComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\ExplorePetComponent.lua
 
 local Const = require("Common.Const.Const")
+local Utils = require("Common.Utils.Utils")
 local Class = require("Core.Framework.Class")
 local AbilityConst = require("Common.Const.AbilityConst")
 local UIConst = require("Const.UIConst")
@@ -31,7 +32,7 @@ function ExplorePetComponent:addListener()
 end
 
 function ExplorePetComponent:initSlotIdRecordTable()
-	for i = 1, Const.MAX_FORMATION_COUNT do
+	for i = 1, Utils.getMaxFormationCount() do
 		local petInfos = self.model:getExploreGroupInfoById(i)
 
 		self.slotIdRecordTable[i] = {}
@@ -132,6 +133,7 @@ function ExplorePetComponent:setExplorePetListData(button, index, data)
 
 	button:TryChangePage("PetChar", index + 1)
 	button:TryChangePage("fakeSelect", 0)
+	self.ctrl:refreshPetBanPage(button, not data.empty and data.templateId or nil)
 	resurrectionUWidget.gameObject:SetActiveEx(false)
 
 	function button.luaHover()
@@ -688,10 +690,16 @@ function ExplorePetComponent:checkCurSlotExploreSkillSuitable()
 				petData = btn.dataFromUList
 			end
 		else
-			local btn = self.ctrl.boxPets.boxPetNewListContainers[childIndex - 1].content:GetComponent("UButton")
+			local boxPets = self.ctrl.boxPets
 
-			if btn then
-				petData = btn.dataFromUList
+			petData = boxPets.draggingSourceData
+
+			if not petData then
+				local button = boxPets:getBoxPetButtonBySlot(childIndex - 1)
+
+				if NotNil(button) then
+					petData = button.dataFromUList
+				end
 			end
 		end
 	end

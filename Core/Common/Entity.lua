@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\Entity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\Entity.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local class = require("Core.Framework.Class")
@@ -230,8 +230,8 @@ function Entity:_callGlobalService(serviceName, methodName, args, callback, opti
 
 		if callback ~= nil then
 			callback({
-				status = false,
-				errmsg = "MsProxy not connected"
+				errmsg = "MsProxy not connected",
+				status = false
 			})
 		end
 	end
@@ -268,8 +268,8 @@ function Entity:_callClusterService(serviceName, methodName, args, callback, opt
 
 		if callback ~= nil then
 			callback({
-				status = false,
-				errmsg = "globalMsProxy is nil"
+				errmsg = "globalMsProxy is nil",
+				status = false
 			})
 		end
 	end

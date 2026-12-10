@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535450.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91535450.lua
 
 return {
-	dialogueId = 91535450,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91535450,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -64,29 +64,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
+							weightedMode = 0,
 							outWeight = 0,
-							value = 0,
-							time = 0,
 							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							weightedMode = 0
+							time = 0,
+							value = 0
 						},
 						{
+							weightedMode = 0,
 							outWeight = 0,
-							value = 1,
-							time = 1,
 							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							weightedMode = 0
+							time = 1,
+							value = 1
 						}
 					}
 				}
@@ -106,8 +105,8 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 2,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 2
 			},
 			flowIn = {
 				["1"] = 0,
@@ -138,29 +137,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					preWrapMode = 8,
 					postWrapMode = 8,
+					preWrapMode = 8,
 					keys = {
 						{
+							weightedMode = 0,
 							outWeight = 0,
-							value = 0,
-							time = 0,
 							inWeight = 0,
 							outTangent = 1,
 							inTangent = 0,
-							weightedMode = 0
+							time = 0,
+							value = 0
 						},
 						{
+							weightedMode = 0,
 							outWeight = 0,
-							value = 1,
-							time = 1,
 							inWeight = 0,
 							outTangent = 0,
 							inTangent = 1,
-							weightedMode = 0
+							time = 1,
+							value = 1
 						}
 					}
 				}

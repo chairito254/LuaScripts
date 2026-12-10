@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FirstPetShow\\FirstPetShowCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FirstPetShow\\FirstPetShowCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local UICtrl = require("Guis.UICtrl")
@@ -68,8 +68,8 @@ function FirstPetShowCtrl:addListener()
 	self:initDynamicContainers()
 
 	function self.view.elementListUList.luaRenderItem(button, idx, data)
-		if data.elementName then
-			LuaUIUtils.setElementButtonNew(button, data.elementName)
+		if data.element then
+			LuaUIUtils.setElementButtonNew(button, data.element)
 		end
 	end
 
@@ -132,7 +132,7 @@ function FirstPetShowCtrl:getNewPetInfo()
 		local mainElementName = ElementPropData[mainElementType].name
 
 		petInfo.mainElementName = mainElementName
-		petInfo.elementTypes = pData.elementType
+		petInfo.elementNames = PetResearchUtils.getElementsInfo(pData.petPrototypeId)
 		petInfo.iconName = pData.iconName
 
 		return petInfo
@@ -294,10 +294,7 @@ function FirstPetShowCtrl:showPetInfo(petInfo, keepShow)
 
 	self.view.rawImageURawImage:SetActive(false)
 	self.view.petImage:SetActive(false)
-
-	local t = LuaUIUtils.getTargetElementsInfos(petInfo.elementTypes)
-
-	self.view.elementListUList:SetList(t)
+	self.view.elementListUList:SetList(petInfo.elementNames)
 
 	local name = pg.getLocalizationText(petInfo.name or "")
 
@@ -391,7 +388,9 @@ function FirstPetShowCtrl:showPetInfo(petInfo, keepShow)
 			self.view.petImage:SetActive(true)
 		else
 			self.view.petImage:SetUrlWithCallback(petIcon, function()
-				self.view.petImage:SetActive(true)
+				if self.view and self.view.petImage then
+					self.view.petImage:SetActive(true)
+				end
 			end)
 		end
 	else

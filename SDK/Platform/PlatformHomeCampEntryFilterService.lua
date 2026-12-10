@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformHomeCampEntryFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformHomeCampEntryFilterService.lua
 
 local PlatformSocialService = require("SDK.Platform.PlatformSocialService")
 local PlatformUGCService = require("SDK.Platform.PlatformUGCService")
@@ -9,9 +9,9 @@ local logger = require("SDK.Platform.PlatformLogger")
 local PlatformHomeCampEntryFilterService = {}
 
 PlatformHomeCampEntryFilterService.Decision = {
+	Block = "block",
 	Unknown = "unknown",
-	Allow = "allow",
-	Block = "block"
+	Allow = "allow"
 }
 PlatformHomeCampEntryFilterService.REASON_SELF = "self_home_camp_content"
 PlatformHomeCampEntryFilterService.REASON_CURRENT_NON_CONSOLE_FAMILY = "current_non_console_family"

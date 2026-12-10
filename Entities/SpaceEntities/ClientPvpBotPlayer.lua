@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPvpBotPlayer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPvpBotPlayer.lua
 
 local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
 local AvatarData = require("Data.avatar_data")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientPlayer = require("Entities.SpaceEntities.ClientPlayer")
 local ClientPvpBotPlayer = class.Class("ClientPvpBotPlayer", ClientPlayer)
 local AIComponent = require("Common.Components.AIComponent")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearancePurchaseUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AppearancePurchaseUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AppearanceData = require("Data.appearance_data")
@@ -14,10 +14,10 @@ local ItemData = require("Data.item_data")
 local ItemSourceData = require("Data.item_source_data")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
 local APPEARANCE_TYPE = {
-	JEWELRY = 1,
-	MAKEUP = 4,
 	HAIR = 3,
-	CLOTHING = 2
+	CLOTHING = 2,
+	JEWELRY = 1,
+	MAKEUP = 4
 }
 local CONDITION_MALE = 6
 local CONDITION_FEMALE = 7

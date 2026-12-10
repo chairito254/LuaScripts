@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPlayerChatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoPlayerChatComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -6,7 +6,7 @@ local logger = LoggerManager.getLogger("TopLogoPlayerChatComponent")
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
 local Utils = require("Common.Utils.Utils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local SysConfigData = require("Data.sys_config_data")
 local ChatBubbleData = require("Data.chat_bubble_data")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTHelper.lua
 
 local BehaviorPathMapData = require("Common.Data.BehaviacData.Meta.BehaviorPathMapData")
 local BlackBoardData = require("Common.Data.AICtrData.aictr_global_blackBoards_data")
@@ -51,12 +51,16 @@ local _commonFunc = {
 	CheckPetActionMode = IPetCombatComponent.checkPetActionMode,
 	CheckRelation = IUtilsComponent.checkRelation,
 	CheckRouteIdIsValid = IBasePropertyComponent.checkRouteIdIsValid,
+	CheckRouteIdIsValidV2 = IBasePropertyComponent.checkRouteIdIsValidV2,
 	CheckRouteIdIsValidSimple = IBasePropertyComponent.checkRouteIdIsValidSimple,
+	CheckRouteIdIsValidSimpleV2 = IBasePropertyComponent.checkRouteIdIsValidSimpleV2,
 	CheckSkillCanCast = IBaseCombatComponent.checkSkillCanCast,
 	CheckTargetLabel = IUtilsComponent.checkTargetLabel,
 	CheckTargetMBTI = IUtilsComponent.checkTargetMBTI,
+	CheckCanAttachPassenger = IUtilsComponent.checkCanAttachPassenger,
 	Div = IBaseOpComponent.div,
 	GetActorId = IUtilsComponent.getActorId,
+	GetAttachedPassengerActorId = IUtilsComponent.getAttachedPassengerActorId,
 	GetAIBlackboardValue = IBasePropertyComponent.getAIBlackboardValue,
 	GetAngleByEntity = IUtilsComponent.getAngleByEntity,
 	GetAnimTagDuration = IBasePropertyComponent.getAnimTagDuration,
@@ -69,6 +73,7 @@ local _commonFunc = {
 	GetCurMeteorologyId = IUtilsComponent.getCurMeteorologyId,
 	GetCurWeatherId = IUtilsComponent.getCurWeatherId,
 	GetDayTime = IBasePropertyComponent.getDayTime,
+	GetDayTimeV2 = IBasePropertyComponent.getDayTimeV2,
 	GetDistance = IUtilsComponent.getDistance,
 	GetDistanceFromEntityToResPointPort = IResPointComponent.getDistanceFromEntityToResPointPort,
 	GetEntConfigData = IBasePropertyComponent.getEntConfigData,
@@ -94,7 +99,9 @@ local _commonFunc = {
 	GetPuppetData = IBasePropertyComponent.getPuppetData,
 	GetResPointPortPosition = IResPointComponent.getResPointPortPosition,
 	GetRouteIdFromEntity = IBasePropertyComponent.getRouteIdFromEntity,
+	GetRouteIdFromEntityV2 = IBasePropertyComponent.getRouteIdFromEntityV2,
 	GetRouteIdFromEntitySimple = IBasePropertyComponent.getRouteIdFromEntitySimple,
+	GetRouteIdFromEntitySimpleV2 = IBasePropertyComponent.getRouteIdFromEntitySimpleV2,
 	GetRouteIdFromResPoint = IBasePropertyComponent.getRouteIdFromResPoint,
 	GetSkillProperty = IBasePropertyComponent.getSkillProperty,
 	GetSkillType = IBasePropertyComponent.getSkillType,
@@ -133,6 +140,7 @@ local _commonFunc = {
 	IsPlayerTwinPet = IUtilsComponent.isPlayerTwinPet,
 	IsPuppetInCallFriend = IUtilsComponent.isPuppetInCallFriend,
 	IsSameDayTime = IBaseOpComponent.isEqual,
+	IsSameDayTimeV2 = IBaseOpComponent.isEqual,
 	IsSameSpecies = IUtilsComponent.isSameSpecies,
 	IsTableEmpty = IBaseOpComponent.isTableEmpty,
 	IsTwinPet = IUtilsComponent.isTwinPet,
@@ -238,6 +246,16 @@ function CTHelper.SafeCall(_, funcName, flow, ...)
 	if commonFunc then
 		return commonFunc(flow.__agent, ...)
 	end
+end
+
+function CTHelper.GetPatrolData(flow, actorId, baseSpeedRateType, baseSpeed, index)
+	local speedRateType, speed = IBasePropertyComponent.getPatrolData(flow.__agent, actorId, baseSpeedRateType, baseSpeed)
+
+	if index == 1 then
+		return speedRateType
+	end
+
+	return speed
 end
 
 function CTHelper.AddEntityTag(flow, entityActorId, tag)
@@ -361,6 +379,37 @@ function CTHelper.GetAoiEntityTableByLevel(flow, actorId, aoiLevel, searchType)
 	return ret
 end
 
+function CTHelper.GetRandomPlayerByBuff(flow, actorId, range, buffId, withBuff)
+	local selfEntity = pg.getEntityByActorId(flow:getValidActorId(actorId))
+	local space = selfEntity and selfEntity.space
+	local teams = space and space.teamInfo and space.teamInfo.teams
+
+	if not teams or range < 0 then
+		return 0
+	end
+
+	local origin = selfEntity:getPosition()
+	local sqrDis = range * range
+	local players = flow:getTempList()
+	local matchedPlayers = flow:getTempList()
+
+	for _, team in pairs(teams) do
+		for _, uid in ipairs(team.members) do
+			local player = pg.getEntityByUid(uid)
+
+			if Utils.isPlayer(player) and player.space == space and sqrDis >= Vector3.SqrDistance(origin, player:getPosition()) then
+				players[#players + 1] = player.actorId
+
+				if Utils.hasBuff(player, buffId) == withBuff then
+					matchedPlayers[#matchedPlayers + 1] = player.actorId
+				end
+			end
+		end
+	end
+
+	return CTHelper.SelectOneByRandom(flow, #matchedPlayers > 0 and matchedPlayers or players) or 0
+end
+
 function CTHelper.GetAoiResPointPortTableByLevel(flow, actorId, aoiLevel, maxDeltaHeight, pointTags, portTags)
 	actorId = flow:getValidActorId(actorId)
 
@@ -388,6 +437,12 @@ end
 
 function CTHelper.GetSelfId(flow)
 	return flow.__actorId
+end
+
+function CTHelper.GetTrainMemberCount(flow)
+	local ent = flow.__owner
+
+	return ent and ent.trainMemberCount or 0
 end
 
 function CTHelper.GlobalBlackBoard(flow, paramName)

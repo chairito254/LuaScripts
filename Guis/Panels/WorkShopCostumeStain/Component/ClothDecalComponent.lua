@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\Component\\ClothDecalComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\Component\\ClothDecalComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -9,58 +9,58 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 ClothDecalComponent.Operation = {
 	operations = {
 		{
-			tIndex = 0,
-			stepSize = 0,
-			defaultValue = 0,
 			opName = 1,
 			minValue = -0.1,
 			maxValue = 0.1,
-			displayName = "左右移动"
-		},
-		{
+			displayName = "左右移动",
 			tIndex = 0,
 			stepSize = 0,
-			defaultValue = 0,
+			defaultValue = 0
+		},
+		{
 			opName = 2,
 			minValue = -0.25,
 			maxValue = 0.25,
-			displayName = "上下移动"
-		},
-		{
+			displayName = "上下移动",
 			tIndex = 0,
 			stepSize = 0,
-			defaultValue = 0,
+			defaultValue = 0
+		},
+		{
 			opName = 3,
 			minValue = -0.1,
 			maxValue = 0.1,
-			displayName = "前后移动"
+			displayName = "前后移动",
+			tIndex = 0,
+			stepSize = 0,
+			defaultValue = 0
 		},
 		{
-			tIndex = 0,
-			stepSize = 1,
-			defaultValue = 0,
 			opName = 4,
 			minValue = -180,
 			maxValue = 180,
-			displayName = "上下旋转"
-		},
-		{
+			displayName = "上下旋转",
 			tIndex = 0,
 			stepSize = 1,
-			defaultValue = 90,
+			defaultValue = 0
+		},
+		{
 			opName = 5,
 			minValue = -180,
 			maxValue = 180,
-			displayName = "左右旋转"
+			displayName = "左右旋转",
+			tIndex = 0,
+			stepSize = 1,
+			defaultValue = 90
 		},
 		{
-			tIndex = 0,
-			stepSize = 0.1,
-			defaultValue = 1,
 			opName = 6,
 			minValue = 0.1,
 			maxValue = 10,
-			displayName = "缩放"
+			displayName = "缩放",
+			tIndex = 0,
+			stepSize = 0.1,
+			defaultValue = 1
 		}
 	}
 }

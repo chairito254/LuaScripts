@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10012_GrabEgg.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_10012_GrabEgg.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10012_GrabEgg = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_10012_GrabEgg",
 		version = 35,
 		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {},
 		attachments = {},
@@ -1665,9 +1665,9 @@ local ST_Monster_AutoCombat_Boss_10012_GrabEgg = {
 																					properties = {},
 																					attachments = {
 																						{
+																							class = "Precondition",
 																							effector = false,
 																							precondition = true,
-																							class = "Precondition",
 																							transition = false,
 																							id = "152",
 																							properties = {
@@ -3436,9 +3436,9 @@ local ST_Monster_AutoCombat_Boss_10012_GrabEgg = {
 																					properties = {},
 																					attachments = {
 																						{
+																							class = "Precondition",
 																							effector = false,
 																							precondition = true,
-																							class = "Precondition",
 																							transition = false,
 																							id = "152",
 																							properties = {

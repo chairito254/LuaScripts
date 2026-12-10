@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientSpace.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientSpace.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -22,7 +22,7 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local EntityManager = require("Core.Common.EntityManager")
 local phonestcore = require("phonestcore")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
 local ClientConst = require("Const.ClientConst")
@@ -39,6 +39,7 @@ local ClientSpaceLeylineTreeComponent = require("Entities.SpaceEntities.SpaceCom
 local ClientSpaceLeylineFlowerComponent = require("Entities.SpaceEntities.SpaceComponent.ClientSpaceLeylineFlowerComponent")
 local ClientSpaceMediaMarkerComponent = require("Entities.SpaceEntities.SpaceComponent.ClientSpaceMediaMarkerComponent")
 local ClientSpaceBattleModeComponent = require("Entities.SpaceEntities.SpaceComponent.ClientSpaceBattleModeComponent")
+local ColdWindAreaRegistry = require("GameApp.Sandbox.ClientColdWindAreaRegistry")
 local ClientSpaceArkScreenComponent = require("Entities.SpaceEntities.SpaceComponent.ClientSpaceArkScreenComponent")
 local ClientSpaceFollowComponent = require("Entities.SpaceEntities.SpaceComponent.ClientSpaceFollowComponent")
 local ClientDynamicVoxelComponent = require("Entities.SpaceEntities.CommonComponent.ClientDynamicVoxelComponent")
@@ -106,6 +107,8 @@ function ClientSpace:ctor(entityId)
 	self._globalId2Entity = {}
 	self.paintFieldEffectIds = {}
 	self.dungeonTeamInfo = nil
+	self.dungeonChestStates = nil
+	self.keepDungeonChestStates = nil
 	self.projectileMgr = ProjectileManager(self, function()
 		return ClientProjectile()
 	end)
@@ -710,6 +713,11 @@ function ClientSpace:RPC_SC_OnGameTimeScaleChange(gameTimeScale, serverTime, _, 
 	self:_syncGameTimeScaleRequest(false, false, gameTimeScale)
 end
 
+function ClientSpace:clearDungeonVoxelState()
+	pg.world.clearVoxelSpanState()
+	pg.global.voxelMgr:ClearAllEffects()
+end
+
 function ClientSpace:onDungeonIdChanged(old, new)
 	if self:isRogueEnv() or self:isBossRushEnv() then
 		local sceneConfig = {}
@@ -720,8 +728,7 @@ function ClientSpace:onDungeonIdChanged(old, new)
 
 		local voxelPath = SceneUtils.getVoxelPath(sceneConfig, self)
 
-		pg.world.clearVoxelSpanState()
-		pg.global.voxelMgr:ClearAllEffects()
+		self:clearDungeonVoxelState()
 		pg.game.voxel:updateVoxelPath(voxelPath)
 	end
 end
@@ -843,6 +850,14 @@ function ClientSpace:dumpGameTimeStopInfo()
 end
 
 function ClientSpace:init(createInfo)
+	local keepDungeonChestStates = self.keepDungeonChestStates == true
+
+	self.keepDungeonChestStates = nil
+
+	if not keepDungeonChestStates then
+		self.dungeonChestStates = nil
+	end
+
 	self.spaceType = createInfo.spaceType
 	self.authorityId = createInfo.authorityId
 	self.gameTime = createInfo.gameTime or 0
@@ -850,6 +865,7 @@ function ClientSpace:init(createInfo)
 	self.lastGameTimeSyncServerTime = nil
 	self.logicTime = createInfo.logicTime
 	self.multiPlayerEnv = ToBool(createInfo.multiPlayerEnv)
+	entityManager.MultiPlayerEnv = self.multiPlayerEnv
 	self.spaceLoadingInfo = createInfo.spaceLoadingInfo
 	self.logicTime = createInfo.logicTime or -1
 	self.curPeriodIndex = createInfo.curPeriodIndex or -1
@@ -869,8 +885,13 @@ function ClientSpace:init(createInfo)
 	local sceneData = SceneData[self.sceneId]
 
 	self.usePuppetElementResistProp = sceneData and sceneData.usePuppetElementResistProp == 1 or false
+	self.banEcs = createInfo.banEcs
 
-	if sceneData and sceneData.banEcs == true then
+	if self.banEcs == nil and sceneData then
+		self.banEcs = sceneData.banEcs
+	end
+
+	if self.banEcs == true then
 		pg.game.ecs:shutdownSync()
 	else
 		pg.game.ecs:initializeSync(createInfo.ecsFullState)
@@ -934,7 +955,7 @@ function ClientSpace:start()
 	if isRobEggSpace then
 		local isMobile = pg.global.ui:runPlatformByMobile()
 
-		fixedDeltaTime = isMobile and 0.06 or 0.02
+		fixedDeltaTime = isMobile and 0.04 or 0.02
 	end
 
 	pg.global.gameMgr:SetFixedDeltaTime(fixedDeltaTime)
@@ -943,24 +964,6 @@ function ClientSpace:start()
 	if appFacade.waterMgr then
 		appFacade.waterMgr:SetupFloatingObjUpdateDistance(sceneInfo and sceneInfo.buoyanceDistLevel or 0)
 	end
-end
-
-function ClientSpace:RPC_SC_EcsUploadResult(uploadResult)
-	pg.game.ecs:onUploadResult(uploadResult)
-end
-
-function ClientSpace:RPC_SC_EcsStateChanges(changes)
-	pg.game.ecs:applyStateChanges(changes)
-end
-
-function ClientSpace:RPC_SC_EcsFullState(fullState)
-	if not pg.game.ecs:applyFullState(fullState) then
-		pg.game.ecs:requestFullSync()
-	end
-end
-
-function ClientSpace:RPC_SC_EcsAuthorityChanged(message)
-	pg.game.ecs:onAuthorityChange(message)
 end
 
 function ClientSpace:destroyManagers()
@@ -1016,10 +1019,14 @@ function ClientSpace:destroyManagers()
 end
 
 function ClientSpace:destroy()
+	self.dungeonChestStates = nil
+
 	pg.game.ecs:shutdownSync()
 	SafeCallback(self.destroyManagers, self)
 	SafeCallback(self.clearPaintFieldEffects, self)
 	ClientSpace.super.destroy(self)
+	ColdWindAreaRegistry.clearSpace(self)
+	CS.FunPlus.WorldX.GameApp.Sandbox.ColdWindArea.ClearRegistry()
 	pg.global.cameraMgr:ClearVolume()
 	AIUtils.clearCache()
 end
@@ -1072,6 +1079,47 @@ function ClientSpace:exitAbilityRuntimeDebugMode()
 
 		self.projLastTickTime = curTime
 	end)
+end
+
+function ClientSpace:setDungeonChestStates(states)
+	if not Utils.isTable(states) then
+		self.logger:error("setDungeonChestStates invalid payload, spaceId=%s", tostring(self.id))
+
+		return
+	end
+
+	local chestStates = ClientConst.PROJECTION_CHEST_STATE
+	local validStates = {}
+	local affectedIds = {}
+
+	for staticId in pairs(self.dungeonChestStates or {}) do
+		affectedIds[staticId] = true
+	end
+
+	for staticId, state in pairs(states) do
+		local id = tonumber(staticId)
+
+		if id and Utils.isPositiveInteger(id) and (state == chestStates.NORMAL or state == chestStates.PROJECTION or state == chestStates.HIDDEN) then
+			validStates[id] = state
+			affectedIds[id] = true
+		else
+			self.logger:error("setDungeonChestStates invalid entry, spaceId=%s staticId=%s state=%s", tostring(self.id), tostring(staticId), tostring(state))
+		end
+	end
+
+	self.dungeonChestStates = validStates
+
+	for staticId in pairs(affectedIds) do
+		local entity = self:getEntityByStaticId(staticId)
+
+		if entity and entity.space == self and not entity.destroyed and not entity.isDestroyed and entity.isChest and entity.refreshDungeonChestState then
+			entity:refreshDungeonChestState()
+		end
+	end
+end
+
+function ClientSpace:getDungeonChestState(staticId)
+	return self.dungeonChestStates and self.dungeonChestStates[staticId]
 end
 
 function ClientSpace:getEntityByStaticId(staticId)
@@ -1154,6 +1202,7 @@ end
 
 function ClientSpace:RPC_SC_SetMultiPlayerEnv(multiPlayerEnv)
 	self.multiPlayerEnv = multiPlayerEnv
+	entityManager.MultiPlayerEnv = self.multiPlayerEnv
 
 	ClientSpace.syncMultiplayerActiveToBridge(multiPlayerEnv)
 	self:_syncGameTimeScaleRequest(false, false)

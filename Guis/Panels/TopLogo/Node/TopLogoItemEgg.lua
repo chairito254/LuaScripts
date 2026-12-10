@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemEgg.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoItemEgg.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -74,7 +74,7 @@ function TopLogoItemEgg:refreshTopLogoItemOnLoaded()
 	local playingDuration = master.topLogoData.playingDuration
 
 	if playingEmojiName then
-		local EventConst = require("Const.EventConst")
+		local EventConst = require("Common.Const.EventConst")
 
 		master.eventEmitter:emitNextFrame(EventConst.TOPLOGO_BUBBLE, true, playingEmojiName, playingDuration)
 	end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\InteractionSign\\UIView\\InteractionSignUIBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\InteractionSign\\UIView\\InteractionSignUIBase.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -7,9 +7,9 @@ local SetRectLocalPosByWorldPos = UIUtils.SetRectLocalPosByWorldPos
 local InteractionSignUIBase = Class.LightClass("InteractionSignUIBase")
 
 InteractionSignUIBase.AnimePipeline = {
+	vx_in = 1,
 	vx_out = 3,
-	vx_loop = 2,
-	vx_in = 1
+	vx_loop = 2
 }
 InteractionSignUIBase.AnimeInteractIdx = 9999
 InteractionSignUIBase.CHECK_TICK = 0.15
@@ -360,7 +360,7 @@ function InteractionSignUIBase:playEnterAnimation(anime, sampleImmediately)
 		self.pendingLoopAnimeName = loopAnimeName
 		self.loopTimer = TimerManager.addTimer(animLength, self._onLoopTimer)
 	else
-		self.animRoot:Play(loopAnimeName)
+		UIUtils.PlayAnimation(self.animRoot, loopAnimeName)
 	end
 end
 
@@ -395,7 +395,7 @@ end
 
 function InteractionSignUIBase:onLoopTimer()
 	if self.animRoot and self.pendingLoopAnimeName then
-		self.animRoot:Play(self.pendingLoopAnimeName)
+		UIUtils.PlayAnimation(self.animRoot, self.pendingLoopAnimeName)
 	end
 
 	self.pendingLoopAnimeName = nil

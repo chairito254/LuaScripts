@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmogBaptizeTip\\PetTransmogBaptizeTipCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTransmogBaptizeTip\\PetTransmogBaptizeTipCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local PetTransmogDefaultSuitData = require("Data.pet_transmog_default_suit_data")
 local PetTransmogBaptizeTipCtrl = Class.LightClass("PetTransmogBaptizeTipCtrl", UICtrl)
 
 PetTransmogBaptizeTipCtrl.messages = {}
@@ -54,9 +55,11 @@ function PetTransmogBaptizeTipCtrl:refreshView()
 
 	ClientTextUtils.setText(self.view.titleUSDFText, PetTransmogUtils.getHoleName(petId, holeIndex))
 
-	local tipKey = PetTransmogUtils.Tips[holeIndex]
+	local pet = PetTransmogUtils.getPetInfo(petId)
+	local config = pet and PetTransmogDefaultSuitData[pet.templateId]
+	local tipKey = config and config["typeTips" .. holeIndex]
 
-	ClientTextUtils.setText(self.view.desUSDFText, tipKey and pg.getGameString(tipKey) or "")
+	ClientTextUtils.setText(self.view.desUSDFText, tipKey and pg.getLocalizationText(tipKey) or "")
 
 	if self.view.rootCmp then
 		local scheme = PetTransmogUtils.getCurrentDisplayScheme(petId)

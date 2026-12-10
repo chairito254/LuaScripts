@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushReward\\BossRushRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushReward\\BossRushRewardCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BossRushRewardCtrl")
 local Class = require("Core.Framework.Class")
@@ -87,11 +87,11 @@ function BossRushRewardCtrl:renderRewardRow(button, index, data)
 end
 
 function BossRushRewardCtrl:renderRewardItem(button, index, data, needStar, canGet)
-	button:ClearRedDot()
-
 	button.luaClick = nil
 
 	if data.tIndex == 1 then
+		button:ClearRedDot()
+
 		return
 	end
 

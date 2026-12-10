@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Help\\HelpCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,6 +19,7 @@ local LevelData = require("Data.level_data")
 local NoticeDef = require("Common.NoticeDef")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local FuncMenuListData = require("Data.func_menu_list_data")
+local Time = require("Core.Common.Time")
 local HelpCtrl = Class.LightClass("HelpCtrl", UICtrl)
 local ToBool = ToBool
 
@@ -47,6 +48,9 @@ function HelpCtrl:onCreate(info)
 			helpId = id
 		end
 	end
+
+	self.detailEntrySource = info.entrySource or helpId > 0 and "2" or "1"
+	self.reportedHelpId = nil
 
 	self:initData()
 
@@ -244,6 +248,7 @@ function HelpCtrl:addRedirectFunctionMap()
 	end
 	self.functionBtnMap[UIConst.UI_ID_PET_MANAGEMENT] = function(pageIndex)
 		pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+			enableQuickLinkFormation = true,
 			selectSlot = 1,
 			subTab = pageIndex
 		})
@@ -413,6 +418,18 @@ function HelpCtrl:onEntryBtnClick(entry)
 
 	self:refreshRightPanel(self.curEntryInfoPageId)
 
+	if self.reportedHelpId ~= entry.index then
+		self.reportedHelpId = entry.index
+
+		LuaUIUtils.sendCustomLog(Const.BILogName.TERM_LINK_DETAIL_ENTER, {
+			entry_source = self.detailEntrySource,
+			click_time = os.date("%Y/%m/%d %H:%M:%S", math.floor(Time.getSecond())),
+			help_id = tostring(entry.index)
+		})
+	end
+
+	self.detailEntrySource = "1"
+
 	local showInfoPage = self.curEntryInfoPagesMaxNum > 1
 
 	self.view.prevBtn:SetActiveFastest(showInfoPage)
@@ -573,6 +590,9 @@ function HelpCtrl:showSearchedEntries(entries)
 		self.view.optionList:SetList(entries)
 	else
 		self.view.panelObj:TryChangePage("Empty", 1)
+
+		self.reportedHelpId = nil
+
 		self.view.optionList:SetList({}, true)
 		ClientTextUtils.setText(self.view.emptySearchText, pg.getFormatText(pg.getGameString("RESEARCH_EMPTY"), self.view.searchInputField.text))
 	end
@@ -655,6 +675,8 @@ function HelpCtrl:trySearchOnePageByKeyword(keyword, pageId)
 				results[startIndex] = {
 					tIndex = 1,
 					id = cnt,
+					index = entry.index,
+					groupIndex = entry.groupIndex,
 					helpId = entry.helpId,
 					entryName = entry.entryName,
 					sortLevel = entry.sortLevel,
@@ -670,8 +692,8 @@ function HelpCtrl:trySearchOnePageByKeyword(keyword, pageId)
 	if foundEntry then
 		if ToBool(results) then
 			results[1] = {
-				isTitle = true,
 				tIndex = 0,
+				isTitle = true,
 				entryName = HelpConst.EntryTypeName[pageId],
 				totalNum = cnt
 			}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandEnvManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandEnvManager.lua
 
 local Class = require("Core.Framework.Class")
 local HomelandFastFindMap = require("Common.Homeland.HomelandFastFindMap")
@@ -882,8 +882,9 @@ function HomelandEnvManager:updateOrnamentNormalEnvInfo(ornamentId)
 				end
 			end
 
-			ornamentEnvInfo.temperature = math.clamp(temperature, -2, 2)
-			ornamentEnvInfo.light = math.clamp(light, 0, 1)
+			temperature, light = Utils.clampHomelandEnvLevels(temperature, light)
+			ornamentEnvInfo.temperature = temperature
+			ornamentEnvInfo.light = light
 
 			self:updateOrnamentNormalWorkRatio(ornamentId)
 
@@ -944,9 +945,13 @@ function HomelandEnvManager:updateOrnamentNormalWorkRatio(ornamentId)
 	self.space:setFacilityEnvBaseWorkRatio(ornamentId, workRatio)
 end
 
-function HomelandEnvManager:updateEnvInfo(force)
+function HomelandEnvManager:updateEnvInfo(force, forceLinkGroup)
+	if forceLinkGroup == nil then
+		forceLinkGroup = force
+	end
+
 	self:updateNormalEnvInfo(force)
-	self:updateElectricLinkGroup(force)
+	self:updateElectricLinkGroup(forceLinkGroup)
 	self:updateElectricState(force)
 	table.clear(self.envOrnamentDirtyDict)
 end
@@ -1135,7 +1140,7 @@ function HomelandEnvManager:updateOrnamentElectricCost(ornamentId)
 	return false
 end
 
-function HomelandEnvManager:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo)
+function HomelandEnvManager:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo, groupWorkRatios)
 	local envOrnamentInfo = self.ornamentEnvMap[ornamentId]
 
 	if not envOrnamentInfo then
@@ -1166,7 +1171,18 @@ function HomelandEnvManager:updateOrnamentElectricWorkRatio(ornamentId, ornament
 
 				if envGroupInfo then
 					linkGroupCount = linkGroupCount + 1
-					workRatio = workRatio + ProduceBuff.getElectricWorkRatio(self.space, envGroupInfo, self.homeEnvMap, HomelandConfigData.electricMaxWorkRate or 1)
+
+					local groupRatio = groupWorkRatios and groupWorkRatios[linkInfo.groupId]
+
+					if groupRatio == nil then
+						groupRatio = ProduceBuff.getElectricWorkRatio(self.space, envGroupInfo, self.homeEnvMap, HomelandConfigData.electricMaxWorkRate or 1)
+
+						if groupWorkRatios then
+							groupWorkRatios[linkInfo.groupId] = groupRatio
+						end
+					end
+
+					workRatio = workRatio + groupRatio
 				end
 			end
 		end
@@ -1195,9 +1211,13 @@ function HomelandEnvManager:updateElectricState(force)
 			end
 		end
 
+		local groupWorkRatios
+
 		for ornamentId, ornamentInfo in pairs(self.envOrnamentDirtyDict) do
 			if self:checkIsEnvReqFacility(ornamentId) then
-				self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo)
+				groupWorkRatios = groupWorkRatios or {}
+
+				self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo, groupWorkRatios)
 			end
 		end
 
@@ -1250,12 +1270,14 @@ function HomelandEnvManager:updateElectricState(force)
 		groupInfo.totalCost = totalElectricCost
 	end
 
+	local groupWorkRatios = {}
+
 	for ornamentId, ornamentInfo in pairs(reqElectricList) do
-		self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo)
+		self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo, groupWorkRatios)
 	end
 
 	for ornamentId, ornamentInfo in pairs(reqElectricSwitchList) do
-		self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo)
+		self:updateOrnamentElectricWorkRatio(ornamentId, ornamentInfo, groupWorkRatios)
 	end
 end
 

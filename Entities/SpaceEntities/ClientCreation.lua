@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientCreation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientCreation.lua
 
 local Class = require("Core.Framework.Class")
 local ClientPawnEntity = require("Entities.ClientPawnEntity")
@@ -9,7 +9,7 @@ local Time = require("Core.Common.Time")
 local LxGeometry = require("Common.Ability.LxGeometry")
 local MessageName = require("Const.MessageName")
 local CreationData = require("Data.creation_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local ClientEffectUtils = require("Utils.ClientEffectUtils")
 local CombatCasterInfo = require("Common.Ability.CombatCasterInfo")
@@ -67,6 +67,7 @@ function ClientCreation:init(dict)
 	ClientCreation.super.init(self, dict)
 
 	self.templateData = CreationData[self.templateId]
+	self.noColliderAndInvincible = ToBool(self.templateData.noColliderAndInvincible)
 	self.timelineId = dict.timelineId
 	self.timelineCombatContextId = dict.timelineCombatContextId
 	self.timelineStartTime = dict.timelineStartTime
@@ -96,6 +97,10 @@ function ClientCreation:init(dict)
 		self.canBeHit = false
 	end
 
+	if self.noColliderAndInvincible then
+		self.canBeHit = false
+	end
+
 	self.isSmoke = ToBool(self.templateData.isSmoke)
 
 	if self.isSmoke then
@@ -122,7 +127,7 @@ end
 function ClientCreation:postInit(dict)
 	ClientCreation.super.postInit(self, dict)
 
-	if self.templateData.noColliderAndInvincible then
+	if self.noColliderAndInvincible then
 		return
 	end
 
@@ -280,6 +285,10 @@ function ClientCreation:getShapeType()
 end
 
 function ClientCreation:getShape()
+	if not self.lxShape then
+		return nil
+	end
+
 	self.lxShape.center = self:getPosition():Clone()
 
 	if self.shapeType == AbilityConst.LX_GEOMETRY_TYPE_SPHERE then
@@ -318,7 +327,7 @@ function ClientCreation:isCreationColliderTrigger()
 end
 
 function ClientCreation:genCreationCollider()
-	if self.templateData.noColliderAndInvincible then
+	if self.noColliderAndInvincible then
 		return
 	end
 
@@ -338,6 +347,8 @@ function ClientCreation:genCreationCollider()
 		elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_SPHERE then
 			self.eModel:GenSphere(Const.COMPONENT_IDX_PHYSX, Vector3(0, ToBool(self.templateData.colliderCenterByRoot) and 0 or shapeArgs[1], 0), shapeArgs[1], isTrigger)
 		end
+
+		self:restoreCreationTrapBinding()
 
 		if self.templateData.ecsType and self.templateData.ecsPower then
 			if NotNil(self.ecsPhysxComp) then

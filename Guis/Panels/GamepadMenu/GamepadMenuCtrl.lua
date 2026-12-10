@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenu\\GamepadMenuCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GamepadMenu\\GamepadMenuCtrl.lua
 
 local ClientUtils = require("Utils.ClientUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -22,17 +22,17 @@ local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local InputDeviceType = CS.FunPlus.WorldX.Manager.InputDeviceType
 local MENU_ITEM_NUM = 8
 local MenuItemType = {
-	PetBook = "PETRESEARCH",
 	Map = "MAP",
-	Quest = "QUEST",
+	Config = "CONFIG",
 	PVP = "PVP",
+	Bag = "BAG",
+	PetBook = "PETRESEARCH",
+	Quest = "QUEST",
 	Photo = "TAKEPHOTO",
 	Undefined = "",
 	PetEntry = "PETENTRY",
 	PetBall = "PETBALL",
-	Help = "HELP",
-	Config = "CONFIG",
-	Bag = "BAG"
+	Help = "HELP"
 }
 local ZoomingState = Const.ZoomingState
 
@@ -159,7 +159,7 @@ function GamepadMenuCtrl:initMenuItems()
 	self.menuItems = {}
 
 	for i = 1, MENU_ITEM_NUM do
-		local menuItem = self.view.menu.transform:GetChild(i - 1):GetComponent("UButton")
+		local menuItem = self.view.objectReference:GetRefValue("cell" .. i - 1 .. "UButton")
 
 		self.menuItems[i] = menuItem
 	end
@@ -188,8 +188,9 @@ function GamepadMenuCtrl:refreshMenu()
 		if menuItemInfo then
 			menuItem.customData = menuItemKey
 
-			local icon = menuItem:Find("Item/Icon"):GetComponent("UImage")
-			local name = menuItem:Find("Sel/GreenPoint/Bg/Text"):GetComponent("UBaseText")
+			local objectReference = menuItem:GetComponent("ObjectReference")
+			local icon = objectReference:GetRefValue("iconUImage")
+			local name = objectReference:GetRefValue("nameUSDFText")
 
 			if isUnLock then
 				ClientTextUtils.setText(name, pg.getLocalizationText(menuItemInfo.name))

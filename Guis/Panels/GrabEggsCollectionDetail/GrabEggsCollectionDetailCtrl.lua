@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollectionDetail\\GrabEggsCollectionDetailCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCollectionDetail\\GrabEggsCollectionDetailCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsCollectionDetailCtrl")
 local MessageName = require("Const.MessageName")
@@ -146,7 +146,7 @@ function GrabEggsCollectionDetailCtrl:addListener()
 		self:close()
 	end
 
-	self:bindCloseButton()
+	self:bindCloseButton(self.view.btnBack)
 end
 
 function GrabEggsCollectionDetailCtrl:onOpen(info)

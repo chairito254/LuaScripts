@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("PetManagementModel")
@@ -399,7 +399,7 @@ function PetManagementModel:getSelectedFormTypeMap(filters)
 end
 
 function PetManagementModel:getGroupInfoById(groupId)
-	if groupId > Const.MAX_FORMATION_COUNT then
+	if groupId > Utils.getMaxFormationCount() then
 		return
 	end
 
@@ -419,7 +419,7 @@ function PetManagementModel:getGroupInfoById(groupId)
 end
 
 function PetManagementModel:getSupportGroupInfoById(groupId)
-	if groupId > Const.MAX_FORMATION_COUNT then
+	if groupId > Utils.getMaxFormationCount() then
 		return
 	end
 
@@ -434,24 +434,24 @@ function PetManagementModel:getSupportGroupInfoById(groupId)
 
 	if not next(petIds) then
 		ret[#ret + 1] = {
-			empty = true,
-			tIndex = 1
+			tIndex = 1,
+			empty = true
 		}
 		ret[#ret + 1] = {
 			tIndex = 0,
 			title = pg.getGameString("SUPPORT_TEAM_TITLE_2")
 		}
 		ret[#ret + 1] = {
-			empty = true,
-			tIndex = 2
+			tIndex = 2,
+			empty = true
 		}
 		ret[#ret + 1] = {
-			empty = true,
-			tIndex = 2
+			tIndex = 2,
+			empty = true
 		}
 		ret[#ret + 1] = {
-			empty = true,
-			tIndex = 2
+			tIndex = 2,
+			empty = true
 		}
 
 		return ret
@@ -523,7 +523,7 @@ function PetManagementModel:checkPetInCurGroup(petId)
 end
 
 function PetManagementModel:getExploreGroupInfoById(groupId)
-	if groupId > Const.MAX_FORMATION_COUNT then
+	if groupId > Utils.getMaxFormationCount() then
 		return
 	end
 
@@ -715,8 +715,8 @@ function PetManagementModel:getHomePetInfo()
 
 	for i = #ret + 1, self.FULL_PAGE_SLOT_COUNT do
 		ret[i] = {
-			tIndex = 1,
-			isEmpty = true
+			isEmpty = true,
+			tIndex = 1
 		}
 	end
 
@@ -900,8 +900,8 @@ function PetManagementModel:getFilteredPetsInfo()
 	if #ret < self.FULL_PAGE_SLOT_COUNT then
 		for i = #ret, self.FULL_PAGE_SLOT_COUNT - 1 do
 			ret[#ret + 1] = {
-				tIndex = 1,
-				isEmpty = true
+				isEmpty = true,
+				tIndex = 1
 			}
 		end
 	else
@@ -912,8 +912,8 @@ function PetManagementModel:getFilteredPetsInfo()
 
 			for i = 1, (a + 1) * self.FULL_ROW_SLOT_COUNT - #ret do
 				ret[#ret + 1] = {
-					tIndex = 1,
-					isEmpty = true
+					isEmpty = true,
+					tIndex = 1
 				}
 			end
 		end
@@ -954,8 +954,8 @@ function PetManagementModel:getFilteredHomePetInfo()
 
 	for i = #ret + 1, self.FULL_PAGE_SLOT_COUNT do
 		ret[i] = {
-			tIndex = 1,
-			isEmpty = true
+			isEmpty = true,
+			tIndex = 1
 		}
 	end
 
@@ -1498,9 +1498,25 @@ function PetManagementModel:checkPetValidByFilter(pet, filters, selectedFormType
 	return true, petExtra
 end
 
+function PetManagementModel:getTemporaryFormation()
+	if self.worldRacingTrackId or self.enableQuickLinkFormation ~= true then
+		return
+	end
+
+	if pg.me:isInQuickLinkFormation() then
+		return pg.me.quickLinkFormation
+	end
+end
+
 function PetManagementModel:getPetGroupPetsInModel(groupId)
 	if self.worldRacingTrackId then
 		return Lume.clone(self.worldRacingPrepareList)
+	end
+
+	local temporaryFormation = self:getTemporaryFormation()
+
+	if temporaryFormation and groupId == self:getSelectGroupId() then
+		return Lume.clone(temporaryFormation:getRawTable())
 	end
 
 	local groupInfo = pg.me.prepareFormationList[groupId] or {}
@@ -1609,6 +1625,26 @@ end
 function PetManagementModel:getFilter()
 	if self.filter == nil then
 		self.filter = {
+			isRainbow = false,
+			isBoss = false,
+			isShiny = false,
+			isNormal = false,
+			keyword = "",
+			isNotRareFeature = false,
+			isRareFeature = false,
+			isInHomeland = false,
+			isInExplore = false,
+			isNotInBattle = false,
+			isInBattle = false,
+			isNone = false,
+			isSwim = false,
+			isGlide = false,
+			isClimb = false,
+			isEnergy = false,
+			isBreak = false,
+			isHeal = false,
+			isSup = false,
+			isFavoriteType10 = false,
 			isFavoriteType9 = false,
 			isFavoriteType8 = false,
 			isFavoriteType7 = false,
@@ -1623,28 +1659,8 @@ function PetManagementModel:getFilter()
 			isRating3 = false,
 			isRating2 = false,
 			isRating1 = false,
-			isRareFeature = false,
-			isInHomeland = false,
-			isInExplore = false,
-			isNotInBattle = false,
-			isInBattle = false,
-			isNone = false,
-			isSwim = false,
-			isGlide = false,
-			isClimb = false,
-			isEnergy = false,
-			isBreak = false,
-			isHeal = false,
-			isSup = false,
 			isDPS = false,
 			isDark = false,
-			isRainbow = false,
-			isBoss = false,
-			isShiny = false,
-			isNormal = false,
-			keyword = "",
-			isNotRareFeature = false,
-			isFavoriteType10 = false,
 			elements = {}
 		}
 	end
@@ -1703,10 +1719,10 @@ function PetManagementModel:applyIntelligentFilter(filterId)
 
 	local filter = Utils.deepCopyTable(PetManagementDataHelper.filter) or {}
 	local rarityMap = {
-		shiny = "isShiny",
-		boss = "isBoss",
 		dark = "isDark",
 		rainbow = "isRainbow",
+		boss = "isBoss",
+		shiny = "isShiny",
 		normal = "isNormal"
 	}
 
@@ -1736,10 +1752,10 @@ function PetManagementModel:applyIntelligentFilter(filterId)
 
 	local funcMap = {
 		Energy = "isEnergy",
-		DPS = "isDPS",
+		Break = "isBreak",
 		Heal = "isHeal",
 		Sup = "isSup",
-		Break = "isBreak"
+		DPS = "isDPS"
 	}
 
 	if cfg.functionId then
@@ -2242,7 +2258,7 @@ function PetManagementModel:getGroupNameInfo(groupIdx)
 	local ret = {}
 
 	ret.idx = groupIdx
-	ret.customName = prepare.customName
+	ret.customName = prepare:getDisplayName()
 	ret.pets = {}
 
 	for i = 1, #prepare.formation do
@@ -2286,7 +2302,7 @@ end
 function PetManagementModel:getGroupInfos()
 	local groupInfos = {}
 
-	for idx = 1, Const.MAX_FORMATION_COUNT do
+	for idx = 1, #pg.me.prepareFormationList do
 		local groupInfo = {
 			idx = idx
 		}
@@ -2340,6 +2356,10 @@ function PetManagementModel:getSortInfos()
 end
 
 function PetManagementModel:modifyPrepareFormation(oldUuid, newUuid, slotIndex)
+	if self:getTemporaryFormation() then
+		return false
+	end
+
 	if self.worldRacingTrackId then
 		return self:modifyWorldRacingPrepareFormation(oldUuid, newUuid, slotIndex) == true
 	end
@@ -2469,7 +2489,11 @@ function PetManagementModel:syncFightGroup()
 		end
 	end
 
-	pg.me:serverMsg("RPC_CS_SelectPrepareFormation", self.selectGroupId)
+	if player:isInQuickLinkFormation() or player.quickLinkFormationRequest then
+		player:selectSavedPetFormation(self.selectGroupId)
+	else
+		player:serverMsg("RPC_CS_SelectPrepareFormation", self.selectGroupId)
+	end
 end
 
 function PetManagementModel:checkInCurrentFight(petId)
@@ -2486,6 +2510,10 @@ function PetManagementModel:checkInCurrentFight(petId)
 end
 
 function PetManagementModel:switchPreparePet(petId1, petId2)
+	if self:getTemporaryFormation() then
+		return false
+	end
+
 	local player = pg.me
 
 	if not self.worldRacingTrackId then

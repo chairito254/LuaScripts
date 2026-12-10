@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenuUnlock\\FuncMenuUnlockCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenuUnlock\\FuncMenuUnlockCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -19,9 +19,9 @@ local Utils = require("Common.Utils.Utils")
 
 FuncMenuUnlockCtrl.messages = {}
 FuncMenuUnlockCtrl.FuncMode = {
+	RightList = 1,
 	Normal = 0,
-	Other = 2,
-	RightList = 1
+	Other = 2
 }
 FuncMenuUnlockCtrl.SpecialFunc = {
 	"PETRESEARCH",
@@ -271,7 +271,11 @@ function FuncMenuUnlockCtrl:refreshFuncDetail(index)
 	self.view.uIPbFunctionUnlockUComponent:TryChangePage("Save", index == #helpCfg.helpId and 1 or 0)
 
 	if hasPic then
-		self.view.guideUImage:SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, CdnCacheConst.UI_ROOT)
+		if self.view.guideUImage.SetTextureByUrlWithDiskCache ~= nil then
+			self.view.guideUImage:SetTextureByUrlWithDiskCache(picCdn, CdnCacheConst.GROUP.UI, CdnCacheConst.UI_ROOT)
+		else
+			self.view.guideUImage:SetTextureByUrl(picCdn)
+		end
 	end
 
 	self.view.guideUVideoPlayer:SetActive(false)
@@ -281,7 +285,11 @@ function FuncMenuUnlockCtrl:refreshFuncDetail(index)
 
 		self.view.guideUVideoPlayer.videoLoop = true
 
-		self.view.guideUVideoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
+		if self.view.guideUVideoPlayer.SetVideoUrlWithDiskCache ~= nil then
+			self.view.guideUVideoPlayer:SetVideoUrlWithDiskCache(videoCdn, CdnCacheConst.GROUP.UI, nil, nil, CdnCacheConst.UI_ROOT)
+		else
+			self.view.guideUVideoPlayer:SetVideoUrlWithCallback(videoCdn, nil, nil)
+		end
 	end
 
 	ClientTextUtils.setText(self.view.funcDetailNameUBaseText, pg.getLocalizationText(helpCfg.name))

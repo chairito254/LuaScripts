@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_BossRush.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Helgon_BossRush.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Helgon_BossRush = {
 	behavior = {
-		agenttype = "PuppetAgent",
 		version = 51,
-		useForRoute = false,
+		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Helgon_BossRush",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
@@ -540,11 +540,11 @@ local ST_Monster_AutoCombat_Boss_Helgon_BossRush = {
 																					properties = {},
 																					attachments = {
 																						{
-																							precondition = true,
-																							transition = false,
 																							effector = false,
 																							id = "513",
+																							transition = false,
 																							class = "Precondition",
+																							precondition = true,
 																							properties = {
 																								{
 																									BinaryOperator = "And"
@@ -931,11 +931,11 @@ local ST_Monster_AutoCombat_Boss_Helgon_BossRush = {
 																					properties = {},
 																					attachments = {
 																						{
-																							precondition = true,
-																							transition = false,
 																							effector = false,
 																							id = "514",
+																							transition = false,
 																							class = "Precondition",
+																							precondition = true,
 																							properties = {
 																								{
 																									BinaryOperator = "And"

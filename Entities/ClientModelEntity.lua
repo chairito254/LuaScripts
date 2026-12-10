@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientModelEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientModelEntity.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,7 +11,7 @@ local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
 local SceneUtils = require("Common.Utils.SceneUtils")
 local ClientEffectUtils = require("Utils.ClientEffectUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local SysConfigData = require("Data.sys_config_data")
 local EntityTagData = require("Data.entity_tag_data")
 local SceneData = require("Data.scene_data")

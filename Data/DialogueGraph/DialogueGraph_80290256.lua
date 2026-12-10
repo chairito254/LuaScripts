@@ -1,17 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80290256.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80290256.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 80290256,
+	schema = 1,
 	nodes = {
 		{
 			kind = 8,
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -19,8 +19,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 1,
-				durationVInput = 0.25
+				durationVInput = 0.25,
+				staticIdVInput = 1
 			},
 			flowIn = {
 				In = 0
@@ -28,8 +28,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -37,8 +37,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				staticIdVInput = 2,
-				durationVInput = 0.25
+				durationVInput = 0.25,
+				staticIdVInput = 2
 			},
 			flowIn = {
 				In = 0

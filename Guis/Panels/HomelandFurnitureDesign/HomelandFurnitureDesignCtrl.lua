@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureDesign\\HomelandFurnitureDesignCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandFurnitureDesign\\HomelandFurnitureDesignCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandFurnitureDesignCtrl")
 local MessageName = require("Const.MessageName")
@@ -8,6 +8,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
+local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local HomeBlueprintConst = require("Common.Const.HomeBlueprintConst")
@@ -54,6 +55,19 @@ function HomelandFurnitureDesignCtrl:addListener()
 
 	function self.view.btnApplyUButton.luaClick()
 		self:onApplyBtnClick()
+	end
+
+	function self.view.btnAddUButton.luaClick()
+		if not pg.me:isInSelfHomeland() then
+			pg.global.showBubbleMessageRaw(pg.getGameString("HOMELAND_COMPOSE_AREA_NOT_MATCH"))
+
+			return
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_HOMELAND_PLOT_DESIGN, {
+			isSave = true,
+			areaId = self.chooseAreaId
+		})
 	end
 
 	function self.view.btnViewUButton.luaClick()
@@ -210,11 +224,11 @@ function HomelandFurnitureDesignCtrl:addListener()
 		local iconAreaUImage = objectReference:GetRefValue("iconAreaUImage")
 
 		playerUWidget:SetActive(self.chooseDesign == UIConst.HOME_DESIGN_MODE.SHAREDESIGN)
-		ClientTextUtils.setText(txtPlayerNameUSDFText, data.ownerName or "")
+		ClientTextUtils.setText(txtPlayerNameUSDFText, ClientTextUtils.removeRichText(data.ownerName))
 
 		iconAreaUImage.url = nil
 
-		if self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN then
+		if self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN or self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLOT then
 			if data.areaId == Const.HOMELAND_AREA_TYPE.PRODUCE then
 				iconAreaUImage.url = "$UI_Img_Home_Edit_ProductArea.png"
 			elseif data.areaId == Const.HOMELAND_AREA_TYPE.BUILD then
@@ -226,7 +240,7 @@ function HomelandFurnitureDesignCtrl:addListener()
 
 		local occupiedPlotCount = data.occupiedPlotCount or 0
 
-		if self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN and data.areaId == HOME_CAR_AREA_ID then
+		if self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLOT or self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN and data.areaId == HOME_CAR_AREA_ID then
 			occupiedPlotCount = 1
 		end
 
@@ -242,6 +256,7 @@ function HomelandFurnitureDesignCtrl:addListener()
 		button:TryChangePage("Disable", data.isDisabled and 1 or 0)
 		ClientTextUtils.setText(txtDisableUSDFText, data.disableText or "")
 		self.view.widget:TryChangePage("Type", self.chooseCompose - 1)
+		button:TryChangePage("Type", self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN and 1 or 0)
 
 		local imageKey = data.coverImageKeys and data.coverImageKeys[1]
 		local imageUrl = self.chooseDesign == UIConst.HOME_DESIGN_MODE.SYSTEMDESIGN and data.image or nil
@@ -325,8 +340,12 @@ function HomelandFurnitureDesignCtrl:refreshConsoleBarState()
 end
 
 function HomelandFurnitureDesignCtrl:getDesignDisableText(data, composeIndex)
-	if composeIndex ~= UIConst.HOME_COMPOSE_MODE.PLAN then
+	if composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION then
 		return nil
+	end
+
+	if composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		return not pg.me:isInSelfHomeland() and pg.getGameString("HOMELAND_COMPOSE_AREA_NOT_MATCH") or nil
 	end
 
 	local areaId = tonumber(data.areaId)
@@ -361,7 +380,32 @@ function HomelandFurnitureDesignCtrl:getDesignDisableText(data, composeIndex)
 end
 
 function HomelandFurnitureDesignCtrl:onApplyBtnClick()
-	if self.chooseCompose ~= UIConst.HOME_COMPOSE_MODE.PLAN or not self.selectData then
+	if self.chooseCompose ~= UIConst.HOME_COMPOSE_MODE.PLAN and self.chooseCompose ~= UIConst.HOME_COMPOSE_MODE.PLOT or not self.selectData then
+		return
+	end
+
+	if self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLOT then
+		if not pg.me:isInSelfHomeland() then
+			pg.global.showBubbleMessageRaw(pg.getGameString("HOMELAND_COMPOSE_AREA_NOT_MATCH"))
+
+			return
+		end
+
+		local nameText = self.selectData.name
+
+		if self.chooseDesign == UIConst.HOME_DESIGN_MODE.SYSTEMDESIGN then
+			nameText = pg.getLocalizationText(self.selectData.name)
+		end
+
+		pg.global.ui:open(UIConst.UI_ID_HOMELAND_PLOT_DESIGN, {
+			isSave = false,
+			areaId = self.selectData.areaId,
+			sourceType = self.chooseDesign,
+			blueprintId = self.selectData._id,
+			blueprintName = nameText,
+			ornaments = self.selectData.ornaments
+		})
+
 		return
 	end
 
@@ -394,6 +438,12 @@ function HomelandFurnitureDesignCtrl:onApplyBtnClick()
 		return
 	end
 
+	if isHomelandPlan and homeSpace:checkBlueprintAreaTrash(areaId) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_BLUEPRINT_APPLY_TRASH_NOT_CLEARED)
+
+		return
+	end
+
 	local requiredPlotCount = tonumber(data.occupiedPlotCount) or 0
 
 	if isHomelandPlan and requiredPlotCount > ClientHomelandUtils.getUnlockedPlotCount(areaId) then
@@ -402,7 +452,6 @@ function HomelandFurnitureDesignCtrl:onApplyBtnClick()
 		return
 	end
 
-	local isFurnitureEnough = ClientHomelandUtils.checkPlanFurnitureEnough(data, areaId, homeSpace, isHomeCampPlan)
 	local blueprintId = data._id
 	local targetPos3 = data.anchorPos3
 
@@ -419,7 +468,7 @@ function HomelandFurnitureDesignCtrl:onApplyBtnClick()
 		targetYawAngle = pg.game.home:getAreaOrnamentDefaultYaw(areaId) * HomeLandUtils.ORNAMENT_ROTATION_INT_BASE
 	end
 
-	local confirmText = isFurnitureEnough and pg.getGameString("HOMELAND_PLAN_APPLY_CONFIRM") or pg.getGameString("HOMELANDV_PLANV_LACK")
+	local confirmText = pg.getGameString("HOMELAND_PLAN_APPLY_CONFIRM_WITH_SHORTAGE")
 
 	pg.global.showConfirmMsgRaw(pg.getGameString("RELEASE_WARN"), confirmText, function()
 		pg.me:buildHomeBlueprint(sourceType, tostring(blueprintId), targetPos3, targetYawAngle, areaId, function(isAccepted)
@@ -438,10 +487,14 @@ function HomelandFurnitureDesignCtrl:onImportBtnClick()
 		return
 	end
 
-	local isPlan = self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN
-	local blueprintKind = isPlan and HomeBlueprintConst.BLUEPRINT_KIND.PLAN or HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION
-	local importTitleKey = isPlan and "HOMELAND_COMPOSE_IMPORT_PLAN" or "HOMELAND_COMPOSE_IMPORT_COMBINATION"
-	local inputTitleKey = isPlan and "HOMELAND_COMPOSE_PLAN_CODE" or "HOMELAND_COMPOSE_INPUT_COMBINATION_CODE"
+	local isCombination = self.chooseCompose == UIConst.HOME_COMPOSE_MODE.COMBINATION
+	local blueprintKind = self.chooseCompose
+	local importTitleKey = isCombination and "HOMELAND_COMPOSE_IMPORT_COMBINATION" or "HOMELAND_COMPOSE_IMPORT_PLAN"
+	local inputTitleKey = isCombination and "HOMELAND_COMPOSE_INPUT_COMBINATION_CODE" or "HOMELAND_COMPOSE_PLAN_CODE"
+
+	if blueprintKind == UIConst.HOME_COMPOSE_MODE.PLOT then
+		inputTitleKey = "HOMELAND_COMPOSE_PLOT_CODE"
+	end
 
 	pg.global.ui.tips:showCommonInput(pg.getGameString(importTitleKey), function(inputText)
 		local code = string.trim(inputText or "")
@@ -510,6 +563,7 @@ function HomelandFurnitureDesignCtrl:initFurnitureDesignPageInfo()
 	ClientTextUtils.setText(self.view.placeHolderUSDFText, pg.getGameString("HOMELAND_COMPOSE_CREATE_PLAN"))
 	ClientTextUtils.setText(self.view.txtDetailUSDFText, pg.getGameString("HOMELAND_COMPOSE_VIEW_DETAIL"))
 	ClientTextUtils.setText(self.view.txtApplyUSDFText, pg.getGameString("HOMELAND_COMPOSE_APPLY_PLAN"))
+	ClientTextUtils.setText(self.view.txtPlotAddNameUSDFText, pg.getGameString("HOMELAND_COMPOSE_CREATE_PLAN"))
 
 	local areaOptions
 
@@ -591,6 +645,11 @@ function HomelandFurnitureDesignCtrl:initFurnitureDesignPageInfo()
 		name = pg.getGameString("HOMELAND_COMPOSE_PLAN"),
 		composeIndex = UIConst.HOME_COMPOSE_MODE.PLAN
 	})
+	table.insert(modelList, {
+		icon = "$UI_Img_HomeDesign_TabIcon_Plot.png",
+		name = pg.getGameString("HOMELAND_PLOT"),
+		composeIndex = UIConst.HOME_COMPOSE_MODE.PLOT
+	})
 	self.view.listTabIconUList:SetList(modelList)
 
 	local designIndex = self.chooseDesign or 1
@@ -652,7 +711,7 @@ function HomelandFurnitureDesignCtrl:refreshPageInfo(designIndex, composeIndex, 
 	self.view.widget:TryChangePage("Type", composeIndex - 1)
 
 	local maxPage = 0
-	local blueprintKind = composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and HomeBlueprintConst.BLUEPRINT_KIND.PLAN or HomeBlueprintConst.BLUEPRINT_KIND.COMBINATION
+	local blueprintKind = composeIndex
 
 	if designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN then
 		maxPage = HomeBlueprintUtils.getUploadBlueprintLimit(pg.me, blueprintKind)
@@ -663,7 +722,7 @@ function HomelandFurnitureDesignCtrl:refreshPageInfo(designIndex, composeIndex, 
 	local numText = composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_COMBINATION_COUNT") or pg.getGameString("HOMELAND_COMPOSE_PLAN_COUNT")
 	local designCountText = numText .. ": " .. (designList and #designList or 0)
 
-	if composeIndex ~= UIConst.HOME_COMPOSE_MODE.PLAN or areaId == nil then
+	if composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION or areaId == nil then
 		designCountText = designCountText .. "/" .. maxPage
 	end
 
@@ -676,6 +735,10 @@ function HomelandFurnitureDesignCtrl:refreshPageInfo(designIndex, composeIndex, 
 
 	local codeText = composeIndex == UIConst.HOME_COMPOSE_MODE.COMBINATION and pg.getGameString("HOMELAND_COMPOSE_COMBINATION_CODE") or pg.getGameString("HOMELAND_COMPOSE_PLAN_CODE")
 
+	if composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT then
+		codeText = pg.getGameString("HOMELAND_COMPOSE_PLOT_CODE")
+	end
+
 	if designIndex == UIConst.HOME_DESIGN_MODE.SHAREDESIGN then
 		codeText = pg.getGameString("HOMELAND_COMPOSE_DESIGNER")
 	end
@@ -683,6 +746,7 @@ function HomelandFurnitureDesignCtrl:refreshPageInfo(designIndex, composeIndex, 
 	ClientTextUtils.setText(self.view.txtCodeUSDFText, codeText .. ": ")
 	self.view.btnImportUButton:SetActive(designIndex == UIConst.HOME_DESIGN_MODE.SHAREDESIGN)
 	self.view.selectorUSelector:SetActive(composeIndex == UIConst.HOME_COMPOSE_MODE.PLAN and designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN)
+	self.view.btnAddUButton:SetActive(composeIndex == UIConst.HOME_COMPOSE_MODE.PLOT and designIndex == UIConst.HOME_DESIGN_MODE.MYDESIGN)
 
 	if not designList then
 		return
@@ -727,6 +791,7 @@ end
 function HomelandFurnitureDesignCtrl:refreshDesignDetail(data)
 	self.selectData = data
 
+	self.view.btnApplyUButton:SetActive(self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLAN or self.chooseCompose == UIConst.HOME_COMPOSE_MODE.PLOT)
 	self.view.btnCopyIDUButton:SetActive(self.chooseDesign == UIConst.HOME_DESIGN_MODE.MYDESIGN or self.chooseDesign == UIConst.HOME_DESIGN_MODE.SHAREDESIGN)
 
 	local nameText = data.name
@@ -743,7 +808,7 @@ function HomelandFurnitureDesignCtrl:refreshDesignDetail(data)
 	if self.chooseDesign == UIConst.HOME_DESIGN_MODE.MYDESIGN then
 		ClientTextUtils.setText(self.view.txtIDUSDFText, data._id)
 	elseif self.chooseDesign == UIConst.HOME_DESIGN_MODE.SHAREDESIGN then
-		ClientTextUtils.setText(self.view.txtIDUSDFText, data.ownerName)
+		ClientTextUtils.setText(self.view.txtIDUSDFText, ClientTextUtils.removeRichText(data.ownerName))
 	end
 
 	local detailList = {}
@@ -768,7 +833,7 @@ function HomelandFurnitureDesignCtrl:refreshDesignDetail(data)
 			name = pg.getGameString("HOMELAND_PLAN_PLOT_COUNT"),
 			info = tostring(occupiedPlotCount)
 		})
-	else
+	elseif self.chooseCompose == UIConst.HOME_COMPOSE_MODE.COMBINATION then
 		local rangeSize = data.size
 
 		if not rangeSize or #rangeSize == 0 then

@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59685443.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_59685443.lua
 
 return {
-	dialogueId = 59685443,
 	schema = 1,
 	startNodeId = 2,
+	dialogueId = 59685443,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -72,9 +72,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendExponentVInput = 0,
 				fovVInput = 52,
 				blendFuncVInput = "Cubic",
+				blendExponentVInput = 0,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -92,14 +92,14 @@ return {
 				}
 			},
 			fields = {
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 0,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -116,9 +116,9 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				blendExponentVInput = 0,
-				blendTimeVInput = 24,
 				fovVInput = 54,
+				blendTimeVInput = 24,
+				blendExponentVInput = 0,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -136,14 +136,14 @@ return {
 				}
 			},
 			fields = {
-				fStop = 4,
-				cameraId = 0,
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
-				focalDistance = 200
+				focalDistance = 200,
+				fStop = 4,
+				cameraId = 0,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -170,29 +170,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							time = 0,
+							outTangent = 1,
 							inTangent = 0,
 							value = 0,
-							outTangent = 1
+							time = 0,
+							weightedMode = 0,
+							outWeight = 0
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							time = 1,
+							outTangent = 0,
 							inTangent = 1,
 							value = 1,
-							outTangent = 0
+							time = 1,
+							weightedMode = 0,
+							outWeight = 0
 						}
 					}
 				}
@@ -222,29 +221,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							time = 0,
+							outTangent = 1,
 							inTangent = 0,
 							value = 0,
-							outTangent = 1
+							time = 0,
+							weightedMode = 0,
+							outWeight = 0
 						},
 						{
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							time = 1,
+							outTangent = 0,
 							inTangent = 1,
 							value = 1,
-							outTangent = 0
+							time = 1,
+							weightedMode = 0,
+							outWeight = 0
 						}
 					}
 				}
@@ -274,7 +272,6 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				setRotation = true,
 				setPosition = true
 			},
@@ -302,16 +299,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 2,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = -1,
-				matchAudioDuration = true,
 				duration = 4,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				npcId = -1,
+				portCount = 2,
+				skipTime = 0,
+				npcStaticId = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false
 			},
 			flowIn = {
 				In = 0

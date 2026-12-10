@@ -1,6 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\InputCommand.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\InputCommand.lua
 
 local InputCommand = {
+	Max = 23,
+	GlideRise = 23,
+	DigEgg = 22,
 	FirstAid = 21,
 	StraightDown = 20,
 	StraightUp = 19,
@@ -19,10 +22,7 @@ local InputCommand = {
 	ThrowHold = 4,
 	Crouch = 3,
 	Dash = 2,
-	Jump = 1,
-	Max = 23,
-	GlideRise = 23,
-	DigEgg = 22
+	Jump = 1
 }
 
 return InputCommand

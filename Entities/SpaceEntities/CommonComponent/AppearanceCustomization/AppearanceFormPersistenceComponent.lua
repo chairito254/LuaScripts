@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceFormPersistenceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\AppearanceCustomization\\AppearanceFormPersistenceComponent.lua
 
 local CommonSwitch = require("Common.CommonSwitch")
 local AppearanceSuitFormSwitchUtils = require("Common.Utils.AppearanceSuitFormSwitchUtils")
@@ -258,6 +258,20 @@ function AppearanceFormPersistenceComponent:restore()
 				return false, err
 			end
 		end
+	end
+
+	return self:restoreAuthoritative(current)
+end
+
+function AppearanceFormPersistenceComponent:restoreAuthoritative(current)
+	if not self.owner then
+		return true
+	end
+
+	current = current or self:getSession()
+
+	if not current.view or not current.view.firstLoaded then
+		return true
 	end
 
 	local suitId = self.context.formModelComponent:getWornFormSuitId(AppearanceData, AppearanceSuitData)

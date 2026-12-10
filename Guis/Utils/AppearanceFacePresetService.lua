@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AppearanceFacePresetService.lua
 
 local AppearanceCustomData = require("Data.appearance_custom_data")
 local AppearanceVariableData = require("Data.appearance_variable_data")
 local PresetUtils = require("Common.Utils.AppearanceFacePresetUtils")
 local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local Utils = require("Common.Utils.Utils")
 local TimerManager = require("Core.Timer.TimerManager")
 local AppearanceFacePresetService = {}
@@ -32,33 +33,35 @@ end
 
 AppearanceFacePresetService.TEXT_KEY = {
 	PRESET_UNSET = "APPEARANCE_FACE_PRESET_UNSET",
-	SAVING_TITLE = "APPEARANCE_FACE_PRESET_SAVING_TITLE",
-	MAKEUP_CUSTOM_TAB = "APPEARANCE_FACE_MAKEUP_CUSTOM_TAB",
 	SCULPT_PRESET_APPLIED = "APPEARANCE_FACE_SCULPT_PRESET_APPLIED",
+	MAKEUP_CUSTOM_TAB = "APPEARANCE_FACE_MAKEUP_CUSTOM_TAB",
+	SCULPT_PRESET_TYPE = "SCULPT_PRESET_TYPE",
 	MAKEUP_SUIT_TAB = "APPEARANCE_FACE_MAKEUP_SUIT_TAB",
-	MAKEUP_PRESET_APPLIED = "APPEARANCE_FACE_MAKEUP_PRESET_APPLIED",
+	UNLOCK_TITLE = "UNLOCK_TITLE",
 	MAKEUP_TAB = "APPEARANCE_FACE_MAKEUP_TAB",
-	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
 	SCULPT_TAB = "APPEARANCE_FACE_SCULPT_TAB",
-	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
 	FACE_TAB = "APPEARANCE_FACE_TAB",
 	UNLOCK_DESC = "HOME_BUY_DESC",
+	MAKEUP_PRESET_DESC = "APPEARANCE_FACE_MAKEUP_PRESET_DESC",
+	MAKEUP_PRESET_TYPE = "MAKEUP_PRESET_TYPE",
 	SCULPT_PRESET_DESC = "APPEARANCE_FACE_SCULPT_PRESET_DESC",
+	ENTER_PINCH_FACE = "ENTER_PINCH_FACE",
 	SAVING_CONSUME = "APPEARANCE_CONSUME_TEXT",
+	MAKEUP_PRESET_APPLIED = "APPEARANCE_FACE_MAKEUP_PRESET_APPLIED",
 	SAVING_BACK = "BACK_TO_PRE",
-	UNLOCK_TITLE = "UNLOCK_TITLE",
 	SLOT_UNLOCK = "APPEARANCE_FACE_PRESET_SLOT_UNLOCK",
-	SCULPT_PRESET_TYPE = "SCULPT_PRESET_TYPE",
 	SAVING_FULL_DESC = "APPEARANCE_FACE_PRESET_SAVING_FULL_DESC",
 	SAVING_FULL_TITLE = "APPEARANCE_FACE_PRESET_SAVING_FULL_TITLE",
 	SAVING_DESC = "APPEARANCE_FACE_PRESET_SAVING_DESC",
-	MAKEUP_PRESET_DESC = "APPEARANCE_FACE_MAKEUP_PRESET_DESC",
+	SAVING_TITLE = "APPEARANCE_FACE_PRESET_SAVING_TITLE",
 	PRESET_DEFAULT_NAME = "APPEARANCE_FACE_PRESET_DEFAULT_NAME"
 }
 
 function AppearanceFacePresetService.getPresetName(name, slotId, category)
-	if name and name ~= "" then
-		return name
+	local displayName = ClientTextUtils.removeRichText(name)
+
+	if displayName ~= "" then
+		return displayName
 	end
 
 	if category == "face" and slotId == 1 then
@@ -77,8 +80,8 @@ end
 AppearanceFacePresetService.SOURCE = "appearance_face"
 AppearanceFacePresetService.STANDARD_SOURCE = "avatar_face"
 AppearanceFacePresetService.SAVE_TYPE = {
-	MAKEUP = 2,
-	FACE = 1
+	FACE = 1,
+	MAKEUP = 2
 }
 AppearanceFacePresetService.CREATION_PRESET_ICON = "$UI_Img_Avatar_PhotographRoom_GeneralPresetPlaceholderFemale.png"
 
@@ -173,7 +176,8 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 			return {
 				hasContent = not result.deleted,
 				available = available,
-				name = result.deleted and "" or result.name
+				rawName = result.name or "",
+				name = result.deleted and "" or AppearanceFacePresetService.getPresetName(result.name, slotId, category)
 			}
 		end
 	end
@@ -181,6 +185,7 @@ function AppearanceFacePresetService.getPresetDisplayData(player, category, slot
 	return {
 		hasContent = hasContent,
 		available = available,
+		rawName = name,
 		name = hasContent and AppearanceFacePresetService.getPresetName(name, slotId, category) or ""
 	}
 end
@@ -195,9 +200,9 @@ function AppearanceFacePresetService.getSaveSlots(player, saveType)
 	local custom = getCustom(player, category) or {}
 	local prefix = saveType == 1 and "face" or "makeUp"
 	local result = {
-		used = 0,
 		full = false,
 		total = 0,
+		used = 0,
 		items = {}
 	}
 
@@ -382,9 +387,9 @@ function AppearanceFacePresetService.getSaveSlots(player, saveType)
 	local custom = getCustom(player, category) or {}
 	local prefix = saveType == 1 and "face" or "makeUp"
 	local result = {
-		used = 0,
 		full = false,
 		total = 0,
+		used = 0,
 		items = {}
 	}
 
@@ -577,7 +582,7 @@ local function managePreset(player, category, slotId, name, callback)
 			{}
 		}
 	else
-		if type(name) ~= "string" or name == "" or name:match("^%s*$") or #name > 256 then
+		if type(name) ~= "string" or name == "" or name:match("^%s*$") or #name > 256 or ClientTextUtils.containsRichText(name) then
 			return false, "invalid_name"
 		end
 
@@ -999,15 +1004,32 @@ function AppearanceFacePresetService.prepareSaveForSlot(draft, slotId, name)
 		return nil, "target_slot_locked"
 	end
 
+	local displayName
+
 	if name == nil or type(name) == "string" and not name:find("%S") then
-		name = AppearanceFacePresetService.getPresetDisplayData(record.player, category, slotId).name
-	end
+		local preset = AppearanceFacePresetService.getPresetDisplayData(record.player, category, slotId)
 
-	if type(name) ~= "string" then
+		if preset.hasContent then
+			name = preset.rawName
+			displayName = preset.name
+
+			if name == "" then
+				name = displayName
+			end
+		else
+			name = AppearanceFacePresetService.getPresetName(nil, slotId, category)
+		end
+	elseif type(name) ~= "string" then
 		return nil, "invalid_name"
-	end
+	elseif ClientTextUtils.containsRichText(name) then
+		local preset = AppearanceFacePresetService.getPresetDisplayData(record.player, category, slotId)
 
-	name = AppearanceFacePresetService.getPresetName(name, slotId, category)
+		if not preset.hasContent or name ~= preset.rawName then
+			return nil, "CONTENT_CONTAINS_RICH_TEXT"
+		end
+
+		displayName = preset.name
+	end
 
 	if #name > 256 then
 		return nil, "invalid_name"
@@ -1036,7 +1058,7 @@ function AppearanceFacePresetService.prepareSaveForSlot(draft, slotId, name)
 			category = category,
 			slotId = slotId,
 			saveType = record.saveType,
-			name = name
+			name = displayName or name
 		}
 	}
 	local targetSnapshot = captureTarget(target, record.saveType)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientCombatAction.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Ability\\ClientCombatAction.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -12,6 +12,7 @@ local ProjectileConst = require("Common.Const.ProjectileConst")
 local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
 local CombatLogger = require("Common.Ability.CombatLogger")
 local CombatAction = require("Common.Ability.CombatAction")
+local CombatHitTargetInfo = require("Common.Ability.CombatHitTargetInfo")
 local PhysicsUtils = require("Common.Utils.PhysicsUtils")
 local ClientConst = require("Const.ClientConst")
 local Utils = require("Common.Utils.Utils")
@@ -21,7 +22,7 @@ local EffectConst = require("Const.EffectConst")
 local ClientDebugUtils = require("Utils.ClientDebugUtils")
 local AttributeConst = require("Common.Const.AttributeConst")
 local Time = require("Core.Common.Time")
-local ECSConst = require("Const.ECSConst")
+local ECSConst = require("Common.Const.ECSConst")
 local ClientUtils = require("Utils.ClientUtils")
 local GuardValue = require("Common.Ability.GuardValue")
 local MessageName = require("Const.MessageName")
@@ -30,7 +31,7 @@ local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local DamageData = require("Common.Ability.DamageData")
 local ClientSwitch = require("Common.ClientSwitch")
 local CallbackHandler = require("Core.Common.CallbackHandler")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local DialogueConst = require("Const.DialogueConst")
@@ -57,6 +58,8 @@ local ClientModelUtils = require("Utils.ClientModelUtils")
 local ClientPresetActionHelper = require("GameApp.Ability.ClientPresetActionHelper")
 local CccGlobalConst = require("Data.ccc_global_const_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local HitPresentationQueue = require("GameApp.Ability.HitPresentationQueue")
+local TablePool = require("Common.Container.TablePool")
 local pg = pg
 local ToBool = ToBool
 local Vector3 = Vector3
@@ -72,7 +75,6 @@ local PhysxComponent = CS.FunPlus.WorldX.Entities.Components.PhysxComponent
 local EffectShaderViewComponent = CS.FunPlus.WorldX.Effect.EffectShaderViewComponent
 local AbsorbMotor = CS.FunPlus.WorldX.GameApp.Capture.AbsorbMotor
 local typeof = typeof
-local cameraShakeCache = {}
 local cameraShakeEffectExtInfo = {}
 local ClientCombatAction = Class.LiteClass("ClientCombatAction", CombatAction)
 
@@ -143,8 +145,7 @@ function ClientCombatAction:playAnimation(actionData, combatContext)
 			if ret then
 				Vector3.enableCreateFromCache()
 
-				local warpXZ = true
-				local warpY = true
+				local needWarp = false
 				local targetPos = Vector3(0, 0, 0)
 				local groundValid = true
 				local xzEndPoint = Vector3(motionOffsetX, 0, motionOffsetZ)
@@ -203,41 +204,64 @@ function ClientCombatAction:playAnimation(actionData, combatContext)
 						else
 							targetPos = Vector3(xzEndPos.x, targetPos.y, xzEndPos.z)
 						end
-					else
-						local motionWarpingPos = Vector3(xzEndPoint.x, yEndPoint.y, xzEndPoint.z)
 
-						motionWarpingPos = targetEntity:getPosition() + targetEntity:getRotation():MulVec3(motionWarpingPos)
-						targetPos = PhysicsUtils.getGroundPos(motionWarpingPos) or motionWarpingPos
+						needWarp = true
+					else
+						if actionData.modifyToGround ~= false then
+							local motionWarpingPos = Vector3(xzEndPoint.x, yEndPoint.y, xzEndPoint.z)
+
+							motionWarpingPos = targetEntity:getPosition() + targetEntity:getRotation():MulVec3(motionWarpingPos)
+
+							local groundPos, succ = PhysicsUtils.getGroundPos(motionWarpingPos, 2, nil, nil, false, 6)
+
+							if succ then
+								targetPos:Copy(groundPos)
+
+								needWarp = true
+							end
+						end
 
 						if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 							CombatLogger.debug("target not in range motionWarping")
 						end
 					end
-				else
+				elseif actionData.modifyToGround ~= false then
 					local motionWarpingPos = Vector3(xzEndPoint.x, yEndPoint.y, xzEndPoint.z)
 
 					motionWarpingPos = targetEntity:getPosition() + targetEntity:getRotation():MulVec3(motionWarpingPos)
 
-					if actionData.modifyToGround ~= false then
-						targetPos = PhysicsUtils.getGroundPos(motionWarpingPos, 2, nil, nil, false, 6) or motionWarpingPos
-					else
-						targetPos = motionWarpingPos
+					local groundPos, succ = PhysicsUtils.getGroundPos(motionWarpingPos, 2, nil, nil, false, 6)
+
+					if succ then
+						targetPos:Copy(groundPos)
+
+						needWarp = true
 					end
 				end
 
-				if ClientSwitch.EnableDrawAbilityGizmo then
-					ClientDebugUtils.drawDebugHitBoxMesh(targetPos, Quaternion(0, 0, 0, 1), AbilityConst.LX_GEOMETRY_TYPE_SPHERE, {
-						0.5
-					})
-				end
+				if needWarp and groundValid then
+					if ClientSwitch.EnableDrawAbilityGizmo then
+						ClientDebugUtils.drawDebugHitBoxMesh(targetPos, Quaternion(0, 0, 0, 1), AbilityConst.LX_GEOMETRY_TYPE_SPHERE, {
+							0.5
+						})
+					end
 
-				if groundValid then
+					local maxSpeed = 0
+
+					if not Utils.isPuppet(targetEntity) then
+						maxSpeed = actionData.motionWarpingMaxSpeed
+
+						if maxSpeed == nil or maxSpeed < 0 then
+							maxSpeed = ClientAbilityConst.DEFAULT_MOTION_WARP_MAX_SPEED
+						end
+					end
+
 					if actionData.warpEndTime ~= nil then
 						local warpEndTime = actionData.warpEndTime
 
-						state:ModifyEndPosition(targetPos, warpStartTime, warpEndTime, warpXZ, warpY)
+						state:ModifyEndPosition(targetPos, warpStartTime, warpEndTime, true, true, true, maxSpeed)
 					else
-						state:ModifyEndPosition(targetPos, warpStartTime, warpXZ, warpY)
+						state:ModifyEndPosition(targetPos, warpStartTime, true, true, true, maxSpeed)
 					end
 				end
 
@@ -657,55 +681,49 @@ function ClientCombatAction:playHitAnimation(actionData, combatContext)
 	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
 	local targetEntity = pg.getEntityByActorId(targetActorId)
 
-	if targetEntity ~= nil then
-		local animId = actionData.animId
-
-		if targetEntity.useHitBox and animId == "Hit_Shake" then
-			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-				CombatLogger.debug("playHitAnimation ignore, play Hit_Shake by playHitPartAnimation")
-			end
-
-			return false
-		end
-
-		local state = targetEntity:playAbilityAnimation(animId, 0, 0)
-
-		if state then
-			state:AddAutoTransition(0)
-
-			local hitStat = animId == "Hit_L" and "HIT_L_ST" or animId == "Hit_H" and "HIT_H_ST" or nil
-
-			if hitStat and targetEntity.setStateCacheValue then
-				targetEntity:setStateCacheValue(hitStat, true)
-				state:AddEndCallback(function()
-					targetEntity:setStateCacheValue(hitStat, false)
-				end)
-			end
-
-			local rootMotionScale = actionData.rootMotionScale
-
-			if rootMotionScale and targetEntity:hasEModelComponent(Const.COMPONENT_IDX_PLAYABLE) then
-				targetEntity:setRootMotionScale(rootMotionScale)
-				state:AddEndCallback(function()
-					targetEntity:setRootMotionScale(1)
-				end)
-			end
-		end
-
-		local hitParams = combatContext:getHitActionTimelineParam()
-
-		if state and hitParams and hitParams.attackData and hitParams.attackData.applyRootMotion == false then
-			state:OverrideMotionType(0)
-		end
-
-		return true
-	else
+	if targetEntity == nil then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			CombatLogger.error("ClientCombatAction:playHitAnimation failed, targetEntity is nil", targetActorId, actionData.target)
 		end
 
 		return false
 	end
+
+	local animId = actionData.animId
+
+	if targetEntity.useHitBox and animId == "Hit_Shake" then
+		if LoggerManager.checkLogger(LoggerConst.DEBUG) then
+			CombatLogger.debug("playHitAnimation ignore, play Hit_Shake by playHitPartAnimation")
+		end
+
+		return false
+	end
+
+	local hitParams = combatContext:getHitActionTimelineParam()
+	local rootMotionScale = actionData.rootMotionScale
+	local hitStat = animId == "Hit_L" and "HIT_L_ST" or animId == "Hit_H" and "HIT_H_ST" or nil
+	local overrideMotion = hitParams and hitParams.attackData and hitParams.attackData.applyRootMotion == false
+	local state = targetEntity:playAbilityAnimation(animId, 0, 0)
+
+	if state then
+		state:AddAutoTransition(0)
+
+		if hitStat and targetEntity.setStateCacheValue then
+			targetEntity:setStateCacheValue(hitStat, true)
+			state:AddEndCallback(CallbackHandler(targetEntity, "setStateCacheValue", hitStat, false))
+		end
+
+		if rootMotionScale and targetEntity:hasEModelComponent(Const.COMPONENT_IDX_PLAYABLE) then
+			targetEntity:setRootMotionScale(rootMotionScale)
+			state:AddEndCallback(CallbackHandler(targetEntity, "setRootMotionScale", 1, ClientAbilityConst.ROOT_MOTION_SCALE_KEYS.DEFAULT))
+		end
+
+		if overrideMotion then
+			state:OverrideMotionType(0)
+		end
+	end
+
+	return true
 end
 
 function ClientCombatAction:playHitPartAnimation(actionData, combatContext)
@@ -756,14 +774,6 @@ function ClientCombatAction:playHitEffect(actionData, combatContext)
 	local targetEntity = pg.getEntityByActorId(targetActorId)
 
 	if targetEntity ~= nil then
-		if combatContext:timeline() == nil then
-			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-				CombatLogger.debug("playHitEffect must in hitTimeline")
-			end
-
-			return false
-		end
-
 		local hitParams = combatContext:getHitActionTimelineParam()
 
 		if not hitParams then
@@ -824,42 +834,44 @@ function ClientCombatAction:playHitSound(actionData, combatContext)
 	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
 	local targetEntity = pg.getEntityByActorId(targetActorId)
 
-	if not targetEntity and LoggerManager.checkLogger(LoggerConst.ERROR) then
-		CombatLogger.error("@jqj ClientCombatAction:playHitSound, targetEntity is nil", targetActorId)
+	if not targetEntity then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			CombatLogger.error("@jqj ClientCombatAction:playHitSound, targetEntity is nil", targetActorId)
+		end
+
+		return false
 	end
 
 	local attackData = hitParams.attackData
+
+	if not attackData then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			CombatLogger.error("@jqj attackData not found")
+		end
+
+		return false
+	end
+
 	local hitPos = hitParams.targetHitPos
 
 	if hitPos == nil then
 		return false
 	end
 
-	local entityConfigData = Utils.getEntityConfigData(targetEntity)
-	local combatRTPCType = ClientAbilityUtils.getCombatRTPCType(combatContext, targetEntity, true)
-
 	if not CombatActionTool.isCasterAuthorityMaster(combatContext) then
-		local soundProjectile = combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_PROJECTILE and not combatContext.inActOnTargets
+		local casterEntity = pg.getEntityByActorId(hitParams.attackerActorId)
+		local priority = HitPresentationQueue.precheck(hitParams, casterEntity, targetEntity)
 
-		if attackData.soundRangeType ~= nil then
-			soundProjectile = attackData.soundRangeType == ClientAbilityConst.SOUND_RANGE_TYPE.Projectile
+		if not priority then
+			return true
 		end
 
-		if soundProjectile then
-			local elementType = CombatActionTool.getAttackElementType(attackData, combatContext)
+		local item = HitPresentationQueue.newItem(ClientAbilityConst.HIT_ACTION_KIND.HIT_SOUND, ClientCombatAction.applyHitSound, targetEntity, priority, hitParams)
 
-			pg.game.audio:playProjectileHit(elementType, attackData.hitSoundType, hitPos, combatRTPCType)
-		else
-			pg.game.audio:playHit(attackData.weaponSoundType, attackData.hitSoundType, entityConfigData.bodyMatType, hitPos, combatRTPCType)
+		if item then
+			ClientCombatAction.prepareHitSound(item, attackData, combatContext, hitPos)
+			HitPresentationQueue.submit(item)
 		end
-
-		local hitSoundStr = attackData and attackData.hitSoundStr
-
-		pg.game.audio:playHitById(hitSoundStr, hitParams.targetHitPos, combatRTPCType)
-	end
-
-	if combatContext:timeline() == nil and LoggerManager.checkLogger(LoggerConst.ERROR) then
-		CombatLogger.error("@jqj must be base type COMBAT_CONTEXT_CLASS_FLAG_ActionTimelineBase")
 	end
 
 	return true
@@ -871,14 +883,6 @@ function ClientCombatAction:applyHitCameraImpulse(actionData, combatContext)
 	end
 
 	if not pg.pawn then
-		return false
-	end
-
-	if combatContext:timeline() == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			CombatLogger.error("@jqj ctx type error", combatContext.className)
-		end
-
 		return false
 	end
 
@@ -902,14 +906,218 @@ function ClientCombatAction:applyHitCameraImpulse(actionData, combatContext)
 		return false
 	end
 
-	lume.clear(cameraShakeCache)
+	local shakeId, shakeTarget, casterId, ignoreShakeCD = ClientCombatAction.resolveHitShake(attackData, combatContext)
 
-	local cameraShakeData = Utils.deepCopyTable(CameraShakeData[AbilityUtils.getAttackDataHitCameraShakeId(attackData)], nil, cameraShakeCache)
+	if not shakeId then
+		return true
+	end
 
-	if cameraShakeData then
-		cameraShakeData.affectCameraAnim = true
+	local targetEntity = CombatActionTool.getOwnerEntity(combatContext)
+	local casterEntity = pg.getEntityByActorId(hitParams.attackerActorId)
+	local priority = HitPresentationQueue.precheck(hitParams, casterEntity, targetEntity)
 
-		self:innerPlayerCameraImpulse(attackData, combatContext, cameraShakeData, true)
+	if not priority then
+		return true
+	end
+
+	local item = HitPresentationQueue.newItem(ClientAbilityConst.HIT_ACTION_KIND.HIT_SHAKE, ClientCombatAction.playResolvedHitShake, targetEntity, priority, hitParams)
+
+	if item then
+		ClientCombatAction.prepareHitShake(item, shakeId, shakeTarget, casterId, ignoreShakeCD)
+		HitPresentationQueue.submit(item)
+	end
+
+	return true
+end
+
+function ClientCombatAction.prepareHitSound(item, attackData, combatContext, hitPos)
+	local soundProjectile = combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_PROJECTILE and not combatContext.inActOnTargets
+
+	if attackData.soundRangeType ~= nil then
+		soundProjectile = attackData.soundRangeType == ClientAbilityConst.SOUND_RANGE_TYPE.Projectile
+	end
+
+	if soundProjectile then
+		item.soundKey = pg.game.audio:getProjectileHitSoundEventName(CombatActionTool.getAttackElementType(attackData, combatContext), attackData.hitSoundType)
+	else
+		local entityConfig = Utils.getEntityConfigData(item.target)
+
+		item.soundKey = pg.game.audio:getHitSoundEventName(attackData.weaponSoundType, attackData.hitSoundType, entityConfig and entityConfig.bodyMatType)
+	end
+
+	item.hitSoundStr = attackData.hitSoundStr
+	item.combatRTPCType = ClientAbilityUtils.getCombatRTPCType(combatContext, item.target, true)
+	item.hitX, item.hitY, item.hitZ = hitPos.x, hitPos.y, hitPos.z
+end
+
+function ClientCombatAction.applyHitSound(item)
+	local hitPos = Vector3.getFromCache()
+
+	hitPos:Set(item.hitX, item.hitY, item.hitZ)
+
+	if item.soundKey and HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.SOUND, item.soundKey) then
+		pg.game.audio:playCombatAtPos(item.soundKey, hitPos, item.combatRTPCType)
+	end
+
+	if ToBool(item.hitSoundStr) and HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.SOUND, item.hitSoundStr) then
+		pg.game.audio:playHitById(item.hitSoundStr, hitPos, item.combatRTPCType)
+	end
+
+	Vector3.returnToCache(hitPos)
+end
+
+function ClientCombatAction.resolveHitShake(attackData, combatContext)
+	if not pg.pawn then
+		return
+	end
+
+	local shakeId = AbilityUtils.getAttackDataHitCameraShakeId(attackData)
+
+	if not CameraShakeData[shakeId] then
+		return
+	end
+
+	local targetActorId = CombatActionTool.parseActorId(combatContext, attackData.target or "OWNER")
+	local casterId = CombatActionTool.parseActorIdSrc(combatContext)
+	local checkCasterIsPlayer = attackData.checkCasterIsPlayer ~= false
+
+	if checkCasterIsPlayer then
+		if casterId ~= pg.pawn.actorId then
+			return
+		end
+	elseif targetActorId ~= pg.pawn.actorId then
+		return
+	end
+
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	return shakeId, targetEntity, casterId, attackData.ignoreShakeCD
+end
+
+function ClientCombatAction.copyHitShakeVector(value)
+	local snapshot = TablePool.getTable(1)
+
+	snapshot[1], snapshot[2], snapshot[3] = value[1], value[2], value[3]
+
+	return snapshot
+end
+
+function ClientCombatAction.prepareHitShake(item, shakeId, targetEntity, casterId, ignoreShakeCD)
+	if not shakeId then
+		return
+	end
+
+	local data = CameraShakeData[shakeId]
+
+	if not data or not pg.pawn then
+		return
+	end
+
+	item.shakeId, item.shakeTarget, item.shakePawn = shakeId, targetEntity, pg.pawn
+	item.casterId, item.ignoreShakeCD = casterId, ignoreShakeCD
+	item.shakeCD = AbilitySettingGlobalConstData.playerCameraImpulseCD or AbilityConst.PLAYER_IMPULSE_CD
+	item.cleanup = ClientCombatAction.releaseHitShake
+
+	local shakeInfo = TablePool.getTable(2)
+
+	item.shakeInfo = shakeInfo
+
+	for key, value in pairs(data) do
+		if type(value) == "table" then
+			shakeInfo[key] = ClientCombatAction.copyHitShakeVector(value)
+		else
+			shakeInfo[key] = value
+		end
+	end
+
+	shakeInfo.affectCameraAnim = true
+
+	local centerEntity = targetEntity or pg.pawn
+
+	shakeInfo.shakePos = ClientCombatAction.copyHitShakeVector(centerEntity:getPosition())
+
+	if ToBool(shakeInfo.cameraShakePrefab) then
+		shakeInfo.prefabRotation = ClientCombatAction.copyHitShakeVector(centerEntity:getRotation():ToEulerAngles())
+	elseif shakeInfo.dirMode == ClientConst.ImpluseMode.Actor and targetEntity and (shakeInfo.shakeType == nil or shakeInfo.shakeType == CameraConst.CameraShakeType.Circular) then
+		local dir = shakeInfo.shakeDir
+		local direction = targetEntity:getPositionAgentRotation() * Vector3(dir and dir[1] or 0, dir and dir[2] or 0, dir and dir[3] or 1)
+
+		if dir then
+			TablePool.returnTable(dir, 1)
+		end
+
+		shakeInfo.shakeDir = ClientCombatAction.copyHitShakeVector(direction)
+		shakeInfo.dirMode = ClientConst.ImpluseMode.World
+	end
+end
+
+function ClientCombatAction.releaseHitShake(item)
+	local shakeInfo = item.shakeInfo
+
+	if not shakeInfo then
+		return
+	end
+
+	for _, value in pairs(shakeInfo) do
+		if type(value) == "table" then
+			TablePool.returnTable(value, 1)
+		end
+	end
+
+	TablePool.returnTable(shakeInfo, 2)
+
+	item.shakeInfo = nil
+end
+
+function ClientCombatAction.playResolvedHitShake(item)
+	local shakeInfo = item.shakeInfo
+	local pawn = item.shakePawn
+
+	if not shakeInfo or not pawn or pawn ~= pg.pawn or pawn.isDestroyed then
+		return
+	end
+
+	local targetEntity = item.shakeTarget
+
+	if targetEntity and (targetEntity.isDestroyed or pg.getEntityByActorId(targetEntity.actorId) ~= targetEntity) then
+		return
+	end
+
+	local usePawnCD = not item.ignoreShakeCD and item.casterId == pawn.actorId
+
+	if usePawnCD then
+		local lastTime = pawn.lastPawnImpulseTime
+
+		if lastTime and lastTime + item.shakeCD > Time.realSecondCache then
+			return
+		end
+	end
+
+	if not HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.SHAKE, item.shakeId) then
+		return
+	end
+
+	if usePawnCD then
+		pawn.lastPawnImpulseTime = Time.realSecondCache
+	end
+
+	if ToBool(shakeInfo.cameraShakePrefab) then
+		local position, rotation = Vector3.getFromCache(), Vector3.getFromCache()
+
+		position:Set(shakeInfo.shakePos[1], shakeInfo.shakePos[2], shakeInfo.shakePos[3])
+		rotation:Set(shakeInfo.prefabRotation[1], shakeInfo.prefabRotation[2], shakeInfo.prefabRotation[3])
+
+		local extInfo = TablePool.getTable(2)
+
+		extInfo.position, extInfo.rotation = position, rotation
+		extInfo.mountType, extInfo.followType = EffectConst.MountType.World, EffectConst.FollowType.Global
+
+		pawn:playEffect(shakeInfo.cameraShakePrefab, extInfo)
+		Vector3.returnToCache(position)
+		Vector3.returnToCache(rotation)
+		TablePool.returnTable(extInfo, 2)
+	else
+		pg.game.camera:playCameraShake(targetEntity, shakeInfo)
 	end
 end
 
@@ -1406,11 +1614,11 @@ function ClientCombatAction:lockTarget(actionData, combatContext)
 		return false
 	end
 
-	local timeline = combatContext:timeline()
+	local hitParams = combatContext:getHitActionTimelineParam()
 
-	if timeline and timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT then
+	if hitParams then
 		local entityConfigData = targetEntity:getConfigData()
-		local attackData = timeline.timelineParams.hitParams.attackData
+		local attackData = hitParams.attackData
 
 		if attackData and attackData.ignoreHitLockTarget or entityConfigData and ToBool(entityConfigData.ignoreHitLockTarget) then
 			if LoggerManager.checkLogger(LoggerConst.DEBUG) then
@@ -1425,7 +1633,7 @@ function ClientCombatAction:lockTarget(actionData, combatContext)
 
 	if targetEntity.isBTPaused and not targetEntity:isBTPaused() then
 		instantTurn = true
-	elseif timeline and timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_HIT then
+	elseif hitParams then
 		instantTurn = true
 	end
 
@@ -1485,6 +1693,16 @@ function ClientCombatAction:teleport(actionData, combatContext)
 		local eulerAngles = Quaternion.ToEulerAngles(originRot)
 
 		Quaternion.SetEuler(originRot, 0, eulerAngles.y, 0)
+	end
+
+	if actionData.isMinusTargetRadius then
+		local targetEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, teleportPosTarget))
+
+		if targetEntity and targetEntity.eModel then
+			local minusZ = targetEntity.eModel.radius + ownerEntity.eModel.radius + ClientAbilityUtils.getMotionWarpExtraCollisionRadius(targetEntity)
+
+			offsetXYZ.z = offsetXYZ.z - minusZ
+		end
 	end
 
 	originPos = CombatActionTool.translatePoint(originPos, originRot, offsetXYZ)
@@ -2061,66 +2279,133 @@ function ClientCombatAction:preDoHitAction(actionData, combatContext)
 		return false
 	end
 
+	local casterEntity = CombatActionTool.getCasterEnt(combatContext)
+	local priority = HitPresentationQueue.precheck(nil, casterEntity, targetEntity)
 	local hitPos = Vector3.getFromCache()
 
 	CombatActionTool.parseHitPos(combatContext, hitPos)
 
+	local item = HitPresentationQueue.newItem(ClientAbilityConst.HIT_ACTION_KIND.BUNDLE, ClientCombatAction.applyHitBundle, targetEntity, priority)
 	local rawOwnerActorId = combatContext.actorId
 
 	combatContext.actorId = targetEntity.actorId
 
-	local entityConfigData = Utils.getEntityConfigData(targetEntity)
-	local combatRTPCType = ClientAbilityUtils.getCombatRTPCType(combatContext, targetEntity, true)
-	local soundProjectile = combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_PROJECTILE and not combatContext.inActOnTargets
-
-	if attackData.soundRangeType ~= nil then
-		soundProjectile = attackData.soundRangeType == ClientAbilityConst.SOUND_RANGE_TYPE.Projectile
-	end
-
-	local elementType = CombatActionTool.getAttackElementType(attackData, combatContext)
-
-	if soundProjectile then
-		pg.game.audio:playProjectileHit(elementType, attackData.hitSoundType, hitPos, combatRTPCType)
-	else
-		pg.game.audio:playHit(attackData.weaponSoundType, attackData.hitSoundType, entityConfigData.bodyMatType, hitPos, combatRTPCType)
-	end
-
-	if attackData.hitSoundStr then
-		pg.game.audio:playHitById(attackData.hitSoundStr, hitPos, combatRTPCType)
+	if item then
+		ClientCombatAction.prepareHitSound(item, attackData, combatContext, hitPos)
 	end
 
 	local playScarDecal = combatContext.inActOnTargets and not AbilityConst.SCAR_DECAL_INVALID_TYPE[combatContext.ctxType]
 
 	ClientAbilityUtils.playHitEffects(attackData.hitEffect, attackData.defaultHitEffect, attackData.hitEffectByAction, hitPos, targetEntity, combatContext, attackData, playScarDecal)
 
-	if pg.game.setting:getEnableHitCameraShake() then
-		lume.clear(cameraShakeCache)
+	if item then
+		if pg.game.setting:getEnableHitCameraShake() then
+			local shakeId, shakeTarget, casterId, ignoreShakeCD = ClientCombatAction.resolveHitShake(attackData, combatContext)
 
-		local cameraShakeData = Utils.deepCopyTable(CameraShakeData[AbilityUtils.getAttackDataHitCameraShakeId(attackData)], nil, cameraShakeCache)
-
-		if cameraShakeData then
-			cameraShakeData.affectCameraAnim = true
-
-			self:innerPlayerCameraImpulse(actionData.attackData, combatContext, cameraShakeData, true, actionData.cameraShakeCheckCastIsPlayer)
+			ClientCombatAction.prepareHitShake(item, shakeId, shakeTarget, casterId, ignoreShakeCD)
 		end
-	end
 
-	if ownerEntity == pg.pawn and attackData.isPlayRadialBlur then
-		pg.game.camera:playRadialBlur(nil, nil)
+		item.radialBlur = ownerEntity == pg.pawn and attackData.isPlayRadialBlur
 	end
 
 	combatContext.actorId = rawOwnerActorId
 
-	local casterEntity = ClientAbilityUtils.getDamageSourceEntity(combatContext)
-	local isLocalPawnAttack = ownerEntity == pg.pawn or casterEntity == pg.pawn or casterEntity and casterEntity.isMainPet
+	if item then
+		local damageSourceEntity = ClientAbilityUtils.getDamageSourceEntity(combatContext)
+		local isLocalPawnAttack = ownerEntity == pg.pawn or damageSourceEntity == pg.pawn or damageSourceEntity and damageSourceEntity.isMainPet
 
-	if isLocalPawnAttack or pg.me and pg.me.enableHitRippleAll == true then
-		local isBigBody = Utils.isBoss(targetEntity) or Utils.isElite(targetEntity)
+		if isLocalPawnAttack or pg.me and pg.me.enableHitRippleAll == true then
+			local isBigBody = Utils.isBoss(targetEntity) or Utils.isElite(targetEntity)
 
-		targetEntity:playHitRippleEffect(ClientAbilityUtils.parseElementType2HitRippleStr(CombatActionTool.getAttackElementType(attackData, combatContext), isBigBody), hitPos)
+			item.ripple = ClientAbilityUtils.parseElementType2HitRippleStr(CombatActionTool.getAttackElementType(attackData, combatContext), isBigBody)
+		end
 	end
 
 	Vector3.returnToCache(hitPos)
+	HitPresentationQueue.submit(item)
+
+	return true
+end
+
+function ClientCombatAction.applyHitBundle(item)
+	ClientCombatAction.applyHitSound(item)
+	ClientCombatAction.playResolvedHitShake(item)
+
+	if item.radialBlur and HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.BLUR, 1) then
+		pg.game.camera:playRadialBlur(nil, nil)
+	end
+
+	if item.ripple and HitPresentationQueue.allow(ClientAbilityConst.HIT_SUB.RIPPLE, item.target.actorId) then
+		local hitPos = Vector3.getFromCache()
+
+		hitPos:Set(item.hitX, item.hitY, item.hitZ)
+		item.target:playHitRippleEffect(item.ripple, hitPos)
+		Vector3.returnToCache(hitPos)
+	end
+end
+
+function ClientCombatAction:pureDamage1(actionData, combatContext)
+	if not actionData.triggerAttackEvent then
+		return true
+	end
+
+	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	if not targetEntity or not actionData.attackData then
+		return false
+	end
+
+	if targetEntity.isDead and targetEntity:isDead() then
+		return false
+	end
+
+	local isAuthorityMaster = targetEntity.authority == Const.AUTHORITY_MASTER
+
+	if not isAuthorityMaster and not pg.me.space:isMultiPlayerEnv() then
+		return false
+	end
+
+	local syncAttack = CombatActionTool.shouldSyncAttackEvent(targetEntity.space)
+
+	if not syncAttack and type(self:getVal(actionData.hp, combatContext)) ~= "number" then
+		return false
+	end
+
+	local rawRuntimeTargetInfo = combatContext.runtimeTargetInfo
+	local runtimeTargetInfo = pg.global.abilityMgr.runtimeTargetInfoPool:getWithCtor(true, targetActorId)
+
+	runtimeTargetInfo:initTarget(targetActorId, targetEntity:getPosition(), 1, 1)
+
+	combatContext.runtimeTargetInfo = runtimeTargetInfo
+
+	local damageData = DamageData()
+
+	damageData.elementType = CombatActionTool.getAttackElementType(actionData.attackData, combatContext)
+	damageData.attackResult = AbilityConst.ATTACK_RESULT_NORMAL
+	combatContext.damageData = damageData
+	combatContext.isImmuteDamage = false
+	combatContext.beAttackActorId = targetActorId
+
+	local casterEntity = CombatActionTool.getCasterEnt(combatContext)
+
+	CombatActionTool.notifyAttackEvent(casterEntity, combatContext, syncAttack)
+
+	combatContext.beAttackActorId = nil
+
+	if not targetEntity.destroyed and targetEntity.subject then
+		CombatActionTool.notifyCombatEvent(targetEntity, AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, combatContext, syncAttack)
+	end
+
+	local canReceiveDamage = not combatContext.isImmuteDamage and not targetEntity.destroyed
+
+	pg.global.abilityMgr.runtimeTargetInfoPool:returnObject(runtimeTargetInfo)
+
+	combatContext.runtimeTargetInfo = rawRuntimeTargetInfo
+	combatContext.damageData = nil
+	combatContext.isImmuteDamage = nil
+
+	return canReceiveDamage
 end
 
 function ClientCombatAction:calcResult(actionData, combatContext)
@@ -2177,7 +2462,10 @@ function ClientCombatAction:calcResult(actionData, combatContext)
 		targetEntity:postComponentMethod("EVENT_OnHit", casterEntity.actorId, combatContext.abilityId)
 	end
 
-	if targetEntity.authority ~= Const.AUTHORITY_MASTER then
+	local isAuthorityMaster = targetEntity.authority == Const.AUTHORITY_MASTER
+	local isMultiPlayerEnv = pg.me.space:isMultiPlayerEnv()
+
+	if not isAuthorityMaster and not isMultiPlayerEnv then
 		return false
 	end
 
@@ -2210,33 +2498,35 @@ function ClientCombatAction:calcResult(actionData, combatContext)
 
 	combatContext.overrideAbilityType = casterEntity.entityOverrideDamageAbilityType or overrideAbilityType
 
-	local calcInfo = CombatActionTool.getCalcInfo(actionData.calcInfo, actionData.calcInfoByLuaConfig, combatContext, nil, pg.me.space:isMultiPlayerEnv())
+	if isAuthorityMaster then
+		local calcInfo = CombatActionTool.getCalcInfo(actionData.calcInfo, actionData.calcInfoByLuaConfig, combatContext, nil, pg.me.space:isMultiPlayerEnv())
 
-	if ToBool(calcInfo) then
-		local modifier = pg.global.abilityMgr.actorAttributeModifier
-		local abilityLevelAttribute = pg.global.abilityMgr.calcInfoTablePool:get(true)
+		if ToBool(calcInfo) then
+			local modifier = pg.global.abilityMgr.actorAttributeModifier
+			local abilityLevelAttribute = pg.global.abilityMgr.calcInfoTablePool:get(true)
 
-		for name, value in pairs(calcInfo) do
-			local attributeId = AttributeConst[name]
+			for name, value in pairs(calcInfo) do
+				local attributeId = AttributeConst[name]
 
-			if attributeId and modifier.ClientPreModifyAttributes[attributeId] then
-				abilityLevelAttribute[name] = value
+				if attributeId and modifier.ClientPreModifyAttributes[attributeId] then
+					abilityLevelAttribute[name] = value
+				end
 			end
+
+			local lvDiff = 0
+
+			if casterEntity then
+				lvDiff = (casterEntity.level or 0) - (targetEntity.level or 0)
+			end
+
+			combatContext.lvModifyData = modifier:getLvModifyData(lvDiff)
+
+			self:calcAttributeResult(targetEntity, abilityLevelAttribute, combatContext)
+			pg.global.abilityMgr.calcInfoTablePool:returnObject(abilityLevelAttribute)
 		end
 
-		local lvDiff = 0
-
-		if casterEntity then
-			lvDiff = (casterEntity.level or 0) - (targetEntity.level or 0)
-		end
-
-		combatContext.lvModifyData = modifier:getLvModifyData(lvDiff)
-
-		self:calcAttributeResult(targetEntity, abilityLevelAttribute, combatContext)
-		pg.global.abilityMgr.calcInfoTablePool:returnObject(abilityLevelAttribute)
+		pg.global.abilityMgr.calcInfoTablePool:returnObject(calcInfo)
 	end
-
-	pg.global.abilityMgr.calcInfoTablePool:returnObject(calcInfo)
 
 	if not ToBool(attackData) then
 		combatContext.overrideAbilityType = nil
@@ -2246,17 +2536,15 @@ function ClientCombatAction:calcResult(actionData, combatContext)
 
 	combatContext.beAttackActorId = targetEntity.actorId
 
-	CombatActionTool.notifyCasterEvent(casterEntity, AbilityConst.COMBAT_EVENT_ATTACK, combatContext)
+	local syncAttack = CombatActionTool.shouldSyncAttackEvent(targetEntity.space)
+
+	CombatActionTool.notifyAttackEvent(casterEntity, combatContext, syncAttack)
 
 	if (casterEntity.isMainPet or Utils.isPuppet(casterEntity)) and combatContext.id == casterEntity.castingCombatContextId and combatContext.inActOnTargets then
 		casterEntity.castingAbilityActOnTargetHit = true
 	end
 
-	local isPvpEnv = targetEntity.space and (targetEntity.space:isPvpEnv() or targetEntity.space.isPlayerDuel and targetEntity.space:isPlayerDuel())
-
-	if not isPvpEnv then
-		targetEntity.subject:notify(AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, combatContext)
-	end
+	CombatActionTool.notifyCombatEvent(targetEntity, AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED, combatContext, syncAttack)
 
 	local srcEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_SRC))
 
@@ -2269,6 +2557,7 @@ function ClientCombatAction:calcResult(actionData, combatContext)
 	end
 
 	if combatContext.isImmuteDamage then
+		combatContext.isImmuteDamage = nil
 		combatContext.overrideElementType = nil
 		combatContext.overrideAbilityType = nil
 		combatContext.isElementAdvantage = nil
@@ -2276,19 +2565,22 @@ function ClientCombatAction:calcResult(actionData, combatContext)
 		return false
 	end
 
-	if pg.me.space:isMultiPlayerEnv() or targetEntity.authority == Const.AUTHORITY_AUTONOMOUS_PROXY then
-		CombatActionTool.notifyCasterEvent(casterEntity, AbilityConst.COMBAT_EVENT_ON_POST_ATTACK, combatContext)
+	local casterCombatAttribute = CombatActionTool.getRealCombatAttribute(combatContext, casterEntity)
+	local targetCombatAttribute = targetEntity and targetEntity.actorCombatAttribute
+	local elementDamageAddRatio = CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, targetCombatAttribute, elementType)
 
+	if not isAuthorityMaster or isMultiPlayerEnv then
+		if elementDamageAddRatio > 0 then
+			CombatActionTool.notifyCasterEvent(casterEntity, AbilityConst.COMBAT_EVENT_ON_POST_ATTACK, combatContext)
+		end
+
+		combatContext.damageData = nil
 		combatContext.overrideElementType = nil
 		combatContext.overrideAbilityType = nil
 		combatContext.isElementAdvantage = nil
 
-		return true
+		return isAuthorityMaster
 	end
-
-	local casterCombatAttribute = CombatActionTool.getRealCombatAttribute(combatContext, casterEntity)
-	local targetCombatAttribute = targetEntity and targetEntity.actorCombatAttribute
-	local elementDamageAddRatio = CombatActionTool.getElementDamageAddRatio(casterCombatAttribute, targetCombatAttribute, elementType)
 
 	if elementDamageAddRatio <= 0 then
 		if LoggerManager.checkLogger(LoggerConst.DEBUG) then
@@ -2652,8 +2944,15 @@ function ClientCombatAction:setIsInAim(actionData, combatContext)
 				facade:sendMsgToUI(actionData.val and MessageName.ENTER_HOOK_SKILL_AIM or MessageName.LEAVE_HOOK_SKILL_AIM)
 
 				if actionData.val then
+					local layerMask = CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_AND_ENTITY_LAYERS
+					local targetLayerMask = layerMask
+
+					if ownerEntity.hookSprintData and ownerEntity.hookSprintData[15] == 0 then
+						targetLayerMask = bit.band(layerMask, bit.bnot(CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_LAYERS))
+					end
+
 					ownerEntity.timerHookHandler = TimerManager.addRepeatTimer(0, function()
-						local succ = pg.global.physicsMgr:CameraRaycast(SysConfigData.hookClawMaxDistance, CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_AND_ENTITY_LAYERS, ownerEntity.eModel)
+						local succ = pg.global.physicsMgr:CameraRaycast(SysConfigData.hookClawMaxDistance, layerMask, ownerEntity.eModel, targetLayerMask)
 						local state = MessageName.ENTER_HOOK_NORMAL_STATE
 
 						if succ then
@@ -2728,7 +3027,11 @@ function ClientCombatAction:isInLift(actionData, combatContext)
 		isInLift = targetEntity:isInLiftState()
 	end
 
-	return isNot and not isInLift or isInLift
+	if isNot then
+		return not isInLift
+	end
+
+	return isInLift
 end
 
 function ClientCombatAction:isInAir(actionData, combatContext)
@@ -2746,7 +3049,11 @@ function ClientCombatAction:isInAir(actionData, combatContext)
 
 	local isInAir = targetEntity.isInAir and targetEntity:isInAir()
 
-	return isNot and not isInAir or isInAir
+	if isNot then
+		return not isInAir
+	end
+
+	return isInAir
 end
 
 function ClientCombatAction:isGrounded(actionData, combatContext)
@@ -2764,7 +3071,11 @@ function ClientCombatAction:isGrounded(actionData, combatContext)
 
 	local isGrounded = targetEntity.isGrounded and targetEntity:isGrounded()
 
-	return isNot and not isGrounded or isGrounded
+	if isNot then
+		return not isGrounded
+	end
+
+	return isGrounded
 end
 
 function ClientCombatAction:doActOnActorActions(actionData, combatContext, hitTargetInfoList)
@@ -2913,7 +3224,7 @@ function ClientCombatAction:actOnTargets(actionData, combatContext, overrideCent
 
 	pg.global.physicsMgr:SetChemHitInfo(actorId, combatContext.abilityId or 0, chemElementId or 0, physicsImpulse or 0, elementLevel, elementValue, ecsElementValue, instanceDmgRateV)
 
-	local result, centerData, rotData, multiTargetsInfo, argsData = CombatAction.actOnTargets(self, actionData, combatContext, overrideCenterPos, overrideRot)
+	local result, centerData, rotData, multiTargetsInfo = CombatAction.actOnTargets(self, actionData, combatContext, overrideCenterPos, overrideRot)
 	local casterEntity = CombatActionTool.getCasterEnt(combatContext)
 
 	if casterEntity and casterEntity.authority == Const.AUTHORITY_MASTER and combatContext.castingCombatContextId then
@@ -2926,7 +3237,7 @@ function ClientCombatAction:actOnTargets(actionData, combatContext, overrideCent
 		return false
 	end
 
-	local targetData = actionData.target
+	local targetData = actionData.target[1] or actionData.target
 	local abilityId = combatContext.abilityId or 0
 
 	checkSensorTargetCache.ownerEntity = ownerEntity
@@ -2945,38 +3256,24 @@ function ClientCombatAction:actOnTargets(actionData, combatContext, overrideCent
 	local center = Vector3.GetFromPool(0, 0, 0)
 	local rot = Quaternion.GetFromPool(0, 0, 0, 1)
 
-	for idx, tgt in ipairs(targetData) do
-		local centerDataIdx = (idx - 1) * 3
+	center:Set(centerData[1], centerData[2], centerData[3])
+	rot:Set(rotData[1], rotData[2], rotData[3], rotData[4])
 
-		center:Set(centerData[centerDataIdx + 1], centerData[centerDataIdx + 2], centerData[centerDataIdx + 3])
+	local args = multiTargetsInfo.shapeArgs
+	local shapeKind = AbilityConst.LX_GEOMETRY_TYPE_PARSER[targetData.shapeKind]
 
-		local rotDataIdx = (idx - 1) * 4
+	if shapeKind == AbilityConst.LX_GEOMETRY_TYPE_CIRCLE3D then
+		pg.global.physicsMgr:TraverseElementCircle3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
+	elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_SECTOR3D then
+		pg.global.physicsMgr:TraverseElementSector3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
+	elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_TRAPEZOID3D then
+		pg.global.physicsMgr:TraverseElementTrapezoid3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
+	elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_ANNULARSECTOR3D then
+		pg.global.physicsMgr:TraverseElementAnnularSector3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
+	end
 
-		rot:Set(rotData[rotDataIdx + 1], rotData[rotDataIdx + 2], rotData[rotDataIdx + 3], rotData[rotDataIdx + 4])
-
-		local args
-
-		if idx == 1 then
-			args = multiTargetsInfo.shapeArgs
-		else
-			args = argsData[idx - 1]
-		end
-
-		local shapeKind = AbilityConst.LX_GEOMETRY_TYPE_PARSER[tgt.shapeKind]
-
-		if shapeKind == AbilityConst.LX_GEOMETRY_TYPE_CIRCLE3D then
-			pg.global.physicsMgr:TraverseElementCircle3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
-		elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_SECTOR3D then
-			pg.global.physicsMgr:TraverseElementSector3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
-		elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_TRAPEZOID3D then
-			pg.global.physicsMgr:TraverseElementTrapezoid3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
-		elseif shapeKind == AbilityConst.LX_GEOMETRY_TYPE_ANNULARSECTOR3D then
-			pg.global.physicsMgr:TraverseElementAnnularSector3D(center, rot, args, checkSensorHitTargetSetFunc, operationFun)
-		end
-
-		if chemElementId == ECSConst.ELEMENT_TYPE_ICE and ownerEntity.castIce then
-			ownerEntity:castIce(combatContext.abilityId, center, rot, shapeKind, args)
-		end
+	if chemElementId == ECSConst.ELEMENT_TYPE_ICE and ownerEntity.castIce then
+		ownerEntity:castIce(combatContext.abilityId, center, rot, shapeKind, args)
 	end
 
 	Vector3.returnToPool(center)
@@ -2987,8 +3284,8 @@ function ClientCombatAction:actOnTargets(actionData, combatContext, overrideCent
 	return result
 end
 
-function ClientCombatAction:moveByDirection(actionData, combatContext)
-	local velocity = actionData.velocity.name == nil and actionData.velocity or self:doAction(actionData.velocity, combatContext)
+function ClientCombatAction:moveByDirection(actionData, combatContext, resolvedVelocity)
+	local velocity = resolvedVelocity or actionData.velocity.name == nil and actionData.velocity or self:doAction(actionData.velocity, combatContext)
 	local target = actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER
 	local duration = actionData.duration
 	local targetActorId = CombatActionTool.parseActorId(combatContext, target)
@@ -3010,9 +3307,18 @@ function ClientCombatAction:moveByDirection(actionData, combatContext)
 		local targetPos = Vector3()
 		local trackTargetActorId = actionData.trackTarget and CombatActionTool.parseActorId(combatContext, actionData.trackTarget) or 0
 		local hasTargetPos = CombatActionTool.parsePosition(combatContext, actionData.targetPos, targetPos)
-		local copyCombatContext = combatContext:clone()
 
 		targetPos = hasTargetPos and actionData.needForceOnGround and PhysicsUtils.getGroundPos(targetPos) or targetPos
+
+		if combatContext.directHitParams then
+			combatContext.directHitParams.moveByDirectionTarget = targetEntity
+
+			targetEntity:moveByDirection(Vector3(velocity[1], velocity[2], velocity[3]), duration, actionData.isLocalDir, actionData.needForceOnGround, actionData.collisionTestDistance, hasTargetPos and targetPos or nil, trackTargetActorId ~= 0 and trackTargetActorId or nil)
+
+			return true
+		end
+
+		local copyCombatContext = combatContext:clone()
 
 		targetEntity:moveByDirection(Vector3(velocity[1], velocity[2], velocity[3]), duration, actionData.isLocalDir, actionData.needForceOnGround, actionData.collisionTestDistance, hasTargetPos and targetPos or nil, trackTargetActorId ~= 0 and trackTargetActorId or nil, function()
 			if actionData.endActionIds then
@@ -3208,7 +3514,7 @@ function ClientCombatAction:cancelSkill(actionData, combatContext)
 	if ownerEntity.authority == Const.AUTHORITY_MASTER then
 		if actionData.force then
 			if ownerEntity.cancelAbility then
-				ownerEntity:cancelAbility()
+				ownerEntity:cancelAbility(nil, nil, combatContext)
 			end
 		else
 			ownerEntity.actorTimeline:resetCombatActionTimeline()
@@ -3271,9 +3577,19 @@ function ClientCombatAction:playStartLoopEndAni(actionData, combatContext)
 	local endTime
 
 	if combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_BUFF then
-		endTime = combatContext:buff().buffData.expiredTime
+		local buff = combatContext:buff()
+
+		endTime = buff.buffData.expiredTime - buff:getBuffTime() + owner:getGameTime()
 	elseif combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_TIMELINE then
-		endTime = combatContext:timeline():getRemainingTime() + owner:getGameTime()
+		local timeline = combatContext:timeline()
+
+		if not timeline then
+			CombatActionTool.logError(combatContext, actionData, "timeline not found")
+
+			return false
+		end
+
+		endTime = timeline:getRemainingTime() + owner:getGameTime()
 	else
 		CombatActionTool.logError(combatContext, actionData, "only support timeline or buff")
 
@@ -3322,7 +3638,9 @@ function ClientCombatAction:playStartLoopEndAni(actionData, combatContext)
 				playableState = owner:playAnimation(loopAni)
 
 				if endAni and duration and endClipLength then
-					local loopTime = not durationValid and endTime - endClipLength - owner:getGameTime() or duration - endClipLength
+					local buff = combatContext:buff()
+					local remaining = buff and buff.buffData.expiredTime - buff:getBuffTime() or endTime - owner:getGameTime()
+					local loopTime = not durationValid and remaining - endClipLength or duration - endClipLength
 
 					abilityObject:addTimer("playStartLoopEndAni", loopTime, function()
 						playableState = owner:playAnimation(endAni)
@@ -4095,9 +4413,17 @@ function ClientCombatAction:setShaderSquash(actionData, combatContext)
 	local duration
 
 	if combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_BUFF then
-		duration = combatContext:buff().buffData.expiredTime - targetEntity:getGameTime()
+		local buff = combatContext:buff()
+
+		duration = buff.buffData.expiredTime - buff:getBuffTime()
 	elseif combatContext.ctxType == AbilityConst.COMBAT_CONTEXT_TYPE_TIMELINE then
 		local timeline = combatContext:timeline()
+
+		if not timeline then
+			CombatActionTool.logError(combatContext, actionData, "timeline not found")
+
+			return false
+		end
 
 		duration = timeline:getRemainingTime()
 	else
@@ -4169,12 +4495,27 @@ function ClientCombatAction:absorbProj(actionData, combatContext)
 	end
 
 	if ToBool(actionData.absorbEffect) then
+		local hitPos = combatContext.runtimeTargetInfo and combatContext.runtimeTargetInfo.hitPos or proj.pos
+		local hitNormal = combatContext.interactHitNormal
+		local effectRotation = proj.rot
+
+		if hitNormal and Vector3.SqrMagnitude(hitNormal) > math.epsilon then
+			effectRotation = Quaternion.FromToRotation(VEC3_CONST_FORWARD, hitNormal)
+		end
+
 		local extInfo = {
-			position = proj.pos:Clone(),
-			rotation = proj.rot:ToEulerAngles(),
+			position = hitPos:Clone(),
+			rotation = effectRotation:ToEulerAngles(),
 			mountType = EffectConst.MountType.World,
 			followType = EffectConst.FollowType.Global
 		}
+
+		if actionData.followTarget and targetEntity.eModel then
+			extInfo.position = hitPos - targetEntity:getPositionAgentPosition()
+			extInfo.followType = EffectConst.FollowType.FollowPos
+			extInfo.followTranslationOnly = true
+			extInfo.commonMount = ""
+		end
 
 		self:setEffectExtraData(extInfo, combatContext, targetEntity)
 		targetEntity:playEffect(actionData.absorbEffect, extInfo)
@@ -4318,7 +4659,7 @@ function ClientCombatAction:burrow(actionData, combatContext)
 		end
 
 		if ownerEntity.cancelAbility then
-			ownerEntity:cancelAbility()
+			ownerEntity:cancelAbility(nil, nil, combatContext)
 		end
 
 		return
@@ -4333,7 +4674,7 @@ function ClientCombatAction:burrow(actionData, combatContext)
 			pg.global.showBubbleMessageById(NoticeDef.STAMINA_SNEAK_NOT_ENOUGH)
 
 			if ownerEntity.cancelAbility then
-				ownerEntity:cancelAbility()
+				ownerEntity:cancelAbility(nil, nil, combatContext)
 			end
 
 			return
@@ -4566,6 +4907,21 @@ function ClientCombatAction:setShaderFrozen(actionData, combatContext)
 	end
 end
 
+function ClientCombatAction:clearInteractableEffect(physxCom)
+	if IsNil(physxCom) then
+		return
+	end
+
+	physxCom.onProjectileHit = nil
+	physxCom.onAttackHit = nil
+
+	local colliders = physxCom.gameObject:GetComponents(typeof(CS.UnityEngine.Collider))
+
+	for i = 0, colliders.Length - 1 do
+		colliders[i].enabled = false
+	end
+end
+
 function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
 	local casterActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_CASTER)
@@ -4589,64 +4945,48 @@ function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 
 		ClientAbilityUtils.setEffectMpeLodInfo(extraData, targetEntity, casterEntity)
 
-		local effectId = targetEntity:playEffect(effectStr, extraData, true)
+		function extraData.endCallback(effectItem)
+			local trans = effectItem.effectTrans
 
-		if actionData.isAbilityEndRemove == true then
-			local ability = CombatActionTool.getCasterAbility(combatContext)
-
-			if ability and ownerEntity and ownerEntity.addAbilityEffect then
-				ownerEntity:addAbilityEffect(targetEntity.actorId, casterActorId, ability.abilityId, effectId, false)
+			if NotNil(trans) then
+				self:clearInteractableEffect(trans:GetComponentInChildren(typeof(PhysxComponent), true))
 			end
 		end
 
 		local effShaderView
+		local combatContextClone = combatContext:clone()
+		local startTime = ownerEntity and ownerEntity:getBuffTime()
 
-		if actionData.hitEffectId then
-			self:setEffectExtraData(extraData, combatContext, targetEntity, true)
-
-			local hitEffectId = targetEntity:playEffect(actionData.hitEffectId, extraData, true)
-
-			if ToBool(hitEffectId) then
-				local hitEffTrans = targetEntity:getEffectTransform(hitEffectId)
-
-				if NotNil(hitEffTrans) then
-					effShaderView = hitEffTrans:GetComponentInChildren(typeof(EffectShaderViewComponent))
-
-					if IsNil(effShaderView) then
-						effShaderView = hitEffTrans.gameObject:AddComponent(typeof(EffectShaderViewComponent))
-						effShaderView.onlyShowOnHit = true
-
-						hitEffTrans.gameObject:SetActiveEx(false)
-					end
-				end
+		function extraData.loadCallback(effectItem)
+			if not startTime or ownerEntity.isDestroyed or targetEntity.isDestroyed or ownerEntity:getBuffTime() - startTime > actionData.interactDuration then
+				return
 			end
-		end
 
-		if ToBool(effectId) then
-			local trans = targetEntity:getEffectTransform(effectId)
+			local trans = effectItem and effectItem.effectTrans
 
-			if NotNil(trans) then
+			if NotNil(trans) and targetEntity:getEffectTransform(effectItem.effectId) == trans then
 				local physxCom = trans:GetComponentInChildren(typeof(PhysxComponent))
 
 				if IsNil(physxCom) then
 					physxCom = trans.gameObject:AddComponent(typeof(PhysxComponent))
 				end
 
+				physxCom.ignoreInsideProjectile = actionData.ignoreInsideProjectile == true
+
 				for _, collider in ipairs(actionData.collider) do
 					CombatActionTool.genPhysxCollider(physxCom, collider, true)
 				end
-
-				local combatContextClone = combatContext:clone()
-				local startTime = ownerEntity:getGameTime()
 
 				if actionData.interactType == AbilityConst.INTERACT_EFFECT_TYPE.ABSORB_PROJ then
 					physxCom.tagType = Const.TAG_INTERACT_PROJ
 
 					function physxCom.onProjectileHit(proj)
-						if ownerEntity:getGameTime() - startTime > actionData.interactDuration then
+						if ownerEntity:getBuffTime() - startTime > actionData.interactDuration then
 							if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-								CombatLogger.debug("onProjectileHit over time", ownerEntity:getGameTime() - startTime, actionData.interactDuration)
+								CombatLogger.debug("onProjectileHit over time", ownerEntity:getBuffTime() - startTime, actionData.interactDuration)
 							end
+
+							self:clearInteractableEffect(physxCom)
 
 							return
 						end
@@ -4654,6 +4994,10 @@ function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 						if not Utils.checkRelation(targetEntity, proj.owner, Const.WORLD_PAIRS_CAMP_ENEMY) then
 							return
 						end
+
+						combatContextClone.runtimeTargetInfo = combatContextClone.runtimeTargetInfo or CombatHitTargetInfo(0)
+						combatContextClone.runtimeTargetInfo.hitPos = proj.cachedHitPoint:Clone()
+						combatContextClone.interactHitNormal = proj.cachedHitNormal:Clone()
 
 						combatContextClone:setEventData(AbilityConst.COMBAT_EVENT_ON_INTERACT_PROJ, proj.instanceId)
 						targetEntity:serverMsgNoGC("RPC_CS_OnInteractProj", proj.instanceId, proj.pos)
@@ -4663,10 +5007,12 @@ function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 					physxCom.tagType = Const.TAG_INTERACT_ATTACK
 
 					function physxCom.onAttackHit(actorId, x, y, z)
-						if ownerEntity:getGameTime() - startTime > actionData.interactDuration then
+						if ownerEntity:getBuffTime() - startTime > actionData.interactDuration then
 							if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-								CombatLogger.debug("onAttackHit over time", ownerEntity:getGameTime() - startTime, actionData.interactDuration)
+								CombatLogger.debug("onAttackHit over time", ownerEntity:getBuffTime() - startTime, actionData.interactDuration)
 							end
+
+							self:clearInteractableEffect(physxCom)
 
 							return
 						end
@@ -4681,6 +5027,9 @@ function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 							return
 						end
 
+						combatContextClone.runtimeTargetInfo = combatContextClone.runtimeTargetInfo or CombatHitTargetInfo(0)
+						combatContextClone.runtimeTargetInfo.hitPos = Vector3.New(x, y, z)
+
 						self:doActionIds(actionData.interactActionIds, combatContextClone)
 
 						if NotNil(effShaderView) then
@@ -4689,6 +5038,38 @@ function ClientCombatAction:playInteractableEffect(actionData, combatContext)
 					end
 				end
 			end
+		end
+
+		local effectId = targetEntity:playEffect(effectStr, extraData)
+
+		extraData.endCallback = nil
+
+		if actionData.isAbilityEndRemove == true then
+			local ability = CombatActionTool.getCasterAbility(combatContext)
+
+			if ability and ownerEntity and ownerEntity.addAbilityEffect then
+				ownerEntity:addAbilityEffect(targetEntity.actorId, casterActorId, ability.abilityId, effectId, false)
+			end
+		end
+
+		if ToBool(actionData.hitEffectId) then
+			function extraData.loadCallback(effectItem)
+				local hitEffTrans = effectItem and effectItem.effectTrans
+
+				if NotNil(hitEffTrans) and targetEntity:getEffectTransform(effectItem.effectId) == hitEffTrans then
+					effShaderView = hitEffTrans:GetComponentInChildren(typeof(EffectShaderViewComponent))
+
+					if IsNil(effShaderView) then
+						effShaderView = hitEffTrans.gameObject:AddComponent(typeof(EffectShaderViewComponent))
+						effShaderView.onlyShowOnHit = true
+
+						hitEffTrans.gameObject:SetActiveEx(false)
+					end
+				end
+			end
+
+			self:setEffectExtraData(extraData, combatContext, targetEntity, true)
+			targetEntity:playEffect(actionData.hitEffectId, extraData)
 		end
 
 		return true
@@ -5203,7 +5584,7 @@ function ClientCombatAction:doPlayCutScene(actionData, combatContext, resId)
 					if virtualEnt then
 						petEnt.eModel.modelView:RemoveSubModelVisibleSyncEnt(virtualEnt.eModel)
 						petEnt.eModel.shaderView:RemoveMatEffSyncEnt(virtualEnt.eModel)
-						virtualEnt.eModel:SetActive(false)
+						virtualEnt.eModel.modelView:HideCutsceneModel()
 					end
 				end
 			end
@@ -5421,8 +5802,15 @@ function ClientCombatAction:playIndicatorEff(actionData, combatContext)
 	}
 
 	if actionData.needUpdate then
+		local updateTime = actionData.updateTime
+		local updateEndTime = updateTime and updateTime >= 0 and Time.time + updateTime
+
 		function extInfo.customUpdateCallback(effectItem)
 			if not effectItem or not ownerEntity or not combatContext then
+				return
+			end
+
+			if updateEndTime and Time.time >= updateEndTime then
 				return
 			end
 
@@ -5612,54 +6000,60 @@ function ClientCombatAction:enableUIBubbleLockHp(actionData, combatContext)
 		return false
 	end
 
-	local endTime = combatContext:buff() and combatContext:buff().buffData.expiredTime or 0
+	local buff = combatContext:buff()
 
-	if endTime then
-		local leftTime = endTime - ownerEntity:getGameTime()
-		local timer = ownerEntity:addTimer(math.max(0, leftTime - actionData.outTime), function()
-			ownerEntity.eventEmitter:emit(EventConst.ON_FREEZE_HP_OUT_TIME, true, 1)
-			facade:sendMsgToUI(MessageName.ON_FREEZE_HP_OUT_TIME, {
-				true,
-				1
-			})
+	if buff and not buff.buffData.isPermanent and actionData.outTime > 0 then
+		local lastElapsed
+		local fadeTimer = TimerManager.addRepeatNextFrameCb(function()
+			if not ownerEntity.eModel then
+				return
+			end
 
-			local startTime = ownerEntity:getGameTime()
-			local fadeTimer = TimerManager.addRepeatNextFrameCb(function()
-				if not ownerEntity or not ownerEntity.eModel then
-					return
+			local elapsed = math.max(0, actionData.outTime - buff:getDisplayRemainingTime())
+
+			if elapsed == lastElapsed then
+				return
+			end
+
+			local wasFading = lastElapsed and lastElapsed > 0
+
+			lastElapsed = elapsed
+
+			if elapsed <= 0 then
+				if wasFading then
+					ownerEntity.eventEmitter:emit(EventConst.ON_FREEZE_HP_OUT_TIME, false, 0)
+					facade:sendMsgToUI(MessageName.ON_FREEZE_HP_OUT_TIME, {
+						false,
+						0
+					})
+					ownerEntity.eModel.shaderView:SetFresnelColorFade(1)
 				end
 
-				local now = ownerEntity:getGameTime() - startTime
-				local timers = actionData.times
-				local endFactor = actionData.endFactor
-				local e = 2.7
-				local f = actionData.f
-				local d = math.log(1 / endFactor, e) / actionData.outTime
-				local a = math.min(1, math.pow(e, -d * now))
-				local percent = now / actionData.outTime
-				local x = math.pow(percent, f) * 0.25 + 0.75 * percent
-				local alpha = a * (math.cos(math.pi * x * timers) + 1) * 0.5
+				return
+			end
 
-				ownerEntity.eventEmitter:emit(EventConst.ON_FREEZE_HP_OUT_TIME, true, alpha)
-				facade:sendMsgToUI(MessageName.ON_FREEZE_HP_OUT_TIME, {
-					true,
-					alpha
-				})
-				ownerEntity.eModel.shaderView:SetFresnelColorFade(alpha)
-			end)
+			local e = 2.7
+			local d = math.log(1 / actionData.endFactor, e) / actionData.outTime
+			local a = math.min(1, math.pow(e, -d * elapsed))
+			local percent = elapsed / actionData.outTime
+			local x = math.pow(percent, actionData.f) * 0.25 + 0.75 * percent
+			local alpha = a * (math.cos(math.pi * x * actionData.times) + 1) * 0.5
 
-			abilityObject:addExitCallback(function()
-				TimerManager.delFrameCb(fadeTimer)
-			end)
+			ownerEntity.eventEmitter:emit(EventConst.ON_FREEZE_HP_OUT_TIME, true, alpha)
+			facade:sendMsgToUI(MessageName.ON_FREEZE_HP_OUT_TIME, {
+				true,
+				alpha
+			})
+			ownerEntity.eModel.shaderView:SetFresnelColorFade(alpha)
 		end)
 
 		abilityObject:addExitCallback(function()
+			TimerManager.delFrameCb(fadeTimer)
 			ownerEntity.eventEmitter:emit(EventConst.ON_FREEZE_HP_OUT_TIME, false, 0)
 			facade:sendMsgToUI(MessageName.ON_FREEZE_HP_OUT_TIME, {
 				false,
 				0
 			})
-			ownerEntity:removeTimer(timer)
 		end)
 	end
 
@@ -5718,7 +6112,7 @@ function ClientCombatAction:enablePetProtectState(actionData, combatContext)
 
 	if actionData.enable then
 		if curPet.cancelAbility then
-			curPet:cancelAbility()
+			curPet:cancelAbility(nil, nil, ownerEntity == curPet and combatContext or nil)
 		end
 
 		AIUtils.PauseAI(curPet.id, AiConst.PauseBtReason.Visible)
@@ -6502,6 +6896,7 @@ function ClientCombatAction:addSpecialTemporaryEp(actionData, combatContext)
 
 	facade:sendMsgToUI(MessageName.ON_SPECIAL_TEMPORARY_EP_CHANGED, {
 		enable = true,
+		buff = buff,
 		buffInsId = buff.buffData.instanceId,
 		epCount = actionData.epCount,
 		fadeTime = fadeTime,
@@ -6681,13 +7076,6 @@ function ClientCombatAction:enableSpecialDefenseST(actionData, combatContext)
 			maxVelocity,
 			drag
 		})
-
-		if ownerEntity.addDynamicRPCState then
-			ownerEntity:addDynamicRPCState(nil, {
-				CharacterStateConst.SPECIALDEFENSE
-			})
-		end
-
 		AnimationUtils.forceChangeState(ownerEntity, CharacterStateConst.SPECIALDEFENSE)
 
 		local abilityObject = CombatActionTool.getCombatContextAbilityObject(combatContext)
@@ -7046,7 +7434,9 @@ function ClientCombatAction:showBossMechanismTip(actionData, combatContext)
 		return
 	end
 
-	ClientUtils.showBossMechanismTip(actionData.id, actionData.duration, actionData.hasCountDown)
+	local sourceActorId = actionData.ignoreTimeScale and 0 or CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_SRC)
+
+	ClientUtils.showBossMechanismTip(actionData.id, actionData.duration, actionData.hasCountDown, sourceActorId)
 end
 
 function ClientCombatAction:hideBossMechanismTip(actionData, combatContext)
@@ -8186,8 +8576,14 @@ function ClientCombatAction:registerPassiveEnergyInfo(actionData, combatContext)
 
 	pg.me.spEnergyBarRefCnt = (pg.me.spEnergyBarRefCnt or 0) + 1
 
-	if pg.global.ui.specialEnergyBar:checkUIClosing() then
-		pg.global.ui.specialEnergyBar:open()
+	local specialEnergyBar = pg.global.ui.specialEnergyBar
+
+	if specialEnergyBar:checkUIClosing() then
+		specialEnergyBar:open()
+	end
+
+	if specialEnergyBar:checkUIAssetReady() and pg.me:getCurPetEntity() == ownerEntity then
+		specialEnergyBar:refreshEnergyStateOnEntChange()
 	end
 
 	local abilityObject = CombatActionTool.getCombatContextAbilityObject(combatContext)
@@ -8413,6 +8809,33 @@ function ClientCombatAction:isMainPlayer(actionData, combatContext)
 	return targetEnt and (targetEnt.isMainPlayer or targetEnt.isMainPet)
 end
 
+function ClientCombatAction:setAnimAndEffectSpeed(actionData, combatContext)
+	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+	local speed = self:getVal(actionData.speed, combatContext) or 1
+
+	if targetEntity then
+		targetEntity:setEffectTimeScale(speed)
+		targetEntity:setAnimFreezeScale(ClientConst.ANIM_FREEZE_KEY_NORMAL, speed)
+	end
+end
+
+function ClientCombatAction:setSoundRTPCValue(actionData, combatContext)
+	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	if not targetEntity then
+		return false
+	end
+
+	local key = actionData.key
+	local value = self:getVal(actionData.value, combatContext) or 0
+
+	if not string.isNilOrEmpty(key) and targetEntity.setSoundRTPCValue then
+		targetEntity:setSoundRTPCValue(key, value)
+	end
+end
+
 function ClientCombatAction:switchAnotherAppearanceSuit(actionData, combatContext)
 	local targetActorId = CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER)
 	local targetEntity = pg.getEntityByActorId(targetActorId)
@@ -8476,10 +8899,100 @@ function ClientCombatAction:setShaderSimple(actionData, combatContext)
 	end
 
 	if actionData.enable then
-		targetEntity:playShaderEffect(actionData.effectKey)
+		local overridePreset = self:getVal(actionData.overridePreset, combatContext)
+
+		targetEntity:playShaderEffect(actionData.effectKey, overridePreset)
 	else
 		targetEntity:stopShaderEffect(actionData.effectKey)
 	end
+end
+
+function ClientCombatAction:useHotSteam(actionData, combatContext)
+	local carrierId = CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local carrier = pg.getEntityByActorId(carrierId)
+
+	if not carrier or not pg.me or carrier.authorityId ~= pg.me.id or string.isNilOrEmpty(carrier.passengerId) then
+		return false
+	end
+
+	local passenger = pg.getEntity(carrier.passengerId)
+
+	return passenger and passenger:throwFromCarrier(carrier) or false
+end
+
+function ClientCombatAction:checkIsTaking(actionData, combatContext)
+	local carrierId = CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_CASTER)
+	local carrier = pg.getEntityByActorId(carrierId)
+
+	return carrier ~= nil and not string.isNilOrEmpty(carrier.passengerId)
+end
+
+function ClientCombatAction:enableIgnoreModelShake(actionData, combatContext)
+	local ownerEntity = pg.getEntityByActorId(CombatActionTool.parseActorId(combatContext, AbilityConst.COMBAT_TARGET_TYPE_OWNER))
+
+	if not ownerEntity then
+		return false
+	end
+
+	ownerEntity.ignoreModelShake = actionData.enable
+
+	local abilityObject = CombatActionTool.getCombatContextAbilityObject(combatContext)
+
+	if not abilityObject then
+		return false
+	end
+
+	if ownerEntity.ignoreModelShake then
+		abilityObject:addExitCallback(function()
+			ownerEntity.ignoreModelShake = false
+		end)
+	end
+
+	return true
+end
+
+function ClientCombatAction:hideHealthBar(actionData, combatContext)
+	local targetActorId = CombatActionTool.parseActorId(combatContext, actionData.target or AbilityConst.COMBAT_TARGET_TYPE_OWNER)
+	local targetEntity = pg.getEntityByActorId(targetActorId)
+
+	if not targetEntity then
+		return false
+	end
+
+	local hideBigBar = actionData.hideBigBar == true
+	local hideSmallBar = actionData.hideSmallBar == true
+	local duration = actionData.duration
+
+	if targetEntity._healthBarHideTimer then
+		targetEntity:removeTimer(targetEntity._healthBarHideTimer)
+
+		targetEntity._healthBarHideTimer = nil
+	end
+
+	targetEntity.hideBigHealthBar = hideBigBar
+	targetEntity.hideSmallHealthBar = hideSmallBar
+
+	if hideBigBar or hideSmallBar then
+		targetEntity._healthBarHideTimer = targetEntity:addTimer(duration, function()
+			targetEntity._healthBarHideTimer = nil
+			targetEntity.hideBigHealthBar = false
+			targetEntity.hideSmallHealthBar = false
+
+			facade:sendMsgToUI(MessageName.HEALTH_BAR_VISIBILITY_CHANGED, targetEntity.actorId)
+
+			if targetEntity.eventEmitter then
+				targetEntity.eventEmitter:emit(EventConst.HEALTH_BAR_VISIBILITY_CHANGED)
+			end
+		end)
+	end
+
+	facade:sendMsgToUI(MessageName.HEALTH_BAR_VISIBILITY_CHANGED, targetEntity.actorId)
+
+	if targetEntity.eventEmitter then
+		targetEntity.eventEmitter:emit(EventConst.HEALTH_BAR_VISIBILITY_CHANGED)
+	end
+
+	return true
 end
 
 return ClientCombatAction

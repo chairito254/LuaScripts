@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Helper\\JoyStickDragRelay.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Helper\\JoyStickDragRelay.lua
 
 local DragEventListener = CS.XGUI.EventSystems.DragEventListener
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -183,23 +183,31 @@ function JoyStickDragRelay.detach(handle)
 
 	local listener = handle.listener
 
-	if IsNil(listener) then
-		return
+	if listener ~= nil and m_handles[listener] == handle then
+		m_handles[listener] = nil
 	end
 
-	m_handles[listener] = nil
+	if not IsNil(listener) then
+		if listener.onBeginDrag == handle.ownBeginDrag then
+			listener.onBeginDrag = handle.prevBeginDrag
+		end
 
-	if listener.onBeginDrag == handle.ownBeginDrag then
-		listener.onBeginDrag = handle.prevBeginDrag
+		if listener.onDrag == handle.ownDrag then
+			listener.onDrag = handle.prevDrag
+		end
+
+		if listener.onEndDrag == handle.ownEndDrag then
+			listener.onEndDrag = handle.prevEndDrag
+		end
 	end
 
-	if listener.onDrag == handle.ownDrag then
-		listener.onDrag = handle.prevDrag
-	end
-
-	if listener.onEndDrag == handle.ownEndDrag then
-		listener.onEndDrag = handle.prevEndDrag
-	end
+	handle.listener = nil
+	handle.prevBeginDrag = nil
+	handle.prevDrag = nil
+	handle.prevEndDrag = nil
+	handle.ownBeginDrag = nil
+	handle.ownDrag = nil
+	handle.ownEndDrag = nil
 end
 
 return JoyStickDragRelay

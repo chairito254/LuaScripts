@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\PetManagementCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
@@ -199,21 +199,21 @@ PetManagementCtrl.DRAGGING_REPLICA_WIDGET = {
 	PET_BOX_CARD = 1
 }
 PetManagementCtrl.CONSOLE_BAR_STATE = {
-	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox",
-	CAN_DROP = "PetManagement_canDrop",
-	IN_HOME_PET = "PetManagement_inHomePet",
-	CAN_START_DRAG = "PetManagement_canStartDrag",
-	IN_BAG_MANAGE = "PetManagement_inBagManage",
-	IN_DRAGGING = "PetManagement_inDragging",
-	WAREHOUSE_TIPS_MODAL = "PetManagement_warehouseTipsModal",
-	WAREHOUSE_TIPS_OPEN = "PetManagement_warehouseTipsOpen",
-	WAREHOUSE_SELECTOR_OPEN = "PetManagement_warehouseSelectorOpen",
-	WAREHOUSE_FOCUS_WAREHOURSE = "PetManagement_inWarehouseFocusWarehouse",
-	WAREHOUSE_FOCUS_LEFT_LIST = "PetManagement_inWarehouseFocusLeftList",
-	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
-	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
-	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse",
 	WAREHOUSE_IN_BATCH = "PetManagement_inWarehouseBatch",
+	WAREHOUSE_FOCUS_WAREHOURSE = "PetManagement_inWarehouseFocusWarehouse",
+	NOT_IN_WAREHOUSE = "Not_PetManagement_InWarehouse",
+	WAREHOUSE_FOCUS_LEFT_LIST = "PetManagement_inWarehouseFocusLeftList",
+	WAREHOUSE_TIPS_OPEN = "PetManagement_warehouseTipsOpen",
+	CAN_START_DRAG = "PetManagement_canStartDrag",
+	WAREHOUSE_SELECTOR_OPEN = "PetManagement_warehouseSelectorOpen",
+	IN_DRAGGING = "PetManagement_inDragging",
+	CAN_DROP = "PetManagement_canDrop",
+	WAREHOUSE_FOCUS_PET = "PetManagement_inWarehouseFocusPet",
+	IN_EMPTY_PET_BOX = "PetManagement_inEmptyPetBox",
+	NOT_WAREHOUSE_IN_BATCH = "Not_PetManagement_inWarehouseBatch",
+	IN_HOME_PET = "PetManagement_inHomePet",
+	IN_BAG_MANAGE = "PetManagement_inBagManage",
+	WAREHOUSE_TIPS_MODAL = "PetManagement_warehouseTipsModal",
 	IN_WAREHOUSE = "PetManagement_inWarehouse",
 	IN_EMPTY_SKILL = "PetManagement_inEmptySkill"
 }
@@ -467,18 +467,14 @@ function PetManagementCtrl:bindDragReleaseAreaX(area)
 		return
 	end
 
-	local contentGo, hotkey
-	local transform = area.transform
+	local contentGo
+	local hotkey = area:GetComponent("ObjectReference"):GetRefValue("keyHotKeyContent")
 
-	if NotNil(transform) and transform.GetComponentInChildren then
-		hotkey = transform:GetComponentInChildren(typeof(CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent), true)
+	if NotNil(hotkey) then
+		contentGo = hotkey.gameObject
 
-		if NotNil(hotkey) then
-			contentGo = hotkey.gameObject
-
-			if hotkey.SetHotKeyPaths then
-				hotkey:SetHotKeyPaths(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest)
-			end
+		if hotkey.SetHotKeyPaths then
+			hotkey:SetHotKeyPaths(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonWest)
 		end
 	end
 
@@ -709,12 +705,7 @@ function PetManagementCtrl:refreshDraggingPetExpiredBadge()
 	end
 
 	local favorite = refs:GetRefValue("iconFavUContainer")
-	local switchTransform = replica.transform:Find("Btn/Addon/ImgSwitch")
-	local switchIcon
-
-	if NotNil(switchTransform) then
-		switchIcon = switchTransform:GetComponent("UWidget")
-	end
+	local switchIcon = refs:GetRefValue("switchIconUImage")
 
 	self._draggingPetExpiredBadge = {
 		replica = replica,
@@ -788,6 +779,8 @@ end
 function PetManagementCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
+	self.petBanCheck = info and info.isPetBanned
+
 	local resMgr = pg.global.resMgr
 
 	if resMgr.BeginPrefabPreloadScope and resMgr.EndPrefabPreloadScope then
@@ -824,19 +817,28 @@ function PetManagementCtrl:onCreate(info)
 	self.autoFilterOnOpen = info and info.autoFilter == true or false
 	self.worldRacingBattleAutoFilterEnabled = nil
 	self.player = pg.me
+	self.model.enableQuickLinkFormation = info and info.enableQuickLinkFormation == true or false
 
 	self.model:setSelectGroupId(pg.me.curPetFormationIndex)
 
+	local temporaryFormation = self.model:getTemporaryFormation()
+
+	self.quickLinkPetId = temporaryFormation and temporaryFormation[1]
 	self._initSelectSlotIndex = nil
 	self._initGamepadFocusSlot = nil
 
 	local targetPetId, targetBoxId, targetSlotIndex
+	local initialPetId = info and info.petId
 
-	if info and info.petId then
-		targetBoxId, targetSlotIndex = self.model:findBoxIdByPetId(info.petId)
+	if not initialPetId and (not info or not info.templateId) then
+		initialPetId = self.quickLinkPetId
+	end
+
+	if initialPetId then
+		targetBoxId, targetSlotIndex = self.model:findBoxIdByPetId(initialPetId)
 
 		if targetBoxId then
-			targetPetId = info.petId
+			targetPetId = initialPetId
 		end
 	end
 
@@ -1222,8 +1224,44 @@ function PetManagementCtrl:flushPreviewSceneAfterEvolution()
 	self:requestPetPreviewScene()
 end
 
+function PetManagementCtrl:isPetBanned(templateId)
+	return templateId ~= nil and self.petBanCheck and self.petBanCheck(templateId) or false
+end
+
+function PetManagementCtrl:refreshPetBanPage(button, templateId)
+	local isBan = self:isPetBanned(templateId)
+
+	button:TryChangePage("state", isBan and 1 or 0)
+	button:TryChangePage("Ban", isBan and 1 or 0)
+end
+
 function PetManagementCtrl:onOpen(info)
+	local enableQuickLinkFormation = info and info.enableQuickLinkFormation == true or false
+	local formationPolicyChanged = self.model.enableQuickLinkFormation ~= enableQuickLinkFormation
+
+	self.model.enableQuickLinkFormation = enableQuickLinkFormation
+
+	if formationPolicyChanged then
+		self.model:setSelectGroupId(pg.me.curPetFormationIndex)
+	end
+
+	local petBanCheck = info and info.isPetBanned
+	local rulesChanged = self.petBanCheck ~= petBanCheck
+
+	self.petBanCheck = petBanCheck
+
 	self.fightPets:onOpen(info)
+
+	if formationPolicyChanged then
+		self:onPetFormationUpdate()
+	end
+
+	if rulesChanged then
+		self.boxPets:refreshPetList()
+		self.explorePets:refreshExploreList()
+		self.petDetails:refreshPetBanControls()
+	end
+
 	self.boxPets:refreshReleaseAvailability()
 
 	local initSelectSlotIndex = info and info.selectSlot or self._initSelectSlotIndex
@@ -1283,6 +1321,7 @@ function PetManagementCtrl:onOpen(info)
 	self.model:initBoxManualLockStatues()
 	self:checkAndApplyIntelligentFilter()
 	self.explorePets:selectSlotOnOpen(info and info.exploreSlotIndex)
+	ClientTextUtils.setText(self.view.disableStateTipsTextUSDFText, ClientTextUtils.getGameString("NPCDUEL_BATTLE_GAMEPLAY_BAN_DESC"))
 	self:_clearDeferredUIScenePreloadTimer()
 
 	self.deferredUIScenePreloadTimer = self:startTimer(function()
@@ -1332,7 +1371,11 @@ function PetManagementCtrl:onVisibleChange(visible)
 		end
 
 		if self.fightPets then
-			self.fightPets:refreshFightList()
+			if self.fightPets.isRogueMode then
+				self.fightPets:refreshRoguePetInfos(true)
+			else
+				self.fightPets:refreshFightList()
+			end
 		end
 
 		if self.boxPets then
@@ -1374,6 +1417,8 @@ function PetManagementCtrl:tick()
 end
 
 function PetManagementCtrl:onDestroy()
+	self.petBanCheck = nil
+
 	if self.boxPets then
 		self.boxPets:destroyFilterCreation()
 	end
@@ -1801,6 +1846,14 @@ function PetManagementCtrl:addListener()
 
 	function self.view.closeBtn.luaClick()
 		self:closePanel()
+	end
+
+	function self.view.btnDisableStateTipsUButton.luaClick()
+		local petBanTipsId = self._openInfo and self._openInfo.petBanTipsId
+
+		if petBanTipsId then
+			pg.global.ui.tips:openCommonPopUpTipById(petBanTipsId)
+		end
 	end
 
 	function self.view.root.luaTryChangePage(name, pageIdx)
@@ -2271,6 +2324,26 @@ function PetManagementCtrl:onPetFormationUpdate()
 		return
 	end
 
+	local temporaryFormation = self.model:getTemporaryFormation()
+	local quickLinkPetId = temporaryFormation and temporaryFormation[1]
+	local quickLinkChanged = self.quickLinkPetId ~= quickLinkPetId
+
+	if quickLinkChanged then
+		self.quickLinkPetId = quickLinkPetId
+
+		local petInfos = self.model:getGroupInfoById(self.model:getSelectGroupId())
+
+		self.model:setCurSelectPetId(quickLinkPetId or petInfos[1] and petInfos[1].id)
+
+		if self.model.curSelectPetId then
+			local boxId = self.model:findBoxIdByPetId(self.model.curSelectPetId)
+
+			if boxId then
+				self.model.selectBoxId = boxId
+			end
+		end
+	end
+
 	self.fightPets:refreshFightList()
 	self.fightPets:refreshGroupSelector()
 
@@ -2289,6 +2362,11 @@ function PetManagementCtrl:onPetFormationUpdate()
 
 		if not self.boxPets:tryRefreshChangedBattleBadges() then
 			self.boxPets:refreshPetList()
+		end
+
+		if quickLinkChanged then
+			self.boxPets:selectItemIfExists(self.model.curSelectPetId)
+			self.explorePets:selectItemIfExists(self.model.curSelectPetId)
 		end
 	end)
 	self.boxPets:refreshBoxSelector()
@@ -2493,6 +2571,7 @@ function PetManagementCtrl:showRename(renameType, forceId, ensureCb, cancelCb, l
 	end
 
 	local extraConfig = {
+		plainTextOnly = true,
 		characterLimit = renameType == self.model.RENAME_FOR_BOX and 12 or 14,
 		text = text or ""
 	}

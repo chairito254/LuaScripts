@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\PhotoView.lua
 
 local UIView = require("Guis.UIView")
 local Class = require("Core.Framework.Class")
@@ -53,6 +53,8 @@ function PhotoView:findObjects()
 	self.rootWindowsRectTransform = objectReference:GetRefValue("rootWindowsRectTransform")
 	self.changeLensAnimation = objectReference:GetRefValue("changeLensAnimation")
 	self.referenceLineUWidget = objectReference:GetRefValue("referenceLineUWidget")
+	self.portraitReferenceLineRectTransform = objectReference:GetRefValue("portraitReferenceLineRectTransform")
+	self.portraitAreaRectTransform = objectReference:GetRefValue("portraitAreaRectTransform")
 	self.mobileCameraCtrlUButton = objectReference:GetRefValue("mobileCameraCtrlUButton")
 	self.btnTimePauseUButton = objectReference:GetRefValue("btnTimePauseUButton")
 	self.btnUpUButton = objectReference:GetRefValue("btnUpUButton")

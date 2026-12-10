@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73158708.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_73158708.lua
 
 return {
 	schema = 1,
@@ -87,7 +87,6 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
-					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = false,
 					showHud = true,
@@ -101,8 +100,8 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
 					toplogoComList = {
-						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -116,7 +115,8 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true
+						alert = true,
+						actionState = true
 					}
 				}
 			},
@@ -141,8 +141,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 0,
-				isResetValueInput = true
+				isResetValueInput = true,
+				durationVInput = 0
 			},
 			valueIn = {
 				staticIdVInput = {
@@ -165,8 +165,8 @@ return {
 		{
 			kind = 16,
 			inputs = {
-				slotParamVInput = 401002,
 				virtualEntityTypeVInput = 2,
+				slotParamVInput = 401002,
 				positionVInput = {
 					-676.85,
 					108.62,
@@ -179,8 +179,8 @@ return {
 				}
 			},
 			fields = {
-				entityId = -2068890611,
-				ignoreGravity = false
+				ignoreGravity = false,
+				entityId = -2068890611
 			},
 			flowIn = {
 				In = 0
@@ -229,14 +229,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
+				recombineQuality = 0,
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 73159038,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -270,29 +270,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
-							value = 0,
 							time = 0,
 							outTangent = 1,
-							inTangent = 0
+							value = 0,
+							inWeight = 0,
+							inTangent = 0,
+							weightedMode = 0
 						},
 						{
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
-							value = 1,
 							time = 1,
 							outTangent = 0,
-							inTangent = 1
+							value = 1,
+							inWeight = 0,
+							inTangent = 1,
+							weightedMode = 0
 						}
 					}
 				}
@@ -406,9 +405,9 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 0,
 				isFadeInVInput = true,
-				isResetValueInput = true
+				isResetValueInput = true,
+				durationVInput = 0
 			},
 			valueIn = {
 				staticIdVInput = {
@@ -444,6 +443,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -507,29 +509,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
-							value = 0,
 							time = 0,
 							outTangent = 1,
-							inTangent = 0
+							value = 0,
+							inWeight = 0,
+							inTangent = 0,
+							weightedMode = 0
 						},
 						{
-							inWeight = 0,
 							outWeight = 0,
-							weightedMode = 0,
-							value = 1,
 							time = 1,
 							outTangent = 0,
-							inTangent = 1
+							value = 1,
+							inWeight = 0,
+							inTangent = 1,
+							weightedMode = 0
 						}
 					}
 				}

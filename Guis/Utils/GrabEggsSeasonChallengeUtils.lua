@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\GrabEggsSeasonChallengeUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\GrabEggsSeasonChallengeUtils.lua
 
 local RobEggConst = require("Common.Const.RobEggConst")
 local ChallengeData = require("Data.rob_egg_season_challenge_data")
@@ -6,7 +6,7 @@ local GrabEggsSeasonChallengeUtils = {}
 local RewardState = RobEggConst.SEASON_CHALLENGE_REWARD_STATE
 
 function GrabEggsSeasonChallengeUtils.getChallengeSeasonId(player)
-	local seasonId = player and player.seasonId
+	local seasonId = player and player.robEggChallengeSeasonId
 
 	return seasonId and seasonId > 0 and seasonId or nil
 end

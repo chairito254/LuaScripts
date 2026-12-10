@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_Assist_KeepDis.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_AutoCombat_Assist_KeepDis.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,40 +6,40 @@ local PBT_AutoCombat_Assist_KeepDis = {
 	behavior = {
 		version = 33,
 		useForRoute = false,
-		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_AutoCombat_Assist_KeepDis",
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				value = "0",
+				type = "float",
 				name = "goBackDist",
-				type = "float"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				type = "float",
 				name = "CurrentDistToTarget",
-				type = "float"
+				value = "0"
 			},
 			{
 				const = 0,
-				value = "0",
+				type = "float",
 				name = "CurrentBoxDistToTarget",
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "25",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Condition",
 						id = "26",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "LessEqual"
@@ -61,8 +61,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 				},
 				{
 					node = {
-						class = "Condition",
 						id = "27",
+						class = "Condition",
 						properties = {
 							{
 								Operator = "NotEqual"
@@ -84,15 +84,15 @@ local PBT_AutoCombat_Assist_KeepDis = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "14",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "35",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -122,15 +122,15 @@ local PBT_AutoCombat_Assist_KeepDis = {
 							},
 							{
 								node = {
-									class = "And",
 									id = "67",
+									class = "And",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "36",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -160,8 +160,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 										},
 										{
 											node = {
-												class = "Condition",
 												id = "68",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "Equal"
@@ -191,8 +191,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 							},
 							{
 								node = {
-									class = "Compute",
 									id = "15",
+									class = "Compute",
 									properties = {
 										{
 											Operator = "Sub"
@@ -219,15 +219,15 @@ local PBT_AutoCombat_Assist_KeepDis = {
 							},
 							{
 								node = {
-									class = "IfElse",
 									id = "16",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Condition",
 												id = "18",
+												class = "Condition",
 												properties = {
 													{
 														Operator = "Greater"
@@ -257,8 +257,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "17",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -298,8 +298,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "19",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -342,8 +342,8 @@ local PBT_AutoCombat_Assist_KeepDis = {
 							},
 							{
 								node = {
-									class = "ReferencedBehavior",
 									id = "65",
+									class = "ReferencedBehavior",
 									properties = {
 										{
 											ReferenceBehavior = {

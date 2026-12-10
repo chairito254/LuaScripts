@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IBotPlayerCombatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IBotPlayerCombatComponent.lua
 
 local Class = require("Core.Framework.Class")
 local enums = require("Common.AI.Behaviac.Enums")
@@ -243,6 +243,53 @@ function IBotPlayerCombatComponent:getPetActorIdByMainTypeResistAndSupportTagLis
 	end
 
 	return 0
+end
+
+function IBotPlayerCombatComponent:getPetActorIdByResistExcludeHpPercent(resistActorId, supportTagList, excludeHpPercent)
+	local resistEnt = pg.getEntityByActorId(resistActorId)
+
+	if not resistEnt or not resistEnt.elementTypes then
+		return 0
+	end
+
+	excludeHpPercent = excludeHpPercent or 0
+
+	local anyTag = not supportTagList or #supportTagList == 0
+	local bestActorId = 0
+	local bestAgainstValue = 0
+
+	for _, id in ipairs(self.ent.petPrepareList) do
+		local petEnt = pg.getEntity(id)
+
+		if petEnt and not AbilityUtils.checkEntityIsDead(petEnt) and excludeHpPercent <= AbilityUtils.getHpPercent(petEnt) then
+			local petInfo = petEnt:getConfigData()
+
+			if petInfo then
+				local matchesTag = anyTag
+
+				if not anyTag then
+					for _, supportTag in ipairs(supportTagList) do
+						if AbilityUtils.checkPetHasSupportTag(petEnt, supportTag) then
+							matchesTag = true
+
+							break
+						end
+					end
+				end
+
+				if matchesTag then
+					local againstValue = Utils.getMainElementsAgainstValue(petInfo.mainElementType, resistEnt.elementTypes)
+
+					if bestAgainstValue < againstValue then
+						bestAgainstValue = againstValue
+						bestActorId = petEnt.actorId
+					end
+				end
+			end
+		end
+	end
+
+	return bestActorId
 end
 
 function IBotPlayerCombatComponent:getBattlePetActorId(playerActorId, isSupportMode)

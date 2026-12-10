@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeSeasonStationConsecrate\\HomeSeasonStationConsecrateCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeSeasonStationConsecrate\\HomeSeasonStationConsecrateCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
 local MessageName = require("Const.MessageName")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")

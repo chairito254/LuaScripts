@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReturnTaskComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReturnTaskComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -21,27 +21,27 @@ local ClientUtils = require("Utils.ClientUtils")
 local ReturnTaskComponent = Class.LightClass("ReturnTaskComponent", UIComponent)
 
 ReturnTaskComponent.TASK_TAB = {
-	Daily = 1,
-	All = 2
+	All = 2,
+	Daily = 1
 }
 ReturnTaskComponent.REWARD_FLY_TIMEOUT = 3
 ReturnTaskComponent.REWARD_FLY_FINISH_DELAY = 0.5
 ReturnTaskComponent.TASK_STATE = {
+	CanReceive = 2,
 	InProgress = 1,
 	Go = 0,
-	Received = 3,
-	CanReceive = 2
+	Received = 3
 }
 ReturnTaskComponent.CARD_STATE = {
+	Selected = 1,
 	NotSelected = 0,
-	Received = 2,
-	Selected = 1
+	Received = 2
 }
 ReturnTaskComponent.RECEIVE_BUTTON_STATE = {
+	CanReceive = 1,
 	NotSelected = 2,
 	NotMeetCond = 0,
-	Received = 3,
-	CanReceive = 1
+	Received = 3
 }
 
 function ReturnTaskComponent:onCtor(info)
@@ -55,7 +55,7 @@ function ReturnTaskComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.cardUComponent = objectReference:GetRefValue("cardUComponent")
-	self.switchPetUButton = self.cardUComponent.transform:Find("Selected/BtnSwitch"):GetComponent("UButton")
+	self.switchPetUButton = objectReference:GetRefValue("switchPetUButton")
 	self.btnUComponent = objectReference:GetRefValue("btnUComponent")
 	self.selectedPetUImage = objectReference:GetRefValue("petIcon")
 	self.selectedPetNameUSDFText = objectReference:GetRefValue("petNameText")

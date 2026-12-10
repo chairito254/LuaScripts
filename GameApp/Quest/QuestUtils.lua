@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Quest\\QuestUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Quest\\QuestUtils.lua
 
 local LocalizedDateTimeUtils = require("Utils.LocalizedDateTimeUtils")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -15,6 +15,7 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local QuestConst = require("Common.Const.QuestConst")
 local UIConst = require("Const.UIConst")
 local QuestsConfigData = require("Data.Quest.quest_base")
+local QuestMutexGroupData = require("Data.Quest.quest_mutex_group_data")
 local QuestMainRevertData = require("Data.quest_main_revert")
 local StoryPageQuestGroupData = require("Data.story_page_quest_group")
 local QuestMainSectionChapterIdData = require("Data.quest_main_section_chapter_id")
@@ -38,6 +39,8 @@ local TriggerUtils = require("Common.Utils.TriggerUtils")
 local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local QuestPathfindingData = require("Data.Quest.quest_pathfinding_data")
+local QuestSourceData = require("Data.Quest.quest_source_data")
+local SceneTargetPositionData = require("Common.Data.Scene.scene_target_position_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local QuestPOIAssociationMarkData = require("Data.quest_poi_association_mark_data")
 local QuestCommonUtils = require("Common.Utils.QuestCommonUtils")
@@ -73,15 +76,15 @@ function QuestUtils.getServerAreaTimeTable(timestamp)
 end
 
 QuestUtils.TargetPosType = {
+	SPAWNER = 1,
 	SCENE_BASIC_POINT_DATA = 6,
-	SCENE_MARK_POINT_DATA = 5,
-	SPAWNER = 1
+	SCENE_MARK_POINT_DATA = 5
 }
 QuestUtils.QUEST_POI_ASSOCIATION_SOURCE = {
+	NONE = 0,
 	TARGET_ENTITY = 3,
 	RELATED_SANDBOX = 2,
-	TARGET_SANDBOX = 1,
-	NONE = 0
+	TARGET_SANDBOX = 1
 }
 
 function QuestUtils.getAllAcceptedQuestsData()
@@ -588,6 +591,39 @@ function QuestUtils.hasUnmetRunCondTrigger(questId, triggerId)
 	return false
 end
 
+function QuestUtils.getRunCondTargetTimePeriod(questId)
+	if not QuestUtils.isRunCondNotMet(questId) then
+		return nil
+	end
+
+	local questData = QuestUtils.getQuestData(questId)
+
+	for _, cond in ipairs(QuestUtils.getRunCondTriggerList(questId) or {}) do
+		local state = questData.runCond and questData.runCond[cond.idx]
+
+		if cond.triggerId == TriggerConst.TRIGGER_TARGET_TIME_STATE and state and not state.isComplete then
+			local periods = cond.condDict and cond.condDict[TriggerConst.CUSTOM_TRIGGER_EXTAR_TARGET_POS]
+
+			for _, target in ipairs({
+				Const.TimePeriod.Day,
+				Const.TimePeriod.Night,
+				Const.TimePeriod.Morning,
+				Const.TimePeriod.Dusk
+			}) do
+				for _, period in ipairs(periods or {}) do
+					if period == target then
+						return target
+					end
+				end
+			end
+
+			return nil
+		end
+	end
+
+	return nil
+end
+
 function QuestUtils.canTraceItemSource(questId, homeSourceId)
 	if questId == nil then
 		return false
@@ -613,22 +649,22 @@ function QuestUtils.canTraceItemSource(questId, homeSourceId)
 
 				return true, sourceId
 			else
-				local timePeriod = pg.timePeriod
-				local spaceType = pg.me and pg.me.space and pg.me.space.spaceType or 0
+				local targetPeriod = QuestUtils.getRunCondTargetTimePeriod(questId)
+				local sources = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID
+				local periodSources = {
+					[Const.TimePeriod.Day] = sources.DAY,
+					[Const.TimePeriod.Night] = sources.NIGHT,
+					[Const.TimePeriod.Morning] = sources.MORNING,
+					[Const.TimePeriod.Dusk] = sources.DUSK
+				}
 
-				if Utils.isSpaceTown(spaceType) then
-					timePeriod = pg.me and pg.me.lineTimePeriod
-				end
+				sourceId = periodSources[targetPeriod] or 0
 
-				if timePeriod and timePeriod ~= Const.TimePeriod.Night then
-					sourceId = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.NIGHT
-				else
-					sourceId = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.DAY
-				end
-
-				if sourceId and sourceId > 0 then
+				if sourceId and sourceId > 0 and ItemSourceData[sourceId] then
 					return true, sourceId
 				end
+
+				return false, 0
 			end
 		end
 
@@ -664,7 +700,11 @@ end
 function QuestUtils.isSwitchDayNightSourceId(sourceId)
 	local DAY_NIGHT = QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID
 
-	return sourceId == DAY_NIGHT.DAY or sourceId == DAY_NIGHT.NIGHT or sourceId == DAY_NIGHT.ARK
+	return sourceId == DAY_NIGHT.DAY or sourceId == DAY_NIGHT.NIGHT or sourceId == DAY_NIGHT.MORNING or sourceId == DAY_NIGHT.DUSK or sourceId == DAY_NIGHT.ARK
+end
+
+function QuestUtils.isTimePeriodSwitchSourceId(sourceId)
+	return QuestUtils.isSwitchDayNightSourceId(sourceId) and sourceId ~= QuestConst.SWITCH_DAY_NIGHT_SOURCE_ID.ARK
 end
 
 function QuestUtils.canTraceItemSourceForObjcv(objcvData, homeSourceId)
@@ -1026,6 +1066,29 @@ function QuestUtils.getAllDescendantQuests(questId, result)
 
 			table.insert(result, id)
 			QuestUtils.getAllDescendantQuests(id, result)
+		end
+	end
+
+	return result
+end
+
+function QuestUtils.getReceivedEntitySubQuestIds(questId, result)
+	local subQuests = QuestUtils.getChildQuests(questId)
+
+	if subQuests ~= nil then
+		for i = 1, #subQuests do
+			local childId = subQuests[i]
+
+			if QuestEntityData[childId] ~= nil then
+				local questData = QuestUtils.getQuestData(childId)
+
+				if questData ~= nil and questData.state == QuestConst.QUEST_STATE.RECEIVED then
+					result = result or {}
+					result[#result + 1] = childId
+				end
+			end
+
+			result = QuestUtils.getReceivedEntitySubQuestIds(childId, result)
 		end
 	end
 
@@ -1416,8 +1479,8 @@ function QuestUtils.processSingleQuestObjectives(currentQuestId, currentQuestCon
 		end
 
 		local objectiveInfo = {
-			showRecommend = false,
 			isReceiveNpcTarget = true,
+			showRecommend = false,
 			isOr = false,
 			isFined = false,
 			questId = currentQuestId,
@@ -1961,6 +2024,86 @@ function QuestUtils.getTargetEntityStaticId(targetInfo)
 	end
 end
 
+function QuestUtils.getQuestSourceTarget(sourceId)
+	local targets = sourceId and QuestSourceData[sourceId]
+
+	if not targets then
+		return
+	end
+
+	local questId, objId
+
+	for _, target in ipairs(targets) do
+		local questData = QuestUtils.getQuestData(target.questId)
+		local objectiveData = QuestUtils.getQuestDataObjData(questData, target.objId)
+		local questConfig = QuestUtils.getQuestConfig(target.questId)
+		local objectiveConfig = questConfig and questConfig.objectives and questConfig.objectives[target.objId]
+
+		if questData and questData.state == QuestConst.QUEST_STATE.RECEIVED and objectiveData and not objectiveData.isComplete and objectiveConfig and objectiveConfig.sourceId == sourceId and QuestUtils.canShowQuestTracking(target.questId) then
+			if questId then
+				return
+			end
+
+			questId, objId = target.questId, target.objId
+		end
+	end
+
+	return questId, objId
+end
+
+function QuestUtils.getConditionQuestPathfindingId(eventParam)
+	local rules = eventParam and eventParam[1]
+
+	if not Utils.isTable(rules) or not pg.me or not pg.me.triggerMap then
+		return
+	end
+
+	for _, rule in ipairs(rules) do
+		if not Utils.isTable(rule) then
+			return
+		end
+
+		local conditionId = rule[1]
+		local condition = conditionId and CustomTriggerData[conditionId]
+
+		if conditionId ~= 0 and not condition then
+			return
+		end
+
+		if conditionId == 0 or pg.me.triggerMap:checkMeetCustomTrigger(condition) then
+			return rule[2]
+		end
+	end
+end
+
+function QuestUtils.getConditionQuestTargetPositionConfig(pathfindingId)
+	local currentPositions = SceneTargetPositionData[pg.me.space.sceneId]
+
+	if currentPositions and currentPositions[pathfindingId] then
+		return currentPositions[pathfindingId]
+	end
+
+	local result
+
+	for _, positions in pairs(SceneTargetPositionData) do
+		local config = positions[pathfindingId]
+
+		if config then
+			local mainPositions = SceneTargetPositionData[SceneUtils.getMainSceneId(config.scene)]
+
+			config = mainPositions and mainPositions[pathfindingId] or config
+
+			if result and result.scene ~= config.scene then
+				return
+			end
+
+			result = config
+		end
+	end
+
+	return result
+end
+
 function QuestUtils.getQuestTargetInfo(questData, includeInvisible)
 	if questData == nil or pg.me == nil or pg.me.space == nil then
 		return nil
@@ -2056,12 +2199,22 @@ function QuestUtils.getQuestTargetInfo(questData, includeInvisible)
 				isFined = objectiveData.isComplete
 			end
 
-			local pathId = objectiveConfig.pathfindingID
-
-			if not isFined and pathId ~= nil and pathId ~= 0 and objectiveData then
+			if not isFined and objectiveData then
 				local showPath = objectiveConfig.showPath
-				local targetPosConfig = QuestUtils.getSceneTargetPostionConfig(pathId, questId, objId)
 				local sourceConfig = ItemSourceData[objectiveConfig.sourceId]
+				local sourceEvent = sourceConfig and sourceConfig.type == LuaUIUtils.ITEM_SOURCE_TYPE_EVENT and sourceConfig.param
+				local pathId = objectiveConfig.pathfindingID
+				local targetPosConfig
+
+				if sourceEvent and sourceEvent[1] == "trackQuestByCondition" then
+					pathId = QuestUtils.getConditionQuestPathfindingId(sourceEvent[2])
+
+					if pathId and pathId ~= 0 then
+						targetPosConfig = QuestUtils.getConditionQuestTargetPositionConfig(pathId)
+					end
+				elseif pathId and pathId ~= 0 then
+					targetPosConfig = QuestUtils.getSceneTargetPostionConfig(pathId, questId, objId)
+				end
 
 				if sourceConfig and sourceConfig.questTrackCurrentCampOnly == 1 then
 					local campSceneId = HomeLandUtils.getHomeCampSceneId(pg.me.curCampStaticId)
@@ -2566,6 +2719,61 @@ function QuestUtils.getQuestState(questId)
 	end
 
 	return questData.state
+end
+
+function QuestUtils.getQuestMutexId(questId)
+	local config = QuestsConfigData[questId]
+
+	return config and config.mutexId or 0
+end
+
+function QuestUtils.isQuestGroupRunning(questGroupId)
+	local state = QuestUtils.getQuestState(questGroupId)
+
+	return state == QuestConst.QUEST_STATE.RECEIVED or state == QuestConst.QUEST_STATE.COMPLETED
+end
+
+function QuestUtils.hasReceivedQuestInMutexGroup(mutexId, excludeQuestGroupId)
+	for _, questId in ipairs(QuestMutexGroupData[mutexId] or {}) do
+		if questId ~= excludeQuestGroupId and QuestUtils.isQuestGroupRunning(questId) then
+			return true, questId
+		end
+	end
+
+	return false, nil
+end
+
+function QuestUtils.getClueQuestGroupId(clueQuestId)
+	if clueQuestId == nil or clueQuestId == 0 then
+		return nil
+	end
+
+	local revertData = QuestMainRevertData[clueQuestId]
+
+	if revertData == nil then
+		return nil
+	end
+
+	local chapterData = QuestMain[revertData.chapterId]
+	local sectionCfg = chapterData and chapterData[revertData.sectionId]
+
+	return sectionCfg and sectionCfg.questGroupId
+end
+
+function QuestUtils.isClueQuestMutexBlocked(clueQuestId)
+	local questGroupId = QuestUtils.getClueQuestGroupId(clueQuestId)
+
+	if questGroupId == nil then
+		return false, nil
+	end
+
+	local mutexId = QuestUtils.getQuestMutexId(questGroupId)
+
+	if mutexId == 0 then
+		return false, nil
+	end
+
+	return QuestUtils.hasReceivedQuestInMutexGroup(mutexId, questGroupId)
 end
 
 function QuestUtils.isQuestDataInState(questData, state)
@@ -3720,6 +3928,12 @@ function QuestUtils.getQuestCatalogConfig(questId)
 	return listId and QuestCatalogConfig[listId] or nil
 end
 
+function QuestUtils.isShowNewQuestAccTip(questId)
+	local catalog = QuestUtils.getQuestCatalogConfig(questId)
+
+	return catalog ~= nil and catalog.isShowNewQusetAcc == 1
+end
+
 local function getClueMainTypeNameId(questId)
 	local catalogId = QuestUtils.getQuestClueCatalogId(questId)
 	local catalog = catalogId and QuestCatalogConfig[catalogId] or nil
@@ -4092,6 +4306,20 @@ function QuestUtils.mapTraceQuest(curQuestId, isTrace)
 			QuestUtils.switchHudPageType(pageType)
 			QuestUtils.addQuestPathingNavEffect(curQuestId)
 		end
+	end
+end
+
+function QuestUtils.traceQuestWithoutNav(curQuestId, isTrace)
+	local questId = QuestUtils.getRootQuestId(curQuestId)
+
+	if questId == nil or questId <= 0 then
+		return
+	end
+
+	pg.me:traceQuest(questId, isTrace)
+
+	if isTrace then
+		QuestUtils.switchHudPageType(QuestUtils.getPageType(questId))
 	end
 end
 
@@ -4899,6 +5127,10 @@ function QuestUtils.getSpecialTrainQuestTitleName(questId)
 	return data and pg.getLocalizationText(data.taskName)
 end
 
+function QuestUtils.isQuestPageUnlocked()
+	return pg.me and pg.me.hadAcceptedTraceQuest and true or false
+end
+
 function QuestUtils.getTabPageList()
 	local tabPageList = {
 		{
@@ -4913,7 +5145,7 @@ function QuestUtils.getTabPageList()
 		}
 	end
 
-	if pg.me and pg.me.hadAcceptedTraceQuest then
+	if QuestUtils.isQuestPageUnlocked() then
 		tabPageList[#tabPageList + 1] = {
 			pageType = QuestConst.QUEST_HUD_PAGE_TYPE.QUEST
 		}
@@ -5285,11 +5517,11 @@ end
 
 function QuestUtils.getChapterState(chapterId)
 	local chapterStateInfo = {
+		isStarTitleQuestViewed = false,
+		isChapterRewarded = false,
 		isInStarTitleQuest = false,
 		canGetChapterReward = false,
-		isStarTitleQuestViewed = false,
-		isChapterViewed = false,
-		isChapterRewarded = false
+		isChapterViewed = false
 	}
 
 	if pg.me and pg.me.specialTrainMapMap then
@@ -5644,19 +5876,19 @@ end
 
 local EMPTY_TRACING_TEXT_KEYS = {
 	[QuestConst.QUEST_HUD_PAGE_TYPE.STORY] = {
+		content = "QUEST_TO_BE_CONTINUED_DESC",
 		title = "QUEST_TO_BE_CONTINUED_TITLE",
-		hint = "NOT_IN_TRACE_QUEST_V",
-		content = "QUEST_TO_BE_CONTINUED_DESC"
+		hint = "NOT_IN_TRACE_QUEST_V"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.GROW] = {
+		content = "QUEST_HUD_SPECIAL_TRACK_TEXT",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT",
-		content = "QUEST_HUD_SPECIAL_TRACK_TEXT"
+		hint = "QUEST_HUD_SPECIAL_TRACK_TEXT"
 	},
 	[QuestConst.QUEST_HUD_PAGE_TYPE.QUEST] = {
+		content = "NOT_IN_TRACE_QUEST_DESC",
 		title = "NOT_IN_TRACE_QUEST_TITLE",
-		hint = "NOT_IN_TRACE_QUEST_V",
-		content = "NOT_IN_TRACE_QUEST_DESC"
+		hint = "NOT_IN_TRACE_QUEST_V"
 	}
 }
 

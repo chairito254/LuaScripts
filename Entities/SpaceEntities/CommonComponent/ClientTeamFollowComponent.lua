@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTeamFollowComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientTeamFollowComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -12,6 +12,7 @@ local EffectConst = require("Const.EffectConst")
 local RigidbodyData = require("Data.rigidbody_data")
 local MessageName = require("Const.MessageName")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
+local ConflictTypes = require("Common.ConflictTypes")
 local ClientTeamFollowComponent = class.Component("ClientTeamFollowComponent")
 
 function ClientTeamFollowComponent.getTeamFollowButterflyEffect()
@@ -440,6 +441,10 @@ end
 function ClientTeamFollowComponent:setFollowState(state)
 	local targetState = state
 
+	if targetState == Const.SpaceFollowMemberState.Attach and not pg.pawn:checkStatus(ConflictTypes.CT_FOLLOW_HIDE_MODEL) then
+		return
+	end
+
 	if self.isMainPlayer then
 		self:serverMsg("RPC_CS_NotifyFollowState", targetState)
 	end
@@ -752,8 +757,8 @@ function ClientTeamFollowComponent:attachToTeamFollowLeader(isAttached)
 	self:stopTeamFollowButterflyEffect()
 
 	local effectInfo = {
-		neverHide = true,
 		bone = "",
+		neverHide = true,
 		position = ClientTeamFollowComponent.getAttachEffectPosition(leaderEnt, self),
 		rotation = Vector3.zero,
 		mountType = EffectConst.MountType.PositionAgent,
@@ -775,8 +780,8 @@ function ClientTeamFollowComponent:attachToTeamFollowLeader(isAttached)
 		for _, attachEnt in ipairs(attachEntList) do
 			attachEnt:attachByTable({
 				ignoreGroundWall = true,
-				isPhysics = false,
 				freeRotation = true,
+				isPhysics = false,
 				ignoreEntityCollide = true,
 				entId = leaderEnt.id,
 				targetHP = ClientTeamFollowComponent.getTeamFollowAttachHp(),
@@ -846,8 +851,8 @@ function ClientTeamFollowComponent:refreshTeamFollowButterflyEffects(ent)
 
 			local ownEnt = pg.getEntityByUid(uid) or self
 			local effectInfo = {
-				neverHide = true,
 				bone = "",
+				neverHide = true,
 				position = ClientTeamFollowComponent.getAttachEffectPosition(ent, ownEnt),
 				rotation = Vector3.zero,
 				mountType = EffectConst.MountType.PositionAgent,

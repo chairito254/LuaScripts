@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetBalanceResetUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PetBalanceResetUtils.lua
 
 local Utils = require("Common.Utils.Utils")
 local PetLevelData = require("Data.pet_level_data")
@@ -10,10 +10,10 @@ end
 
 function PetBalanceResetUtils.getState(player, petInfo, now)
 	local state = {
+		available = false,
 		usedTimes = 0,
 		remainingTimes = 0,
-		reason = "noPet",
-		available = false
+		reason = "noPet"
 	}
 
 	if not player or not petInfo then
@@ -44,7 +44,12 @@ function PetBalanceResetUtils.getState(player, petInfo, now)
 	state.usedTimes = math.max(nonnegativeInteger(records[state.recordKey]), nonnegativeInteger(records["balance_reset:" .. tostring(petInfo.id)]))
 	state.remainingTimes = math.max(nonnegativeInteger(config.canRevertTimes) - state.usedTimes, 0)
 
-	local acquiredTime = (tonumber(petInfo.time) or 0) / 1000
+	local evolveTsMap = player.petEvolveTsMap
+	local acquiredTime = tonumber(evolveTsMap and evolveTsMap[petInfo.id])
+
+	if acquiredTime == nil then
+		acquiredTime = (tonumber(petInfo.time) or 0) / 1000
+	end
 
 	now = tonumber(now) or 0
 
@@ -93,10 +98,10 @@ function PetBalanceResetUtils.getCountdownPart(seconds)
 end
 
 local COUNTDOWN_UNIT_KEY = {
-	minute = "MINUTE",
-	hour = "HOUR",
 	day = "DAY",
-	second = "SECOND"
+	second = "SECOND",
+	minute = "MINUTE",
+	hour = "HOUR"
 }
 
 function PetBalanceResetUtils.getCountdownUnitKey(seconds)
@@ -202,6 +207,10 @@ function PetBalanceResetUtils.buildPreview(petInfo, resetData)
 		end
 
 		preview.propertyEnhancedCount = targetCount
+	end
+
+	if nonnegativeInteger(resetData.recommendEnhancedCountToRollback) > 0 then
+		Utils.removePetRecommendEnhance(preview)
 	end
 
 	local propertyList = preview.basePropertyList

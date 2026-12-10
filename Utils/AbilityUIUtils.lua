@@ -1,9 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AbilityUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\AbilityUIUtils.lua
 
+local logger = require("Core.Log.LoggerManager").getLogger("AbilityUIUtils")
 local Utils = require("Common.Utils.Utils")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
+local GenderTextUtils = require("Utils.GenderTextUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ClientAbilityUtils = require("Utils.ClientAbilityUtils")
@@ -12,6 +15,7 @@ local ClientConst = require("Const.ClientConst")
 local AbilityConst = require("Common.Const.AbilityConst")
 local UIConst = require("Const.UIConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
+local AudioConst = require("Const.AudioConst")
 local AvatarData = require("Data.avatar_data")
 local SkillTagData = require("Data.skill_tag_data")
 local AbilityParamData = require("Data.ability_param_data")
@@ -29,6 +33,10 @@ local pg = pg
 local ToBool = ToBool
 local NotNil = NotNil
 local AbilityUIUtils = {}
+local SKILL_FAIL_NOTICE_SUPPRESS = {
+	NoticeDef.WITHOUT_COMBO_ABILITY,
+	NoticeDef.CD_LACK
+}
 
 function AbilityUIUtils.getSkillOwnerId(owner)
 	return owner and (owner.actorId or owner.id) or nil
@@ -47,13 +55,34 @@ function AbilityUIUtils.resetEventSkillState(skillInfo, abilityId, owner)
 end
 
 function AbilityUIUtils.setSkillDisplayName(btnRefInfo, skillInfo, name)
+	local cache = btnRefInfo.nameTextCache
+	local language = pg.languageType
+	local gender = cache and GenderTextUtils.getPlayerGender()
+
+	if cache and cache.text ~= nil and cache.source == (name or "") and cache.target == btnRefInfo.skillName and cache.language == language and cache.gender == gender and cache.abilityId == skillInfo.abilityId and cache.pawn == skillInfo.pawn then
+		skillInfo.displayedSkillNameCached = true
+		skillInfo.displayedSkillName = cache.text
+
+		return
+	end
+
 	local displayName = pg.getLocalizationText(name or "")
 
-	if not skillInfo.enableLuaStateCache or not skillInfo.displayedSkillNameCached or skillInfo.displayedSkillName ~= displayName then
+	if cache or not skillInfo.enableLuaStateCache or not skillInfo.displayedSkillNameCached or skillInfo.displayedSkillName ~= displayName then
 		skillInfo.displayedSkillNameCached = true
 		skillInfo.displayedSkillName = displayName
 
 		ClientTextUtils.setText(btnRefInfo.skillName, displayName)
+	end
+
+	if cache and btnRefInfo.skillName then
+		cache.source = name or ""
+		cache.target = btnRefInfo.skillName
+		cache.language = language
+		cache.gender = gender
+		cache.abilityId = skillInfo.abilityId
+		cache.pawn = skillInfo.pawn
+		cache.text = displayName
 	end
 end
 
@@ -133,7 +162,7 @@ function AbilityUIUtils.getSkillBtnRefInfo(button, cacheBtnRefInfo)
 	btnRefInfo.costRoot = objectReference:GetRefValue("costTransform")
 
 	if NotNil(btnRefInfo.costRoot) then
-		btnRefInfo.costNum = btnRefInfo.costRoot:Find("Num"):GetComponent("UBaseText")
+		btnRefInfo.costNum = objectReference:GetRefValue("costNumUSDFText")
 	end
 
 	btnRefInfo.itemNumber = objectReference:GetRefValue("itemNumber")
@@ -349,6 +378,16 @@ function AbilityUIUtils.fillMobileBtnExtraSkillInfo(skillInfo, skillWidget, skil
 	skillInfo.parentComponent = skillWidget and skillWidget:GetComponent("UWidget") or nil
 end
 
+function AbilityUIUtils.requestExitSupportPetControlAndCast(abilityId)
+	local player = pg.me
+
+	if not player then
+		return
+	end
+
+	player:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl", abilityId or 0)
+end
+
 function AbilityUIUtils.handleNormalAttackActionPerformed(uiComp)
 	local player = pg.me
 
@@ -380,8 +419,11 @@ function AbilityUIUtils.handleNormalAttackActionPerformed(uiComp)
 		return
 	end
 
-	if Utils.isSupportPet(pg.pawn) then
-		player:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+	if Utils.isSupportPet(pg.pawn, true) then
+		local mainPet = player:getCurMainCombatPetEntity()
+		local abilityId = mainPet and mainPet:getSkillIdByType(AbilityConst.WEAPON_NORMAL_ATK_ABILITY)
+
+		AbilityUIUtils.requestExitSupportPetControlAndCast(abilityId)
 
 		return
 	end
@@ -517,16 +559,38 @@ function AbilityUIUtils.setSkillBtnBasicInfo(btnRefInfo, skillInfo)
 	end
 end
 
-function AbilityUIUtils.refreshSkillState(btnRefInfo, skillInfo)
+function AbilityUIUtils.refreshSkillState(btnRefInfo, skillInfo, cooldownOnly)
 	AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 	AbilityUIUtils.refreshCostState(btnRefInfo, skillInfo)
-	AbilityUIUtils.refreshResistState(btnRefInfo, skillInfo)
+
+	if not cooldownOnly then
+		AbilityUIUtils.refreshResistState(btnRefInfo, skillInfo)
+	end
+
 	AbilityUIUtils.refreshChangeState(btnRefInfo, skillInfo)
-	AbilityUIUtils.refreshSkillIntensityStyle(btnRefInfo, skillInfo)
+
+	if not cooldownOnly then
+		AbilityUIUtils.refreshSkillIntensityStyle(btnRefInfo, skillInfo)
+	end
+
 	AbilityUIUtils.refreshLoadCntList(btnRefInfo, skillInfo)
 
 	if skillInfo.isExploreSkill then
 		AbilityUIUtils.refreshWaterStorage(btnRefInfo, skillInfo)
+	end
+end
+
+function AbilityUIUtils.getAbilityCdUiLimit(pawn)
+	return UIConst.CD_LIMIT * (pawn.authoritativeBehaviorTimeScale or 1)
+end
+
+function AbilityUIUtils.playAbilityCdCountDown(countDown, pawn, duration, totalDuration, frozen, ignoreCurFrameUpdate)
+	local scale = pawn.authoritativeBehaviorTimeScale or 1
+
+	countDown:PlayWithTimeScale(duration, totalDuration, scale, ignoreCurFrameUpdate == true)
+
+	if scale == 0 or frozen then
+		countDown:Stop()
 	end
 end
 
@@ -543,7 +607,7 @@ function AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 
 			if ability and ability.cdEndTime then
 				local endTime = ability.cdEndTime
-				local timeNow = pawn:getGameTime()
+				local timeNow = pawn:getAbilityCdTime()
 				local freezeDuration = pawn.abilityFreezeMap[realAbilityId]
 				local duration = freezeDuration or endTime - timeNow
 				local cd = AbilityUtils.getAbilityParamCdForUI(realAbilityId, pawn)
@@ -552,16 +616,16 @@ function AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 
 				if loadedInfo and loadedInfo.cnt and skillInfo.backListNum and loadedInfo.cnt ~= skillInfo.backListNum then
 					totalDuration = skillInfo.loadingCd or 0
-					duration = loadedInfo.lastTime + totalDuration - Time.secondCache
+					duration = loadedInfo:getRemainingTime(totalDuration, pawn.authoritativeBehaviorTimeScale or 1, Time.secondCache)
 					duration = math.max(0, duration)
 				end
 
-				if duration > UIConst.CD_LIMIT or freezeDuration then
+				if duration > AbilityUIUtils.getAbilityCdUiLimit(pawn) or freezeDuration then
 					countDownVisible = true
 
 					local ownerId = AbilityUIUtils.getSkillOwnerId(pawn)
 
-					if not skillInfo.enableLuaStateCache or skillInfo.cdOwnerId ~= ownerId or skillInfo.cdAbilityId ~= realAbilityId or skillInfo.cdEndTime ~= endTime or skillInfo.cdFreezeDuration ~= freezeDuration or skillInfo.cdTotalDuration ~= totalDuration or skillInfo.cdLoadedCnt ~= (loadedInfo and loadedInfo.cnt) or skillInfo.cdLoadedLastTime ~= (loadedInfo and loadedInfo.lastTime) then
+					if not skillInfo.enableLuaStateCache or skillInfo.cdOwnerId ~= ownerId or skillInfo.cdAbilityId ~= realAbilityId or skillInfo.cdEndTime ~= endTime or skillInfo.cdFreezeDuration ~= freezeDuration or skillInfo.cdTotalDuration ~= totalDuration or skillInfo.cdLoadedCnt ~= (loadedInfo and loadedInfo.cnt) or skillInfo.cdLoadedLastTime ~= (loadedInfo and loadedInfo.lastTime) or skillInfo.cdLoadedPausedTimeLeft ~= (loadedInfo and loadedInfo.pausedTimeLeft) or skillInfo.cdTimeScale ~= (pawn.authoritativeBehaviorTimeScale or 1) or skillInfo.cdClockOffset ~= (pawn.buffTimeOffset or 0) then
 						skillInfo.cdOwnerId = ownerId
 						skillInfo.cdAbilityId = realAbilityId
 						skillInfo.cdEndTime = endTime
@@ -569,12 +633,11 @@ function AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 						skillInfo.cdTotalDuration = totalDuration
 						skillInfo.cdLoadedCnt = loadedInfo and loadedInfo.cnt
 						skillInfo.cdLoadedLastTime = loadedInfo and loadedInfo.lastTime
+						skillInfo.cdLoadedPausedTimeLeft = loadedInfo and loadedInfo.pausedTimeLeft
+						skillInfo.cdTimeScale = pawn.authoritativeBehaviorTimeScale or 1
+						skillInfo.cdClockOffset = pawn.buffTimeOffset or 0
 
-						countDown:Play(duration, totalDuration)
-
-						if freezeDuration then
-							countDown:Stop()
-						end
+						AbilityUIUtils.playAbilityCdCountDown(countDown, pawn, duration, totalDuration, freezeDuration)
 					end
 				end
 
@@ -617,7 +680,7 @@ function AbilityUIUtils.refreshFinalSkillCostState(btnRefInfo, skillInfo)
 	local pageNum = isBuffForbidAbility and 0 or AbilityUIUtils.getFinalSkillBigSkillPage(skillInfo, skillValid)
 	local alphaPageName = "Ready"
 
-	button:TryChangePage("Ready", 1)
+	button:TryChangePage("Ready", 1, skillInfo.initialReadySync == true)
 
 	if not costValid or not cdValid then
 		alphaPageName = "NotReady"
@@ -643,13 +706,107 @@ function AbilityUIUtils.refreshFinalSkillCostState(btnRefInfo, skillInfo)
 	return skillValid, costValid, cdValid
 end
 
+function AbilityUIUtils.isSkillItemNumberVisible(btnRefInfo, skillInfo)
+	if skillInfo.itemNumberCount == nil or skillInfo.visible == false or not AbilityUIUtils.isSkillRowCurrent(btnRefInfo, skillInfo) then
+		return false
+	end
+
+	local component = btnRefInfo.loadCntOwner
+
+	if not component then
+		return true
+	end
+
+	return pg.me and not pg.me.inTeammateView and not btnRefInfo.loadCntPageOwner:checkUIClosing() and component.skillUIVisible ~= false and component.combatSkillUIVisible ~= false and (skillInfo.isExploreSkill or not component.exploreSkillOnly and component.skillListVisible ~= false)
+end
+
+function AbilityUIUtils.renderSkillItemNumber(content, skillInfo, animate)
+	local refs = content:GetComponent("ObjectReference")
+	local refresh = refs:GetRefValue("vXRefreshUContainer").gameObject
+
+	refresh:SetActiveEx(false)
+
+	if animate then
+		refresh:SetActiveEx(true)
+	end
+
+	ClientTextUtils.setText(refs:GetRefValue("numUSDFText"), math.min(skillInfo.itemNumberCount, 99))
+	content:TryChangePage("Item", skillInfo.itemNumberCostValid and 0 or 1)
+end
+
+function AbilityUIUtils.refreshSkillItemNumber(btnRefInfo, skillInfo, animate)
+	local container = btnRefInfo.itemNumber
+
+	if IsNil(container) then
+		return
+	end
+
+	if not AbilityUIUtils.isSkillItemNumberVisible(btnRefInfo, skillInfo) then
+		AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", container.gameObject, false)
+
+		local request = btnRefInfo.itemNumberRequest
+
+		if request then
+			btnRefInfo.itemNumberRequest = nil
+
+			if NotNil(request.container) then
+				request.container:DestroyContent()
+			end
+		end
+
+		return
+	end
+
+	if container:CheckURLLoaded() then
+		AbilityUIUtils.renderSkillItemNumber(container.content, skillInfo, animate)
+		AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", container.gameObject, true)
+
+		return
+	end
+
+	AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", container.gameObject, false)
+
+	local request = btnRefInfo.itemNumberRequest
+
+	if request and request.container == container then
+		return
+	end
+
+	local component = btnRefInfo.loadCntOwner
+	local view = component and component.view
+
+	request = {
+		container = container
+	}
+	btnRefInfo.itemNumberRequest = request
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return btnRefInfo.itemNumberRequest == request
+	end, function(content)
+		btnRefInfo.itemNumberRequest = nil
+
+		if btnRefInfo.itemNumber ~= container or component and component.view ~= view or not AbilityUIUtils.isSkillItemNumberVisible(btnRefInfo, skillInfo) then
+			return
+		end
+
+		AbilityUIUtils.renderSkillItemNumber(content, skillInfo, false)
+		AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", container.gameObject, true)
+	end, function()
+		btnRefInfo.itemNumberRequest = nil
+	end)
+end
+
 function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCountChange)
 	local button = btnRefInfo.button
+	local instant = skillInfo.initialReadySync == true
 	local maskMana = btnRefInfo.maskMana
 	local costRoot = btnRefInfo.costRoot
 
 	if skillInfo.ignoreValidation then
-		button:TryChangePage("Ready", 1)
+		skillInfo.itemNumberCount = nil
+
+		AbilityUIUtils.refreshSkillItemNumber(btnRefInfo, skillInfo)
+		button:TryChangePage("Ready", 1, instant)
 
 		if NotNil(costRoot) then
 			AbilityUIUtils.setUIViewVisibleByCache(skillInfo, "costVisible", costRoot, false)
@@ -660,6 +817,7 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 
 	local curAbilityData = skillInfo
 	local pawn = skillInfo.pawn or pg.pawn
+	local isRePressSkillSlotActive = AbilityUIUtils.isRePressSkillSlotActive(pawn, skillInfo.abilityId)
 	local abilityMap = pawn.abilityMap or {}
 	local abilityInfo = abilityMap[skillInfo.abilityId]
 	local switchInfo = pawn.abilitySwitchInfo[skillInfo.abilityId]
@@ -680,7 +838,7 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 	local abilityParamData = curAbilityData.abilityParamData or {}
 
 	if abilityInfo then
-		local curAbilityCost = abilityInfo:getCurEpCost(pawn)
+		local curAbilityCost = abilityInfo:getCurEpCostForUI(pawn)
 
 		if curAbilityCost then
 			local curEnergy = ClientUtils.getSkillEnergyByType(curAbilityData)
@@ -696,52 +854,36 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 		end
 	end
 
-	local itemCostValid = true
-	local itemNumber = btnRefInfo.itemNumber
-
-	if abilityParamData.costItemId then
-		local cnt = ItemUtils.getItemCountById(pg.me, abilityParamData.costItemId, true)
-
-		itemCostValid = cnt >= abilityParamData.costItemCnt
-
-		if itemNumber then
-			local isContainerLoaded = itemNumber:CheckURLLoaded()
-
-			AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", itemNumber.gameObject, true)
-
-			if isContainerLoaded then
-				local contentObjRef = itemNumber.content:GetComponent("ObjectReference")
-				local numUSDFText = contentObjRef:GetRefValue("numUSDFText")
-				local vXRefreshUContainer = contentObjRef:GetRefValue("vXRefreshUContainer")
-
-				if isItemCountChange then
-					vXRefreshUContainer.gameObject:SetActiveEx(false)
-					vXRefreshUContainer.gameObject:SetActiveEx(true)
-				else
-					vXRefreshUContainer.gameObject:SetActiveEx(false)
-				end
-
-				local costNum = math.min(cnt, 99)
-
-				ClientTextUtils.setText(numUSDFText, costNum)
-				itemNumber.content:TryChangePage("Item", itemCostValid and 0 or 1)
-			else
-				itemNumber:LoadDefaultUrlManually(function()
-					local contentObjRef = itemNumber.content:GetComponent("ObjectReference")
-					local numUSDFText = contentObjRef:GetRefValue("numUSDFText")
-					local costNum = math.min(cnt, 99)
-
-					ClientTextUtils.setText(numUSDFText, costNum)
-					itemNumber.content:TryChangePage("Item", itemCostValid and 0 or 1)
-				end)
-			end
-		end
-	elseif itemNumber then
-		AbilityUIUtils.setGameObjectActiveByCache(skillInfo, "itemNumberVisible", itemNumber.gameObject, false)
+	if isRePressSkillSlotActive then
+		enough = true
 	end
 
+	local itemCostValid = true
+	local itemCount
+
+	if abilityParamData.costItemId then
+		itemCount = ItemUtils.getItemCountById(pg.me, abilityParamData.costItemId, true)
+		itemCostValid = itemCount >= abilityParamData.costItemCnt
+	end
+
+	if isRePressSkillSlotActive then
+		itemCostValid = true
+	end
+
+	skillInfo.itemNumberCount, skillInfo.itemNumberCostValid = itemCount, itemCostValid
+
+	AbilityUIUtils.refreshSkillItemNumber(btnRefInfo, skillInfo, isItemCountChange)
+
 	if NotNil(costRoot) then
-		local costVisible = curAbilityData.showCost and abilityCost and abilityCost > 0 or false
+		local hideCostForRePress = isRePressSkillSlotActive
+
+		if switchInfo and switchInfo.rePressDisplayEndTime then
+			local remaining = switchInfo.rePressDisplayEndTime - pawn:getBuffTime()
+
+			hideCostForRePress = remaining > AbilityUIUtils.getAbilityCdUiLimit(pawn)
+		end
+
+		local costVisible = not hideCostForRePress and curAbilityData.showCost and abilityCost and abilityCost > 0 or false
 
 		if costVisible then
 			local costNum = btnRefInfo.costNum
@@ -761,10 +903,14 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 
 	if abilityInfo and abilityInfo.cdEndTime then
 		local endTime = abilityInfo.cdEndTime
-		local timeNow = pawn:getGameTime()
+		local timeNow = pawn:getAbilityCdTime()
 		local duration = endTime - timeNow
 
-		cdValid = duration < UIConst.CD_LIMIT and not pawn.abilityFreezeMap[abilityInfo.abilityId]
+		cdValid = (duration <= 0 or duration < AbilityUIUtils.getAbilityCdUiLimit(pawn)) and not pawn.abilityFreezeMap[abilityInfo.abilityId]
+	end
+
+	if isRePressSkillSlotActive then
+		cdValid = true
 	end
 
 	local stateValid = true
@@ -773,12 +919,18 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 		stateValid = not pawn.isBuffForbidAbility
 	end
 
-	if stateValid and not Utils.isSupportPet(pawn) then
+	local checkSummonRole = not skillInfo.isSupportPetButton or pawn == pg.pawn
+
+	if stateValid and not isRePressSkillSlotActive and not Utils.isSupportPet(pawn, checkSummonRole) then
 		stateValid = pawn:checkCharacterStateCastAbilityValid(curAbilityId)
 	end
 
 	if pawn:SPECIAL_ATTACK_ST() then
 		stateValid = false
+	end
+
+	if isRePressSkillSlotActive then
+		stateValid = true
 	end
 
 	if maskMana then
@@ -787,23 +939,31 @@ function AbilityUIUtils.refreshNormalCostState(btnRefInfo, skillInfo, isItemCoun
 		AbilityUIUtils.setUIViewVisibleByCache(skillInfo, "maskManaVisible", maskMana, showMask)
 	end
 
-	local forceGrayState = pawn.space and Utils.isSpaceRogueDungeon(pawn.space.spaceType) and not pawn:isInCombat() and not AbilityUtils.isNormalAttack(skillInfo.abilityId)
+	local forceGrayState = not isRePressSkillSlotActive and pawn.space and Utils.isSpaceRogueDungeon(pawn.space.spaceType) and not pawn:isInCombat() and not AbilityUtils.isNormalAttack(skillInfo.abilityId)
 
 	if forceGrayState then
-		button:TryChangePage("Ready", 0)
+		button:TryChangePage("Ready", 0, instant)
+	elseif isRePressSkillSlotActive then
+		button:TryChangePage("Ready", 1, instant)
 	elseif not itemCostValid or not stateValid then
-		button:TryChangePage("Ready", 2)
+		button:TryChangePage("Ready", 2, instant)
 	elseif enough and cdValid then
 		if skillInfo.backListNum then
 			AbilityUIUtils.refreshBackListState(pawn, button, skillInfo)
 		else
-			button:TryChangePage("Ready", 1)
+			button:TryChangePage("Ready", 1, instant)
 		end
 	elseif skillInfo.backListNum then
 		AbilityUIUtils.refreshBackListState(pawn, button, skillInfo)
 	else
-		button:TryChangePage("Ready", 0)
+		button:TryChangePage("Ready", 0, instant)
 	end
+end
+
+function AbilityUIUtils.isRePressSkillSlotActive(pawn, abilityId)
+	local rePressSkillSlotInfo = pawn and pawn.rePressSkillSlotInfo and pawn.rePressSkillSlotInfo[abilityId]
+
+	return rePressSkillSlotInfo ~= nil and rePressSkillSlotInfo.endTime ~= nil and pawn:getGameTime() < rePressSkillSlotInfo.endTime
 end
 
 function AbilityUIUtils.getResistInfo()
@@ -869,7 +1029,8 @@ function AbilityUIUtils.inSwitchSkillWindow(pawn, abilityId)
 		return false
 	end
 
-	local nowTime = AbilityUIUtils.isSwitchSkillFreezing(pawn, abilityId) or pawn:getGameTime()
+	local freezeTime = switchInfo[5] and AbilityUIUtils.isSwitchSkillFreezing(pawn, abilityId)
+	local nowTime = freezeTime or switchInfo[5] and pawn:getBuffTime() or pawn:getGameTime()
 
 	return nowTime < switchInfo[3]
 end
@@ -899,6 +1060,10 @@ function AbilityUIUtils.isSkillVaild(data)
 		return false, false, false
 	end
 
+	if AbilityUIUtils.isRePressSkillSlotActive(pawn, data.abilityId) then
+		return true, true, true
+	end
+
 	local costValid = true
 	local cdValid = true
 	local realAbilityId = pawn:getRealCastAbilityId(data.abilityId)
@@ -924,10 +1089,10 @@ function AbilityUIUtils.isSkillVaild(data)
 
 	if abilityInfo and abilityInfo.cdEndTime then
 		local endTime = abilityInfo.cdEndTime
-		local timeNow = pawn:getGameTime()
+		local timeNow = pawn:getAbilityCdTime()
 		local duration = pawn.abilityFreezeMap[realAbilityId] or endTime - timeNow
 
-		cdValid = duration < UIConst.CD_LIMIT
+		cdValid = duration <= 0 or duration < AbilityUIUtils.getAbilityCdUiLimit(pawn)
 	end
 
 	return costValid and cdValid, costValid, cdValid
@@ -946,6 +1111,95 @@ function AbilityUIUtils.getFinalSkillBigSkillPage(data, skillValid)
 		return 1
 	else
 		return 0
+	end
+end
+
+function AbilityUIUtils.getSwitchSkillCountDown(btnRefInfo, skillInfo, switchSkillType)
+	if btnRefInfo.switchSkillCountDown then
+		return btnRefInfo.switchSkillCountDown
+	end
+
+	local container = btnRefInfo.countdownUContainer
+
+	if not container then
+		return nil
+	end
+
+	if container:CheckURLLoaded() then
+		if btnRefInfo.countdownInvalidContent == container.content then
+			return nil
+		end
+
+		local objectReference = container.content:GetComponent("ObjectReference")
+		local countDown = objectReference and objectReference:GetRefValue("switchSkillCountDown")
+
+		if IsNil(countDown) then
+			btnRefInfo.countdownInvalidContent = container.content
+
+			logger:error("Missing switchSkillCountDown, url, reference: ", container.defaultUrl, "switchSkillCountDown")
+
+			return nil
+		end
+
+		btnRefInfo.countdownInvalidContent = nil
+		btnRefInfo.switchSkillCountDown = countDown
+		skillInfo.switchSkillType = switchSkillType
+
+		countDown:TryChangePage("Type", switchSkillType)
+
+		return countDown
+	end
+
+	if btnRefInfo.countdownLoading then
+		return nil
+	end
+
+	local owner = btnRefInfo.countdownOwner
+
+	btnRefInfo.countdownLoading = true
+
+	container:LoadDefaultUrlManually(function(content)
+		btnRefInfo.countdownLoading = false
+
+		if not owner.view or not owner.ctrl.mobile3C or owner.ctrl.mobile3C.normalAttackBtnRef ~= btnRefInfo then
+			return
+		end
+
+		if IsNil(content) then
+			logger:error("Failed to load normal-attack countdown, component, url: ", owner.compName, container.defaultUrl)
+
+			return
+		end
+
+		owner:refreshNormalAttackBtn()
+	end)
+
+	return nil
+end
+
+function AbilityUIUtils.playSwitchSkillCountDown(countDown, skillInfo, pawn, duration, totalTime, endTime, freezeTime, windowKind, targetId, timeScale)
+	local ownerId = AbilityUIUtils.getSkillOwnerId(pawn)
+	local clockOffset = timeScale and (pawn.buffTimeOffset or 0)
+
+	if not skillInfo.enableLuaStateCache or skillInfo.switchCountdownWidget ~= countDown or skillInfo.switchCountdownOwnerId ~= ownerId or skillInfo.switchCountdownAbilityId ~= skillInfo.abilityId or skillInfo.switchCountdownEndTime ~= endTime or skillInfo.switchCountdownTotalTime ~= totalTime or skillInfo.switchCountdownFreezeTime ~= freezeTime or skillInfo.switchCountdownTimeScale ~= timeScale or skillInfo.switchCountdownClockOffset ~= clockOffset or skillInfo.switchCountdownKind ~= windowKind or skillInfo.switchCountdownTargetId ~= targetId then
+		local scale = timeScale and timeScale >= 0 and timeScale or 1
+
+		countDown:PlayWithTimeScale(duration, totalTime, scale, false)
+
+		if freezeTime or scale == 0 then
+			countDown:Stop()
+		end
+
+		skillInfo.switchCountdownWidget = countDown
+		skillInfo.switchCountdownOwnerId = ownerId
+		skillInfo.switchCountdownAbilityId = skillInfo.abilityId
+		skillInfo.switchCountdownEndTime = endTime
+		skillInfo.switchCountdownTotalTime = totalTime
+		skillInfo.switchCountdownFreezeTime = freezeTime
+		skillInfo.switchCountdownTimeScale = timeScale
+		skillInfo.switchCountdownClockOffset = clockOffset
+		skillInfo.switchCountdownKind = windowKind
+		skillInfo.switchCountdownTargetId = targetId
 	end
 end
 
@@ -986,10 +1240,13 @@ function AbilityUIUtils.refreshChangeState(btnRefInfo, skillInfo, skillValid)
 		if switchInfo then
 			local toAbilityId = switchInfo[1]
 			local isChange = switchInfo[2]
-			local endTime = switchInfo[3] or 0
+			local endTime = switchInfo.rePressDisplayEndTime or switchInfo[3] or 0
 			local totalTime = switchInfo[4] or 0
-			local isSwitchFreezing = AbilityUIUtils.isSwitchSkillFreezing(pawn, skillInfo.abilityId)
-			local duration = endTime - (isSwitchFreezing or timeNow)
+			local isSwitchFreezing = switchInfo[5] and AbilityUIUtils.isSwitchSkillFreezing(pawn, skillInfo.abilityId) or nil
+			local useBuffClock = switchInfo[5] or switchInfo.rePressDisplayEndTime ~= nil
+			local switchNow = useBuffClock and pawn:getBuffTime(timeNow) or timeNow
+			local switchScale = useBuffClock and (pawn.authoritativeBehaviorTimeScale or 1) or nil
+			local duration = endTime - (isSwitchFreezing or switchNow)
 
 			if isChange then
 				if toAbilityId then
@@ -999,16 +1256,13 @@ function AbilityUIUtils.refreshChangeState(btnRefInfo, skillInfo, skillValid)
 					AbilityUIUtils.setSkillNameWithoutOverride(btnRefInfo, skillInfo, switchedSkillInfo.name)
 				end
 
-				if duration > UIConst.CD_LIMIT then
+				if duration > UIConst.CD_LIMIT * (switchScale or 1) then
 					switchState = 1
 					bigSkillState = 2
+					countDown = AbilityUIUtils.getSwitchSkillCountDown(btnRefInfo, skillInfo, switchSkillType)
 
 					if countDown then
-						countDown:Play(duration, totalTime)
-
-						if isSwitchFreezing then
-							countDown:Stop()
-						end
+						AbilityUIUtils.playSwitchSkillCountDown(countDown, skillInfo, pawn, duration, totalTime, endTime, isSwitchFreezing, "switch", toAbilityId, switchScale)
 					end
 				end
 			else
@@ -1031,12 +1285,17 @@ function AbilityUIUtils.refreshChangeState(btnRefInfo, skillInfo, skillValid)
 			if isChange and duration > UIConst.CD_LIMIT then
 				switchState = 1
 				bigSkillState = 2
+				countDown = AbilityUIUtils.getSwitchSkillCountDown(btnRefInfo, skillInfo, switchSkillType)
 
 				if countDown then
-					countDown:Play(duration, totalTime)
+					AbilityUIUtils.playSwitchSkillCountDown(countDown, skillInfo, pawn, duration, totalTime, endTime, nil, "duration", nil)
 				end
 			end
 		end
+	end
+
+	if switchState == 0 then
+		skillInfo.switchCountdownEndTime = nil
 	end
 
 	AbilityUIUtils.tryChangeButtonPage(btnRefInfo, skillInfo, "Change", switchState)
@@ -1121,7 +1380,7 @@ function AbilityUIUtils.refreshBackListState(pawn, button, data)
 		isReady = false
 	end
 
-	button:TryChangePage("Ready", isReady and 1 or 0)
+	button:TryChangePage("Ready", isReady and 1 or 0, data.initialReadySync == true)
 	button:TryChangePage("Charging", hasLoadedCnt and 0 or 1)
 end
 
@@ -1131,7 +1390,7 @@ function AbilityUIUtils.refreshSkillIntensityStyle(btnRefInfo, skillInfo)
 	local intensityStyle = 0
 	local intensityTagId
 
-	if intensityData and ((intensityData.endTime or 0) <= 0 or intensityData.endTime > Time.realSecondCache) and intensityData.isOpen and intensityData.intensityStyle then
+	if intensityData and not btnRefInfo.intensityHidden and ((intensityData.endTime or 0) <= 0 or intensityData.endTime > Time.realSecondCache) and intensityData.isOpen and intensityData.intensityStyle then
 		intensityStyle = intensityData.intensityStyle
 		intensityTagId = intensityData.tagId
 
@@ -1226,83 +1485,117 @@ function AbilityUIUtils.refreshSkillBtnTag(btnRefInfo, skillInfo)
 	end
 end
 
-function AbilityUIUtils.refreshLoadCntList(btnRefInfo, skillInfo)
-	local pointListUContainer = btnRefInfo.pointListUContainer
+function AbilityUIUtils.renderLoadCntItem(button, index, data)
+	button:SetSelected(data.selected)
+end
 
-	if pointListUContainer == nil then
+function AbilityUIUtils.clearLoadCntList(btnRefInfo, skillInfo)
+	UIContainerAsyncUtils.hide(btnRefInfo.pointListUContainer)
+
+	skillInfo.loadCntLoading = nil
+	skillInfo.loadCntAbilityId, skillInfo.loadCntMax, skillInfo.loadCntValue = nil
+	skillInfo.loadCntContent = nil
+end
+
+function AbilityUIUtils.isSkillRowCurrent(btnRefInfo, skillInfo)
+	local component = btnRefInfo.loadCntOwner
+
+	if not component then
+		return true
+	end
+
+	local owner, index, view = btnRefInfo.loadCntPageOwner, btnRefInfo.loadCntIndex, component.view
+
+	return owner and owner._isOpen and view and owner.view == view and not view._destroyed and component.skillBtnRefList and component.skillBtnRefList[index] == btnRefInfo and component.skillListInfo and component.skillListInfo[index] == skillInfo
+end
+
+function AbilityUIUtils.refreshLoadCntList(btnRefInfo, skillInfo, loadedCount)
+	local container = btnRefInfo.pointListUContainer
+
+	if IsNil(container) or not AbilityUIUtils.isSkillRowCurrent(btnRefInfo, skillInfo) then
 		return
 	end
 
 	local backListNum = skillInfo.backListNum
-	local needShow = backListNum and backListNum > 1 or false
+	local needShow = not btnRefInfo.loadCntHidden and skillInfo.visible ~= false and btnRefInfo.dataValid ~= false and backListNum and backListNum > 1 or false
 
 	if not skillInfo.enableLuaStateCache or skillInfo.loadCntVisible ~= needShow then
 		skillInfo.loadCntVisible = needShow
 
-		pointListUContainer.gameObject:SetActiveEx(needShow)
+		container.gameObject:SetActiveEx(needShow)
 	end
 
 	if not needShow then
-		skillInfo.loadCntAbilityId = nil
-		skillInfo.loadCntMax = nil
-		skillInfo.loadCntValue = nil
+		AbilityUIUtils.clearLoadCntList(btnRefInfo, skillInfo)
 
 		return
 	end
 
-	local abilityData = pg.me.abilityLoadingMap[skillInfo.abilityId] or pg.pawn.abilityLoadingMap[skillInfo.abilityId]
-	local loadedCnt = abilityData and abilityData.cnt or 0
-	local sameLoadSkill = skillInfo.loadCntAbilityId == skillInfo.abilityId and skillInfo.loadCntMax == backListNum
-	local oldLoadedCnt = skillInfo.loadCntValue
+	local abilityId, pawn, button = skillInfo.abilityId, skillInfo.pawn, btnRefInfo.button
+	local abilityData = pg.me.abilityLoadingMap[abilityId] or pg.pawn.abilityLoadingMap[abilityId]
+	local count = loadedCount ~= nil and loadedCount or abilityData and abilityData.cnt or 0
+	local sameSkill = skillInfo.loadCntAbilityId == abilityId and skillInfo.loadCntMax == backListNum and skillInfo.loadCntPawn == pawn
 
-	if skillInfo.enableLuaStateCache and sameLoadSkill and skillInfo.loadCntValue == loadedCnt then
-		return
+	if not sameSkill and skillInfo.loadCntLoading then
+		AbilityUIUtils.clearLoadCntList(btnRefInfo, skillInfo)
 	end
 
-	skillInfo.loadCntAbilityId = skillInfo.abilityId
-	skillInfo.loadCntMax = backListNum
-	skillInfo.loadCntValue = loadedCnt
+	local oldCount = skillInfo.loadCntValue
 
-	local pointListUContainerLoaded = pointListUContainer:CheckURLLoaded()
+	skillInfo.loadCntAbilityId, skillInfo.loadCntMax, skillInfo.loadCntValue, skillInfo.loadCntPawn = abilityId, backListNum, count, pawn
 
-	if pointListUContainerLoaded then
-		local res, btn
+	if not container.forceSyncLoad and NotNil(container.content) and skillInfo.loadCntContent == container.content and sameSkill then
+		if skillInfo.enableLuaStateCache and oldCount == count then
+			return
+		end
 
 		for i = 1, backListNum do
-			res, btn = pointListUContainer.content:TryGetChildAt(i - 1)
+			local found, child = container.content:TryGetChildAt(i - 1)
 
-			if res and (not skillInfo.enableLuaStateCache or not sameLoadSkill or oldLoadedCnt == nil or i <= oldLoadedCnt ~= (i <= loadedCnt)) then
-				btn:SetSelected(i <= loadedCnt)
+			if found and (not skillInfo.enableLuaStateCache or oldCount == nil or i <= oldCount ~= (i <= count)) then
+				child:SetSelected(i <= count)
 			end
 		end
-	elseif not skillInfo.loadCntLoading then
-		skillInfo.loadCntLoading = true
 
-		pointListUContainer:LoadDefaultUrlManually(function(uwi)
-			skillInfo.loadCntLoading = nil
-
-			local temp = {}
-			local currentBackListNum = skillInfo.backListNum
-			local currentAbilityId = skillInfo.abilityId
-
-			if currentBackListNum and currentBackListNum > 1 then
-				for i = 1, currentBackListNum do
-					temp[i] = {
-						abilityId = currentAbilityId
-					}
-				end
-			end
-
-			function uwi.luaRenderItem(button, index, data)
-				local curAbilityData = pg.me.abilityLoadingMap[data.abilityId] or pg.pawn.abilityLoadingMap[data.abilityId]
-				local curLoadedCnt = curAbilityData and curAbilityData.cnt or 0
-
-				button:SetSelected(index < curLoadedCnt)
-			end
-
-			uwi:SetList(temp)
-		end)
+		return
 	end
+
+	if skillInfo.loadCntLoading then
+		return
+	end
+
+	local component = btnRefInfo.loadCntOwner
+	local view = component and component.view
+
+	local function isCurrent()
+		return NotNil(button) and btnRefInfo.button == button and btnRefInfo.dataValid ~= false and not btnRefInfo.loadCntHidden and skillInfo.abilityId == abilityId and skillInfo.pawn == pawn and skillInfo.visible ~= false and skillInfo.loadCntAbilityId == abilityId and skillInfo.loadCntMax == backListNum and AbilityUIUtils.isSkillRowCurrent(btnRefInfo, skillInfo) and (not component or component.view == view)
+	end
+
+	if not isCurrent() then
+		return
+	end
+
+	skillInfo.loadCntLoading = true
+
+	UIContainerAsyncUtils.load(container, nil, isCurrent, function(content)
+		skillInfo.loadCntLoading = nil
+		skillInfo.loadCntContent = content
+
+		local items = {}
+
+		for i = 1, backListNum do
+			items[i] = {
+				selected = i <= skillInfo.loadCntValue
+			}
+		end
+
+		content.luaRenderItem = AbilityUIUtils.renderLoadCntItem
+
+		content:SetList(items)
+		content.gameObject:SetActiveEx(true)
+	end, function()
+		skillInfo.loadCntLoading = nil
+	end)
 end
 
 function AbilityUIUtils.refreshWaterStorage(btnRefInfo, skillInfo)
@@ -1444,22 +1737,29 @@ function AbilityUIUtils.setFinalSkillBtnInfo(btnRefInfo, skillInfo, skipCD)
 	return AbilityUIUtils.refreshFinalSkillState(btnRefInfo, skillInfo, skipCD)
 end
 
-function AbilityUIUtils.refreshFinalSkillState(btnRefInfo, skillInfo, skipCD)
+function AbilityUIUtils.refreshFinalSkillState(btnRefInfo, skillInfo, skipCD, dynamicOnly)
 	if not skipCD then
 		AbilityUIUtils.refreshCDState(btnRefInfo, skillInfo)
 	end
 
 	local skillValid, costValid, cdValid = AbilityUIUtils.refreshCostState(btnRefInfo, skillInfo)
 
-	AbilityUIUtils.refreshResistState(btnRefInfo, skillInfo)
+	if not dynamicOnly then
+		AbilityUIUtils.refreshResistState(btnRefInfo, skillInfo)
+	end
+
 	AbilityUIUtils.refreshChangeState(btnRefInfo, skillInfo, skillValid)
-	AbilityUIUtils.refreshSkillIntensityStyle(btnRefInfo, skillInfo)
 
-	local elementInfo = ElementPropData[skillInfo.elementType or 0]
-	local button = btnRefInfo.button
-	local elementName = elementInfo and elementInfo.name or "null"
+	if not dynamicOnly then
+		AbilityUIUtils.refreshSkillIntensityStyle(btnRefInfo, skillInfo)
 
-	button:TryChangePage("type", elementName)
+		local elementInfo = ElementPropData[skillInfo.elementType or 0]
+		local button = btnRefInfo.button
+		local elementName = elementInfo and elementInfo.name or "null"
+
+		button:TryChangePage("type", elementName)
+	end
+
 	AbilityUIUtils.refreshFinalSkillBtnBar(btnRefInfo, skillInfo)
 
 	return skillValid, costValid, cdValid
@@ -1483,6 +1783,40 @@ function AbilityUIUtils.refreshFinalSkillBtnBar(btnRefInfo, skillInfo)
 	end
 end
 
+function AbilityUIUtils.refreshFinalSkillBarPage(barRefInfo, bigSkillLitePage, enableLuaStateCache)
+	barRefInfo.desiredBigSkillLitePage = bigSkillLitePage
+
+	if enableLuaStateCache and barRefInfo.bigSkillLitePage == bigSkillLitePage then
+		return
+	end
+
+	local container = barRefInfo.fullEffectUContainer
+	local needsLoading = bigSkillLitePage ~= 0 and not container:CheckURLLoaded()
+	local appliedPage = needsLoading and 0 or bigSkillLitePage
+
+	if not enableLuaStateCache or barRefInfo.bigSkillLitePage ~= appliedPage then
+		barRefInfo.bigSkillLitePage = appliedPage
+
+		barRefInfo.energyRateBarUComponent:TryChangePage("BigSkillLite", appliedPage)
+	end
+
+	if not needsLoading or barRefInfo.fullEffectLoading then
+		return
+	end
+
+	barRefInfo.fullEffectLoading = true
+
+	container:LoadDefaultUrlManually(function(content)
+		barRefInfo.fullEffectLoading = nil
+
+		if IsNil(content) or IsNil(barRefInfo.energyRateBarUComponent) then
+			return
+		end
+
+		AbilityUIUtils.refreshFinalSkillBarPage(barRefInfo, barRefInfo.desiredBigSkillLitePage, enableLuaStateCache)
+	end)
+end
+
 function AbilityUIUtils.refreshFinalSkillBtnBarInternal(btnRefInfo, skillInfo, index, curSp, canShowGlowTip, hasUltimatePet)
 	local barSpStart = (index - 1) * 100
 	local finalSkillBarRefs = skillInfo.finalSkillBarRefs
@@ -1504,7 +1838,8 @@ function AbilityUIUtils.refreshFinalSkillBtnBarInternal(btnRefInfo, skillInfo, i
 		barRefInfo = {
 			slider = energyRateBarObjRef:GetRefValue("sliderUSlider"),
 			energyRateBarUComponent = energyRateBarObjRef:GetRefValue("energyRateBarUComponent"),
-			handleUImage = energyRateBarObjRef:GetRefValue("handleUImage")
+			handleUImage = energyRateBarObjRef:GetRefValue("handleUImage"),
+			fullEffectUContainer = energyRateBarObjRef:GetRefValue("fullEffectUContainer")
 		}
 		finalSkillBarRefs[index] = barRefInfo
 	end
@@ -1523,7 +1858,6 @@ function AbilityUIUtils.refreshFinalSkillBtnBarInternal(btnRefInfo, skillInfo, i
 		end
 
 		local slider = barRefInfo.slider
-		local energyRateBarUComponent = barRefInfo.energyRateBarUComponent
 		local handleUImage = barRefInfo.handleUImage
 
 		if not barRefInfo.sliderInitialized then
@@ -1548,11 +1882,7 @@ function AbilityUIUtils.refreshFinalSkillBtnBarInternal(btnRefInfo, skillInfo, i
 
 		bigSkillLitePage = sliderValue >= 1 and canShowGlowTip and 2 or sliderValue >= 1 and hasUltimatePet and 3 or 0
 
-		if not skillInfo.enableLuaStateCache or barRefInfo.bigSkillLitePage ~= bigSkillLitePage then
-			barRefInfo.bigSkillLitePage = bigSkillLitePage
-
-			energyRateBarUComponent:TryChangePage("BigSkillLite", bigSkillLitePage)
-		end
+		AbilityUIUtils.refreshFinalSkillBarPage(barRefInfo, bigSkillLitePage, skillInfo.enableLuaStateCache)
 	end
 end
 
@@ -1594,7 +1924,7 @@ function AbilityUIUtils.checkFinalSkillEmptyState(data)
 
 	local isGliding = pawnState and CharacterStateConst.isChildOfState(pawnState, CharacterStateConst.GLIDING)
 
-	if isGliding then
+	if isGliding or pg.pawn.isBuffForbidAbility then
 		return false, true
 	end
 
@@ -1613,18 +1943,26 @@ function AbilityUIUtils.registSkillBtnEventNormal(button, skillInfo)
 			return
 		end
 
-		if ClientAbilityUtils.showAbilityIndicator(skillInfo.abilityId) then
+		local _, reason, precheckFailed = ClientAbilityUtils.showAbilityIndicator(skillInfo.abilityId, true)
+
+		if precheckFailed then
+			skillInfo.skillFailIndicatorPrecheck = true
+
+			AbilityUIUtils.handleSkillFailResult(button, skillInfo, skillInfo.abilityId, false, reason)
+
 			return
 		end
 	end
 
 	function button.luaPress()
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
 		if pg.me and pg.me.invasionInputDisabled then
 			return
 		end
 
 		if pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-			pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+			AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
 
 			return
 		end
@@ -1641,8 +1979,8 @@ function AbilityUIUtils.registSkillBtnEventNormal(button, skillInfo)
 			end
 		end
 
-		if Utils.isSupportPet(pg.pawn) then
-			pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+		if Utils.isSupportPet(pg.pawn, true) then
+			AbilityUIUtils.requestExitSupportPetControlAndCast(abilityId)
 
 			return
 		end
@@ -1653,15 +1991,24 @@ function AbilityUIUtils.registSkillBtnEventNormal(button, skillInfo)
 			return
 		end
 
-		pg.game.controller:useSkill(abilityId, skillInfo.abilityType)
+		local result, reason = pg.game.controller:useSkill(abilityId, skillInfo.abilityType, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, result, reason)
 	end
 
 	function button.luaRelease()
 		local abilityId = skillInfo.abilityId
+		local indicatorPrecheckFailed = skillInfo.skillFailIndicatorPrecheck == true
 
 		if pg.game.controller.curCastAbilityPawnActorId == pg.pawn.actorId then
-			ClientAbilityUtils.hideAbilityIndicator(true, abilityId)
+			local result, reason = ClientAbilityUtils.hideAbilityIndicator(not indicatorPrecheckFailed, abilityId, nil, true)
+
+			if not indicatorPrecheckFailed then
+				AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, result, reason)
+			end
 		end
+
+		skillInfo.skillFailIndicatorPrecheck = nil
 
 		if skillInfo.abilityType then
 			pg.pawn:stopChargeByAbilityId(abilityId)
@@ -1683,18 +2030,26 @@ function AbilityUIUtils.registUltimateBtnEventNormal(button, skillInfo)
 			return
 		end
 
-		if ClientAbilityUtils.showAbilityIndicator(skillInfo.abilityId) then
+		local _, reason, precheckFailed = ClientAbilityUtils.showAbilityIndicator(skillInfo.abilityId, true)
+
+		if precheckFailed then
+			skillInfo.skillFailIndicatorPrecheck = true
+
+			AbilityUIUtils.handleSkillFailResult(button, skillInfo, skillInfo.abilityId, false, reason)
+
 			return
 		end
 	end
 
 	function button.luaPress()
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
 		if pg.me and pg.me.invasionInputDisabled then
 			return
 		end
 
 		if pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-			pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+			AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
 
 			return
 		end
@@ -1715,8 +2070,8 @@ function AbilityUIUtils.registUltimateBtnEventNormal(button, skillInfo)
 			end
 		end
 
-		if Utils.isSupportPet(pg.pawn) then
-			pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+		if Utils.isSupportPet(pg.pawn, true) then
+			AbilityUIUtils.requestExitSupportPetControlAndCast(abilityId)
 
 			return
 		end
@@ -1747,15 +2102,24 @@ function AbilityUIUtils.registUltimateBtnEventNormal(button, skillInfo)
 			button:TryChangePage("Ready", 1)
 		end
 
-		pg.game.controller:useSkill(abilityId, skillInfo.abilityType)
+		local result, reason = pg.game.controller:useSkill(abilityId, skillInfo.abilityType, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, result, reason)
 	end
 
 	function button.luaRelease()
 		local abilityId = skillInfo.abilityId
+		local indicatorPrecheckFailed = skillInfo.skillFailIndicatorPrecheck == true
 
 		if pg.game.controller.curCastAbilityPawnActorId == pg.pawn.actorId then
-			ClientAbilityUtils.hideAbilityIndicator(true, abilityId)
+			local result, reason = ClientAbilityUtils.hideAbilityIndicator(not indicatorPrecheckFailed, abilityId, nil, true)
+
+			if not indicatorPrecheckFailed then
+				AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, result, reason)
+			end
 		end
+
+		skillInfo.skillFailIndicatorPrecheck = nil
 
 		if skillInfo.abilityType then
 			pg.pawn:stopChargeByAbilityId(abilityId)
@@ -1801,7 +2165,7 @@ function AbilityUIUtils.registSkillBtnEventMobileLegacy(button, skillInfo)
 		end
 
 		if pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-			pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+			AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY, true)
 
 			return
 		end
@@ -1818,15 +2182,17 @@ function AbilityUIUtils.registSkillBtnEventMobileLegacy(button, skillInfo)
 			end
 		end
 
-		if Utils.isSupportPet(pg.pawn) then
-			pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+		if Utils.isSupportPet(pg.pawn, true) then
+			AbilityUIUtils.requestExitSupportPetControlAndCast(skillInfo.abilityId)
 
 			return
 		end
 
 		pg.game.controller.longPressMap[skillInfo.abilityId] = Time.secondCache
 
-		local result = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType)
+		local result, reason = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, realAbilityId, result, reason, true)
 
 		if needSkillJoyStick then
 			if result and skillInfo.useJoyStick and mobileCastType == AbilityConst.MobileCastType.Aim then
@@ -1963,7 +2329,7 @@ function AbilityUIUtils.setMobileSkillIndicatorState(skillInfo, mobileSkillCompo
 	LuaUIUtils.setUIVisible(mobileSkillComponent.btnCancelUButton, mobileSkillComponent.activeMobileIndicatorSkillInfo ~= nil)
 end
 
-function AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent)
+function AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, button)
 	if not skillInfo.mobileIndicatorGestureAbilityId or skillInfo.mobileIndicatorShown then
 		return
 	end
@@ -1975,10 +2341,18 @@ function AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillCo
 	end
 
 	AbilityUIUtils.setMobileSkillIndicatorState(skillInfo, mobileSkillComponent, true)
-	ClientAbilityUtils.showAbilityIndicator(skillInfo.mobileIndicatorGestureAbilityId)
+
+	local abilityId = skillInfo.mobileIndicatorGestureAbilityId
+	local _, reason, precheckFailed = ClientAbilityUtils.showAbilityIndicator(abilityId, true)
+
+	if precheckFailed then
+		skillInfo.skillFailIndicatorPrecheck = true
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, false, reason, true)
+	end
 end
 
-function AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility)
+function AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility, button)
 	if skillInfo.mobileIndicatorFinishing or not skillInfo.mobileIndicatorGestureAbilityId then
 		return false
 	end
@@ -1995,7 +2369,10 @@ function AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkill
 	local isSamePawn = pawn and pg.pawn and pawn.actorId == pg.pawn.actorId
 
 	if pawn then
-		ClientAbilityUtils.hideAbilityIndicator(isSamePawn and needCastAbility == true, abilityId, pawn)
+		local shouldCast = isSamePawn and needCastAbility == true and not skillInfo.skillFailIndicatorPrecheck
+		local result, reason = ClientAbilityUtils.hideAbilityIndicator(shouldCast, abilityId, pawn, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, abilityId, result, reason, true)
 
 		if skillInfo.abilityType then
 			pawn:stopChargeByAbilityId(skillAbilityId)
@@ -2029,6 +2406,12 @@ function AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkill
 
 	skillInfo.mobileIndicatorFinishing = false
 
+	if isSamePawn and needCastAbility == true then
+		AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+	end
+
+	AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
 	return true
 end
 
@@ -2047,7 +2430,7 @@ function AbilityUIUtils.setMobileSkillIndicatorGesturePreCancel(skillInfo, preCa
 	end
 end
 
-function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
+function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress, button)
 	skillInfo.mobileIndicatorFinishing = false
 	skillInfo.mobileIndicatorQteHandled = false
 	skillInfo.mobileIndicatorGestureStarted = false
@@ -2058,7 +2441,7 @@ function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
 		realAbilityId = skillInfo.playerAbilityId
 	end
 
-	if not ToBool(realAbilityId) or not ClientAbilityUtils.needShowAbilityIndicator(realAbilityId) then
+	if not ToBool(realAbilityId) or not ClientAbilityUtils.needShowAbilityIndicator(realAbilityId) or AbilityUIUtils.isRePressSkillSlotActive(pg.pawn, realAbilityId) then
 		legacyPress()
 
 		return
@@ -2075,7 +2458,7 @@ function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
 	end
 
 	if not pg.pawn or pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-		pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+		AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY, true)
 
 		return
 	end
@@ -2092,8 +2475,8 @@ function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
 		end
 	end
 
-	if Utils.isSupportPet(pg.pawn) then
-		pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+	if Utils.isSupportPet(pg.pawn, true) then
+		AbilityUIUtils.requestExitSupportPetControlAndCast(skillInfo.abilityId)
 
 		return
 	end
@@ -2102,7 +2485,7 @@ function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
 	local canCast, reason = pg.pawn:checkCanCastAbilityNoTarget(castAbilityId, nil, false)
 
 	if not canCast then
-		pg.game.controller:showUseSkillFailedMsg(castAbilityId, canCast, reason)
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, castAbilityId, false, reason, true)
 
 		return
 	end
@@ -2122,7 +2505,7 @@ function AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
 	AbilityUIUtils.prepareMobileSkillIndicatorJoyStick(skillInfo)
 end
 
-function AbilityUIUtils.onMobileSkillIndicatorRelease(skillInfo, mobileSkillComponent, legacyRelease)
+function AbilityUIUtils.onMobileSkillIndicatorRelease(skillInfo, mobileSkillComponent, legacyRelease, button)
 	if skillInfo.mobileIndicatorQteHandled then
 		skillInfo.mobileIndicatorQteHandled = false
 
@@ -2145,16 +2528,16 @@ function AbilityUIUtils.onMobileSkillIndicatorRelease(skillInfo, mobileSkillComp
 
 	local needCastAbility = skillInfo.mobileIndicatorPreCancel ~= true
 
-	AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility)
+	AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility, button)
 end
 
-function AbilityUIUtils.onMobileSkillIndicatorValueChanged(skillInfo, mobileSkillComponent, x, y, len)
+function AbilityUIUtils.onMobileSkillIndicatorValueChanged(skillInfo, mobileSkillComponent, x, y, len, button)
 	if not skillInfo.mobileIndicatorGestureAbilityId then
 		return
 	end
 
 	if NotNil(skillInfo.skillJoyStick) and skillInfo.skillJoyStick.isDragging then
-		AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent)
+		AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, button)
 	end
 
 	if pg.pawn and pg.pawn.setAbilityIndicatorMobileAxis then
@@ -2180,7 +2563,7 @@ function AbilityUIUtils.onMobileSkillIndicatorDragUpdate(skillInfo, legacyDragUp
 	end
 end
 
-function AbilityUIUtils.onMobileSkillIndicatorEndDrag(skillInfo, mobileSkillComponent, legacyEndDrag)
+function AbilityUIUtils.onMobileSkillIndicatorEndDrag(skillInfo, mobileSkillComponent, legacyEndDrag, button)
 	if skillInfo.mobileIndicatorFinishing then
 		return
 	end
@@ -2188,7 +2571,7 @@ function AbilityUIUtils.onMobileSkillIndicatorEndDrag(skillInfo, mobileSkillComp
 	if skillInfo.mobileIndicatorGestureAbilityId then
 		local needCastAbility = skillInfo.mobileIndicatorPreCancel ~= true
 
-		AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility)
+		AbilityUIUtils.finishMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, needCastAbility, button)
 
 		return
 	end
@@ -2211,20 +2594,25 @@ function AbilityUIUtils.registSkillBtnEventMobile(button, skillInfo, mobileSkill
 	button.luaClick = nil
 
 	function button.luaPress()
-		AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress)
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+		AbilityUIUtils.onMobileSkillIndicatorPress(skillInfo, legacyPress, button)
 	end
 
 	function button.luaBeginLongPress()
-		AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent)
+		AbilityUIUtils.showMobileSkillIndicatorGesture(skillInfo, mobileSkillComponent, button)
 	end
 
 	function button.luaRelease()
-		AbilityUIUtils.onMobileSkillIndicatorRelease(skillInfo, mobileSkillComponent, legacyRelease)
+		AbilityUIUtils.onMobileSkillIndicatorRelease(skillInfo, mobileSkillComponent, legacyRelease, button)
+
+		if not skillInfo.mobileIndicatorFinishing and (not skillJoyStick or not skillJoyStick.isDragging) then
+			AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+		end
 	end
 
 	if NotNil(skillJoyStick) then
 		function skillJoyStick.luaValueChanged(x, y, len)
-			AbilityUIUtils.onMobileSkillIndicatorValueChanged(skillInfo, mobileSkillComponent, x, y, len)
+			AbilityUIUtils.onMobileSkillIndicatorValueChanged(skillInfo, mobileSkillComponent, x, y, len, button)
 		end
 
 		function skillJoyStick.luaDragUpdate(x, y)
@@ -2232,7 +2620,11 @@ function AbilityUIUtils.registSkillBtnEventMobile(button, skillInfo, mobileSkill
 		end
 
 		function skillJoyStick.luaJoyStickEndDrag()
-			AbilityUIUtils.onMobileSkillIndicatorEndDrag(skillInfo, mobileSkillComponent, legacyEndDrag)
+			AbilityUIUtils.onMobileSkillIndicatorEndDrag(skillInfo, mobileSkillComponent, legacyEndDrag, button)
+
+			if not skillInfo.mobileIndicatorFinishing then
+				AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+			end
 		end
 	end
 end
@@ -2245,6 +2637,8 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 	button.enabledLongPress = true
 
 	function button.luaPress()
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
 		skillQteHandled = false
 
 		if AbilityUIUtils.handleMobileSkillButtonQte(skillInfo) then
@@ -2266,7 +2660,7 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 		end
 
 		if pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-			pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+			AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY, true)
 
 			return
 		end
@@ -2275,8 +2669,8 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 			realAbilityId = skillInfo.playerAbilityId
 		end
 
-		if Utils.isSupportPet(pg.pawn) then
-			pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+		if Utils.isSupportPet(pg.pawn, true) then
+			AbilityUIUtils.requestExitSupportPetControlAndCast(skillInfo.abilityId)
 
 			return
 		end
@@ -2331,7 +2725,9 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 
 		pg.game.controller.longPressMap[skillInfo.abilityId] = Time.secondCache
 
-		local result = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType)
+		local result, reason = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, realAbilityId, result, reason, true)
 
 		if needSkillJoyStick and result and skillInfo.useJoyStick and mobileCastType == AbilityConst.MobileCastType.Aim then
 			if NotNil(skillJoyStick) then
@@ -2361,8 +2757,12 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 		local needSkillJoyStick = mobileCastType == AbilityConst.MobileCastType.Aim or mobileCastType == AbilityConst.MobileCastType.Charge
 
 		if needSkillJoyStick then
-			if mobileCastType == AbilityConst.MobileCastType.Aim and skillInfo.useJoyStick and skillJoyStick.isDragging then
-				return
+			if mobileCastType == AbilityConst.MobileCastType.Aim then
+				if skillInfo.useJoyStick and skillJoyStick.isDragging then
+					return
+				end
+
+				AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
 			end
 
 			if skillInfo.useJoyStick and parentComponent then
@@ -2381,6 +2781,8 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 			end
 
 			if skillInfo.isUsePetSkillMode then
+				AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+
 				return
 			end
 
@@ -2388,9 +2790,13 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 				pg.pawn:stopChargeByAbilityId(abilityId)
 			end
 		end
+
+		AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
 	end
 
 	function button.luaClick()
+		AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+
 		if skillQteHandled then
 			skillQteHandled = false
 
@@ -2414,7 +2820,7 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 		end
 
 		if pg.pawn.isBuffForbidAbility or pg.pawn:SWITCH_ANIM_ST() then
-			pg.global.showBubbleMessageById(NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
+			AbilityUIUtils.handleSkillFailNotice(button, skillInfo, NoticeDef.CUR_STATE_CANNOT_USE_ABILITY)
 
 			return
 		end
@@ -2431,13 +2837,15 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 			end
 		end
 
-		if Utils.isSupportPet(pg.pawn) then
-			pg.me:serverMsgNoGC("RPC_CS_NotifyExitSupportPetControl")
+		if Utils.isSupportPet(pg.pawn, true) then
+			AbilityUIUtils.requestExitSupportPetControlAndCast(skillInfo.abilityId)
 
 			return
 		end
 
-		local result = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType)
+		local result, reason = pg.game.controller:useSkill(realAbilityId, skillInfo.abilityType, true)
+
+		AbilityUIUtils.handleSkillFailResult(button, skillInfo, realAbilityId, result, reason, false)
 	end
 
 	if skillInfo.useJoyStick then
@@ -2455,6 +2863,8 @@ function AbilityUIUtils.registSkillBtnEventMobileClickVer(button, skillInfo)
 		end
 
 		function skillJoyStick.luaJoyStickEndDrag()
+			AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+
 			local abilityId = skillInfo.abilityId
 			local mobileCastType = AbilityUIUtils.getAbilityMobileCastType(abilityId)
 
@@ -2584,6 +2994,74 @@ function AbilityUIUtils.handleMobileSkillButtonQte(skillInfo)
 	end
 
 	return qte:handleMobileSkillButtonClick(skillInfo.actionPath)
+end
+
+function AbilityUIUtils.handleSkillFailResult(button, skillInfo, skillId, result, reason, deferMobile)
+	if result ~= false then
+		return
+	end
+
+	if reason == AbilityConst.ABILITY_CAST_ABILITY_NOT_ENOUGH_ITEM and skillId and pg.pawn then
+		skillId = pg.pawn:getRealCastAbilityId(skillId)
+	end
+
+	return pg.game.controller:showUseSkillFailedMsg(skillId, result, reason, skillInfo and skillInfo.abilityType, function(noticeId, ...)
+		return AbilityUIUtils.handleSkillFailNotice(button, skillInfo, noticeId, deferMobile, ...)
+	end)
+end
+
+function AbilityUIUtils.showSkillFailNotice(noticeId, ...)
+	if lume.find(SKILL_FAIL_NOTICE_SUPPRESS, noticeId) then
+		return false
+	end
+
+	ClientUtils.showBubbleMessageById(noticeId, ...)
+
+	return true
+end
+
+function AbilityUIUtils.triggerSkillFailEffect(button)
+	local user2 = CS.XGUI.EInvokeTime.User2
+
+	if NotNil(button) and button.CheckHasEvent and button:CheckHasEvent(user2) then
+		button:InvokeCallback(user2)
+	end
+
+	pg.game.audio:playEvent(AudioConst.SFX_UI_Combat_Skill_Click_Denied)
+	pg.game.input:playRumbleByName(ClientConst.RumbleLayer.DEFAULT, "CommonLight")
+end
+
+function AbilityUIUtils.clearSkillFailFeedback(skillInfo)
+	if skillInfo then
+		skillInfo.skillFailFeedbackPending = nil
+		skillInfo.skillFailIndicatorPrecheck = nil
+	end
+end
+
+function AbilityUIUtils.handleSkillFailNotice(button, skillInfo, noticeId, deferMobile, ...)
+	if noticeId == nil or noticeId == NoticeDef.FAIL then
+		return false
+	end
+
+	if skillInfo then
+		if deferMobile and pg.global.ui:runPlatformByMobile() then
+			skillInfo.skillFailFeedbackPending = true
+		else
+			AbilityUIUtils.triggerSkillFailEffect(button)
+		end
+	end
+
+	return AbilityUIUtils.showSkillFailNotice(noticeId, ...)
+end
+
+function AbilityUIUtils.flushSkillFailFeedback(button, skillInfo)
+	if not skillInfo or not skillInfo.skillFailFeedbackPending then
+		return
+	end
+
+	skillInfo.skillFailFeedbackPending = nil
+
+	AbilityUIUtils.triggerSkillFailEffect(button)
 end
 
 return AbilityUIUtils

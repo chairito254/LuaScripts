@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Shop\\ShopCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -125,7 +125,7 @@ end
 function ShopCtrl:_rebuildShopContext(info)
 	ShopCtrl.super._rebuildShopContext(self, info)
 
-	local isRogue = info ~= nil and info.shopTags and table.contains(info.shopTags, self.model.RogueBuffClassifyId)
+	local isRogue = info ~= nil and (info.isRogueShop or self.model:isCurRogueShopClassifyId(self.shopId))
 	local isHomelandShop = self.shopId == HomelandConfigData.homelandShopId
 
 	if not isHomelandShop then
@@ -226,7 +226,7 @@ end
 
 function ShopCtrl:onMysteriousMerchantRefresh(messageBody)
 	if self.shopBuyComponent and messageBody then
-		self.shopBuyComponent:onMysteriousMerchantRefresh(messageBody.err, messageBody.idList)
+		self.shopBuyComponent:onMysteriousMerchantRefresh(messageBody.err, messageBody.idList, messageBody.personalIds)
 	end
 end
 

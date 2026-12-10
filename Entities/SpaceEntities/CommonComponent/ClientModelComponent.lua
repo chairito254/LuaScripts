@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientModelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientModelComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -14,6 +14,7 @@ local RigidbodyData = require("Data.rigidbody_data")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local PlayableEventConst = require("Const.PlayableEventConst")
 local VoxelConst = require("Common.Const.VoxelConst")
+local WeatherUtils = require("GameApp.Weather.WeatherUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local SysConfigData = require("Data.sys_config_data")
 local AudioConst = require("Const.AudioConst")
@@ -571,7 +572,7 @@ function ClientModelComponent:playSwitchAppearEffect(duration, callback, offsetY
 		return
 	end
 
-	if Utils.isSupportPet(self) then
+	if Utils.isSupportPet(self, true) then
 		return
 	end
 
@@ -634,13 +635,9 @@ function ClientModelComponent:playSwitchFresnelEffect()
 	end
 
 	if self.eModel then
-		local inTime = 0.2
-		local keepTime = 0.4
-		local outTime = 0.1
-		local color = Color(5.9, 11.8, 95.9, 1)
-		local range = Vector4(0.29, 0.68, 0, 0)
+		local curPet = self
 
-		self.eModel.shaderView:TweenSwitchFresnelEffect(inTime, keepTime, outTime, color, range)
+		ClientEffectUtils.PlayPreset(curPet, AddressDataConst.PET_SWITCH_FRESNEL_PRESET, 0.7, true)
 	end
 end
 
@@ -652,7 +649,7 @@ function ClientModelComponent:playSupportPetFresnelEffect(enable)
 			if enable then
 				shaderView:PlaySurfaceEffect("Eff_Parmon_assist_01", 3, false, -1)
 			else
-				ClientEffectUtils.StopPreset(self, "Eff_Parmon_assist_01")
+				shaderView:StopPreset("Eff_Parmon_assist_01")
 			end
 		end
 	end
@@ -764,11 +761,18 @@ function ClientModelComponent:EVENT_OnModelVisibleChange()
 	self:refreshFootPrintVisible()
 end
 
+function ClientModelComponent:setExternalFootContact(grounded)
+	self._externalFootContact = grounded == true
+
+	self:refreshFootPrintVisible()
+end
+
 function ClientModelComponent:isPeripheralFootEffectBlocked()
 	local master = self.getMasterEntity and self:getMasterEntity()
 	local isMergedFormLinking = self.checkPetInControl and self:checkPetInControl() and master and master.isInLinkAnim
+	local externalFootContact = self._externalFootContact == true
 
-	return self._peripheralFootEffectAirborne or isMergedFormLinking or self.DEAD_ST and self:DEAD_ST() or self.SPECIAL_VEHICLE_RIDE_ST and self:SPECIAL_VEHICLE_RIDE_ST() or self.RIDING_ST and self:RIDING_ST() or self.SWIM_ST and self:SWIM_ST() or self.FLY_ST and self:FLY_ST()
+	return isMergedFormLinking or self.DEAD_ST and self:DEAD_ST() or self.SPECIAL_VEHICLE_RIDE_ST and self:SPECIAL_VEHICLE_RIDE_ST() and not externalFootContact or self.RIDING_ST and self:RIDING_ST() or self.SWIM_ST and self:SWIM_ST() or self.FLY_ST and self:FLY_ST()
 end
 
 function ClientModelComponent:refreshFootPrintVisible()
@@ -789,8 +793,34 @@ function ClientModelComponent:refreshFootPrintVisible()
 	self.eModel:SetNewFootPrefab(Const.COMPONENT_INDEX_MODEL, showFootPrint, enablePeripheralFootEffect)
 end
 
+function ClientModelComponent:onLeaveSpace()
+	self.footStepMaterial = nil
+	self._footStepWeatherSpace = nil
+	self._footStepWeatherMap = nil
+	self._footStepWeatherBlocks = nil
+	self._footStepWeatherAreaId = nil
+end
+
+function ClientModelComponent:refreshFootStepMaterial(surfaceVoxelCustomData)
+	local material = WeatherUtils.resolveFootStepMaterial(self, surfaceVoxelCustomData)
+
+	if self.footStepMaterial == material then
+		return
+	end
+
+	self.footStepMaterial = material
+
+	self:refreshFootPrintVisible()
+
+	if self.refreshFootStepSound then
+		self:refreshFootStepSound()
+	end
+end
+
 function ClientModelComponent:checkShowFootPrint()
-	return bit.band(VoxelConst.FootStepMaterialVal, self.voxelCustomData) ~= 0
+	local material = self.footStepMaterial or self.surfaceVoxelCustomData or 0
+
+	return WeatherUtils.canLeaveFootPrint(material)
 end
 
 function ClientModelComponent:refreshGrassState(contactVoxel, voxelState)

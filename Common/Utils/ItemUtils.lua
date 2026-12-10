@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ItemUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ItemUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -7,6 +7,7 @@ local lume = require("Core.Common.lume")
 local logger = LoggerManager.getLogger("ItemUtils")
 local Const = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
+local SceneUtils = require("Common.Utils.SceneUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local ItemTTLUtils = require("Common.Utils.ItemTTLUtils")
 local NoticeDef = require("Common.NoticeDef")
@@ -43,6 +44,7 @@ local CollectItemData = require("Data.collect_item_data")
 local RobEggCollectionTagData = require("Data.rob_egg_collection_tag_data")
 local RobEggCollectionVariantModelData = require("Data.rob_egg_collection_variant_model_data")
 local RobEggRepairKitData = require("Data.robegg_repair_kit_data")
+local RobEggChipData = require("Data.robegg_chip_data")
 local ItemUtils = {}
 local pairs = pairs
 local ipairs = ipairs
@@ -949,17 +951,47 @@ function ItemUtils.itemHasNonEmptyExtraProp(item)
 	return item ~= nil and isNonEmptyItemContainer(item:getExtraProp())
 end
 
+local function hasOtherPileProperties(item)
+	local props = item:getProps()
+
+	for key in props:items() do
+		if key ~= ItemConst.ItemPropertyDef.TTL then
+			return true
+		end
+	end
+
+	return false
+end
+
 function ItemUtils.canPileItemObjects(selfItem, otherItem, now)
 	if selfItem == nil or otherItem == nil or selfItem.id ~= otherItem.id then
 		return false
 	end
 
-	if ItemUtils.itemHasNonEmptyProps(selfItem) or ItemUtils.itemHasNonEmptyProps(otherItem) or ItemUtils.itemHasNonEmptyExtraProp(selfItem) or ItemUtils.itemHasNonEmptyExtraProp(otherItem) then
+	if ItemUtils.itemHasNonEmptyExtraProp(selfItem) or ItemUtils.itemHasNonEmptyExtraProp(otherItem) then
+		return false
+	end
+
+	if hasOtherPileProperties(selfItem) or hasOtherPileProperties(otherItem) then
 		return false
 	end
 
 	if selfItem:getOwnerUid() ~= otherItem:getOwnerUid() then
 		return false
+	end
+
+	local ttlKey = ItemConst.ItemPropertyDef.TTL
+
+	if selfItem.props[ttlKey] or otherItem.props[ttlKey] then
+		if not selfItem.props[ttlKey] or not otherItem.props[ttlKey] or selfItem:isStatusLocked() ~= otherItem:isStatusLocked() then
+			return false
+		end
+
+		if selfItem.vaildEndTime <= selfItem.vaildStartTime or otherItem.vaildEndTime <= otherItem.vaildStartTime then
+			return false
+		end
+
+		return ItemTTLUtils.canStack(selfItem, otherItem, now)
 	end
 
 	if selfItem.vaildStartTime ~= otherItem.vaildStartTime or selfItem.vaildEndTime ~= otherItem.vaildEndTime then
@@ -1038,7 +1070,9 @@ function ItemUtils.getSpecialItemCount(playerEnt, itemId)
 	elseif itemId == ItemConst.ITEM_SPECIAL_EXP_BP then
 		return playerEnt.activityBattlePass and playerEnt.activityBattlePass.bpExp or 0
 	elseif itemId == ItemConst.ITEM_SPECIAL_MONEY_ACTLITFIRE_NOTE then
-		return playerEnt.activityLittleFirePerson and playerEnt.activityLittleFirePerson.notesPerson or 0
+		local activity = playerEnt.activityLittleFirePerson
+
+		return activity and activity:getCountItemId() == itemId and activity.notesPerson or 0
 	elseif playerEnt.commonEnergyNums[itemId] then
 		return playerEnt.commonEnergyNums[itemId]
 	else
@@ -1525,6 +1559,18 @@ function ItemUtils.getPetBalanceResetBackItem(player, petId, needCountTable, pet
 		resetData.propertyEnhancedCountToRollback = enhancedCount
 	end
 
+	local recommendCount = Utils.getPetRecommendEnhanceCount(petInfo)
+	local recommendItemId = PetConfigData.PET_ENHANCE_RECOMMENDED_PROP_ITEMID
+	local recommendEffect = ItemEffectData[recommendItemId]
+	local recommendParams = recommendEffect and recommendEffect.params
+	local recommendCost = recommendParams and recommendParams[1] or 0
+
+	if recommendCount > 0 and recommendCost > 0 then
+		ItemUtils.addItemInfoToRet(res, recommendItemId, recommendCount * recommendCost, Const.INV_BOUND_TYPE_BOUND)
+
+		resetData.recommendEnhancedCountToRollback = recommendCount
+	end
+
 	local resonanceInfo = petInfo.resonanceInfo
 
 	if resonanceInfo then
@@ -1593,6 +1639,34 @@ end
 
 function ItemUtils.isRobEgg(itemid)
 	return ItemData[itemid].type == ItemConst.ITEM_TYPE.EGG
+end
+
+function ItemUtils.canUseChip(chipId, slotType)
+	if not ToBool(chipId) or not ToBool(slotType) then
+		return false
+	end
+
+	if type(chipId) ~= "number" then
+		return false
+	end
+
+	if type(chipId) ~= type(slotType) then
+		return false
+	end
+
+	local cfg = RobEggChipData[chipId]
+
+	if not cfg then
+		return false
+	end
+
+	for _, sType in ipairs(cfg.slotType or {}) do
+		if sType == slotType then
+			return true
+		end
+	end
+
+	return false
 end
 
 function ItemUtils.needGenPropertyOnInit(itemId)
@@ -1717,6 +1791,10 @@ function ItemUtils.getItemPetExp(player, itemId)
 	local itemRes = DropUtils.getDropItemsCountTable(player, iedd.reward)
 
 	return itemRes and itemRes[ItemConst.ITEM_SPECIAL_EXP_PET] or 0
+end
+
+function ItemUtils.canUseHornInScene(sceneId)
+	return table.contains(SysConfigData.ENABLE_PLAY_HORN_SCENE, SceneUtils.getMainSceneId(sceneId))
 end
 
 function ItemUtils.isSocialItem(itemId)
@@ -1859,7 +1937,7 @@ function ItemUtils.getItemFinalNameStrByItemId(itemId)
 	return pg.getLocalizationText(itemCfg and itemCfg.itemName or "") or ""
 end
 
-function ItemUtils.getRobEggDropReward(player, cfg, hardLv)
+function ItemUtils.getRobEggDropReward(player, cfg, hardLv, params)
 	local function getRewardIdByHardLevel(tbl)
 		return tbl and tbl[hardLv]
 	end
@@ -1895,6 +1973,12 @@ function ItemUtils.getRobEggDropReward(player, cfg, hardLv)
 
 	getReward(cfg.rewardNumber, cfg.rewardGroup)
 	getReward(cfg.rewardNumber2, cfg.rewardGroup2)
+
+	if params and params.addTalentLootCount and params.addTalentLootCount > 0 then
+		getReward({
+			params.addTalentLootCount
+		}, cfg.rewardGroup)
+	end
 
 	local itemList = {}
 

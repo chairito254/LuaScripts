@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossMechanismIconComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossMechanismIconComp.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -19,7 +19,6 @@ function BossMechanismIconComp:ctor(owner)
 	self.rootWidget = nil
 	self.txtNum = nil
 	self.slider = nil
-	self.vxRefresh = nil
 end
 
 function BossMechanismIconComp:onBind(objectReference)
@@ -135,11 +134,10 @@ function BossMechanismIconComp:init(assetId, iconType, max)
 		self.txtNum = objectReference:GetRefValue("txtNum")
 		self.slider = objectReference:GetRefValue("sliderUSlider")
 
-		local temp = objectReference:GetRefValue("vXRefreshUContainer")
+		local refreshContainer = objectReference:GetRefValue("vXRefreshUContainer")
 
-		temp.gameObject:SetActiveEx(true)
+		refreshContainer.gameObject:SetActiveEx(true)
 
-		self.vxRefresh = temp.content:GetComponent("Animation")
 		self.iconInit = true
 
 		self:applyTypeVisibility()
@@ -167,7 +165,6 @@ function BossMechanismIconComp:destroy(clearData)
 	self.rootWidget = nil
 	self.txtNum = nil
 	self.slider = nil
-	self.vxRefresh = nil
 	self.lastNum = nil
 	self.iconInit = false
 
@@ -178,12 +175,12 @@ function BossMechanismIconComp:destroy(clearData)
 end
 
 function BossMechanismIconComp:showVX()
-	self.vxRefresh:Play()
+	self.rootWidget:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	self.rootWidget:TryChangePage("Stage", 1)
 end
 
 function BossMechanismIconComp:hideVX()
-	self.vxRefresh:Play()
+	self.rootWidget:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	self.rootWidget:TryChangePage("Stage", 0)
 end
 
@@ -199,7 +196,7 @@ function BossMechanismIconComp:setProgress(num, max)
 	end
 
 	if self.lastNum ~= nil and self.lastNum ~= num and num == 0 then
-		self.vxRefresh:Play()
+		self.rootWidget:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 	end
 
 	self.lastNum = num

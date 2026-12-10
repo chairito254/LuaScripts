@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\PetTrainingNewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\PetTrainingNewCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -24,10 +24,11 @@ local AddressDataConst = require("Const.AddressDataConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ClientConst = require("Const.ClientConst")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
 local PetTrainingNewCtrl = Class.LightClass("PetTrainingNewCtrl", UICtrl)
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local RogueUtils = require("Utils.RogueUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
@@ -129,26 +130,16 @@ PetTrainingNewCtrl.messages = {
 function PetTrainingNewCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 	pg.game.camera:setWorldCameraEnable(false, ClientConst.CameraDisableReason.Evolution)
-	self:loadNewSkillComp()
-	self:loadNewTrainCmp()
 
 	self.carryComponent = CarryComponent.new(self, self.view.carryUComponent)
-
-	if self.view.starUpUComponent:CheckURLLoaded() then
-		self.starUpComponent = StarUpComponent.new(self, self.view.starUpUComponent)
-	else
-		self.view.starUpUComponent:LoadDefaultUrlManually(function(content)
-			self.starUpComponent = StarUpComponent.new(self, self.view.starUpUComponent)
-		end)
-	end
-
 	self.CMP_ARRAY = {
-		[Const.PetCulPages.SKILL] = self.newSkillComponent,
-		[Const.PetCulPages.TALENT] = self.newTrainingComponent,
-		[Const.PetCulPages.CARRY] = self.carryComponent,
-		[Const.PetCulPages.STARUP] = self.starUpComponent
+		[Const.PetCulPages.CARRY] = self.carryComponent
 	}
-	self.SELECTED_CMP = {}
+	self.trainingTabContainers = {
+		[Const.PetCulPages.SKILL] = self.view.newSkillPanelUComponent,
+		[Const.PetCulPages.TALENT] = self.view.newTalentUComponent,
+		[Const.PetCulPages.STARUP] = self.view.starUpUComponent
+	}
 	self.oldUISceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE
 	self.newUISceneName = UISceneConst.PET_MANAGEMENT_TRAINING_SCENE2
 end
@@ -159,53 +150,99 @@ function PetTrainingNewCtrl:setPetModelActive(bool)
 	end
 end
 
-function PetTrainingNewCtrl:loadNewTrainCmp(callback)
-	local function registerNewTrainCmp(mCallback)
-		self.newTrainingComponent = NewTrainingComponent2.new(self, self.view.newTalentUComponent)
+function PetTrainingNewCtrl:cancelPendingTrainingTab()
+	local tab = self.trainingTabLoading
 
-		if mCallback then
-			mCallback()
-		end
+	if tab == nil then
+		return
 	end
 
-	if self.view.newTalentUComponent:CheckURLLoaded() then
-		registerNewTrainCmp(callback)
-	else
-		self.view.newTalentUComponent:LoadDefaultUrlManually(function(content)
-			registerNewTrainCmp(callback)
-		end)
-	end
+	self.trainingTabLoading = nil
+
+	UIContainerAsyncUtils.hide(self.trainingTabContainers[tab])
 end
 
-function PetTrainingNewCtrl:loadNewSkillComp(callback)
-	local function registerNewSkillComp(mCallback)
-		self.newSkillComponent = NewSkillComponent.new(self, self.view.newSkillPanelUComponent.content, {
-			imgPetUImage = self.view.imgPetUImage
-		})
+function PetTrainingNewCtrl:activateTrainingTab()
+	local tab, view = self.oldTab, self.view
 
-		if self.pendingCarryCertifyMsg then
+	if not view or view._destroyed or self:checkUIClosing() or self._visible == false then
+		return
+	end
+
+	if self.trainingTabLoading ~= tab then
+		self:cancelPendingTrainingTab()
+	end
+
+	local cmp = self:getCmpByTab(tab)
+
+	if cmp then
+		self:initializeSelectedTrainingTab(cmp)
+
+		return
+	end
+
+	local container = self.trainingTabContainers[tab]
+
+	if IsNil(container) or self.trainingTabLoading == tab then
+		return
+	end
+
+	self.trainingTabLoading = tab
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return self.view == view and not view._destroyed and not self:checkUIClosing() and self.oldTab == tab and self.trainingTabLoading == tab
+	end, function(content)
+		self.trainingTabLoading = nil
+
+		local cmp = self:createTrainingTab(tab, container, content)
+
+		self.CMP_ARRAY[tab] = cmp
+
+		self:initializeSelectedTrainingTab(cmp)
+
+		if tab == Const.PetCulPages.SKILL and self.pendingCarryCertifyMsg then
 			local msg = self.pendingCarryCertifyMsg
 
 			self.pendingCarryCertifyMsg = nil
 
 			self:refreshCoreCarryCertifySkillInfo(msg)
 		end
+	end, function()
+		self.trainingTabLoading = nil
+	end)
+end
 
-		if mCallback then
-			mCallback()
-		end
+function PetTrainingNewCtrl:createTrainingTab(tab, container, content)
+	if tab == Const.PetCulPages.SKILL then
+		self.newSkillComponent = NewSkillComponent.new(self, content, {
+			imgPetUImage = self.view.imgPetUImage
+		})
+
+		return self.newSkillComponent
+	elseif tab == Const.PetCulPages.TALENT then
+		self.newTrainingComponent = NewTrainingComponent2.new(self, container)
+
+		return self.newTrainingComponent
 	end
 
-	if self.view.newSkillPanelUComponent:CheckURLLoaded() then
-		registerNewSkillComp(callback)
-	else
-		self.view.newSkillPanelUComponent:LoadDefaultUrlManually(function(content)
-			registerNewSkillComp(callback)
-		end)
+	self.starUpComponent = StarUpComponent.new(self, container)
+
+	return self.starUpComponent
+end
+
+function PetTrainingNewCtrl:initializeSelectedTrainingTab(cmp)
+	cmp:init(self.openInfo)
+
+	if cmp.onSelected then
+		cmp:onSelected()
 	end
 end
 
 function PetTrainingNewCtrl:onDestroy()
+	self:cancelPendingTrainingTab()
+
+	self.pendingCarryCertifyMsg = nil
+
 	pg.global.navMgr:RemoveLuaBeforeDragBeginListener("PetTrainingNewCtrl")
 	pg.global.navMgr:RemoveLuaDragEndListener("PetTrainingNewCtrl")
 	pg.global.navMgr:RemoveLuaDragBeginListener("PetTrainingNewCtrl")
@@ -532,6 +569,10 @@ end
 function PetTrainingNewCtrl:onTabSelectChanged(uList)
 	local sData = uList.selectedItem
 
+	if self.oldTab == Const.PetCulPages.STARUP and sData.tab ~= self.oldTab and self.starUpComponent then
+		self.starUpComponent:cancelStarPreview()
+	end
+
 	self:refreshPetTitle()
 	self.view.root:TryChangePage("Tab", sData.tab)
 
@@ -544,16 +585,7 @@ function PetTrainingNewCtrl:onTabSelectChanged(uList)
 	self.oldTab = sData.tab
 
 	self:setSceneTabId()
-
-	local cmp = self:getCmpByTab(self.oldTab)
-
-	if cmp then
-		cmp:init(self.openInfo)
-	end
-
-	if cmp and cmp.onSelected then
-		cmp:onSelected()
-	end
+	self:activateTrainingTab()
 end
 
 function PetTrainingNewCtrl:initCurGamePad(uList)
@@ -561,17 +593,7 @@ function PetTrainingNewCtrl:initCurGamePad(uList)
 end
 
 function PetTrainingNewCtrl:getCmpByTab(tab)
-	local cmp = self.SELECTED_CMP[tab]
-
-	if cmp == nil then
-		cmp = self.CMP_ARRAY[tab]
-
-		cmp:init(self.openInfo)
-
-		self.SELECTED_CMP[tab] = cmp
-	end
-
-	return cmp
+	return self.CMP_ARRAY and self.CMP_ARRAY[tab]
 end
 
 function PetTrainingNewCtrl:onRenderTabPetItem(button, data, single)
@@ -672,16 +694,7 @@ function PetTrainingNewCtrl:selectPetTabView()
 	end
 
 	self:setSceneDisplayPet(self.petId)
-
-	local cmp = self:getCmpByTab(self.oldTab)
-
-	if cmp then
-		cmp:init(self.openInfo)
-	end
-
-	if cmp and cmp.onSelected then
-		cmp:onSelected()
-	end
+	self:activateTrainingTab()
 end
 
 function PetTrainingNewCtrl:getSelectPetListInfo(petIds)
@@ -699,11 +712,31 @@ function PetTrainingNewCtrl:getSelectPetListInfo(petIds)
 	return ret
 end
 
+function PetTrainingNewCtrl:getDisplayPetListInfo(petIds)
+	local ret = {}
+
+	for idx, petId in ipairs(petIds) do
+		local pet = pg.me:getPetInfo(petId)
+
+		if pet then
+			local petInfo = LuaUIUtils.generatePetInfo(pet)
+
+			petInfo.index = idx
+			petInfo.empty = false
+			ret[#ret + 1] = petInfo
+		end
+	end
+
+	return ret
+end
+
 function PetTrainingNewCtrl:initTabLeftPetInfo(info)
 	local dataList = {}
 
 	if not self.model.IS_PVP_FAIL_MODE then
-		if info.selectPetList then
+		if info.displayPetList then
+			dataList = self:getDisplayPetListInfo(info.displayPetList)
+		elseif info.selectPetList then
 			dataList = self:getSelectPetListInfo(info.selectPetList)
 		else
 			dataList = pg.global.ui.petManagement.model:getCurrentGroupInfo()
@@ -714,7 +747,9 @@ function PetTrainingNewCtrl:initTabLeftPetInfo(info)
 
 	local inCombat = pg.global.ui.petManagement.model:checkPetInCurGroup(self.petId)
 
-	if info.selectPetList then
+	if info.displayPetList then
+		inCombat = table.contains(info.displayPetList, self.petId)
+	elseif info.selectPetList then
 		inCombat = table.contains(info.selectPetList, self.petId)
 	end
 
@@ -724,6 +759,10 @@ function PetTrainingNewCtrl:initTabLeftPetInfo(info)
 		self.view.tabLeft:TryChangePage("TeamIn", 0)
 
 		self.singlePet = self.model:getSinglePetInfo(self.petId)
+
+		if info.displayPetList and not self.singlePet then
+			return
+		end
 
 		self:onRenderTabPetItem(self.view.petManage, self.singlePet, true)
 	end
@@ -849,8 +888,22 @@ function PetTrainingNewCtrl:event_ItemGenCountChange()
 	end
 end
 
+function PetTrainingNewCtrl:onShow()
+	if self.oldTab ~= nil and (not self:getCmpByTab(self.oldTab) or self.refreshStarTabOnShow) then
+		self.refreshStarTabOnShow = nil
+
+		self:activateTrainingTab()
+	end
+end
+
 function PetTrainingNewCtrl:onHide()
-	return
+	self:cancelPendingTrainingTab()
+
+	if self.oldTab == Const.PetCulPages.STARUP and self.starUpComponent then
+		self.starUpComponent:cancelStarPreview()
+
+		self.refreshStarTabOnShow = true
+	end
 end
 
 function PetTrainingNewCtrl:checkEvolveValid(petId)
@@ -919,7 +972,7 @@ end
 function PetTrainingNewCtrl:onPetCurAbilityChanged(info)
 	local petId = info.petId
 
-	if petId == self.petId then
+	if petId == self.petId and self.oldTab == Const.PetCulPages.SKILL and self.newSkillComponent then
 		self.newSkillComponent:refreshSkillList(self.petId)
 		self.newSkillComponent:refreshAllSkillsBtnState()
 		self.newSkillComponent:playRefreshAnim(info.index)
@@ -927,15 +980,19 @@ function PetTrainingNewCtrl:onPetCurAbilityChanged(info)
 end
 
 function PetTrainingNewCtrl:onPetSkillGlazeSuccess(msg)
-	if msg.petId == self.petId then
-		self.newSkillComponent:setFeature(self.petId)
-		self.newSkillComponent:refreshSkillList(self.petId)
-		self.newSkillComponent:refreshAllSkills(self.petId)
+	local cmp = self.newSkillComponent
+
+	if msg.petId == self.petId and self.oldTab == Const.PetCulPages.SKILL and cmp then
+		cmp:setFeature(self.petId)
+		cmp:refreshSkillList(self.petId)
+		cmp:refreshAllSkills(self.petId)
 
 		local retAbilityId = msg.retAbilityId
 
 		TimerManager.addTimer(0.01, function()
-			self.newSkillComponent:refreshSkillInfoByAbilityId(self.petId, retAbilityId)
+			if self._isOpen and self.oldTab == Const.PetCulPages.SKILL and self.petId == msg.petId and self.newSkillComponent == cmp then
+				cmp:refreshSkillInfoByAbilityId(self.petId, retAbilityId)
+			end
 		end)
 	end
 end

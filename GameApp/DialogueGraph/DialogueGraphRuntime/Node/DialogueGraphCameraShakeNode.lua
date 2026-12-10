@@ -1,10 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphCameraShakeNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphCameraShakeNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local NodeFunc = require("Const.DialogueGraphConst").NODE_FUNC_TYPE
 local DialogueGraphCameraShakeNode = DialogueGraphFlowNode.extend("DialogueGraphCameraShakeNode")
 
 function DialogueGraphCameraShakeNode.run(ctx)
+	if ctx:inputPort() == "stop" then
+		ctx:callCmd(NodeFunc.CAMERA_STOP_SHAKE, ctx:nodeId())
+
+		return
+	end
+
 	local shakeConfig = ctx:getField("cameraShakeItem", nil)
 
 	if shakeConfig == nil then

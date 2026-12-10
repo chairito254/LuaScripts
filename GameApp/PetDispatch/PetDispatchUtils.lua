@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetDispatch\\PetDispatchUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetDispatch\\PetDispatchUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PetDispatchUtils = {}
@@ -118,7 +118,7 @@ function PetDispatchUtils.calcRating(team, conditions)
 		end
 	end
 
-	if hit >= #conditions then
+	if hit >= 2 then
 		return "S"
 	end
 
@@ -226,7 +226,7 @@ function PetDispatchUtils.getDispatchProgress()
 	end
 
 	local activityData = pg.me and ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.PetDispatch)
-	local phaseData = activityData and EventDispatchData[activityData.eventPhase or 1]
+	local phaseData = activityData and EventDispatchData[activityData.activityBase.activityPhase or 1]
 	local allCnt = phaseData and phaseData.mapBlockDispatchTaskId and #phaseData.mapBlockDispatchTaskId or 0
 
 	return complete, allCnt
@@ -298,6 +298,9 @@ function PetDispatchUtils.listSelectablePets(clueId, filter, mode)
 
 	local clueConfig = PetDispatchUtils.getClueConfig(clueId)
 	local mapBlockId = clueConfig and clueConfig.mapBlockId
+	local activityData = pg.me and ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.PetDispatch)
+	local phaseData = activityData and EventDispatchData[activityData.activityBase.activityPhase or 1]
+	local restrictArea = phaseData and phaseData.areaPetSwitch == 1
 	local conditions = PetDispatchUtils.getExtraConditions(clueId) or {}
 	local pets = pg.me and pg.me.pets or {}
 	local ret = {}
@@ -309,21 +312,27 @@ function PetDispatchUtils.listSelectablePets(clueId, filter, mode)
 			local dispatching = (data.activityDispatching or 0) > 0
 			local outOfBlock = false
 
-			if mode == "follower" and mapBlockId then
+			if mode == "follower" and restrictArea and mapBlockId then
 				outOfBlock = not LuaUIUtils.checkPetIsInBlockId(data.petPrototypeId, mapBlockId)
 			end
 
 			local matchCount = 0
+			local matchAreaCondition = false
 
 			for _, cond in ipairs(conditions) do
 				if PetDispatchUtils.isPetMatchCondition(data, cond) then
 					matchCount = matchCount + 1
+
+					if cond.type == TriggerConst.PET_TRIGGER_TARGET_MB_DISPTACH then
+						matchAreaCondition = true
+					end
 				end
 			end
 
 			data.dispatching = dispatching
 			data.outOfBlock = outOfBlock
 			data.matchCount = matchCount
+			data.matchAreaCondition = matchAreaCondition
 			data.sortTier = PetDispatchUtils._petSortTier(data)
 			data.recommendCount = PetDispatchUtils.getRecommendCount(data)
 			ret[#ret + 1] = data
@@ -335,8 +344,16 @@ function PetDispatchUtils.listSelectablePets(clueId, filter, mode)
 			return a.sortTier > b.sortTier
 		end
 
+		if a.matchAreaCondition ~= b.matchAreaCondition then
+			return a.matchAreaCondition
+		end
+
 		if a.recommendCount ~= b.recommendCount then
 			return a.recommendCount > b.recommendCount
+		end
+
+		if a.cp ~= b.cp then
+			return a.cp > b.cp
 		end
 
 		return (a.id or 0) < (b.id or 0)

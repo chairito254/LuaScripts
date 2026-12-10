@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameDungeonInfo\\GameDungeonInfoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GameDungeonInfo\\GameDungeonInfoView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -34,6 +34,10 @@ function GameDungeonInfoView:findObjects()
 	self.rewardListUList = self.objectReference:GetRefValue("rewardListUList")
 	self.txtNameUSDFText = self.objectReference:GetRefValue("txtNameUSDFText")
 	self.elementTxtDetails = self.objectReference:GetRefValue("elementTxtDetails")
+	self.taskConditionUWidget = self.objectReference:GetRefValue("taskConditionUWidget")
+	self.taskConditionUList = self.objectReference:GetRefValue("taskConditionUList")
+	self.txtLcokUBaseText = self.objectReference:GetRefValue("txtLcokUBaseText")
+	self.textTipsUBaseText = self.objectReference:GetRefValue("textTipsUBaseText")
 	self.btnMatchUComponent = self.objectReference:GetRefValue("btnMatchUComponent")
 	self.txtDetailsUScrollRect = self.objectReference:GetRefValue("txtDetailsUScrollRect")
 	self.rewardTitleUSDFText = self.objectReference:GetRefValue("rewardTitleUSDFText")

@@ -1,7 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeFacilityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoHomeFacilityComponent.lua
 
 local Class = require("Core.Framework.Class")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local TopLogoConst = require("Const.TopLogoConst")
 local SysConfigData = require("Data.sys_config_data")
@@ -13,6 +13,7 @@ local Const = require("Common.Const.Const")
 local InteractData = require("Data.interact_data")
 local Time = require("Core.Common.Time")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientConst = require("Const.ClientConst")
 local HomelandFormulaData = require("Data.homeland_formula_data")
 local Utils = require("Common.Utils.Utils")
@@ -24,19 +25,22 @@ local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local NoticeDef = require("Common.NoticeDef")
 local TopLogoWorkHomeFacilityComponent = Class.LightClass("TopLogoWorkHomeFacilityComponent", TopLogoItemComponent)
 local DistanceState = {
+	Near = 0,
 	Far = 2,
-	Mid = 1,
-	Near = 0
+	Mid = 1
 }
 local WorkState = {
+	Normal = 0,
 	High = 3,
 	Low = 2,
-	Stop = 1,
-	Normal = 0
+	Stop = 1
 }
 
 function TopLogoWorkHomeFacilityComponent:ctor(refUContainer, topLogoItem)
 	TopLogoWorkHomeFacilityComponent.super.ctor(self, refUContainer, topLogoItem)
+
+	self.entity.topLogoLodTickInterval = 0.3
+
 	pg.game.topLogo.homeFacilityLimiter:register(self.entity.actorId, self)
 
 	self.ignoreCompVisibleCheck = true
@@ -79,7 +83,7 @@ function TopLogoWorkHomeFacilityComponent:findObjects()
 	function self.buffList.luaRenderItem(button, index, data)
 		button:TryChangePage("BuffType", data.buffType)
 
-		local icon = button.transform:Find("Icon"):GetComponent("UImage")
+		local icon = button:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 
 		icon.url = data.iconUrl
 	end
@@ -119,6 +123,9 @@ function TopLogoWorkHomeFacilityComponent:resetRender()
 	self.progressSpeedUpVisible = nil
 	self.curProgressOpId = nil
 	self.curLackOpId = nil
+
+	UIContainerAsyncUtils.hide(self.envContainerUContainer)
+
 	self.envContainerUContainer = nil
 	self.farUContainer = nil
 	self.tipsUContainer = nil
@@ -132,6 +139,9 @@ function TopLogoWorkHomeFacilityComponent:resetRender()
 	self.envWidget = nil
 	self.envWarnText = nil
 	self.curEnvContainerUrl = nil
+	self.envLoadingUrl = nil
+	self.envLoadingEntity, self.envLoadingRootContent = nil
+	self.envContent = nil
 	self.distanceState = nil
 
 	TopLogoWorkHomeFacilityComponent.super.resetRender(self)
@@ -195,22 +205,6 @@ function TopLogoWorkHomeFacilityComponent:checkHasWeatherDoingOper(operId)
 
 	if not HomeLandUtils.isWeatherAutoOperation(HomelandWeatherOperationData, weatherId, operId) or not HomeLandUtils.isFacilityOperationActive(facilityInfo, operId) then
 		return false
-	end
-
-	local relatedPets = space.facilityAllocationInfo[self.entity.ornamentId]
-
-	if relatedPets then
-		for _, petId in ipairs(relatedPets) do
-			local allocation = space.allocation[petId]
-
-			if allocation and allocation.manual and allocation.opId == Const.HOMELAND_FACILITY_OP_TYPE.MOVING then
-				local petInfo = space.pets[petId]
-
-				if petInfo and HomeLandUtils.innerGetPetWorkOperId(petInfo.templateId, facilityInfo) == operId then
-					return false
-				end
-			end
-		end
 	end
 
 	return true
@@ -292,7 +286,9 @@ end
 
 function TopLogoWorkHomeFacilityComponent:refreshElectricState()
 	if self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.ElectricLink then
-		self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_ELECTRIC)
+		if not self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_ELECTRIC) then
+			return
+		end
 
 		local linkInfo = self.entity:getHomeLinkInfo()
 
@@ -318,7 +314,9 @@ function TopLogoWorkHomeFacilityComponent:refreshElectricState()
 			end
 		end
 	elseif self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.Electric then
-		self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_ELECTRIC)
+		if not self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_ELECTRIC) then
+			return
+		end
 
 		local envFacilityInfo = self.entity:getEnvFacilityInfo()
 
@@ -347,7 +345,9 @@ function TopLogoWorkHomeFacilityComponent:refreshElectricState()
 end
 
 function TopLogoWorkHomeFacilityComponent:refreshHTempState()
-	self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_HEAT)
+	if not self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_HEAT) then
+		return
+	end
 
 	local envFacilityInfo = self.entity:getEnvFacilityInfo()
 
@@ -379,7 +379,9 @@ function TopLogoWorkHomeFacilityComponent:refreshHTempState()
 end
 
 function TopLogoWorkHomeFacilityComponent:refreshLTempState()
-	self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_COOL)
+	if not self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_COOL) then
+		return
+	end
 
 	local envFacilityInfo = self.entity:getEnvFacilityInfo()
 
@@ -411,7 +413,9 @@ function TopLogoWorkHomeFacilityComponent:refreshLTempState()
 end
 
 function TopLogoWorkHomeFacilityComponent:refreshLightState()
-	self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_LIGHT)
+	if not self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_LIGHT) then
+		return
+	end
 
 	local envFacilityInfo = self.entity:getEnvFacilityInfo()
 
@@ -439,19 +443,52 @@ function TopLogoWorkHomeFacilityComponent:refreshLightState()
 end
 
 function TopLogoWorkHomeFacilityComponent:setEnvContainerUrl(url)
-	if self.curEnvContainerUrl ~= url then
-		self.curEnvContainerUrl = url
-		self.envContainerUContainer.url = url
-		self.envWidget = self.envContainerUContainer.content:GetComponent("UComponent")
-
-		local objectReference = self.envWidget:GetComponent("ObjectReference")
-
-		if objectReference then
-			self.envWarnText = objectReference:GetRefValue("envWarnText")
-		else
-			self.envWarnText = nil
-		end
+	if not url or url == "" then
+		error("Facility environment URL is required")
 	end
+
+	local container, entity, root = self.envContainerUContainer, self.entity, self.refUContainer
+
+	if IsNil(container) or not entity or IsNil(root) or IsNil(self.widget) then
+		return false
+	end
+
+	if self.curEnvContainerUrl == url and NotNil(self.envWidget) and container.content == self.envContent then
+		return true
+	end
+
+	local rootContent = root.content
+
+	if self.envLoadingUrl == url and self.envLoadingEntity == entity and self.envLoadingRootContent == rootContent then
+		return false
+	end
+
+	self.curEnvContainerUrl, self.envLoadingUrl = url, url
+	self.envLoadingEntity, self.envLoadingRootContent = entity, rootContent
+	self.envWidget, self.envWarnText, self.envContent = nil
+
+	local facilityType = entity.homeFacilityType
+
+	UIContainerAsyncUtils.load(container, url, function()
+		return self.entity == entity and self.refUContainer == root and NotNil(root) and root.content == rootContent and self.envContainerUContainer == container and self.curEnvContainerUrl == url and entity.homeFacilityType == facilityType and NotNil(self.widget)
+	end, function(content)
+		self.envLoadingUrl = nil
+		self.envLoadingEntity, self.envLoadingRootContent = nil
+		self.envContent = content
+		self.envWidget = content:GetComponent("UComponent")
+
+		local refs = self.envWidget:GetComponent("ObjectReference")
+
+		self.envWarnText = refs and refs:GetRefValue("envWarnText") or nil
+
+		content.gameObject:SetActiveEx(true)
+		self:refreshEnvFacilityInfo()
+	end, function()
+		self.envLoadingUrl = nil
+		self.envLoadingEntity, self.envLoadingRootContent = nil
+	end)
+
+	return NotNil(self.envWidget)
 end
 
 function TopLogoWorkHomeFacilityComponent:tryShowOutputNum(facilityInfo)
@@ -1229,6 +1266,11 @@ function TopLogoWorkHomeFacilityComponent:m_refreshTplFacilityInfo()
 	if self:checkIsEnvFacility() then
 		self:refreshEnvFacilityInfo()
 	else
+		UIContainerAsyncUtils.hide(self.envContainerUContainer)
+
+		self.envLoadingUrl = nil
+		self.envLoadingEntity, self.envLoadingRootContent = nil
+
 		if self:refreshMutationPickupProgress() then
 			return
 		end
@@ -1488,8 +1530,6 @@ function TopLogoWorkHomeFacilityComponent:refreshEnvFacilityDetailInfos(facility
 			end
 		end
 	elseif self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.Electric then
-		self:setEnvContainerUrl(AddressDataConst.HOME_TOP_LOGO_ENV_ELECTRIC)
-
 		local envFacilityInfo = self.entity:getEnvFacilityInfo()
 
 		if envFacilityInfo and envFacilityInfo.envProduce > 0 then
@@ -1539,8 +1579,8 @@ function TopLogoWorkHomeFacilityComponent:refreshDetailInfos(facilityInfo)
 	if (self.workloadState ~= WorkState.Stop or self.envNotSatisfied) and Utils.checkNeedEnvRequire(facilityInfo) then
 		if (self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.ElectricReq or self.entity.homeFacilityType == Const.HOMELAND_FACILITY_TYPE.ElectricReqSwitch) and facilityInfo.envWorkRatio < 1 then
 			local requireInfo = {
-				isElectric = true,
 				tIndex = 0,
+				isElectric = true,
 				electricWorkRatio = facilityInfo.envWorkRatio
 			}
 
@@ -1553,8 +1593,8 @@ function TopLogoWorkHomeFacilityComponent:refreshDetailInfos(facilityInfo)
 		if self.lightWorkRatio and self.lightWorkRatio < 1 or self.tempWorkRatio and self.tempWorkRatio < 1 then
 			if lightRequire then
 				local requireInfo = {
-					isLight = true,
 					tIndex = 0,
+					isLight = true,
 					requireRate = lightRequire
 				}
 
@@ -1563,8 +1603,8 @@ function TopLogoWorkHomeFacilityComponent:refreshDetailInfos(facilityInfo)
 
 			if temperatureRequire then
 				local requireInfo = {
-					isTemperature = true,
 					tIndex = 0,
+					isTemperature = true,
 					requireRate = temperatureRequire
 				}
 

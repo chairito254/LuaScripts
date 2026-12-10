@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerHandheldComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PlayerHandheldComponent.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
 local Class = require("Core.Framework.Class")
@@ -955,6 +955,10 @@ end
 
 function PlayerHandheldComponent:playPointPreview(pointId, data, selectedByUser)
 	if pointId == AppearancePointEnum.FootPrint then
+		if not self.isActive then
+			return false
+		end
+
 		if data and data.isEmpty then
 			self:stopPeripheralPreviewAnimation()
 			self:setFootprintEffectVisible(false)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ActiveDungeon\\Component\\TeamMatchEntryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ActiveDungeon\\Component\\TeamMatchEntryComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -25,6 +25,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
 local BossRushUtils = require("Utils.BossRushUtils")
 local WorldRaceDungeonConst = require("Common.Const.WorldRaceDungeonConst")
+local RobEggSeasonUtils = require("Common.Utils.RobEggSeasonUtils")
 
 local function getChaosTicketConfig()
 	local ticketConfig = require("Common.Const.ItemConst").ROBEGG_TICKET_CHAOS
@@ -69,6 +70,14 @@ TeamMatchEntryComponent.messages = {
 	[MessageName.WORLD_RACE_SELECTED_BUFF_CHANGED] = {
 		"onWorldRacingPrepareChanged",
 		true
+	},
+	[MessageName.TEAM_LEADER_CHANGE] = {
+		"onTeamLeaderChanged",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
+		true
 	}
 }
 
@@ -78,6 +87,7 @@ function TeamMatchEntryComponent:findObjects(content, data)
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.btnInvite = objectReference:GetRefValue("btnInvite")
 	self.btnMatch = objectReference:GetRefValue("btnMatch")
+	self.matchRayBoxRectTransform = objectReference:GetRefValue("matchRayBoxRectTransform")
 	self.btnCancel = objectReference:GetRefValue("btnCancel")
 	self.countDown = objectReference:GetRefValue("countDown")
 	self.teamInviteUWidget = objectReference:GetRefValue("teamInviteUWidget")
@@ -183,6 +193,26 @@ function TeamMatchEntryComponent:onCtor(info)
 	self:updateDungeonMatchInfo(info.dungeonId, hardLv)
 
 	self.showCheck = 0
+	self.matchInteractable = true
+end
+
+function TeamMatchEntryComponent:onTeamLeaderChanged()
+	if self.dungeonType == Const.CUR_DUNGEON_TYPE.Dungeon then
+		if pg.me:isTeamLeader() then
+			pg.me:serverMsg("RPC_CS_CheckTeamMemberCondition", self.initialDungeonId, 0)
+		else
+			self:refreshMatchTipsState()
+		end
+	end
+end
+
+function TeamMatchEntryComponent:onTeammateCheck(result)
+	if self.matchInteractable then
+		self.teammateLocked = not result
+
+		self:refreshMatchTipsState()
+		self.btnMatch:TryChangePage("button", result and 0 or 4)
+	end
 end
 
 function TeamMatchEntryComponent:updateDungeonMatchInfo(dungeonId, hardLv, forceUpdate)
@@ -229,6 +259,112 @@ function TeamMatchEntryComponent:initView()
 	self:setBtnName(self.btnInvite, "FAST_TEAM_INVITE")
 	self:addListener()
 	self:refreshView()
+	self:startSeasonEntryTimer()
+end
+
+function TeamMatchEntryComponent:isRobEggSeasonEntryClosed()
+	return (self.dungeonId == Const.ROB_EGG_SCENE_ID or self.dungeonId == Const.ROB_EGG_SCENE_CLIP_ID) and RobEggSeasonUtils.isEntryClosed()
+end
+
+function TeamMatchEntryComponent:isCancelPrepareAction()
+	return self:isNeedPreEquipTeamRoomState() and not pg.me:isTeamLeader() and pg.me:isUidPrepare(pg.me.uid)
+end
+
+function TeamMatchEntryComponent:getRobEggSeasonEntryClosedText()
+	if self:isRobEggSeasonEntryClosed() then
+		return RobEggSeasonUtils.getEntryClosedText()
+	end
+end
+
+function TeamMatchEntryComponent:checkRobEggSeasonEntry()
+	if not self:isRobEggSeasonEntryClosed() then
+		return true
+	end
+
+	local tip
+
+	if self.teammateLocked then
+		tip = pg.getGameString("TEMPLE_TEAMMATE_LOCKED_TIPS")
+	elseif self:isTeamMemberCountOverflow() then
+		tip = pg.getGameString("NUMBER_NOT_READY")
+	else
+		local disabledTip, seasonClosed = self:getDungeonDisableTip()
+
+		tip = disabledTip or self:getRobEggSeasonEntryClosedText()
+
+		if seasonClosed and self.isTeamRoomCtrl then
+			local season = RobEggSeasonUtils.getCurrentSeasonInfo()
+
+			if season and season.closeTime and season.closeTime > 0 then
+				tip = pg.getFormatText(pg.getGameString("GRAB_EGG_SEASON_TEAM_ENTRY_CLOSED_TOAST"), math.ceil(season.closeTime / 60))
+			end
+		end
+	end
+
+	pg.global.showBubbleMessageRaw(tip, 3)
+	self:refreshSeasonEntryState()
+
+	return false
+end
+
+function TeamMatchEntryComponent:refreshSeasonEntryState()
+	if self.isTeamRoomCtrl then
+		self:refreshTeamRoomFrameMatchState()
+	else
+		self:refreshMatchModeState(self:getTeamMatchingInfo())
+	end
+end
+
+function TeamMatchEntryComponent:startSeasonEntryTimer()
+	if self.seasonEntryTimer then
+		return
+	end
+
+	if not self.isTeamRoomCtrl and self.dungeonType ~= Const.CUR_DUNGEON_TYPE.Egg then
+		return
+	end
+
+	self.lastSeasonEntryClosedText = nil
+	self.seasonEntryTimer = self:startTimer(function()
+		if not self:checkUIShow() then
+			return
+		end
+
+		local entryClosedText = self:getRobEggSeasonEntryClosedText()
+
+		if self.lastSeasonEntryClosedText ~= entryClosedText then
+			self.lastSeasonEntryClosedText = entryClosedText
+
+			self:refreshSeasonEntryState()
+		end
+	end, 1, true)
+end
+
+function TeamMatchEntryComponent:onShow()
+	self:startSeasonEntryTimer()
+	self:onRobEggSeasonChanged()
+end
+
+function TeamMatchEntryComponent:onRobEggSeasonChanged()
+	if not self:checkUIShow() then
+		return
+	end
+
+	if self.dungeonId ~= Const.ROB_EGG_SCENE_ID and self.dungeonId ~= Const.ROB_EGG_SCENE_CLIP_ID then
+		return
+	end
+
+	self.lastSeasonEntryClosedText = self:getRobEggSeasonEntryClosedText()
+
+	self:refreshSeasonEntryState()
+end
+
+function TeamMatchEntryComponent:onHide()
+	if self.seasonEntryTimer then
+		self:killTimer(self.seasonEntryTimer)
+
+		self.seasonEntryTimer = nil
+	end
 end
 
 function TeamMatchEntryComponent:setBtnName(button, name)
@@ -361,14 +497,16 @@ function TeamMatchEntryComponent:refreshMatchModeState(inTeamMatching, canOperat
 	inTeamMatching = inTeamMatching == true
 	canOperate = canOperate ~= false
 
+	local seasonTipClickable
+
 	if canStart == nil then
-		canStart = self:canMatchEntryStart(inTeamMatching)
+		canStart, seasonTipClickable = self:canMatchEntryStart(inTeamMatching)
 	end
 
 	self.rootUComponent:TryChangePage("MatchLock", inTeamMatching and 1 or 0)
 	self.rootUComponent:TryChangePage("MatchState", inTeamMatching and 1 or 0)
 	self:refreshWorldRacingEntry()
-	self:refreshMatchButtonState(canStart)
+	self:refreshMatchButtonState(canStart, seasonTipClickable)
 	self:refreshMatchTypeButtons(inTeamMatching, canOperate)
 	self:refreshMatchTipsState()
 end
@@ -647,23 +785,31 @@ function TeamMatchEntryComponent:canMatchEntryStart(inTeamMatching)
 		return false
 	end
 
+	local canStart
+
 	if self:isNeedPreEquipTeamRoomState() then
-		if not self.dungeonConfig then
-			return false
-		end
-
-		if pg.me:isTeamLeader() then
-			return pg.me:isAllPrepare()
-		end
-
-		return true
+		canStart = self.dungeonConfig ~= nil and (not pg.me:isTeamLeader() or pg.me:isAllPrepare())
+	elseif self:isCreateTeamState() then
+		return not self:isRobEggSeasonEntryClosed()
+	else
+		canStart = not self.teammateLocked and self.dungeonConfig ~= nil and (not pg.me:isInTeam() or pg.me:isTeamLeader())
 	end
 
-	if self:isCreateTeamState() then
-		return true
+	if canStart and self:isRobEggSeasonEntryClosed() and not self:isCancelPrepareAction() then
+		if self.isTeamRoomCtrl and not self.teammateLocked then
+			local _, seasonClosed = self:getDungeonDisableTip()
+
+			return false, seasonClosed
+		end
+
+		return false
 	end
 
-	return self.dungeonConfig ~= nil and (not pg.me:isInTeam() or pg.me:isTeamLeader())
+	return canStart
+end
+
+function TeamMatchEntryComponent:isSinglePlayerDungeon()
+	return self.dungeonConfig ~= nil and self.dungeonConfig.playerNumMax == 1
 end
 
 function TeamMatchEntryComponent:getRobEggPvpWarehouseBlockState()
@@ -683,11 +829,7 @@ function TeamMatchEntryComponent:getRobEggPvpWarehouseBlockState()
 	return isReadyOrStartAction and warehouseSpaceInsufficient, bagCheckInfo
 end
 
-function TeamMatchEntryComponent:isSinglePlayerDungeon()
-	return self.dungeonConfig ~= nil and self.dungeonConfig.playerNumMax == 1
-end
-
-function TeamMatchEntryComponent:refreshMatchButtonState(canStart)
+function TeamMatchEntryComponent:refreshMatchButtonState(canStart, seasonTipClickable)
 	canStart = canStart == true
 
 	local warehouseBlocked = self:getRobEggPvpWarehouseBlockState()
@@ -697,19 +839,21 @@ function TeamMatchEntryComponent:refreshMatchButtonState(canStart)
 
 	self:refreshMatchEnterBtnName()
 
-	self.btnMatch.interactable = canStart
-	self.btnMatch.visualInteractable = visualInteractable
+	local button = self.btnMatch
 
-	self.btnMatch:TryChangePage("button", visualInteractable and 0 or 4)
+	button.interactable = canStart or seasonTipClickable == true
+	button.visualInteractable = visualInteractable
+
+	button:TryChangePage("button", visualInteractable and 0 or 4)
 	self.rootUComponent:TryChangePage("Colour", visualInteractable and 0 or 1)
 
-	if warehouseBlocked then
+	if button.interactable and not visualInteractable then
 		TimerManager.addNextFrameCb(function()
-			if not NotNil(self.btnMatch) then
+			if not NotNil(button) or self.btnMatch ~= button or not button.interactable or button.visualInteractable then
 				return
 			end
 
-			local rayBox = self.btnMatch.transform:Find("RayBox")
+			local rayBox = self.matchRayBoxRectTransform
 
 			if NotNil(rayBox) then
 				rayBox.gameObject:SetActiveEx(true)
@@ -759,7 +903,18 @@ function TeamMatchEntryComponent:getDungeonDisableTip()
 		end
 	end
 
-	return nil
+	local seasonEntryClosedText = self:getRobEggSeasonEntryClosedText()
+	local grabEggModel = pg.global.ui.grabEggsMode and pg.global.ui.grabEggsMode.model
+
+	if seasonEntryClosedText and grabEggModel then
+		local canEnter, result = grabEggModel:checkRobEggCanEnter(self.dungeonId, self.hardLv)
+
+		if not canEnter then
+			return grabEggModel:getLockTipFinalText(result, self.dungeonId)
+		end
+	end
+
+	return seasonEntryClosedText, seasonEntryClosedText ~= nil
 end
 
 function TeamMatchEntryComponent:refreshMatchTipsState()
@@ -788,6 +943,11 @@ function TeamMatchEntryComponent:refreshMatchTipsState()
 		end
 	end
 
+	if pg.me:isTeamLeader() and self.teammateLocked then
+		tip = pg.getGameString("TEMPLE_TEAMMATE_LOCKED_TIPS")
+		isWarn = true
+	end
+
 	local showTip = tip ~= nil and tip ~= "" and not self:isTeamMatchingState()
 
 	self.txtTips.gameObject:SetActiveEx(showTip)
@@ -795,6 +955,8 @@ function TeamMatchEntryComponent:refreshMatchTipsState()
 
 	if showTip and isWarn then
 		self.rootUComponent:TryChangePage("Colour", 1)
+	else
+		self.rootUComponent:TryChangePage("Colour", 0)
 	end
 end
 
@@ -854,6 +1016,10 @@ function TeamMatchEntryComponent:handleNeedPreEquipTeamRoomClick()
 			return true
 		end
 
+		if not self:checkRobEggSeasonEntry() then
+			return true
+		end
+
 		pg.me:prepareTeamDungeon()
 	end
 
@@ -868,6 +1034,10 @@ function TeamMatchEntryComponent:startPlay()
 			return
 		end
 
+		if not self:checkRobEggSeasonEntry() then
+			return
+		end
+
 		pg.me:applyTeamDungeon(self.dungeonId, self.hardLv)
 	end
 end
@@ -878,6 +1048,10 @@ function TeamMatchEntryComponent:startEggMatch(matchType)
 	if not state then
 		pg.global.showBubbleMessageRaw(reason, 3)
 
+		return
+	end
+
+	if not self:checkRobEggSeasonEntry() then
 		return
 	end
 
@@ -901,6 +1075,10 @@ function TeamMatchEntryComponent:startNormalMatch(matchType)
 
 			return
 		end
+	end
+
+	if not self:checkRobEggSeasonEntry() then
+		return
 	end
 
 	pg.me:startMatch(self.dungeonId, self.hardLv, matchType)
@@ -971,6 +1149,10 @@ function TeamMatchEntryComponent:onStartClick(singlePlayerConfirmed)
 	if pg.me:isInTeam() and lume.getMapLen(pg.me.teamInfo.playerInDungeon) > 0 then
 		pg.global.ui.tips:showTextTip(pg.getGameString("TEAM_ERROR_HAS_PLAYER_IN_DUNGEON"))
 
+		return
+	end
+
+	if not self:checkRobEggSeasonEntry() then
 		return
 	end
 
@@ -1174,7 +1356,11 @@ function TeamMatchEntryComponent:onTeamRoomFrameStartClick(interceptConfirmed)
 		return
 	end
 
-	local isCancelPrepare = self:isNeedPreEquipTeamRoomState() and not pg.me:isTeamLeader() and pg.me:isUidPrepare(pg.me.uid)
+	local isCancelPrepare = self:isCancelPrepareAction()
+
+	if self.isTeamRoomCtrl and not isCancelPrepare and (self:getTeamMatchingInfo() or not self:checkRobEggSeasonEntry()) then
+		return
+	end
 
 	if not interceptConfirmed and not isCancelPrepare then
 		self:runWithTeamRoomInterceptConfirm(pg.me:isTeamLeader(), function()
@@ -1251,6 +1437,7 @@ end
 
 function TeamMatchEntryComponent:refreshMatchEntryInteractable(interactable)
 	interactable = interactable == true
+	self.matchInteractable = interactable
 
 	if self.gameObject.activeSelf == interactable then
 		return

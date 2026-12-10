@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Model.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\AppearanceV2Model.lua
 
 local Time = require("Core.Common.Time")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -42,8 +42,8 @@ local PET_ACCESSORY_BONE_ROOT = "_BoneRoot"
 local APPEARANCE_TYPE_PERIPHERAL = 5
 
 AppearanceV2Model.PET_ACCESSORY_ADJUST_MODE = {
-	SIMPLE = 1,
-	ADVANCED = 2
+	ADVANCED = 2,
+	SIMPLE = 1
 }
 
 local function clampToRange(value, rangeA, rangeB)
@@ -58,11 +58,11 @@ local function isPlayerOwnAppearanceItem(itemId)
 end
 
 AppearanceV2Model.RIGHT_INFO_CMP_STATE_PAGE_INDEX = {
+	Normal = 0,
 	Colorful = 4,
 	Preset = 3,
 	Detail = 2,
-	Edit = 1,
-	Normal = 0
+	Edit = 1
 }
 
 function AppearanceV2Model:getCurrencyData(itemIdList)
@@ -82,34 +82,34 @@ function AppearanceV2Model:getTitleTabList()
 	local res = {}
 
 	table.insert(res, {
-		controller = 0,
 		text = "ROLE",
 		tIndex = 0,
-		componentName = "player"
+		componentName = "player",
+		controller = 0
 	})
 
 	local defaultPetId = pg.me:getAvatarFirstOrDefaultPetId()
 
 	if not string.isNilOrEmpty(defaultPetId) then
 		table.insert(res, {
-			controller = 1,
 			text = "PET",
 			tIndex = 1,
-			componentName = "pet"
+			componentName = "pet",
+			controller = 1
 		})
 	end
 
 	table.insert(res, {
-		controller = 2,
 		text = "DESIGN",
 		tIndex = 1,
-		componentName = "workShopHome"
+		componentName = "workShopHome",
+		controller = 2
 	})
 	table.insert(res, {
-		controller = 3,
 		text = "PHOTO_STUDIO",
 		tIndex = 2,
-		componentName = "photoStudioEdit"
+		componentName = "photoStudioEdit",
+		controller = 3
 	})
 
 	return res
@@ -843,25 +843,25 @@ AppearanceV2Model.Operation = {
 			displayName = 55295756,
 			subOps = {
 				{
-					maxValue = 200,
-					opName = 1,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 59381762,
-					minValue = -200
+					tIndex = 0,
+					opName = 1,
+					maxValue = 200
 				},
 				{
-					maxValue = 200,
-					opName = 2,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 56026640,
-					minValue = -200
+					tIndex = 0,
+					opName = 2,
+					maxValue = 200
 				},
 				{
-					maxValue = 200,
-					opName = 3,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 47151758,
-					minValue = -200
+					tIndex = 0,
+					opName = 3,
+					maxValue = 200
 				}
 			}
 		},
@@ -869,25 +869,25 @@ AppearanceV2Model.Operation = {
 			displayName = 41352984,
 			subOps = {
 				{
-					maxValue = 200,
-					opName = 5,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 57605298,
-					minValue = -200
+					tIndex = 0,
+					opName = 5,
+					maxValue = 200
 				},
 				{
-					maxValue = 200,
-					opName = 6,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 35417729,
-					minValue = -200
+					tIndex = 0,
+					opName = 6,
+					maxValue = 200
 				},
 				{
-					maxValue = 200,
-					opName = 7,
-					tIndex = 0,
+					minValue = -200,
 					displayName = 41352984,
-					minValue = -200
+					tIndex = 0,
+					opName = 7,
+					maxValue = 200
 				}
 			}
 		},
@@ -895,11 +895,11 @@ AppearanceV2Model.Operation = {
 			displayName = 65641329,
 			subOps = {
 				{
-					maxValue = 0.1,
-					opName = 8,
-					tIndex = 0,
+					minValue = 5,
 					displayName = 65641329,
-					minValue = 5
+					tIndex = 0,
+					opName = 8,
+					maxValue = 0.1
 				}
 			}
 		}
@@ -951,9 +951,9 @@ function AppearanceV2Model:buildPetAccessoryPointList()
 	local sourceList = AppearanceJewelryPointData[self.adjustPetProId]
 	local pointList = {
 		{
-			isDefault = true,
+			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT",
 			index = 1,
-			name = "APPEARANCE_PET_ACCESSORY_DEFAULT_POINT"
+			isDefault = true
 		}
 	}
 
@@ -2167,6 +2167,52 @@ function AppearanceV2Model:adjustTransform()
 	return true
 end
 
+function AppearanceV2Model:getPetJewelrySlotFallback(accessoryId)
+	local jewelryInfo = pg.me and pg.me.petJewelryInfos and pg.me.petJewelryInfos[self.adjustPetCurId]
+
+	if not jewelryInfo or accessoryId == nil then
+		return nil
+	end
+
+	local function matchMap(map)
+		if not map then
+			return nil
+		end
+
+		local function take(slot, id)
+			if id ~= accessoryId and tonumber(id) ~= tonumber(accessoryId) then
+				return nil
+			end
+
+			return jewelryInfo[slot]
+		end
+
+		if map.items then
+			for slot, id in map:items() do
+				local slotInfo = take(slot, id)
+
+				if slotInfo then
+					return slotInfo
+				end
+			end
+
+			return nil
+		end
+
+		for slot, id in pairs(map) do
+			local slotInfo = take(slot, id)
+
+			if slotInfo then
+				return slotInfo
+			end
+		end
+
+		return nil
+	end
+
+	return matchMap(jewelryInfo.customPresets) or matchMap(jewelryInfo.customPet)
+end
+
 function AppearanceV2Model:getServerCacheAccessInfo(data, sliderInfo, defaultAttachInfo)
 	if not data then
 		return nil
@@ -2190,7 +2236,8 @@ function AppearanceV2Model:getServerCacheAccessInfo(data, sliderInfo, defaultAtt
 	end
 
 	local attachInfo
-	local ossInfo = PetJewelryOssCache.getSavedTransform(self.adjustPetCurId, data.accessoryId, nil)
+	local slotInfo = self:getPetJewelrySlotFallback(data.accessoryId)
+	local ossInfo = PetJewelryOssCache.getSavedTransform(self.adjustPetCurId, data.accessoryId, slotInfo)
 
 	if ossInfo then
 		attachInfo = inner(ossInfo, data.instanceId)
@@ -2294,7 +2341,8 @@ function AppearanceV2Model:initOperationData(sliderInfo)
 	self.cacheBoneLocal = AvatarUtils.capturePetAttachBoneLocal(modelView, instanceId, attachBone, self.operationDATAS.resId)
 
 	if not self:tryRestoreCommittedOperation() and self:hasPetAccessorySimpleMode() then
-		local savedTransform = PetJewelryOssCache.getSavedTransform(self.adjustPetCurId, selectAccessData.accessoryId, nil)
+		local slotInfo = self:getPetJewelrySlotFallback(selectAccessData.accessoryId)
+		local savedTransform = PetJewelryOssCache.getSavedTransform(self.adjustPetCurId, selectAccessData.accessoryId, slotInfo)
 		local preferredPointIndex = savedTransform and savedTransform.simplePointIndex
 
 		if savedTransform == nil then

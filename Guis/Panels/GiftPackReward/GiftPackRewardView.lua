@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GiftPackReward\\GiftPackRewardView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GiftPackReward\\GiftPackRewardView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GiftPackRewardView")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,8 @@ local UIView = require("Guis.UIView")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientCashShopUtils = require("Utils.ClientCashShopUtils")
+local ShopMallCommodityData = require("Data.shopmall_commodity_data")
+local ShopmallGiftData = require("Data.shopmall_gift_data")
 local GiftPackRewardView = Class.LightClass("GiftPackRewardView", UIView)
 
 function GiftPackRewardView:findObjects()
@@ -34,6 +36,27 @@ function GiftPackRewardView:findObjects()
 end
 
 function GiftPackRewardView:refreshDiscountCoupon(commodityId, couponContext)
+	local commodityData = ShopMallCommodityData[commodityId]
+	local giftData = commodityData and ShopmallGiftData[commodityData.itemId]
+
+	if giftData and giftData.giftPackType == 4 then
+		self.discountCoupon = nil
+
+		self.root:TryChangePage("Discount", 0)
+
+		if self.discountUContent then
+			self.discountUContent:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
+		end
+
+		local productInfo = ClientCashShopUtils.refreshDirectGiftPackMoney(self.moneyUButton, commodityData.itemId)
+
+		self.btnBuyUButton.interactable = productInfo ~= nil
+
+		return
+	end
+
+	self.btnBuyUButton.interactable = true
+
 	local coupon = self.discountUContent and ClientCashShopUtils.refreshDiscountCoupon(self.discountUContent, commodityId, function(selectedCoupon)
 		self:onDiscountCouponChanged(commodityId, selectedCoupon)
 	end, couponContext)

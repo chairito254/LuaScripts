@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\BoxPetComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\BoxPetComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local NoticeDef = require("Common.NoticeDef")
@@ -13,6 +13,8 @@ local AbilityConst = require("Common.Const.AbilityConst")
 local lume = require("Core.Common.lume")
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
+local PetSlotAsyncUtils = require("Utils.PetSlotAsyncUtils")
 local PetConfigData = require("Data.pet_config_data")
 local PetData = require("Data.pet_data")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -35,14 +37,6 @@ local BUTTON_PAGE_SELECTED = 5
 local DRAG_STATE_NORMAL = 0
 local DRAG_STATE_DRAGGING = 1
 local DRAG_STATE_SOURCE = 2
-local PET_HEAD_NORMAL_ANCHORED_Y = 224
-local PET_HEAD_ADDON_SIZE = 256
-local PET_HEAD_ANIMATION_SCALE_RESET_PATHS = {
-	"Normal",
-	"Normal/Mask/Icon",
-	"Normal/Bgselect01",
-	"Normal/Bgselect02"
-}
 
 function BoxPetComponent:findObjects()
 	self.petInfos = {}
@@ -54,9 +48,11 @@ function BoxPetComponent:findObjects()
 	self.boxPetNewListContainers = {}
 	self.normalSlotBackgrounds = {}
 
+	local slotReferences = self.view.midPanelUComponent:GetComponent("ObjectReference")
+
 	for i = 0, 23 do
-		self.boxPetNewListContainers[i] = self.view.boxPetNewList.transform:GetChild(i).transform:GetComponent("UContainer")
-		self.normalSlotBackgrounds[i] = self.boxPetNewListContainers[i].transform:Find("LoadingSlotBackground")
+		self.boxPetNewListContainers[i] = slotReferences:GetRefValue("slot" .. i .. "UContainer")
+		self.normalSlotBackgrounds[i] = self.view.objectReference:GetRefValue("slot" .. i .. "BackgroundRectTransform")
 	end
 
 	self._showingNormalList = true
@@ -608,6 +604,10 @@ function BoxPetComponent:storePetHeadTemporaryStorage(button, data, reason)
 		return false
 	end
 
+	if self.temporaryStorageButton then
+		self:finishPetHeadTemporaryStorage()
+	end
+
 	self.temporaryStorageButton = button
 	self.temporaryStorageButtonNavForceNonInteractable = button.navForceNonInteractable
 	self.temporaryStorageContainer = container
@@ -749,7 +749,11 @@ function BoxPetComponent:getBoxPetButtonBySlot(slot)
 
 	local container = self.boxPetNewListContainers[slot]
 
-	return container and container.content and container.content:GetComponent("UButton") or nil
+	if IsNil(container) or IsNil(container.content) then
+		return nil
+	end
+
+	return container.content:GetComponent("UButton")
 end
 
 function BoxPetComponent:tryRestoreBoxSwitchFocusSlotNow(slot)
@@ -787,7 +791,27 @@ function BoxPetComponent:tryRestoreBoxDragFocusSlotNow(slot)
 end
 
 function BoxPetComponent:restoreBoxNavFocusSlot(slot, navConfirm, allowDragging)
-	self.ctrl:startFrameTimer(function()
+	local ctrl, view, boxId = self.ctrl, self.view, self.model:getSelectBoxId()
+	local container = self.boxPetNewListContainers[slot]
+
+	if NotNil(container) and IsNil(self:getBoxPetButtonBySlot(slot)) then
+		self.pendingNormalSlotFocus = {
+			slot = slot,
+			boxId = boxId,
+			navConfirm = navConfirm,
+			allowDragging = allowDragging
+		}
+
+		return
+	end
+
+	self.pendingNormalSlotFocus = nil
+
+	ctrl:startFrameTimer(function()
+		if self.ctrl ~= ctrl or self.view ~= view or ctrl:checkUIClosing() or ctrl.inFilterMode or self.model:getSelectBoxId() ~= boxId then
+			return
+		end
+
 		local navMgr = pg.global.navMgr
 		local isDragging = navMgr and navMgr.IsDragging
 
@@ -937,95 +961,100 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual, patchUnchangedSlots
 		normalListLastIndex = #self.boxPetNewListContainers
 	end
 
-	local focusSlotRebuilt = false
-	local defaultFocusSlot = self.ctrl._initGamepadFocusSlot or 0
+	local ctrl, view = self.ctrl, self.view
+
+	if ctrl.inFilterMode or self.pendingNormalSlotFocus and self.pendingNormalSlotFocus.boxId ~= selectBoxId then
+		self.pendingNormalSlotFocus = nil
+	end
+
+	if ctrl.inFilterMode or self.pendingNormalSlotSelect and self.pendingNormalSlotSelect.boxId ~= selectBoxId then
+		self.pendingNormalSlotSelect = nil
+	end
+
+	if ctrl.inFilterMode then
+		PetSlotAsyncUtils.cancel(self.boxPetNewListContainers)
+	end
+
+	self.normalListBtnCaches = {}
+	self.normalSlotRows = extraPetInfo
+
+	local issuing = true
+
+	local function isCurrent()
+		return self.ctrl == ctrl and self.view == view and not ctrl:checkUIClosing() and not ctrl:shouldHoldRecycleRefresh() and not ctrl.inFilterMode and self.normalSlotRows == extraPetInfo and self.model:getSelectBoxId() == selectBoxId
+	end
+
+	local defaultFocusSlot = ctrl._initGamepadFocusSlot or 0
 
 	for i = 0, normalListLastIndex do
 		local data = extraPetInfo[i + 1]
 		local container = self.boxPetNewListContainers[i]
 		local newUrl = (not data or data.isEmpty) and AddressDataConst.PET_EMPTY_SLOT or AddressDataConst.PET_NORMAL_SLOT
-
-		if self._navMoveFocusPending and i == self._navFocusSlot and container.url ~= newUrl then
-			focusSlotRebuilt = true
-		end
+		local changed = container.url ~= newUrl
+		local restoreMoveFocus = changed and self._navMoveFocusPending and i == self._navFocusSlot
+		local restoreSwitchFocus = changed and i == self._navSwitchBoxFocusSlot
 
 		if self.temporaryStorageContainer == container then
 			self:setTemporaryStorageButtonNavDisabled(newUrl ~= self.temporaryStorageUrl)
 		end
 
-		local switchFocusSlotRebuilt = self._navSwitchBoxFocusSlot ~= nil and i == self._navSwitchBoxFocusSlot and container.url ~= newUrl
-
-		if pg.global.navMgr and (switchFocusSlotRebuilt or self._navMoveFocusPending and not pg.global.navMgr.IsDragging) then
+		if pg.global.navMgr and (restoreSwitchFocus or self._navMoveFocusPending and not pg.global.navMgr.IsDragging) then
 			pg.global.navMgr:ClearFocus()
 		end
 
-		local slotUrlChanged = self:assignPetSlotUrlIfChanged(container, newUrl)
-		local background = self.normalSlotBackgrounds[i]
+		PetSlotAsyncUtils.load(container, newUrl, isCurrent, function(content)
+			local background = self.normalSlotBackgrounds[i]
 
-		if NotNil(background) then
-			background.gameObject:SetActiveEx(false)
-		end
-
-		if data then
-			local uBtn = container.content:GetComponent("UButton")
-
-			if data.id then
-				self.normalListBtnCaches[data.id] = uBtn
+			if NotNil(background) then
+				background.gameObject:SetActiveEx(false)
 			end
 
-			self:setBoxPetListData(uBtn, i, data, isManual, patchUnchangedSlots)
+			local button = content:GetComponent("UButton")
+			local row = extraPetInfo[i + 1]
 
-			if (slotUrlChanged or reloadHeldHeadIcons) and data.isEmpty ~= true and data.id ~= nil then
-				self:reloadBagSlotHeadIcon(uBtn, data)
-
-				local slotIndex = i
-				local petId = data.id
-
-				self:startFrameTimer(function()
-					local containerNow = self.boxPetNewListContainers and self.boxPetNewListContainers[slotIndex]
-					local buttonNow = containerNow and containerNow.content and containerNow.content:GetComponent("UButton")
-					local current = buttonNow and buttonNow.dataFromUList
-
-					if not current or current.id ~= petId or current.isEmpty == true then
-						return
-					end
-
-					self:reloadBagSlotHeadIcon(buttonNow, current)
-				end, 1)
+			if row then
+				self:renderNormalSlot(button, i, row, isManual, patchUnchangedSlots, changed or reloadHeldHeadIcons, defaultFocusSlot)
 			end
 
-			uBtn.dataFromUList = data
-
-			if i == defaultFocusSlot then
-				uBtn:SetNavItemPriorityOverride(99)
-			else
-				uBtn:ClearNavItemPriorityOverride()
-			end
-		end
-
-		if switchFocusSlotRebuilt then
-			self:tryRestoreBoxSwitchFocusSlotNow(i)
-		end
-	end
-
-	self:tryConsumePendingSelectByDrop()
-
-	if focusSlotRebuilt then
-		local slot = self._navFocusSlot
-
-		self.ctrl:startFrameTimer(function()
-			if pg.global.navMgr and pg.global.navMgr.IsDragging then
+			if not isCurrent() or container.content ~= content then
 				return
 			end
 
-			local container = self.boxPetNewListContainers[slot]
-			local newBtn = container and container.content and container.content:GetComponent("UButton")
+			local selection = self.pendingNormalSlotSelect
 
-			if not IsNil(newBtn) and not newBtn.isNavFocused then
-				newBtn:TryNavFocus()
+			if row and selection and selection.slot == i and selection.boxId == selectBoxId then
+				self.pendingNormalSlotSelect = nil
+
+				if selection.press then
+					button.luaPress()
+				else
+					self:refreshPetSelectedStatus(i, button, selection.data)
+				end
 			end
-		end, 1)
+
+			if not issuing then
+				self:tryConsumePendingSelectByDrop()
+
+				if ctrl.inReleaseMode then
+					self:refreshSelectAllBtn()
+				end
+			end
+
+			local focus = self.pendingNormalSlotFocus
+
+			if focus and focus.slot == i and focus.boxId == selectBoxId then
+				self:restoreBoxNavFocusSlot(i, focus.navConfirm, focus.allowDragging)
+			elseif restoreSwitchFocus then
+				self:tryRestoreBoxSwitchFocusSlotNow(i)
+			elseif restoreMoveFocus then
+				self:restoreBoxNavFocusSlot(i)
+			end
+		end)
 	end
+
+	issuing = false
+
+	self:tryConsumePendingSelectByDrop()
 
 	if self.ctrl.inReleaseMode then
 		self:refreshSelectAllBtn()
@@ -1035,6 +1064,40 @@ function BoxPetComponent:refreshPetList(isHoverIn, isManual, patchUnchangedSlots
 
 	if self.ctrl.warehouseLeftBatch then
 		self.ctrl.warehouseLeftBatch:refresh()
+	end
+end
+
+function BoxPetComponent:renderNormalSlot(button, slot, data, isManual, patchUnchangedSlots, reloadHeadIcon, defaultFocusSlot)
+	if data.id then
+		self.normalListBtnCaches[data.id] = button
+	end
+
+	self:setBoxPetListData(button, slot, data, isManual, patchUnchangedSlots)
+
+	button.dataFromUList = data
+
+	if reloadHeadIcon and not data.isEmpty and data.id then
+		self:reloadBagSlotHeadIcon(button, data)
+
+		local boxId = self.model:getSelectBoxId()
+
+		self:startFrameTimer(function()
+			if not self.ctrl or self.ctrl:checkUIClosing() or self.ctrl.inFilterMode or self.model:getSelectBoxId() ~= boxId or self:getBoxPetButtonBySlot(slot) ~= button or button.dataFromUList ~= data then
+				return
+			end
+
+			self:reloadBagSlotHeadIcon(button, data)
+		end, 1)
+	end
+
+	if slot == defaultFocusSlot then
+		button:SetNavItemPriorityOverride(99)
+	else
+		button:ClearNavItemPriorityOverride()
+	end
+
+	if self._showingNormalList ~= nil then
+		button.navForceNonInteractable = not self._showingNormalList
 	end
 end
 
@@ -1060,9 +1123,18 @@ function BoxPetComponent:selectSlot(index)
 
 		button.luaPress()
 	else
-		local uBtn = self.boxPetNewListContainers[index - 1].content:GetComponent("UButton")
+		local slot = index - 1
+		local button = self:getBoxPetButtonBySlot(slot)
 
-		uBtn.luaPress()
+		if NotNil(button) and button.luaPress then
+			button.luaPress()
+		elseif NotNil(self.boxPetNewListContainers[slot]) then
+			self.pendingNormalSlotSelect = {
+				press = true,
+				slot = slot,
+				boxId = self.model:getSelectBoxId()
+			}
+		end
 	end
 end
 
@@ -1269,16 +1341,6 @@ function BoxPetComponent:showBoxPetSelectedPage(button, data, suppressRestoreAni
 	return true
 end
 
-function BoxPetComponent:assignPetSlotUrlIfChanged(container, newUrl)
-	if container.url == newUrl then
-		return false
-	end
-
-	container.url = newUrl
-
-	return true
-end
-
 function BoxPetComponent:reloadBagSlotHeadIcon(button, data)
 	if IsNil(button) or not data or data.isEmpty == true or data.id == nil then
 		return
@@ -1345,6 +1407,12 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 	end
 
 	function button.luaPress()
+		self.pendingNormalSlotSelect = nil
+
+		if self.pendingNormalSlotFocus and self.pendingNormalSlotFocus.slot ~= index then
+			self.pendingNormalSlotFocus = nil
+		end
+
 		self:cardPressEvent(button, index, data)
 
 		if boxId then
@@ -1365,6 +1433,14 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 
 	if data.isEmpty then
 		self:refreshPetHomeState(button, data)
+		LuaUIUtils.hidePetHeadAddons(button)
+
+		local objectReference = button:GetComponent("ObjectReference")
+
+		if objectReference then
+			PetCardAsyncUtils.hideExploreSkills(objectReference:GetRefValue("listCharUContainer"))
+		end
+
 		self:applyPetExpiredBadge(button, nil)
 
 		button.luaClick = nil
@@ -1403,6 +1479,12 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 			return
 		end
 
+		local boundPet = button.dataFromUList
+
+		if not self.ctrl.inReleaseMode and boundPet and self.ctrl:isPetBanned(boundPet.templateId) then
+			button:InvokeCallback(CS.XGUI.EInvokeTime.User1)
+		end
+
 		local isInUse = self:getIsInUse(data)
 
 		if self.ctrl.inReleaseMode and not isInUse and not navConfirm then
@@ -1423,21 +1505,18 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 
 	local objectReference = button:GetComponent("ObjectReference")
 	local battleNumUContainer = objectReference:GetRefValue("battleNumUContainer")
-	local panelCharListUContainer = objectReference:GetRefValue("panelCharListUContainer")
-	local panelCPUContainer = objectReference:GetRefValue("panelCPUContainer")
 	local listCharUContainer = objectReference:GetRefValue("listCharUContainer")
 	local praiseUWidget = objectReference:GetRefValue("praiseUWidget")
 	local superRecommendUContainer = objectReference:GetRefValue("superRecommendUContainer")
 	local abilityContentUContainer = objectReference:GetRefValue("abilityContentUContainer")
 	local inRacingPetList = self:isInRacingPetList()
-
-	listCharUContainer:LoadDefaultUrlManually()
-
-	local exploreSkillEquipped = listCharUContainer.content:GetComponent("UList")
 	local iconInBoxUImage = objectReference:GetRefValue("iconInBoxUImage")
 	local suppressIconAni = suppressRestoreAni
 	local isHomePetMode = self.model:isHomePetMode()
 	local extraData = {
+		deferPetHeadFavorite = true,
+		deferPetHeadStats = true,
+		addonComponent = self,
 		inFilterMode = self.ctrl.inFilterMode,
 		isShowIconAni = isManual and not suppressIconAni,
 		isHomePetMode = isHomePetMode
@@ -1445,6 +1524,11 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 
 	LuaUIUtils.renderPetHead(button, data, extraData)
 	listCharUContainer:SetActive(true)
+
+	if self.ctrl.petBanCheck and not self.ctrl.inReleaseMode then
+		self.ctrl:refreshPetBanPage(button, data.templateId)
+	end
+
 	self:refreshPetHomeState(button, data)
 
 	local sourceStateApplied = self:isSourceDragStateApplied(data.id)
@@ -1464,15 +1548,6 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 	local isBoxExpired = self:applyPetExpiredBadge(button, ownerBox)
 
 	button:TryChangePage("isBoss", 0)
-
-	if panelCharListUContainer.content then
-		panelCharListUContainer.content.gameObject:SetActiveEx(not inRacingPetList and self.showAllPetCardsElementIconFlag)
-	end
-
-	if panelCPUContainer.content then
-		panelCPUContainer.content.gameObject:SetActiveEx(not inRacingPetList and not self.showAllPetCardsElementIconFlag)
-	end
-
 	self:showFilterLabel(button, data)
 
 	function button.luaBeginDrag()
@@ -1507,15 +1582,7 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 				return
 			end
 
-			local container = self.temporaryStorageContainer or button.gameObject.transform.parent:GetComponent("UContainer")
-
-			if NotNil(container) then
-				container.enableTemporaryStorage = false
-			end
-
-			CS.XGUI.Tool.UTemporaryStorage.ManualDestroy()
-			self:restorePetHeadAfterTemporaryStorage(container, button)
-			self:clearTemporaryStorageButtonNav()
+			self:finishPetHeadTemporaryStorage(button)
 		end
 
 		local isValidDrag = not self.ctrl.onMoveDisplay and self.draggingSourceButton == button and dragData ~= nil and self.draggingPetId == dragData.id
@@ -1542,39 +1609,7 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 	local isBossRushMode = fightPets and fightPets.isBossRushMode
 	local isNpcDuelMode = fightPets and fightPets.isNpcDuelMode
 
-	function exploreSkillEquipped.luaRenderItem(b, i, d)
-		b:TryChangePage("Char", d.index - 1)
-		b:TryChangePage("Quality", d.quality)
-	end
-
-	local exploreIndexes = {}
-
-	if inRacingPetList then
-		local flyLevel = data.exploreSkillIndexLevel and data.exploreSkillIndexLevel[AbilityConst.SPECIFIC_ABILITY_INDEX_GLIDE] or 0
-
-		if flyLevel > 0 then
-			exploreIndexes[1] = {
-				index = AbilityConst.SPECIFIC_ABILITY_INDEX_GLIDE,
-				quality = flyLevel
-			}
-		end
-	else
-		for k, v in pairs(self.inExplorePetInfos) do
-			if v.id == data.id then
-				exploreIndexes[#exploreIndexes + 1] = {
-					index = k,
-					quality = data.exploreSkillIndexLevel[k]
-				}
-			end
-		end
-	end
-
-	if #exploreIndexes > 0 and (inRacingPetList or self.ctrl.inReleaseMode) then
-		exploreSkillEquipped.gameObject:SetActiveEx(true)
-		exploreSkillEquipped:SetList(exploreIndexes)
-	else
-		exploreSkillEquipped.gameObject:SetActiveEx(false)
-	end
+	self:refreshPetExploreSlots(button, data, listCharUContainer)
 
 	button.draggable = not self.ctrl.onMoveDisplay and not self.model:isHomePetMode()
 
@@ -1699,67 +1734,85 @@ function BoxPetComponent:setBoxPetListData(button, index, data, isManual, patchU
 		end
 	end
 
-	if abilityContentUContainer then
-		local pData = inRacingPetList and PetData[data.templateId] or nil
-		local exploreAbilityType, exploreAbilityDefine
+	self:refreshPetAbilityContent(button, data, abilityContentUContainer)
 
-		if pData then
-			exploreAbilityType, exploreAbilityDefine = self.model:getVisibleExploreAbilityType(data.templateId)
-		end
-
-		abilityContentUContainer:SetActive(exploreAbilityDefine ~= nil)
-
-		if exploreAbilityDefine then
-			abilityContentUContainer:LoadDefaultUrlManually()
-
-			local abilityComponent = abilityContentUContainer.content and abilityContentUContainer.content:GetComponent("UComponent")
-
-			if abilityComponent then
-				local abilityObjectReference = abilityContentUContainer.content:GetComponent("ObjectReference")
-				local iconGroupUImage = abilityObjectReference:GetRefValue("iconGroupUImage")
-				local iconUImage = abilityObjectReference:GetRefValue("iconUImage")
-				local exploreAbilityList = pData.exploreAbilityList
-				local exploreAbilityId = exploreAbilityList and exploreAbilityList[1]
-				local isClimbWaterfall = exploreAbilityType == PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE
-
-				iconUImage.url = not isClimbWaterfall and exploreAbilityId and LuaUIUtils.getSkillIconByAbilityId(exploreAbilityId) or ""
-
-				iconGroupUImage.gameObject:SetActiveEx(not isClimbWaterfall)
-				ClientTextUtils.setTextWithId(abilityComponent.title, exploreAbilityDefine.exploreAbilityName)
-			end
-		end
-	end
-
-	local objectReference = button:GetComponent("ObjectReference")
-	local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
 	local petInfo = data.id and pg.me:getPetInfo(data.id)
 	local favoriteType = petInfo and petInfo.favoriteType or 0
+	local showFavorite = not inRacingPetList and favoriteType > 0 and not isBoxExpired
 
-	if favoriteType > 0 and not isBoxExpired then
-		local iconFavContObjRef = iconFavUContainer.content:GetComponent("ObjectReference")
-
-		if not iconFavUContainer.content.gameObject.activeSelf then
-			iconFavUContainer.content.gameObject:SetActiveEx(true)
-
-			local iconFavUImage = iconFavContObjRef:GetRefValue("iconFavUImage")
-
-			iconFavUImage.renderOpacity = 1
-		end
-
-		iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User3)
-
-		local iconUImage = iconFavContObjRef:GetRefValue("iconUImage")
-
-		if iconUImage then
-			iconUImage.url = PetManagementUtils.getPetFavoriteIconUrl(favoriteType)
-		end
-	else
-		iconFavUContainer.content.gameObject:SetActiveEx(false)
-	end
+	LuaUIUtils.renderPetHeadFavorite(button, data, showFavorite, showFavorite and CS.XGUI.EInvokeTime.User3 or nil, showFavorite and PetManagementUtils.getPetFavoriteIconUrl(favoriteType) or nil, {
+		addonComponent = self
+	})
 
 	if suppressRestoreAni then
 		button.disableAllTweenEffect = disableAllTweenEffect
 	end
+end
+
+function BoxPetComponent:refreshPetAbilityContent(button, data, container)
+	if IsNil(container) or IsNil(button) or button.dataFromUList ~= data then
+		return
+	end
+
+	local ctrl = self.ctrl
+	local templateId = data.templateId
+	local pData = ctrl and ctrl._isOpen and self:isInRacingPetList() and PetData[templateId] or nil
+	local abilityType, abilityDefine
+
+	if pData then
+		abilityType, abilityDefine = self.model:getVisibleExploreAbilityType(templateId)
+	end
+
+	container:SetActive(abilityDefine ~= nil)
+
+	if not abilityDefine then
+		if not container.forceSyncLoad and IsNil(container.content) then
+			container:DestroyContent()
+		end
+
+		return
+	end
+
+	local model = self.model
+	local trackId, boxId = model.worldRacingTrackId, model:getSelectBoxId()
+
+	if container.forceSyncLoad then
+		if NotNil(container.content) then
+			container:DestroyContent()
+		end
+
+		container.forceSyncLoad = false
+	end
+
+	container:LoadDefaultUrlManually(function(content)
+		if self.ctrl ~= ctrl or not ctrl._isOpen or self.model ~= model or model.worldRacingTrackId ~= trackId or model:getSelectBoxId() ~= boxId or IsNil(button) or button.dataFromUList ~= data or data.templateId ~= templateId or IsNil(container) or IsNil(content) or container.content ~= content or not self:isInRacingPetList() then
+			return
+		end
+
+		abilityType, abilityDefine = model:getVisibleExploreAbilityType(templateId)
+
+		if not abilityDefine then
+			container:SetActive(false)
+
+			return
+		end
+
+		local abilityComponent = content:GetComponent("UComponent")
+
+		if abilityComponent then
+			local abilityObjectReference = content:GetComponent("ObjectReference")
+			local iconGroupUImage = abilityObjectReference:GetRefValue("iconGroupUImage")
+			local iconUImage = abilityObjectReference:GetRefValue("iconUImage")
+			local exploreAbilityList = pData.exploreAbilityList
+			local exploreAbilityId = exploreAbilityList and exploreAbilityList[1]
+			local isClimbWaterfall = abilityType == PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE
+
+			iconUImage.url = not isClimbWaterfall and exploreAbilityId and LuaUIUtils.getSkillIconByAbilityId(exploreAbilityId) or ""
+
+			iconGroupUImage.gameObject:SetActiveEx(not isClimbWaterfall)
+			ClientTextUtils.setTextWithId(abilityComponent.title, abilityDefine.exploreAbilityName)
+		end
+	end)
 end
 
 function BoxPetComponent:refreshBoxPetsActions()
@@ -1837,34 +1890,8 @@ function BoxPetComponent:clearData()
 	self.autoFilterBtn = nil
 end
 
-function BoxPetComponent:renderExploreSkillPoints(button, data)
-	if not self.showAllPetCardsElementIconFlag then
-		return
-	end
-
-	local objectReference = button:GetComponent("ObjectReference")
-	local panelCharListUContainer = objectReference:GetRefValue("panelCharListUContainer")
-
-	panelCharListUContainer:LoadDefaultUrlManually()
-
-	local listCharUList = panelCharListUContainer.content:GetComponent("UList")
-	local tempExploreLevelAllData = {}
-
-	for k, v in pairs(data.exploreSkillsLevel) do
-		local temp = {
-			exploreName = k,
-			exploreLevel = v
-		}
-
-		tempExploreLevelAllData[#tempExploreLevelAllData + 1] = temp
-	end
-
-	function listCharUList.luaRenderItem(button1, _, data1)
-		button1:TryChangePage("PetChar", AbilityConst.SPECIFIC_ABILITY_NAME_2_INDEX[data1.exploreName])
-		button1:TryChangePage("quality", data1.exploreLevel - 1)
-	end
-
-	listCharUList:SetList(tempExploreLevelAllData)
+function BoxPetComponent:renderExploreSkillPoints(button, data, isValid)
+	self:refreshPetHeadStats(button, data, isValid)
 end
 
 function BoxPetComponent:isWarehousePetDragActive()
@@ -1962,11 +1989,13 @@ function BoxPetComponent:clearAllSelectFrames()
 		end
 	else
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
-			uBtn:TryChangePage("button", 0)
+			if NotNil(uBtn) then
+				uBtn:TryChangePage("button", 0)
 
-			uBtn.isSelected = false
+				uBtn.isSelected = false
+			end
 		end
 	end
 end
@@ -1987,12 +2016,12 @@ function BoxPetComponent:refreshPetSelectedStatus(index, selectedButton, selecte
 		buttons = {}
 
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
 			buttons[i] = uBtn
 		end
 
-		lastIndex = #buttons
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	local selectData = selectedData
@@ -2006,35 +2035,49 @@ function BoxPetComponent:refreshPetSelectedStatus(index, selectedButton, selecte
 		selectButton = btn
 	end
 
+	if not self.ctrl.inFilterMode and not selectButton and index ~= nil and IsNil(buttons[index]) and PetSlotAsyncUtils.isPending(self.boxPetNewListContainers[index]) then
+		self.pendingNormalSlotSelect = {
+			slot = index,
+			boxId = self.model:getSelectBoxId(),
+			data = selectedData
+		}
+
+		return
+	end
+
+	self.pendingNormalSlotSelect = nil
+
 	local findIndex
 
 	self._playDragButtons = self._playDragButtons or {}
 
 	for i = 0, lastIndex do
-		if not self._playDragButtons[i] then
-			buttons[i]:TryChangePage("button", 0)
-		end
+		if NotNil(buttons[i]) then
+			if not self._playDragButtons[i] then
+				buttons[i]:TryChangePage("button", 0)
+			end
 
-		local isTarget
+			local isTarget
 
-		if selectButton then
-			isTarget = buttons[i] == selectButton
-		elseif index ~= nil then
-			isTarget = i == index
-		end
+			if selectButton then
+				isTarget = buttons[i] == selectButton
+			elseif index ~= nil then
+				isTarget = i == index
+			end
 
-		if isTarget then
-			buttons[i]:TryChangePage("button", 5)
+			if isTarget then
+				buttons[i]:TryChangePage("button", 5)
 
-			buttons[i].isSelected = true
-			findIndex = i
-			self._playDragButtons[i] = buttons[i]
+				buttons[i].isSelected = true
+				findIndex = i
+				self._playDragButtons[i] = buttons[i]
 
-			self.ctrl:startTimer(function()
-				self._playDragButtons[i] = nil
-			end, 1)
-		else
-			buttons[i].isSelected = false
+				self.ctrl:startTimer(function()
+					self._playDragButtons[i] = nil
+				end, 1)
+			else
+				buttons[i].isSelected = false
+			end
 		end
 	end
 
@@ -2081,25 +2124,24 @@ function BoxPetComponent:selectItemIfExists(petId)
 		buttons = {}
 
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
 			buttons[i] = uBtn
 		end
 
-		lastIndex = #buttons
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	for i = 0, lastIndex do
-		local btnData = buttons[i].dataFromUList
+		local button = buttons[i]
 
-		if btnData and btnData.id and btnData.id == petId then
-			buttons[i]:TryChangePage("button", 5)
+		if NotNil(button) then
+			local btnData = button.dataFromUList
+			local selected = btnData and btnData.id and btnData.id == petId or false
 
-			buttons[i].isSelected = true
-		else
-			buttons[i]:TryChangePage("button", 0)
+			button:TryChangePage("button", selected and 5 or 0)
 
-			buttons[i].isSelected = false
+			button.isSelected = selected
 		end
 	end
 end
@@ -2354,8 +2396,8 @@ function BoxPetComponent:applyPetExpiredBadge(button, boxInfo)
 	if expired then
 		local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
 
-		if NotNil(iconFavUContainer) and NotNil(iconFavUContainer.content) then
-			iconFavUContainer.content.gameObject:SetActiveEx(false)
+		if NotNil(iconFavUContainer) then
+			PetCardAsyncUtils.hideContent(iconFavUContainer)
 		end
 	end
 
@@ -2404,6 +2446,10 @@ function BoxPetComponent:refreshHomeSelectorState()
 end
 
 function BoxPetComponent:refreshSingleBoxSelectorItemName(index, newName)
+	if newName == "" then
+		newName = pg.getGameString("DEFAULT_PET_BOX_NAME") .. " " .. index
+	end
+
 	local btn = self:_getBoxSelectorRowButton(index)
 
 	if IsNil(btn) then
@@ -2709,55 +2755,12 @@ function BoxPetComponent:stopButtonAnimation(button)
 	btnAnimation:Stop()
 end
 
-function BoxPetComponent:resetButtonAnimationTransform(button)
-	if IsNil(button) or IsNil(button.gameObject) then
-		return
-	end
-
-	local rootTransform = button.gameObject.transform
-
-	if IsNil(rootTransform) then
-		return
-	end
-
-	for _, path in ipairs(PET_HEAD_ANIMATION_SCALE_RESET_PATHS) do
-		local transform = rootTransform:Find(path)
-
-		if NotNil(transform) then
-			transform.localScale = Vector3(1, 1, 1)
-		end
-	end
-
-	local normalTransform = rootTransform:Find("Normal")
-
-	if NotNil(normalTransform) then
-		local normalRectTransform = normalTransform:GetComponent("RectTransform")
-
-		if NotNil(normalRectTransform) then
-			local anchoredPosition = normalRectTransform.anchoredPosition
-
-			normalRectTransform.anchoredPosition = Vector2(anchoredPosition.x, PET_HEAD_NORMAL_ANCHORED_Y)
-		end
-	end
-
-	local addonTransform = rootTransform:Find("Addon")
-
-	if NotNil(addonTransform) then
-		local addonRectTransform = addonTransform:GetComponent("RectTransform")
-
-		if NotNil(addonRectTransform) then
-			addonRectTransform.sizeDelta = Vector2(PET_HEAD_ADDON_SIZE, PET_HEAD_ADDON_SIZE)
-		end
-	end
-end
-
 function BoxPetComponent:applyButtonDragVisualState(button, dragStatePage)
 	if IsNil(button) then
 		return
 	end
 
 	self:stopButtonAnimation(button)
-	self:resetButtonAnimationTransform(button)
 
 	local buttonPage = self:getStableButtonPage(button)
 	local disableAllTweenEffect = button.disableAllTweenEffect == true
@@ -2877,6 +2880,24 @@ function BoxPetComponent:tryOpenWarehouseBagTipAfterCancelDrag(button, data)
 	self:scheduleWarehouseBagTip(button, data.id)
 end
 
+function BoxPetComponent:finishPetHeadTemporaryStorage(button)
+	local container = self.temporaryStorageContainer
+
+	self:clearTemporaryStorageButtonNav()
+
+	if NotNil(container) then
+		container.enableTemporaryStorage = false
+
+		if container.forceSyncLoad then
+			CS.XGUI.Tool.UTemporaryStorage.ManualDestroy()
+		end
+	end
+
+	if button and NotNil(container) and NotNil(container.content) then
+		self:restorePetHeadAfterTemporaryStorage(container, button)
+	end
+end
+
 function BoxPetComponent:restorePetHeadAfterTemporaryStorage(container, fallbackButton)
 	local button = fallbackButton
 
@@ -2927,6 +2948,8 @@ function BoxPetComponent:beginDrag(button, data)
 	self._boxPetReplicaDragToken = (self._boxPetReplicaDragToken or 0) + 1
 
 	local replicaDragToken = self._boxPetReplicaDragToken
+
+	self.dragProgressValue = 0
 
 	if pg.game.input:isUsingGamepad() then
 		self._navDraggingFocusSlot = sourceSlotIndex
@@ -3034,56 +3057,16 @@ function BoxPetComponent:beginDrag(button, data)
 		return a < b
 	end)
 
-	local url = AddressDataConst.TOPLOGO_COMP_RES_PET_HEAD
+	self.pendingDragReplicaExtension = {
+		button = button,
+		token = replicaDragToken,
+		petId = data.id,
+		extendPetIds = extendPetIds
+	}
 
-	button:AddReplicaWidgetExtendLoadCont(url, function(extendUWidget)
-		if self._boxPetReplicaDragToken ~= replicaDragToken or self.draggingPetId ~= data.id then
-			return
-		end
-
-		if extendUWidget then
-			local root = extendUWidget.gameObject.transform
-			local objectReference = root:GetComponent("ObjectReference")
-			local DragIntoBoxCell3 = objectReference:GetRefValue("DragIntoBoxCell3")
-			local DragIntoBoxCell2 = objectReference:GetRefValue("dragIntoBoxCell2")
-			local progressUProgress = objectReference:GetRefValue("progressUProgress")
-
-			extendUWidget.gameObject:SetActiveEx(true)
-
-			self.dragProgressUProgress = progressUProgress
-
-			self:refreshOnDragPro(0)
-
-			if self.batchCount == 0 or not self.ctrl.inReleaseMode then
-				DragIntoBoxCell2:SetActive(false)
-				DragIntoBoxCell3:SetActive(false)
-			else
-				local intoBoxCellList = {
-					DragIntoBoxCell2,
-					DragIntoBoxCell3
-				}
-
-				for order = 1, #intoBoxCellList do
-					local subPetId = extendPetIds[order]
-					local subPetInfo = subPetId and pg.me and pg.me:getPetInfo(subPetId)
-
-					if subPetInfo then
-						intoBoxCellList[order]:SetActive(order <= self.batchCount - 1)
-
-						if order <= self.batchCount - 1 then
-							local subObjectReference = intoBoxCellList[order]:GetComponent("ObjectReference")
-							local iconUImage = subObjectReference:GetRefValue("iconUImage")
-							local iconName = self.model:getPetIconName(subPetInfo)
-
-							iconUImage:SetUrlWithCallback(LuaUIUtils.getPetIcon(iconName, LuaUIUtils.PET_ICON, subPetInfo.label, subPetInfo.gender), nil)
-						end
-					else
-						intoBoxCellList[order]:SetActive(false)
-					end
-				end
-			end
-		end
-	end)
+	if self.ctrl.inReleaseMode and #extendPetIds > 0 then
+		self:loadDragReplicaExtension()
+	end
 
 	if self:canShowDragReleaseArea() then
 		self:activeDragReleaseArea(true)
@@ -3116,7 +3099,6 @@ function BoxPetComponent:beginDrag(button, data)
 
 	showReplicaWidgetDragState()
 	self.ctrl:highLightExploreSlot(false, data.exploreSkillsLevel)
-	self:renderExploreSkillPoints(button.replicaWidget, data)
 
 	local function replicaIsValid()
 		if self._boxPetReplicaDragToken ~= replicaDragToken then
@@ -3135,6 +3117,67 @@ function BoxPetComponent:beginDrag(button, data)
 	end
 
 	self:applyDraggingReplicaFilterLabel(button, data, replicaIsValid)
+end
+
+function BoxPetComponent:loadDragReplicaExtension()
+	local request = self.pendingDragReplicaExtension
+
+	self.pendingDragReplicaExtension = nil
+
+	if IsNil(request.button) then
+		return
+	end
+
+	local url = AddressDataConst.TOPLOGO_COMP_RES_PET_HEAD
+
+	request.button:AddReplicaWidgetExtendLoadCont(url, function(extendUWidget)
+		if self._boxPetReplicaDragToken ~= request.token or self.draggingPetId ~= request.petId then
+			return
+		end
+
+		if NotNil(extendUWidget) then
+			local root = extendUWidget.gameObject.transform
+			local objectReference = root:GetComponent("ObjectReference")
+			local DragIntoBoxCell3 = objectReference:GetRefValue("DragIntoBoxCell3")
+			local DragIntoBoxCell2 = objectReference:GetRefValue("dragIntoBoxCell2")
+			local progressUProgress = objectReference:GetRefValue("progressUProgress")
+
+			extendUWidget.gameObject:SetActiveEx(true)
+
+			self.dragProgressUProgress = progressUProgress
+
+			self:refreshOnDragPro(self.dragProgressValue)
+
+			if self.batchCount == 0 or not self.ctrl.inReleaseMode then
+				DragIntoBoxCell2:SetActive(false)
+				DragIntoBoxCell3:SetActive(false)
+			else
+				local intoBoxCellList = {
+					DragIntoBoxCell2,
+					DragIntoBoxCell3
+				}
+
+				for order = 1, #intoBoxCellList do
+					local subPetId = request.extendPetIds[order]
+					local subPetInfo = subPetId and pg.me and pg.me:getPetInfo(subPetId)
+
+					if subPetInfo then
+						intoBoxCellList[order]:SetActive(order <= self.batchCount - 1)
+
+						if order <= self.batchCount - 1 then
+							local subObjectReference = intoBoxCellList[order]:GetComponent("ObjectReference")
+							local iconUImage = subObjectReference:GetRefValue("iconUImage")
+							local iconName = self.model:getPetIconName(subPetInfo)
+
+							iconUImage:SetUrlWithCallback(LuaUIUtils.getPetIcon(iconName, LuaUIUtils.PET_ICON, subPetInfo.label, subPetInfo.gender), nil)
+						end
+					else
+						intoBoxCellList[order]:SetActive(false)
+					end
+				end
+			end
+		end
+	end)
 end
 
 function BoxPetComponent:checkReleasePet(petId)
@@ -3321,8 +3364,8 @@ function BoxPetComponent:endDrag(button, dropWidget, rayBox, data)
 	local draggingPetPetId = self.draggingPetId
 
 	self.dragProgressUProgress = nil
-
-	button.replicaWidget:ClearReplicaWidgetExtendLoadCont()
+	self.dragProgressValue = nil
+	self.pendingDragReplicaExtension = nil
 
 	if self.temporaryStorageButton ~= button then
 		self:applyButtonDragVisualState(button, DRAG_STATE_NORMAL)
@@ -3890,6 +3933,13 @@ function BoxPetComponent:clearNavMoveFocus()
 end
 
 function BoxPetComponent:clearDraggingInfo()
+	if NotNil(self.draggingSourceButton) then
+		self.draggingSourceButton:ClearReplicaWidgetExtendLoadCont()
+	end
+
+	self.dragProgressUProgress = nil
+	self.dragProgressValue = nil
+	self.pendingDragReplicaExtension = nil
 	self.draggingPetId = nil
 	self.draggingSourceButton = nil
 	self.draggingSourceData = nil
@@ -3947,21 +3997,25 @@ function BoxPetComponent:checkFramesExists()
 		boxButtons = {}
 
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
 			boxButtons[i] = uBtn
 		end
 
-		lastIndex = #boxButtons
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	for i = 0, lastIndex do
-		local _, page = boxButtons[i]:TryGetCurrentPage("button")
+		local button = boxButtons[i]
 
-		if page == 5 then
-			findIt = true
+		if NotNil(button) then
+			local _, page = button:TryGetCurrentPage("button")
 
-			break
+			if page == 5 then
+				findIt = true
+
+				break
+			end
 		end
 	end
 
@@ -4442,6 +4496,7 @@ function BoxPetComponent:hideFilterWhenSwitchBackToFightList()
 end
 
 function BoxPetComponent:refreshSingleCardFavoriteState(petId, favoriteType, data)
+	local inRacingPetList = self:isInRacingPetList()
 	local btns, lastIndex
 
 	if self.ctrl.inFilterMode then
@@ -4451,18 +4506,17 @@ function BoxPetComponent:refreshSingleCardFavoriteState(petId, favoriteType, dat
 		btns = {}
 
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
 			btns[i] = uBtn
 		end
 
-		lastIndex = #btns
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	for i = 0, lastIndex do
-		if not btns[i].dataFromUList.isEmpty then
+		if NotNil(btns[i]) and btns[i].dataFromUList and not btns[i].dataFromUList.isEmpty then
 			local objectReference = btns[i]:GetComponent("ObjectReference")
-			local iconFavUContainer = objectReference:GetRefValue("iconFavUContainer")
 			local petIdDisplay = objectReference:GetRefValue("petIdDisplay")
 			local txtUsedUSDFText = objectReference:GetRefValue("txtUsedUSDFText")
 
@@ -4476,8 +4530,11 @@ function BoxPetComponent:refreshSingleCardFavoriteState(petId, favoriteType, dat
 					end
 
 					if not isBoxExpired then
-						iconFavUContainer.content.gameObject:SetActiveEx(true)
-						iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User2)
+						local showFavorite = not inRacingPetList
+
+						LuaUIUtils.renderPetHeadFavorite(btns[i], btns[i].dataFromUList, showFavorite, showFavorite and CS.XGUI.EInvokeTime.User2 or nil, showFavorite and PetManagementUtils.getPetFavoriteIconUrl(favoriteType) or nil, {
+							addonComponent = self
+						})
 					end
 
 					if self.ctrl.inReleaseMode and self.batchReleasePetIds[petId] then
@@ -4489,24 +4546,21 @@ function BoxPetComponent:refreshSingleCardFavoriteState(petId, favoriteType, dat
 					end
 
 					self:refreshEvolveState(btns[i], false, btns[i].dataFromUList)
-
-					local iconFavContObjRef = iconFavUContainer.content:GetComponent("ObjectReference")
-					local iconUImage = iconFavContObjRef:GetRefValue("iconUImage")
-
-					if iconUImage then
-						iconUImage.url = PetManagementUtils.getPetFavoriteIconUrl(favoriteType)
-					end
 				else
 					if txtUsedUSDFText then
 						txtUsedUSDFText:SetActive(false)
 					end
 
-					iconFavUContainer.content:InvokeCallback(CS.XGUI.EInvokeTime.User1)
+					local options = {
+						addonComponent = self,
+						keepFavoriteExit = self.ctrl.inReleaseMode
+					}
+					local exitEvent = not inRacingPetList and CS.XGUI.EInvokeTime.User1 or nil
+
+					LuaUIUtils.renderPetHeadFavorite(btns[i], btns[i].dataFromUList, false, exitEvent, nil, options)
 
 					if self.ctrl.inReleaseMode then
 						btns[i]:TryChangePage("state", 0)
-					else
-						iconFavUContainer.content.gameObject:SetActiveEx(false)
 					end
 				end
 
@@ -4772,7 +4826,15 @@ function BoxPetComponent:refreshChangedBoxItem(petId)
 	if self.ctrl.inFilterMode then
 		self.filterCreation:updateElement(index, data)
 	else
-		local uBtn = self.boxPetNewListContainers[index].content:GetComponent("UButton")
+		if self.normalSlotRows then
+			self.normalSlotRows[index + 1] = data
+		end
+
+		local uBtn = self:getBoxPetButtonBySlot(index)
+
+		if IsNil(uBtn) then
+			return
+		end
 
 		if data.id then
 			self.normalListBtnCaches[data.id] = uBtn
@@ -4830,7 +4892,17 @@ function BoxPetComponent:refreshBoxBtnByPetId(petId)
 	if self.ctrl.inFilterMode then
 		self.filterCreation:updateElement(index, self.petInfos[index + 1])
 	else
-		local uBtn = self.boxPetNewListContainers[index].content:GetComponent("UButton")
+		local data = self.petInfos[index + 1]
+
+		if self.normalSlotRows then
+			self.normalSlotRows[index + 1] = data
+		end
+
+		local uBtn = self:getBoxPetButtonBySlot(index)
+
+		if IsNil(uBtn) then
+			return
+		end
 
 		if self.petInfos[index + 1].id then
 			self.normalListBtnCaches[self.petInfos[index + 1].id] = uBtn
@@ -4838,6 +4910,41 @@ function BoxPetComponent:refreshBoxBtnByPetId(petId)
 
 		self:setBoxPetListData(uBtn, index, self.petInfos[index + 1])
 	end
+end
+
+function BoxPetComponent:refreshPetExploreSlots(button, data, container)
+	local ctrl, model, view = self.ctrl, self.model, self.view
+	local boxId = model:getSelectBoxId()
+	local groupId, trackId = model:getSelectGroupId(), model.worldRacingTrackId
+	local inRacingPetList = self:isInRacingPetList()
+	local inReleaseMode = ctrl.inReleaseMode
+	local exploreIndexes = {}
+
+	if inRacingPetList then
+		local flyLevel = data.exploreSkillIndexLevel and data.exploreSkillIndexLevel[AbilityConst.SPECIFIC_ABILITY_INDEX_GLIDE] or 0
+
+		if flyLevel > 0 then
+			exploreIndexes[1] = {
+				index = AbilityConst.SPECIFIC_ABILITY_INDEX_GLIDE,
+				quality = flyLevel
+			}
+		end
+	else
+		for k, v in pairs(self.inExplorePetInfos) do
+			if v.id == data.id then
+				exploreIndexes[#exploreIndexes + 1] = {
+					index = k,
+					quality = data.exploreSkillIndexLevel[k]
+				}
+			end
+		end
+	end
+
+	local show = #exploreIndexes > 0 and (inRacingPetList or inReleaseMode) or false
+
+	PetCardAsyncUtils.renderExploreSkills(container, exploreIndexes, show, function()
+		return self.ctrl == ctrl and ctrl._isOpen and self.model == model and self.view == view and ctrl.view == view and view and not view._destroyed and model:getSelectBoxId() == boxId and ctrl.inReleaseMode == inReleaseMode and model:getSelectGroupId() == groupId and model.worldRacingTrackId == trackId and self:isInRacingPetList() == inRacingPetList and NotNil(button) and button.dataFromUList == data
+	end)
 end
 
 function BoxPetComponent:isInRacingPetList()
@@ -4854,35 +4961,25 @@ function BoxPetComponent:showAllPetCardsElementIcon(show)
 		btns = {}
 
 		for i = 0, #self.boxPetNewListContainers do
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
+			local uBtn = self:getBoxPetButtonBySlot(i)
 
 			btns[i] = uBtn
 		end
 
-		lastIndex = #btns
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	self.showAllPetCardsElementIconFlag = show
 
-	local inRacingPetList = self:isInRacingPetList()
-
 	for i = 0, lastIndex do
-		if not btns[i].dataFromUList.isEmpty then
+		if NotNil(btns[i]) and btns[i].dataFromUList and not btns[i].dataFromUList.isEmpty then
 			local objectReference = btns[i]:GetComponent("ObjectReference")
 			local petIdDisplay = objectReference:GetRefValue("petIdDisplay")
-			local panelCharListUContainer = objectReference:GetRefValue("panelCharListUContainer")
-			local panelCPUContainer = objectReference:GetRefValue("panelCPUContainer")
 
 			if petIdDisplay.gameObject.name ~= "Null" then
-				if panelCharListUContainer.content then
-					panelCharListUContainer.content.gameObject:SetActiveEx(not inRacingPetList and show)
-				end
-
-				if panelCPUContainer.content then
-					panelCPUContainer.content.gameObject:SetActiveEx(not inRacingPetList and not show)
-				end
-			elseif panelCharListUContainer.content then
-				panelCharListUContainer.content.gameObject:SetActiveEx(false)
+				self:refreshPetHeadStats(btns[i], btns[i].dataFromUList)
+			else
+				LuaUIUtils.renderPetHeadElements(btns[i], btns[i].dataFromUList, false, self:getPetHeadAddonOptions())
 			end
 		end
 	end
@@ -4930,7 +5027,7 @@ function BoxPetComponent:restoreDefaultHeadOverlayOnWarehouseTab()
 			btns[i] = uBtn
 		end
 
-		lastIndex = #btns
+		lastIndex = #self.boxPetNewListContainers
 	end
 
 	for i = 0, lastIndex do
@@ -4970,22 +5067,9 @@ function BoxPetComponent:getListIndexByPetId(petId)
 		return nil, nil
 	end
 
-	local buttons = {}
-
-	for i = 0, #self.boxPetNewListContainers do
-		local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
-
-		buttons[i] = uBtn
-	end
-
-	local lastIndex = #buttons
-
-	for i = 0, lastIndex do
-		local objectReference = buttons[i]:GetComponent("ObjectReference")
-		local petIdDisplay = objectReference:GetRefValue("petIdDisplay")
-
-		if petIdDisplay.gameObject.name == petId then
-			return i, buttons[i]
+	for i, data in ipairs(self.petInfos or {}) do
+		if data.id == petId then
+			return i - 1, self:getBoxPetButtonBySlot(i - 1)
 		end
 	end
 
@@ -5016,9 +5100,9 @@ function BoxPetComponent:playAniEventByBoxIndexAndSlotIndex(boxIndex, slotIndex)
 
 		button:InvokeCallback(CS.XGUI.EInvokeTime.User1)
 	else
-		local button = self.boxPetNewListContainers[slotIndex - 1].content:GetComponent("UButton")
+		local button = self:getBoxPetButtonBySlot(slotIndex - 1)
 
-		if not button then
+		if IsNil(button) then
 			return
 		end
 
@@ -5036,6 +5120,39 @@ function BoxPetComponent:applyDraggingReplicaFilterLabel(button, data, isValid)
 	end
 
 	self:showFilterLabel(button.replicaWidget, data, isValid)
+end
+
+function BoxPetComponent:getPetHeadAddonOptions(isValid)
+	local ctrl, model, view = self.ctrl, self.model, self.view
+	local boxId, sortId = model:getSelectBoxId(), model:getSelectSortId()
+	local showLabelInfo, showElements = self.showLabelInfo, self.showAllPetCardsElementIconFlag
+	local racing = self:isInRacingPetList()
+
+	return {
+		showEmptyPetCP = true,
+		addonComponent = self,
+		detachedPetHead = isValid ~= nil,
+		addonIsValid = function()
+			return self.ctrl == ctrl and self.model == model and self.view == view and model:getSelectBoxId() == boxId and model:getSelectSortId() == sortId and self.showLabelInfo == showLabelInfo and self.showAllPetCardsElementIconFlag == showElements and self:isInRacingPetList() == racing and (not isValid or isValid())
+		end
+	}
+end
+
+function BoxPetComponent:refreshPetHeadStats(button, data, isValid)
+	local refs = button:GetComponent("ObjectReference")
+	local cp, elements = refs:GetRefValue("panelCPUContainer"), refs:GetRefValue("panelCharListUContainer")
+	local racing = self:isInRacingPetList()
+	local options = self:getPetHeadAddonOptions(isValid)
+
+	LuaUIUtils.renderPetHeadCP(button, data, not racing and not self.showAllPetCardsElementIconFlag and cp.gameObject.activeSelf and cp.renderOpacity ~= 0, options)
+
+	local showElements = not racing and self.showAllPetCardsElementIconFlag and elements.renderOpacity ~= 0
+
+	if showElements then
+		elements:SetActive(true)
+	end
+
+	LuaUIUtils.renderPetHeadElements(button, data, showElements, options)
 end
 
 function BoxPetComponent:showFilterLabel(btn, data, isValid)
@@ -5060,6 +5177,7 @@ function BoxPetComponent:showFilterLabel(btn, data, isValid)
 		petRareUContainer:DestroyContent()
 		petRareNmlUContainer:DestroyContent()
 		panelAbilityUContainer:DestroyContent()
+		self:refreshPetHeadStats(btn, data, isValid)
 
 		return
 	end
@@ -5107,7 +5225,21 @@ function BoxPetComponent:showFilterLabel(btn, data, isValid)
 		panelCharListUContainer.renderOpacity = 0
 		txtBoxUImage.renderOpacity = 0
 
-		PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, isValid)
+		local ctrl = self.ctrl
+		local page = ctrl.m_listTypePage or ctrl.currentPage
+		local boxId = self.model:getSelectBoxId()
+
+		PetManagementUtils.applyPetQualityRatingText(petQualityUContainer, data, function()
+			if self.ctrl ~= ctrl or not ctrl._isOpen or (ctrl.m_listTypePage or ctrl.currentPage) ~= page or IsNil(btn) or not self.showLabelInfo or self.model:getSelectSortId() ~= sortCondition or self.model:getSelectBoxId() ~= boxId then
+				return false
+			end
+
+			if isValid then
+				return isValid()
+			end
+
+			return btn.dataFromUList == data
+		end)
 		petRareUContainer:DestroyContent()
 		petRareNmlUContainer:DestroyContent()
 		panelAbilityUContainer:DestroyContent()
@@ -5162,6 +5294,8 @@ function BoxPetComponent:showFilterLabel(btn, data, isValid)
 			petRareNmlUContainer:LoadDefaultUrlManually()
 		end
 	end
+
+	self:refreshPetHeadStats(btn, data, isValid)
 end
 
 function BoxPetComponent:pruneBatchReleasePetIds()
@@ -5338,6 +5472,14 @@ function BoxPetComponent:clearCurBoxPetNewTags()
 end
 
 function BoxPetComponent:refreshOnDragPro(val)
+	self.dragProgressValue = val
+
+	if val > 0.001 and self.pendingDragReplicaExtension then
+		self:loadDragReplicaExtension()
+
+		return
+	end
+
 	if IsNil(self.dragProgressUProgress) then
 		self.dragProgressUProgress = nil
 
@@ -5627,6 +5769,22 @@ end
 
 function BoxPetComponent:onDestroy()
 	self:destroyFilterCreation()
+
+	self.pendingDragReplicaExtension = nil
+
+	if NotNil(self.draggingSourceButton) then
+		self.draggingSourceButton:ClearReplicaWidgetExtendLoadCont()
+	end
+
+	PetSlotAsyncUtils.cancel(self.boxPetNewListContainers)
+
+	self.pendingNormalSlotFocus = nil
+	self.pendingNormalSlotSelect = nil
+
+	if self.temporaryStorageButton then
+		self:finishPetHeadTemporaryStorage()
+	end
+
 	self:invalidateDragReleaseSession()
 	self:clearCurBoxPetNewTags()
 	self:clearPendingSelectByDrop()

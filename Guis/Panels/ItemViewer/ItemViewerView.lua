@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemViewer\\ItemViewerView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ItemViewer\\ItemViewerView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -6,6 +6,8 @@ local ItemViewerView = Class.LightClass("ItemViewerView", UIView)
 
 function ItemViewerView:findObjects()
 	self.objectReference = self.transform:GetComponent("ObjectReference")
+	self.panelConsoleBar = self.objectReference:GetRefValue("panelConsoleBar")
+	self.keyListUList = self.objectReference:GetRefValue("keyListUList")
 	self.btnClose = self.objectReference:GetRefValue("btnClose")
 	self.btnPre = self.objectReference:GetRefValue("btnPre")
 	self.btnNext = self.objectReference:GetRefValue("btnNext")
@@ -30,9 +32,11 @@ function ItemViewerView:registerObjects()
 end
 
 function ItemViewerView:initView()
-	self.officialAccountUContainer:LoadDefaultUrlManually()
+	return
+end
 
-	self.officialAccountObjectReference = self.officialAccountUContainer.content:GetComponent("ObjectReference")
+function ItemViewerView:bindOfficialAccount(content)
+	self.officialAccountObjectReference = content:GetComponent("ObjectReference")
 	self.officialAccountUScrollRect = self.officialAccountObjectReference:GetRefValue("officialAccountUScrollRect")
 
 	local officialAccountContentObjectReference = self.officialAccountUScrollRect.content:GetComponent("ObjectReference")

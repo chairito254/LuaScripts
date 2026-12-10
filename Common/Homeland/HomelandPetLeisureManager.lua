@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandPetLeisureManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\HomelandPetLeisureManager.lua
 
 local Class = require("Core.Framework.Class")
 local lume = require("Core.Common.lume")
@@ -497,62 +497,74 @@ function HomelandPetLeisureManager:getAvailableDualLeisurePartnerIds(petId, leis
 	return availablePartnerIds
 end
 
-function HomelandPetLeisureManager:buildLeisureCandidates(petId, petAreaId, dualPartnerIds, rideOrnamentId, petsToAllocateLeisure, leisurePetCounts, ownerInAreaCache, curTs)
-	local dualPartnerIdsByLeisure = {}
-	local leisureWeightTable = {}
+function HomelandPetLeisureManager:tryAllocatePetLeisure(petId, petAreaId, leisureId, dualPartnerIds, rideSeatReservations, petsToAllocateLeisure, leisurePetCounts, ownerInAreaCache, curTs)
+	local config = HomeLeisureBehaviorData[leisureId]
+	local eventCooldownEndTs = self.space.leisureEventCooldowns[leisureId]
 
-	for leisureId, config in pairs(HomeLeisureBehaviorData) do
-		local eventCooldownEndTs = self.space.leisureEventCooldowns[leisureId]
+	if eventCooldownEndTs and (not config.eventCd or config.eventCd <= 0 or eventCooldownEndTs <= curTs) then
+		self.space.leisureEventCooldowns[leisureId] = nil
+		eventCooldownEndTs = nil
+	end
 
-		if eventCooldownEndTs and (not config.eventCd or config.eventCd <= 0 or eventCooldownEndTs <= curTs) then
-			self.space.leisureEventCooldowns[leisureId] = nil
-			eventCooldownEndTs = nil
+	if eventCooldownEndTs or not config.eventCd or config.eventCd <= 0 then
+		self.space.leisureEventAllocationCounts[leisureId] = nil
+	end
+
+	local petCooldownKey = HomelandPetLeisureManager.getPetLeisureCooldownKey(petId, leisureId)
+	local cooldownEndTs = self.space.petLeisureCooldowns[petCooldownKey]
+
+	if cooldownEndTs and (not config.cd or config.cd <= 0 or cooldownEndTs <= curTs) then
+		self.space.petLeisureCooldowns[petCooldownKey] = nil
+		cooldownEndTs = nil
+	end
+
+	local isDual = config.leisureType == Const.HOME_LEISURE_TYPE.DUAL
+	local requiredPetCount = isDual and 2 or 1
+
+	if eventCooldownEndTs or cooldownEndTs or config.limitPetNum and (leisurePetCounts[leisureId] or 0) + requiredPetCount > config.limitPetNum then
+		return
+	end
+
+	local partnerPetId, rideOrnamentId, rideSeatIndex
+
+	if isDual then
+		local availablePartnerIds = self:getAvailableDualLeisurePartnerIds(petId, leisureId, config, dualPartnerIds, petsToAllocateLeisure, curTs)
+
+		partnerPetId = availablePartnerIds and lume.randomchoice(availablePartnerIds)
+
+		if not partnerPetId or not petsToAllocateLeisure[partnerPetId] then
+			return
+		end
+	elseif config.leisureType == Const.HOME_LEISURE_TYPE.PETTING then
+		local ownerInArea = ownerInAreaCache[petAreaId]
+
+		if ownerInArea == nil then
+			ownerInArea = self:isOwnerPlayerInPetArea(petAreaId)
+			ownerInAreaCache[petAreaId] = ownerInArea
 		end
 
-		if eventCooldownEndTs or not config.eventCd or config.eventCd <= 0 then
-			self.space.leisureEventAllocationCounts[leisureId] = nil
+		if not ownerInArea then
+			return
 		end
+	elseif config.leisureType == Const.HOME_LEISURE_TYPE.RIDE then
+		rideOrnamentId, rideSeatIndex = self:findNearestRideSeat(petsToAllocateLeisure[petId], petAreaId, rideSeatReservations)
 
-		local petCooldownKey = HomelandPetLeisureManager.getPetLeisureCooldownKey(petId, leisureId)
-		local cooldownEndTs = self.space.petLeisureCooldowns[petCooldownKey]
-
-		if cooldownEndTs and (not config.cd or config.cd <= 0 or cooldownEndTs <= curTs) then
-			self.space.petLeisureCooldowns[petCooldownKey] = nil
-			cooldownEndTs = nil
-		end
-
-		local canSelect = eventCooldownEndTs == nil and cooldownEndTs == nil and (not config.limitPetNum or (leisurePetCounts[leisureId] or 0) < config.limitPetNum)
-
-		if config.leisureType == Const.HOME_LEISURE_TYPE.DUAL then
-			local availablePartnerIds
-
-			if canSelect then
-				availablePartnerIds = self:getAvailableDualLeisurePartnerIds(petId, leisureId, config, dualPartnerIds, petsToAllocateLeisure, curTs)
-				canSelect = availablePartnerIds ~= nil and (not config.limitPetNum or (leisurePetCounts[leisureId] or 0) + 2 <= config.limitPetNum)
-			end
-
-			if canSelect then
-				dualPartnerIdsByLeisure[leisureId] = availablePartnerIds
-			end
-		elseif config.leisureType == Const.HOME_LEISURE_TYPE.PETTING then
-			if canSelect then
-				canSelect = ownerInAreaCache[petAreaId]
-
-				if canSelect == nil then
-					canSelect = self:isOwnerPlayerInPetArea(petAreaId)
-					ownerInAreaCache[petAreaId] = canSelect
-				end
-			end
-		elseif config.leisureType == Const.HOME_LEISURE_TYPE.RIDE then
-			canSelect = canSelect and rideOrnamentId ~= nil
-		end
-
-		if canSelect then
-			leisureWeightTable[leisureId] = config.weight or 0
+		if not rideOrnamentId then
+			return
 		end
 	end
 
-	return leisureWeightTable, dualPartnerIdsByLeisure
+	self.revision = self.revision + 1
+
+	if self.revision > Const.HOME_LEISURE_MAX_REVISION then
+		self.revision = 1
+	end
+
+	if isDual then
+		self:allocateDualLeisure(petId, partnerPetId, petAreaId, leisureId, petsToAllocateLeisure, leisurePetCounts, curTs)
+	else
+		self:allocateSingleLeisure(petId, petAreaId, leisureId, rideOrnamentId, rideSeatIndex, rideSeatReservations, leisurePetCounts, curTs)
+	end
 end
 
 function HomelandPetLeisureManager:recordLeisureAllocation(leisureId, allocationCount, curTs)
@@ -582,8 +594,8 @@ function HomelandPetLeisureManager:allocateDualLeisure(petId, partnerPetId, petA
 	local phase = Const.HOME_LEISURE_DUAL_PHASE.APPROACH
 
 	space.leisureState[petId] = {
-		vehicleSeatIndex = 0,
 		vehicleOrnamentId = 0,
+		vehicleSeatIndex = 0,
 		leisureId = leisureId,
 		startTs = curTs,
 		revision = self.revision,
@@ -593,8 +605,8 @@ function HomelandPetLeisureManager:allocateDualLeisure(petId, partnerPetId, petA
 		phaseStartTs = curTs
 	}
 	space.leisureState[partnerPetId] = {
-		vehicleSeatIndex = 0,
 		vehicleOrnamentId = 0,
+		vehicleSeatIndex = 0,
 		leisureId = leisureId,
 		startTs = curTs,
 		revision = self.revision,
@@ -723,38 +735,26 @@ function HomelandPetLeisureManager:checkAndUpdatePetLeisure()
 		petIdsToAllocate[#petIdsToAllocate + 1] = petId
 	end
 
+	if #petIdsToAllocate == 0 then
+		return
+	end
+
+	local leisureWeightTable = {}
+
+	for leisureId, config in pairs(HomeLeisureBehaviorData) do
+		leisureWeightTable[leisureId] = config.weight or 0
+	end
+
 	lume.shuffle(petIdsToAllocate)
 
 	for _, petId in ipairs(petIdsToAllocate) do
-		local petEnt = petsToAllocateLeisure[petId]
-
-		if petEnt then
-			local petAreaId = petAreaIds[petId]
-			local rideOrnamentId, rideSeatIndex = self:findNearestRideSeat(petEnt, petAreaId, rideSeatReservations)
-			local dualPartnerIds = dualPartnerIdsByArea and dualPartnerIdsByArea[petAreaId]
-			local leisureWeightTable, dualPartnerIdsByLeisure = self:buildLeisureCandidates(petId, petAreaId, dualPartnerIds, rideOrnamentId, petsToAllocateLeisure, leisurePetCounts, ownerInAreaCache, curTs)
+		if petsToAllocateLeisure[petId] then
 			local selectedLeisureId = lume.weightedchoice(leisureWeightTable)
 
 			if selectedLeisureId then
-				self.revision = self.revision + 1
+				local petAreaId = petAreaIds[petId]
 
-				if self.revision > Const.HOME_LEISURE_MAX_REVISION then
-					self.revision = 1
-				end
-
-				local selectedConfig = HomeLeisureBehaviorData[selectedLeisureId]
-
-				if selectedConfig.leisureType == Const.HOME_LEISURE_TYPE.DUAL then
-					local availablePartnerIds = dualPartnerIdsByLeisure[selectedLeisureId]
-					local partnerPetId = availablePartnerIds and lume.randomchoice(availablePartnerIds)
-					local partnerPetEnt = partnerPetId and petsToAllocateLeisure[partnerPetId]
-
-					if partnerPetEnt then
-						self:allocateDualLeisure(petId, partnerPetId, petAreaId, selectedLeisureId, petsToAllocateLeisure, leisurePetCounts, curTs)
-					end
-				else
-					self:allocateSingleLeisure(petId, petAreaId, selectedLeisureId, rideOrnamentId, rideSeatIndex, rideSeatReservations, leisurePetCounts, curTs)
-				end
+				self:tryAllocatePetLeisure(petId, petAreaId, selectedLeisureId, dualPartnerIdsByArea[petAreaId], rideSeatReservations, petsToAllocateLeisure, leisurePetCounts, ownerInAreaCache, curTs)
 			end
 		end
 	end

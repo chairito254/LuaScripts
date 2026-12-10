@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91374545.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91374545.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 91374545,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -36,8 +36,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -53,8 +53,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -62,14 +62,14 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				maxLockTimeVInput = 3,
 				fovBlendFuncVInput = "Linear",
-				playerCamTransitionSpeedVInput = 2
+				playerCamTransitionSpeedVInput = 2,
+				maxLockTimeVInput = 3
 			},
 			valueIn = {
 				faceToTargetVInput = {
-					nodeId = 6,
-					portId = "BoneTransform"
+					portId = "BoneTransform",
+					nodeId = 6
 				}
 			},
 			flowIn = {
@@ -78,8 +78,8 @@ return {
 			flowOut = {
 				LockTimeOut = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -87,8 +87,8 @@ return {
 		{
 			kind = 47,
 			inputs = {
-				cancelFocusToTargetVInput = true,
-				fovBlendOutFuncVInput = "Linear"
+				fovBlendOutFuncVInput = "Linear",
+				cancelFocusToTargetVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -96,8 +96,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

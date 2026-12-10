@@ -1,8 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\WorkShopCostumeStainModel.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
+local ClientModelUtils = require("Utils.ClientModelUtils")
 local WorkShopCostumeStainModel = Class.LightClass("WorkShopCostumeStainModel", UIModel)
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local WorkShopMaskData = require("Data.design_workshop_data")
@@ -180,6 +181,8 @@ function WorkShopCostumeStainModel:initAvatarSceneData(onlyCamera)
 		self.avatarScene:setAvatarCameraModeCloseToThigh()
 	elseif self.slotId == AppearancePointEnum.Shoes then
 		self.avatarScene:setAvatarCameraModeCloseToFoot()
+	elseif self.slotId == AppearancePointEnum.Cloak then
+		self.avatarScene:setAvatarCameraModeFar()
 	end
 
 	if onlyCamera then
@@ -301,7 +304,9 @@ function WorkShopCostumeStainModel:getMatAreas(tab)
 				local matName = u2Names[ii]
 				local partCount = shaderView:GetSecondUVDyePartCountByMatName(matName)
 
-				for partIndex = 1, partCount do
+				for ordinal = 0, partCount - 1 do
+					local partIndex = shaderView:GetSecondUVDyePartIndexByMatName(matName, ordinal)
+
 					extraIdx = extraIdx + 1
 					res[#res + 1] = {
 						name = pg.getFormatText(pg.getGameString("DESIGN_WORKSHOP_AREA_1"), tostring(extraIdx)),
@@ -504,22 +509,35 @@ function WorkShopCostumeStainModel:recordDyeSelection(members, normalOnly)
 				local gradient = shaderView:GetMatAreaColor(member.areaIndex, true)
 
 				self:setMatColorInternal(matName, passIdx, color, false)
-				self:setMatColorInternal(matName, passIdx, gradient, true)
+
+				if not shaderView:IsMatAreaColorOnly(member.areaIndex) then
+					self:setMatColorInternal(matName, passIdx, gradient, true)
+				end
 			end
+
+			self:recordLinkedDyeBaseColor(matName, shaderView:GetLinkedDyeBaseColorByMatName(matName))
 		elseif not normalOnly and member.type == MergeMemberTypes.SecondUV then
 			local partCount = shaderView:GetSecondUVDyePartCountByMatName(member.matName)
 
-			for partIndex = 1, partCount do
+			for ordinal = 0, partCount - 1 do
+				local partIndex = shaderView:GetSecondUVDyePartIndexByMatName(member.matName, ordinal)
+
 				if not self:_getSecondUVDyeColorInternal(member.matName, partIndex) then
 					local color = shaderView:GetSecondUVDyeColorByMatName(member.matName, partIndex, false)
 
 					self:_setSecondUVDyeColorInternal(member.matName, partIndex, color)
 				end
 			end
-		elseif not normalOnly and member.type == MergeMemberTypes.SimpleDye and not self:_getSimpleDyeColorInternal(member.matName) then
-			local color = shaderView:GetSimpleDyeColorByMatName(member.matName, false)
 
-			self:_setSimpleDyeColorInternal(member.matName, color)
+			self:recordLinkedDyeBaseColor(member.matName, shaderView:GetLinkedDyeBaseColorByMatName(member.matName))
+		elseif not normalOnly and member.type == MergeMemberTypes.SimpleDye then
+			if not self:_getSimpleDyeColorInternal(member.matName) then
+				local color = shaderView:GetSimpleDyeColorByMatName(member.matName, false)
+
+				self:_setSimpleDyeColorInternal(member.matName, color)
+			end
+
+			self:recordLinkedDyeBaseColor(member.matName, shaderView:GetLinkedDyeBaseColorByMatName(member.matName))
 		end
 	end
 end
@@ -578,6 +596,7 @@ function WorkShopCostumeStainModel:setSimpleDyeColor(matName, color)
 
 	shaderView:SetSimpleDyeColorByMatName(matName, color)
 	self:_setSimpleDyeColorInternal(matName, color)
+	self:recordLinkedDyeBaseColor(matName, color)
 end
 
 function WorkShopCostumeStainModel:getSimpleDyeOriginColor(matName)
@@ -587,12 +606,12 @@ function WorkShopCostumeStainModel:getSimpleDyeOriginColor(matName)
 	return shaderView:GetSimpleDyeColorByMatName(matName, true)
 end
 
-function WorkShopCostumeStainModel:selectSecondUVHighLight(matName)
+function WorkShopCostumeStainModel:selectSecondUVHighLight(matName, partIndex)
 	local ent = self.avatarScene:getCurEntity()
 	local shaderView = ent.eModel.shaderView
 
 	shaderView:KillHighLightTween()
-	shaderView:SelectHighLightSecondUvMat(matName)
+	shaderView:SelectHighLightSecondUvMat(matName, partIndex)
 	shaderView:EnableDyeSwitchesFor2UArea(matName)
 end
 
@@ -615,6 +634,7 @@ function WorkShopCostumeStainModel:setSecondUVDyeColor(matName, partIndex, color
 
 	shaderView:SetSecondUVDyeColorByMatName(matName, partIndex, color)
 	self:_setSecondUVDyeColorInternal(matName, partIndex, color)
+	self:recordLinkedDyeBaseColor(matName, color)
 end
 
 function WorkShopCostumeStainModel:getSecondUVDyeOriginColor(matName, partIndex)
@@ -637,13 +657,31 @@ function WorkShopCostumeStainModel:_getSecondUVDyeColorInternal(matName, partInd
 		return nil
 	end
 
-	local p = parts[partIndex]
+	local part
 
-	if p == nil or p.dyeColor == nil then
+	for key, candidate in pairs(parts) do
+		if type(candidate) == "table" then
+			local candidateIndex = candidate.partIndex
+
+			if candidateIndex == nil then
+				candidateIndex = tonumber(key)
+			end
+
+			if candidateIndex == partIndex then
+				if part ~= nil then
+					return nil
+				end
+
+				part = candidate
+			end
+		end
+	end
+
+	if part == nil or part.dyeColor == nil then
 		return nil
 	end
 
-	local c = p.dyeColor
+	local c = part.dyeColor
 
 	return Color(c[1], c[2], c[3], c[4])
 end
@@ -656,26 +694,36 @@ function WorkShopCostumeStainModel:_setSecondUVDyeColorInternal(matName, partInd
 	end
 
 	local suv = mat.secondUVDyeInfo
+	local parts = ClientModelUtils.normalizeSecondUVDyeParts(suv.dyeParts or mat.secondUVDyeParts)
+	local target
 
-	suv.enabled = true
-	suv.dyeEnable = true
-	suv.dyePartCount = math.max(suv.dyePartCount or 0, partIndex)
+	for _, part in ipairs(parts) do
+		if part.partIndex == partIndex then
+			if target ~= nil then
+				return
+			end
 
-	if suv.dyeParts == nil then
-		suv.dyeParts = {}
+			target = part
+		end
 	end
 
-	if suv.dyeParts[partIndex] == nil then
-		suv.dyeParts[partIndex] = {}
+	if target == nil then
+		target = {
+			partIndex = partIndex
+		}
+		parts[#parts + 1] = target
 	end
 
-	suv.dyeParts[partIndex].partIndex = partIndex
-	suv.dyeParts[partIndex].dyeColor = {
+	target.dyeColor = {
 		color.r,
 		color.g,
 		color.b,
 		color.a
 	}
+	suv.enabled = true
+	suv.dyeEnable = true
+	suv.dyeParts = parts
+	suv.dyePartCount = #parts
 end
 
 function WorkShopCostumeStainModel:_getSimpleDyeColorInternal(matName)
@@ -793,14 +841,40 @@ function WorkShopCostumeStainModel:killHighLightTween()
 	shaderView:KillHighLightTween()
 end
 
+function WorkShopCostumeStainModel:isMatAreaColorOnly(areaIdx)
+	local ent = self.avatarScene:getCurEntity()
+
+	return ent.eModel.shaderView:IsMatAreaColorOnly(areaIdx or 0)
+end
+
 function WorkShopCostumeStainModel:setMatAreaColor(areaIdx, color, isGradient)
 	local ent = self.avatarScene:getCurEntity()
 	local shaderView = ent.eModel.shaderView
+
+	if isGradient and shaderView:IsMatAreaColorOnly(areaIdx) then
+		return
+	end
+
 	local passIdx = shaderView:GetPassIndexWithAreaIndex(areaIdx)
 	local matName = shaderView:GetMatNameWithAreaIndex(areaIdx)
 
 	shaderView:SetMatAreaColor(areaIdx, color, isGradient)
 	self:setMatColorInternal(matName, passIdx, color, isGradient)
+
+	if not isGradient then
+		self:recordLinkedDyeBaseColor(matName, color)
+	end
+end
+
+function WorkShopCostumeStainModel:recordLinkedDyeBaseColor(matName, color)
+	local mat = self:getCacheMatInternal(matName)
+
+	mat.linkedBaseColor = {
+		color.r,
+		color.g,
+		color.b,
+		color.a
+	}
 end
 
 function WorkShopCostumeStainModel:getMatColor(areaIdx, isGradient)

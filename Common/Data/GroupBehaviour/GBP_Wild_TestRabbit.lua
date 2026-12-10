@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_TestRabbit.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_TestRabbit.lua
 
 local data = {
-	CDAfterEnd = 30,
 	minStartRoleNum = 5,
 	minHoldRoleNum = 5,
 	behavID = "BP_Wild_GroupBehav_1v1Argue",
+	CDAfterEnd = 30,
 	roleList = {
 		{
 			roleType = "role1",
@@ -55,8 +55,8 @@ local data = {
 			timeout = 30,
 			functions = {
 				{
-					para = "GBPMsg_Common01",
 					func = "sendTrigger_Common",
+					para = "GBPMsg_Common01",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -89,8 +89,8 @@ local data = {
 					editorPara = {}
 				},
 				{
-					para = "GBPMsg_ResPoint02",
 					func = "sendTrigger_ResPoint",
+					para = "GBPMsg_ResPoint02",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {

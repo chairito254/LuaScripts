@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_90207_SpiritsA.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_90207_SpiritsA.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,28 +6,28 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 	behavior = {
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		version = 14,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_90207_SpiritsA",
+		version = 14,
 		properties = {},
 		pars = {
 			{
-				name = "disToTgtForSkillMon",
 				type = "float",
 				const = 7,
+				name = "disToTgtForSkillMon",
 				value = "7"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "2",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 				},
 				{
 					node = {
-						class = "DecoratorLoop",
 						id = "3",
+						class = "DecoratorLoop",
 						properties = {
 							{
 								Count = {
@@ -71,22 +71,22 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "116",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Sequence",
 												id = "4",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "5",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -108,8 +108,8 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "194",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -134,8 +134,8 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "191",
+															class = "Action",
 															properties = {
 																{
 																	Method = {
@@ -175,8 +175,8 @@ local ST_Monster_AutoCombat_90207_SpiritsA = {
 													},
 													{
 														node = {
-															class = "Action",
 															id = "192",
+															class = "Action",
 															properties = {
 																{
 																	Method = {

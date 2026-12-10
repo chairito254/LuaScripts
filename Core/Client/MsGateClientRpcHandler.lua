@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\MsGateClientRpcHandler.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Client\\MsGateClientRpcHandler.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -205,6 +205,11 @@ function MsGateClientRpcHandler:globalGate2ClientMessage(sessionId, methodName, 
 		end
 	elseif methodName == "notifyQueueInfo" then
 		ClientRepo.loginAgent:notifyQueueInfo(parames[1])
+	elseif methodName == "notifyNeedKicked" then
+		local ClientUtils = require("Utils.ClientUtils")
+		local msg = parames[1]
+
+		ClientUtils.showNeedKicked(pg.getGameString(msg))
 	elseif methodName == "notifyKicked" then
 		local ClientUtils = require("Utils.ClientUtils")
 

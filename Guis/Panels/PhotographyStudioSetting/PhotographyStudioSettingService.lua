@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioSetting\\PhotographyStudioSettingService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioSetting\\PhotographyStudioSettingService.lua
 
 local ClientConst = require("Const.ClientConst")
 local PhotographyStudioSettingService = {}
 local PREF_KEYS = {
+	appearance = "PhotographyStudioApplyAppearance",
 	face = "PhotographyStudioApplyFace",
-	makeup = "PhotographyStudioApplyMakeup",
-	appearance = "PhotographyStudioApplyAppearance"
+	makeup = "PhotographyStudioApplyMakeup"
 }
 
 local function getBool(key)
@@ -15,6 +15,7 @@ end
 local function setBool(key, value)
 	pg.global.prefsCacheUtils:setBoolImmediately(key, value == true, ClientConst.CACHE_TYPE_FLAG.USER)
 	pg.global.prefsCacheUtils:save()
+	pg.me:syncOwnedStudioProfileDisplay()
 end
 
 function PhotographyStudioSettingService.getApplyAppearance()
@@ -27,6 +28,14 @@ end
 
 function PhotographyStudioSettingService.getApplyFace()
 	return getBool(PREF_KEYS.face)
+end
+
+function PhotographyStudioSettingService.getProfileDisplay()
+	return {
+		applyAppearance = PhotographyStudioSettingService.getApplyAppearance(),
+		applyMakeup = PhotographyStudioSettingService.getApplyMakeup(),
+		applyFace = PhotographyStudioSettingService.getApplyFace()
+	}
 end
 
 function PhotographyStudioSettingService.setApplyAppearance(value)

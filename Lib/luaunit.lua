@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\luaunit.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\luaunit.lua
 
 require("math")
 
@@ -65,11 +65,11 @@ local function pcall_or_abort(func, ...)
 end
 
 local crossTypeOrdering = {
-	boolean = 2,
-	other = 5,
 	string = 3,
 	number = 1,
-	table = 4
+	table = 4,
+	other = 5,
+	boolean = 2
 }
 local crossTypeComparison = {
 	number = function(a, b)
@@ -260,11 +260,11 @@ M.private.patternFilter = patternFilter
 
 local function xmlEscape(s)
 	return string.gsub(s, ".", {
+		[">"] = "&gt;",
+		["&"] = "&amp;",
 		["<"] = "&lt;",
 		["'"] = "&apos;",
-		["\""] = "&quot;",
-		[">"] = "&gt;",
-		["&"] = "&amp;"
+		["\""] = "&quot;"
 	})
 end
 
@@ -2636,15 +2636,15 @@ end
 
 function M.LuaUnit:startSuite(selectedCount, nonSelectedCount)
 	self.result = {
-		suiteStarted = true,
-		currentClassName = "",
+		currentTestNumber = 0,
+		failureCount = 0,
 		errorCount = 0,
+		runCount = 0,
 		successCount = 0,
 		skippedCount = 0,
 		notSuccessCount = 0,
-		currentTestNumber = 0,
-		failureCount = 0,
-		runCount = 0,
+		suiteStarted = true,
+		currentClassName = "",
 		selectedCount = selectedCount,
 		nonSelectedCount = nonSelectedCount,
 		startTime = os.clock(),

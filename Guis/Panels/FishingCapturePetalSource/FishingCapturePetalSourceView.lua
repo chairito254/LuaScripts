@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FishingCapturePetalSource\\FishingCapturePetalSourceView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -14,15 +14,31 @@ function FishingCapturePetalSourceView:findObjects()
 	end
 
 	self.btnBackUButton = self.objectReference:GetRefValue("btnBackUButton")
-	self.itemIconUImage = self.objectReference:GetRefValue("itemIconUImage")
-	self.itemNameUBaseText = self.objectReference:GetRefValue("itemNameUBaseText")
-	self.itemCountUBaseText = self.objectReference:GetRefValue("itemCountUBaseText")
-	self.itemDescUBaseText = self.objectReference:GetRefValue("itemDescUBaseText")
 	self.groupTabUList = self.objectReference:GetRefValue("groupTabUList")
 	self.channelUList = self.objectReference:GetRefValue("channelUList")
 	self.groupTabUWidget = self.objectReference:GetRefValue("groupTabUWidget")
 	self.emptyUWidget = self.objectReference:GetRefValue("emptyUWidget")
 	self.backTxt = self.objectReference:GetRefValue("backTxt")
+	self.boxBgUContainer = self.objectReference:GetRefValue("boxBgUContainer")
+	self.leftFlowUContainer = self.objectReference:GetRefValue("leftFlowUContainer")
+end
+
+function FishingCapturePetalSourceView:loadLeftFlow(phase, onLoaded)
+	self.itemNameUBaseText, self.itemDescUBaseText, self.itemCountUBaseText = nil
+
+	self.leftFlowUContainer:SetUrlWithCallback(string.format("$UI_Node_Event_BossCatchReward_Flow_%s.prefab", phase), function(content)
+		if self._destroyed or IsNil(content) then
+			return
+		end
+
+		local objectReference = content:GetComponent("ObjectReference")
+
+		self.itemNameUBaseText = objectReference:GetRefValue("itemNameUBaseText")
+		self.itemDescUBaseText = objectReference:GetRefValue("itemDescUBaseText")
+		self.itemCountUBaseText = objectReference:GetRefValue("itemCountUBaseText")
+
+		onLoaded()
+	end)
 end
 
 return FishingCapturePetalSourceView

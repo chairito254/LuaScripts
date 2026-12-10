@@ -1,17 +1,21 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchPetSelect\\PetDispatchPetSelectCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetDispatchPetSelect\\PetDispatchPetSelectCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local PetCardAsyncUtils = require("Utils.PetCardAsyncUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AddressDataConst = require("Const.AddressDataConst")
 local PetFormTypeData = require("Data.pet_form_type_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
 local TriggerConst = require("Common.Const.TriggerConst")
 local ActivityConst = require("Common.Const.ActivityConst")
+local ActivityUtils = require("Common.Utils.ActivityUtils")
+local EventDispatchData = require("Data.event_pet_dispacth_data")
 local PetDispatchUtils = require("GameApp.PetDispatch.PetDispatchUtils")
+local logger = require("Core.Log.LoggerManager").getLogger("PetDispatchPetSelectCtrl")
 local PetDispatchPetSelectCtrl = Class.LightClass("PetDispatchPetSelectCtrl", UICtrl)
 
 function PetDispatchPetSelectCtrl:onCreate(info)
@@ -70,6 +74,8 @@ function PetDispatchPetSelectCtrl:_applyPageCapacity()
 end
 
 function PetDispatchPetSelectCtrl:onDestroy()
+	self:clearPetBadgeLoads()
+
 	if self.onClose then
 		self.onClose()
 	end
@@ -146,6 +152,11 @@ function PetDispatchPetSelectCtrl:refreshTitle()
 	end
 
 	if self.view.textForm then
+		local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.PetDispatch)
+		local phaseData = activityData and EventDispatchData[activityData.activityBase.activityPhase]
+
+		self.view.textForm.gameObject:SetActiveEx(phaseData ~= nil and phaseData.areaPetSwitch == 1)
+
 		local clueCfg = self.model.clueId and PetDispatchUtils.getClueConfig(self.model.clueId)
 		local blockConfig = clueCfg and clueCfg.mapBlockId and MapBlockConfigData[clueCfg.mapBlockId]
 
@@ -165,6 +176,8 @@ function PetDispatchPetSelectCtrl:refreshList()
 end
 
 function PetDispatchPetSelectCtrl:refreshPage()
+	self:clearPetBadgeLoads()
+
 	self.btnByPetId = {}
 
 	if self.view.listPetUList then
@@ -199,6 +212,131 @@ function PetDispatchPetSelectCtrl:_showDisabledTip(data)
 		local areaName = blockCfg and pg.getLocalizationText(blockCfg.areaName) or ""
 
 		pg.global.ui.tips:showTextTip(pg.getFormatText(pg.getGameString("DISPATCH_PET_AREAR_BAN_TIP"), areaName))
+	end
+end
+
+function PetDispatchPetSelectCtrl:clearPetBadgeLoads()
+	local loads = self.petBadgeLoads
+
+	self.petBadgeLoads = nil
+
+	for container, state in pairs(loads or EMPTY_TABLE) do
+		if state.loading and NotNil(container) then
+			container:DestroyContent()
+		end
+	end
+end
+
+function PetDispatchPetSelectCtrl:applyPetBadgeText(container, content, state)
+	if not self._isOpen or not self.view or self.view._destroyed or not self.petBadgeLoads or self.petBadgeLoads[container] ~= state then
+		return
+	end
+
+	local button = state.button
+	local data = NotNil(button) and button.dataFromUList
+	local text
+
+	if data and (data.petId or data.id) == state.petId and self.btnByPetId[state.petId] == button then
+		if state.textKey == "textUSDFText" then
+			if data.dispatching then
+				text = pg.getGameString("DISPATCH_TASK_PET_ONGOING")
+			end
+		elseif not data.dispatching and not data.outOfBlock then
+			local selectionIndex = self:getSelectionIndex(state.petId)
+
+			if selectionIndex > 1 then
+				text = tostring(selectionIndex)
+			end
+		end
+	end
+
+	if not text then
+		self:refreshPetBadge(button, nil, container, nil)
+
+		return
+	end
+
+	if IsNil(content) then
+		container:SetActive(false)
+		logger:error("Failed to load dispatch pet badge, reference, url: ", state.textKey, container.defaultUrl)
+
+		return
+	end
+
+	local subRef = content:GetComponent("ObjectReference")
+	local textNode = subRef and subRef:GetRefValue(state.textKey)
+
+	if textNode then
+		ClientTextUtils.setText(textNode, text)
+	end
+end
+
+function PetDispatchPetSelectCtrl:refreshPetBadge(button, data, container, textKey)
+	if not container then
+		return
+	end
+
+	if not self._isOpen or not self.view or self.view._destroyed then
+		textKey = nil
+	end
+
+	local loads = self.petBadgeLoads
+	local state = loads and loads[container]
+
+	if not textKey then
+		if state then
+			loads[container] = nil
+		end
+
+		container:SetActive(false)
+
+		if state and state.loading then
+			container:DestroyContent()
+		end
+
+		return
+	end
+
+	if container.forceSyncLoad then
+		if NotNil(container.content) then
+			container:DestroyContent()
+		end
+
+		container.forceSyncLoad = false
+	end
+
+	if not loads then
+		loads = {}
+		self.petBadgeLoads = loads
+	end
+
+	state = state or {}
+	loads[container] = state
+	state.button, state.petId, state.textKey = button, data.petId or data.id, textKey
+
+	container:SetActive(true)
+
+	if container:CheckURLLoaded() then
+		self:applyPetBadgeText(container, container.content, state)
+	elseif not state.loading then
+		state.loading = true
+
+		local view = self.view
+		local ok, err = pcall(container.LoadDefaultUrlManually, container, function(content)
+			state.loading = false
+
+			if self.view ~= view then
+				return
+			end
+
+			self:applyPetBadgeText(container, content, state)
+		end)
+
+		if not ok then
+			state.loading = false
+
+			error(err, 0)
+		end
 	end
 end
 
@@ -273,20 +411,22 @@ function PetDispatchPetSelectCtrl:onRenderPetItem(button, index, data)
 		formItemUButton:SetActive(false)
 	end
 
-	if listCharUContainer and listCharUContainer.content then
-		listCharUContainer.content.gameObject:SetActiveEx(false)
+	local showExploreSlots = listCharUContainer and not data.dispatching and not data.outOfBlock and self:isNeedDisPlayInfo(data, TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE)
+
+	if listCharUContainer and not showExploreSlots and button.dataFromUList == data then
+		PetCardAsyncUtils.hideExploreSkills(listCharUContainer)
 	end
 
 	if panelCPUContainer and panelCPUContainer.content then
 		panelCPUContainer.content.gameObject:SetActiveEx(false)
 	end
 
-	if beingDispatchedUContainer then
-		beingDispatchedUContainer:SetActive(false)
+	if not data.dispatching then
+		self:refreshPetBadge(button, data, beingDispatchedUContainer, nil)
 	end
 
-	if serialNumberUContainer then
-		serialNumberUContainer:SetActive(false)
+	if data.dispatching or data.outOfBlock or selectionIndex <= 1 then
+		self:refreshPetBadge(button, data, serialNumberUContainer, nil)
 	end
 
 	if captionUContainer then
@@ -311,18 +451,7 @@ function PetDispatchPetSelectCtrl:onRenderPetItem(button, index, data)
 	LuaUIUtils.renderPetHeadFlashBgAndFrame(objectReference, data.isShiny, data.shinyStyle or 0)
 
 	if data.dispatching then
-		if beingDispatchedUContainer then
-			beingDispatchedUContainer:SetActive(true)
-			beingDispatchedUContainer:LoadDefaultUrlManually()
-
-			local subRef = beingDispatchedUContainer.content and beingDispatchedUContainer.content:GetComponent("ObjectReference")
-			local textUSDFText = subRef and subRef:GetRefValue("textUSDFText")
-
-			if textUSDFText then
-				ClientTextUtils.setText(textUSDFText, pg.getGameString("DISPATCH_TASK_PET_ONGOING"))
-			end
-		end
-
+		self:refreshPetBadge(button, data, beingDispatchedUContainer, "textUSDFText")
 		button:TryChangePage("state", 1)
 
 		return
@@ -344,15 +473,7 @@ function PetDispatchPetSelectCtrl:onRenderPetItem(button, index, data)
 		captionUContainer:SetActive(true)
 		captionUContainer:LoadDefaultUrlManually()
 	elseif selectionIndex > 1 and serialNumberUContainer then
-		serialNumberUContainer:SetActive(true)
-		serialNumberUContainer:LoadDefaultUrlManually()
-
-		local subRef = serialNumberUContainer.content and serialNumberUContainer.content:GetComponent("ObjectReference")
-		local txtSelectIndex = subRef and subRef:GetRefValue("txtSelectIndex")
-
-		if txtSelectIndex then
-			ClientTextUtils.setText(txtSelectIndex, tostring(selectionIndex))
-		end
+		self:refreshPetBadge(button, data, serialNumberUContainer, "txtSelectIndex")
 	end
 
 	if resonanceUContainer and self.model.mode == "leader" and data.isGoldAdveRewarded then
@@ -378,32 +499,8 @@ function PetDispatchPetSelectCtrl:onRenderPetItem(button, index, data)
 		iconHomeUImage.url = AddressDataConst["PET_RATING_ICON_" .. data.rating]
 	end
 
-	if listCharUContainer and self:isNeedDisPlayInfo(data, TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE) then
-		listCharUContainer:LoadDefaultUrlManually()
-
-		local subList = listCharUContainer.content and listCharUContainer.content:GetComponent("UList")
-
-		if subList then
-			function subList.luaRenderItem(b, i, d)
-				b:TryChangePage("Char", d.index - 1)
-				b:TryChangePage("Quality", d.quality)
-			end
-
-			local exploreIndexes = {}
-			local condValue = self:getConditionValue(TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE)
-
-			if condValue and data.exploreSkillIndexLevel and (data.exploreSkillIndexLevel[condValue] or 0) > 0 then
-				exploreIndexes[#exploreIndexes + 1] = {
-					index = condValue,
-					quality = data.exploreSkillIndexLevel[condValue]
-				}
-			end
-
-			if #exploreIndexes > 0 then
-				listCharUContainer.content.gameObject:SetActiveEx(true)
-				subList:SetList(exploreIndexes)
-			end
-		end
+	if showExploreSlots then
+		self:refreshPetExploreSlots(button, data, listCharUContainer)
 	end
 
 	self:renderPetElements(panelCPUContainer, data)
@@ -411,6 +508,23 @@ function PetDispatchPetSelectCtrl:onRenderPetItem(button, index, data)
 	if formItemUButton and self:isNeedDisPlayInfo(data, TriggerConst.PET_TRIGGER_TARGET_IS_FORM) then
 		self:renderPetForm(formItemUButton, data)
 	end
+end
+
+function PetDispatchPetSelectCtrl:refreshPetExploreSlots(button, data, container)
+	local view, model = self.view, self.model
+	local condValue = self:getConditionValue(TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE)
+	local exploreIndexes = {}
+
+	if condValue and data.exploreSkillIndexLevel and (data.exploreSkillIndexLevel[condValue] or 0) > 0 then
+		exploreIndexes[1] = {
+			index = condValue,
+			quality = data.exploreSkillIndexLevel[condValue]
+		}
+	end
+
+	PetCardAsyncUtils.renderExploreSkills(container, exploreIndexes, #exploreIndexes > 0, function()
+		return self._isOpen and self.view == view and view and not view._destroyed and self.model == model and NotNil(button) and button.dataFromUList == data and not data.dispatching and not data.outOfBlock and self:getConditionValue(TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE) == condValue and self:isNeedDisPlayInfo(data, TriggerConst.PET_TRIGGER_TARGET_HAS_EXPLORE)
+	end)
 end
 
 function PetDispatchPetSelectCtrl:onPickPet(petData, button)
@@ -499,6 +613,12 @@ function PetDispatchPetSelectCtrl:refreshItemSelection(button, data)
 	end
 
 	local petId = data.petId or data.id
+	local currentData = button.dataFromUList
+
+	if not currentData or (currentData.petId or currentData.id) ~= petId then
+		return
+	end
+
 	local selectionIndex = self:getSelectionIndex(petId)
 	local isSelected = selectionIndex > 0
 
@@ -521,23 +641,9 @@ function PetDispatchPetSelectCtrl:refreshItemSelection(button, data)
 	end
 
 	local serialNumberUContainer = objectReference:GetRefValue("serialNumberUContainer")
+	local showSerial = selectionIndex > 1 and not currentData.dispatching and not currentData.outOfBlock
 
-	if serialNumberUContainer then
-		local showSerial = selectionIndex > 1
-
-		serialNumberUContainer:SetActive(showSerial)
-
-		if showSerial then
-			serialNumberUContainer:LoadDefaultUrlManually()
-
-			local subRef = serialNumberUContainer.content and serialNumberUContainer.content:GetComponent("ObjectReference")
-			local txtSelectIndex = subRef and subRef:GetRefValue("txtSelectIndex")
-
-			if txtSelectIndex then
-				ClientTextUtils.setText(txtSelectIndex, tostring(selectionIndex))
-			end
-		end
-	end
+	self:refreshPetBadge(button, currentData, serialNumberUContainer, showSerial and "txtSelectIndex" or nil)
 
 	local praiseUWidget = objectReference:GetRefValue("praiseUWidget")
 

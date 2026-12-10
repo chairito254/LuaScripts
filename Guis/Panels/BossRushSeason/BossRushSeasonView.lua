@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushSeason\\BossRushSeasonView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BossRushSeason\\BossRushSeasonView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("BossRushSeasonView")
 local ClientTextUtils = require("Utils.ClientTextUtils")

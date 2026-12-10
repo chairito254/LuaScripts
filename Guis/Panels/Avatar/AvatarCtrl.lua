@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Avatar\\AvatarCtrl.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -57,8 +57,6 @@ function AvatarCtrl:onCreate(info)
 	self._hairDesignBaselineRecorded = false
 
 	if self.avatarScene then
-		self.avatarScene:setPlayerModelLod0Enabled(self.uid, true)
-
 		self.avatarScene.pauseAutoSave = false
 	end
 
@@ -341,7 +339,7 @@ function AvatarCtrl:addListener()
 		end
 	end
 
-	local uploadText = self.view.uploadUButton.transform:Find("Text"):GetComponent("USDFText")
+	local uploadText = self.view.objectReference:GetRefValue("uploadTextUSDFText")
 
 	ClientTextUtils.setText(uploadText, pg.getGameString("AVATAR_SAVE_CODE"))
 
@@ -356,7 +354,7 @@ function AvatarCtrl:addListener()
 		end
 	end
 
-	local downloadText = self.view.downloadUButton.transform:Find("Btn/Text"):GetComponent("USDFText")
+	local downloadText = self.view.objectReference:GetRefValue("downloadTextUSDFText")
 
 	ClientTextUtils.setText(downloadText, pg.getGameString("AVATAR_SHARE_CODE"))
 
@@ -418,10 +416,6 @@ function AvatarCtrl:onDestroy()
 	end
 
 	self._appearancePresetSession = nil
-
-	if self.avatarScene then
-		self.avatarScene:setPlayerModelLod0Enabled(self.uid, false)
-	end
 
 	AvatarUtils.cancelHairTie()
 
@@ -496,6 +490,10 @@ function AvatarCtrl:onOpen(info)
 	else
 		self.view.backgroundSelectorUSelector.gameObject:SetActiveEx(true)
 		self.view.leftLayoutBoxUWidget:SetNavGroupDefaultItem(self.view.backgroundSelectorUSelector)
+	end
+
+	if not pg.me and not self.openData.isDesignMode and not self.isFeedTrial then
+		pg.global.sdkManager:reportLoadingStep("open_avatar_editor", "success")
 	end
 end
 
@@ -716,6 +714,14 @@ function AvatarCtrl:onHide()
 	end
 end
 
+local function reportCreationGate(self, result, reason)
+	if not pg.me and self.openData and not self.openData.isDesignMode and not self.isFeedTrial then
+		pg.global.sdkManager:reportLoadingStep("avatar_finish_gate", result, {
+			reason = reason
+		})
+	end
+end
+
 function AvatarCtrl:onNextClicked()
 	if self.isFeedTrial then
 		self:finishFeedTrial()
@@ -823,7 +829,15 @@ function AvatarCtrl:reportAppearancePresetError(errorCode, photoOnly)
 	if errorCode ~= "save_cancelled" then
 		logger:warn("Appearance preset failed: %s", tostring(errorCode))
 
-		local textKey = photoOnly and "VERIFY_PIC_UPLOAD_FAIL" or errorCode == "insufficient_items" and "APPEARANCE_PAY_FAIL" or "FAILED"
+		local textKey = "FAILED"
+
+		if errorCode == "CONTENT_CONTAINS_RICH_TEXT" then
+			textKey = errorCode
+		elseif photoOnly then
+			textKey = "VERIFY_PIC_UPLOAD_FAIL"
+		elseif errorCode == "insufficient_items" then
+			textKey = "APPEARANCE_PAY_FAIL"
+		end
 
 		pg.global.showBubbleMessageRaw(pg.getGameString(textKey), 3)
 	end
@@ -900,14 +914,14 @@ function AvatarCtrl:finishAppearancePresetPhoto(session, savedInfo, callback)
 		end
 
 		if callback then
-			local var_60_0 = callback
-			local var_60_1 = true
+			local var_61_0 = callback
+			local var_61_1 = true
 
 			if photoSuccess then
 				-- block empty
 			end
 
-			var_60_0(var_60_1, photoError, savedInfo)
+			var_61_0(var_61_1, photoError, savedInfo)
 		end
 	end
 
@@ -1331,6 +1345,7 @@ function AvatarCtrl:checkServerStart()
 	if ClientUtils.isServerStartTimeReached() then
 		self:finishPinchFace()
 	else
+		reportCreationGate(self, "blocked", "server_not_open")
 		ClientUtils.tryWithLogErrorEx(MaintenanceHelper.requestMaintenanceStatus, UIConst.UI_ID_AVATAR)
 	end
 end
@@ -1343,13 +1358,16 @@ function AvatarCtrl:finishPinchFace()
 	local scene = self.avatarScene
 
 	if not scene or scene.expire or not scene:getCurEntity() then
+		reportCreationGate(self, "blocked", "preview_not_ready")
+
 		return
 	end
 
+	reportCreationGate(self, "waiting", "confirm_requested")
 	pg.global.showConfirmMsgRaw(pg.getGameString("FINISH_CREATE_ROLE"), pg.getGameString("FINISH_CREATE_ROLE_TIP"), function()
 		self:confirmFinishPinchFace()
 	end, false, function()
-		return
+		reportCreationGate(self, "cancel", "player_declined")
 	end)
 end
 
@@ -1361,12 +1379,16 @@ function AvatarCtrl:confirmFinishPinchFace()
 	local scene = self.avatarScene
 
 	if not scene or scene.expire then
+		reportCreationGate(self, "blocked", "preview_scene_missing_after_confirm")
+
 		return
 	end
 
 	local entity = scene:getCurEntity()
 
 	if not entity then
+		reportCreationGate(self, "blocked", "preview_entity_missing_after_confirm")
+
 		return
 	end
 
@@ -1377,6 +1399,10 @@ function AvatarCtrl:confirmFinishPinchFace()
 	}
 
 	self._finishingCreation = request
+
+	if not pg.me and not self.openData.isDesignMode and not self.isFeedTrial then
+		pg.global.sdkManager:reportLoadingStep("finish_avatar_editor", "success")
+	end
 
 	self:releaseCreateRoleTimeline()
 	self:prepareCreationLoading(request, function(covered)
@@ -1494,6 +1520,7 @@ function AvatarCtrl:prepareCreationLoading(request, onCovered)
 	end
 
 	local function fail()
+		reportCreationGate(self, "failed", "loading_view_not_ready")
 		self:clearCreationLoadingTransition(request)
 
 		request.loadingOpened = nil
@@ -1506,6 +1533,7 @@ function AvatarCtrl:prepareCreationLoading(request, onCovered)
 		onCovered(false)
 	end
 
+	reportCreationGate(self, "waiting", "loading_view_requested")
 	loading:open(transition.info, function()
 		if not isCurrent() then
 			return
@@ -1566,6 +1594,7 @@ function AvatarCtrl:startCreationLogin(request)
 	local loading = pg.global.ui.avatarLoading
 
 	if not request.enterGame or loading._openInfo ~= request.loadingInfo or loading.view ~= request.loadingView or not loading:checkUIAssetReady() or loading:checkUIClosing() then
+		reportCreationGate(self, "blocked", "loading_view_invalid_before_login")
 		self:clearCreationFinish()
 
 		return
@@ -1573,6 +1602,7 @@ function AvatarCtrl:startCreationLogin(request)
 
 	request.loadingStarted = true
 
+	reportCreationGate(self, "success", "loading_view_ready")
 	pg.game.avatar:recordHairSnapshotKey(nil)
 
 	self._creationLoginTimer = self:startTimer(function()
@@ -1601,6 +1631,8 @@ function AvatarCtrl:startCreationLogin(request)
 end
 
 function AvatarCtrl:onAdditiveSceneLoaded(callback)
+	reportCreationGate(self, "", "save_appearance_started")
+
 	local entity = self.avatarScene:getCurEntity()
 	local avatarConfig = AvatarUtils.getCustomDataStringForSave()
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Cannon_Tower.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Cannon_Tower.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,27 +6,27 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 	behavior = {
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Cannon_Tower",
 		version = 74,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Cannon_Tower",
 		properties = {},
 		pars = {
 			{
+				type = "float",
 				name = "disToTgtForSkillMon",
 				value = "0",
-				const = 0,
-				type = "float"
+				const = 0
 			},
 			{
+				type = "float",
 				name = "goBackDist",
 				value = "0",
-				const = 0,
-				type = "float"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "299",
 			class = "DecoratorLoop",
+			id = "299",
 			properties = {
 				{
 					Count = {
@@ -44,15 +44,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 			children = {
 				{
 					node = {
-						id = "199",
 						class = "IfElse",
+						id = "199",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "200",
 									class = "Condition",
+									id = "200",
 									properties = {
 										{
 											Operator = "LessEqual"
@@ -79,15 +79,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 							},
 							{
 								node = {
-									id = "201",
 									class = "Sequence",
+									id = "201",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "191",
 												class = "Action",
+												id = "191",
 												properties = {
 													{
 														Method = {
@@ -112,8 +112,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "300",
 												class = "Assignment",
+												id = "300",
 												properties = {
 													{
 														CastRight = "false"
@@ -135,8 +135,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "309",
 												class = "Action",
+												id = "309",
 												properties = {
 													{
 														Method = {
@@ -161,8 +161,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "255",
 												class = "SelectorProbability",
+												id = "255",
 												properties = {
 													{
 														UntilSuccessOrEnd = false
@@ -172,8 +172,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 												children = {
 													{
 														node = {
-															id = "257",
 															class = "DecoratorWeight",
+															id = "257",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -188,8 +188,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "260",
 																		class = "Action",
+																		id = "260",
 																		properties = {
 																			{
 																				Method = {
@@ -229,8 +229,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "256",
 															class = "DecoratorWeight",
+															id = "256",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -245,8 +245,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "262",
 																		class = "Action",
+																		id = "262",
 																		properties = {
 																			{
 																				Method = {
@@ -286,8 +286,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "258",
 															class = "DecoratorWeight",
+															id = "258",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -302,8 +302,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "263",
 																		class = "Action",
+																		id = "263",
 																		properties = {
 																			{
 																				Method = {
@@ -343,8 +343,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "259",
 															class = "DecoratorWeight",
+															id = "259",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -359,8 +359,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "261",
 																		class = "Action",
+																		id = "261",
 																		properties = {
 																			{
 																				Method = {
@@ -400,8 +400,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "269",
 															class = "DecoratorWeight",
+															id = "269",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -416,8 +416,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "271",
 																		class = "Action",
+																		id = "271",
 																		properties = {
 																			{
 																				Method = {
@@ -457,8 +457,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "270",
 															class = "DecoratorWeight",
+															id = "270",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -473,8 +473,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "272",
 																		class = "Action",
+																		id = "272",
 																		properties = {
 																			{
 																				Method = {
@@ -520,15 +520,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 							},
 							{
 								node = {
-									id = "192",
 									class = "Sequence",
+									id = "192",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "193",
 												class = "Assignment",
+												id = "193",
 												properties = {
 													{
 														CastRight = "false"
@@ -555,8 +555,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "194",
 												class = "Condition",
+												id = "194",
 												properties = {
 													{
 														Operator = "NotEqual"
@@ -578,8 +578,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "195",
 												class = "Assignment",
+												id = "195",
 												properties = {
 													{
 														CastRight = "false"
@@ -615,8 +615,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "196",
 												class = "Assignment",
+												id = "196",
 												properties = {
 													{
 														CastRight = "false"
@@ -652,15 +652,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "202",
 												class = "IfElse",
+												id = "202",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "209",
 															class = "Condition",
+															id = "209",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -687,15 +687,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "207",
 															class = "Sequence",
+															id = "207",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "210",
 																		class = "Action",
+																		id = "210",
 																		properties = {
 																			{
 																				Method = {
@@ -720,8 +720,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "211",
 																		class = "Action",
+																		id = "211",
 																		properties = {
 																			{
 																				Method = {
@@ -749,8 +749,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "203",
 															class = "Action",
+															id = "203",
 															properties = {
 																{
 																	Method = {
@@ -778,15 +778,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "204",
 												class = "IfElse",
+												id = "204",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "205",
 															class = "Condition",
+															id = "205",
 															properties = {
 																{
 																	Operator = "LessEqual"
@@ -808,15 +808,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "286",
 															class = "IfElse",
+															id = "286",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "290",
 																		class = "Condition",
+																		id = "290",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -838,15 +838,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "291",
 																		class = "Sequence",
+																		id = "291",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "292",
 																					class = "SelectorProbability",
+																					id = "292",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -856,8 +856,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "293",
 																								class = "DecoratorWeight",
+																								id = "293",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -872,8 +872,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "296",
 																											class = "Action",
+																											id = "296",
 																											properties = {
 																												{
 																													Method = {
@@ -916,8 +916,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "294",
 																								class = "DecoratorWeight",
+																								id = "294",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -932,8 +932,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "295",
 																											class = "Action",
+																											id = "295",
 																											properties = {
 																												{
 																													Method = {
@@ -979,8 +979,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "297",
 																					class = "Action",
+																					id = "297",
 																					properties = {
 																						{
 																							Method = {
@@ -1017,8 +1017,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "281",
 																		class = "Action",
+																		id = "281",
 																		properties = {
 																			{
 																				Method = {
@@ -1055,8 +1055,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "206",
 															class = "Action",
+															id = "206",
 															properties = {
 																{
 																	Method = {
@@ -1084,15 +1084,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 										},
 										{
 											node = {
-												id = "197",
 												class = "IfElse",
+												id = "197",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "226",
 															class = "Condition",
+															id = "226",
 															properties = {
 																{
 																	Operator = "GreaterEqual"
@@ -1114,8 +1114,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "282",
 															class = "SelectorProbability",
+															id = "282",
 															properties = {
 																{
 																	UntilSuccessOrEnd = false
@@ -1125,8 +1125,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 															children = {
 																{
 																	node = {
-																		id = "283",
 																		class = "DecoratorWeight",
+																		id = "283",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -1141,8 +1141,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																		children = {
 																			{
 																				node = {
-																					id = "227",
 																					class = "Action",
+																					id = "227",
 																					properties = {
 																						{
 																							Method = {
@@ -1203,8 +1203,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "284",
 																		class = "DecoratorWeight",
+																		id = "284",
 																		properties = {
 																			{
 																				DecorateWhenChildEnds = "false"
@@ -1219,8 +1219,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																		children = {
 																			{
 																				node = {
-																					id = "285",
 																					class = "Action",
+																					id = "285",
 																					properties = {
 																						{
 																							Method = {
@@ -1263,15 +1263,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 													},
 													{
 														node = {
-															id = "212",
 															class = "IfElse",
+															id = "212",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "213",
 																		class = "Condition",
+																		id = "213",
 																		properties = {
 																			{
 																				Operator = "GreaterEqual"
@@ -1298,15 +1298,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "215",
 																		class = "IfElse",
+																		id = "215",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "225",
 																					class = "Condition",
+																					id = "225",
 																					properties = {
 																						{
 																							Operator = "GreaterEqual"
@@ -1333,15 +1333,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "221",
 																					class = "Sequence",
+																					id = "221",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "214",
 																								class = "Action",
+																								id = "214",
 																								properties = {
 																									{
 																										Method = {
@@ -1381,8 +1381,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "217",
 																								class = "Action",
+																								id = "217",
 																								properties = {
 																									{
 																										Method = {
@@ -1407,8 +1407,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "224",
 																								class = "Action",
+																								id = "224",
 																								properties = {
 																									{
 																										Method = {
@@ -1436,15 +1436,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																			},
 																			{
 																				node = {
-																					id = "222",
 																					class = "Sequence",
+																					id = "222",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "216",
 																								class = "Action",
+																								id = "216",
 																								properties = {
 																									{
 																										Method = {
@@ -1484,8 +1484,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "223",
 																								class = "Action",
+																								id = "223",
 																								properties = {
 																									{
 																										Method = {
@@ -1516,15 +1516,15 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																},
 																{
 																	node = {
-																		id = "218",
 																		class = "Sequence",
+																		id = "218",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "301",
 																					class = "SelectorProbability",
+																					id = "301",
 																					properties = {
 																						{
 																							UntilSuccessOrEnd = false
@@ -1534,8 +1534,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																					children = {
 																						{
 																							node = {
-																								id = "302",
 																								class = "DecoratorWeight",
+																								id = "302",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1550,8 +1550,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "304",
 																											class = "SelectorProbability",
+																											id = "304",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1561,8 +1561,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																											children = {
 																												{
 																													node = {
-																														id = "305",
 																														class = "DecoratorWeight",
+																														id = "305",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1577,8 +1577,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "308",
 																																	class = "Action",
+																																	id = "308",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1621,8 +1621,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "306",
 																														class = "DecoratorWeight",
+																														id = "306",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1637,8 +1637,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "307",
 																																	class = "Action",
+																																	id = "307",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1687,8 +1687,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																						},
 																						{
 																							node = {
-																								id = "303",
 																								class = "DecoratorWeight",
+																								id = "303",
 																								properties = {
 																									{
 																										DecorateWhenChildEnds = "false"
@@ -1703,8 +1703,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																								children = {
 																									{
 																										node = {
-																											id = "235",
 																											class = "SelectorProbability",
+																											id = "235",
 																											properties = {
 																												{
 																													UntilSuccessOrEnd = false
@@ -1714,8 +1714,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																											children = {
 																												{
 																													node = {
-																														id = "236",
 																														class = "DecoratorWeight",
+																														id = "236",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1730,8 +1730,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "233",
 																																	class = "Action",
+																																	id = "233",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1771,8 +1771,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "237",
 																														class = "DecoratorWeight",
+																														id = "237",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1787,8 +1787,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "219",
 																																	class = "Action",
+																																	id = "219",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1828,8 +1828,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "238",
 																														class = "DecoratorWeight",
+																														id = "238",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1844,8 +1844,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "240",
 																																	class = "Action",
+																																	id = "240",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1885,8 +1885,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "239",
 																														class = "DecoratorWeight",
+																														id = "239",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1901,8 +1901,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "241",
 																																	class = "Action",
+																																	id = "241",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1942,8 +1942,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "277",
 																														class = "DecoratorWeight",
+																														id = "277",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -1958,8 +1958,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "279",
 																																	class = "Action",
+																																	id = "279",
 																																	properties = {
 																																		{
 																																			Method = {
@@ -1999,8 +1999,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																												},
 																												{
 																													node = {
-																														id = "278",
 																														class = "DecoratorWeight",
+																														id = "278",
 																														properties = {
 																															{
 																																DecorateWhenChildEnds = "false"
@@ -2015,8 +2015,8 @@ local ST_Monster_AutoCombat_RogueLike_Cannon_Tower = {
 																														children = {
 																															{
 																																node = {
-																																	id = "280",
 																																	class = "Action",
+																																	id = "280",
 																																	properties = {
 																																		{
 																																			Method = {

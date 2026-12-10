@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossTitleItemV2.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossTitleItemV2.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -12,6 +12,7 @@ local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
 local logger = LoggerManager.getLogger("BossTitleItemV2")
 local Utils = require("Common.Utils.Utils")
+local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
 local BossTitleTrapInvisibleOwner = require("Utils.BossTitleTrapInvisibleOwner")
 local AbilitySettingGlobalConstData = require("Data.ability_setting_global_const_data")
@@ -23,6 +24,7 @@ local BossFreezeHpComp = require("Guis.Panels.Tips.Items.TopTipArea.BossFreezeHp
 local BossMechanismIconComp = require("Guis.Panels.Tips.Items.TopTipArea.BossMechanismIconComp")
 local BossHpComp = require("Guis.Panels.Tips.Items.TopTipArea.BossHpComp")
 local BossBreakComp = require("Guis.Panels.Tips.Items.TopTipArea.BossBreakComp")
+local HpMaxLimitComp = require("Guis.Panels.HudV2.BaseComponent.HpMaxLimitComp")
 local BossTitleItemV2 = Class.LightClass("BossTitleItemV2", BaseQueueItem)
 local BOSS_TITLE_TRAP_REASON = "trap"
 local BOSS_DEAD_HIDE_DURATION = 2.8
@@ -45,6 +47,7 @@ function BossTitleItemV2:onInit()
 	self.baseInfo = BossBaseInfoComp(self)
 	self.buff = BossBuffComp(self)
 	self.hp = BossHpComp(self)
+	self.hpMaxLimitComp = HpMaxLimitComp()
 	self.hpState = self.hp:newHpState()
 	self.bloodFx = BossBloodFxComp(self)
 	self.shield = BossShieldComp(self)
@@ -137,6 +140,7 @@ function BossTitleItemV2:renderItem(item, data)
 	self.freezeHp:onBind(objectReference)
 	self.mechanismIcon:onBind(objectReference)
 	self.breakComp:onBind(objectReference, bloodObjectReference)
+	self.hpMaxLimitComp:onBind(bloodObjectReference)
 
 	self.m_isCreated = true
 
@@ -259,6 +263,14 @@ function BossTitleItemV2:showBossTitle()
 end
 
 function BossTitleItemV2:hideBossTitle()
+	if self.onKillPerformTimer then
+		self:killTimer(self.onKillPerformTimer)
+
+		self.onKillPerformTimer = nil
+
+		LuaUIUtils.setUIViewVisible(self.firstKillUContainer, false)
+	end
+
 	local needResetTargetState = self.visible or self.curTarget ~= nil
 
 	self:setVisible(false)
@@ -271,6 +283,7 @@ function BossTitleItemV2:hideBossTitle()
 
 	if self.curTarget then
 		self.curTarget:enableNotifyEcsAmount(false, ECSConst.ECS_AMOUNT_NOTIFY_OWNER.BOSS_TITLE)
+		self.hpMaxLimitComp:stopProgress()
 	end
 
 	self:m_unbindNpcDuelBuffNotify()
@@ -415,45 +428,74 @@ function BossTitleItemV2:refreshBossTitle()
 	local hatredBossEntityList = self:getHatredBossEntityList()
 	local isHasValidBoss = #hatredBossEntityList == 1
 	local target = isHasValidBoss and hatredBossEntityList[1] or nil
-	local curShowCond = target and target:isInCombat()
+	local curShowCond = target and target:isInCombat() and not target.hideBigHealthBar
 
 	if isHasValidBoss and curShowCond then
 		self:m_acquireTarget(target)
-	elseif self.curTarget and self.curTarget:isDead() then
-		if self.onKillPerformTimer == nil then
-			self:m_hideHudAndTipsEdgeOnBossDead()
-			LuaUIUtils.setUIViewVisible(self.firstKillUContainer, true)
-
-			if not self.firstKillUContainer:CheckURLLoaded() then
-				self.firstKillUContainer:LoadDefaultUrlManually(function()
-					return
-				end)
-			end
-
-			self.rootComponent:InvokeCallback(CS.XGUI.EInvokeTime.User1)
-
-			self.onKillPerformTimer = self:startTimer(function()
-				LuaUIUtils.setUIViewVisible(self.firstKillUContainer, false)
-				self:setVisibleWithFlags("HasTarget", false)
-
-				self.onKillPerformTimer = nil
-			end, 2.8, false)
-		end
 	else
-		self:refreshBossTitleByLock(player.lockedActorId)
+		if self.curTarget and self.curTarget.hideBigHealthBar then
+			self:hideBossTitle()
+		end
+
+		if self.curTarget and self.curTarget:isDead() then
+			if self.onKillPerformTimer == nil then
+				local deadTarget = self.curTarget
+				local masterEntity = Utils.isPuppet(deadTarget) and Utils.isSemanticallyBoss(deadTarget) and deadTarget:getMasterEntity()
+
+				self:m_hideHudAndTipsEdgeOnBossDead()
+				LuaUIUtils.setUIViewVisible(self.firstKillUContainer, true)
+
+				if not self.firstKillUContainer:CheckURLLoaded() then
+					self.firstKillUContainer:LoadDefaultUrlManually(function()
+						return
+					end)
+				end
+
+				self.rootComponent:InvokeCallback(CS.XGUI.EInvokeTime.User1)
+
+				self.onKillPerformTimer = self:startTimer(function()
+					self.onKillPerformTimer = nil
+
+					LuaUIUtils.setUIViewVisible(self.firstKillUContainer, false)
+
+					if self.curTarget == deadTarget and deadTarget:isDead() then
+						self:setVisibleWithFlags("HasTarget", false)
+
+						local player = pg.me
+						local tips = pg.global.ui.tips
+
+						if Utils.isPuppet(masterEntity) and player and not player.isLeavingSpace and masterEntity.space and masterEntity.space == player.space and not player.space:isBossRushEnv() and tips then
+							self:clearRunningList(true)
+							tips:refreshBossTitle()
+						end
+					end
+				end, 2.8, false)
+			end
+		else
+			self:refreshBossTitleByLock(player.lockedActorId)
+		end
 	end
 end
 
 function BossTitleItemV2:getHatredBossEntityList()
 	local behatredMap = pg.me:getBehatredMap()
 	local hatredBossEntityList = {}
+	local hasHatredBoss = false
 
-	for actorId, _ in pairs(behatredMap) do
+	for actorId in pairs(behatredMap) do
 		local entity = pg.getEntityByActorId(actorId)
 
-		if entity ~= nil and (Utils.isLabelBoss(entity.label) or Utils.isLabelElite(entity.label)) then
-			hatredBossEntityList[#hatredBossEntityList + 1] = entity
+		if entity and (Utils.isLabelBoss(entity.label) or Utils.isLabelElite(entity.label)) then
+			hasHatredBoss = true
+
+			if not entity.hideBigHealthBar then
+				hatredBossEntityList[#hatredBossEntityList + 1] = entity
+			end
 		end
+	end
+
+	if hasHatredBoss then
+		self:appendHatredBossChildren(hatredBossEntityList, behatredMap)
 	end
 
 	if pg.space:isNpcDuel() and pg.space:npcDuelDungeonIsReady() then
@@ -517,6 +559,12 @@ function BossTitleItemV2:refreshBossTitleByLock(lockedActorId)
 end
 
 function BossTitleItemV2:m_acquireTarget(target)
+	if target.hideBigHealthBar then
+		self:setVisibleWithFlags("HasTarget", false)
+
+		return false
+	end
+
 	if self:m_tryHideTrapTarget(target) then
 		return false
 	end
@@ -526,6 +574,7 @@ function BossTitleItemV2:m_acquireTarget(target)
 
 	if oldTarget and not isSameTarget then
 		oldTarget:enableNotifyEcsAmount(false, ECSConst.ECS_AMOUNT_NOTIFY_OWNER.BOSS_TITLE)
+		self.hpMaxLimitComp:stopProgress()
 	end
 
 	self.curTarget = target
@@ -721,6 +770,7 @@ function BossTitleItemV2:initTargetInfo()
 	self.baseInfo:initTargetInfo()
 	self.hp:initTargetInfo()
 	self:refreshFreezeHp()
+	self.hpMaxLimitComp:refresh(self.curTarget, nil, true)
 end
 
 function BossTitleItemV2:onEntElementChange(entInfo)
@@ -767,6 +817,14 @@ function BossTitleItemV2:m_tryPlaySwitchTargetAnimation(oldTarget, newTarget)
 		return false
 	end
 
+	if self.onKillPerformTimer and newTarget and (oldTarget ~= newTarget or not newTarget:isDead()) then
+		self:killTimer(self.onKillPerformTimer)
+
+		self.onKillPerformTimer = nil
+
+		LuaUIUtils.setUIViewVisible(self.firstKillUContainer, false)
+	end
+
 	if oldTarget == nil or oldTarget == newTarget then
 		return false
 	end
@@ -790,7 +848,10 @@ function BossTitleItemV2:m_tryPlaySwitchTargetAnimation(oldTarget, newTarget)
 		if valid then
 			self:refreshTargetInfo(false)
 
-			if pg.space:isNpcDuel() or pg.space:isPlayerDuel() or pg.space:isBossRushEnv() then
+			if pg.space:isNpcDuel() or pg.space:isPlayerDuel() then
+				self.rootComponent:InvokeCallback(CS.XGUI.EInvokeTime.User3)
+				pg.game.audio:playEvent("Avartar_Merge_Recive")
+			elseif pg.space:isBossRushEnv() then
 				self.rootComponent:InvokeCallback(CS.XGUI.EInvokeTime.User3)
 			else
 				self.rootComponent:InvokeCallback(CS.XGUI.EInvokeTime.Custom5)
@@ -880,6 +941,7 @@ function BossTitleItemV2:onDestroy()
 	self.bossTitleUITimers = {}
 
 	self.hp:destroy()
+	self.hpMaxLimitComp:destroy()
 	self.bloodFx:destroy()
 	self.shield:destroy()
 	self.breakComp:destroy()
@@ -990,6 +1052,41 @@ end
 
 function BossTitleItemV2:onRecycleCleanup(data, target, reason)
 	self:setVisible(false)
+end
+
+function BossTitleItemV2:onRecoverableHpMaxRatioChange(data)
+	if self.m_isCreated and not self.m_isSwitchTargetFadingOut then
+		self.hpMaxLimitComp:onRatioChange(self.curTarget, data)
+	end
+end
+
+function BossTitleItemV2:isHatredBossChild(entity, space, behatredMap)
+	if not space or not Utils.isPuppet(entity) or entity.space ~= space or entity.isDestroyed or not Utils.isSemanticallyBoss(entity) or not entity.masterActorId or not behatredMap[entity.masterActorId] then
+		return false
+	end
+
+	local master = entity:getMasterEntity()
+
+	return Utils.isSemanticallyBoss(master) and master.space == space and not master.isDestroyed
+end
+
+function BossTitleItemV2:appendHatredBossChildren(candidates, behatredMap)
+	local space = pg.space
+	local pawn = pg.pawn
+
+	if not pawn or pawn.space ~= space then
+		return
+	end
+
+	local radius = AbilitySettingGlobalConstData.forceLockDis * 3
+
+	for _, actorId in ipairs(pawn:entitiesInRange(radius, Const.SEARCH_USR_TYPE_MONSTER)) do
+		local entity = pg.getEntityByActorId(actorId)
+
+		if not behatredMap[actorId] and self:isHatredBossChild(entity, space, behatredMap) and not entity:isDead() and entity:isInCombat() and not entity.hideBigHealthBar and Utils.isEnemy(pawn, entity) then
+			candidates[#candidates + 1] = entity
+		end
+	end
 end
 
 return BossTitleItemV2

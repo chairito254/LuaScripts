@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BuffUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\BuffUIUtils.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -103,6 +103,68 @@ function BuffUIUtils.tryRemoveBuff(uiList, buffList, idx)
 	end
 end
 
+function BuffUIUtils.getBuffTiming(buffInfo)
+	local buff = buffInfo.buffInstance
+	local owner = buff and buff.owner or buffInfo.ownerActorId and pg.getEntityByActorId(buffInfo.ownerActorId)
+
+	owner = owner or pg.me
+
+	local now = owner:getGameTime()
+	local scale = 1
+
+	if not AbilityConst.BUFF_BREAK_ID_SET[buffInfo.templateId] then
+		now = owner:getBuffTime(now)
+		scale = owner.authoritativeBehaviorTimeScale or 1
+	end
+
+	local freezeTime = buff and buff.buffData.freezeBuffStartTime or buffInfo.breakBuffFreezeTime
+
+	if AbilityConst.BUFF_BREAK_ID_SET[buffInfo.templateId] and owner.breakBuffFreezeTime ~= 0 then
+		freezeTime = owner.breakBuffFreezeTime
+	end
+
+	if freezeTime and freezeTime ~= 0 then
+		now = freezeTime
+		scale = 0
+	end
+
+	return math.max(0, buffInfo.expiredTime - now), scale
+end
+
+function BuffUIUtils.updateBreakCountDown(countDown, info)
+	local isFrozen = info.breakBuffFreezeTime ~= 0
+	local now = isFrozen and info.breakBuffFreezeTime or pg.me:getGameTime()
+	local total = info.breakTime
+	local remaining = math.min(total, info.breakEndTime - now)
+
+	if remaining <= 0 then
+		countDown:Reset(0, total > 0 and total or 1)
+	elseif isFrozen then
+		countDown:Reset(remaining, total)
+	else
+		countDown:Play(remaining, total)
+	end
+end
+
+function BuffUIUtils.playBuffCountDown(countDown, buffInfo)
+	if buffInfo.duration <= 0 or buffInfo.hideCountDown then
+		LuaUIUtils.setUIViewVisible(countDown, false)
+
+		return
+	end
+
+	LuaUIUtils.setUIViewVisible(countDown, true)
+
+	local remain, scale = BuffUIUtils.getBuffTiming(buffInfo)
+	local totalTime = math.max(buffInfo.duration, remain)
+
+	if scale == 0 then
+		countDown:Reset(remain, totalTime)
+	elseif remain > 0 then
+		countDown:Play(remain / scale, totalTime / scale)
+	end
+end
+
 function BuffUIUtils.refreshBuffCountDown(btn, buffInfo)
 	local objectReference = btn:GetComponent("ObjectReference")
 	local countDownUCountDown = objectReference:GetRefValue("countDownUCountDown")
@@ -111,23 +173,7 @@ function BuffUIUtils.refreshBuffCountDown(btn, buffInfo)
 		return
 	end
 
-	if buffInfo.duration > 0 and not buffInfo.hideCountDown then
-		LuaUIUtils.setUIViewVisible(countDownUCountDown, true)
-
-		if buffInfo.breakBuffFreezeTime ~= 0 then
-			countDownUCountDown:Stop()
-		else
-			local remain = buffInfo.expiredTime - pg.me:getGameTime()
-
-			if remain > 0 then
-				local totalTime = math.max(buffInfo.duration, remain)
-
-				countDownUCountDown:Play(remain, totalTime)
-			end
-		end
-	else
-		LuaUIUtils.setUIViewVisible(countDownUCountDown, false)
-	end
+	BuffUIUtils.playBuffCountDown(countDownUCountDown, buffInfo)
 end
 
 function BuffUIUtils.refreshBuffLayer(btn, buffInfo)
@@ -371,23 +417,7 @@ function BuffUIUtils.setBuffInfo(button, data)
 	if countDownUCountDown then
 		countDownUCountDown.useGameTime = true
 
-		if data.duration > 0 and not data.hideCountDown then
-			LuaUIUtils.setUIViewVisible(countDownUCountDown, true)
-
-			if data.breakBuffFreezeTime ~= 0 then
-				countDownUCountDown:Stop()
-			else
-				local duration = data.expiredTime - pg.me:getGameTime()
-
-				if duration > 0 then
-					local totalTime = math.max(data.duration, duration)
-
-					countDownUCountDown:Play(duration, totalTime)
-				end
-			end
-		else
-			LuaUIUtils.setUIViewVisible(countDownUCountDown, false)
-		end
+		BuffUIUtils.playBuffCountDown(countDownUCountDown, data)
 	end
 
 	if not data.isDisplayed then
@@ -408,23 +438,7 @@ function BuffUIUtils.setStateEffectBuff(button, data)
 	if countDownUCountDown then
 		countDownUCountDown.useGameTime = true
 
-		if data.duration > 0 and not data.hideCountDown then
-			LuaUIUtils.setUIViewVisible(countDownUCountDown, true)
-
-			if data.breakBuffFreezeTime ~= 0 then
-				countDownUCountDown:Stop()
-			else
-				local duration = data.expiredTime - pg.me:getGameTime()
-
-				if duration > 0 then
-					local totalTime = math.max(data.duration, duration)
-
-					countDownUCountDown:Play(duration, totalTime)
-				end
-			end
-		else
-			LuaUIUtils.setUIViewVisible(countDownUCountDown, false)
-		end
+		BuffUIUtils.playBuffCountDown(countDownUCountDown, data)
 	end
 
 	ClientTextUtils.setText(textName, ClientTextUtils.getLocalizationText(data.name))
@@ -439,6 +453,7 @@ function BuffUIUtils.clearEleBuffStateCache(uiComp)
 		return
 	end
 
+	uiComp.preEleBuff = nil
 	uiComp.preEleBuffStage = nil
 	uiComp.preEleBuffType = nil
 	uiComp.preEleBuffLayer = nil
@@ -463,6 +478,20 @@ function BuffUIUtils.tryDestroyEleBuffsTimer(uiComp)
 	uiComp.delayHideEleBuffEntId = nil
 end
 
+local function getDisplayedElementBuff(ent, uiComp)
+	local buff = uiComp and uiComp.preEleBuff
+
+	if buff and not buff.isDestroyed and buff.buffData and ent.actorBuff:findBuff(buff.buffData.instanceId) == buff then
+		return buff
+	end
+end
+
+function BuffUIUtils.shouldRefreshElementBuff(ent, uiComp)
+	local cache = ent.ecsAmountCache
+
+	return cache and AbilityConst.ECS_ELEMENT_2_ABILITY[cache.maxElementType] ~= nil and (cache.maxValue or 0) > 0 or getDisplayedElementBuff(ent, uiComp) ~= nil
+end
+
 function BuffUIUtils.setElementBuff(button, ent, uiComp)
 	if uiComp and uiComp.preEleBuffButton ~= button then
 		BuffUIUtils.tryDestroyEleBuffsTimer(uiComp)
@@ -477,17 +506,35 @@ function BuffUIUtils.setElementBuff(button, ent, uiComp)
 	end
 
 	local objectReference = refs and refs.objectReference or button:GetComponent("ObjectReference")
-	local elementType = ent.ecsAmountCache.maxElementType
-	local elementAmount = ent.ecsAmountCache.maxValue
-	local ebd = ElementBuffData[elementType]
+	local cache = ent.ecsAmountCache
+	local elementType = cache and cache.maxElementType
+	local elementAmount = cache and cache.maxValue
+	local ebd = elementAmount and elementAmount > 0 and ElementBuffData[elementType]
 	local buffId = ebd and ebd.buffId
 	local buff = buffId and ent.actorBuff:findOneBuffByTemplateId(buffId) or nil
+
+	if not buff then
+		buff = getDisplayedElementBuff(ent, uiComp)
+
+		if buff then
+			buffId = buff.buffData.templateId
+			elementType = element_buff_rev_data[buffId]
+			elementAmount = nil
+		end
+	end
+
 	local outAniName = "VX_Node_ElementToplogo_State_Out"
 	local animationRefVal = refs and refs.animation or objectReference:GetRefValue("uINodeElementToplogoAnimation")
 	local isDelayHide = false
 	local stageAniName, stageAniLoopName
 
 	if not buff then
+		if uiComp and not uiComp.preEleBuff and not uiComp.delayHideEleBuffTimer then
+			button:SetActiveFastest(false)
+
+			return false, false
+		end
+
 		if animationRefVal and outAniName and uiComp then
 			isDelayHide = true
 
@@ -565,7 +612,7 @@ function BuffUIUtils.setElementBuff(button, ent, uiComp)
 		stageAniName = "VX_Node_ElementToplogo_State1_In"
 	end
 
-	if not uiComp or not uiComp.preEleBuffStage or uiComp.preEleBuffStage ~= stage then
+	if not uiComp or uiComp.preEleBuff ~= buff or uiComp.preEleBuffStage ~= stage then
 		button:TryChangePage("State", stage, false, true, false)
 
 		if animationRefVal and stageAniName then
@@ -578,6 +625,7 @@ function BuffUIUtils.setElementBuff(button, ent, uiComp)
 	end
 
 	if uiComp then
+		uiComp.preEleBuff = buff
 		uiComp.preEleBuffStage = stage
 	end
 
@@ -616,6 +664,10 @@ function BuffUIUtils.setElementBuff(button, ent, uiComp)
 		end
 	end
 
+	if elementAmount == nil then
+		return true
+	end
+
 	local value = 0
 	local valueLayer = AbilitySettingGlobalConstData.elementValuePerLayer
 
@@ -636,7 +688,7 @@ function BuffUIUtils.setElementBuff(button, ent, uiComp)
 	value = math.clamp(value, 0, 1)
 
 	if not uiComp or uiComp.preEleBuffSliderValue ~= value then
-		sliderUSlider.value = value
+		sliderUSlider:SetValueWithFillThreshold(value)
 
 		if uiComp then
 			uiComp.preEleBuffSliderValue = value
@@ -689,14 +741,14 @@ function BuffUIUtils._addBuffInfo(buff, ent, ret)
 			layer = buff.layer,
 			expiredTime = buff.expiredTime,
 			duration = buff.duration,
-			breakBuffFreezeTime = ent.breakBuffFreezeTime,
+			breakBuffFreezeTime = buff.freezeBuffStartTime ~= 0 and buff.freezeBuffStartTime or AbilityConst.BUFF_BREAK_ID_SET[buff.templateId] and ent.breakBuffFreezeTime or 0,
 			hideCountDown = buffConfigData and buffConfigData.hideCountDown,
 			isAdvanced = ToBool(buffConfigData.isAdvanced),
 			instanceId = buff.instanceId,
 			stageElement = buffConfigData.stageElement,
 			stage = stage,
 			isDisplayed = ent.displayedBuffs and ent.displayedBuffs[buff.templateId],
-			ownerActorId = buffInstance and buffInstance.owner and buffInstance.owner.actorId or ent and ent.actorId,
+			ownerActorId = buffOwner and buffOwner.actorId or ent and ent.actorId,
 			buffInstance = buffInstance,
 			showOrder = buffConfigData.showOrder or 0,
 			petInfo = srcEntity and srcEntity.petInfo or ent and ent.petInfo
@@ -879,8 +931,13 @@ function BuffUIUtils.checkBuffDisappearHint(uiComp, buffData)
 		return false
 	end
 
-	local buffRemainDuration = buffData.expiredTime - pg.me:getGameTime()
-	local delayTime = math.max(buffRemainDuration - hintDuration, 0)
+	local buffRemainDuration, scale = BuffUIUtils.getBuffTiming(buffData)
+
+	if scale == 0 then
+		return false
+	end
+
+	local delayTime = math.max(buffRemainDuration - hintDuration, 0) / scale
 
 	return true, delayTime, buffData.instanceId
 end
@@ -929,6 +986,8 @@ function BuffUIUtils.checkCanDoAppearBuff(ent, buffData)
 	return true
 end
 
+local UFollowEnt = CS.FunPlus.WorldX.GUIS.Panels.UFollowEnt
+
 function BuffUIUtils.doAppearFromTopLogoBuff(info, uiComp, targetKey)
 	local doEntActorId = info and info.ent and info.ent.actorId
 	local curTarget = uiComp[targetKey]
@@ -940,14 +999,14 @@ function BuffUIUtils.doAppearFromTopLogoBuff(info, uiComp, targetKey)
 	uiComp.appearFromTopLogoBuffInfo = info
 
 	if NotNil(uiComp.topLogoBuffUButton) then
-		uiComp.topLogoBuffUButton:SetActive(false)
+		uiComp.topLogoBuffUButton:SetActiveFastest(false)
 
 		local ret = {}
 
 		BuffUIUtils._addBuffInfo(uiComp.appearFromTopLogoBuffInfo.buffData, uiComp.appearFromTopLogoBuffInfo.ent, ret)
 
 		if ret[1] then
-			uiComp.topLogoBuffUButton:SetActive(true)
+			uiComp.topLogoBuffUButton:SetActiveFastest(true, true)
 
 			uiComp.isBuffAppearing = true
 
@@ -958,7 +1017,7 @@ function BuffUIUtils.doAppearFromTopLogoBuff(info, uiComp, targetKey)
 
 			uiComp.topLogoBuffUButton.ignoreLayout = true
 
-			CS.FunPlus.WorldX.GUIS.Panels.UFollowEnt.CreateByActorId(uiComp.topLogoBuffUButton.gameObject, curTarget.actorId, worldOffsetX, worldOffsetH, uiOffsetX, uiOffsetY)
+			UFollowEnt.CreateByActorId(uiComp.topLogoBuffUButton.gameObject, curTarget.actorId, worldOffsetX, worldOffsetH, uiOffsetX, uiOffsetY)
 			uiComp.topLogoBuffUButton:InvokeCallback(CS.XGUI.EInvokeTime.Custom1)
 
 			local rawDataHideCd = ret[1].hideCountDown
@@ -992,7 +1051,7 @@ function BuffUIUtils.doAppearFromTopLogoBuff(info, uiComp, targetKey)
 							uiComp.delayHideBuffTimer = nil
 
 							if NotNil(uiComp.topLogoBuffUButton) then
-								uiComp.topLogoBuffUButton:SetActive(false)
+								uiComp.topLogoBuffUButton:SetActiveFastest(false)
 							end
 
 							uiComp.isBuffAppearing = false

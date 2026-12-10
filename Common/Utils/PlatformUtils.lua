@@ -1,17 +1,14 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PlatformUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\PlatformUtils.lua
 
 local PlatformUtils = {}
 
 PlatformUtils.Family = {
-	Epic = "epic",
-	Other = "other",
-	Steam = "steam",
-	PlayStation = "playstation",
-	Xbox = "xbox",
-	Ios = "ios",
-	Android = "android",
 	Pc = "pc",
-	XHH = "xiaoheihe"
+	Ios = "ios",
+	PlayStation = "playstation",
+	Other = "other",
+	Xbox = "xbox",
+	Android = "android"
 }
 PlatformUtils.UnknownFamily = "unknown"
 

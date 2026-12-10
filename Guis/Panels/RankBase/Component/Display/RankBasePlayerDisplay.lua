@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\Display\\RankBasePlayerDisplay.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RankBase\\Component\\Display\\RankBasePlayerDisplay.lua
 
 local ClientConst = require("Const.ClientConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -18,8 +18,8 @@ function RankBasePlayerDisplay.renderPlayerInfo(objectReference, rankData, playe
 
 	if not playerInfo then
 		LuaUIUtils.renderPlayerAvatarImages(playerHeadUWidget, {
-			showAvatar = false,
-			showAvatarFrame = false
+			showAvatarFrame = false,
+			showAvatar = false
 		})
 		ClientTextUtils.setText(txtPlayerNameUSDFText, "")
 

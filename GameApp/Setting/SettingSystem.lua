@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Setting\\SettingSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Setting\\SettingSystem.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -14,6 +14,7 @@ local SystemLanguageMapData = require("Data.system_language_map_data")
 local Utils = require("Common.Utils.Utils")
 local MessageName = require("Const.MessageName")
 local SettingConst = require("Const.SettingConst")
+local ConsoleConst = require("Const.ConsoleConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local EntityManager = require("Core.Common.EntityManager")
@@ -28,15 +29,13 @@ local HttpRequest = require("Core.Net.Http.HttpRequest")
 local GlobalData = require("Core.Client.GlobalData")
 local SysConfigData = require("Data.sys_config_data")
 local GM_SPECIAL_VIDEO_SETTING_TYPES = {
+	transparentInOnePass = "bool",
 	postTaa5TapSharpen = "bool",
-	transparentInIndependentPass = "bool",
-	transparentInOnePass = "bool"
+	transparentInIndependentPass = "bool"
 }
 local SettingSystem = Class.LightClass("SettingSystem", SystemBase)
-local CLOUD_GAME_VIDEO_QUALITY = Const.VIDEO_QUALITY.MID
-local CLOUD_GAME_TARGET_FRAMERATE = 45
-local CLOUD_GAME_STREAMING_MIPMAPS_MEMORY_BUDGET = 896
-local CLOUD_GAME_STREAMING_MIPMAPS_RENDERERS_PER_FRAME = 128
+local CLOUD_GAME_VIDEO_QUALITY = Const.VIDEO_QUALITY.HIGH
+local CLOUD_GAME_TARGET_FRAMERATE = 60
 local ENTITY_MIN_LOD_TYPES = {
 	"Player",
 	"Puppet",
@@ -52,8 +51,8 @@ local PERFORMANCE_QUERY_STAGE_HOST = "worldx-office-api-stage.aniimo.com"
 local PERFORMANCE_QUERY_PATH = "/api/performance/external/score"
 local PERFORMANCE_QUERY_TIMEOUT_MS = 10000
 local PERFORMANCE_QUERY_HEADERS = {
-	Accept = "*/*",
 	["Content-Type"] = "application/json",
+	Accept = "*/*",
 	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp"
 }
 local LARGE_SCREEN_MODE_KEY = "largeScreenMode"
@@ -96,8 +95,8 @@ local PERFORMANCE_QUERY_HOST = "worldx-office-api.aniimo.com"
 local PERFORMANCE_QUERY_PATH = "/api/performance/external/score"
 local PERFORMANCE_QUERY_TIMEOUT_MS = 10000
 local PERFORMANCE_QUERY_HEADERS = {
-	Accept = "*/*",
 	["Content-Type"] = "application/json",
+	Accept = "*/*",
 	Authorization = "Bearer 4d66ede0e5dd0ba50e0ff4a1980fc31dr3kr0ZtpCZp"
 }
 
@@ -185,8 +184,6 @@ end
 
 function SettingSystem:resetSetting()
 	self.aiHelperStrength = nil
-	self.resolutionScaleUserModified = nil
-	self.resolutionScaleValue = nil
 	self.largeScreenModeUserModified = nil
 	self.largeScreenModeValue = nil
 	self.largeScreenModeAutoValue = nil
@@ -196,36 +193,31 @@ function SettingSystem:resetSetting()
 	self:initVideoSetting()
 	self:initPlayableLog()
 	self:initLanguage()
+	self:initKeyboardType()
 	self:initAntialiasingSetting()
 	self:initVSync()
 	self:initTargetFramerate()
 	self:initFrameGeneration()
 	self:initNeuralRendering()
-	self:initSpecialHandle()
 	self:applyCloudGamePerformanceSettings()
 	ClientSettingUtils.applyWorldCameraColorGrading()
 
 	self.showDebugId = self:getBool(ClientConst.PrefKey.ShowDebugId, false)
 	self.hideGuide = self:getBool(ClientConst.PrefKey.HideGuide, false)
 	self.showDebugText = self:getBool(ClientConst.PrefKey.ShowDebugInfo, false)
+
+	CS.FunPlus.WorldX.Utils.GmToolUtils.SetEntityDebugGUI(self.showDebugText)
+
 	self.showDebugTextSimple = self:getBool(ClientConst.PrefKey.ShowDebugInfoSimple, false)
 	self.enableGamepadDebugCapture = self:getBool(ClientConst.PrefKey.GamepadDebugCapture, false)
 
 	self:initGamepadNavDebug()
+	self:applyGamepadRumbleMode()
 
 	self.hideTownPet = self:getBool(ClientConst.PrefKey.HideTownPet, false)
 	self.hideSkillType = self:getBool(ClientConst.PrefKey.HideSkillType, false)
 	self.hideAllHudArrowType = self:getBool(ClientConst.PrefKey.HideAllHudArrowType, false)
 	self.bloodTypeCache = nil
-end
-
-function SettingSystem:initSpecialHandle()
-	local openGpu = "Adreno.*TM.*710"
-	local curGpu = CS.UnityEngine.SystemInfo.graphicsDeviceName
-
-	if string.match(curGpu, openGpu) ~= curGpu then
-		CS.FunPlus.WorldX.Setting.VideoSetting.SetXRenderCompatibility("s_ShouldUseMobileCustomPostProcessPingPong", 0)
-	end
 end
 
 function SettingSystem:applyCloudGamePerformanceSettings()
@@ -234,10 +226,6 @@ function SettingSystem:applyCloudGamePerformanceSettings()
 	end
 
 	self:setVideoQuality(CLOUD_GAME_VIDEO_QUALITY, false)
-
-	if self:isEntityCountSettingReady() then
-		ClientSettingUtils.applyRelationValue(ClientConst.SettingFuncType.VideoQuality, Const.VIDEO_QUALITY.LOW, false)
-	end
 end
 
 function SettingSystem:applyCloudGameFramePacingSettings()
@@ -260,14 +248,6 @@ function SettingSystem:applyCloudGameQualityOverrides()
 
 	self:setVSync(0, true)
 	self:setTargetFramerate(CLOUD_GAME_TARGET_FRAMERATE, true)
-
-	local CsVideoSetting = CS.FunPlus.WorldX and CS.FunPlus.WorldX.Setting and CS.FunPlus.WorldX.Setting.VideoSetting
-
-	if CsVideoSetting and CsVideoSetting.SetStreamingMipmapsRenderersPerFrame then
-		CsVideoSetting.SetStreamingMipmapsRenderersPerFrame(CLOUD_GAME_STREAMING_MIPMAPS_RENDERERS_PER_FRAME)
-	else
-		logger:error("applyCloudGameQualityOverrides: VideoSetting.SetStreamingMipmapsRenderersPerFrame not found")
-	end
 end
 
 function SettingSystem:isCloudGameFramePacingUserModified()
@@ -405,6 +385,9 @@ function SettingSystem:setUIDKey(uid)
 	end
 
 	self.uidKey = newUID
+
+	self:requestPS5FlightGyroCalibration()
+
 	self.pendingPlayerVideoQualityRelation = nil
 	self.entityCountSettingUIDKey = nil
 
@@ -708,6 +691,24 @@ function SettingSystem:setLanguage(language)
 	if pg.me then
 		pg.me:serverMsg("RPC_CS_SetLanguage", language)
 	end
+end
+
+function SettingSystem:initKeyboardType()
+	if UNITY_ANDROID or UNITY_IOS or not pg.global.platform:isPC() then
+		return
+	end
+
+	ClientSettingUtils.initKeyboardMapping()
+	self:setKeyboardType(self:getKeyboardType())
+end
+
+function SettingSystem:getKeyboardType()
+	return self:getInt(ClientConst.PrefKey.KeyboardType, SettingConst.KeyboardType.Standard)
+end
+
+function SettingSystem:setKeyboardType(value)
+	CS.FunPlus.WorldX.GameApp.Input.KeyboardLayoutAdapter.SetKeyboardType(value)
+	self:setInt(ClientConst.PrefKey.KeyboardType, value)
 end
 
 function SettingSystem:getLanguage()
@@ -1127,6 +1128,115 @@ function SettingSystem:getGamepadNavDebug()
 	return self.gamepadNavDebug
 end
 
+function SettingSystem:onRumbleGamepadChanged(hasDualSense, hasGamepad)
+	if hasDualSense then
+		self.gamepadRumbleModeKey = ClientConst.PrefKey.GamepadRumbleMode
+	elseif hasGamepad then
+		self.gamepadRumbleModeKey = ClientConst.PrefKey.OtherGamepadRumbleMode
+	else
+		self.gamepadRumbleModeKey = nil
+	end
+
+	self:applyGamepadRumbleMode()
+end
+
+function SettingSystem:isGamepadRumbleModeAvailable()
+	return self.gamepadRumbleModeKey ~= nil
+end
+
+function SettingSystem:isDualSenseRumbleGamepad()
+	return self.gamepadRumbleModeKey == ClientConst.PrefKey.GamepadRumbleMode
+end
+
+function SettingSystem:getDefaultGamepadRumbleMode()
+	local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+
+	return self:isDualSenseRumbleGamepad() and modes.WWISE or modes.RUMBLE
+end
+
+function SettingSystem:validateGamepadRumbleMode(mode)
+	local key = self.gamepadRumbleModeKey or ClientConst.PrefKey.GamepadRumbleMode
+	local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+
+	if mode == modes.RUMBLE or mode == modes.OFF or mode == modes.WWISE and key == ClientConst.PrefKey.GamepadRumbleMode then
+		return true
+	end
+
+	logger:error("PlayerPrefs field=%s: invalid gamepad rumble mode=%s", key, tostring(mode))
+
+	return false
+end
+
+function SettingSystem:getGamepadRumbleMode()
+	local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+	local key = self.gamepadRumbleModeKey or ClientConst.PrefKey.GamepadRumbleMode
+	local mode
+
+	if key == ClientConst.PrefKey.OtherGamepadRumbleMode then
+		mode = self:getInt(key, modes.RUMBLE)
+	else
+		mode = self:getInt(key, 0)
+
+		if mode == 0 then
+			mode = self:getBool(ClientConst.PrefKey.GmWwiseMotionOverridesRumble, true) and modes.WWISE or modes.RUMBLE
+		end
+	end
+
+	if self:validateGamepadRumbleMode(mode) then
+		return mode
+	end
+end
+
+function SettingSystem:setGamepadRumbleMode(mode)
+	local key = self.gamepadRumbleModeKey
+
+	if not key or not self:validateGamepadRumbleMode(mode) then
+		return false
+	end
+
+	self:setInt(key, mode)
+
+	return self:applyGamepadRumbleMode()
+end
+
+function SettingSystem:applyGamepadRumbleMode()
+	local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+	local mode, ratio = modes.RUMBLE, 1
+
+	if self:isGamepadRumbleModeAvailable() then
+		mode = self:getGamepadRumbleMode()
+
+		if mode == nil then
+			return false
+		end
+
+		if mode == modes.OFF then
+			ratio = 0
+		elseif self:isDualSenseRumbleGamepad() then
+			ratio = self:getFloat("CommonRumbleRatio", 1)
+		end
+	end
+
+	pg.global.inputMgr:SetRumbleRatio(ratio)
+	pg.global.inputMgr:SetWwiseMotionOverridesRumble(mode == modes.WWISE)
+
+	return true
+end
+
+function SettingSystem:setWwiseMotionOverridesRumble(bEnable)
+	if not self:isDualSenseRumbleGamepad() then
+		return false
+	end
+
+	local modes = SettingConst.GAMEPAD_RUMBLE_MODE
+
+	return self:setGamepadRumbleMode(bEnable and modes.WWISE or modes.RUMBLE)
+end
+
+function SettingSystem:getWwiseMotionOverridesRumble()
+	return pg.global.inputMgr:GetWwiseMotionOverridesRumble()
+end
+
 function SettingSystem:isMobileRenderPlatform()
 	return IS_MOBILE or ClientConfigInputPlatform == "Mobile"
 end
@@ -1182,7 +1292,28 @@ function SettingSystem:initVideoSetting()
 end
 
 function SettingSystem:initVideoQuality()
-	self:setVideoQuality(self:getVideoQuality(), true)
+	local videoQuality = self:getVideoQuality()
+	local biQuality
+
+	pcall(function()
+		local login = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOGIN)
+
+		if not FREE_WALK and (login and login:checkUIVisible() or pg.game.gameState == ClientConst.GS_START and not pg.global.sdkManager:getIsFeedScene()) then
+			biQuality = pg.global.sdkManager:beginLoadingStep("login_quality_apply", {
+				is_init = true,
+				source = "startup",
+				old_quality = self.curVideoQuality,
+				requested_quality = videoQuality
+			})
+		end
+	end)
+	self:setVideoQuality(videoQuality, true)
+
+	if biQuality then
+		pg.global.sdkManager:finishLoadingStep(biQuality, "success", {
+			actual_quality = self.curVideoQuality
+		})
+	end
 end
 
 function SettingSystem:isConsolePlatform()
@@ -1205,10 +1336,10 @@ function SettingSystem:getConsoleDeviceKey()
 	local p = pg.global.platform
 
 	if p:isXbox() then
-		return p:isXboxSeriesS() and "XSS" or "XSX"
+		return p:isXboxSeriesS() and ConsoleConst.DeviceKey.XSS or ConsoleConst.DeviceKey.XSX
 	end
 
-	return p:isPS5Pro() and "PS5Pro" or "PS5Base"
+	return p:isPS5Pro() and ConsoleConst.DeviceKey.PS5Pro or ConsoleConst.DeviceKey.PS5Base
 end
 
 function SettingSystem:deriveConsoleVideoQuality(preset)
@@ -1218,9 +1349,7 @@ function SettingSystem:deriveConsoleVideoQuality(preset)
 		return nil
 	end
 
-	local base = deviceKey == "XSS" and 0 or 2
-
-	return base + preset + 1
+	return ConsoleConst.VideoQuality[deviceKey][preset]
 end
 
 function SettingSystem:getVideoSettingPlatformAndIndex(videoQuality)
@@ -1230,23 +1359,9 @@ function SettingSystem:getVideoSettingPlatformAndIndex(videoQuality)
 		return self.curPlatform, videoQuality
 	end
 
-	local idx = deviceKey == "XSS" and videoQuality or videoQuality - 2
-
-	if idx < 1 then
-		idx = 1
-	elseif idx > 2 then
-		idx = 2
-	end
-
-	return deviceKey, idx
+	return deviceKey, ConsoleConst.PresetConfig[self:getPreset()].videoSettingIndex
 end
 
-local CONSOLE_DEVICE_NAME = {
-	PS5Pro = "PS5Pro",
-	PS5Base = "PS5Base",
-	XSX = "XboxSeriesX",
-	XSS = "XboxSeriesS"
-}
 local GM_LOW_RESOLUTION_HEIGHT = 320
 
 function SettingSystem:getConsoleFixedResolution()
@@ -1256,7 +1371,7 @@ function SettingSystem:getConsoleFixedResolution()
 		return
 	end
 
-	local deviceName = CONSOLE_DEVICE_NAME[deviceKey]
+	local deviceName = ConsoleConst.DeviceName[deviceKey]
 
 	if not self.consoleResolutionMap then
 		self.consoleResolutionMap = {}
@@ -1274,8 +1389,8 @@ function SettingSystem:getConsoleFixedResolution()
 		return
 	end
 
-	local isPerformance = self:getPreset() == 0
-	local resolutionStr = isPerformance and cfg.performance_mode_resolution or cfg.quality_mode_resolution
+	local presetConfig = ConsoleConst.PresetConfig[self:getPreset()]
+	local resolutionStr = cfg[presetConfig.resolutionField]
 	local resolution = string.split(resolutionStr, "x")
 	local width = tonumber(resolution[1])
 	local height = tonumber(resolution[2])
@@ -1497,22 +1612,91 @@ function SettingSystem:tryResetResolution(videoQuality)
 end
 
 local AntialiasingMode = {
-	DLSS = 1,
 	NONE = 0,
+	QSSR = 6,
+	PSSR = 5,
 	TAAU = 4,
 	TAA = 3,
-	FSR = 2
+	FSR = 2,
+	DLSS = 1
 }
 local AntialiasingModeProjection = {
 	None = AntialiasingMode.NONE,
 	DeepLearningSuperSampling = AntialiasingMode.DLSS,
 	FidelityFXSuperResolution = AntialiasingMode.FSR,
 	TemporalAntialiasing = AntialiasingMode.TAA,
-	TAAU = AntialiasingMode.TAAU
+	TAAU = AntialiasingMode.TAAU,
+	PSSR = AntialiasingMode.PSSR,
+	QSSR = AntialiasingMode.QSSR
 }
-local CONSOLE_ANTIALIASING = "FidelityFXSuperResolution"
+
+local function getEditorPreviewAntialiasing()
+	if UnityPlatform ~= "WindowsEditor" then
+		return nil
+	end
+
+	local platforms = CS.XRender.Pipeline.Config.XRenderPlatforms
+
+	if not platforms.IsGraphicsDeviceTypeD3D11() and not platforms.IsGraphicsDeviceTypeD3D12() then
+		return nil
+	end
+
+	if CS.XGUI.UIConfig.instance:GetAdaptionPlatform() == UIConst.PLATFORM.Mobile then
+		return "TemporalAntialiasing"
+	end
+
+	return CS.FunPlus.WorldX.Setting.VideoSetting.CheckDlssSupport() and "DeepLearningSuperSampling" or "TemporalAntialiasing"
+end
+
+local function isPS5AntialiasingPlatform()
+	local platform = pg.global.platform
+
+	return platform ~= nil and platform:isPS()
+end
+
+local function isPS5ProAntialiasingPlatform()
+	local platform = pg.global.platform
+
+	return platform ~= nil and platform:isPS5Pro()
+end
+
+local function isAntialiasingSupported(antialiasing)
+	local platform = pg.global.platform
+
+	if platform ~= nil and platform:isPS() and antialiasing ~= "FidelityFXSuperResolution" and antialiasing ~= "PSSR" and antialiasing ~= "QSSR" then
+		return false
+	end
+
+	local videoSetting = CS.FunPlus.WorldX.Setting.VideoSetting
+
+	if antialiasing == "DeepLearningSuperSampling" then
+		return videoSetting.CheckDlssSupport()
+	elseif antialiasing == "FidelityFXSuperResolution" then
+		return videoSetting.CheckFSRSupport()
+	elseif antialiasing == "TAAU" then
+		return videoSetting.CheckTAAUSupport()
+	elseif antialiasing == "PSSR" then
+		return ClientSettingUtils.isPSSRSupported()
+	elseif antialiasing == "QSSR" then
+		return ClientSettingUtils.isQSSRSupported()
+	end
+
+	return AntialiasingModeProjection[antialiasing] ~= nil
+end
 
 function SettingSystem:initAntialiasingSetting()
+	local preview = getEditorPreviewAntialiasing()
+
+	if preview then
+		CS.FunPlus.WorldX.Setting.VideoSetting.SetAntialiasing(AntialiasingModeProjection[preview])
+
+		return
+	end
+
+	if isPS5AntialiasingPlatform() and self:getString(ClientConst.PrefKey.Antialiasing, "") == "QSSR" then
+		self:setString(ClientConst.PrefKey.Antialiasing, "FidelityFXSuperResolution")
+	end
+
 	if self:isConsolePlatform() then
 		self:setAntialiasing(self:getAntialiasing())
 
@@ -1521,7 +1705,7 @@ function SettingSystem:initAntialiasingSetting()
 
 	local antialiasing = self:getString(ClientConst.PrefKey.Antialiasing, "")
 
-	if antialiasing ~= "" and (antialiasing == "DeepLearningSuperSampling" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckDlssSupport() or antialiasing == "FidelityFXSuperResolution" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckFSRSupport() or antialiasing == "TAAU" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckTAAUSupport()) then
+	if antialiasing ~= "" and not isAntialiasingSupported(antialiasing) then
 		antialiasing = ""
 	end
 
@@ -1530,6 +1714,7 @@ function SettingSystem:initAntialiasingSetting()
 	end
 
 	if antialiasing ~= "" then
+		self:setString(ClientConst.PrefKey.Antialiasing, antialiasing)
 		CS.FunPlus.WorldX.Setting.VideoSetting.SetAntialiasing(AntialiasingModeProjection[antialiasing])
 	end
 end
@@ -1546,7 +1731,7 @@ function SettingSystem:resetAntialiasingSetting(isInit)
 	if isInit then
 		antialiasing = self:getAntialiasing()
 
-		if antialiasing == "DeepLearningSuperSampling" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckDlssSupport() or antialiasing == "FidelityFXSuperResolution" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckFSRSupport() or antialiasing == "TAAU" and not CS.FunPlus.WorldX.Setting.VideoSetting.CheckTAAUSupport() then
+		if not isAntialiasingSupported(antialiasing) then
 			antialiasing = "TemporalAntialiasing"
 
 			if CS.FunPlus.WorldX.Setting.VideoSetting.CheckDlssSupport() then
@@ -1577,11 +1762,29 @@ function SettingSystem:resetEffectLevelSetting()
 end
 
 function SettingSystem:getAntialiasing()
+	local preview = getEditorPreviewAntialiasing()
+
+	if preview then
+		return preview
+	end
+
+	if isPS5AntialiasingPlatform() then
+		if isPS5ProAntialiasingPlatform() then
+			if self.ps5ProPssrEnabled == false then
+				return "FidelityFXSuperResolution"
+			end
+		elseif self.ps5QssrEnabled == false then
+			return "FidelityFXSuperResolution"
+		end
+
+		return ClientSettingUtils.getDefaultConsoleAntialiasing()
+	end
+
 	if self:isConsolePlatform() then
 		local saved = self:getString(ClientConst.PrefKey.Antialiasing, "")
 
-		if saved == "" then
-			return CONSOLE_ANTIALIASING
+		if not isAntialiasingSupported(saved) then
+			return ClientSettingUtils.getDefaultConsoleAntialiasing()
 		end
 
 		return saved
@@ -1596,8 +1799,47 @@ function SettingSystem:getAntialiasing()
 	return antialiasing
 end
 
+function SettingSystem:setPSSREnabledForDebug(enabled)
+	if not isPS5ProAntialiasingPlatform() then
+		return
+	end
+
+	self.ps5ProPssrEnabled = enabled == true
+
+	self:setAntialiasing(self:getAntialiasing())
+end
+
+function SettingSystem:setQSSREnabledForDebug(enabled)
+	if not isPS5AntialiasingPlatform() or isPS5ProAntialiasingPlatform() then
+		return
+	end
+
+	self.ps5QssrEnabled = enabled == true
+
+	self:setAntialiasing(self:getAntialiasing())
+end
+
 function SettingSystem:setAntialiasing(antialiasing)
-	self:setString(ClientConst.PrefKey.Antialiasing, antialiasing)
+	local preview = getEditorPreviewAntialiasing()
+
+	if preview then
+		antialiasing = preview
+	else
+		local isPS5 = isPS5AntialiasingPlatform()
+
+		if isPS5 then
+			antialiasing = self:getAntialiasing()
+		end
+
+		if not isAntialiasingSupported(antialiasing) then
+			antialiasing = self:isConsolePlatform() and ClientSettingUtils.getDefaultConsoleAntialiasing() or "TemporalAntialiasing"
+		end
+
+		if not isPS5 then
+			self:setString(ClientConst.PrefKey.Antialiasing, antialiasing)
+		end
+	end
+
 	CS.FunPlus.WorldX.Setting.VideoSetting.SetAntialiasing(AntialiasingModeProjection[antialiasing])
 
 	if self:isMobileRenderPlatform() then
@@ -1606,13 +1848,13 @@ function SettingSystem:setAntialiasing(antialiasing)
 end
 
 local FrameGenerationMode = {
+	GenerateTwo = 2,
 	GenerateOne = 1,
 	NONE = 0,
 	Dynamic = 6,
 	GenerateFive = 5,
 	GenerateFour = 4,
-	GenerateThree = 3,
-	GenerateTwo = 2
+	GenerateThree = 3
 }
 local FrameGenerationModeString = {
 	"None",
@@ -1771,6 +2013,81 @@ local function isNeuralRenderingSupported()
 	return CS.FunPlus.WorldX.Setting.VideoSetting.CheckNeuralRenderingSupport()
 end
 
+local NeuralRenderingStrengthSettings = {
+	[ClientConst.SettingFuncType.NeuralRenderingToneStrength] = {
+		defaultValue = 75,
+		key = ClientConst.PrefKey.NeuralRenderingToneStrength
+	},
+	[ClientConst.SettingFuncType.NeuralRenderingStructureStrength] = {
+		defaultValue = 100,
+		key = ClientConst.PrefKey.NeuralRenderingStructureStrength
+	},
+	[ClientConst.SettingFuncType.NeuralRenderingCharacterStrength] = {
+		defaultValue = 50,
+		key = ClientConst.PrefKey.NeuralRenderingCharacterStrength
+	}
+}
+
+local function normalizeNeuralRenderingStrength(value, defaultValue)
+	value = tonumber(value) or defaultValue
+
+	if value ~= value then
+		value = defaultValue
+	end
+
+	return math.floor(math.clamp(value, 0, 100) + 0.5)
+end
+
+function SettingSystem:getDefaultNeuralRenderingStrength(funcType)
+	local setting = NeuralRenderingStrengthSettings[funcType]
+
+	return normalizeNeuralRenderingStrength(self:getDefaultSettingValue(funcType), setting.defaultValue)
+end
+
+function SettingSystem:getNeuralRenderingStrength(funcType)
+	local setting = NeuralRenderingStrengthSettings[funcType]
+	local defaultValue = self:getDefaultNeuralRenderingStrength(funcType)
+
+	return normalizeNeuralRenderingStrength(self:getInt(setting.key, defaultValue), defaultValue)
+end
+
+function SettingSystem:applyNeuralRenderingStrengths()
+	CS.FunPlus.WorldX.Setting.VideoSetting.SetNeuralRenderingStrengths(self:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingToneStrength) * 0.01, self:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingStructureStrength) * 0.01, self:getNeuralRenderingStrength(ClientConst.SettingFuncType.NeuralRenderingCharacterStrength) * 0.01)
+end
+
+function SettingSystem:setNeuralRenderingStrength(funcType, value)
+	local setting = NeuralRenderingStrengthSettings[funcType]
+
+	value = normalizeNeuralRenderingStrength(value, self:getDefaultNeuralRenderingStrength(funcType))
+
+	self:setInt(setting.key, value)
+	self:applyNeuralRenderingStrengths()
+end
+
+function SettingSystem:resetNeuralRenderingStrengthSetting(funcType)
+	self:setNeuralRenderingStrength(funcType, self:getDefaultNeuralRenderingStrength(funcType))
+end
+
+function SettingSystem:hasNeuralRenderingSettingChanges()
+	if not isNeuralRenderingSupported() then
+		return false
+	end
+
+	local defaultEnabled = (self:getDefaultSettingValue(ClientConst.SettingFuncType.NeuralRendering) or 0) ~= 0
+
+	if self:getNeuralRendering() ~= defaultEnabled then
+		return true
+	end
+
+	for funcType in pairs(NeuralRenderingStrengthSettings) do
+		if self:getNeuralRenderingStrength(funcType) ~= self:getDefaultNeuralRenderingStrength(funcType) then
+			return true
+		end
+	end
+
+	return false
+end
+
 function SettingSystem:initNeuralRendering()
 	local key = ClientConst.PrefKey.NeuralRendering
 	local defaultValue = self:getDefaultSettingValue(ClientConst.SettingFuncType.NeuralRendering) or 0
@@ -1830,6 +2147,7 @@ function SettingSystem:setNeuralRendering(value)
 	self.cacheSettings[key] = enabled
 
 	CS.FunPlus.WorldX.Setting.VideoSetting.SetNeuralRendering(enabled)
+	self:applyNeuralRenderingStrengths()
 end
 
 function SettingSystem:initVSync()
@@ -1912,7 +2230,7 @@ function SettingSystem:getGmVSync()
 end
 
 function SettingSystem:getPreset()
-	local defaultValue = self:getDefaultSettingValue(ClientConst.SettingFuncType.Preset) or 0
+	local defaultValue = self:getDefaultSettingValue(ClientConst.SettingFuncType.Preset) or ConsoleConst.Preset.PerformanceMode
 
 	return self:getInt(ClientConst.PrefKey.Preset, defaultValue)
 end
@@ -1988,7 +2306,7 @@ function SettingSystem:getTargetFramerate()
 	end
 
 	if self:isConsolePlatform() then
-		return self:getPreset() == 0 and 60 or 30
+		return ConsoleConst.PresetConfig[self:getPreset()].targetFramerate
 	end
 
 	local defaultValue = self:getDefaultSettingValue(ClientConst.SettingFuncType.TargetFramerate) or -1
@@ -2308,7 +2626,7 @@ function SettingSystem:applyVideoSettingConfig(config, videoQuality, isInit)
 	local value = defaultValue
 
 	if config.key == ClientConst.PrefKey.ResolutionScale then
-		value = self:getResolutionScale(defaultValue)
+		value = self:getResolutionScale(defaultValue, videoQuality)
 	elseif config.key == LARGE_SCREEN_MODE_KEY then
 		value = self:getLargeScreenMode(defaultValue)
 	elseif config.isShow == 1 and config.valueType ~= "enum" then
@@ -2316,7 +2634,7 @@ function SettingSystem:applyVideoSettingConfig(config, videoQuality, isInit)
 	end
 
 	if value ~= nil then
-		self:setCommonVideoSettingValueInner(config.key, value, config.valueType, false, isInit)
+		self:setCommonVideoSettingValueInner(config.key, value, config.valueType, false, isInit, videoQuality)
 	end
 end
 
@@ -2375,14 +2693,22 @@ function SettingSystem:getVideoQuality()
 
 	local videoQuality = self:getInt(ClientConst.PrefKey.VideoQuality, -1)
 
-	if videoQuality == -1 then
+	if videoQuality < Const.VIDEO_QUALITY.LOW or videoQuality > Const.VIDEO_QUALITY.TOP then
 		videoQuality = self:getVideoDefaultQualityNew()
 	end
 
 	return videoQuality
 end
 
+function SettingSystem:setEntityMinLod(minLod)
+	self.curMinLod = minLod
+end
+
 function SettingSystem:getEntityMinLod(videoQuality)
+	if self.curMinLod then
+		return self.curMinLod
+	end
+
 	videoQuality = videoQuality or self.curVideoQuality or self:getVideoQuality()
 
 	return Const.ENTITY_MIN_LOD_BY_VIDEO_QUALITY[videoQuality]
@@ -2478,10 +2804,10 @@ end
 function SettingSystem:tryShowVideoQualityChangeTip(previousVideoQuality)
 	self.videoQualityBeforePlayerChange = self.videoQualityBeforePlayerChange or previousVideoQuality
 
-	local lowQuality = Const.VIDEO_QUALITY.LOW
-	local isLowQuality = self.curVideoQuality == lowQuality
+	local lowGroupMaxQuality = Const.VIDEO_QUALITY.MID
+	local isLowGroup = lowGroupMaxQuality >= self.curVideoQuality
 
-	if previousVideoQuality == lowQuality == isLowQuality or self.videoQualityBeforePlayerChange == lowQuality == isLowQuality then
+	if previousVideoQuality <= lowGroupMaxQuality == isLowGroup or lowGroupMaxQuality >= self.videoQualityBeforePlayerChange == isLowGroup then
 		return
 	end
 
@@ -2515,7 +2841,7 @@ function SettingSystem:getCommonVideoSettingValueInner(config, defaultValue, vid
 	if config.key == "animationQuality" then
 		return self:getAnimationQuality(defaultValue)
 	elseif config.key == ClientConst.PrefKey.ResolutionScale then
-		return self:getResolutionScale(defaultValue)
+		return self:getResolutionScale(defaultValue, videoQuality)
 	elseif config.key == LARGE_SCREEN_MODE_KEY then
 		return self:getLargeScreenMode(defaultValue)
 	end
@@ -2564,13 +2890,13 @@ function SettingSystem:tryGetLogicValue(key, defaultValue)
 	return false
 end
 
-function SettingSystem:trySetLogicValue(key, value, valueType, shouldSave, isInit)
+function SettingSystem:trySetLogicValue(key, value, valueType, shouldSave, isInit, videoQuality)
 	if key == "animationQuality" then
 		self:setAnimationQuality(value, shouldSave, isInit)
 
 		return true
 	elseif key == ClientConst.PrefKey.ResolutionScale then
-		self:setResolutionScale(value, shouldSave)
+		self:setResolutionScale(value, shouldSave, videoQuality)
 
 		return true
 	elseif key == LARGE_SCREEN_MODE_KEY then
@@ -2593,13 +2919,17 @@ function SettingSystem:trySetLogicValue(key, value, valueType, shouldSave, isIni
 		self:setOverheadPartDeal(8, value, shouldSave, isInit)
 
 		return true
+	elseif key == "entityMinLod" then
+		self:setEntityMinLod(value)
+
+		return true
 	end
 
 	return false
 end
 
 function SettingSystem:setCommonVideoSettingValueInner(key, value, valueType, shouldSave, isInit, videoQuality)
-	if self:trySetLogicValue(key, value, valueType, shouldSave, isInit) then
+	if self:trySetLogicValue(key, value, valueType, shouldSave, isInit, videoQuality) then
 		return
 	end
 
@@ -2610,7 +2940,9 @@ function SettingSystem:setCommonVideoSettingValueInner(key, value, valueType, sh
 			self:setBool(key, value, videoQuality)
 		end
 	elseif valueType == "int" then
-		CS.FunPlus.WorldX.Setting.VideoSetting.SetVideoSettingValueInt(key, value)
+		if key ~= "homePetVisibleCount" then
+			CS.FunPlus.WorldX.Setting.VideoSetting.SetVideoSettingValueInt(key, value)
+		end
 
 		if shouldSave then
 			self:setInt(key, value, videoQuality)
@@ -2656,6 +2988,15 @@ function SettingSystem:applyDeviceVideoOverrides()
 	for key, _ in pairs(DeviceVideoOverride.defaults) do
 		self:applySpecialVideoSettingValue(key)
 	end
+
+	if self.curPlatform == "Android" or self.curPlatform == "IOS" or self.curPlatform == "OpenHarmony" then
+		local videoSetting = CS.FunPlus.WorldX.Setting.VideoSetting
+
+		videoSetting.SetCameraShowFlagBool("m_EnableMobileHdrRCAS", true, true)
+		videoSetting.SetVideoSettingValueFloat("mobileRcasStrength", 0.95)
+	end
+
+	self:applyGmXEngineSpatialUpscale()
 end
 
 function SettingSystem:refreshDeviceVideoOverrides()
@@ -2706,6 +3047,44 @@ function SettingSystem:getGmPostTaa5TapSharpenEnabled()
 	return self:getGmSpecialVideoSettingValue("postTaa5TapSharpen")
 end
 
+function SettingSystem:applyGmXEngineSpatialUpscale()
+	if self.gmXEngineSpatialUpscaleEnabled == nil then
+		return
+	end
+
+	CS.FunPlus.WorldX.Setting.VideoSetting.SetVideoSettingValueInt("gmXEngineSpatialUpscaleOverride", self.gmXEngineSpatialUpscaleEnabled and 1 or 0)
+end
+
+function SettingSystem:setGmXEngineSpatialUpscaleEnabled(enable)
+	self.gmXEngineSpatialUpscaleEnabled = enable == true
+
+	self:applyGmXEngineSpatialUpscale()
+end
+
+function SettingSystem:getGmXEngineSpatialUpscaleEnabled()
+	if self.gmXEngineSpatialUpscaleEnabled == nil then
+		return UNITY_OPENHARMONY == true
+	end
+
+	return self.gmXEngineSpatialUpscaleEnabled == true
+end
+
+function SettingSystem:setGmOpenHarmonyUpscaleFactor(factor)
+	factor = tonumber(factor)
+
+	if factor ~= 0.9 and factor ~= 1.5 and factor ~= 2 then
+		return false
+	end
+
+	CS.FunPlus.WorldX.Setting.VideoSetting.SetVideoSettingValueFloat("gmXEngineUpscaleFactor", factor)
+
+	return true
+end
+
+function SettingSystem:getGmOpenHarmonyUpscaleFactor()
+	return tonumber(CS.FunPlus.WorldX.Setting.VideoSetting.GetSettingValue("gmXEngineUpscaleFactor")) or 0.9
+end
+
 function SettingSystem:getAnimationQuality(defaultValue)
 	if defaultValue == nil then
 		defaultValue = self:getVideoSettingDefaultValue("animationQuality")
@@ -2726,53 +3105,39 @@ function SettingSystem:setAnimationQuality(value, shouldSave, deferApply)
 	end
 end
 
-function SettingSystem:getResolutionScale(defaultValue)
+function SettingSystem:getResolutionScale(defaultValue, videoQuality)
 	defaultValue = tonumber(defaultValue) or 1
+	videoQuality = videoQuality or self.curVideoQuality or self:getVideoQuality()
 
-	if self.resolutionScaleUserModified == nil then
-		local savedValue = self:getFloat(ClientConst.PrefKey.ResolutionScale, -1)
-
-		self.resolutionScaleUserModified = savedValue >= 0
-
-		if self.resolutionScaleUserModified then
-			self.resolutionScaleValue = savedValue
-		end
-	end
-
-	if self.resolutionScaleUserModified then
-		return self.resolutionScaleValue
-	end
-
-	return defaultValue
+	return self:getInt(ClientConst.PrefKey.ResolutionScale, defaultValue, videoQuality)
 end
 
-function SettingSystem:setResolutionScale(value, shouldSave)
+function SettingSystem:setResolutionScale(value, shouldSave, videoQuality)
 	value = tonumber(value)
 
 	if value == nil then
 		return
 	end
 
+	value = math.floor(value + 0.5)
+	videoQuality = videoQuality or self.curVideoQuality or self:getVideoQuality()
+
 	if shouldSave then
-		self:setFloat(ClientConst.PrefKey.ResolutionScale, value)
+		self:setInt(ClientConst.PrefKey.ResolutionScale, value, videoQuality)
+	end
 
-		self.resolutionScaleUserModified = true
-		self.resolutionScaleValue = value
-
-		if self:isMobileRenderPlatform() then
-			self:initMobileResolution(self.curVideoQuality or self:getVideoQuality())
-		end
+	if self:isMobileRenderPlatform() then
+		self:initMobileResolution(videoQuality)
 	end
 end
 
-function SettingSystem:resetResolutionScale()
-	pg.global.prefsCacheUtils:deleteKey(self:getUIDKey() .. ClientConst.PrefKey.ResolutionScale)
+function SettingSystem:resetResolutionScale(videoQuality)
+	videoQuality = videoQuality or self.curVideoQuality or self:getVideoQuality()
 
-	self.resolutionScaleUserModified = false
-	self.resolutionScaleValue = nil
+	self:clearVideoQualitySettingValue(ClientConst.PrefKey.ResolutionScale, videoQuality)
 
 	if self:isMobileRenderPlatform() then
-		self:initMobileResolution(self.curVideoQuality or self:getVideoQuality())
+		self:initMobileResolution(videoQuality)
 	end
 end
 
@@ -2921,7 +3286,13 @@ function SettingSystem:getVideoSettingDefaultValue(key)
 	end
 
 	if id and VideoSettingData[id] then
-		local values = VideoSettingData[id][self.curPlatform]
+		local platform = self.curPlatform
+
+		if key == "homePetVisibleCount" and platform == "Steam" then
+			platform = "Windows"
+		end
+
+		local values = VideoSettingData[id][platform]
 
 		if values then
 			local defaultValue = values[videoQuality]
@@ -3014,18 +3385,41 @@ function SettingSystem:getVideoLevelFromServer(isInit, onlyUpdateRecommendation)
 	end
 
 	local request = HttpRequest(host, nil, HttpRequest.Method.POST, PERFORMANCE_QUERY_PATH, PERFORMANCE_QUERY_HEADERS, body, true)
+	local biQuery
 
+	pcall(function()
+		local login = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOGIN)
+
+		if not FREE_WALK and (login and login:checkUIVisible() or pg.game.gameState == ClientConst.GS_START and not pg.global.sdkManager:getIsFeedScene()) then
+			biQuery = pg.global.sdkManager:beginLoadingStep("login_performance_query", {
+				source = "lua_performance",
+				host = host,
+				resource_path = PERFORMANCE_QUERY_PATH,
+				timeout_ms = PERFORMANCE_QUERY_TIMEOUT_MS,
+				is_init = isInit,
+				only_update_recommendation = onlyUpdateRecommendation,
+				platform = platform
+			})
+		end
+	end)
 	HttpClientProxy():httpRequest(request, PERFORMANCE_QUERY_TIMEOUT_MS, function(reply)
-		self:_queryPerformanceCallback(isInit, requestUIDKey, onlyUpdateRecommendation, reply)
+		self:_queryPerformanceCallback(isInit, requestUIDKey, onlyUpdateRecommendation, reply, biQuery)
 	end, false)
 end
 
-function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpdateRecommendation, reply)
+function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpdateRecommendation, reply, biQuery)
 	if requestUIDKey ~= self:getUIDKey() then
+		if biQuery then
+			pg.global.sdkManager:finishLoadingStep(biQuery, "skipped", {
+				reason = "account_changed"
+			})
+		end
+
 		return
 	end
 
 	local resp = {}
+	local biReason, biError
 	local httpStatus = tonumber(reply and reply.header and reply.header.HTTP_STATUS)
 	local isHttpSuccess = reply and reply.err == 0 and (httpStatus == nil or httpStatus >= 200 and httpStatus < 300)
 
@@ -3037,9 +3431,15 @@ function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpda
 		else
 			local responseCode = type(response) == "table" and response.code or nil
 
+			biReason = not decodeSuccess and "json_parse_error" or type(response) ~= "table" and "invalid_response" or tonumber(responseCode) ~= 200 and "service_error" or "invalid_data"
+			biError = not decodeSuccess and response or responseCode
+
 			logger:warn("query performance response invalid, httpStatus=%s, code=%s", tostring(httpStatus), tostring(responseCode))
 		end
 	else
+		biReason = not reply and "empty_reply" or reply.err ~= 0 and "network_error" or "http_error"
+		biError = reply and reply.err ~= 0 and reply.err or httpStatus
+
 		logger:warn("query performance request failed, err=%s, httpStatus=%s", tostring(reply and reply.err), tostring(httpStatus))
 	end
 
@@ -3047,8 +3447,25 @@ function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpda
 	local responseLevel = tonumber(resp.level)
 	local responseScore = tonumber(resp.score)
 
-	if resp.flag ~= true or not responseLevel then
+	if resp.flag ~= true or not responseLevel or responseLevel < Const.VIDEO_QUALITY.LOW or responseLevel > Const.VIDEO_QUALITY.TOP or responseLevel % 1 ~= 0 then
+		if biQuery then
+			pg.global.sdkManager:finishLoadingStep(biQuery, "failed", {
+				reason = biReason or resp.flag ~= true and "invalid_flag" or not responseLevel and "missing_level" or "invalid_level",
+				error_code = biError,
+				http_status = httpStatus
+			})
+		end
+
 		return
+	end
+
+	if biQuery then
+		pg.global.sdkManager:finishLoadingStep(biQuery, "success", {
+			http_status = httpStatus,
+			level = responseLevel,
+			score = responseScore,
+			has_score = responseScore ~= nil
+		})
 	end
 
 	recommendedDeviceLevel = responseLevel
@@ -3060,7 +3477,27 @@ function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpda
 			self:setInt(ClientConst.PrefKey.VideoQualityScore, math.floor(responseScore))
 		end
 
+		local biQuality
+
+		pcall(function()
+			local login = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOGIN)
+
+			if not FREE_WALK and (login and login:checkUIVisible() or pg.game.gameState == ClientConst.GS_START and not pg.global.sdkManager:getIsFeedScene()) then
+				biQuality = pg.global.sdkManager:beginLoadingStep("login_quality_apply", {
+					is_init = false,
+					source = "cloud_recommendation",
+					old_quality = self.curVideoQuality,
+					requested_quality = CLOUD_GAME_VIDEO_QUALITY
+				})
+			end
+		end)
 		self:applyCloudGamePerformanceSettings()
+
+		if biQuality then
+			pg.global.sdkManager:finishLoadingStep(biQuality, "success", {
+				actual_quality = self.curVideoQuality
+			})
+		end
 
 		return
 	end
@@ -3075,7 +3512,7 @@ function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpda
 
 	if responseScore then
 		self:setInt(ClientConst.PrefKey.VideoQualityScore, math.floor(responseScore))
-		self:tryShowForbidden()
+		self:tryShowForbidden(biQuery)
 		self:tryShowMobileVideoQualityTip()
 	end
 
@@ -3083,7 +3520,27 @@ function SettingSystem:_queryPerformanceCallback(isinit, requestUIDKey, onlyUpda
 		return
 	end
 
+	local biQuality
+
+	pcall(function()
+		local login = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_LOGIN)
+
+		if not FREE_WALK and (login and login:checkUIVisible() or pg.game.gameState == ClientConst.GS_START and not pg.global.sdkManager:getIsFeedScene()) then
+			biQuality = pg.global.sdkManager:beginLoadingStep("login_quality_apply", {
+				source = "recommendation",
+				old_quality = self.curVideoQuality,
+				requested_quality = recommendedDeviceLevel,
+				is_init = isinit == true
+			})
+		end
+	end)
 	self:setVideoQuality(recommendedDeviceLevel, isinit)
+
+	if biQuality then
+		pg.global.sdkManager:finishLoadingStep(biQuality, "success", {
+			actual_quality = self.curVideoQuality
+		})
+	end
 
 	if pg.me then
 		self:applyPlayerVideoQualityRelation(recommendedDeviceLevel)
@@ -3112,7 +3569,7 @@ function SettingSystem:gotoCloud()
 	end
 end
 
-function SettingSystem:tryShowForbidden()
+function SettingSystem:tryShowForbidden(originToken)
 	if not self:isMobileRenderPlatform() then
 		return
 	end
@@ -3125,30 +3582,58 @@ function SettingSystem:tryShowForbidden()
 
 	local isForbidden = score < SysConfigData.ClientPerformanceLevelScoreForbidden
 
+	pg.global.sdkManager:reportLoadingStep("login_device_check", isForbidden and "blocked" or "success", {
+		reason = isForbidden and "device_forbidden" or "",
+		score = score,
+		forbidden_threshold = SysConfigData.ClientPerformanceLevelScoreForbidden,
+		low_threshold = SysConfigData.ClientPerformanceLevelLowScoreLimit
+	}, originToken)
+
 	if isForbidden then
+		pg.global.sdkManager:reportLoadingStep("login_device_dialog", "", {
+			dialog = "forbidden",
+			action = "show_requested",
+			score = score
+		}, originToken)
+
 		local isCn = ClientConfigAppCountry == "cn"
 		local title = pg.getGameString("popup_common_tips")
 		local desc = pg.getGameString("popup_mobile_lowspec_content_new")
 
 		if isCn then
 			pg.global.showConfirmMsgRaw(title, desc, function()
+				pg.global.sdkManager:reportLoadingStep("login_device_dialog", "", {
+					dialog = "forbidden",
+					action = "cloud_then_exit",
+					score = score
+				}, originToken)
 				self:gotoCloud()
 				appFacade.QuitGame()
 			end, false, function()
+				pg.global.sdkManager:reportLoadingStep("login_device_dialog", "", {
+					dialog = "forbidden",
+					action = "exit",
+					score = score
+				}, originToken)
 				appFacade.QuitGame()
 			end, nil, nil, {
-				blockNextTip = true,
 				needPetIcon = true,
+				blockNextTip = true,
 				okBtnDesc = pg.getGameString("popup_mobile_lowspec_cloud_new"),
 				cancelBtnDesc = pg.getGameString("popup_common_never_new")
 			})
 		else
 			pg.global.showConfirmMsgRaw(title, desc, function()
+				pg.global.sdkManager:reportLoadingStep("login_device_dialog", "", {
+					dialog = "forbidden",
+					action = "exit",
+					score = score
+				}, originToken)
 				appFacade.QuitGame()
 			end, true, nil, nil, nil, {
-				blockNextTip = true,
 				needPetIcon = true,
 				okBtnType = 1,
+				blockNextTip = true,
 				okBtnDesc = pg.getGameString("popup_common_never_new")
 			})
 		end
@@ -3193,8 +3678,8 @@ function SettingSystem:tryShowMobileVideoQualityTip()
 				end, nil, nil, {
 					hint = true,
 					cancelType = 0,
-					okBtnType = 0,
 					needPetIcon = true,
+					okBtnType = 0,
 					hintDesc = pg.getGameString("DISABLE_TIP"),
 					okBtnDesc = pg.getGameString("popup_mobile_lowspec_cloud_new"),
 					cancelBtnDesc = pg.getGameString("popup_common_continue_new"),
@@ -3210,8 +3695,8 @@ function SettingSystem:tryShowMobileVideoQualityTip()
 				end, nil, nil, {
 					hint = true,
 					cancelType = 1,
-					okBtnType = 0,
 					needPetIcon = true,
+					okBtnType = 0,
 					hintDesc = pg.getGameString("DISABLE_TIP"),
 					okBtnDesc = pg.getGameString("popup_common_continue_new"),
 					cancelBtnDesc = pg.getGameString("popup_common_never_new"),
@@ -3230,7 +3715,8 @@ end
 
 function SettingSystem:getMobileResolutionScale()
 	local defaultValue = self:getVideoSettingDefaultValue(ClientConst.PrefKey.ResolutionScale) or self:getDefaultSettingValue(ClientConst.SettingFuncType.ResolutionScale) or 1
-	local value = self:getResolutionScale(defaultValue)
+	local videoQuality = self.curVideoQuality or self:getVideoQuality()
+	local value = self:getResolutionScale(defaultValue, videoQuality)
 	local scale = Const.MOBILE_RESOLUTION_SCALE[value] or value
 
 	scale = tonumber(scale) or 1
@@ -3374,6 +3860,169 @@ function SettingSystem:setBloodType(value)
 	self:setInt(ClientConst.SettingFuncType.BloodType, value)
 
 	self.bloodTypeCache = value
+end
+
+local gyroSensitivityKeys = {
+	"PS5FlightGyroWheelSensitivity",
+	"PS5FlightGyroPlaneSensitivity"
+}
+
+local function gyroHasOption(info, value)
+	if not info or type(value) ~= "number" then
+		return false
+	end
+
+	for _, v in ipairs(info.widgetParam) do
+		if v == value then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function readGyroInt(self, key, kind)
+	local info = ClientSettingUtils.getPS5FlightGyroSetting(kind)
+
+	if not info then
+		return 0
+	end
+
+	local v = self:getInt(key, info.widgetDefaultValue)
+
+	return gyroHasOption(info, v) and v or info.widgetDefaultValue
+end
+
+local function setGyroInt(self, key, kind, value)
+	if not gyroHasOption(ClientSettingUtils.getPS5FlightGyroSetting(kind), value) then
+		return false
+	end
+
+	self:setInt(key, value)
+
+	return true
+end
+
+function SettingSystem:getPS5FlightGyroMode()
+	return readGyroInt(self, "PS5FlightGyroMode", "flightGyroMode")
+end
+
+function SettingSystem:setPS5FlightGyroMode(value)
+	local old = self:getPS5FlightGyroMode()
+
+	if not setGyroInt(self, "PS5FlightGyroMode", "flightGyroMode", value) then
+		return false
+	end
+
+	if old ~= value then
+		if value ~= 0 then
+			self:requestPS5FlightGyroCalibration()
+		end
+
+		local tips = pg.global and pg.global.ui and pg.global.ui.tips
+
+		if tips then
+			tips:refreshShortCutKey(true)
+		end
+	end
+
+	return true
+end
+
+function SettingSystem:getPS5FlightGyroEnabled()
+	return self:getPS5FlightGyroMode() ~= 0
+end
+
+function SettingSystem:getPS5FlightGyroTurnSensitivity()
+	local info = ClientSettingUtils.getPS5FlightGyroSetting("flightGyroSensitivity")
+
+	if not info then
+		return 0
+	end
+
+	local key = gyroSensitivityKeys[self:getPS5FlightGyroMode()]
+
+	if not key then
+		return info.widgetDefaultValue
+	end
+
+	local value = self:getFloat(key, info.widgetDefaultValue)
+
+	return gyroHasOption(info, value) and value or info.widgetDefaultValue
+end
+
+SettingSystem.getPS5FlightGyroVerticalSensitivity = SettingSystem.getPS5FlightGyroTurnSensitivity
+
+function SettingSystem:setPS5FlightGyroSensitivity(value)
+	local key = gyroSensitivityKeys[self:getPS5FlightGyroMode()]
+
+	if not key or not gyroHasOption(ClientSettingUtils.getPS5FlightGyroSetting("flightGyroSensitivity"), value) then
+		return false
+	end
+
+	self:setFloat(key, value)
+
+	return true
+end
+
+function SettingSystem:getPS5FlightGyroInvertTurn()
+	return readGyroInt(self, "PS5FlightGyroInvertTurn", "flightGyroInvertTurn") == 1
+end
+
+function SettingSystem:setPS5FlightGyroInvertTurn(value)
+	return setGyroInt(self, "PS5FlightGyroInvertTurn", "flightGyroInvertTurn", value)
+end
+
+function SettingSystem:getPS5FlightGyroInvertPitch()
+	return readGyroInt(self, "PS5FlightGyroInvertPitchV2", "flightGyroInvertPitch") == 1
+end
+
+function SettingSystem:setPS5FlightGyroInvertPitch(value)
+	return setGyroInt(self, "PS5FlightGyroInvertPitchV2", "flightGyroInvertPitch", value)
+end
+
+function SettingSystem:getPS5FlightGyroUnavailableText()
+	local text = require("Data.setting_selector_text_data")[112]
+
+	return text and pg.getLocalizationText(text.name) or nil
+end
+
+function SettingSystem:getPS5FlightGyroCalibrationRevision()
+	return self.ps5FlightGyroCalibrationRevision or 0
+end
+
+local gyroGripPref = UNITY_EDITOR and "PS5FlightEditorComfortGripV1" or "PS5FlightComfortGripV1"
+
+function SettingSystem:requestPS5FlightGyroCalibration(rememberGrip)
+	local revision = self:getPS5FlightGyroCalibrationRevision() + 1
+
+	self.ps5FlightGyroCalibrationRevision = revision
+	self.ps5GripRequestedRevision = rememberGrip and revision or nil
+	self.ps5GripRequestedUser = rememberGrip and self:getUIDKey() or nil
+end
+
+function SettingSystem:takePS5FlightGripPreference(revision, allowCapture)
+	if revision ~= self:getPS5FlightGyroCalibrationRevision() then
+		return self:getString(gyroGripPref, "")
+	end
+
+	local capture = allowCapture and revision == self.ps5GripRequestedRevision and self:getUIDKey() == self.ps5GripRequestedUser
+
+	self.ps5GripRequestedRevision, self.ps5GripRequestedUser = nil
+
+	if capture then
+		return "capture"
+	end
+
+	return self:getString(gyroGripPref, "")
+end
+
+function SettingSystem:cancelPS5FlightGripRequest()
+	self.ps5GripRequestedRevision, self.ps5GripRequestedUser = nil
+end
+
+function SettingSystem:savePS5FlightComfortGrip(value)
+	self:setStringImmediately(gyroGripPref, value)
 end
 
 return SettingSystem

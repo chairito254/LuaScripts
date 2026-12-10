@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphDialoguePresetNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphDialoguePresetNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local NodeFunc = require("Const.DialogueGraphConst").NODE_FUNC_TYPE
@@ -8,15 +8,15 @@ local NodeMode = {
 	Group = 1
 }
 local ReactPreset = {
-	BackToIdle = 1,
-	TurnToPlayer = 0,
 	Stay = 3,
-	LookAtIk = 2
+	LookAtIk = 2,
+	BackToIdle = 1,
+	TurnToPlayer = 0
 }
 local CameraPreset = {
-	Free = 0,
 	None = 2,
-	Immersive = 1
+	Immersive = 1,
+	Free = 0
 }
 
 local function enumValue(value, values, defaultValue)
@@ -66,7 +66,7 @@ function DialogueGraphDialoguePresetNode.run(ctx)
 		targetId = staticId
 	end
 
-	ctx:callCmd(NodeFunc.DIALOGUE_ENTER_DIALOGUE_PRESET, nodeMode, targetId, param, finishCallback)
+	ctx:callCmd(NodeFunc.DIALOGUE_ENTER_DIALOGUE_PRESET, ctx:nodeId(), nodeMode, targetId, param, finishCallback)
 	ctx:triggerFlow("FOut")
 end
 

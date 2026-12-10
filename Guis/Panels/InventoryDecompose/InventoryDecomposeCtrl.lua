@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryDecompose\\InventoryDecomposeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\InventoryDecompose\\InventoryDecomposeCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("InventoryDecomposeCtrl")
 local MessageName = require("Const.MessageName")

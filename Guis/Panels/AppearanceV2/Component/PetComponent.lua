@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PetComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\PetComponent.lua
 
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -36,6 +36,7 @@ local ActivityUtils = require("Common.Utils.ActivityUtils")
 local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local PetJewelryOssCache = require("Utils.PetJewelryOssCache")
+local PetAccessoryConfigUtils = require("Utils.PetAccessoryConfigUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
 local EffectConst = require("Const.EffectConst")
@@ -49,23 +50,23 @@ PetComponent.messages = {
 PetComponent.MAPPING_LENGTH = 200
 
 local ADJUST_OPTION_TYPE = {
+	LOCK_POINT = 1,
 	SNAP_POINT = 3,
-	ALL_POINTS = 2,
-	LOCK_POINT = 1
+	ALL_POINTS = 2
 }
 local ATTACH_POINT_POSITION_EPSILON_SQR = 1e-06
 local PET_ACCESSORY_HIGHLIGHT_DURATION = 3
 local PET_ACCESSORY_HIGHLIGHT_VOLUME_PRIORITY = 7
 local ADJUST_MODE_LIST = {
 	{
+		tIndex = 0,
 		mode = 1,
-		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_NORMAL",
-		tIndex = 0
+		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_NORMAL"
 	},
 	{
+		tIndex = 2,
 		mode = 2,
-		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_ADVANCED",
-		tIndex = 2
+		text = "APPEARANCE_PET_ACCESSORY_ADJUST_MODE_ADVANCED"
 	}
 }
 local ADJUST_OPTION_LIST = {
@@ -111,7 +112,7 @@ function PetComponent:findObjects()
 	self.sourceUList = self.objectReference:GetRefValue("sourceUList")
 	self.bubbleUComponent = self.objectReference:GetRefValue("bubbleUComponent")
 	self.petBoxUButton = self.objectReference:GetRefValue("petBoxUButton")
-	self.petBoxIconUImage = self.petBoxUButton.transform:Find("Mask/Icon"):GetComponent("UImage")
+	self.petBoxIconUImage = self.objectReference:GetRefValue("petBoxIconUImage")
 	self.bottomTabUComponent = self.objectReference:GetRefValue("bottomTabUComponent")
 	self.accessoryUComponent = self.objectReference:GetRefValue("accessoryUComponent")
 	self.txtNameUBaseText = self.objectReference:GetRefValue("txtNameUBaseText")
@@ -257,6 +258,14 @@ function PetComponent:getFilterRule()
 end
 
 function PetComponent:onEnterPage(instantCamera)
+	if PetAccessoryConfigUtils.defer(self, "enterPage", function()
+		self:onEnterPage(instantCamera)
+	end, function()
+		return self.ctrl and not self.ctrl:checkUIClosing() and self.ctrl.curComponentName == "pet"
+	end) then
+		return
+	end
+
 	self.ctrl:notifyUIPageContext("Pet")
 
 	if self.ctrl.curComponentName == "pet" then
@@ -455,6 +464,7 @@ function PetComponent:onAppearanceOwnershipChanged()
 end
 
 function PetComponent:onLeavePage()
+	PetAccessoryConfigUtils.cancel(self)
 	self.slotOptionComponent:removeListener()
 	self:removeListener()
 
@@ -706,7 +716,9 @@ function PetComponent:addListener()
 				helpId = helpId
 			})
 		else
-			pg.global.ui:open(UIConst.UI_ID_HELP)
+			pg.global.ui:open(UIConst.UI_ID_HELP, {
+				entrySource = "2"
+			})
 		end
 	end
 
@@ -1551,6 +1563,7 @@ function PetComponent:removeListener()
 end
 
 function PetComponent:onDestroy()
+	PetAccessoryConfigUtils.cancel(self)
 	self:stopPetAccessoryHighlight()
 	UIUtils.ClearScreenPointCache("petNearestBone")
 	UIUtils.ClearScreenPointCache("petCurAttach")

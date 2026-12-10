@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVisibleComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVisibleComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Bitset = require("Common.Bitset")
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local GlobalData = require("Core.Client.GlobalData")
 local Const = require("Common.Const.Const")
@@ -344,6 +344,8 @@ end
 
 function ClientVisibleComponent:onEnterSpace()
 	self:refreshClientSetVisible()
+	self:refreshHideShowTimeVisible()
+	self:startHideShowTimeCheck()
 end
 
 function ClientVisibleComponent:EVENT_RefreshVisible()
@@ -416,11 +418,11 @@ function ClientVisibleComponent:refreshQuestDeliverForceVisible()
 end
 
 function ClientVisibleComponent:refreshHideShowTimeVisible()
-	self:setActive(ClientConst.MODEL_VISIBLE_KEY.NPC_HIDE_SHOW_TIME, ClientUtils.checkNpcVisibleByHideShowTime(self.staticId))
+	self:setActive(ClientConst.MODEL_VISIBLE_KEY.NPC_HIDE_SHOW_TIME, ClientUtils.checkNpcVisibleByHideShowTime(self.staticId, self.space))
 end
 
 function ClientVisibleComponent:startHideShowTimeCheck()
-	if self.hideShowTimeTimer then
+	if self.hideShowTimeTimer or not self.space then
 		return
 	end
 

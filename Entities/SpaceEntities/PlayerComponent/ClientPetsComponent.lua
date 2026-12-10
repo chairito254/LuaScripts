@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPetsComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -10,7 +10,7 @@ local AttributeConst = require("Common.Const.AttributeConst")
 local DialogueConst = require("Const.DialogueConst")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PetSwitchAnim = require("GameApp.PetSwitch.PetSwitchAnim")
 local PetData = require("Data.pet_data")
 local PetEvolveData = require("Data.pet_evolve_data")
@@ -24,6 +24,8 @@ local AnimationUtils = require("Common.Utils.AnimationUtils")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local PetFriendTradeTextUtils = require("Utils.PetFriendTradeTextUtils")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
+local PropertyTypes = require("Core.PropertySync.PropertyTypes")
 local VehicleUtils = require("Common.Utils.VehicleUtils")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -192,6 +194,40 @@ function ClientPetsComponent:getPetOriginFlag(petInfo)
 	return self.petOriginFlagMap[petInfo.id] or 0
 end
 
+function ClientPetsComponent:m_initPetNameCallbacks()
+	local callbacks = self:getClass().__PropertyCallbacks__
+	local changed = callbacks[PropertyTypes.OP_CHANGE]
+
+	if changed == nil then
+		changed = {}
+		callbacks[PropertyTypes.OP_CHANGE] = changed
+	end
+
+	changed["tempPets.*.customName"] = {
+		"string",
+		"on_tempPetCustomNameChanged"
+	}
+	changed["simplifyPets.*.customName"] = {
+		"string",
+		"on_simplifyPetCustomNameChanged"
+	}
+	changed["petJewelryCustom.*.*.customName"] = {
+		"string",
+		"onPetPresetCustomNameChanged"
+	}
+end
+
+function ClientPetsComponent:onPetPresetCustomNameChanged(ov, nv, petPrototypeId, slot)
+	local preset = self.petJewelryCustom[petPrototypeId][slot]
+	local customName = preset.customName
+
+	preset._properties.customName = ClientTextUtils.removeRichText(customName)
+end
+
+function ClientPetsComponent:postInit()
+	self:m_initPetNameCallbacks()
+end
+
 function ClientPetsComponent:start()
 	if not self.petSwitchAnim then
 		self.petSwitchAnim = PetSwitchAnim.new()
@@ -242,6 +278,9 @@ function ClientPetsComponent:refreshHasUltimatePetInPrepareList(prepareList)
 end
 
 function ClientPetsComponent:preDestroy()
+	self.pendingSwitchToControlPetId = nil
+	self.remotePetInControl = nil
+
 	if self.petSwitchAnim then
 		self.petSwitchAnim:destroy()
 
@@ -504,7 +543,11 @@ function ClientPetsComponent:requestSwitchToPlayer(clientSwitchReason, excludeSt
 
 	local curPetEnt = self:getCurPetEntity()
 
-	if curPetEnt and curPetEnt.onVehicleActorId and curPetEnt.onVehicleActorId ~= 0 and clientSwitchReason ~= Const.CLIENT_SWITCH_REASON.Vehicle then
+	if not curPetEnt then
+		return false
+	end
+
+	if curPetEnt.onVehicleActorId and curPetEnt.onVehicleActorId ~= 0 and clientSwitchReason ~= Const.CLIENT_SWITCH_REASON.Vehicle then
 		pg.global.showBubbleMessage(NoticeDef.VEHICLE_EXIT_LINK_FORBID)
 
 		return false
@@ -630,6 +673,23 @@ function ClientPetsComponent:genExploreRequestId()
 	return self._innerExploreRequestId
 end
 
+function ClientPetsComponent:beginExploreSwitch(entityId)
+	if self:isControllingSupportPet() then
+		pg.pawn:cancelAbility()
+	end
+
+	self.exploreSwitchFlag = true
+
+	self:setClientExploreEntId(entityId)
+
+	self.clientExploreCancelEntId = nil
+
+	self:cancelAbility()
+	self:refreshVisible()
+	self:refreshCombatPetsVisible()
+	self:refreshExplorePetsVisible()
+end
+
 function ClientPetsComponent:switchToExplorePet(abilityIndex, explorePetId)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("switchToExplorePet")
@@ -661,14 +721,7 @@ function ClientPetsComponent:switchToExplorePet(abilityIndex, explorePetId)
 		oldPetId = curPetEnt and curPetEnt.id
 	end
 
-	self.exploreSwitchFlag = true
-	self.clientExploreEntId = explorePetId
-	self.clientExploreCancelEntId = nil
-
-	self:cancelAbility()
-	self:refreshVisible()
-	self:refreshCombatPetsVisible()
-	self:refreshExplorePetsVisible()
+	self:beginExploreSwitch(explorePetId)
 	petEntity:calcAndRefreshModelScale()
 
 	if pg.pawn ~= petEntity then
@@ -695,14 +748,7 @@ function ClientPetsComponent:switchToExplorePlayer()
 		return false
 	end
 
-	self.exploreSwitchFlag = true
-	self.clientExploreEntId = self.id
-	self.clientExploreCancelEntId = nil
-
-	self:cancelAbility()
-	self:refreshVisible()
-	self:refreshCombatPetsVisible()
-	self:refreshExplorePetsVisible()
+	self:beginExploreSwitch(self.id)
 
 	if pg.pawn ~= pg.me then
 		self:playSwitchToExplorePlayerAnim(Const.EVENT_CLIENT_PRE_EXPLORE)
@@ -799,8 +845,6 @@ function ClientPetsComponent:cancelSwitchToExploreEnt()
 
 	self:sendStopExploreControlRequest()
 
-	self.clientExploreEntId = nil
-
 	if pg.pawn ~= pg.me then
 		if self.lastControlState == Const.CONTROL_STATE_CONTROL then
 			self.clientExploreCancelEntId = self.lastCombatPetId
@@ -811,6 +855,7 @@ function ClientPetsComponent:cancelSwitchToExploreEnt()
 		self.clientExploreCancelEntId = nil
 	end
 
+	self:setClientExploreEntId(nil)
 	self:refreshVisible()
 	self:refreshCombatPetsVisible()
 	self:refreshExplorePetsVisible()
@@ -842,11 +887,24 @@ function ClientPetsComponent:onSwitchExploreEntFailed(inExploreState, controlSta
 		local lastPetEnt = curCombatPetId and pg.getEntity(curCombatPetId)
 
 		if lastPetEnt then
+			self.pendingSwitchToControlPetId = nil
+
+			local resetSupportMotion = not inExploreState and pg.pawn == lastPetEnt and Utils.isSupportPet(lastPetEnt)
+
 			self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, lastPetEnt)
+
+			if resetSupportMotion then
+				pg.game.controller:forceSaveControllerState(true)
+				lastPetEnt:restoreCharacterState()
+			end
 		else
+			self.pendingSwitchToControlPetId = not string.isNilOrEmpty(curCombatPetId) and curCombatPetId or nil
+
 			self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
 		end
 	else
+		self.pendingSwitchToControlPetId = nil
+
 		self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
 	end
 
@@ -866,21 +924,28 @@ function ClientPetsComponent:onExitSwitchExploreEntFailed(inExploreState, contro
 		local lastPetEnt = curCombatPetId and pg.getEntity(curCombatPetId)
 
 		if lastPetEnt then
+			self.pendingSwitchToControlPetId = nil
+
 			self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, lastPetEnt)
 		else
+			self.pendingSwitchToControlPetId = not string.isNilOrEmpty(curCombatPetId) and curCombatPetId or nil
+
 			self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
 		end
 	else
+		self.pendingSwitchToControlPetId = nil
+
 		self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
 	end
 end
 
-function ClientPetsComponent:onExitSwitchExploreEntSuccess(inExploreState, controlState, curCombatPetId)
+function ClientPetsComponent:onExitSwitchExploreEntSuccess(inExploreState, controlState, curCombatPetId, requestId)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
-		self.logger:info("onExitSwitchExploreEntSuccess", inExploreState, controlState, curCombatPetId, self.curCombatPetId, self:isControllingExploreEnt())
+		self.logger:info("onExitSwitchExploreEntSuccess", requestId, inExploreState, controlState, curCombatPetId, self.curCombatPetId, self:isControllingExploreEnt())
 	end
 
-	if self:isControllingExploreEnt() then
+	if requestId ~= 0 and self:isControllingExplorePlayer() then
+		self.pendingSwitchToControlPetId = nil
 		self.clientExploreCancelEntId = nil
 
 		return
@@ -888,14 +953,26 @@ function ClientPetsComponent:onExitSwitchExploreEntSuccess(inExploreState, contr
 
 	self:breakSwitchToExploreEnt()
 
-	if self.controlState == Const.CONTROL_STATE_CONTROL then
-		local curPetEnt = self:getCurPetEntity()
+	if controlState == Const.CONTROL_STATE_CONTROL then
+		local curPetEnt = curCombatPetId and pg.getEntity(curCombatPetId)
 
-		if pg.pawn ~= curPetEnt then
-			self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, curPetEnt)
+		if curPetEnt then
+			self.pendingSwitchToControlPetId = nil
+
+			if pg.pawn ~= curPetEnt then
+				self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, curPetEnt)
+			end
+		elseif not string.isNilOrEmpty(curCombatPetId) then
+			self.pendingSwitchToControlPetId = curCombatPetId
+		else
+			self.pendingSwitchToControlPetId = nil
 		end
-	elseif pg.pawn ~= pg.me then
-		self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
+	else
+		self.pendingSwitchToControlPetId = nil
+
+		if pg.pawn ~= pg.me then
+			self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
+		end
 	end
 end
 
@@ -910,9 +987,9 @@ function ClientPetsComponent:onSkipRestoreAutoSwitch()
 end
 
 function ClientPetsComponent:breakSwitchToExploreEnt()
-	self.clientExploreEntId = nil
 	self.clientExploreCancelEntId = nil
 
+	self:setClientExploreEntId(nil)
 	self:refreshVisible()
 	self:refreshCombatPetsVisible()
 	self:refreshExplorePetsVisible()
@@ -951,6 +1028,14 @@ function ClientPetsComponent:dispatchControlStateChange(oldPetId, newPetId)
 end
 
 function ClientPetsComponent:RPC_SC_OnControlExplorePet(success, requestId, inExploreState, controlState, curCombatPetId)
+	if requestId ~= 0 and requestId ~= self.curExploreRequestId then
+		return
+	end
+
+	if requestId == 0 and self.curExploreRequestId ~= nil then
+		return
+	end
+
 	if requestId == self.curExploreRequestId then
 		self.curExploreRequestId = nil
 		self.sendExploreRequestTime = nil
@@ -967,11 +1052,25 @@ function ClientPetsComponent:RPC_SC_OnControlExplorePet(success, requestId, inEx
 		if controlState == Const.CONTROL_STATE_CONTROL then
 			local curPetEnt = pg.getEntity(curCombatPetId)
 
-			if pg.pawn ~= curPetEnt then
-				self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, curPetEnt)
+			if curPetEnt then
+				self.pendingSwitchToControlPetId = nil
+
+				if pg.pawn ~= curPetEnt then
+					self:switchToPet(Const.EVENT_CLIENT_PRE_EXPLORE, curPetEnt)
+				else
+					self:refreshVisible()
+				end
+			elseif not string.isNilOrEmpty(curCombatPetId) then
+				self.pendingSwitchToControlPetId = curCombatPetId
+			else
+				self.pendingSwitchToControlPetId = nil
 			end
-		elseif pg.pawn ~= pg.me then
-			self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
+		else
+			self.pendingSwitchToControlPetId = nil
+
+			if pg.pawn ~= pg.me then
+				self:switchToPlayer(Const.EVENT_CLIENT_PRE_EXPLORE)
+			end
 		end
 
 		facade:SendMessageCommand(MessageName.ON_CONTROL_EXPLORE_PET)
@@ -979,6 +1078,14 @@ function ClientPetsComponent:RPC_SC_OnControlExplorePet(success, requestId, inEx
 end
 
 function ClientPetsComponent:RPC_SC_OnLeaveExplorePet(success, requestId, inExploreState, controlState, curCombatPetId)
+	if requestId ~= 0 and requestId ~= self.curExploreRequestId then
+		return
+	end
+
+	if requestId == 0 and self.curExploreRequestId ~= nil then
+		return
+	end
+
 	if requestId == self.curExploreRequestId then
 		self.curExploreRequestId = nil
 		self.sendExploreRequestTime = nil
@@ -992,7 +1099,7 @@ function ClientPetsComponent:RPC_SC_OnLeaveExplorePet(success, requestId, inExpl
 	if not success then
 		self:onExitSwitchExploreEntFailed(inExploreState, controlState, curCombatPetId)
 	else
-		self:onExitSwitchExploreEntSuccess(inExploreState, controlState, curCombatPetId)
+		self:onExitSwitchExploreEntSuccess(inExploreState, controlState, curCombatPetId, requestId)
 	end
 end
 
@@ -1158,6 +1265,12 @@ function ClientPetsComponent:RPC_SC_OnControlToFollow(inputEvent, params, oldPet
 		self.logger:info("RPC_SC_OnSwitchToFollow", inputEvent)
 	end
 
+	self.pendingSwitchToControlPetId = nil
+
+	if not self.isMainPlayer then
+		self.remotePetInControl = false
+	end
+
 	self:playSwitchToPlayerAnim(inputEvent, params)
 	self:switchToPlayer(inputEvent, params)
 	self:postComponentMethod("EVENT_onControlPetSwitchToPlayer", oldPetTemplateId)
@@ -1186,10 +1299,15 @@ function ClientPetsComponent:RPC_SC_OnSwithToSingle(inputEvent, params, oldPetId
 		self.logger:info("RPC_SC_OnSwithToSingle", inputEvent)
 	end
 
+	if not self.isMainPlayer then
+		self.remotePetInControl = false
+	end
+
 	if self.petSwitchAnim then
 		self.petSwitchAnim:stop()
 	end
 
+	self.pendingSwitchToControlPetId = nil
 	self.switchEndTime = nil
 
 	self:switchToPlayer(inputEvent, params)
@@ -1214,18 +1332,31 @@ function ClientPetsComponent:RPC_SC_OnSwitchToControll(inputEvent, params, oldPe
 		self.logger:info("RPC_SC_OnSwitchToControll", inputEvent)
 	end
 
-	self:playPlayerToPetAnim(inputEvent, params)
+	if not self.isMainPlayer then
+		self.remotePetInControl = true
+	end
 
 	local petEnt = pg.getEntity(newPetId)
 
 	if petEnt then
 		petEnt.inSwitchToControlMark = true
-	end
+		self.pendingSwitchToControlPetId = nil
 
-	self:switchToPet(inputEvent, nil, params)
+		self:playPlayerToPetAnim(inputEvent, params, petEnt)
 
-	if petEnt then
+		if pg.pawn ~= petEnt then
+			self:switchToPet(inputEvent, petEnt, params)
+		else
+			self:refreshVisible()
+		end
+
 		petEnt.inSwitchToControlMark = nil
+	else
+		self.pendingSwitchToControlPetId = newPetId
+
+		if not self.isMainPlayer then
+			self:refreshSwitchPetVisible()
+		end
 	end
 
 	self:postComponentMethod("EVENT_onControlPlayerSwitchToPet")
@@ -1255,11 +1386,14 @@ function ClientPetsComponent:cancelSneakCamera(newEnt)
 end
 
 function ClientPetsComponent:RPC_SC_OnControlToControl(inputEvent, params, oldPetTemplateId, newPetTemplateId, oldPetId, newPetId)
+	if self.isMainPlayer and params.supportPetReturn and (self.clientExploreEntId or (params.exploreRequestId or 0) > 0) then
+		return
+	end
+
 	local oldPetEnt = pg.getEntity(oldPetId)
+	local newPetEnt = pg.getEntity(newPetId)
 
 	if self.authority == Const.AUTHORITY_MASTER and not self:isExploreEvent(inputEvent) and inputEvent ~= Const.EVENT_SHOW_PET_QTE then
-		local newPetEnt = pg.getEntity(newPetId)
-
 		if oldPetEnt and newPetEnt then
 			self:alignControlPosition(newPetEnt, self:getPosition():Clone(), self:getRotation():Clone())
 
@@ -1276,8 +1410,22 @@ function ClientPetsComponent:RPC_SC_OnControlToControl(inputEvent, params, oldPe
 		self:cancelSneakCamera(newPetEnt)
 	end
 
-	self:playPetToPetAnim(inputEvent, params)
-	self:switchToPet(inputEvent, nil, params)
+	self:playPetToPetAnim(inputEvent, params, newPetId)
+
+	if newPetEnt then
+		self.pendingSwitchToControlPetId = nil
+
+		self:switchToPet(inputEvent, newPetEnt, params)
+	else
+		self.pendingSwitchToControlPetId = newPetId
+
+		if not self.isMainPlayer then
+			self.remotePetInControl = true
+
+			self:refreshSwitchPetVisible()
+		end
+	end
+
 	self:postComponentMethod("EVENT_onControlPetSwitchToAnotherPet", oldPetTemplateId, newPetTemplateId)
 
 	if self.isMainPlayer then
@@ -1337,7 +1485,7 @@ function ClientPetsComponent:RPC_SC_OnFollowToFollow(inputEvent, params, oldPetT
 		end
 	end
 
-	self:playFollowToFollowAnim(inputEvent, params)
+	self:playFollowToFollowAnim(inputEvent, params, newPetId)
 	self:postComponentMethod("EVENT_onFollowPetSwitchToAnotherFollowPet", oldPetTemplateId, newPetTemplateId, oldPetId, newPetId)
 
 	if self.isMainPlayer then
@@ -1370,6 +1518,7 @@ function ClientPetsComponent:RPC_SC_OnSummonPet(petEntId, inputEvent, extraData)
 	end
 
 	self:onPetSummon(petEnt)
+	self:playRemotePetSwitchAppearEffectWhenReady(petEnt, petEntId)
 end
 
 function ClientPetsComponent:RPC_SC_OnUnSummonPet(petEntId)
@@ -1419,7 +1568,6 @@ function ClientPetsComponent:RPC_SC_SummonStandInPet(petEntId)
 
 		petEnt:forceSetPosRotEx(summonPosX, summonPosY, summonPosZ, faceRotX, faceRotY, faceRotZ, faceRotW, false, true)
 		self:onPetSummon(petEnt)
-		petEnt:playSupportPetFresnelEffect(true)
 		petEnt:calcAndRefreshModelScale()
 		petEnt:refreshVisible()
 		petEnt:refreshControllerType()
@@ -1442,14 +1590,30 @@ function ClientPetsComponent:onPetDestroy(petEnt)
 	self:postComponentMethod("EVENT_OnPetDestroy", petEnt.actorId)
 end
 
+function ClientPetsComponent:playRemotePetSwitchAppearEffectWhenReady(petEnt, requestedPetId)
+	if self.isMainPlayer or not self.petSwitchAnim then
+		return
+	end
+
+	if requestedPetId then
+		self.remoteSwitchAppearPetId = requestedPetId
+	end
+
+	if not petEnt or petEnt.id ~= self.remoteSwitchAppearPetId then
+		return
+	end
+
+	self.remoteSwitchAppearPetId = nil
+
+	petEnt:playSwitchAppearEffectWhenModelReady(self.petSwitchAnim:getDissolveAppearTime(), self)
+end
+
 function ClientPetsComponent:onPetSummon(petEnt)
 	if petEnt then
 		petEnt:refreshVisible()
 
 		local pdd = petEnt:getConfigData() or {}
 		local petFightAudio = pdd.petFightAudio
-
-		petEnt:playEffect("Eff_Common_Parmon_Switch")
 
 		if petFightAudio then
 			self:playSoundEvent(petFightAudio)
@@ -1674,14 +1838,22 @@ function ClientPetsComponent:EVENT_ResetScene()
 	end
 end
 
-function ClientPetsComponent:onPetReady(petEnt, skipRebuildFSM)
+function ClientPetsComponent:onPetReady(petEnt, seamlessSource)
 	if not self.isMainPlayer then
 		self:playRemotePetSwitchAppearEffectWhenReady(petEnt)
+	elseif not self.isInScene then
+		return
 	end
 
-	if self.isMainPlayer and self.isInScene then
-		if self:isControllingPet() and petEnt.id == self.curCombatPetId then
-			self:switchToPet(Const.EVENT_ENTER_SCENE, nil, nil, skipRebuildFSM)
+	local pendingControlPetId = self.pendingSwitchToControlPetId
+
+	if pendingControlPetId and petEnt.id == pendingControlPetId then
+		self.pendingSwitchToControlPetId = nil
+
+		self:switchToPet(Const.EVENT_ENTER_SCENE, petEnt, nil, seamlessSource)
+	elseif self.isMainPlayer then
+		if not pendingControlPetId and self:isControllingPet() and petEnt.id == self.curCombatPetId then
+			self:switchToPet(Const.EVENT_ENTER_SCENE, petEnt, nil, seamlessSource)
 		else
 			self:onPetSummon(petEnt)
 		end
@@ -1698,15 +1870,11 @@ function ClientPetsComponent:alignControlPosition(petEnt, position, rotation)
 	EModelUtils.setAgentPositionAndRotation(petEnt, position, rotation, true)
 end
 
-function ClientPetsComponent:switchToPet(inputEvent, targetEnt, params, skipRebuildFSM)
+function ClientPetsComponent:switchToPet(inputEvent, targetEnt, params, seamlessSource)
 	inputEvent = inputEvent or Const.EVENT_PET_DEFAULT
 
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("switchToPet", inputEvent, targetEnt and targetEnt.id, self.curCombatPetId)
-	end
-
-	if self.isMainPlayer then
-		self:checkStatus(ConflictTypes.CT_SWITCH_PET, false)
 	end
 
 	local petEnt = targetEnt or self:getCurPetEntity()
@@ -1716,25 +1884,13 @@ function ClientPetsComponent:switchToPet(inputEvent, targetEnt, params, skipRebu
 	end
 
 	if self.isMainPlayer then
-		if self:isExploreEvent(inputEvent) then
-			local stateValid = false
+		if self:isExploreEvent(inputEvent) and (pg.pawn == petEnt or self:isControllingExploreEnt()) then
+			self:refreshVisible()
 
-			if not self:isControllingExploreEnt() then
-				if pg.pawn ~= petEnt then
-					stateValid = false
-				else
-					stateValid = true
-				end
-			else
-				stateValid = true
-			end
-
-			if stateValid then
-				self:refreshVisible()
-
-				return
-			end
+			return
 		end
+
+		self:checkStatus(ConflictTypes.CT_SWITCH_PET, false)
 
 		if petEnt then
 			if self:isControllingExploreEnt() and inputEvent ~= Const.EVENT_CLIENT_PRE_EXPLORE and self.clientExploreEntId ~= petEnt.id then
@@ -1779,9 +1935,12 @@ function ClientPetsComponent:switchToPet(inputEvent, targetEnt, params, skipRebu
 		end
 
 		self:setEModelFollowTarget(petEnt)
-		self:switchControl(petEnt, inputEvent, params, skipRebuildFSM)
+		self:switchControl(petEnt, inputEvent, params, seamlessSource)
 	else
 		self:setEModelFollowTarget(petEnt)
+
+		self.remotePetInControl = true
+
 		self:refreshVisible()
 	end
 end
@@ -1869,12 +2028,12 @@ function ClientPetsComponent:switchToPlayer(inputEvent, params)
 	end
 end
 
-function ClientPetsComponent:switchControl(targetEnt, inputEvent, params, skipRebuildFSM)
+function ClientPetsComponent:switchControl(targetEnt, inputEvent, params, seamlessSource)
 	local controlEnt = targetEnt or self
 	local inheritMotion = self:checkNeedInherit(inputEvent, params)
 	local oldPawn = pg.pawn
 
-	if pg.game.controller:controlEntity(controlEnt, inputEvent, params, inheritMotion, skipRebuildFSM) then
+	if pg.game.controller:controlEntity(controlEnt, inputEvent, params, inheritMotion, seamlessSource) then
 		facade:SendMessageCommand(MessageName.ON_CONTROL_ENT, {
 			targetEnt = targetEnt,
 			oldPawn = oldPawn,
@@ -2060,6 +2219,43 @@ function ClientPetsComponent:isControllingPet()
 	return self.controlState == Const.CONTROL_STATE_CONTROL
 end
 
+function ClientPetsComponent:getQuickLinkPetId()
+	local petId = self.quickLinkFormation and self.quickLinkFormation[1]
+
+	if not string.isNilOrEmpty(petId) then
+		return petId
+	end
+end
+
+function ClientPetsComponent:isInQuickLinkFormation()
+	return self:getQuickLinkPetId() ~= nil
+end
+
+function ClientPetsComponent:isQuickLinkControlling()
+	local petId = self:getQuickLinkPetId()
+
+	return petId ~= nil and self.petTeamType == Const.PET_TEAM_TYPE_DEFAULT and not self.inExploreState and self.clientExploreEntId == nil and not self.isUsingExtraTempPet and self:isControllingPet() and self.curCombatPetId == petId
+end
+
+function ClientPetsComponent:setClientExploreEntId(entityId)
+	local previousId = self.clientExploreEntId
+
+	self.clientExploreEntId = entityId
+
+	if self.isMainPlayer and previousId ~= entityId then
+		local previous = previousId and pg.getEntity(previousId)
+		local current = entityId and pg.getEntity(entityId)
+
+		if Utils.isPet(previous) then
+			previous:refreshSummonRolePresentation()
+		end
+
+		if Utils.isPet(current) then
+			current:refreshSummonRolePresentation()
+		end
+	end
+end
+
 function ClientPetsComponent:checkInControllingPet(petEnt)
 	if self:isControllingExplorePet() then
 		return petEnt.id == self.clientExploreEntId
@@ -2069,10 +2265,14 @@ function ClientPetsComponent:checkInControllingPet(petEnt)
 end
 
 function ClientPetsComponent:isControllingSupportPet()
+	if self.isMainPlayer then
+		return Utils.isSupportPet(pg.pawn, true)
+	end
+
 	if self.controlState == Const.CONTROL_STATE_CONTROL then
 		local curPetEnt = self:getCurPetEntity()
 
-		return Utils.isSupportPet(curPetEnt)
+		return Utils.isSupportPet(curPetEnt, true)
 	end
 
 	return false
@@ -2204,9 +2404,9 @@ function ClientPetsComponent:setSwitchEndTime(endTime, skipRefresh)
 	end
 end
 
-function ClientPetsComponent:playPlayerToPetAnim(inputEvent, params)
+function ClientPetsComponent:playPlayerToPetAnim(inputEvent, params, targetPetEnt)
 	if inputEvent == Const.EVENT_ENTER_PET then
-		local petEnt = self:getCurPetEntity()
+		local petEnt = targetPetEnt or self:getCurPetEntity()
 
 		if petEnt and self.petSwitchAnim then
 			if self:checkSpecialSwitchPet(inputEvent, params) then
@@ -2238,9 +2438,9 @@ function ClientPetsComponent:getUseQuickPetSwitch(params)
 	return self.actorCombatAttribute:getAttribValue(AttributeConst.use_quick_pet_switch) == 1 or params.clientSwitchReason == Const.CLIENT_SWITCH_REASON.FuncMenu
 end
 
-function ClientPetsComponent:playPetToPetAnim(inputEvent, params)
+function ClientPetsComponent:playPetToPetAnim(inputEvent, params, newPetId)
 	if inputEvent == Const.EVENT_SHOW_PET or inputEvent == Const.EVENT_ENTER_PET then
-		local petEnt = self:getCurPetEntity()
+		local petEnt = self:getCurPetEntity(newPetId)
 
 		if self.petSwitchAnim then
 			self.petSwitchAnim:playPetToPetAnim(petEnt, self)
@@ -2248,9 +2448,9 @@ function ClientPetsComponent:playPetToPetAnim(inputEvent, params)
 	end
 end
 
-function ClientPetsComponent:playFollowToFollowAnim(inputEvent, params)
+function ClientPetsComponent:playFollowToFollowAnim(inputEvent, params, newPetId)
 	if inputEvent == Const.EVENT_SHOW_PET and self.petSwitchAnim then
-		local petEnt = self:getCurPetEntity()
+		local petEnt = self:getCurPetEntity(newPetId)
 
 		self.petSwitchAnim:playFollowToFollowAnim(petEnt)
 	end
@@ -2283,10 +2483,25 @@ function ClientPetsComponent:playSwitchToExplorePlayerAnim(inputEvent)
 end
 
 function ClientPetsComponent:on_customNameChanged(ov, nv, pid)
+	nv = self.pets[pid]:m_stripCustomNameTags()
+
 	facade:sendMsgToUI(MessageName.PET_CUSTOM_NAME_CHANGED, {
 		petId = pid,
 		name = nv
 	})
+end
+
+function ClientPetsComponent:on_tempPetCustomNameChanged(ov, nv, pid)
+	nv = self.tempPets[pid]:m_stripCustomNameTags()
+
+	facade:sendMsgToUI(MessageName.PET_CUSTOM_NAME_CHANGED, {
+		petId = pid,
+		name = nv
+	})
+end
+
+function ClientPetsComponent:on_simplifyPetCustomNameChanged(ov, nv, pid)
+	self.simplifyPets[pid]:m_stripCustomNameTags()
 end
 
 function ClientPetsComponent:onPetIntimacyChanged(oldValue, newValue, petId)
@@ -2717,6 +2932,10 @@ function ClientPetsComponent:onPetBoxMapSequenceChanged(ov, nv)
 end
 
 function ClientPetsComponent:onPetBoxMapCustomNameChanged(ov, nv, index)
+	local box = self.petBoxMap[index]
+
+	nv = box:m_setCustomNameForDisplay(nv)
+
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 		self.logger:debug("onPetBoxMapCustomNameChanged", ov, nv, index)
 	end
@@ -2763,6 +2982,9 @@ function ClientPetsComponent:onWarehousePetBoxMapSequenceChanged(ov, nv)
 end
 
 function ClientPetsComponent:onWarehousePetBoxMapCustomNameChanged(ov, nv, index)
+	local box = self.warehousePetBoxMap[index]
+
+	box:m_setCustomNameForDisplay(nv)
 	facade:SendMessageCommand(MessageName.PET_WAREHOUSE_CHANGED, {
 		reason = "warehouseBoxNameChanged",
 		index = index
@@ -3121,6 +3343,24 @@ function ClientPetsComponent:_queueEggHatchedForPetSync(petId, eggInfo)
 end
 
 function ClientPetsComponent:RPC_SC_OnEggHatched(petId, eggId)
+	local evolution = pg.game.soulEggEvolution
+
+	if not evolution or not evolution._waitingHatchRPC or not evolution._cubeChooseInfo or not evolution._soulEggInfo or evolution._soulEggInfo.eggItemId ~= eggId then
+		return
+	end
+
+	local choice = evolution._cubeChooseInfo
+
+	if not choice.useLegacyResult then
+		choice.hatchedPetId = petId
+
+		return
+	end
+
+	self:showHatchedPet(petId, eggId)
+end
+
+function ClientPetsComponent:showHatchedPet(petId, eggId)
 	local context = string.format("RPC_SC_OnEggHatched, petId=%s", tostring(petId))
 	local envObjTemplateId, eggPrefabResID = Utils.getEggBindingSceneObjectIdByItemId(eggId, context, PetFertilityConst.fallbackEggResId)
 

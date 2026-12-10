@@ -1,10 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestWaiting.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\BatchRequest\\BatchRequestWaiting.lua
 
 local Const = require("Common.Const.Const")
 local Time = require("Core.Common.Time")
 local UIConst = require("Const.UIConst")
 local ClientUtils = require("Utils.ClientUtils")
-local BatchRequestWaiting = {}
+local BatchRequestWaiting = {
+	SHOW_DELAY_SECONDS = 1
+}
 local waitingOwner
 
 function BatchRequestWaiting.canOpen(ui)
@@ -15,6 +17,46 @@ function BatchRequestWaiting.isOwned(record)
 	local ctrl = record.waitingUI and record.waitingUI.commonWaiting
 
 	return ctrl and ctrl:isWaitingOwner(record.waitingToken) == true
+end
+
+function BatchRequestWaiting.tryShow(record, now, showAt)
+	if record.waitingShown then
+		return true
+	end
+
+	if showAt == nil or now <= showAt or not BatchRequestWaiting.isOwned(record) then
+		return false
+	end
+
+	local ctrl = record.waitingUI.commonWaiting
+
+	if not ctrl:isWaitingReady() then
+		return false
+	end
+
+	ctrl:showWaitingContent()
+
+	record.waitingShown = true
+
+	return true
+end
+
+function BatchRequestWaiting.updateProgress(record, processedCount)
+	local totalCount = record.totalCount
+
+	if totalCount == nil or totalCount <= 0 or not BatchRequestWaiting.isOwned(record) then
+		return false
+	end
+
+	local ctrl = record.waitingUI.commonWaiting
+
+	if not ctrl:isWaitingReady() then
+		return false
+	end
+
+	ctrl:setProgress(processedCount, totalCount)
+
+	return true
 end
 
 function BatchRequestWaiting.close(record)
@@ -38,7 +80,8 @@ function BatchRequestWaiting.open(system, record, ui, text, onClosed)
 	local ok = ClientUtils.tryWithLogError(function()
 		ui:open(UIConst.UI_ID_COMMON_WAITING, {
 			text = text or pg.getGameString(Const.BATCH_REQUEST_DEFAULT_WAITING_TEXT_KEY),
-			waitingToken = record.waitingToken
+			waitingToken = record.waitingToken,
+			totalCount = record.totalCount
 		}, function()
 			if system._active ~= record then
 				BatchRequestWaiting.close(record)
@@ -76,8 +119,12 @@ function BatchRequestWaiting.checkReady(record, now)
 		if not BatchRequestWaiting.isOwned(record) or not record.waitingUI.commonWaiting:isWaitingReady() then
 			return false, "waitingUnavailable"
 		end
+
+		record.showAt = now + BatchRequestWaiting.SHOW_DELAY_SECONDS
 	elseif not BatchRequestWaiting.isOwned(record) then
 		return false, "waitingClosed"
+	else
+		BatchRequestWaiting.tryShow(record, now, record.showAt)
 	end
 
 	return true

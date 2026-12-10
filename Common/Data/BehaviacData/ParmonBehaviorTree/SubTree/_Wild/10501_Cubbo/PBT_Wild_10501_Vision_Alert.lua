@@ -1,46 +1,46 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Vision_Alert.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Vision_Alert.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10501_Vision_Alert = {
 	behavior = {
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/PBT_Wild_10501_Vision_Alert",
-		agenttype = "CombatAgent",
 		version = 19,
+		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				name = "tSensorTgtId",
+				const = 0,
+				type = "int",
 				value = "0"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "tRandomWaitTime",
+				const = 0,
+				type = "float",
 				value = "0"
 			},
 			{
-				type = "float",
-				const = 0,
 				name = "tRandomWaitTime2",
+				const = 0,
+				type = "float",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {
 				{
+					class = "Effector",
 					effector = true,
+					precondition = false,
 					transition = false,
 					id = "41",
-					precondition = false,
-					class = "Effector",
 					properties = {
 						{
 							Operator = "Invalid"
@@ -67,8 +67,8 @@ local PBT_Wild_10501_Vision_Alert = {
 			children = {
 				{
 					node = {
-						id = "29",
 						class = "Assignment",
+						id = "29",
 						properties = {
 							{
 								CastRight = "false"
@@ -90,8 +90,8 @@ local PBT_Wild_10501_Vision_Alert = {
 				},
 				{
 					node = {
-						id = "44",
 						class = "Action",
+						id = "44",
 						properties = {
 							{
 								Method = {
@@ -119,15 +119,15 @@ local PBT_Wild_10501_Vision_Alert = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "Sequence",
+						id = "3",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "8",
 									class = "Action",
+									id = "8",
 									properties = {
 										{
 											Method = {
@@ -155,22 +155,22 @@ local PBT_Wild_10501_Vision_Alert = {
 							},
 							{
 								node = {
-									id = "36",
 									class = "Selector",
+									id = "36",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "38",
 												class = "Sequence",
+												id = "38",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "34",
 															class = "Condition",
+															id = "34",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -200,8 +200,8 @@ local PBT_Wild_10501_Vision_Alert = {
 													},
 													{
 														node = {
-															id = "39",
 															class = "Action",
+															id = "39",
 															properties = {
 																{
 																	Method = {
@@ -235,8 +235,8 @@ local PBT_Wild_10501_Vision_Alert = {
 										},
 										{
 											node = {
-												id = "37",
 												class = "True",
+												id = "37",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -247,29 +247,29 @@ local PBT_Wild_10501_Vision_Alert = {
 							},
 							{
 								node = {
-									id = "22",
 									class = "Sequence",
+									id = "22",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "32",
 												class = "Selector",
+												id = "32",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "30",
 															class = "Sequence",
+															id = "30",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "27",
 																		class = "Condition",
+																		id = "27",
 																		properties = {
 																			{
 																				Operator = "Equal"
@@ -299,8 +299,8 @@ local PBT_Wild_10501_Vision_Alert = {
 																},
 																{
 																	node = {
-																		id = "45",
 																		class = "Action",
+																		id = "45",
 																		properties = {
 																			{
 																				Method = {
@@ -337,8 +337,8 @@ local PBT_Wild_10501_Vision_Alert = {
 													},
 													{
 														node = {
-															id = "33",
 															class = "True",
+															id = "33",
 															properties = {},
 															attachments = {},
 															children = {}
@@ -349,8 +349,8 @@ local PBT_Wild_10501_Vision_Alert = {
 										},
 										{
 											node = {
-												id = "21",
 												class = "Assignment",
+												id = "21",
 												properties = {
 													{
 														CastRight = "false"
@@ -380,8 +380,8 @@ local PBT_Wild_10501_Vision_Alert = {
 										},
 										{
 											node = {
-												id = "19",
 												class = "Action",
+												id = "19",
 												properties = {
 													{
 														Method = {

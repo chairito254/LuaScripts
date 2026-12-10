@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ItemTTLUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\ItemTTLUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local Const = require("Common.Const.Const")
@@ -7,11 +7,11 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local Utils = require("Common.Utils.Utils")
 local logger = LoggerManager.getLogger("ItemTTLUtils")
 local ItemTTLUtils = {
+	STATE_EXPIRED = 3,
 	STATE_ACTIVE = 2,
 	STATE_NOT_STARTED = 1,
 	STATE_NONE = 0,
-	REMAINING_TEXT_STYLE = "Hint_BgD",
-	STATE_EXPIRED = 3
+	REMAINING_TEXT_STYLE = "Hint_BgD"
 }
 
 local function unwrapConfigValue(value)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityPetChoice\\VitalityPetChoiceModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityPetChoice\\VitalityPetChoiceModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -9,17 +9,6 @@ local ActivityUtils = require("Common.Utils.ActivityUtils")
 local VitalityPetChoiceModel = Class.LightClass("VitalityPetChoiceModel", UIModel)
 local VITALITY_SORT_ID = 8
 local DEFAULT_FILTER = {
-	isNone = false,
-	isSwim = false,
-	isGlide = false,
-	isClimb = false,
-	isRating4 = false,
-	isRating3 = false,
-	isRating2 = false,
-	isRating1 = false,
-	isEnergy = false,
-	isBreak = false,
-	isHeal = false,
 	isSup = false,
 	isDPS = false,
 	isUnFavorite = false,
@@ -36,6 +25,17 @@ local DEFAULT_FILTER = {
 	isInExplore = false,
 	isNotInBattle = false,
 	isInBattle = false,
+	isNone = false,
+	isSwim = false,
+	isGlide = false,
+	isClimb = false,
+	isRating4 = false,
+	isRating3 = false,
+	isRating2 = false,
+	isRating1 = false,
+	isEnergy = false,
+	isBreak = false,
+	isHeal = false,
 	filterType = UIConst.PET_SLOT_DISPLAY_TYPE.Normal,
 	elements = {}
 }

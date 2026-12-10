@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91052230.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91052230.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 91052230,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -77,28 +77,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
+							time = 0,
 							weightedMode = 0,
 							outWeight = 0,
-							inWeight = 0,
-							outTangent = 1,
 							value = 0,
-							time = 0
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inTangent = 1,
+							time = 1,
 							weightedMode = 0,
 							outWeight = 0,
-							inWeight = 0,
-							outTangent = 0,
 							value = 1,
-							time = 1
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -118,8 +117,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 91052173
+				staticIdVInput = 91052173,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
 				templateId = 501007,
@@ -135,8 +134,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 91052176
+				staticIdVInput = 91052176,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
 				templateId = 501008,

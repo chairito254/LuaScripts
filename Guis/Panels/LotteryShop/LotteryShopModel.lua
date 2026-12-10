@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopModel.lua
 
 local Class = require("Core.Framework.Class")
 local ShopModel = require("Guis.Panels.Shop.ShopModel")
@@ -12,6 +12,16 @@ local DropData = require("Data.drop_data")
 local LotteryUtils = require("Utils.LotteryUtils")
 local LotteryShopModel = Class.LightClass("LotteryShopModel", ShopModel)
 
+function LotteryShopModel:shouldDisplayCommodityAsOwned(commodityConfig, isSellOut)
+	local specialTag = self.lotteryShopInfo and self.lotteryShopInfo.specialShopTagId
+
+	if isSellOut and specialTag and tonumber(commodityConfig.tag) == specialTag then
+		return true
+	end
+
+	return self:isSpecialCommodityOwned(commodityConfig)
+end
+
 function LotteryShopModel:isSpecialCommodityOwned(commodityConfig, visitingItemIds)
 	if not Utils.isTable(commodityConfig) or not pg.me then
 		return false
@@ -21,6 +31,12 @@ function LotteryShopModel:isSpecialCommodityOwned(commodityConfig, visitingItemI
 
 	if not itemId then
 		return false
+	end
+
+	local shopInfo = self.lotteryShopInfo
+
+	if not visitingItemIds and shopInfo and LotteryUtils.hasDrawnShopCommodity(shopInfo.drawId, commodityConfig, pg.me) then
+		return true
 	end
 
 	if HomeObjectData[itemId] then

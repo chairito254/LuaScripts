@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarImport\\AvatarImportView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AvatarImport\\AvatarImportView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("AvatarImportView")
 local Class = require("Core.Framework.Class")

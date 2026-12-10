@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\HomeCamera\\HomeCameraGroupMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Camera\\CameraMode\\HomeCamera\\HomeCameraGroupMode.lua
 
 local Class = require("Core.Framework.Class")
 local CameraGroupMode = require("GameApp.Camera.CameraMode.CameraGroupMode")

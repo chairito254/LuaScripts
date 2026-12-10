@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\QuitBtnUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\QuitBtnUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -46,80 +46,89 @@ function QuitBtnUIComponent:initProgressPressContainer(objectReference, setKey)
 		return
 	end
 
-	self.progressPressContainerUContainer:SetActive(true)
-	self.progressPressContainerUContainer:LoadDefaultUrlManually(function()
-		self.keyProgressPress = self.progressPressContainerUContainer.content
+	LuaUIUtils.loadGamepadProgress(self, self.progressPressContainerUContainer, function(content)
+		self.keyProgressPress = content
 
-		self.keyProgressPress:ProgressToValue(0, nil, 0)
+		self:setQuitPressProgress(getLongPressProgress(self[setKey .. "pressTime"] or 0))
+	end, self.canLoadQuitProgress)
+end
 
-		if not pg.global.ui.funMenuExit.model:checkShowEscKeyCode() or not pg.game.input:isUsingGamepad() then
-			self.keyProgressPress.gameObject:SetActiveEx(false)
-		end
+function QuitBtnUIComponent:canLoadQuitProgress()
+	local _, showExit = pg.global.ui.funMenuExit.model:checkShowFunc()
 
-		local quitDungeonBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.btnQuitUButton.gameObject, "quitDungeon")
+	return showExit == true and not pg.global.ui:runPlatformByMobile() and pg.global.ui.funMenuExit.model:checkShowEscKeyCode()
+end
 
-		quitDungeonBinding.isVirtual = true
-		quitDungeonBinding.actionPath = setKey
-		quitDungeonBinding.priority = -100
+function QuitBtnUIComponent:setQuitPressProgress(value, options, duration)
+	if self.keyProgressPress then
+		self.keyProgressPress:ProgressToValue(value, options, duration)
+	end
+end
 
-		function quitDungeonBinding.luaTrigger(inputInfo)
-			if pg.game.input:isUsingGamepad() and pg.global.ui.funMenuExit.model:checkShowEscKeyCode() then
-				local pressKey = setKey .. "press"
-				local pressTimeKey = setKey .. "pressTime"
+function QuitBtnUIComponent:bindQuitHotKey(setKey)
+	local quitDungeonBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.btnQuitUButton.gameObject, "quitDungeon")
 
-				if inputInfo.phase == "Performed" then
-					if self[pressKey] then
+	quitDungeonBinding.isVirtual = true
+	quitDungeonBinding.actionPath = setKey
+	quitDungeonBinding.priority = -100
+
+	function quitDungeonBinding.luaTrigger(inputInfo)
+		if pg.game.input:isUsingGamepad() and pg.global.ui.funMenuExit.model:checkShowEscKeyCode() then
+			local pressKey = setKey .. "press"
+			local pressTimeKey = setKey .. "pressTime"
+
+			if inputInfo.phase == "Performed" then
+				if self[pressKey] then
+					self:killTimer(self[pressKey])
+				end
+
+				self[pressTimeKey] = 0
+
+				self:setQuitPressProgress(0, nil, 0)
+
+				self[pressKey] = self:startTimer(function()
+					if self[pressTimeKey] >= LONG_PRESS_DURATION then
+						return
+					end
+
+					self[pressTimeKey] = self[pressTimeKey] + Time.unscaledDeltaTime
+
+					if self[pressTimeKey] > LONG_PRESS_START_TIME then
+						self:setQuitPressProgress(getLongPressProgress(self[pressTimeKey]), nil, 0)
+					end
+
+					if self[pressTimeKey] >= LONG_PRESS_DURATION then
+						self:onQuitBtnClick()
+
+						self[pressTimeKey] = 0
+
 						self:killTimer(self[pressKey])
+
+						self[pressKey] = nil
+					end
+				end, 0, true)
+			elseif inputInfo.phase == "Canceled" then
+				if self[pressKey] then
+					self:killTimer(self[pressKey])
+
+					if self[pressTimeKey] <= LONG_PRESS_START_TIME then
+						pg.game.input:triggerWaitAction(inputInfo.inputControl, {
+							setKey
+						})
 					end
 
 					self[pressTimeKey] = 0
-
-					self.keyProgressPress:ProgressToValue(0, nil, 0)
-
-					self[pressKey] = self:startTimer(function()
-						if self[pressTimeKey] >= LONG_PRESS_DURATION then
-							return
-						end
-
-						self[pressTimeKey] = self[pressTimeKey] + Time.unscaledDeltaTime
-
-						if self[pressTimeKey] > LONG_PRESS_START_TIME then
-							self.keyProgressPress:ProgressToValue(getLongPressProgress(self[pressTimeKey]), nil, 0)
-						end
-
-						if self[pressTimeKey] >= LONG_PRESS_DURATION then
-							self:onQuitBtnClick()
-
-							self[pressTimeKey] = 0
-
-							self:killTimer(self[pressKey])
-
-							self[pressKey] = nil
-						end
-					end, 0, true)
-				elseif inputInfo.phase == "Canceled" then
-					if self[pressKey] then
-						self:killTimer(self[pressKey])
-
-						if self[pressTimeKey] <= LONG_PRESS_START_TIME then
-							pg.game.input:triggerWaitAction(inputInfo.inputControl, {
-								setKey
-							})
-						end
-
-						self[pressTimeKey] = 0
-						self[pressKey] = nil
-					end
-
-					self.keyProgressPress:ProgressToValue(0, nil, 0)
+					self[pressKey] = nil
 				end
 
-				return false
-			elseif inputInfo.phase == "Performed" then
-				self:onQuitBtnClick()
+				self:setQuitPressProgress(0, nil, 0)
 			end
+
+			return false
+		elseif inputInfo.phase == "Performed" then
+			self:onQuitBtnClick()
 		end
-	end)
+	end
 end
 
 function QuitBtnUIComponent:initView()
@@ -133,6 +142,7 @@ function QuitBtnUIComponent:initView()
 	local setKey = needChange and "Hud/ExitDungeon" or "Hud/QuitDungeonGamepad"
 
 	self.btnQuitHotKeyContent:SetHotKeyPaths(setKey)
+	self:bindQuitHotKey(setKey)
 	LuaUIUtils.waitHotKeyContentObjectReference(self, self.btnQuitHotKeyContent, function(objectReference)
 		self:initProgressPressContainer(objectReference, setKey)
 	end)
@@ -151,6 +161,8 @@ function QuitBtnUIComponent:refreshESCBtnState()
 end
 
 function QuitBtnUIComponent:onInputDeviceChanged(deviceType)
+	LuaUIUtils.refreshGamepadProgress(self)
+
 	if not self.keyProgressPress then
 		return
 	end

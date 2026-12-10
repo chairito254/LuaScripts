@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PetDispatchHomeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\PetDispatchHomeComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local logger = require("Core.Log.LoggerManager").getLogger("PetDispatchHomeComponent")
@@ -38,7 +38,7 @@ function PetDispatchHomeComponent:findObjects()
 		return
 	end
 
-	self.objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	self.objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 	self.eventTitleUContainer = self.objectReference:GetRefValue("eventTitleUContainer")
 	self.txtTitle = self.objectReference:GetRefValue("txtTitle")
 	self.txtNumNow = self.objectReference:GetRefValue("txtNumNow")
@@ -103,7 +103,7 @@ function PetDispatchHomeComponent:refreshPage()
 		return
 	end
 
-	self.eventPhase = activityData.eventPhase
+	self.eventPhase = activityData.activityBase.activityPhase
 
 	local eventTimeCfg = Utils.getEventTimeConfig(self.eventId)
 	local eventEndDayTime = eventTimeCfg and eventTimeCfg.tabEndDayTime
@@ -261,14 +261,17 @@ function PetDispatchHomeComponent:refreshClueSlot(i)
 		end
 	end
 
-	if data.state == CLUE_STATE.LOCKED_NO_PREREQ and countDownUCountDown then
+	if countDownUCountDown then
 		local unlockTs = pg.me.activityPetDispatch.clueUnlockTms[i]
+		local showCountDown = data.state == CLUE_STATE.LOCKED_NO_PREREQ and unlockTs and unlockTs > Time.getSecond()
 
-		if unlockTs and unlockTs > Time.getSecond() then
+		countDownUCountDown:SetActive(showCountDown == true)
+
+		if showCountDown then
 			LuaUIUtils.setCountDownTime(countDownUCountDown, unlockTs, UIConst.TimeType.Short)
+		else
+			countDownUCountDown:Stop()
 		end
-	elseif countDownUCountDown and countDownUCountDown.Stop then
-		countDownUCountDown:Stop()
 	end
 
 	if data.state == CLUE_STATE.LOCKED_UNFINISHED and txtUnlock then

@@ -1,146 +1,146 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151003.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\NPC\\BotPet\\PBT_BotPet_AutoCombat_DPS_151003.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_BotPet_AutoCombat_DPS_151003 = {
 	behavior = {
-		useForRoute = false,
-		version = 324,
 		agenttype = "PetAgent",
 		name = "CombatUnit/NPC/BotPet/PBT_BotPet_AutoCombat_DPS_151003",
+		version = 324,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				value = "false",
+				type = "bool",
 				name = "tShow50PCBubble",
-				const = false,
-				type = "bool",
-				value = "false"
+				const = false
 			},
 			{
+				value = "false",
+				type = "bool",
 				name = "tShow20PCBubble",
-				const = false,
-				type = "bool",
-				value = "false"
+				const = false
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "CurrentDistToTarget",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "CurrentEP",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "CurrentHpPercent",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "Weight_JumpBack",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "Weight_RunBack",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "Weight_Skill",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "Weight_CommonAttack",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "Weight_NothingToDo",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "maxSkillDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "skillStopDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "goBackDist",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tNewTargetForCatchMode",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "CurrentBoxDistToTarget",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "int",
 				name = "tAngryPrepare",
-				const = 0,
-				type = "int",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "tDrowningDepth",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "tFlyHeight",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "float",
 				name = "tVerticalDistToTgt",
-				const = 0,
-				type = "float",
-				value = "0"
+				const = 0
 			},
 			{
+				value = "0",
+				type = "string",
 				name = "tSkillPlan",
-				const = "0",
-				type = "string",
-				value = "0"
+				const = "0"
 			},
 			{
-				name = "tSkillUsed",
-				const = 0,
+				value = "0",
 				type = "int",
-				value = "0"
+				name = "tSkillUsed",
+				const = 0
 			},
 			{
-				name = "tCurrentTactics",
-				const = "",
+				value = "",
 				type = "string",
-				value = ""
+				name = "tCurrentTactics",
+				const = ""
 			}
 		},
 		attachments = {},
@@ -2617,12 +2617,12 @@ local PBT_BotPet_AutoCombat_DPS_151003 = {
 																			},
 																			{
 																				node = {
-																					id = "1568",
+																					id = "1569",
 																					class = "ReferencedBehavior",
 																					properties = {
 																						{
 																							ReferenceBehavior = {
-																								const = "PBT_AutoCombat_KeepDis"
+																								const = "PBT_AutoCombat_NpcDuel_KeepDis"
 																							}
 																						},
 																						{

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91275284.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91275284.lua
 
 return {
 	startNodeId = 1,
@@ -29,10 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideInteractionSign = false,
-					showHud = true,
-					hideAllUI = true,
-					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
@@ -43,11 +39,11 @@ return {
 					blockCameraZoom = true,
 					hideTopLogo = true,
 					hideMarkShare = true,
+					hideInteractionSign = false,
+					showHud = true,
+					hideAllUI = true,
+					disableSpaceFollow = true,
 					toplogoComList = {
-						teamSpeech = true,
-						quest = true,
-						photo = true,
-						petFertility = true,
 						petExchange = true,
 						petChat = true,
 						npc = true,
@@ -58,7 +54,11 @@ return {
 						bubble = true,
 						alert = true,
 						actionState = true,
-						vlog = true
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true,
+						petFertility = true
 					}
 				}
 			},
@@ -95,9 +95,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
-				reset = false,
-				setRotation = true
+				setRotation = true,
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -114,8 +113,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				applyRootMotionVInput = true,
-				playableStateVInput = "Behav_Angry"
+				playableStateVInput = "Behav_Angry",
+				applyRootMotionVInput = true
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -168,8 +167,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				applyRootMotionVInput = true,
-				playableStateVInput = "DashStart"
+				playableStateVInput = "DashStart",
+				applyRootMotionVInput = true
 			},
 			valueIn = {
 				entityIdVInput = {
@@ -208,9 +207,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				speedVInput = 0.75,
 				playableStateVInput = "JumpInRun",
-				applyRootMotionVInput = true,
-				speedVInput = 0.75
+				applyRootMotionVInput = true
 			},
 			valueIn = {
 				entityIdVInput = {

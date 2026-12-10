@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\RankConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\RankConst.lua
 
 local ResetType = {
+	Day = 1,
+	None = 0,
+	Custom = 6,
 	SeasonFull = 5,
 	SeasonHalf = 4,
 	Month = 3,
-	Week = 2,
-	Day = 1,
-	None = 0,
-	Custom = 6
+	Week = 2
 }
 local RankConst = {
 	MaxRankIdLength = 128,
@@ -20,11 +20,11 @@ local RankConst = {
 	},
 	ResetType = ResetType,
 	SettleType = {
+		Day = 1,
 		SeasonFull = 5,
 		SeasonHalf = 4,
 		Month = 3,
-		Week = 2,
-		Day = 1
+		Week = 2
 	},
 	CloseType = {
 		FixedTime = 1,
@@ -37,14 +37,14 @@ local RankConst = {
 		Previous = 1
 	},
 	ShowEnum = {
-		PlayerInfo = 1,
-		BossRushBuffSelect = 8,
-		BossRushBattlePet = 7,
-		BossRushBestScore = 6,
 		PetInfo = 5,
 		PlayerLevel = 4,
 		PetTeamInfo = 3,
-		TeamInfo = 2
+		TeamInfo = 2,
+		PlayerInfo = 1,
+		BossRushBuffSelect = 8,
+		BossRushBattlePet = 7,
+		BossRushBestScore = 6
 	},
 	ConfigFieldForInfo = {
 		"extraInfo1",

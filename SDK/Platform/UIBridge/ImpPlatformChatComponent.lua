@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformChatComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformChatComponent.lua
 
 local M = {}
 local PlatformNameMaskService = require("SDK.Platform.PlatformNameMaskService")
@@ -75,28 +75,6 @@ function M.getChatMessagePlayerName(data, playerInfo, rawName)
 	})
 end
 
-function M.enableMessageNameRichText(button, isPopName)
-	if PlatformDisplayNameInjector.isUnityNil(button) or not button.GetChild then
-		return false
-	end
-
-	local ok, textNode = pcall(function()
-		local nameRoot = button
-
-		if isPopName then
-			nameRoot = button:GetChild("Pop"):GetChild("Name")
-		end
-
-		return nameRoot:GetChild("TxtName"):GetComponent("UBaseText")
-	end)
-
-	if not ok then
-		return false
-	end
-
-	return PlatformDisplayNameInjector.enableRichText(textNode)
-end
-
 function M:replyMessageName(data, playerInfo, rawName)
 	if type(data) ~= "table" or string.isNilOrEmpty(data.playerId) or string.isNilOrEmpty(rawName) then
 		return nil
@@ -112,14 +90,14 @@ function M:replyMessageName(data, playerInfo, rawName)
 	})
 end
 
-function M:renderMessageRootPlayerName(button, data, playerInfo, rawName)
-	M.enableMessageNameRichText(button, false)
+function M:renderMessageRootPlayerName(button, data, playerInfo, rawName, senderNameUSDFText)
+	PlatformDisplayNameInjector.enableRichText(senderNameUSDFText)
 
 	return M.getChatMessagePlayerName(data, playerInfo, rawName)
 end
 
-function M:renderMessagePopPlayerName(button, data, playerInfo, rawName)
-	M.enableMessageNameRichText(button, true)
+function M:renderMessagePopPlayerName(button, data, playerInfo, rawName, senderNameUSDFText)
+	PlatformDisplayNameInjector.enableRichText(senderNameUSDFText)
 
 	return M.getChatMessagePlayerName(data, playerInfo, rawName)
 end

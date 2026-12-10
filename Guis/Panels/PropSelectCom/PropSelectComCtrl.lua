@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PropSelectCom\\PropSelectComCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PropSelectCom\\PropSelectComCtrl.lua
 
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local lume = require("Core.Common.lume")
@@ -198,8 +198,8 @@ function PropSelectComCtrl:refreshItemList(propInfos)
 
 	for i = #ret + 1, targetCount do
 		ret[#ret + 1] = {
-			tIndex = 1,
-			isEmpty = true
+			isEmpty = true,
+			tIndex = 1
 		}
 	end
 

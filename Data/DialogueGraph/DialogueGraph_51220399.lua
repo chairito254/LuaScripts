@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_51220399.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_51220399.lua
 
 return {
 	schema = 1,
@@ -53,14 +53,14 @@ return {
 				}
 			},
 			fields = {
+				sensorWidth = 360,
+				recombineQuality = 0,
 				openDof = true,
 				focalDistance = 469.049,
 				fStop = 4,
 				cameraId = 71407541,
 				visualizeDOF = false,
-				squeezeFactor = 1,
-				sensorWidth = 360,
-				recombineQuality = 0
+				squeezeFactor = 1
 			},
 			flowIn = {
 				In = 0
@@ -85,37 +85,37 @@ return {
 			fields = {
 				shakeType = 1,
 				cameraShakeItem = {
+					holdForever = false,
+					playSpace = 0,
+					shakeType = 1,
 					flags = 0,
+					shakeFrequency = 6,
+					shakeDissipation = 28,
 					shakeRadius = -1,
 					decayTime = 2,
 					sustainTime = 0.1,
 					attackTime = 0,
-					holdForever = false,
-					playSpace = 0,
-					shakeType = 1,
-					shakeFrequency = 6,
-					shakeDissipation = 28,
 					shakeRadiusCurve = {
-						preWrapMode = 8,
 						postWrapMode = 8,
+						preWrapMode = 8,
 						keys = {
 							{
-								value = 1,
-								weightedMode = 0,
 								outWeight = 0,
+								time = 0,
+								weightedMode = 0,
+								value = 1,
 								inWeight = 0,
 								outTangent = 0,
-								inTangent = 0,
-								time = 0
+								inTangent = 0
 							},
 							{
-								value = 1,
-								weightedMode = 0,
 								outWeight = 0,
+								time = 1,
+								weightedMode = 0,
+								value = 1,
 								inWeight = 0,
 								outTangent = 0,
-								inTangent = 0,
-								time = 1
+								inTangent = 0
 							}
 						}
 					},
@@ -135,26 +135,26 @@ return {
 						3
 					},
 					shakeFrequencyCurve = {
-						preWrapMode = 8,
 						postWrapMode = 8,
+						preWrapMode = 8,
 						keys = {
 							{
-								value = 1,
-								weightedMode = 0,
 								outWeight = 0,
+								time = 0,
+								weightedMode = 0,
+								value = 1,
 								inWeight = 0,
 								outTangent = 0,
-								inTangent = 0,
-								time = 0
+								inTangent = 0
 							},
 							{
-								value = 1,
-								weightedMode = 0,
 								outWeight = 0,
+								time = 1,
+								weightedMode = 0,
+								value = 1,
 								inWeight = 0,
 								outTangent = 0,
-								inTangent = 0,
-								time = 1
+								inTangent = 0
 							}
 						}
 					},

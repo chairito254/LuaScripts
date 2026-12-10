@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetAct\\HomelandPetActCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPetAct\\HomelandPetActCtrl.lua
 
 local LocalizedDateTimeUtils = require("Utils.LocalizedDateTimeUtils")
 local MessageName = require("Const.MessageName")
@@ -49,10 +49,10 @@ HomelandPetActCtrl.PathFindPositionEpsilonSqr = 0.0001
 HomelandPetActCtrl.PET_PATH_FIND_RETRY_INTERVAL = 0.2
 HomelandPetActCtrl.PET_PATH_FIND_RETRY_MAX_COUNT = 50
 HomelandPetActCtrl.PathFindTargetType = {
-	HomeRewardBox = 2,
-	Pet = 1,
 	Mutation = 4,
-	LoosenGift = 3
+	LoosenGift = 3,
+	HomeRewardBox = 2,
+	Pet = 1
 }
 HomelandPetActCtrl.messages = {
 	[MessageName.PLAYER_ONTELEPORT] = {

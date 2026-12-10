@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\NpcCall\\NpcCallCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\NpcCall\\NpcCallCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local DialogueBaseCtrl = require("Guis.Panels.DialogueModule.DialogueBaseCtrl")

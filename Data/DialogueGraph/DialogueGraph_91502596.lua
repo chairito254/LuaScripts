@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91502596.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91502596.lua
 
 return {
+	dialogueId = 91502596,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 91502596,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -30,6 +30,10 @@ return {
 			fields = {
 				onSkipStartConnected = true,
 				modeInfo = {
+					blockEvent = true,
+					modeType = 2,
+					blockCameraZoom = true,
+					hideTopLogo = true,
 					hideMarkShare = true,
 					hideInteractionSign = true,
 					showHud = true,
@@ -40,11 +44,13 @@ return {
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
 					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
-					blockCameraZoom = true,
-					hideTopLogo = true,
 					toplogoComList = {
+						chat = true,
+						callFriends = true,
+						bubble = false,
+						alert = true,
+						battleRoom = true,
+						actionState = true,
 						vlog = true,
 						teamSpeech = true,
 						quest = true,
@@ -54,13 +60,7 @@ return {
 						petChat = true,
 						npc = true,
 						multiPlayer = true,
-						combat = true,
-						chat = true,
-						callFriends = true,
-						bubble = false,
-						alert = true,
-						battleRoom = true,
-						actionState = true
+						combat = true
 					}
 				}
 			},
@@ -134,16 +134,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				chatType = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				portCount = 1,
+				npcId = -1,
+				duration = 3,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
-				duration = 3,
+				animLoopEInvoke = -1,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -168,16 +172,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				chatType = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				portCount = 1,
+				npcId = -1,
+				duration = 4.62,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
-				duration = 4.62,
+				animLoopEInvoke = -1,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -202,16 +210,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				chatType = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				portCount = 2,
+				npcId = -1,
+				duration = 3.5,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
-				duration = 3.5,
+				animLoopEInvoke = -1,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -257,12 +269,12 @@ return {
 		{
 			kind = 30,
 			fields = {
-				executeOnce = false,
-				portCount = 2
+				portCount = 2,
+				executeOnce = false
 			},
 			flowIn = {
-				["0"] = 0,
-				["1"] = 0
+				["1"] = 0,
+				["0"] = 0
 			},
 			flowOut = {
 				Out = {
@@ -325,16 +337,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				chatType = 3,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				portCount = 1,
+				npcId = -1,
+				duration = 6.5,
 				skipTime = 0,
 				npcStaticId = -1,
-				npcId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
-				duration = 6.5,
+				animLoopEInvoke = -1,
 				disableCamera = false,
-				chatType = 3,
-				blackScreenPlayType = 0
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -407,6 +423,9 @@ return {
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			}
@@ -625,9 +644,6 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			},
@@ -667,9 +683,6 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			}
@@ -690,9 +703,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
 				setRotation = true,
-				reset = false
+				setPosition = true
 			},
 			flowIn = {
 				In = 0

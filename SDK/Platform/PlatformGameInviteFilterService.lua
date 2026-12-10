@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformGameInviteFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformGameInviteFilterService.lua
 
 local PlatformCommunicationService = require("SDK.Platform.PlatformCommunicationService")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")

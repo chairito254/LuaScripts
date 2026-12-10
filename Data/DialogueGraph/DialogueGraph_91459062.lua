@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91459062.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91459062.lua
 
 return {
-	dialogueId = 91459062,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91459062,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -29,9 +29,10 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
 					hideInteractionSign = true,
+					resetAllActions = true,
+					blockEvent = true,
+					modeType = 2,
 					showHud = true,
 					hideAllUI = true,
 					disableSpaceFollow = true,
@@ -39,11 +40,11 @@ return {
 					pauseNearbyMonsterAI = true,
 					enhanceAmbientIntensity = true,
 					exitCatchMode = true,
-					resetAllActions = true,
-					blockEvent = true,
-					modeType = 2,
+					hideTopLogo = true,
+					hideMarkShare = true,
 					blockCameraZoom = true,
 					toplogoComList = {
+						alert = true,
 						actionState = true,
 						vlog = true,
 						teamSpeech = true,
@@ -57,8 +58,7 @@ return {
 						combat = true,
 						chat = true,
 						callFriends = true,
-						bubble = true,
-						alert = true
+						bubble = true
 					}
 				}
 			},
@@ -68,8 +68,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -85,32 +85,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 17
+						nodeId = 17,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 18
+						nodeId = 18,
+						portId = "In"
 					}
 				}
 			}
@@ -118,8 +118,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 46,
 				blendTimeVInput = 1,
+				fovVInput = 46,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -137,14 +137,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91459065,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -152,8 +152,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				}
 			}
@@ -161,8 +161,8 @@ return {
 		{
 			kind = 3,
 			inputs = {
-				fovVInput = 46,
 				blendTimeVInput = 6.7,
+				fovVInput = 46,
 				cameraMovementAxisVInput = {
 					0,
 					1,
@@ -180,14 +180,14 @@ return {
 				}
 			},
 			fields = {
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 91459103,
 				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				recombineQuality = 0
 			},
 			flowIn = {
 				In = 0
@@ -195,8 +195,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				}
 			}
@@ -212,8 +212,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 7
+						nodeId = 7,
+						portId = "In"
 					}
 				}
 			}
@@ -223,14 +223,17 @@ return {
 			inputs = {
 				blendTimeVInput = 1
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -246,26 +249,26 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				}
 			}
@@ -281,16 +284,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
 				npcId = 400062,
 				matchAudioDuration = true,
 				duration = 8.62,
 				disableCamera = false,
 				chatType = 3,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				skipTime = 0,
-				portCount = 1,
-				npcStaticId = -1
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -298,8 +305,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -315,8 +322,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -324,8 +331,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
 				staticIdVInput = 2,
+				maxLimitTimeVInput = 10,
 				targetEulerAngleVInput = {
 					0,
 					0.231,
@@ -339,28 +346,27 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -372,8 +378,8 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 10,
 				staticIdVInput = -348115257,
+				maxLimitTimeVInput = 10,
 				targetEulerAngleVInput = {
 					0,
 					4.009,
@@ -387,28 +393,27 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -434,28 +439,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -481,28 +485,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -528,8 +531,8 @@ return {
 				}
 			},
 			fields = {
-				ignoreGravity = false,
-				entityId = -348115257
+				entityId = -348115257,
+				ignoreGravity = false
 			},
 			flowIn = {
 				In = 0
@@ -537,8 +540,8 @@ return {
 			flowOut = {
 				Finish = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				}
 			}
@@ -560,28 +563,27 @@ return {
 			},
 			fields = {
 				finishToSteer = false,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -607,28 +609,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
 							value = 0,
-							inTangent = 0,
-							outTangent = 1,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0,
+							inWeight = 0
 						},
 						{
-							inWeight = 0,
 							value = 1,
-							inTangent = 1,
-							outTangent = 0,
-							outWeight = 0,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1,
+							inWeight = 0
 						}
 					}
 				}
@@ -653,9 +654,8 @@ return {
 				}
 			},
 			fields = {
-				setRotation = false,
 				setPosition = true,
-				reset = false
+				setRotation = false
 			},
 			flowIn = {
 				In = 0

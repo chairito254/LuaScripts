@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ReplayConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\ReplayConst.lua
 
 local ReplayConst = {}
 
@@ -8,11 +8,11 @@ ReplayConst.REPLAY_MODE = {
 	REPLAY_SCENE = 3
 }
 ReplayConst.RECORD_MODE = {
-	RECORD_SCENE = 4,
 	DETACH = 2,
+	RECORD_SAVE = 5,
+	RECORD_SCENE = 4,
 	RECORD_ENTITY = 3,
-	NONE = 1,
-	RECORD_SAVE = 5
+	NONE = 1
 }
 
 return ReplayConst

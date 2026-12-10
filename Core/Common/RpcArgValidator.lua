@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcArgValidator.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\Common\\RpcArgValidator.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Switch = require("Core.Common.Switch")
@@ -6,9 +6,9 @@ local Const = require("Core.Common.Const")
 local StringEx = require("Core.Framework.String")
 local RpcArgValidator = {}
 local DEFAULT_BUILD_OPTS = {
-	deepCustom = false,
 	allowUnknownField = false,
-	checkRequired = false
+	checkRequired = false,
+	deepCustom = false
 }
 
 function RpcArgValidator.parseArgTypes(config)

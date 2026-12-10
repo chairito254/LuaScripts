@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlacement\\HomelandPlacementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandPlacement\\HomelandPlacementCtrl.lua
 
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -11,6 +11,7 @@ local MessageName = require("Const.MessageName")
 local ClientConst = require("Const.ClientConst")
 local PetData = require("Data.pet_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
 local HotkeyConst = require("Const.HotkeyConst")
 local HomelandViewCtrlComponent = require("Guis.Panels.HomelandEditor.Component.HomelandViewCtrlComponent")
@@ -37,8 +38,8 @@ local HomelandPlacementCtrl = Class.LightClass("HomelandPlacementCtrl", UICtrl)
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeEditorUtils = CS.FunPlus.WorldX.Home.HomeEditorUtils
 local HomelandPlacemenSliderMode = {
-	Rotation = 1,
-	Scale = 2
+	Scale = 2,
+	Rotation = 1
 }
 
 HomelandPlacementCtrl.messages = {
@@ -60,6 +61,35 @@ HomelandPlacementCtrl.messages = {
 	}
 }
 
+function HomelandPlacementCtrl:loadMobileControls()
+	if not pg.global.ui.uiMgr:CheckIsMobileInteract() then
+		return
+	end
+
+	local view, component, editor = self.view, self.viewCtrlComponent, self.editor
+	local container = view.operateMobileUContainer
+
+	UIContainerAsyncUtils.load(container, nil, function()
+		return self._isOpen and self.view == view and not view._destroyed and self.viewCtrlComponent == component and not component.isDestroyed and self.editor == editor
+	end, function(content)
+		local refs = content:GetComponent("ObjectReference")
+
+		component:bindMoveJoystick(refs:GetRefValue("joyStickUJoyStick"))
+
+		local joystickRoot = refs:GetRefValue("joystickRootUWidget")
+
+		if self.mobileControlsContent ~= content then
+			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
+				group = HudDistanceConst.GROUPS[1]
+			})
+			self.mobileControlsContent = content
+		end
+
+		LuaUIUtils.setUIVisible(refs:GetRefValue("cameraCtrlUWidget"), false)
+		content.gameObject:SetActiveEx(true)
+	end)
+end
+
 function HomelandPlacementCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
@@ -74,31 +104,20 @@ function HomelandPlacementCtrl:onCreate(info)
 	self.displayMode = self.editor.displayHideMode
 	self.cameraHeight = self.editor.cameraHeightLimit
 	self.isFromMultiSelect = info.isFromMultiSelect
-
-	if pg.global.ui.uiMgr:CheckIsMobileInteract() then
-		self.view.operateMobileUContainer:LoadDefaultUrlManually(function(obj)
-			local objectReference = obj:GetComponent("ObjectReference")
-
-			self.moveJoyStick = objectReference:GetRefValue("joyStickUJoyStick")
-
-			local joystickRoot = objectReference:GetRefValue("joystickRootUWidget")
-
-			self.hudDistanceComponent = HudDistanceUIComponent.new(self, joystickRoot.transform, {
-				group = HudDistanceConst.GROUPS[1]
-			})
-
-			local cameraCtrlUWidget = objectReference:GetRefValue("cameraCtrlUWidget")
-
-			LuaUIUtils.setUIVisible(cameraCtrlUWidget, false)
-		end)
-	end
-
 	self.viewCtrlComponent = HomelandViewCtrlComponent(self, self.view.simpleViewCtrl, {
-		isPlacement = true,
-		joyStick = self.moveJoyStick
+		isPlacement = true
 	})
 
 	local viewCtrlComponent = self.viewCtrlComponent
+
+	function viewCtrlComponent.canSwitchDecorateMode()
+		return not self.editor.saveOnDecorateExit or not self.editor.confirmCallback
+	end
+
+	function viewCtrlComponent.onDecorateModeChanged()
+		self.editor.saveOnDecorateExit = self.editType == ClientConst.HomeEditType.UpdateOrnament
+	end
+
 	local editor = self.editor
 
 	function viewCtrlComponent.simpleViewCtrl.luaCanStartTransformHandle(screenPos)
@@ -124,15 +143,13 @@ function HomelandPlacementCtrl:onCreate(info)
 		return handleDistance <= entityDistance
 	end
 
+	self:loadMobileControls()
 	self.viewCtrlComponent:setGamepadShowHint(true)
 	self.viewCtrlComponent:setKeyHintInfo("HudHomelandEdit", "HudHomelandPlacementConsole")
 	self.editor:setEnableEdit(self.uid, true)
 	self:initPlaceInfo(info)
 	self.viewCtrlComponent:initCameraHeight()
-	ClientTextUtils.setText(self.view.txtDisplayUSDFText, pg.getGameString("HOME_BUILD_WALL_DISPLAY_DESC"))
-	ClientTextUtils.setText(self.view.txtMetreUSDFText, pg.getGameString("HOME_BUILD_CAMERA_HEIGHT_DESC"))
-	self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-	self.view.btnDisplayUButton:SetActive(not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD)
+	self.viewCtrlComponent:loadDecorateControls(self.refreshEditUIVisibilityForSliderMode)
 
 	self.tempHitEntities = {}
 
@@ -159,7 +176,8 @@ function HomelandPlacementCtrl:onCreate(info)
 	end
 
 	self.globalEditingComponent = HomelandEditorTopListComponent(self, self.view.globalEditingUWidget, globalEditComponentConfig)
-	self.view.uIPbHomePlacementUWidget.navRegionForceCursorOn = true
+
+	self:refreshGamepadCameraCursor()
 
 	local furnitureCount = self.editInfo.entities and #self.editInfo.entities or 0
 
@@ -224,7 +242,7 @@ end
 
 function HomelandPlacementCtrl:addListener()
 	function self.view.btnBack.luaClick()
-		self:close()
+		self:exitPlacement()
 	end
 
 	function self.view.undoBtn.luaClick()
@@ -255,22 +273,6 @@ function HomelandPlacementCtrl:addListener()
 		pg.global.ui.homelandEditorSetting:open()
 	end
 
-	function self.view.btnDisplayUButton.luaClick()
-		self.displayMode = (self.displayMode + 1) % 3
-
-		self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-		self.editor:setDisplayHideMode(self.displayMode)
-		self.editor:refreshHeightHide()
-
-		if self.displayMode == 0 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_DISPLAY"))
-		elseif self.displayMode == 1 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_SEMI_HIDDEN"))
-		elseif self.displayMode == 2 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_HIDDEN"))
-		end
-	end
-
 	local closeBind = KeyBindingPro.GetOrAddKeyBindingByName(self.view.widget.gameObject, "closeBind")
 
 	closeBind.isVirtual = true
@@ -282,7 +284,7 @@ function HomelandPlacementCtrl:addListener()
 			if self.sliderMode ~= nil then
 				self:dismissSlider()
 			else
-				self:close()
+				self:exitPlacement()
 			end
 		end
 	end
@@ -312,15 +314,11 @@ end
 
 function HomelandPlacementCtrl:onVisibleChange(visible)
 	if visible then
-		self:refreshDisplayMode()
+		self.displayMode = self.editor.displayHideMode
+
+		self:refreshEditUIVisibilityForSliderMode(true)
 		self.viewCtrlComponent:refreshCameraHeight()
 	end
-end
-
-function HomelandPlacementCtrl:refreshDisplayMode()
-	self.displayMode = self.editor.displayHideMode
-
-	self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
 end
 
 function HomelandPlacementCtrl:checkCommonQuit()
@@ -328,20 +326,37 @@ function HomelandPlacementCtrl:checkCommonQuit()
 		return false
 	end
 
+	if self.editor and self.editor.saveOnDecorateExit then
+		return false
+	end
+
 	return UICtrl.checkCommonQuit(self)
 end
 
-function HomelandPlacementCtrl:onNavFocusChange()
-	local inModal = pg.global.navMgr and pg.global.navMgr:IsInModalGroup() or false
+function HomelandPlacementCtrl:refreshGamepadCameraCursor()
+	local nav = pg.global.navMgr
+	local group = nav and nav.CurrentFocusedGroupName
+	local inModal = nav and nav:IsInModalGroup() or false
 	local inSliderMode = self.sliderMode ~= nil
+	local modifier = self.viewCtrlComponent and self.viewCtrlComponent.gamepadCameraModifier
 
-	self.view.uIPbHomePlacementUWidget.navRegionForceCursorOn = not inModal and not inSliderMode
+	self.view.uIPbHomePlacementUWidget.navRegionForceCursorOn = not inModal and not inSliderMode and group ~= "LeftTop" and group ~= "CenterTop" and not modifier
 
 	pg.global.ui:refreshLockCursor()
 end
 
-function HomelandPlacementCtrl:refreshEditUIVisibilityForSliderMode()
+function HomelandPlacementCtrl:onNavFocusChange()
+	if self.viewCtrlComponent and not self.viewCtrlComponent:canUseGamepadCamera() then
+		self.viewCtrlComponent:resetGamepadCameraInput()
+	end
+
+	self:refreshGamepadCameraCursor()
+end
+
+function HomelandPlacementCtrl:refreshEditUIVisibilityForSliderMode(syncModes)
 	local hide = pg.game.input:isUsingGamepad() and self.sliderMode ~= nil
+
+	self.viewCtrlComponent:refreshDecorateControls(syncModes, hide)
 
 	if NotNil(self.view.globalEditingUWidget) then
 		self.view.globalEditingUWidget:SetActive(not hide)
@@ -353,12 +368,6 @@ function HomelandPlacementCtrl:refreshEditUIVisibilityForSliderMode()
 
 	if NotNil(self.view.stateWidget) then
 		self.view.stateWidget:SetActive(not hide)
-	end
-
-	if NotNil(self.view.btnDisplayUButton) then
-		local displayButtonEnabled = not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD
-
-		self.view.btnDisplayUButton:SetActive(not hide and displayButtonEnabled)
 	end
 end
 
@@ -422,6 +431,22 @@ function HomelandPlacementCtrl:onTick()
 			self:refreshInfoText()
 		end
 	end
+end
+
+function HomelandPlacementCtrl:exitPlacement()
+	if self.editor.saveOnDecorateExit then
+		if self.editor.confirmCallback then
+			return
+		end
+
+		if self.editor:getHistoryStatus() then
+			self:onConfirmBtnClick()
+
+			return
+		end
+	end
+
+	self:close()
 end
 
 function HomelandPlacementCtrl:cancelPlacement()
@@ -538,6 +563,7 @@ function HomelandPlacementCtrl:getQuickPlacementEditInfo(nextEntity)
 
 	if #editEntities > 1 then
 		nextEditInfo.entities = editEntities
+		nextEditInfo.selectedEntity = nextEntity
 	else
 		nextEditInfo.entity = nextEntity
 	end
@@ -546,6 +572,10 @@ function HomelandPlacementCtrl:getQuickPlacementEditInfo(nextEntity)
 end
 
 function HomelandPlacementCtrl:doQuickPlacement(nextEntity)
+	if self.editor.saveOnDecorateExit and self.editor.confirmCallback then
+		return
+	end
+
 	if not self.editor:getHistoryStatus() then
 		self:initPlaceInfo(self:getQuickPlacementEditInfo(nextEntity))
 
@@ -562,6 +592,8 @@ function HomelandPlacementCtrl:doQuickPlacement(nextEntity)
 
 			self:initPlaceInfo(self:getQuickPlacementEditInfo(nextEntity))
 		end)
+	elseif self.editor.saveOnDecorateExit then
+		self:refreshPlaceState()
 	else
 		self:initPlaceInfo(self:getQuickPlacementEditInfo(nextEntity))
 	end
@@ -811,7 +843,8 @@ function HomelandPlacementCtrl:initContinuePlaceInfo()
 	self.editInfo.last2TimePlaceInfo = self.editInfo.lastTimePlaceInfo
 	self.editInfo.lastTimePlaceInfo = {
 		localPosition = self.editor:getLocalPosition(self.editor.templateEntity:getPosition()),
-		localRotation = self.editor:getLocalRotation(self.editor.templateEntity:getRotation())
+		localRotation = self.editor:getLocalRotation(self.editor.templateEntity:getRotation()),
+		scale = self.editor.templateEntity:getScale()
 	}
 	self.editInfo.initPosition = self.editor:getWorldPosition(self:getContinuePlaceLocalPosition())
 	self.editInfo.initRotation = self.editor:getWorldRotation(self.editInfo.lastTimePlaceInfo.localRotation)
@@ -820,8 +853,7 @@ function HomelandPlacementCtrl:initContinuePlaceInfo()
 end
 
 function HomelandPlacementCtrl:getContinuePlaceLocalPosition()
-	local homeObjectData = HomeObjectData[self.editInfo.homeTemplateId]
-	local boundSize = homeObjectData.boundSize
+	local boundSize = self.editor.templateEntity:getBoundSize()
 	local localPosition = self.editInfo.lastTimePlaceInfo.localPosition:Clone()
 	local boundX = boundSize[1]
 	local boundZ = boundSize[2]
@@ -831,7 +863,17 @@ function HomelandPlacementCtrl:getContinuePlaceLocalPosition()
 		boundX = boundSize[2]
 	end
 
-	if self.editInfo.last2TimePlaceInfo then
+	self.editInfo.initBoundRange = {
+		-boundX * 0.5,
+		boundX * 0.5,
+		-boundZ * 0.5,
+		boundZ * 0.5
+	}
+
+	local previousScale = self.editInfo.last2TimePlaceInfo and self.editInfo.last2TimePlaceInfo.scale
+	local scale = self.editInfo.lastTimePlaceInfo.scale
+
+	if previousScale and previousScale.x == scale.x and previousScale.z == scale.z then
 		local positionDiff = self.editInfo.lastTimePlaceInfo.localPosition - self.editInfo.last2TimePlaceInfo.localPosition
 
 		if math.abs(positionDiff.x) > 2 + boundX or math.abs(positionDiff.z) > 2 + boundZ then
@@ -882,6 +924,10 @@ function HomelandPlacementCtrl:getContinuePlaceLocalPosition()
 end
 
 function HomelandPlacementCtrl:onConfirmBtnClick()
+	if self.editor.saveOnDecorateExit and self.editor.confirmCallback then
+		return
+	end
+
 	if self:cancelExpiredFurniturePlacement() then
 		return
 	end
@@ -1007,8 +1053,33 @@ function HomelandPlacementCtrl:requestBuildBlueprint()
 	end, self.editInfo.blueprintData)
 end
 
+function HomelandPlacementCtrl:checkMissingFurniturePurchase(buyNum)
+	local homeId = self.editInfo.homeTemplateId
+	local releaseState = ClientHomelandUtils.getFurnitureReleaseState(homeId)
+
+	if not releaseState.isReleased or releaseState.isReleaseTimeOffShelf then
+		if releaseState.isReleaseTimeOffShelf then
+			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_ITEM_OFF_SHELF"))
+		end
+
+		return false
+	end
+
+	if buyNum > ClientHomelandUtils.getFurnitureBuyQuota(homeId) then
+		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
+
+		return false
+	end
+
+	return true
+end
+
 function HomelandPlacementCtrl:requireRedeemOrnament(buyNum)
 	if pg.game.home.curLoginPlaceShowConfirmHint then
+		if not self:checkMissingFurniturePurchase(buyNum) then
+			return
+		end
+
 		local homeObjectData = HomeObjectData[self.editInfo.homeTemplateId]
 		local ornamentName = pg.getLocalizationText(homeObjectData.name)
 		local buyData = {}
@@ -1071,13 +1142,7 @@ function HomelandPlacementCtrl:requireRedeemOrnament(buyNum)
 end
 
 function HomelandPlacementCtrl:doRedeemOrnament(buyNum)
-	local releaseState = ClientHomelandUtils.getFurnitureReleaseState(self.editInfo.homeTemplateId)
-
-	if not releaseState.isReleased or releaseState.isReleaseTimeOffShelf then
-		if releaseState.isReleaseTimeOffShelf then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_ITEM_OFF_SHELF"))
-		end
-
+	if not self:checkMissingFurniturePurchase(buyNum) then
 		return
 	end
 
@@ -1116,7 +1181,11 @@ function HomelandPlacementCtrl:requireBuyOrnament(buyNum)
 	end
 
 	if pg.game.home.curLoginPlaceShowConfirmHint then
-		local costText = LuaUIUtils.getItemCountConsumeShowText(buyMoneyType, buyMoneyNum * buyNum, true)
+		if not self:checkMissingFurniturePurchase(buyNum) then
+			return
+		end
+
+		local costText = LuaUIUtils.getItemCountConsumeShowColorRedOnlyText(buyMoneyType, buyMoneyNum * buyNum, false)
 		local ornamentName = pg.getLocalizationText(homeObjectData.name)
 		local ornamentText = pg.getFormatText(" <style=Hint_BgL>{0}</style>", ornamentName)
 
@@ -1158,13 +1227,7 @@ function HomelandPlacementCtrl:requireBuyOrnament(buyNum)
 end
 
 function HomelandPlacementCtrl:doBuyOrnament(buyNum, consumeCost)
-	local releaseState = ClientHomelandUtils.getFurnitureReleaseState(self.editInfo.homeTemplateId)
-
-	if not releaseState.isReleased or releaseState.isReleaseTimeOffShelf then
-		if releaseState.isReleaseTimeOffShelf then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_ITEM_OFF_SHELF"))
-		end
-
+	if not self:checkMissingFurniturePurchase(buyNum) then
 		return
 	end
 
@@ -1662,7 +1725,9 @@ function HomelandPlacementCtrl:initEditInfo(info)
 
 			self.editor:startEditNew(info.homeTemplateId, entityData, {
 				position = info.initPosition,
-				rotation = info.initRotation
+				rotation = info.initRotation,
+				initScale = info.lastTimePlaceInfo and info.lastTimePlaceInfo.scale,
+				initBoundRange = info.initBoundRange
 			}, self.placeConfig)
 		end
 
@@ -1774,18 +1839,10 @@ function HomelandPlacementCtrl:getRaycastDragInfo(templateEntity)
 		return false
 	end
 
-	local srcEntity
+	local srcEntity = templateEntity
 
-	if templateEntity.getChildEntities then
-		if templateEntity.getGroupMainEntity then
-			srcEntity = templateEntity:getGroupMainEntity()
-		end
-	else
-		srcEntity = templateEntity
-	end
-
-	if not srcEntity then
-		return false
+	if templateEntity.getChildEntities and templateEntity.getGroupMainEntity then
+		srcEntity = templateEntity:getGroupMainEntity() or templateEntity
 	end
 
 	return true, self:calcFirstAttachRootDragOffset(srcEntity)
@@ -2480,22 +2537,18 @@ function HomelandPlacementCtrl:onInputDeviceChanged(deviceType)
 		return
 	end
 
+	self.viewCtrlComponent:resetGamepadCameraInput()
 	self.viewCtrlComponent:refreshKeyHints()
 	self:refreshHotKeyContents()
 	self:refreshEditUIVisibilityForSliderMode()
+	self:refreshGamepadCameraCursor()
 end
 
 function HomelandPlacementCtrl:initConsoleKeyBind()
 	local gamepadMoveBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "gamepadMoveViewBinding")
 
-	gamepadMoveBinding.isVirtual = true
-	gamepadMoveBinding.actionPath = "Raw/GamepadDPad"
-
-	function gamepadMoveBinding.luaTrigger(inputInfo)
-		local deltaVec2 = inputInfo.valueVec2
-
-		self.editor:handleMove(deltaVec2[1], deltaVec2[2])
-	end
+	gamepadMoveBinding.enabled = false
+	gamepadMoveBinding.luaTrigger = nil
 end
 
 function HomelandPlacementCtrl:shopButtonClick()

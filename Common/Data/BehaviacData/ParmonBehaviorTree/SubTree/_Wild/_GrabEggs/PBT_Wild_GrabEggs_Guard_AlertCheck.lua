@@ -1,37 +1,37 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_Guard_AlertCheck.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_Guard_AlertCheck.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_GrabEggs_Guard_AlertCheck = {
 	behavior = {
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_Guard_AlertCheck",
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_Guard_AlertCheck",
 		version = 43,
 		properties = {},
 		pars = {
 			{
 				name = "tSensorTgtId",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
 				name = "tRandomStopDis",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "tRandomWaitTime",
-				value = "0",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
 				name = "tSensorTgtPos",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			}
 		},

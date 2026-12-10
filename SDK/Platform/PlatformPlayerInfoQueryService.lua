@@ -1,21 +1,21 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPlayerInfoQueryService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPlayerInfoQueryService.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PlatformPlayerInfoQueryService = {}
 
 PlatformPlayerInfoQueryService.RequestPurpose = {
-	ShellJoinHomeCampOwner = "shell_join_home_camp_owner",
+	ShellJoinUGCOwner = "shell_join_ugc_owner",
 	TopLogoUGCOwner = "top_logo_ugc_owner",
-	ShellJoinUGCOwner = "shell_join_ugc_owner"
+	ShellJoinHomeCampOwner = "shell_join_home_camp_owner"
 }
 PlatformPlayerInfoQueryService.Reason = {
 	Superseded = "superseded",
-	Pending = "pending",
-	QuerySkippedNoCache = "query_skipped_no_cache",
 	Cache = "cache",
-	QueryUnavailable = "query_unavailable",
+	QuerySkippedNoCache = "query_skipped_no_cache",
 	RefreshedNoCache = "refreshed_no_cache",
-	Refreshed = "refreshed"
+	QueryUnavailable = "query_unavailable",
+	Refreshed = "refreshed",
+	Pending = "pending"
 }
 PlatformPlayerInfoQueryService.state = {
 	pendingByUid = {}

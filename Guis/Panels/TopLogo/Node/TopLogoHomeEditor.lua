@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoHomeEditor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Node\\TopLogoHomeEditor.lua
 
 local Class = require("Core.Framework.Class")
 local TopLogoItemBase = require("Guis.Panels.TopLogo.Node.TopLogoItemBase")
@@ -13,16 +13,16 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomelandOperateData = require("Data.homeland_operate_data")
 local TopLogoHomeEditor = Class.LightClass("TopLogoHomeEditor", TopLogoItemBase)
 local RequireType = {
-	Temperature = 2,
-	Electric = 1,
 	PetAbility = 4,
-	Light = 3
+	Light = 3,
+	Temperature = 2,
+	Electric = 1
 }
 local DemandType = {
-	RecommendFit = 1,
-	Demand = 4,
 	Recommend = 3,
-	DemandFit = 2
+	DemandFit = 2,
+	RecommendFit = 1,
+	Demand = 4
 }
 
 function TopLogoHomeEditor:ctor(entity, topLogoHelper)

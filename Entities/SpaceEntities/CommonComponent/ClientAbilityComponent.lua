@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAbilityComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAbilityComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -39,7 +39,7 @@ local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local VirtualEntUtils = require("Common.Utils.VirtualEntUtils")
 local Layer = require("Common.Const.PhysicsLayerConst")
 local AbilityUtils = require("Common.Utils.AbilityUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local UIConst = require("Const.UIConst")
 local PuppetData = require("Data.puppet_data")
@@ -78,11 +78,15 @@ local StableGroundLayers = CS.FunPlus.WorldX.Const.LayerDefine.STABLE_GROUND_LAY
 local AvatarData = require("Data.avatar_data")
 local PetData = require("Data.pet_data")
 local SysConfigData = require("Data.sys_config_data")
-local BuffTagGroupData = require("Common.Data.SkillBPData.buff_tag_group_data")
+local RobEggConst = require("Common.Const.RobEggConst")
+local Bitset52 = require("Common.Bitset52")
 local lume = require("Core.Common.lume")
 local TablePool = require("Common.Container.TablePool")
+local CTRPool = require("Common.AICt.CTRPool")
+local AIBuffEventTriggerData = require("Data.ai_buff_event_trigger_data")
 local typeof = typeof
 local Vector3 = Vector3
+local Vector2 = Vector2
 local Quaternion = Quaternion
 local ToBool = ToBool
 local VEC3_CONST_UP = Vector3.constUp
@@ -106,6 +110,9 @@ function ClientAbilityComponent:ctor()
 	self.abilitySoundMap = {}
 	self.abilityCameraEventMap = {}
 	self.dynamicRigMap = {}
+	self.inAbilityPreloadRange = false
+	self.abilityPreloadRangeDone = false
+	self.pendingPreloadAbilityIds = {}
 	self.abilitySwitchInfo = {}
 	self.abilityCountDownInfo = {}
 	self.hitSetGroup = {}
@@ -128,7 +135,7 @@ end
 function ClientAbilityComponent:init(dict)
 	ClientAbilityComponent.super.init(self, dict)
 
-	self.combatContextIdGen = AbilityConst.CLIENT_COMBAT_CONTEXT_ID_MIN
+	self.combatContextIdGen = dict.clientCombatContextIdGen or AbilityConst.CLIENT_COMBAT_CONTEXT_ID_MIN
 	self.enableAbilityCheck = dict.enableAbilityCheck
 
 	local abilityManager = pg.global.abilityMgr
@@ -180,14 +187,6 @@ function ClientAbilityComponent:init(dict)
 	end
 
 	self.abilityCompInitTriggerDone = EnableBotTest
-	self.dynamicParentRPCStateMap = {}
-	self.dynamicRPCStateMap = {}
-
-	if self.hasBornState then
-		self:addDynamicRPCState({
-			CharacterStateConst.getParentState(self.motionState)
-		})
-	end
 
 	return true
 end
@@ -264,6 +263,10 @@ function ClientAbilityComponent:start()
 		self.actorCombatAttribute:registerAttributeNotify(AttributeConst.bp_max_cur, self.onBpChange)
 	end
 
+	if not self.recoverableHpMaxRatioNotifyId then
+		self.recoverableHpMaxRatioNotifyId = self.actorCombatAttribute:registerAttributeNotify(AttributeConst.recoverable_hp_max_ratio, self.onRecoverableHpMaxRatioChange)
+	end
+
 	if self.serverAbilityCacheVal then
 		for abilityId, cacheValMap in pairs(self.serverAbilityCacheVal) do
 			local ability = self.abilityMap[abilityId]
@@ -314,7 +317,9 @@ function ClientAbilityComponent:start()
 		self.hitTriggerRecord = {}
 
 		if self.authority == Const.AUTHORITY_MASTER then
-			self:serverMsg("RPC_CS_StopCombatActionTimeline", false)
+			local combatContextId, timelineId, targetTimeStep = self:getStopCombatActionTimelineParams()
+
+			self:serverMsg("RPC_CS_StopCombatActionTimeline", false, combatContextId, timelineId, targetTimeStep)
 		end
 	end
 
@@ -334,25 +339,9 @@ end
 function ClientAbilityComponent:DC_OnKCCMove(velocity)
 	self:updateProjAroundSelfControl()
 
-	local deltaSeconds = Time.unscaledDeltaTime * self:getSelfTimeScale()
-
-	if velocity > 0 and self.subject:isEventListening(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD) then
-		local eventData = self:getEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
-		local onlyConsiderXZ = eventData.onlyConsiderXZ
-		local movedDistance = onlyConsiderXZ and Vector3.HoriDistance(self:getLastPosition(), self:getPosition()) or Vector3.Distance(self:getLastPosition(), self:getPosition())
-		local hasMovedDistance = eventData.hasMovedDistance + movedDistance
-
-		eventData.hasMovedDistance = hasMovedDistance
-
-		if hasMovedDistance >= eventData.threshold then
-			self:serverMsgNoGC("RPC_CS_OnPawnMovedDistanceReachThreshold")
-			self.subject:notify(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
-
-			eventData.hasMovedDistance = 0
-		end
-	end
-
 	if ToBool(self.abilityCollisionTestInfo) then
+		local deltaSeconds = Time.unscaledDeltaTime * self:getSelfTimeScale()
+
 		self:tickAbilityCollisionTest(deltaSeconds)
 	end
 end
@@ -532,6 +521,7 @@ end
 
 function ClientAbilityComponent:onSkeletonUnloaded()
 	self.abilityCompInitTriggerDone = false
+	self.abilityPreloadRangeDone = false
 end
 
 function ClientAbilityComponent:EVENT_OnModelRefreshed()
@@ -575,7 +565,7 @@ function ClientAbilityComponent:getCombatContextFromCache(ctxType, id)
 			if idGen + 100 >= AbilityConst.CLIENT_COMBAT_CONTEXT_ID_MAX then
 				self.combatContextIdGen = AbilityConst.CLIENT_COMBAT_CONTEXT_ID_MIN + 100
 			else
-				idGen = self.combatContextIdGen + 100
+				self.combatContextIdGen = idGen + 100
 			end
 		end
 	end
@@ -626,6 +616,8 @@ function ClientAbilityComponent:onLeaveCombat()
 end
 
 function ClientAbilityComponent:onLeaveSpace()
+	self.inAbilityPreloadRange = false
+
 	self:stopAbilityTimer()
 
 	self.abilityTimerMgr = nil
@@ -640,12 +632,19 @@ function ClientAbilityComponent:preDestroy()
 end
 
 function ClientAbilityComponent:destroy()
+	if self.recoverableHpMaxRatioNotifyId then
+		self.actorCombatAttribute:unregisterAttributeNotify(AttributeConst.recoverable_hp_max_ratio, self.recoverableHpMaxRatioNotifyId)
+
+		self.recoverableHpMaxRatioNotifyId = nil
+	end
+
 	self:stopAbilityTimer()
 
 	self.abilityTimerMgr = nil
 
 	ClientAbilityUtils.unPreloadAllAbility(self)
 	ClientAbilityComponent.super.destroy(self)
+	self:clearRazerDurationSkills()
 
 	if self.actorBuff and self.actorBuff.buffMap then
 		for _, buff in pairs(self.actorBuff.buffMap) do
@@ -815,11 +814,20 @@ end
 function ClientAbilityComponent:onAbilityEnd(ability)
 	local combatContext = ability:getAbilityObject().combatContext
 	local targetActorId = combatContext and combatContext.constCasterInfo.targetActorId or 0
+	local abilityId = ability.abilityId
+	local previousCastId = self.activeRazerDurationSkills and self.activeRazerDurationSkills[abilityId]
+
+	if previousCastId and ability.actorId == self.actorId and (previousCastId == 0 or previousCastId ~= self.castingCombatContextId) then
+		self.activeRazerDurationSkills[abilityId] = nil
+
+		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Skill_Off, abilityId)
+	end
+
+	if not AbilityUtils.isNormalAttack(abilityId) then
+		self:removeTempTpInCast()
+	end
 
 	AbilityComponent.onAbilityEnd(self, ability)
-
-	local abilityId = ability.abilityId
-
 	self:clearAbilityEffectMap(abilityId)
 	self:clearAbilitySound(abilityId)
 	self:resetAbilityCameraEvent(abilityId)
@@ -1227,9 +1235,75 @@ function ClientAbilityComponent:clearAbilityAnimState(abilityId)
 	self.abilityMotionInfos = {}
 end
 
+function ClientAbilityComponent:needAbilityPreload()
+	return self.isMainPlayer == true or self.inAbilityPreloadRange == true or self.isBossElite == true
+end
+
+function ClientAbilityComponent:onAbilityPreloadRangeChanged(isInRange)
+	if self.inAbilityPreloadRange == isInRange then
+		return
+	end
+
+	self.inAbilityPreloadRange = isInRange
+
+	if not isInRange then
+		return
+	end
+
+	if not self.abilityCompInitTriggerDone then
+		return
+	end
+
+	if not self.abilityPreloadRangeDone then
+		self:preloadAllAbilityInRange()
+
+		return
+	end
+
+	self:flushPendingPreloadAbility()
+end
+
+function ClientAbilityComponent:preloadAllAbilityInRange()
+	ClientAbilityUtils.preloadAllAbility(self)
+
+	if self.isInCombat and self:isInCombat() then
+		ClientAbilityUtils.preloadBattleCutScenes(self)
+	end
+
+	self.abilityPreloadRangeDone = true
+	self.pendingPreloadAbilityIds = {}
+end
+
+function ClientAbilityComponent:flushPendingPreloadAbility()
+	local pending = self.pendingPreloadAbilityIds
+
+	if not pending then
+		return
+	end
+
+	self.pendingPreloadAbilityIds = {}
+
+	for abilityId in pairs(pending) do
+		local ability = (self.abilityMap or EMPTY_TABLE)[abilityId] or (self.stolenAbilityMap or EMPTY_TABLE)[abilityId] or (self.callFriendsAbilityMap or EMPTY_TABLE)[abilityId]
+
+		if ability then
+			ClientAbilityUtils.preloadAbility(self, abilityId)
+		end
+	end
+end
+
 function ClientAbilityComponent:preparePreloadInfo()
 	self:startAbilityCompTriggers()
-	ClientAbilityUtils.preloadAllAbility(self)
+
+	if not self:needAbilityPreload() then
+		self.abilityPreloadRangeDone = false
+
+		ClientAbilityUtils.preloadAllAbility(self)
+
+		return
+	end
+
+	self:preloadAllAbilityInRange()
 end
 
 function ClientAbilityComponent:addDynamicRigComponent(rigType, rigBoneData, rigEffectId)
@@ -1480,17 +1554,19 @@ function ClientAbilityComponent:tickMoveByDirection(deltaSeconds)
 
 	local delta = Vector3.zero
 	local velocity = moveByDirectionData.velocity
+	local moveDeltaSeconds = math.min(moveByDirectionData.duration, deltaSeconds)
 
-	if deltaSeconds < moveByDirectionData.duration then
-		delta = velocity * deltaSeconds
-		moveByDirectionData.duration = moveByDirectionData.duration - deltaSeconds
-	else
+	if moveDeltaSeconds <= 0 then
 		Vector3.disableCreateFromCache()
 		self:stopMoveByDirection()
 
 		return
 	end
 
+	delta = velocity * moveDeltaSeconds
+	moveByDirectionData.duration = moveByDirectionData.duration - moveDeltaSeconds
+
+	local shouldStop = moveByDirectionData.duration <= 0
 	local needForceOnGround = moveByDirectionData.needForceOnGround
 	local collisionTest = moveByDirectionData.collisionTest
 	local curPos = self:getPosition()
@@ -1522,7 +1598,7 @@ function ClientAbilityComponent:tickMoveByDirection(deltaSeconds)
 	local isLocalDir = moveByDirectionData.isLocalDir
 
 	if expectedTargetPos then
-		targetPos = CombatActionTool.interpConstantPoint(curPos, expectedTargetPos, deltaSeconds, Vector3.Magnitude(velocity), curRot)
+		targetPos = CombatActionTool.interpConstantPoint(curPos, expectedTargetPos, moveDeltaSeconds, Vector3.Magnitude(velocity), curRot)
 	elseif isLocalDir then
 		targetPos = curPos + curRot:MulVec3(delta)
 	else
@@ -1541,7 +1617,6 @@ function ClientAbilityComponent:tickMoveByDirection(deltaSeconds)
 	end
 
 	local displacementOffset = targetPos - curPos
-	local shouldStop = false
 
 	if moveByDirectionData.distance ~= nil and delta ~= nil then
 		moveByDirectionData.distance = moveByDirectionData.distance - Vector3.Magnitude(delta)
@@ -2611,6 +2686,8 @@ function ClientAbilityComponent:prepareHookSprint(actionData)
 	self.hookSprintData[12] = targetPos.y
 	self.hookSprintData[13] = targetPos.z
 	self.hookSprintData[14] = actionData.sprintOffset or 0
+	self.hookSprintData[15] = actionData.allowSceneAsTarget ~= false and 1 or 0
+	self.hookSprintData[16] = actionData.enableJumpOn ~= false and 1 or 0
 end
 
 function ClientAbilityComponent:getHookSprintData()
@@ -2876,6 +2953,11 @@ function ClientAbilityComponent:onAbilityStart(abilityId, combatCasterInfo, cast
 	end
 
 	local ability = self:getRawAbility(abilityId)
+
+	if self == pg.pawn and pg.me and self ~= pg.me and self.id == pg.me.clientExploreEntId and ability:getAbilityTemplate().abilityType == AbilityConst.EnumAbilityType.Explore then
+		pg.game.controller:tryCancelDelayCancel()
+	end
+
 	local isFromServer = extraInfo and extraInfo.isFromServer
 	local syncServer = not isFromServer and castSource ~= AbilityConst.CAST_SOURCE.DIALOGUE_GRAPH
 
@@ -2949,14 +3031,45 @@ function ClientAbilityComponent:SendRazerEvnet(abilityId)
 		return
 	end
 
+	local eventType = RazerWyvrnUtils.EventType
+
 	if AbilityUtils.isNormalAttack(abilityId) then
 		local elementType = pg.global.abilityMgr:getAbilityParamData(abilityId).elementType or 0
 
-		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Attack, elementType)
+		RazerWyvrnUtils.triggerEvent(eventType.Combat_Attack, elementType)
 	elseif AbilityUtils.isUltimateAbility(abilityId) then
-		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_ExSkill, abilityId)
+		RazerWyvrnUtils.triggerEvent(eventType.Combat_ExSkill, abilityId)
 	else
-		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Skill, abilityId)
+		RazerWyvrnUtils.triggerEvent(eventType.Combat_Skill, abilityId)
+	end
+
+	if not pg.global.abilityMgr:existsTag(abilityId, AbilityConst.ABILITY_PARAM_TAG_DURATION) then
+		return
+	end
+
+	local activeSkills = self.activeRazerDurationSkills
+
+	if activeSkills and activeSkills[abilityId] then
+		activeSkills[abilityId] = nil
+
+		RazerWyvrnUtils.triggerEvent(eventType.Combat_Skill_Off, abilityId)
+	end
+
+	if RazerWyvrnUtils.triggerEvent(eventType.Combat_Skill_On, abilityId) then
+		self.activeRazerDurationSkills = activeSkills or {}
+		self.activeRazerDurationSkills[abilityId] = self:getCastingAbilityId() == abilityId and self.castingCombatContextId or 0
+	end
+end
+
+function ClientAbilityComponent:clearRazerDurationSkills()
+	local activeSkills = self.activeRazerDurationSkills
+
+	if activeSkills then
+		self.activeRazerDurationSkills = nil
+
+		for abilityId in pairs(activeSkills) do
+			RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Combat_Skill_Off, abilityId)
+		end
 	end
 end
 
@@ -3012,7 +3125,7 @@ function ClientAbilityComponent:clientCastAbilityOnPosRot(abilityId, pos, rotati
 	return castResult, failReason
 end
 
-function ClientAbilityComponent:cancelAbility(event, force)
+function ClientAbilityComponent:cancelAbility(event, force, combatContext)
 	if not EnableBotTest and (self:ABILITY_ST() or force) then
 		if self.cancelAbilityAnimation then
 			self:cancelAbilityAnimation(event)
@@ -3020,10 +3133,9 @@ function ClientAbilityComponent:cancelAbility(event, force)
 			self:stopAnimationByTag(TagMask.Skill)
 		end
 
-		if not self.tryFastForwardInterruptedTimeline or not self:tryFastForwardInterruptedTimeline(event) then
-			self:serverMsgNoGC("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
-		end
+		local combatContextId, timelineId, targetTimeStep = self:getStopCombatActionTimelineParams(combatContext)
 
+		self:serverMsgNoGC("RPC_CS_StopCombatActionTimeline", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false, combatContextId, timelineId, targetTimeStep)
 		self.actorTimeline:stopCombatActionTimeline()
 	end
 end
@@ -3039,7 +3151,9 @@ function ClientAbilityComponent:stopAbility(event, force)
 end
 
 function ClientAbilityComponent:switchRuntimeDebugMode(active)
-	self:serverMsgNoGC("RPC_CS_StopCombatActionTimeline", false)
+	local combatContextId, timelineId, targetTimeStep = self:getStopCombatActionTimelineParams()
+
+	self:serverMsgNoGC("RPC_CS_StopCombatActionTimeline", false, combatContextId, timelineId, targetTimeStep)
 	self.actorTimeline:stopCombatActionTimeline()
 
 	if active then
@@ -3240,8 +3354,16 @@ function ClientAbilityComponent:RPC_SC_DoAction(callbackId, nodeId, dynamicInfo)
 end
 
 function ClientAbilityComponent:RPC_SC_NotifyReceiveDamage(eventName, actorId, dynamicInfo)
+	self:dispatchCombatEvent(eventName, actorId, dynamicInfo, false)
+end
+
+function ClientAbilityComponent:RPC_SC_NotifyCombatEvent(eventName, actorId, dynamicInfo, selfOnly)
+	self:dispatchCombatEvent(eventName, actorId, dynamicInfo, selfOnly)
+end
+
+function ClientAbilityComponent:dispatchCombatEvent(eventName, actorId, dynamicInfo, selfOnly)
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
-		self.logger:debug("RPC_SC_NotifyReceiveDamage", eventName, actorId, inspect(dynamicInfo))
+		self.logger:debug("dispatchCombatEvent", eventName, actorId, selfOnly, inspect(dynamicInfo))
 	end
 
 	local combatContextOwner = pg.getEntityByActorId(actorId)
@@ -3250,7 +3372,13 @@ function ClientAbilityComponent:RPC_SC_NotifyReceiveDamage(eventName, actorId, d
 		local eventCombatContext = CombatContext.convert(combatContextOwner, dynamicInfo)
 
 		if eventCombatContext then
-			self.subject:notify(eventName, eventCombatContext)
+			if selfOnly then
+				self.subject:notifySelf(eventName, eventCombatContext)
+			elseif eventName == AbilityConst.COMBAT_EVENT_RECEIVE_BE_ATTACKED then
+				self.subject:notify(eventName, eventCombatContext, true)
+			else
+				self.subject:notify(eventName, eventCombatContext)
+			end
 		end
 	end
 end
@@ -3283,8 +3411,9 @@ function ClientAbilityComponent:RPC_SC_SetHitActionTimeline(timelineId, playRate
 	ActionTimelineParams.HitActionTimelineParam.convert(hitActionTimelineParam)
 
 	local beHitEntity = beHitActorId == 0 and self or pg.getEntityByActorId(beHitActorId)
+	local beHitPlayer = beHitEntity and Utils.isPet(beHitEntity) and beHitEntity:getMasterEntity() or beHitEntity
 
-	if beHitEntity and beHitEntity.tryHandleHugeEggHitKnockback and beHitEntity:tryHandleHugeEggHitKnockback(hitActionTimelineParam.attackerActorId, hitActionTimelineParam.isFromThorns) then
+	if beHitPlayer and beHitPlayer.tryHandleHugeEggHitKnockback and beHitPlayer:tryHandleHugeEggHitKnockback(hitActionTimelineParam.attackerActorId, hitActionTimelineParam.isFromThorns) then
 		pg.global.abilityMgr.hitParamsPool:returnObject(hitActionTimelineParam)
 
 		return
@@ -3415,6 +3544,12 @@ function ClientAbilityComponent:notifyBuffAddEvent(buffData)
 end
 
 function ClientAbilityComponent:recordOnAddBuff(buffData, isSendUIEvent)
+	local buff = self.actorBuff:findBuff(buffData.instanceId)
+
+	if buff then
+		buff.descCalcValues = ClientAbilityUtils.captureBuffDescValues(buff)
+	end
+
 	if isSendUIEvent then
 		if BuffUIUtils.isAppearFromTopLogoBuff(self, buffData) then
 			local appearBuffEnt = self
@@ -3462,6 +3597,14 @@ function ClientAbilityComponent:onAddBuff(index, buffData)
 
 	if self.updateStateCache and buffData and buffData.templateId == AbilityConst.BUFF_BUBBLE_FREEZE_HP_ID then
 		self:updateStateCache("FREEZE_HP_ST")
+	end
+
+	if Utils.checkIsAuthorityMaster(self) and AIBuffEventTriggerData.AddList[buffData.templateId] then
+		local context = CTRPool.getContext()
+
+		context.buffId = buffData.templateId
+
+		AIControllerUtils.sendAIEvent(self, "OnAddBuffTrigger", context)
 	end
 end
 
@@ -3550,6 +3693,14 @@ function ClientAbilityComponent:onRemoveBuff(index, buffData)
 	if self.updateStateCache and buffData and buffData.templateId == AbilityConst.BUFF_BUBBLE_FREEZE_HP_ID then
 		self:updateStateCache("FREEZE_HP_ST")
 	end
+
+	if Utils.checkIsAuthorityMaster(self) and AIBuffEventTriggerData.RemoveList[buffData.templateId] then
+		local context = CTRPool.getContext()
+
+		context.buffId = buffData.templateId
+
+		AIControllerUtils.sendAIEvent(self, "OnRemoveBuffTrigger", context)
+	end
 end
 
 function ClientAbilityComponent:onBuffChange(buffData, isAdd)
@@ -3560,6 +3711,14 @@ function ClientAbilityComponent:onBuffChange(buffData, isAdd)
 
 	if self.isMainPlayer or self == pg.pawn then
 		for _, petId in pairs(pg.me.petPrepareList or EMPTY_TABLE) do
+			local petEnt = pg.getEntity(petId)
+
+			if petEnt then
+				petEnt:postComponentMethod("EVENT_onBindBuffChange", buffChangeData)
+			end
+		end
+
+		for _, petId in pairs(pg.me.petExploreList or EMPTY_TABLE) do
 			local petEnt = pg.getEntity(petId)
 
 			if petEnt then
@@ -3589,21 +3748,25 @@ function ClientAbilityComponent:onBuffFreezeBuffStartTimeChange(oldFreezeBuffSta
 
 	if buff then
 		if newFreezeBuffStartTime == 0 then
-			local freezeTime = math.max(self:getGameTime() - oldFreezeBuffStartTime, 0)
+			local freezeTime = math.max(buff:getBuffTime() - oldFreezeBuffStartTime, 0)
 
 			buff:recoverFreezeThink(freezeTime)
 		else
 			buff:freezeThink()
 		end
+
+		self:notifyBuffExpiredTimeChanged(buff.buffData)
 	end
 end
 
 function ClientAbilityComponent:onBuffExpiredTimeChange(oldExpireTime, newExpireTime, buffIdx)
-	if LoggerManager.checkLogger(LoggerConst.INFO) then
-		self.logger:info("onBuffExpiredTimeChange", oldExpireTime, newExpireTime, buffIdx)
-	end
-
 	local buffData = self.buffDataList[buffIdx]
+
+	self:notifyBuffExpiredTimeChanged(buffData)
+end
+
+function ClientAbilityComponent:notifyBuffExpiredTimeChanged(buffData)
+	local newExpireTime = buffData.expiredTime
 
 	if self.isMainPlayer or self.isMainPet or Utils.isLabelBoss(self.label) or Utils.isLabelElite(self.label) or self:isNpcDuelBotPet() or self:isPlayerDuel() then
 		facade:SendMessageCommand(MessageName.ON_BUFF_EXPIRED_TIME_CHANGE, {
@@ -3629,6 +3792,58 @@ function ClientAbilityComponent:onBuffExpiredTimeChange(oldExpireTime, newExpire
 
 		if curPetEnt then
 			curPetEnt.eventEmitter:emit(EventConst.ON_BUFF_EXPIRED_TIME_CHANGE, buffInfo)
+		end
+	end
+end
+
+function ClientAbilityComponent:onBuffTimeOffsetChanged(oldValue, newValue)
+	self:refreshBuffClockDisplay()
+end
+
+function ClientAbilityComponent:EVENT_BuffClockChanged()
+	self:refreshBuffClockDisplay()
+end
+
+function ClientAbilityComponent:refreshBuffClockDisplay()
+	local scale = self.authoritativeBehaviorTimeScale or 1
+	local offset = self.buffTimeOffset or 0
+
+	if self._buffClockDisplayScale == scale and self._buffClockDisplayOffset == offset then
+		return
+	end
+
+	self._buffClockDisplayScale = scale
+	self._buffClockDisplayOffset = offset
+
+	self:refreshTimeDilationTimers(true)
+
+	if self.isMainPlayer or self.isMainPet then
+		for abilityId in pairs(self.abilityMap) do
+			self:notifyAbilityCdChanged(abilityId)
+		end
+
+		for abilityId in pairs(self.stolenAbilityMap or EMPTY_TABLE) do
+			self:notifyAbilityCdChanged(abilityId)
+		end
+
+		for abilityId in pairs(self.callFriendsAbilityMap or EMPTY_TABLE) do
+			self:notifyAbilityCdChanged(abilityId)
+		end
+
+		for abilityId, info in pairs(self.abilitySwitchInfo) do
+			if info[5] or info.rePressDisplayEndTime then
+				facade:SendMessageCommand(MessageName.SKILL_SWITCH_UPDATE, abilityId)
+			end
+		end
+	end
+
+	if not self.actorBuff then
+		return
+	end
+
+	for _, buff in pairs(self.actorBuff.buffMap) do
+		if not AbilityConst.BUFF_BREAK_ID_SET[buff.buffData.templateId] then
+			self:notifyBuffExpiredTimeChanged(buff.buffData)
 		end
 	end
 end
@@ -3949,13 +4164,27 @@ function ClientAbilityComponent:onRemoveStolenAbility(abilityId, ability)
 end
 
 function ClientAbilityComponent:onAbilityCdChange(oldCd, newCd, abilityId)
-	if self.isMainPlayer or self.isMainPet then
+	self:notifyAbilityCdChanged(abilityId)
+end
+
+function ClientAbilityComponent:notifyAbilityCdChanged(abilityId)
+	local ability = self:getRawAbility(abilityId)
+
+	if ability and (self.isMainPlayer or self.isMainPet) then
 		facade:sendMsgToUI(MessageName.SKILL_CD_END_TIME_UPDATE, {
 			abilityId = abilityId,
-			newCd = newCd,
+			newCd = ability.cdEndTime,
 			owner = self
 		})
 	end
+end
+
+function ClientAbilityComponent:onAbilityLoadingTimeChanged(oldTime, newTime, abilityId)
+	self:notifyAbilityCdChanged(abilityId)
+end
+
+function ClientAbilityComponent:onAbilityLoadingPausedTimeChanged(oldTime, newTime, abilityId)
+	self:notifyAbilityCdChanged(abilityId)
 end
 
 function ClientAbilityComponent:onAbilityOverrideEpCostChange(old, new, abilityId)
@@ -3997,9 +4226,13 @@ function ClientAbilityComponent:RPC_SC_SetAttribute(attributeId, value)
 end
 
 function ClientAbilityComponent:onBreakEndTimeChange(oldValue, newValue)
-	if Utils.isPet(self) or Utils.isPuppet(self) then
-		local deltaBp = newValue and oldValue and newValue - oldValue or nil
+	local deltaBp = newValue and oldValue and newValue - oldValue or nil
 
+	self:notifyBreakTimeChanged(deltaBp)
+end
+
+function ClientAbilityComponent:notifyBreakTimeChanged(deltaBp)
+	if Utils.isPet(self) or Utils.isPuppet(self) then
 		facade:SendMessageCommand(MessageName.BREAK_POINT_CHANGE, {
 			entity = self,
 			deltaBp = deltaBp
@@ -4008,16 +4241,14 @@ function ClientAbilityComponent:onBreakEndTimeChange(oldValue, newValue)
 	end
 end
 
-function ClientAbilityComponent:onBreakRecoverTimeChange(oldValue, newValue)
-	if Utils.isPet(self) or Utils.isPuppet(self) then
-		local deltaBp = newValue and oldValue and newValue - oldValue or nil
+function ClientAbilityComponent:onBreakTimeScaleChange(oldValue, newValue)
+	self:notifyBreakTimeChanged()
+end
 
-		facade:SendMessageCommand(MessageName.BREAK_POINT_CHANGE, {
-			entity = self,
-			deltaBp = deltaBp
-		})
-		self.eventEmitter:emit(EventConst.TOPLOGO_BREAK_POINT, deltaBp)
-	end
+function ClientAbilityComponent:onBreakRecoverTimeChange(oldValue, newValue)
+	local deltaBp = newValue and oldValue and newValue - oldValue or nil
+
+	self:notifyBreakTimeChanged(deltaBp)
 end
 
 function ClientAbilityComponent:onUnSummonBuffFreezeTime(oldValue, newValue)
@@ -4026,26 +4257,25 @@ function ClientAbilityComponent:onUnSummonBuffFreezeTime(oldValue, newValue)
 	end
 end
 
-function ClientAbilityComponent:initBuffControlST()
-	local buffTag2GroupMap = BuffTagGroupData.BUFF_TAG_2_GROUP_MAP
+local function updateBuffControlST(self, buffTag)
 	local isInBuffControlST = false
 	local isBuffForbidAbility = false
 
-	for tagId = 1, AbilityConst.BUFF_TAG_MAX do
-		local hasTag = Bitset.band(self.buffTag, Bitset.lshift(1, tagId - 1))
+	while buffTag ~= 0 do
+		local tagId
 
-		if ToBool(hasTag) then
-			if AbilityConst.FORBID_SWITCH_PET_BUFF_TAGS[tagId] then
-				isInBuffControlST = true
-			end
+		tagId, buffTag = Bitset52.popLowestBit(buffTag)
 
-			if AbilityConst.FORBID_ABILITY_BUFF_TAGS[tagId] then
-				isBuffForbidAbility = true
-			end
+		if AbilityConst.FORBID_SWITCH_PET_BUFF_TAGS[tagId] then
+			isInBuffControlST = true
+		end
 
-			if isBuffForbidAbility and isInBuffControlST then
-				break
-			end
+		if AbilityConst.FORBID_ABILITY_BUFF_TAGS[tagId] then
+			isBuffForbidAbility = true
+		end
+
+		if isInBuffControlST and isBuffForbidAbility then
+			break
 		end
 	end
 
@@ -4066,46 +4296,37 @@ function ClientAbilityComponent:initBuffControlST()
 	end
 end
 
+function ClientAbilityComponent:initBuffControlST()
+	updateBuffControlST(self, self.buffTag)
+end
+
 function ClientAbilityComponent:onBuffTagChange(oldValue, newValue)
 	local changeTrueList = {}
 	local changeFalseList = {}
-	local buffTag2GroupMap = BuffTagGroupData.BUFF_TAG_2_GROUP_MAP
-	local isInBuffControlST = false
-	local isBuffForbidAbility = false
 	local isNotifyUi = false
+	local changed = Bitset52.bxor(oldValue, newValue)
 
-	for tagId = 1, AbilityConst.BUFF_TAG_MAX do
-		local tagOld = Bitset.band(oldValue, Bitset.lshift(1, tagId - 1))
-		local tagNew = Bitset.band(newValue, Bitset.lshift(1, tagId - 1))
+	while changed ~= 0 do
+		local tagId
 
-		if ToBool(tagNew) then
-			if AbilityConst.FORBID_SWITCH_PET_BUFF_TAGS[tagId] then
-				isInBuffControlST = true
-			end
+		tagId, changed = Bitset52.popLowestBit(changed)
 
-			if AbilityConst.FORBID_ABILITY_BUFF_TAGS[tagId] then
-				isBuffForbidAbility = true
-			end
+		local enabled = Bitset52.getBit(newValue, tagId)
+
+		if tagId == AbilityConst.BUFF_TAG_SUPER_ARMOR or tagId == AbilityConst.BUFF_TAG_WEAK then
+			isNotifyUi = true
 		end
 
-		if tagOld ~= tagNew then
-			if tagId == AbilityConst.BUFF_TAG_SUPER_ARMOR or tagId == AbilityConst.BUFF_TAG_WEAK then
-				isNotifyUi = true
-			end
+		if enabled then
+			changeTrueList[#changeTrueList + 1] = tagId
+		else
+			changeFalseList[#changeFalseList + 1] = tagId
+		end
 
-			local newVal = ToBool(tagNew)
+		self.subject:notify(AbilityConst.COMBAT_EVENT_ON_BUFF_TAG_CHANGE, tagId, enabled)
 
-			if newVal then
-				changeTrueList[#changeTrueList + 1] = tagId
-			else
-				changeFalseList[#changeFalseList + 1] = tagId
-			end
-
-			self.subject:notify(AbilityConst.COMBAT_EVENT_ON_BUFF_TAG_CHANGE, tagId, newVal)
-
-			if newVal and self == pg.pawn then
-				self:sendRazerEventOnDebuff(tagId)
-			end
+		if enabled and self == pg.pawn then
+			self:sendRazerEventOnDebuff(tagId)
 		end
 	end
 
@@ -4125,21 +4346,7 @@ function ClientAbilityComponent:onBuffTagChange(oldValue, newValue)
 		self:postComponentMethod("notifyBuffTagChange", changeFalseList, false)
 	end
 
-	if self.isInBuffControlST ~= isInBuffControlST then
-		self.isInBuffControlST = isInBuffControlST
-
-		if self == pg.pawn then
-			facade:sendMsgToUI(MessageName.ON_BUFF_CONTROL_ST_CHANGED)
-		end
-	end
-
-	if self.isBuffForbidAbility ~= isBuffForbidAbility then
-		self.isBuffForbidAbility = isBuffForbidAbility
-
-		if self == pg.pawn then
-			facade:sendMsgToUI(MessageName.ON_BUFF_FORBID_ABILITY_CHANGED)
-		end
-	end
+	updateBuffControlST(self, newValue)
 
 	if isNotifyUi then
 		facade:sendMsgToUI(MessageName.BREAK_POINT_CHANGE, {
@@ -4233,6 +4440,31 @@ function ClientAbilityComponent:RPC_SC_AddProjectile(projectileParams)
 	projectileParams.targetPosition = Vector3.Convert(projectileParams.targetPosition)
 
 	self.space.projectileMgr:addProjectile(projectileParams)
+end
+
+function ClientAbilityComponent:RPC_SC_SetProjectileCacheVal(projectileInstanceId, key, cacheData)
+	if self.authority == Const.AUTHORITY_MASTER then
+		return
+	end
+
+	local projectileMgr = self.space and self.space.projectileMgr
+	local projectile = projectileMgr and projectileMgr:getProjectile(projectileInstanceId)
+
+	if not projectile or not cacheData then
+		return
+	end
+
+	local val = cacheData.cacheVal
+
+	if cacheData.valueType == "Vector2" then
+		val = val and setmetatable(val, Vector2)
+	elseif cacheData.valueType == "Vector3" then
+		val = Vector3.Convert(val)
+	elseif cacheData.valueType == "Quaternion" then
+		val = Quaternion.Convert(val)
+	end
+
+	projectile.cacheValMap[key] = val
 end
 
 function ClientAbilityComponent:RPC_SC_ProjectileReset(projectileInstanceId, pos, rot)
@@ -4379,6 +4611,22 @@ function ClientAbilityComponent:onBpChange(ov, nv)
 	self.eventEmitter:emit(EventConst.TOPLOGO_BREAK_POINT, deltaBp)
 end
 
+function ClientAbilityComponent:onRecoverableHpMaxRatioChange(ov, nv)
+	ov = ov or 0
+	nv = nv or 0
+
+	if ov ~= nv then
+		local data = {
+			entity = self,
+			oldValue = ov,
+			newValue = nv
+		}
+
+		facade:sendMsgToUI(MessageName.PET_RECOVERABLE_HP_MAX_RATIO_CHANGED, data)
+		self.eventEmitter:emit(EventConst.TOPLOGO_HP_MAX_LIMIT_CHANGED, data)
+	end
+end
+
 function ClientAbilityComponent:forceUngrounded(value, reason)
 	if self.eModel then
 		if reason == nil then
@@ -4440,8 +4688,8 @@ function ClientAbilityComponent:onBreakStateChange(inBreak)
 	end
 end
 
-function ClientAbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, enableCountDown)
-	AbilityComponent.setRePressAbilitySlotInfo(self, abilityId, endTime)
+function ClientAbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, enableCountDown, triggerStartTime)
+	AbilityComponent.setRePressAbilitySlotInfo(self, abilityId, endTime, enableCountDown, triggerStartTime)
 
 	if not enableCountDown then
 		return
@@ -4450,13 +4698,14 @@ function ClientAbilityComponent:setRePressAbilitySlotInfo(abilityId, endTime, en
 	if self.isMainPlayer or self.isMainPet then
 		if endTime then
 			local timeNow = self:getGameTime()
-			local totalTime = endTime and endTime - timeNow or 0
+			local totalTime = endTime - timeNow
 
 			self.abilitySwitchInfo[abilityId] = {
 				abilityId,
 				true,
 				endTime,
-				totalTime
+				totalTime,
+				rePressDisplayEndTime = self:getBuffTime(timeNow) + totalTime
 			}
 		else
 			self.abilitySwitchInfo[abilityId] = nil
@@ -4485,6 +4734,10 @@ function ClientAbilityComponent:onActionMaskChange(mask, value, abilityId)
 			return
 		end
 	elseif mask == AbilityConst.ACTION_MASK_IN_BACKSWING and value == true then
+		if not AbilityUtils.isNormalAttack(abilityId) then
+			self:removeTempTpInCast()
+		end
+
 		local targetActorId = abilityId and self.castingMap[abilityId].targetActorId
 
 		self:sendAbilityNoHit(targetActorId, self.abilityMap[abilityId])
@@ -4502,25 +4755,17 @@ function ClientAbilityComponent:onActionMaskChange(mask, value, abilityId)
 
 			if value == true then
 				self.bodyWeight = ((entityConfigData.weight or 1) + AbilitySettingGlobalConstData.inCastWeightValue) * self.curModelScale
-				self.rawTp = self.actorCombatAttribute:getTp()
 
-				self:serverMsgNoGC("RPC_CS_ChangeTpInCast", AbilitySettingGlobalConstData.inCastStaminaValue, AbilitySettingGlobalConstData.inCastStaminaValue, value)
-				self.actorCombatAttribute:changeTpMaxV(AbilitySettingGlobalConstData.inCastStaminaValue)
-				self.actorCombatAttribute:changeTp(AbilitySettingGlobalConstData.inCastStaminaValue)
+				if self.authority == Const.AUTHORITY_MASTER and not self.tempTpInCast then
+					self.tempTpInCast = true
+
+					local addTp = AbilitySettingGlobalConstData.inCastStaminaValue
+
+					self:serverMsgNoGC("RPC_CS_ChangeTpInCast", addTp, addTp, true)
+					self:changeTemporaryTp(addTp)
+				end
 			else
 				self.bodyWeight = (entityConfigData.weight or 1) * self.curModelScale
-
-				if self.rawTp ~= nil then
-					local changeValue = self.rawTp - self.actorCombatAttribute:getTp()
-
-					changeValue = math.min(changeValue, 0)
-
-					self:serverMsgNoGC("RPC_CS_ChangeTpInCast", changeValue, -AbilitySettingGlobalConstData.inCastStaminaValue, value)
-					self.actorCombatAttribute:changeTp(changeValue)
-					self.actorCombatAttribute:changeTpMaxV(-AbilitySettingGlobalConstData.inCastStaminaValue)
-
-					self.rawTp = nil
-				end
 			end
 		end
 	elseif mask == AbilityConst.ACTION_MASK_IN_HIT and value then
@@ -4528,15 +4773,33 @@ function ClientAbilityComponent:onActionMaskChange(mask, value, abilityId)
 	end
 end
 
-function ClientAbilityComponent:onSkillSwitched(fromAbilityId, toAbilityId, needShow, endTime)
-	local timeNow = self:getGameTime()
+function ClientAbilityComponent:removeTempTpInCast()
+	if not self.tempTpInCast then
+		return
+	end
+
+	self.tempTpInCast = nil
+
+	if self.authority ~= Const.AUTHORITY_MASTER then
+		return
+	end
+
+	local removeTp = -AbilitySettingGlobalConstData.inCastStaminaValue
+
+	self:serverMsgNoGC("RPC_CS_ChangeTpInCast", removeTp, removeTp, false)
+	self:changeTemporaryTp(removeTp)
+end
+
+function ClientAbilityComponent:onSkillSwitched(fromAbilityId, toAbilityId, needShow, endTime, useBuffClock)
+	local timeNow = useBuffClock and self:getBuffTime() or self:getGameTime()
 	local totalTime = endTime and endTime - timeNow or 0
 
 	self.abilitySwitchInfo[fromAbilityId] = {
 		toAbilityId,
 		needShow,
 		endTime,
-		totalTime
+		totalTime,
+		useBuffClock
 	}
 
 	if self.isMainPlayer or self.isMainPet then
@@ -4548,7 +4811,7 @@ function ClientAbilityComponent:onSwitchSkillFreezeAdd(from, freezeTime)
 	local timerId = self.switchSkillTimerMap[from]
 
 	if timerId then
-		self:removeTimer(timerId)
+		self:removeTimeDilationTimer(timerId)
 
 		self.switchSkillTimerMap[from] = nil
 	end
@@ -4563,16 +4826,16 @@ function ClientAbilityComponent:onSwitchSkillFreezeRemove(from, freezeTime)
 	local timerId = self.switchSkillTimerMap[from]
 
 	if timerId then
-		self:removeTimer(timerId)
+		self:removeTimeDilationTimer(timerId)
 
 		self.switchSkillTimerMap[from] = nil
 	end
 
 	if ToBool(endTime) then
-		local leftTime = endTime - self:getGameTime()
+		local leftTime = endTime - self:getBuffTime()
 
 		if leftTime > 0 then
-			self.switchSkillTimerMap[from] = self:addTimer(leftTime, function()
+			self.switchSkillTimerMap[from] = self:addTimeDilationTimer(leftTime, function()
 				self.switchSkillTimerMap[from] = nil
 
 				self:doSwitchSkillRecover(from)
@@ -4581,7 +4844,7 @@ function ClientAbilityComponent:onSwitchSkillFreezeRemove(from, freezeTime)
 
 		local info = self.abilitySwitchInfo[from]
 
-		if info and ToBool(info[3]) then
+		if info and info[5] and ToBool(info[3]) then
 			info[3] = endTime
 		end
 	end
@@ -4663,6 +4926,10 @@ function ClientAbilityComponent:RPC_SC_DrawHitActor(pos)
 		if self.shapeType == AbilityConst.LX_GEOMETRY_TYPE_SPHERE then
 			local lxShape = self:getShape()
 
+			if not lxShape then
+				return
+			end
+
 			ClientDebugUtils.drawDebugHitBodyMesh(lxShape.center, self:getRotation(), AbilityConst.LX_GEOMETRY_TYPE_CIRCLE3D, {
 				lxShape.radius,
 				lxShape.heightUp,
@@ -4670,6 +4937,10 @@ function ClientAbilityComponent:RPC_SC_DrawHitActor(pos)
 			})
 		elseif self.shapeType == AbilityConst.LX_GEOMETRY_TYPE_BOX then
 			local lxShape = self:getShape()
+
+			if not lxShape then
+				return
+			end
 
 			ClientDebugUtils.drawDebugHitBodyMesh(lxShape.center, self:getRotation(), AbilityConst.LX_GEOMETRY_TYPE_BOX, {
 				lxShape.extents.x,
@@ -4695,6 +4966,10 @@ function ClientAbilityComponent:enableDrawActorHitBox(enable)
 		if self.shapeType == AbilityConst.LX_GEOMETRY_TYPE_SPHERE then
 			local lxShape = self:getShape()
 
+			if not lxShape then
+				return
+			end
+
 			if lxShape.radius == 0 or lxShape.heightUp == 0 and lxShape.heightDown == 0 then
 				return
 			end
@@ -4706,6 +4981,10 @@ function ClientAbilityComponent:enableDrawActorHitBox(enable)
 			}, ClientAbilityConst.MESH_HIT_BODY_COLOR)
 		elseif self.shapeType == AbilityConst.LX_GEOMETRY_TYPE_BOX then
 			local lxShape = self:getShape()
+
+			if not lxShape then
+				return
+			end
 
 			if lxShape.extents.x == 0 or lxShape.extents.y == 0 or lxShape.extents.z == 0 then
 				return
@@ -4756,7 +5035,7 @@ function ClientAbilityComponent:enableDrawRbCollider(enable)
 		return
 	end
 
-	local scale = self.curModelScale or 1
+	local scale = self.getCapsuleScale and self:getCapsuleScale() or 1
 	local centerY = rigidbodyData.center and (rigidbodyData.center[2] or rigidbodyData.center.y) or rigidbodyData.height * 0.5
 
 	self.eModel:SetRbColliderMeshActive(Const.COMPONENT_IDX_PHYSX, enable, AbilityConst.LX_GEOMETRY_TYPE_CAPSULE, {
@@ -4911,77 +5190,7 @@ function ClientAbilityComponent:handleCharacterStateConditionalVolumes(newState)
 	end
 end
 
-function ClientAbilityComponent:addDynamicRPCState(parentStates, states)
-	if parentStates then
-		for _, parentState in ipairs(parentStates) do
-			if type(parentState) == "string" then
-				parentState = CharacterStateConst[parentState]
-			end
-
-			if parentState then
-				self.dynamicParentRPCStateMap[parentState] = (self.dynamicParentRPCStateMap[parentState] or 0) + 1
-			end
-		end
-	end
-
-	if states then
-		for _, state in ipairs(states) do
-			if type(state) == "string" then
-				state = CharacterStateConst[state]
-			end
-
-			if state then
-				self.dynamicRPCStateMap[state] = (self.dynamicRPCStateMap[state] or 0) + 1
-			end
-		end
-	end
-end
-
-function ClientAbilityComponent:removeDynamicRPCState(parentStates, states)
-	if parentStates then
-		for _, parentState in ipairs(parentStates) do
-			if type(parentState) == "string" then
-				parentState = CharacterStateConst[parentState]
-			end
-
-			if parentState then
-				self.dynamicParentRPCStateMap[parentState] = (self.dynamicParentRPCStateMap[parentState] or 0) - 1
-
-				if self.dynamicParentRPCStateMap[parentState] <= 0 then
-					self.dynamicParentRPCStateMap[parentState] = nil
-				end
-			end
-		end
-	end
-
-	if states then
-		for _, state in ipairs(states) do
-			if type(state) == "string" then
-				state = CharacterStateConst[state]
-			end
-
-			if state then
-				self.dynamicRPCStateMap[state] = (self.dynamicRPCStateMap[state] or 0) - 1
-
-				if self.dynamicRPCStateMap[state] <= 0 then
-					self.dynamicRPCStateMap[state] = nil
-				end
-			end
-		end
-	end
-end
-
 function ClientAbilityComponent:EVENT_OnCharacterStateChange(oldState, newState)
-	if Utils.checkIsAuthorityMaster(self) then
-		local rpcCharacterState = CharacterStateConst.getRPCState(self, newState) or CharacterStateConst.IDLE
-
-		if rpcCharacterState ~= self.rpcCharacterState then
-			self:serverMsgNoGC("RPC_CS_CharacterStateChange", rpcCharacterState)
-
-			self.rpcCharacterState = rpcCharacterState
-		end
-	end
-
 	self.considerAsBurrowST = nil
 
 	self:handleSpecialCharacterStateEvents(oldState, newState)
@@ -5117,7 +5326,9 @@ function ClientAbilityComponent:onThornsCollision(normal, isSpike, impulseId, so
 			normal = Quaternion.MulVec3(self:getRotation(), Vector3.constBack)
 		end
 
-		if not self:checkStatus(conflictType) then
+		local exclude = self.fallenEggMode and RobEggConst.FALLEN_EGG_EXCLUDE_STATES or nil
+
+		if not self:checkStatus(conflictType, nil, exclude) then
 			return
 		end
 
@@ -5614,7 +5825,7 @@ function ClientAbilityComponent:doUpdateBuffStates(buffStates)
 		if not buff then
 			CombatLogger.error("doUpdateBuffStates, buff not found, instanceId = ", buffState.instanceId)
 		else
-			local delay = buffState.nextTickTime - self:getGameTime()
+			local delay = buffState.nextTickTime - buff:getBuffTime()
 
 			delay = math.max(0, delay)
 
@@ -5632,25 +5843,10 @@ function ClientAbilityComponent:EVENT_LoseControlled()
 		self.actorTimeline:stopAll()
 	end
 
+	self:clearRazerDurationSkills()
 	self.skillStateMgr:switchState(AbilityConst.SKILL_STATE_NONE)
 	self:stopForceDisplacement()
 	self:cancelAbilityIndicator()
-end
-
-function ClientAbilityComponent:addBuffEvent(buffTemplateId)
-	local buffTemplate = pg.global.abilityMgr:getBuffTemplate(buffTemplateId)
-
-	if buffTemplate then
-		self:addDynamicRPCState(buffTemplate.parentDynamicRPCStates, buffTemplate.dynamicRPCStates)
-	end
-end
-
-function ClientAbilityComponent:removeBuffEvent(buffTemplateId)
-	local buffTemplate = pg.global.abilityMgr:getBuffTemplate(buffTemplateId)
-
-	if buffTemplate then
-		self:removeDynamicRPCState(buffTemplate.parentDynamicRPCStates, buffTemplate.dynamicRPCStates)
-	end
 end
 
 function ClientAbilityComponent:RPC_SC_UpdateBuffInheritStates(buffStates)
@@ -5676,7 +5872,7 @@ function ClientAbilityComponent:RPC_SC_BuffStartThink(instanceId, tickInterval, 
 		return
 	end
 
-	local delay = nextTickTime - self:getGameTime()
+	local delay = nextTickTime - buff:getBuffTime()
 
 	buff:startThink(delay, tickInterval)
 end
@@ -6063,9 +6259,9 @@ function ClientAbilityComponent:setAbilityIndicatorMobileAxis(x, y, len)
 
 	if not axis then
 		axis = {
+			len = 0,
 			y = 0,
 			x = 0,
-			len = 0,
 			active = false,
 			aimPos = Vector3.zero
 		}
@@ -6368,6 +6564,8 @@ function ClientAbilityComponent:showAbilityIndicatorSelPos(abilityId, selectPosT
 end
 
 function ClientAbilityComponent:hideAbilityIndicatorSelPos(needCastAbility, clearData)
+	local result, reason
+
 	if self.abilityIndicatorSelPosData and self.abilityIndicatorSelPosData.valid ~= false then
 		if self.abilityIndicatorSelPosData.effectId then
 			self:stopEffectById(self.abilityIndicatorSelPosData.effectId)
@@ -6392,7 +6590,8 @@ function ClientAbilityComponent:hideAbilityIndicatorSelPos(needCastAbility, clea
 			self:addTimer(0.1, function()
 				self:disableMotion(ClientConst.DISABLE_MOTION_KEY.ABILITY_INDICATOR, false)
 			end)
-			self:clientCastAbilityOnPosRot(self.abilityIndicatorSelPosData.abilityId, self.abilityIndicatorSelPosData.lastValidPos, self:getRotation())
+
+			result, reason = self:clientCastAbilityOnPosRot(self.abilityIndicatorSelPosData.abilityId, self.abilityIndicatorSelPosData.lastValidPos, self:getRotation())
 		end
 
 		if not pg.global.ui:runPlatformByMobile() then
@@ -6413,6 +6612,8 @@ function ClientAbilityComponent:hideAbilityIndicatorSelPos(needCastAbility, clea
 			end
 		end
 	end
+
+	return result, reason
 end
 
 function ClientAbilityComponent:showAbilityIndicatorAim(abilityId, aimData)
@@ -6458,6 +6659,8 @@ function ClientAbilityComponent:showAbilityIndicatorAim(abilityId, aimData)
 end
 
 function ClientAbilityComponent:hideAbilityIndicatorAim(needCastAbility, clearData)
+	local result, reason
+
 	if self.abilityIndicatorAimData and self.abilityIndicatorAimData.valid ~= false then
 		pg.global.ui.hudV2:setIsInAim(false, self.abilityIndicatorAimData.abilityId)
 
@@ -6472,7 +6675,7 @@ function ClientAbilityComponent:hideAbilityIndicatorAim(needCastAbility, clearDa
 		facade:sendMsgToUI(MessageName.LEAVE_SKILL_AIM)
 
 		if needCastAbility then
-			self:clientCastAbilityNoTarget(self.abilityIndicatorAimData.abilityId)
+			result, reason = self:clientCastAbilityNoTarget(self.abilityIndicatorAimData.abilityId)
 		end
 
 		if clearData ~= false then
@@ -6489,6 +6692,8 @@ function ClientAbilityComponent:hideAbilityIndicatorAim(needCastAbility, clearDa
 			end
 		end
 	end
+
+	return result, reason
 end
 
 function ClientAbilityComponent:showAbilityIndicatorAimWalk(abilityId, aimWalkData)
@@ -6595,6 +6800,8 @@ function ClientAbilityComponent:showAbilityIndicatorAimWalk(abilityId, aimWalkDa
 end
 
 function ClientAbilityComponent:hideAbilityIndicatorAimWalk(needCastAbility, clearData)
+	local result, reason
+
 	if self.abilityIndicatorAimWalkData and self.abilityIndicatorAimWalkData.valid ~= false then
 		if self.abilityIndicatorAimWalkData.effectId then
 			self:stopEffectById(self.abilityIndicatorAimWalkData.effectId)
@@ -6607,7 +6814,7 @@ function ClientAbilityComponent:hideAbilityIndicatorAimWalk(needCastAbility, cle
 				self:forceSetRot(self.abilityIndicatorAimWalkData.mobileRotation)
 			end
 
-			self:clientCastAbilityNoTarget(self.abilityIndicatorAimWalkData.abilityId)
+			result, reason = self:clientCastAbilityNoTarget(self.abilityIndicatorAimWalkData.abilityId)
 		end
 
 		pg.global.ui.hudV2:setIsInAim(false)
@@ -6628,14 +6835,16 @@ function ClientAbilityComponent:hideAbilityIndicatorAimWalk(needCastAbility, cle
 
 		self.eModel.AlwaysLookScreenCenter = false
 	end
+
+	return result, reason
 end
 
-function ClientAbilityComponent:switchSkill(from, to, endTime)
+function ClientAbilityComponent:switchSkill(from, to, endTime, useBuffClock)
 	if self == pg.pawn and self.switchSkillData[from] and self.switchSkillData[from] ~= to then
 		ClientAbilityUtils.checkHideAbilityIndicator(self.switchSkillData[from])
 	end
 
-	AbilityComponent.switchSkill(self, from, to, endTime)
+	AbilityComponent.switchSkill(self, from, to, endTime, useBuffClock)
 end
 
 function ClientAbilityComponent:RPC_SC_ShowEpNumber(value)
@@ -6656,8 +6865,31 @@ function ClientAbilityComponent:RPC_SC_ShowPetHealEffect(petId)
 	facade:SendMessageCommand(MessageName.PET_SHOW_HEAL_EFFECT, petId)
 end
 
-function ClientAbilityComponent:RPC_SC_OnPawnMovedDistanceReachThreshold()
-	self.subject:notify(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
+function ClientAbilityComponent:RPC_SC_OnPawnMovedDistanceReachThreshold(onlyConsiderXZ, threshold)
+	local eventDataMap = self:getEntityCacheVal(AbilityConst.COMBAT_EVENT_ON_PAWN_MOVED_DISTANCE_REACH_THRESHOLD)
+
+	if not eventDataMap then
+		return
+	end
+
+	local distanceModeEventDataMap = eventDataMap[threshold]
+
+	if not distanceModeEventDataMap then
+		return
+	end
+
+	local distanceMode = onlyConsiderXZ and AbilityConst.PAWN_MOVED_DISTANCE_MODE_XZ or AbilityConst.PAWN_MOVED_DISTANCE_MODE_XYZ
+	local eventData = distanceModeEventDataMap[distanceMode]
+
+	if not eventData then
+		return
+	end
+
+	if not self.subject:isEventListening(eventData.eventName) then
+		return
+	end
+
+	self.subject:notify(eventData.eventName)
 end
 
 function ClientAbilityComponent:RPC_SC_SyncEnableAbilityCheck(value)
@@ -6820,6 +7052,10 @@ function ClientAbilityComponent:onShieldDataRemove(index, shieldData)
 	end
 end
 
+function ClientAbilityComponent:RPC_SC_StopBurrow()
+	self:stopBurrow(true)
+end
+
 function ClientAbilityComponent:RPC_SC_StopBurrowByHit()
 	self:stopBurrowByHit()
 end
@@ -6828,6 +7064,8 @@ function ClientAbilityComponent:RPC_SC_OnBuffRefresh(instanceId)
 	local buff = self.actorBuff.buffMap[instanceId]
 
 	if buff then
+		buff.descCalcValues = ClientAbilityUtils.captureBuffDescValues(buff)
+
 		buff:refresh()
 	end
 end
@@ -7172,85 +7410,6 @@ function ClientAbilityComponent:csRequireHasBuff(buffId)
 	return self.actorBuff ~= nil and self.actorBuff:findOneBuffByTemplateId(buffId) ~= nil
 end
 
-function ClientAbilityComponent:tryFastForwardInterruptedTimeline(event)
-	if not self.serverMsgNoGC then
-		return false
-	end
-
-	if self.interruptFastForwardRequestContextId then
-		local timeline = self.actorTimeline and self.actorTimeline.baseTimeline
-		local combatContext = timeline and timeline.combatContext
-
-		if combatContext and combatContext.id == self.interruptFastForwardRequestContextId then
-			return true
-		end
-
-		if not combatContext and self.interruptFastForwardRequestFrame == Time.unityFrameCount then
-			return true
-		end
-
-		self.interruptFastForwardRequestContextId = nil
-		self.interruptFastForwardRequestFrame = nil
-	end
-
-	local combatContext, clientTimelineTime = self:getInterruptFastForwardTarget(event)
-
-	if not combatContext then
-		return false
-	end
-
-	self.interruptFastForwardRequestContextId = combatContext.id
-	self.interruptFastForwardRequestFrame = Time.unityFrameCount
-
-	self:serverMsgNoGC("RPC_CS_InterruptCombatActionTimeline", combatContext.id, combatContext.timelineId, clientTimelineTime, event or "", ClientAbilityConst.HIT_CANCEL_ABILITY_CTS[event] or false)
-
-	return true
-end
-
-function ClientAbilityComponent:getInterruptFastForwardTarget(event)
-	if not self.actorTimeline or self.authority ~= Const.AUTHORITY_MASTER then
-		return nil
-	end
-
-	local timeline = self.actorTimeline.baseTimeline
-
-	if not timeline or not timeline.isPlaying or timeline.isPermanent or timeline.loop then
-		return nil
-	end
-
-	if not timeline.timelineParams or timeline.timelineParams.timelineKind ~= AbilityConst.TIMELINE_COMBAT then
-		return nil
-	end
-
-	local combatContext = timeline.combatContext
-	local abilityTemplate = combatContext and combatContext:getAbilityTemplate()
-	local cutSceneDuration = abilityTemplate and abilityTemplate.cutSceneDuration
-	local clientTimelineTime = timeline.curTimeStep or 0
-	local playRate = timeline.playRate or 1
-
-	if not combatContext or playRate <= 0 then
-		return nil
-	end
-
-	local maxWallClockError = AbilityConst.MAX_DELAY_TIME * 0.5
-
-	if type(cutSceneDuration) == "number" and cutSceneDuration > 0 and cutSceneDuration <= clientTimelineTime and maxWallClockError >= (clientTimelineTime - cutSceneDuration) / playRate then
-		return combatContext, clientTimelineTime
-	end
-
-	if event ~= ConflictTypes.CT_DASH then
-		return nil
-	end
-
-	local remainTime = timeline:getRemainingTime()
-
-	if type(remainTime) ~= "number" or remainTime < 0 or maxWallClockError < remainTime / playRate then
-		return nil
-	end
-
-	return combatContext, clientTimelineTime
-end
-
 function ClientAbilityComponent:sendRazerEventOnHit(timelineId)
 	local event
 
@@ -7308,6 +7467,38 @@ function ClientAbilityComponent:sendRazerEventOnStateChange(oldState, newState)
 	elseif CharacterStateConst.isFirstEnterState(newState, oldState, CharacterStateConst.SURF) then
 		RazerWyvrnUtils.triggerEvent(RazerWyvrnUtils.EventType.Surf_Off)
 	end
+end
+
+function ClientAbilityComponent:getStopCombatActionTimelineParams(combatContext)
+	local timeline
+
+	if combatContext then
+		timeline = self:getClientTimelineByContext(combatContext)
+	else
+		timeline = self.actorTimeline and self.actorTimeline.baseTimeline
+	end
+
+	local timelineContext = timeline and timeline.isPlaying and timeline.timelineParams and timeline.timelineParams.timelineKind == AbilityConst.TIMELINE_COMBAT and timeline.combatContext
+
+	if not timelineContext then
+		return 0, 0, 0
+	end
+
+	return timelineContext.id or 0, timeline.timelineId or 0, timeline.curTimeStep or 0
+end
+
+function ClientAbilityComponent:getClientTimelineByContext(combatContext)
+	if not combatContext or combatContext.ctxType ~= AbilityConst.COMBAT_CONTEXT_TYPE_TIMELINE or not self.actorTimeline then
+		return nil
+	end
+
+	local timeline = self.actorTimeline:getTimelineInstance(combatContext.timelineId)
+
+	if timeline and timeline.combatContext and timeline.combatContext.id == combatContext.id then
+		return timeline
+	end
+
+	return nil
 end
 
 return ClientAbilityComponent

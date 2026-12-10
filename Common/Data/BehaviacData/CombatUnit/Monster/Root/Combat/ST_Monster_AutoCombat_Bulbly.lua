@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Bulbly.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Bulbly.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Bulbly = {
 	behavior = {
 		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Bulbly",
 		agenttype = "PuppetAgent",
 		version = 17,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Bulbly",
 		properties = {},
 		pars = {
 			{
-				name = "disToTgtForSkillMon",
-				const = 0,
+				value = "0",
 				type = "float",
-				value = "0"
+				name = "disToTgtForSkillMon",
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_Bulbly = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "DecoratorLoop",
+						id = "3",
 						properties = {
 							{
 								Count = {
@@ -71,22 +71,22 @@ local ST_Monster_AutoCombat_Bulbly = {
 						children = {
 							{
 								node = {
-									id = "116",
 									class = "Sequence",
+									id = "116",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Sequence",
+												id = "4",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "191",
 															class = "Action",
+															id = "191",
 															properties = {
 																{
 																	Method = {

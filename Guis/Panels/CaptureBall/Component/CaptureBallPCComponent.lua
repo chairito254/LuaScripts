@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\CaptureBallPCComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CaptureBall\\Component\\CaptureBallPCComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -7,7 +7,7 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local ClientUtils = require("Utils.ClientUtils")
 local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local CatchRoguePhaseData = require("Data.catch_rogue_phase_data")
 local Utils = require("Common.Utils.Utils")
@@ -42,7 +42,6 @@ function CaptureBallPCComponent:findObjects()
 
 	self.listBtnUList = objectReference:GetRefValue("listBtnUList")
 	self.ballBarObjectReference = objectReference:GetRefValue("ballBarObjectReference")
-	self.ballPanelUWidget = objectReference:GetRefValue("ballPanelUWidget")
 	self.panelSkillUWidget = objectReference:GetRefValue("panelSkillUWidget")
 	self.btnCloseUButton = objectReference:GetRefValue("btnCloseUButton")
 	self.btnCatchUButton = objectReference:GetRefValue("btnCatchUButton")
@@ -711,7 +710,6 @@ end
 function CaptureBallPCComponent:onThrowItemMode(isThrow)
 	self._isThrowItemMode = isThrow
 
-	LuaUIUtils.setUIViewVisible(self.ballPanelUWidget.transform, not isThrow)
 	self:_refreshBallPanelVisible(self.ctrl:getBarViewState())
 
 	if self.focusBtn then

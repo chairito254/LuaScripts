@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeBookDataUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\HomeBookDataUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local FirstTabData = require("Data.home_handbook_category_lv1_data")
@@ -23,6 +23,7 @@ local Utils = require("Common.Utils.Utils")
 local Time = require("Core.Common.Time")
 local HomeBookDataUtils = {}
 
+HomeBookDataUtils.SEASON_CATEGORY_ID = 3
 HomeBookDataUtils._indexes = nil
 HomeBookDataUtils._indexServerArea = nil
 
@@ -78,6 +79,26 @@ function HomeBookDataUtils.getSeedCommodityConfig(itemId)
 			return commodity
 		end
 	end
+end
+
+function HomeBookDataUtils.isEntryBlacklisted(id, sourceType)
+	if sourceType == "furniture" or sourceType == "compose" then
+		local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
+
+		if sourceType == "furniture" then
+			return ClientHomelandUtils.isFurnitureBlacklisted(id)
+		end
+
+		local config = ComposeFurnitureData[id]
+
+		for _, furnitureId in ipairs(config and config.furnitures or EMPTY_TABLE) do
+			if ClientHomelandUtils.isFurnitureBlacklisted(furnitureId) then
+				return true
+			end
+		end
+	end
+
+	return false
 end
 
 function HomeBookDataUtils.isEntryReleased(id, sourceType)
@@ -725,8 +746,9 @@ function HomeBookDataUtils.getNewCollectedEntries(oldScore, newScore)
 
 	for _, candidate in ipairs(selected) do
 		local data = HomeBookDataUtils.getEntryDisplayData(candidate.id)
+		local entry = HomeBookDataUtils.getEntity(candidate.id)
 
-		if data then
+		if data and not HomeBookDataUtils.isEntryBlacklisted(candidate.id, entry.sourceType) then
 			result[#result + 1] = data
 		end
 	end

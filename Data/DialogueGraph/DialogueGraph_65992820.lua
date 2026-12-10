@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65992820.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_65992820.lua
 
 return {
+	schema = 1,
 	startNodeId = 1,
 	dialogueId = 65992820,
-	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -75,9 +75,8 @@ return {
 				}
 			},
 			fields = {
-				setPosition = true,
-				reset = false,
-				setRotation = true
+				setRotation = true,
+				setPosition = true
 			},
 			flowIn = {
 				In = 0
@@ -114,28 +113,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
 							inTangent = 0,
-							value = 0,
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
-							time = 0
+							weightedMode = 0,
+							time = 0,
+							outWeight = 0,
+							value = 0,
+							outTangent = 1
 						},
 						{
 							inTangent = 1,
-							value = 1,
-							weightedMode = 0,
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							time = 1
+							weightedMode = 0,
+							time = 1,
+							outWeight = 0,
+							value = 1,
+							outTangent = 0
 						}
 					}
 				}
@@ -209,9 +207,6 @@ return {
 					portId = "BoneTransform"
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			}
@@ -264,8 +259,8 @@ return {
 		{
 			kind = 1,
 			inputs = {
-				lookAtIdVInput = 500032,
 				dialogueIdVInput = 26020202,
+				lookAtIdVInput = 500032,
 				dialogsetCameraMovementAxisVInput = {
 					0,
 					1,
@@ -279,16 +274,20 @@ return {
 				}
 			},
 			fields = {
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = -1,
 				matchAudioDuration = true,
 				duration = 3,
 				disableCamera = false,
 				chatType = 1,
-				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
-				npcId = -1
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -303,8 +302,8 @@ return {
 				}
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 5
+				duration = 5,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -353,10 +352,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				fovBlendFuncVInput = "EaseOut",
-				blendToFovVInput = 35,
 				maxLockTimeVInput = 2.5,
 				fovBlendTimeVInput = 1,
+				fovBlendFuncVInput = "EaseOut",
+				blendToFovVInput = 35,
 				shoulderVInput = {
 					0.4,
 					0,
@@ -433,8 +432,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				staticIdVInput = 65966501,
-				boneNameVInput = "Bip001 Head"
+				boneNameVInput = "Bip001 Head",
+				staticIdVInput = 65966501
 			},
 			fields = {
 				entityType = 2

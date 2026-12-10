@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBook\\HomeBookView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -18,6 +18,10 @@ function HomeBookView:findObjects()
 	self.txtRatingUSDFText = objectReference:GetRefValue("txtRatingUSDFText")
 	self.tMPUSDFText = objectReference:GetRefValue("tMPUSDFText")
 	self.iconRewardUImage = objectReference:GetRefValue("iconRewardUImage")
+	self.seasonIconUImage = objectReference:GetRefValue("seasonIconUImage")
+	self.seasonRightUImage = objectReference:GetRefValue("seasonRightUImage")
+	self.seasonLeft1UImage = objectReference:GetRefValue("seasonLeft1UImage")
+	self.seasonLeft2UImage = objectReference:GetRefValue("seasonLeft2UImage")
 	self.items = {
 		self.btnHomeProductUButton,
 		self.btnHomeBuildUButton,

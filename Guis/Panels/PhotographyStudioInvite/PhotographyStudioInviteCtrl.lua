@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioInvite\\PhotographyStudioInviteCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioInvite\\PhotographyStudioInviteCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -281,6 +281,7 @@ function PhotographyStudioInviteCtrl:renderPlayerItem(button, data)
 	local signature = playerInfo and playerInfo.showSignature or ""
 
 	signature = PlatformNameMaskService:getVisibleProfileSignature(playerUid, playerInfo, signature)
+	signature = ClientTextUtils.removeRichText(signature)
 
 	ClientTextUtils.setText(signatureUSDFText, string.isNilOrEmpty(signature) and pg.getGameString("NO_PLAYER_SIGNATURE") or signature)
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformChatFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformChatFilterService.lua
 
 local PlatformCommunicationService = require("SDK.Platform.PlatformCommunicationService")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
@@ -8,10 +8,10 @@ local TimerManager = require("Core.Timer.TimerManager")
 local PlatformChatFilterService = {}
 
 PlatformChatFilterService.Decision = {
-	Block = "block",
 	Pending = "pending",
-	Allow = "allow",
-	Unknown = "unknown"
+	Block = "block",
+	Unknown = "unknown",
+	Allow = "allow"
 }
 PlatformChatFilterService.REASON_PLATFORM_BLOCK_LIST = "platform_block_list"
 PlatformChatFilterService.REASON_PLATFORM_BLOCK_LIST_PENDING = "platform_block_list_pending"

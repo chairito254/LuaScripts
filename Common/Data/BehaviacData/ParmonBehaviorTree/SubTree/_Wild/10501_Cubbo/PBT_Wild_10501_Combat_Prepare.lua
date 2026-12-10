@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Combat_Prepare.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Combat_Prepare.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10501_Combat_Prepare = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/PBT_Wild_10501_Combat_Prepare",
+		useForRoute = false,
 		version = 20,
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				const = 0,
 				type = "int",
-				name = "tSensorTgtId"
+				name = "tSensorTgtId",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

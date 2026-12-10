@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsCalcination\\GrabEggsCalcinationModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggsCalcinationModel")
 local Class = require("Core.Framework.Class")
@@ -177,10 +177,10 @@ function GrabEggsCalcinationModel:calcRatingInfo(item)
 	if not antiqueData then
 		return {
 			progress = 0,
-			valueRate = 1,
-			score = 0,
-			levelName = "",
 			finalValue = 0,
+			score = 0,
+			valueRate = 1,
+			levelName = "",
 			level = ItemConst.AntiqueLevel.INIT
 		}
 	end

@@ -1,56 +1,56 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10028.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Egg_10028.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Egg_10028 = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10028",
+		version = 88,
 		useForRoute = false,
 		agenttype = "PuppetAgent",
-		version = 88,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Egg_10028",
 		properties = {},
 		pars = {
 			{
+				value = "0",
+				const = 0,
 				name = "CurrentDistToTarget",
-				value = "0",
-				type = "float",
-				const = 0
+				type = "float"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "CurrentBoxDistToTarget",
-				value = "0",
-				type = "float",
-				const = 0
+				type = "float"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "goBackDist",
-				value = "0",
-				type = "float",
-				const = 0
+				type = "float"
 			},
 			{
+				value = "0",
+				const = 0,
 				name = "skillStopDist",
-				value = "0",
-				type = "float",
-				const = 0
+				type = "float"
 			},
 			{
+				value = "100",
+				const = 100,
 				name = "tWeight_Group_SideWalk",
-				value = "100",
-				type = "int",
-				const = 100
+				type = "int"
 			},
 			{
+				value = "100",
+				const = 100,
 				name = "tWeight_Group_Wait",
-				value = "100",
-				type = "int",
-				const = 100
+				type = "int"
 			},
 			{
-				name = "tWeight_Group_Angry",
 				value = "100",
-				type = "int",
-				const = 100
+				const = 100,
+				name = "tWeight_Group_Angry",
+				type = "int"
 			}
 		},
 		attachments = {},

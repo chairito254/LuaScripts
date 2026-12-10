@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\CameraThrowContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\CameraThrowContext.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -281,6 +281,12 @@ function CameraThrowContext:_onStuckGuard()
 
 	if pg.logError() then
 		logger:error("@capture CameraThrowContext stuck in T state, force recover. itemId=%s", self.itemId)
+	end
+
+	if self._fastThrowPresentationFinished and self._isCurrentThrowFired then
+		self:exitCatchMode()
+
+		return
 	end
 
 	self.fsm:clear()

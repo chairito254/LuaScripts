@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\CameraInputProcessor.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\Processor\\CameraInputProcessor.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -8,6 +8,10 @@ local Class = require("Core.Framework.Class")
 local BaseInputProcessor = require("GameApp.Input.Processor.BaseInputProcessor")
 local Time = require("Core.Common.Time")
 local CameraInputProcessor = Class.LightClass("CameraInputProcessor", BaseInputProcessor)
+
+CameraInputProcessor.MACOS_ALT_RELEASE_DEBOUNCE_SECONDS = 0.12
+CameraInputProcessor.MACOS_ALT_STATE_POLL_SECONDS = 0.03
+CameraInputProcessor.IS_OSX_PLAYER = CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.OSXPlayer
 
 function CameraInputProcessor:onInit()
 	BaseInputProcessor.onInit(self)
@@ -34,6 +38,8 @@ function CameraInputProcessor:onCursorModeChange()
 end
 
 function CameraInputProcessor:onInputEnable(enable)
+	self:stopShowCursorRelockTimer()
+
 	if enable then
 		if pg.game.input:isCursorNormalMode() then
 			pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, false)
@@ -53,48 +59,44 @@ function CameraInputProcessor:getEnableGyro()
 	return pg.game.input:checkEnableViewControlGyro()
 end
 
-function CameraInputProcessor:handleCameraZoomAction(inputInfo)
-	if inputInfo.phase == "Performed" then
-		local _, deltaZoom = inputInfo:GetValueVec2Ex()
-
-		if not pg.game.input:cameraZoomValidCondition(inputInfo) then
+function CameraInputProcessor:handleCameraZoomAction(inputInfo, phaseId, x, deltaZoom)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
+		if not pg.game.input:cameraZoomValidCondition(deltaZoom) then
 			return
 		end
 
 		pg.global.inputMgr:SetZoom(deltaZoom)
 		pg.game.input:handleZoom(deltaZoom, HotkeyConst.ZoomContext.Input)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		pg.global.inputMgr:SetZoom(0)
 	end
 end
 
-function CameraInputProcessor:handleViewAxisAction(inputInfo)
+function CameraInputProcessor:handleViewAxisAction(inputInfo, phaseId, x, y)
 	if pg.global.ui:runPlatformByMobile() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if not self:getEnableViewCtrl() then
 			self:setViewAxis(0, 0)
 
 			return
 		end
 
-		local vec = inputInfo.valueVec2
-
-		if vec.x ~= 0 or vec.y ~= 0 then
+		if x ~= 0 or y ~= 0 then
 			local camera = pg.game.camera
 			local playerCameraMode = camera and camera.playerCameraMode
 
 			if playerCameraMode then
-				playerCameraMode:onMouseViewInput(vec)
+				playerCameraMode:onMouseViewInput(x, y)
 			end
 		end
 
 		if Time.unscaledDeltaTime > 0 then
 			Vector3.enableCreateFromCache()
 
-			local lookX, lookY = pg.game.input:applyLookInversion(vec.x, vec.y)
+			local lookX, lookY = pg.game.input:applyLookInversion(x, y)
 			local mouseX = 30 * lookX / (Screen.height * Time.unscaledDeltaTime)
 			local mouseY = 30 * lookY / (Screen.height * Time.unscaledDeltaTime)
 
@@ -103,24 +105,22 @@ function CameraInputProcessor:handleViewAxisAction(inputInfo)
 		else
 			self:setViewAxis(0, 0)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self:setViewAxis(0, 0)
 	end
 end
 
-function CameraInputProcessor:handleViewAxisGamepadAction(inputInfo)
+function CameraInputProcessor:handleViewAxisGamepadAction(inputInfo, phaseId, x, y)
 	if pg.game.input:isUsingGamepad() and pg.global.ui.photo.isLeftShoulderPressed then
 		return true
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if not self:getEnableViewCtrl() then
 			self:setViewAxis(0, 0)
 
 			return
 		end
-
-		local x, y = inputInfo:GetValueVec2Ex()
 
 		if x ~= 0 or y ~= 0 then
 			local camera = pg.game.camera
@@ -136,19 +136,18 @@ function CameraInputProcessor:handleViewAxisGamepadAction(inputInfo)
 		local axisY = 67.5 * lookY
 
 		self:setViewAxis(axisX, axisY)
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self:setViewAxis(0, 0)
 	end
 end
 
-function CameraInputProcessor:handleDialogueViewAxisAction(inputInfo)
+function CameraInputProcessor:handleDialogueViewAxisAction(inputInfo, phaseId, x, y)
 	if pg.global.ui.uiMgr:CheckIsMobileInteract() then
 		return
 	end
 
-	if inputInfo.phase == "Performed" then
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if Time.unscaledDeltaTime > 0 then
-			local x, y = inputInfo:GetValueVec2Ex()
 			local lookX, lookY = pg.game.input:applyLookInversion(x, y)
 			local mouseX = 15 * lookX / (Screen.height * Time.unscaledDeltaTime)
 			local mouseY = 15 * lookY / (Screen.height * Time.unscaledDeltaTime)
@@ -169,7 +168,7 @@ function CameraInputProcessor:handleDialogueViewAxisAction(inputInfo)
 		else
 			self:setViewAxis(0, 0)
 		end
-	elseif inputInfo.phase == "Canceled" then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled then
 		self:setViewAxis(0, 0)
 	end
 end
@@ -264,22 +263,71 @@ function CameraInputProcessor:updateViewAxis()
 	self:applyViewAxis(viewAxisX, viewAxisY)
 end
 
-function CameraInputProcessor:handleEnableViewCtrlAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function CameraInputProcessor:handleEnableViewCtrlAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.input:isCursorNormalMode() then
 			pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, true)
 		end
-	elseif inputInfo.phase == "Canceled" and pg.game.input:isCursorNormalMode() then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled and pg.game.input:isCursorNormalMode() then
 		pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, false)
 	end
 end
 
-function CameraInputProcessor:handleShowCursorAction(inputInfo)
-	if inputInfo.phase == "Performed" then
+function CameraInputProcessor:stopShowCursorRelockTimer()
+	if self.showCursorRelockTimer then
+		pg.game.input:killTimer(self.showCursorRelockTimer)
+
+		self.showCursorRelockTimer = nil
+	end
+
+	self.showCursorLastPressedTime = nil
+end
+
+function CameraInputProcessor:isPhysicalAltPressed()
+	local keyboard = CS.UnityEngine.InputSystem.Keyboard.current
+
+	return keyboard ~= nil and (keyboard.leftAltKey.isPressed or keyboard.rightAltKey.isPressed)
+end
+
+function CameraInputProcessor:startMacOSShowCursorRelockTimer()
+	self.showCursorLastPressedTime = CS.UnityEngine.Time.realtimeSinceStartup
+
+	if self.showCursorRelockTimer then
+		return
+	end
+
+	self.showCursorRelockTimer = pg.game.input:startTimer(function()
+		if not self.isEnabled or not pg.game.input:isCursorActMode() then
+			self:stopShowCursorRelockTimer()
+
+			return
+		end
+
+		local now = CS.UnityEngine.Time.realtimeSinceStartup
+
+		if self:isPhysicalAltPressed() then
+			self.showCursorLastPressedTime = now
+
+			return
+		end
+
+		if now - self.showCursorLastPressedTime >= CameraInputProcessor.MACOS_ALT_RELEASE_DEBOUNCE_SECONDS then
+			self:stopShowCursorRelockTimer()
+			pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, true)
+		end
+	end, CameraInputProcessor.MACOS_ALT_STATE_POLL_SECONDS, true)
+end
+
+function CameraInputProcessor:handleShowCursorAction(inputInfo, phaseId)
+	if phaseId == HotkeyConst.INPUT_PHASE_ID.Performed then
 		if pg.game.input:isCursorActMode() then
 			pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, false)
+
+			if CameraInputProcessor.IS_OSX_PLAYER then
+				self:startMacOSShowCursorRelockTimer()
+			end
 		end
-	elseif inputInfo.phase == "Canceled" and pg.game.input:isCursorActMode() then
+	elseif phaseId == HotkeyConst.INPUT_PHASE_ID.Canceled and pg.game.input:isCursorActMode() and (not CameraInputProcessor.IS_OSX_PLAYER or not self.showCursorRelockTimer) then
 		pg.game.input:setLockCursor(ClientConst.LockCursorKey.Camera, true)
 	end
 end

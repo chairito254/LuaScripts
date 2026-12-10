@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\PetObtainItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\CTipArea\\PetObtainItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -346,6 +346,7 @@ end
 
 function PetObtainItem:_openPetManagement(data)
 	pg.global.ui:open(UIConst.UI_ID_PET_MANAGEMENT, {
+		enableQuickLinkFormation = true,
 		petId = data.id
 	})
 	self:recycleToast(data)

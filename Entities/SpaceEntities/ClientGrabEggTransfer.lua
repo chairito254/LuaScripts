@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientGrabEggTransfer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientGrabEggTransfer.lua
 
 local class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Bitset = require("Common.Bitset")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local ClientPawnEntity = require("Entities.ClientPawnEntity")

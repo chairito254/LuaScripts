@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AppearanceFacePresetUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AppearanceFacePresetUtils.lua
 
 local json = require("json")
 local AppearanceFacePresetUtils = {}
@@ -66,29 +66,29 @@ local MAKEUP_FIELDS = {
 	}
 }
 local VECTOR_FIELDS = {
+	euler = true,
 	scale = true,
-	position = true,
-	euler = true
+	position = true
 }
 local LEGACY_FIELDS = {
 	irisRotSpeed = "sliderIrisRotSpeed",
-	seqSpeed = "sliderSeqSpeed",
-	seqRotSpeed = "sliderSeqRotSpeed",
 	euler = "sliderEuler",
 	scale = "sliderScale",
 	position = "sliderPosition",
+	seqSpeed = "sliderSeqSpeed",
 	roughness = "sliderRoughness",
 	metallic = "sliderMetallic",
 	irisFocus = "sliderIrisFocus",
 	pupilZoom = "sliderPupilZoom",
-	irisSize = "sliderIrisSize"
+	irisSize = "sliderIrisSize",
+	seqRotSpeed = "sliderSeqRotSpeed"
 }
 local COLOR_FIELDS = {
-	color = true,
 	emissiveColor = true,
 	sclera = true,
 	iris = true,
-	emissive = true
+	emissive = true,
+	color = true
 }
 local FACE_MODEL_PARTS = {
 	true,

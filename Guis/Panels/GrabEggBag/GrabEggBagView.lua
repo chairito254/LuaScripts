@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\GrabEggBagView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggBagView")
 local Class = require("Core.Framework.Class")
@@ -17,13 +17,10 @@ function GrabEggBagView:findObjects()
 	self.rootUComponent = objectReference:GetRefValue("rootUComponent")
 	self.dragDeleteUButton = objectReference:GetRefValue("dragDeleteUButton")
 	self.dropAreaUButton = objectReference:GetRefValue("dropAreaUButton")
-	self.keyListUList = objectReference:GetRefValue("keyListUList")
-	self.consoleBarTransform = objectReference:GetRefValue("consoleBarTransform")
+	self.consoleBarUContainer = objectReference:GetRefValue("consoleBarUContainer")
+	self.consoleBarPCUContainer = objectReference:GetRefValue("consoleBarPCUContainer")
 	self.currencyUWidget = objectReference:GetRefValue("currencyUWidget")
-	self.gamePadVirtualBtn1UButton = objectReference:GetRefValue("gamePadVirtualBtn1UButton")
-	self.gamePadVirtualBtn2UButton = objectReference:GetRefValue("gamePadVirtualBtn2UButton")
-	self.gamePadVirtualBtn3UButton = objectReference:GetRefValue("gamePadVirtualBtn3UButton")
-	self.gamePadVirtualBtn4UButton = objectReference:GetRefValue("gamePadVirtualBtn4UButton")
+	self.gamepadButtonsUContainer = objectReference:GetRefValue("gamepadButtonsUContainer")
 	self.btnJumpUWidget = objectReference:GetRefValue("btnJumpUWidget")
 	self.jumpUButton = objectReference:GetRefValue("jumpUButton")
 end
@@ -34,6 +31,38 @@ end
 
 function GrabEggBagView:initView()
 	return
+end
+
+function GrabEggBagView:bindConsoleBarContent(content)
+	local objectReference = content.transform:GetComponent("ObjectReference")
+
+	self.consoleBar = objectReference:GetRefValue("consoleBar")
+end
+
+function GrabEggBagView:bindConsoleBarPCContent(content)
+	local objectReference = content.transform:GetComponent("ObjectReference")
+	local consoleBar = objectReference:GetRefValue("consoleBar")
+
+	consoleBar.enabled = false
+	self.keyListUList = objectReference:GetRefValue("keyUListRight")
+
+	local keyListSwitchTips = objectReference:GetRefValue("keyListSwitchTipsUList")
+
+	keyListSwitchTips.renderOpacity = 0
+	self.consoleBarTransform = content.transform
+end
+
+function GrabEggBagView:bindGamepadButtonsContent(content)
+	local objectReference = content.transform:GetComponent("ObjectReference")
+
+	self.gamePadVirtualBtn1UButton = objectReference:GetRefValue("gamePadVirtualBtn1UButton")
+	self.gamePadVirtualBtn2UButton = objectReference:GetRefValue("gamePadVirtualBtn2UButton")
+	self.gamePadVirtualBtn3UButton = objectReference:GetRefValue("gamePadVirtualBtn3UButton")
+	self.gamePadVirtualBtn4UButton = objectReference:GetRefValue("gamePadVirtualBtn4UButton")
+end
+
+function GrabEggBagView:setViewVisible(visible)
+	self.widget:SetActiveFastest(visible, true)
 end
 
 return GrabEggBagView

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\InteractGestureComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\InteractGestureComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -42,6 +42,7 @@ local MultiPetFollowPresentation = require("GameApp.Social.Component.MultiPetFol
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ActivityConst = require("Common.Const.ActivityConst")
 local PetProtoTypeData = require("Data.pet_prototype_data")
+local ClientHomelandUtils = require("Utils.ClientHomelandUtils")
 local InteractGestureComponent = Class.LiteClass("InteractGestureComponent")
 
 InteractGestureComponent.MULTI_PET_FOLLOW_DISTANCE = 0.65
@@ -75,14 +76,14 @@ InteractGestureComponent.InteractPlayType = {
 	Direct = 1
 }
 InteractGestureComponent.InteractionAnimationType = {
-	SimpleInteract = 2,
-	Single = 1,
-	None = 0,
-	LieOnLeg = 22,
 	Lie = 21,
 	MultiDanceSyncAnimation = 12,
 	MultiDance = 11,
-	HumanPetInteract = 3
+	HumanPetInteract = 3,
+	SimpleInteract = 2,
+	Single = 1,
+	None = 0,
+	LieOnLeg = 22
 }
 InteractGestureComponent.AppearanceObjectType = {
 	Pet = 1,
@@ -467,7 +468,7 @@ function InteractGestureComponent:getGestureDatas()
 				info[key] = value
 			end
 
-			if self:canShowGestureData(info) and appearanceActionVisibility[info.index] ~= false and (interactAction ~= Const.APPEARANCE_ACTION_TYPE.Appearance or appearanceActionIds[info.index] and self:isActionUnlocked(info)) then
+			if self:canShowGestureData(info) and appearanceActionVisibility[info.index] ~= false and (not info.homeTemplateId or ClientHomelandUtils.getFurnitureReleaseState(info.homeTemplateId).isReleased or self:isActionUnlocked(info)) and (interactAction ~= Const.APPEARANCE_ACTION_TYPE.Appearance or appearanceActionIds[info.index] and self:isActionUnlocked(info)) then
 				info.name = pg.getLocalizationText(info.name)
 				gestureGroup.actions[#gestureGroup.actions + 1] = info
 			end
@@ -1128,11 +1129,11 @@ function InteractGestureComponent:getInteractionSession(data, selfEntity, target
 	end
 
 	local animParams = {
-		selfPosX = 0,
-		selfYaw = 0,
-		selfPosZ = 0,
 		anchorLength = 0,
 		anchorWidth = 0,
+		selfYaw = 0,
+		selfPosZ = 0,
+		selfPosX = 0,
 		type = initialType
 	}
 
@@ -2249,7 +2250,7 @@ end
 function InteractGestureComponent:startInteraction(actionSound, session, includeSelf)
 	if includeSelf then
 		self:stopInteractionSound()
-		pg.me:stopAllAnimation()
+		pg.me:stopLayerAnimation(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
 		self:setCurrentInteractionSession(session)
 
 		local pos

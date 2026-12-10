@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientHomelandSeasonNpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientHomelandSeasonNpc.lua
 
 local Class = require("Core.Framework.Class")
 local ClientPuppet = require("Entities.SpaceEntities.ClientPuppet")
@@ -12,6 +12,8 @@ local TimeUtils = require("Common.Utils.TimeUtils")
 local ClientConst = require("Const.ClientConst")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
 local HomeSeasonBuffData = require("Data.home_season_buff_data")
+local LogSourceData = require("Data.log_source_data")
+local ItemConstSourceData = require("Data.item_const_source_data")
 local HomeSeasonConfigData = require("Data.home_season_config_data")
 local HomeSeasonModuleData = require("Data.home_season_module_data")
 local HomeSeasonPumpkinData = require("Data.home_season_pumpkin_data")
@@ -25,9 +27,17 @@ local HOME_SEASON_NPC_TYPE_CAMP_DAILY = 2
 local PUMPKIN_GIFT_MODULE = HomeSeasonModuleData[207]
 local PUMPKIN_STORY_FINAL_QUEST_ID = 6527022
 local ClientHomelandSeasonNpc = Class.Class("ClientHomelandSeasonNpc", ClientPuppet)
+local ClientHomeSeasonGiftComponent = require("Entities.SpaceEntities.HomelandComponent.ClientHomeSeasonGiftComponent")
+local ClientAnimatorComponent = require("Entities.SpaceEntities.CommonComponent.ClientAnimatorComponent")
+
+Class.AddComponents(ClientHomelandSeasonNpc, {
+	ClientAnimatorComponent,
+	ClientHomeSeasonGiftComponent
+})
 
 function ClientHomelandSeasonNpc:start()
-	local interactionId = self:getHomeSeasonNpcInteractionId() or InteractionConst.DEFAULT_INTERACTION_PROTOTYPE_ID
+	local rewardConfigValid, pointInteractionId = self:initCampRewardConfig()
+	local interactionId = pointInteractionId or self:getHomeSeasonNpcInteractionId() or InteractionConst.DEFAULT_INTERACTION_PROTOTYPE_ID
 	local interactConfig = InteractData[interactionId] or {}
 	local interactiveDist = interactConfig.interactiveDist or 2
 
@@ -43,7 +53,13 @@ function ClientHomelandSeasonNpc:start()
 				return self:canHomeSeasonNpcInteractive()
 			end,
 			interactFunc = function()
-				self:npcFuncInteract(InteractionConst.DEFAULT_INTERACTION_CUSTOM_ID, 1)
+				if not rewardConfigValid then
+					pg.global.showBubbleMessage(NoticeDef.ERROR_CONFIG_HAS_ERROR)
+				elseif self.giftConfig then
+					self:claimCampGift()
+				else
+					self:npcFuncInteract(InteractionConst.DEFAULT_INTERACTION_CUSTOM_ID, 1)
+				end
 			end
 		}
 	}
@@ -66,6 +82,7 @@ function ClientHomelandSeasonNpc:onEnterSpace()
 	ClientHomelandSeasonNpc.super.onEnterSpace(self)
 	self:refreshHomeSeasonNpcScale()
 	self:refreshCampSeasonUnlockVisible()
+	self:refreshCampGiftName()
 end
 
 function ClientHomelandSeasonNpc:refreshCampSeasonUnlockVisible()
@@ -101,8 +118,22 @@ function ClientHomelandSeasonNpc:getHomeSeasonNpcInteractionId()
 end
 
 function ClientHomelandSeasonNpc:canClaimHomeSeasonDailyCampReward()
-	local dayKey = tonumber(pg.me and pg.me.homeSeasonDailyCampRewardDayKey) or 0
-	local todayKey = TimeUtils.getServerDayBegin(Time.secondCache)
+	local player = pg.me
+	local now = Time.secondCache
+
+	if not HomeSeasonUtils.isSeasonAvailable(player, now) then
+		return false
+	end
+
+	local seasonId = player.homeSeasonId
+	local pointConfig = HomeSeasonPumpkinPosData[tonumber(self.staticId)]
+
+	if pointConfig and (pointConfig.seasonId ~= seasonId or pointConfig.stageId ~= HomeSeasonUtils.getCurrentStageId(seasonId, now)) then
+		return false
+	end
+
+	local dayKey = tonumber(player.homeSeasonDailyCampRewardDayKey) or 0
+	local todayKey = TimeUtils.getServerDayBegin(now)
 
 	return dayKey == 0 or dayKey ~= todayKey
 end
@@ -129,6 +160,10 @@ function ClientHomelandSeasonNpc:canHomeSeasonNpcInteractive()
 	end
 
 	return space:isSelfHomeland(pg.me)
+end
+
+function ClientHomelandSeasonNpc:getName()
+	return self:getCampGiftNameTextId() or ClientHomelandSeasonNpc.super.getName(self)
 end
 
 function ClientHomelandSeasonNpc:getInteractionListData()
@@ -171,7 +206,13 @@ function ClientHomelandSeasonNpc:playCampRewardDialogue(dialogueId, npcStaticId,
 		return
 	end
 
-	local entity = npcStaticId and me.space:getEntityByStaticId(npcStaticId)
+	local space = me.space
+
+	if space ~= self.space then
+		return
+	end
+
+	local entity = npcStaticId and space and space:getEntityByStaticId(npcStaticId)
 
 	pg.game.communication:startNpcDialog(dialogueId, entity and entity.id or globalId, {
 		delayAfterFullScreenPanel = 1,
@@ -221,6 +262,8 @@ function ClientHomelandSeasonNpc:playCampRewardDialogueAfterObtain(dialogueId, n
 		return
 	end
 
+	local sourceConfig = LogSourceData[ItemConstSourceData.ITEM_SOURCE_HOMESEASON_TASK_REWARD]
+	local showDelay = sourceConfig and sourceConfig.showDelay or 0
 	local elapsed = 0
 
 	self.obtainWatchTimer = self:addRepeatTimer(0.1, function()
@@ -241,7 +284,7 @@ function ClientHomelandSeasonNpc:playCampRewardDialogueAfterObtain(dialogueId, n
 
 		elapsed = elapsed + 1
 
-		if elapsed >= 15 then
+		if elapsed >= 15 + showDelay * 10 then
 			self:playCampRewardDialogue(dialogueId, npcStaticId, globalId, onFinish)
 		end
 	end)
@@ -414,7 +457,13 @@ end
 
 function ClientHomelandSeasonNpc:onModelRefreshed()
 	ClientHomelandSeasonNpc.super.onModelRefreshed(self)
+	self:refreshCampGiftModel()
 	self:refreshHomeSeasonNpcScale()
+end
+
+function ClientHomelandSeasonNpc:onSkeletonUnloaded()
+	self:clearCampGiftModel()
+	ClientHomelandSeasonNpc.super.onSkeletonUnloaded(self)
 end
 
 function ClientHomelandSeasonNpc:on_homeSeasonNpcPhase_changed(ov, nv)

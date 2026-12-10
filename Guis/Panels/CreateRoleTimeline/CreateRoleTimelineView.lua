@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreateRoleTimeline\\CreateRoleTimelineView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CreateRoleTimeline\\CreateRoleTimelineView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local CreateRoleTimelineView = Class.LightClass("CreateRoleTimelineView", UIView)
 
 function CreateRoleTimelineView:findObjects()
@@ -13,6 +14,8 @@ function CreateRoleTimelineView:findObjects()
 	self.textUSDFText = objectReference:GetRefValue("textUSDFText")
 	self.countDownUCountDown = objectReference:GetRefValue("countDownUCountDown")
 	self.leftDownTitleUSDFText = objectReference:GetRefValue("leftDownTitleUSDFText")
+	self.startPinchUButton = objectReference:GetRefValue("startPinchUButton")
+	self.skipPinchUButton = objectReference:GetRefValue("skipPinchUButton")
 end
 
 function CreateRoleTimelineView:registerObjects()
@@ -20,7 +23,10 @@ function CreateRoleTimelineView:registerObjects()
 end
 
 function CreateRoleTimelineView:initView()
-	return
+	local objectReference = self.skipPinchUButton:GetComponent("ObjectReference")
+	local txtNameUText = objectReference:GetRefValue("txtNameUText")
+
+	ClientTextUtils.setText(txtNameUText, pg.getGameString("LOGIN_START"))
 end
 
 return CreateRoleTimelineView

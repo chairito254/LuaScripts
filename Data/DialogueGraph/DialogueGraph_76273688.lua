@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76273688.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_76273688.lua
 
 return {
 	dialogueId = 76273688,
@@ -44,9 +44,6 @@ return {
 					modeType = 2,
 					blockCameraZoom = true,
 					toplogoComList = {
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
 						quest = true,
 						photo = true,
 						petFertility = true,
@@ -58,6 +55,9 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
+						teamSpeech = true,
+						actionState = true,
+						vlog = true,
 						alert = true
 					}
 				}

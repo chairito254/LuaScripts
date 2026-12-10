@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\Init.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Lib\\Init.lua
 
 if jit then
 	if UNITY_PS5 then
@@ -105,32 +105,118 @@ function cmd.handleMove(x, y, z)
 	pg.game.input:handleMoveEvent(x, y, z)
 end
 
+function cmd.ps5FlightMotionSettingEnabled()
+	return pg.game and pg.game.setting and pg.game.setting:getPS5FlightGyroEnabled() or false
+end
+
+function cmd.ps5FlightMotionEnabled()
+	return pg.game and pg.game.input and pg.game.input:isPs5FlightMotionEnabled() or false
+end
+
+function cmd.ps5FlightMotionMode()
+	local setting = pg.game and pg.game.setting
+
+	return setting and setting:getPS5FlightGyroMode() or 0
+end
+
+function cmd.ps5FlightMotionRecenter()
+	local setting = pg.game and pg.game.setting
+
+	if setting then
+		setting:requestPS5FlightGyroCalibration(true)
+	end
+end
+
+function cmd.ps5FlightGripAtCommit(revision, allowCapture)
+	local setting = pg.game and pg.game.setting
+
+	return setting and setting:takePS5FlightGripPreference(revision, allowCapture) or ""
+end
+
+function cmd.ps5FlightCancelGripRequest()
+	local setting = pg.game and pg.game.setting
+
+	if setting then
+		setting:cancelPS5FlightGripRequest()
+	end
+end
+
+function cmd.ps5FlightStoreGrip(value)
+	local setting = pg.game and pg.game.setting
+
+	if setting then
+		setting:savePS5FlightComfortGrip(value)
+	end
+end
+
+function cmd.ps5FlightMotionUnavailable()
+	local setting = pg.game and pg.game.setting
+	local tips = pg.global and pg.global.ui and pg.global.ui.tips
+	local text = setting and setting:getPS5FlightGyroUnavailableText()
+
+	if tips and text and text ~= "" then
+		tips:showTextTip(text)
+	end
+end
+
+function cmd.ps5FlightMotionCalibrationSerial()
+	return pg.game and pg.game.setting and pg.game.setting:getPS5FlightGyroCalibrationRevision() or 0
+end
+
+function cmd.ps5FlightMotionTurnSensitivity()
+	return pg.game and pg.game.setting and pg.game.setting:getPS5FlightGyroTurnSensitivity() or 1
+end
+
+function cmd.ps5FlightMotionVerticalSensitivity()
+	return pg.game and pg.game.setting and pg.game.setting:getPS5FlightGyroVerticalSensitivity() or 1
+end
+
+function cmd.ps5FlightMotionInvertPitch()
+	return pg.game and pg.game.setting and pg.game.setting:getPS5FlightGyroInvertPitch() or false
+end
+
+function cmd.ps5FlightAngleRecovered()
+	local input = pg.game and pg.game.input
+
+	if input then
+		input:ps5FlightAngleRecovered()
+	end
+end
+
+function cmd.handlePs5FlightMotion(valid, turn, vertical, dt, canRotate, cameraYaw, pitchUpDegrees)
+	local input = pg.game and pg.game.input
+
+	if input then
+		input:handlePs5FlightMotion(valid, turn, vertical, dt, canRotate, cameraYaw, pitchUpDegrees)
+	end
+end
+
 function cmd.handleInputDeviceChanged(deviceType)
 	pg.game.input:onInputDeviceChanged(deviceType)
 end
 
-function cmd.onGamepadConnectionChanged()
-	pg.game.input:onGamepadConnectionChanged()
+function cmd.onGamepadConnectionChanged(hasDualSense, rumbleDeviceType)
+	pg.game.input:onGamepadConnectionChanged(hasDualSense, rumbleDeviceType)
 end
 
 function cmd.handleNoOperation()
 	pg.global.ui:clearMemory()
 end
 
-function cmd.handleActionTriggered(inputInfo)
+function cmd.handleActionTriggered(inputInfo, actionMapName, actionName, phaseId, blocked, x, y)
 	if pg.game == nil or pg.game.input == nil then
 		return true
 	end
 
-	return pg.game.input:handleActionTriggered(inputInfo)
+	return pg.game.input:handleActionTriggered(inputInfo, actionMapName, actionName, phaseId, blocked, x, y)
 end
 
-function cmd.onActionTriggeredFinished(inputInfo, needPass)
+function cmd.onActionTriggeredFinished(actionMapName, actionName, phaseId, handled, needPass)
 	if pg.game == nil or pg.game.input == nil then
 		return
 	end
 
-	pg.game.input:onActionTriggeredFinished(inputInfo, needPass)
+	pg.game.input:onActionTriggeredFinished(actionMapName, actionName, phaseId, handled, needPass)
 end
 
 function cmd.onEnableInputMap(mapName, enabled)
@@ -143,15 +229,33 @@ end
 
 function cmd.onLogin()
 	pg.game:onLogin()
+
+	if not FREE_WALK then
+		pg.global.sdkManager:reportLoadingStep("login_network_dispatch")
+	end
+
 	Client.login()
+
+	if not FREE_WALK then
+		pg.global.sdkManager:reportLoadingStep("login_logo_init")
+	end
+
 	pg.global.ui:onLogin()
 
 	local AIUtils = require("Common.Utils.AIUtils")
+
+	if not FREE_WALK then
+		pg.global.sdkManager:reportLoadingStep("login_ai_init")
+	end
 
 	AIUtils.initBehaviorXWorkSpace()
 end
 
 function cmd.onFocus(isFocus, fromApplicationPause)
+	if pg.global and pg.global.sdkManager then
+		pg.global.sdkManager:observeLoadingFocus(isFocus, fromApplicationPause)
+	end
+
 	if pg.game ~= nil then
 		pg.game:onAppFocus(isFocus, fromApplicationPause)
 	end
@@ -226,6 +330,19 @@ function cmd.onScreenShotDetected()
 	end
 
 	facade:sendMsgToUI(MessageName.SCREENSHOT_DETECTED)
+end
+
+function cmd.tryShowSDKLoginFailedConfirm()
+	local ui = pg and pg.global and pg.global.ui
+	local loginCtrl = ui and ui.login
+
+	if not loginCtrl or not ui.commonConfirm or not loginCtrl:checkUIVisible() then
+		return false
+	end
+
+	require("Utils.ClientUtils").showLoginFailedConfirm("SDK_LOGIN_FAILED_TIPS")
+
+	return true
 end
 
 function cmd.onSDKLoginCallback(result, fpId, ticket, accountId, sessionKey, isNew, bindInfos)

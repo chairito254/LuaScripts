@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72648059.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72648059.lua
 
 return {
-	startNodeId = 1,
 	dialogueId = 72648059,
 	schema = 1,
+	startNodeId = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						nodeId = 2,
-						portId = "In"
+						portId = "In",
+						nodeId = 2
 					}
 				}
 			}
@@ -28,8 +28,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 0.1,
-				staticIdVInput = 1
+				staticIdVInput = 1,
+				durationVInput = 0.1
 			},
 			flowIn = {
 				In = 0
@@ -37,8 +37,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 3,
-						portId = "In"
+						portId = "In",
+						nodeId = 3
 					}
 				}
 			}
@@ -46,8 +46,8 @@ return {
 		{
 			kind = 20,
 			inputs = {
-				durationVInput = 0.1,
-				staticIdVInput = 2
+				staticIdVInput = 2,
+				durationVInput = 0.1
 			},
 			flowIn = {
 				In = 0
@@ -55,8 +55,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 4,
-						portId = "In"
+						portId = "In",
+						nodeId = 4
 					}
 				}
 			}
@@ -82,14 +82,14 @@ return {
 				}
 			},
 			fields = {
-				visualizeDOF = false,
 				squeezeFactor = 1,
 				sensorWidth = 360,
 				recombineQuality = 0,
 				openDof = false,
 				focalDistance = 0,
 				fStop = 4,
-				cameraId = 72648394
+				cameraId = 72648394,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -97,8 +97,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 5,
-						portId = "In"
+						portId = "In",
+						nodeId = 5
 					}
 				}
 			}
@@ -114,22 +114,25 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						nodeId = 6,
-						portId = "In"
+						portId = "In",
+						nodeId = 6
 					}
 				}
 			}
 		},
 		{
 			kind = 21,
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
 			flowOut = {
 				Out = {
 					{
-						nodeId = 7,
-						portId = "In"
+						portId = "In",
+						nodeId = 7
 					}
 				}
 			}
@@ -138,8 +141,8 @@ return {
 			kind = 20,
 			inputs = {
 				staticIdVInput = 1,
-				isFadeInVInput = true,
-				durationVInput = 0.2
+				durationVInput = 0.2,
+				isFadeInVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -147,8 +150,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 8,
-						portId = "In"
+						portId = "In",
+						nodeId = 8
 					}
 				}
 			}
@@ -157,8 +160,8 @@ return {
 			kind = 20,
 			inputs = {
 				staticIdVInput = 2,
-				isFadeInVInput = true,
-				durationVInput = 0.2
+				durationVInput = 0.2,
+				isFadeInVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -166,8 +169,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						nodeId = 0,
-						portId = "End"
+						portId = "End",
+						nodeId = 0
 					}
 				}
 			}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AIControllerUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AIControllerUtils.lua
 
 local CommonConst = require("Common.Const.Const")
 local Utils = require("Common.Utils.Utils")
@@ -281,12 +281,14 @@ end
 
 function AIControllerUtils.getVelocity(entity)
 	if Utils.checkClient() then
-		local entityVelocity = entity:getVelocity()
+		local entityVelocity = entity.getVelocity and entity:getVelocity()
 
 		return entityVelocity and entityVelocity.magnitude or 0
 	end
 
-	return 0
+	local velocityEstimate = entity.velocityEstimate
+
+	return velocityEstimate and velocityEstimate:getSpeed() or 0
 end
 
 function AIControllerUtils.teleport(entity, position, callback)

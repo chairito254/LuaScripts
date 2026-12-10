@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\EventMap.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\EventMap.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -189,8 +189,8 @@ function EventMap:_checkAndDoEvent(eventName, param, context)
 	local ok, err = self:_checkEvent(eventName, param, context)
 
 	if not ok then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("_checkEvent failed, eventName=%s, param=%s, context=%s, err=%s", eventName, inspect(param), inspect(context), NoticeDef.getRepr(err), ObjHelper.getObjRepr(self:getObj()))
+		if LoggerManager.checkLogger(LoggerConst.WARN) then
+			logger:warn("_checkEvent failed, eventName=%s, param=%s, context=%s, err=%s", eventName, inspect(param), inspect(context), NoticeDef.getRepr(err), ObjHelper.getObjRepr(self:getObj()))
 		end
 
 		return false, err
@@ -208,8 +208,8 @@ function EventMap:_checkEvent(eventName, param, context)
 
 	local source = context.source or 0
 
-	if endd.useMask and endd.useMask ~= Const.ESM_ANY and bit.band(source, endd.useMask) == 0 and LoggerManager.checkLogger(LoggerConst.ERROR) then
-		logger:error("event useMask check failed, source=%d, need=%d", source, endd.useMask, eventName)
+	if endd.useMask and endd.useMask ~= Const.ESM_ANY and bit.band(source, endd.useMask) == 0 and LoggerManager.checkLogger(LoggerConst.WARN) then
+		logger:warn("event useMask check failed, source=%d, need=%d", source, endd.useMask, eventName)
 	end
 
 	if endd.eventFlag == "c" then

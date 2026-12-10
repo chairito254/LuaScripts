@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetLevelUp\\PetLevelUpCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetLevelUp\\PetLevelUpCtrl.lua
 
 local UICtrl = require("Guis.UICtrl")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -6,7 +6,7 @@ local Const = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local PetLevelUpCtrl = Class.LightClass("PetLevelUpCtrl", UICtrl)
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PetData = require("Data.pet_data")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local PetDetailPropertyData = require("Data.pet_detail_property_data")

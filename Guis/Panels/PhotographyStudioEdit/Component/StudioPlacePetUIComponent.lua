@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioPlacePetUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PhotographyStudioEdit\\Component\\StudioPlacePetUIComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -23,10 +23,10 @@ local SELECTED_CONTENT_VISIBLE_DURATION = 3
 local DEFAULT_SELECTION_RADIUS = 0.4
 local MIN_ORNAMENT_SELECTION_SIZE = 0.1
 local EDIT_MODE = {
-	Height = 2,
 	Move = 1,
 	Scale = 4,
-	Rotation = 3
+	Rotation = 3,
+	Height = 2
 }
 
 StudioPlacePetUIComponent.DEFAULT_BODY_HEIGHT = 2
@@ -1175,6 +1175,12 @@ end
 function StudioPlacePetUIComponent:onDragStart(screenPos)
 	if not self.curSelectedEntity or not self.curSelectedEntity.eModel then
 		return false
+	end
+
+	local menu = self.ctrl.funcMenu
+
+	if menu then
+		menu:setPlacePetUIInFront(true)
 	end
 
 	self:onHeightDragEnd()

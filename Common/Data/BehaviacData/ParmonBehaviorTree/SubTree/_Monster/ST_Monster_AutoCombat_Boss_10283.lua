@@ -1,98 +1,98 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10283.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Monster\\ST_Monster_AutoCombat_Boss_10283.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_10283 = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10283",
 		useForRoute = false,
-		version = 202,
 		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/_Monster/ST_Monster_AutoCombat_Boss_10283",
+		version = 202,
 		properties = {},
 		pars = {
 			{
 				type = "float",
-				const = 0,
+				name = "disToTgtForSkillMon",
 				value = "0",
-				name = "disToTgtForSkillMon"
+				const = 0
 			},
 			{
 				type = "float",
-				const = 0,
+				name = "goBackDist",
 				value = "0",
-				name = "goBackDist"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "tPlayer",
 				value = "0",
-				name = "tPlayer"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "SaoWei",
 				value = "0",
-				name = "SaoWei"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "YanTu",
 				value = "0",
-				name = "YanTu"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "PenHuo",
 				value = "0",
-				name = "PenHuo"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "CongCi",
 				value = "0",
-				name = "CongCi"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "TiaoZa",
 				value = "0",
-				name = "TiaoZa"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "TouShi",
 				value = "0",
-				name = "TouShi"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "Attack",
 				value = "0",
-				name = "Attack"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "Relex1",
 				value = "0",
-				name = "Relex1"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "XiaoTiaoZa",
 				value = "0",
-				name = "XiaoTiaoZa"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "TurnPenHuo",
 				value = "0",
-				name = "TurnPenHuo"
+				const = 0
 			},
 			{
 				type = "int",
-				const = 0,
+				name = "Relax",
 				value = "0",
-				name = "Relax"
+				const = 0
 			}
 		},
 		attachments = {},
@@ -2757,11 +2757,11 @@ local ST_Monster_AutoCombat_Boss_10283 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				precondition = true,
-																				transition = false,
-																				effector = false,
 																				id = "876",
 																				class = "Precondition",
+																				transition = false,
+																				effector = false,
+																				precondition = true,
 																				properties = {
 																					{
 																						BinaryOperator = "And"

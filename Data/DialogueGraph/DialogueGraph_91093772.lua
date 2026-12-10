@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91093772.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91093772.lua
 
 return {
 	schema = 1,
@@ -59,16 +59,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = 91061323,
-				npcId = 5120152,
-				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = 91061323,
+				npcId = 5120152,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -133,16 +137,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = 91061323,
-				npcId = 5120152,
-				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = 91061323,
+				npcId = 5120152,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -201,16 +209,20 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = 91061323,
-				npcId = 5120152,
-				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = 91061323,
+				npcId = 5120152,
+				matchAudioDuration = true
 			},
 			flowIn = {
 				In = 0
@@ -244,17 +256,17 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Emotion_Think_Start",
-				playStartLoopEndVInput = true,
 				loopDurationVInput = 5,
-				staticIdVInput = 91061323
+				staticIdVInput = 91061323,
+				playableStateVInput = "Emotion_Think_Start",
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				playAniType = 1,
-				isLooping = false,
 				entityType = 0,
 				templateId = 401,
 				processingTime = 3.367,
+				playAniType = 1,
+				isLooping = false,
 				aniStateList = {
 					"Emotion_Think_Start",
 					"Emotion_Think_Loop",
@@ -268,16 +280,16 @@ return {
 		{
 			kind = 5,
 			inputs = {
+				staticIdVInput = 91061323,
 				playableStateVInput = "Story_Dialogue_Start",
-				playStartLoopEndVInput = true,
-				staticIdVInput = 91061323
+				playStartLoopEndVInput = true
 			},
 			fields = {
-				playAniType = 1,
-				isLooping = false,
 				entityType = 0,
 				templateId = 401,
 				processingTime = 3.367,
+				playAniType = 1,
+				isLooping = false,
 				aniStateList = {
 					"Story_Dialogue_Start",
 					"Story_Dialogue_Loop",

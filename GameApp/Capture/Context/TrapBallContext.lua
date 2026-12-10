@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\TrapBallContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\TrapBallContext.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
 local ThrowParabola = require("GameApp.Capture.ThrowParabola")
 local ThrowBallContext = require("GameApp.Capture.Context.ThrowBallContext")
 local InputCommand = require("GameApp.Input.InputCommand")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientCaptureUtils = require("Utils.ClientCaptureUtils")
 local CharacterUpperState = require("Common.Const.CharacterUpperState")
 local AddressDataConst = require("Const.AddressDataConst")

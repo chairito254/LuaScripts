@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\LotteryShop\\LotteryShopView.lua
 
 local Class = require("Core.Framework.Class")
 local ShopView = require("Guis.Panels.Shop.ShopView")
@@ -21,6 +21,7 @@ function LotteryShopView:getLotteryShopItemComs(button)
 			limitTextUSDFText = objectReference:GetRefValue("limitTextUSDFText"),
 			txtBaseCost = objectReference:GetRefValue("txtBaseCost"),
 			textLocke = objectReference:GetRefValue("textLocke"),
+			ownedTextUSDFText = objectReference:GetRefValue("ownedTextUSDFText"),
 			imgCost = objectReference:GetRefValue("imgCost"),
 			iconUImage = objectReference:GetRefValue("iconUImage")
 		}

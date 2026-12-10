@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\HomelandEditorCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandEditor\\HomelandEditorCtrl.lua
 
 local HudDistanceUIComponent = require("Guis.Helper.HudDistanceUIComponent")
 local HudDistanceConst = require("Const.HudDistanceConst")
@@ -27,7 +27,6 @@ local LuaUIUtils = require("Utils.LuaUIUtils")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local Const = require("Common.Const.Const")
 local UIConst = require("Const.UIConst")
-local RevertHomePlaceData = require("Data.revert_home_place_data")
 local HomelandConfigData = require("Data.homeland_config_data")
 local HomeTypeData = require("Data.home_type_data")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -37,9 +36,10 @@ local HomeBlueprintConst = require("Common.Const.HomeBlueprintConst")
 local AudioConst = require("Const.AudioConst")
 local AddressDataConst = require("Const.AddressDataConst")
 local HomeSeasonUtils = require("Utils.HomeSeasonUtils")
+local HomeSeasonSkinResourceData = require("Data.home_season_skin_resource_data")
 local HomelandEditType = {
-	None = 0,
-	PlaceOrnament = 1
+	PlaceOrnament = 1,
+	None = 0
 }
 local HomelandEditorCtrl = Class.LightClass("HomelandEditorCtrl", UICtrl)
 
@@ -116,12 +116,14 @@ function HomelandEditorCtrl:onCreate(info)
 	end
 
 	self:initEditArea()
-	self.view.btnDisplayUButton:TryChangePage("Display", self.displayMode)
-	self.view.btnDisplayUButton:SetActive(not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD)
 
 	self.viewCtrlComponent = HomelandViewCtrlComponent(self, self.view.simpleViewCtrl, {
 		joyStick = self.view.moveJoyStick
 	})
+
+	function self.viewCtrlComponent.onWallDisplayModeChanged()
+		self.editor:setCameraHeightLimit(self.cameraHeight)
+	end
 
 	self.viewCtrlComponent:setKeyHintInfo("HudHomelandEdit", "HudHomelandEdit")
 
@@ -154,15 +156,13 @@ function HomelandEditorCtrl:onCreate(info)
 	self.editor:setEditArea(self.areaId)
 	self.editor:setEnableEdit(self.uid, true)
 	self.viewCtrlComponent:initCameraHeight()
-	ClientTextUtils.setText(self.view.txtDisplayUSDFText, pg.getGameString("HOME_BUILD_WALL_DISPLAY_DESC"))
-	ClientTextUtils.setText(self.view.txtMetreUSDFText, pg.getGameString("HOME_BUILD_CAMERA_HEIGHT_DESC"))
 
 	if not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD then
-		self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
 		self.editor:setDisplayHideMode(self.displayMode)
 		self.editor:refreshHeightHide()
 	end
 
+	self.viewCtrlComponent:loadDecorateControls(self.refreshBuildControls)
 	self:refreshEnvSimulateInfo()
 	self:refreshDetailWindow()
 	self:refreshLoadValue()
@@ -185,10 +185,10 @@ function HomelandEditorCtrl:onCreate(info)
 end
 
 function HomelandEditorCtrl:refreshConsoleBarState(expand)
-	local currentFocusedGroupName = pg.global.navMgr.CurrentFocusedGroupName
-	local currentFocusedUContent = pg.global.navMgr.CurrentFocusedUContent
+	local available = not expand and self.viewCtrlComponent and self.viewCtrlComponent:canUseGamepadCamera() or false
 
-	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("HomelandEditor_Expand", not expand)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("HomelandEditor_Expand", available)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("HomelandEditor_CameraHeight", available)
 end
 
 function HomelandEditorCtrl:getSelectionRecordKey()
@@ -332,6 +332,7 @@ function HomelandEditorCtrl:onOpen(info)
 		self.areaId = areaId
 
 		self.editor:setEditArea(self.areaId)
+		self:refreshBuildControls(true)
 		self:refreshTopWidgetVisibility()
 		self.itemListComponent:updateHomeListData()
 		self:refreshLoadValue()
@@ -418,13 +419,18 @@ end
 
 function HomelandEditorCtrl:checkUIShowVirtualMouseCursor()
 	if pg.game.input:isUsingGamepad() then
-		return not self.itemListComponent or not self.itemListComponent.isExpand
+		local group = pg.global.navMgr.CurrentFocusedGroupName
+
+		return (not self.itemListComponent or not self.itemListComponent.isExpand) and group ~= "LeftTop" and group ~= "CenterTop" and (not self.viewCtrlComponent or not self.viewCtrlComponent.gamepadCameraModifier)
 	end
 
 	return false
 end
 
 function HomelandEditorCtrl:onDestroy()
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("HomelandEditor_Expand", false)
+	CS.XGUI.Navigation.ConsoleBar.SetStateForAll("HomelandEditor_CameraHeight", false)
+
 	if self.carGroup and pg.game.homeCar then
 		pg.game.homeCar:stopHomeCampSnapshotSchedule(self.carGroup)
 	end
@@ -531,23 +537,6 @@ function HomelandEditorCtrl:addListener()
 
 		function self.view.btnInfoUButton.luaClick()
 			self:onInfoButtonClick()
-		end
-	end
-
-	function self.view.btnDisplayUButton.luaClick()
-		self.displayMode = (self.displayMode + 1) % 3
-
-		self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-		self.editor:setDisplayHideMode(self.displayMode)
-		self.editor:setCameraHeightLimit(self.cameraHeight)
-		self.editor:refreshHeightHide()
-
-		if self.displayMode == 0 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_DISPLAY"))
-		elseif self.displayMode == 1 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_SEMI_HIDDEN"))
-		elseif self.displayMode == 2 then
-			pg.global.ui.tips:showTextTip(pg.getGameString("HOMELAND_EDITOR_FULL_HIDDEN"))
 		end
 	end
 
@@ -677,6 +666,7 @@ function HomelandEditorCtrl:selectEntity(selectEnt)
 					pg.global.ui.homelandPlacement:open({
 						editType = ClientConst.HomeEditType.UpdateOrnament,
 						entities = editEntities,
+						selectedEntity = selectEnt,
 						editor = self.editor,
 						areaId = self.areaId,
 						carGroup = self.carGroup,
@@ -707,21 +697,17 @@ end
 
 function HomelandEditorCtrl:onVisibleChange(visible)
 	if visible then
-		self:refreshDisplayMode()
+		if not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD then
+			self.displayMode = self.editor.displayHideMode
+		end
+
+		self:refreshBuildControls(true)
 		self.viewCtrlComponent:refreshCameraHeight()
 	end
 
 	self:refreshPreviewPrefab()
 	self:updateCurrencyData()
 	self:refreshLoadValue()
-end
-
-function HomelandEditorCtrl:refreshDisplayMode()
-	if not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD then
-		self.displayMode = self.editor.displayHideMode
-
-		self.view.btnDisplayUButton:TryChangePage("Dispaly", self.displayMode)
-	end
 end
 
 function HomelandEditorCtrl:checkVirtualMouseHoverSnapEnabled()
@@ -1283,24 +1269,23 @@ function HomelandEditorCtrl:refreshDetailWindow()
 	local detailUComponent = descRef:GetRefValue("detailUComponent")
 	local drawingSourceTree = descRef:GetRefValue("drawingSourceTree")
 	local titleUSDFText = descRef:GetRefValue("titleUSDFText")
-	local btnArrowUButton = descScroll.content:Find("Gain/Title/BtnArrow"):GetComponent("UButton")
+	local btnArrowUButton = descRef:GetRefValue("btnSourceArrowUButton")
 
 	ClientTextUtils.setText(titleUSDFText, pg.getGameString("HOME_BOOK_GET_METHOD"))
 	numBox:SetActive(false)
 	numBox2:SetActive(false)
 
 	local descText = pg.getLocalizationText(objectInfo.desc or "")
-	local seasonCollectionTipText = LuaUIUtils.getHomeSeasonCollectionTipText(templateId)
+	local seasonCollectionTipText, seasonId = LuaUIUtils.getHomeSeasonCollectionTipText(templateId)
+
+	self.view.itemInfo:TryChangePage("SeasonCrops", seasonCollectionTipText and 1 or 0)
 
 	if seasonCollectionTipText then
-		if string.isNilOrEmpty(descText) then
-			descText = seasonCollectionTipText
-		else
-			descText = table.concat({
-				descText,
-				seasonCollectionTipText
-			}, "\n")
-		end
+		local seasonSkin = HomeSeasonSkinResourceData[seasonId]
+
+		objectReference:GetRefValue("imgBgSeasonUImage").url = seasonSkin and seasonSkin.orderImage
+
+		ClientTextUtils.setText(objectReference:GetRefValue("txtCropsNumUSDFText"), seasonCollectionTipText)
 	end
 
 	ClientTextUtils.setText(desc2, descText)
@@ -1327,8 +1312,8 @@ function HomelandEditorCtrl:refreshDetailWindow()
 	if maxNum then
 		numBox:SetActive(true)
 
-		local numTitle = numBox:Find("Text"):GetComponent("USDFText")
-		local numText = numBox:Find("Num"):GetComponent("USDFText")
+		local numTitle = descRef:GetRefValue("numTitleUSDFText")
+		local numText = descRef:GetRefValue("numValueUSDFText")
 
 		ClientTextUtils.setText(numTitle, pg.getGameString("HOMELAND_MAX_PLACE_NUM"))
 
@@ -1359,7 +1344,7 @@ function HomelandEditorCtrl:refreshDetailWindow()
 	if not costItemId or not costItemNum then
 		self.view.getBtn.interactable = false
 	else
-		self.view.getBtn.interactable = true
+		self.view.getBtn.interactable = ClientHomelandUtils.isFurnitureHiddenInStore(templateId) or ClientHomelandUtils.getFurnitureBuyQuota(templateId) > 0
 	end
 
 	local load = ClientHomelandUtils.getLoadValueById(templateId)
@@ -1374,7 +1359,7 @@ end
 
 function HomelandEditorCtrl:renderSourceTree(drawingSourceTree, btnArrowUButton, drawingSourceList)
 	function drawingSourceTree.luaRenderItem(button, index, data)
-		local nameUBaseText = button:Find("Widget/TxtName"):GetComponent("UBaseText")
+		local nameUBaseText = button:GetComponent("ObjectReference"):GetRefValue("txtNameUSDFText")
 
 		ClientTextUtils.setText(nameUBaseText, pg.getLocalizationText(data.buttonTxt))
 		LuaUIUtils.itemSourceTrigger(button, data, nil, data.clueSeekID)
@@ -1459,46 +1444,12 @@ function HomelandEditorCtrl:getCarOrnamentCurPlaceNum(itemId)
 	return pg.me:getOrnamentCarCurPlaceNum(itemId)
 end
 
-function HomelandEditorCtrl:getOrnamentBuyMaxPlaceNum(itemId)
-	return pg.me:getOrnamentTotalMaxPlaceNum(itemId)
-end
-
 function HomelandEditorCtrl:onPlaceBtnClick()
 	if not self:placeNewOrnament(self.curItemId) then
 		return false
 	end
 
 	return true
-end
-
-function HomelandEditorCtrl:getOrnamentPlaceIdCurPlaceNum(templateId)
-	local homeObjectInfo = HomeObjectData[templateId]
-
-	if not homeObjectInfo then
-		return 0
-	end
-
-	local count = pg.me:getOrnamentCurPlaceNum(templateId)
-
-	if not homeObjectInfo.placeId then
-		count = count + ClientUtils.getItemCountById(templateId)
-
-		if pg.me:isInSelfHomeland() then
-			count = count + ClientUtils.getHomelandItemCountById(templateId)
-		end
-	else
-		local relatedTemplateIds = RevertHomePlaceData[homeObjectInfo.placeId]
-
-		for _, relatedTemplateId in ipairs(relatedTemplateIds) do
-			count = count + ClientUtils.getItemCountById(relatedTemplateId)
-
-			if pg.me:isInSelfHomeland() then
-				count = count + ClientUtils.getHomelandItemCountById(relatedTemplateId)
-			end
-		end
-	end
-
-	return count
 end
 
 function HomelandEditorCtrl:onGetBtnClick()
@@ -1537,16 +1488,10 @@ function HomelandEditorCtrl:onGetBtnClick()
 		return
 	end
 
-	local maxNum = self:getOrnamentBuyMaxPlaceNum(templateId)
+	if ClientHomelandUtils.getFurnitureBuyQuota(templateId) == 0 then
+		pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
 
-	if maxNum then
-		local curOwnCount = self:getOrnamentPlaceIdCurPlaceNum(templateId)
-
-		if maxNum <= curOwnCount then
-			pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
-
-			return
-		end
+		return
 	end
 
 	local costItemId = objectInfo.buyMoneyType
@@ -1561,7 +1506,7 @@ function HomelandEditorCtrl:onGetBtnClick()
 		return
 	end
 
-	local costText = LuaUIUtils.getItemCountConsumeShowText(costItemId, costItemNum, true)
+	local costText = LuaUIUtils.getItemCountConsumeShowColorRedOnlyText(costItemId, costItemNum, false)
 
 	pg.global.ui.commonUseConfirm:open({
 		type = 4,
@@ -1586,6 +1531,12 @@ function HomelandEditorCtrl:onGetBtnClick()
 
 			if not currentReleaseState.isReleased or currentReleaseState.isReleaseTimeOffShelf then
 				self:refreshFurnitureTimeState()
+
+				return
+			end
+
+			if ClientHomelandUtils.getFurnitureBuyQuota(templateId) == 0 then
+				pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
 
 				return
 			end
@@ -1694,15 +1645,15 @@ function HomelandEditorCtrl:placeNewOrnament(itemId, keepPosition)
 	end
 
 	if itemCount <= 0 then
-		local homeObjectData = HomeObjectData[templateId]
+		local getWay = HomeObjectData[templateId].getWay
 
-		if homeObjectData.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.ACTIVITY then
+		if getWay == Const.HOMELAND_ORNAMENT_GET_WAY.ACTIVITY then
 			pg.global.showBubbleMessage(NoticeDef.HOME_ACTIVITY_ITEM_LACK)
 
 			return false
 		end
 
-		if homeObjectData.getWay == Const.HOMELAND_ORNAMENT_GET_WAY.OTHER then
+		if getWay == Const.HOMELAND_ORNAMENT_GET_WAY.OTHER then
 			pg.global.showBubbleMessage(NoticeDef.HOME_ORNAMENT_NOT_ENOUGH)
 
 			return false
@@ -1718,6 +1669,12 @@ function HomelandEditorCtrl:placeNewOrnament(itemId, keepPosition)
 
 		if unlockState.drawingLocked then
 			pg.global.ui.tips:showTextTip(unlockState.lockText)
+
+			return false
+		end
+
+		if (getWay == Const.HOMELAND_ORNAMENT_GET_WAY.BUY or getWay == Const.HOMELAND_ORNAMENT_GET_WAY.REDEEM) and ClientHomelandUtils.getFurnitureBuyQuota(templateId) == 0 then
+			pg.global.showBubbleMessage(NoticeDef.HOME_ERROR_ORNAMENT_BUY_COUNT_MAX)
 
 			return false
 		end
@@ -1795,57 +1752,78 @@ function HomelandEditorCtrl:onStatHomeLandOrnamentChanged(data)
 end
 
 function HomelandEditorCtrl:onInputDeviceChanged(deviceType)
+	self.viewCtrlComponent:resetGamepadCameraInput()
 	self.itemListComponent:onInputDeviceChanged(deviceType)
 	self.viewCtrlComponent:refreshKeyHints()
 	pg.global.ui:refreshLockCursor()
+	self:refreshBuildControls()
 	self:refreshTopWidgetVisibility()
 	self:refreshVirtualMouseHoverSnapEnabled()
+end
+
+function HomelandEditorCtrl:refreshGamepadCameraCursor()
+	local nav = pg.global.navMgr
+	local group = nav and nav.CurrentFocusedGroupName
+	local inModal = nav and nav:IsInModalGroup() or false
+	local expand = self.itemListComponent and self.itemListComponent.isExpand
+	local modifier = self.viewCtrlComponent and self.viewCtrlComponent.gamepadCameraModifier
+
+	self.view.uIPbHomeEditorUWidget.navRegionForceCursorOn = not expand and not inModal and group ~= "LeftTop" and group ~= "CenterTop" and not modifier
+
+	pg.global.ui:refreshLockCursor()
 end
 
 function HomelandEditorCtrl:onExpandChange(isExpand, expandChanged)
 	self.view.itemDescScroll:SetRightStickScrollForceDisabled(not isExpand or not pg.game.input:isUsingGamepad())
 
+	if expandChanged then
+		self.viewCtrlComponent:resetGamepadCameraInput()
+	end
+
 	if expandChanged and pg.global.ui.uiMgr:CheckIsMobileInteract() then
 		self.view.mobileUWidget:InvokeCallback(isExpand and CS.XGUI.EInvokeTime.Custom1 or CS.XGUI.EInvokeTime.Custom2)
 	end
 
-	local inModal = pg.global.navMgr and pg.global.navMgr:IsInModalGroup() or false
-
-	self.view.uIPbHomeEditorUWidget.navRegionForceCursorOn = not isExpand and not inModal
-
-	pg.global.ui:refreshLockCursor()
+	self:refreshGamepadCameraCursor()
 	self:refreshTopWidgetVisibility()
 	self:refreshVirtualMouseHoverSnapEnabled()
 	self:refreshConsoleBarState(isExpand)
 end
 
+function HomelandEditorCtrl:refreshBuildControls(syncModes)
+	if not self.view.selectorMetreUSelector then
+		return
+	end
+
+	local heightEnabled = not pg.game.input:isUsingGamepad()
+
+	self.view.selectorMetreUSelector.interactable = heightEnabled
+
+	self.view.txtMetreUSDFText:SetActive(heightEnabled)
+	self.viewCtrlComponent:refreshDecorateControls(syncModes)
+end
+
 function HomelandEditorCtrl:refreshTopWidgetVisibility()
-	local hide = pg.game.input:isUsingGamepad() and self.itemListComponent and self.itemListComponent.isExpand
+	self:refreshConsoleBarState(self.itemListComponent and self.itemListComponent.isExpand)
 
 	if NotNil(self.view.globalEditingUWidget) then
-		self.view.globalEditingUWidget:SetActive(not hide)
+		self.view.globalEditingUWidget:SetActive(true)
 	end
 
 	if NotNil(self.view.listCurrencyUList) then
-		self.view.listCurrencyUList:SetActive(not hide)
+		self.view.listCurrencyUList:SetActive(true)
 	end
 
 	if NotNil(self.view.btnAreaUButton) then
-		self.view.btnAreaUButton:SetActive(not hide)
-	end
-
-	if NotNil(self.view.btnDisplayUButton) then
-		local displayButtonEnabled = not self.carGroup and self.areaId == Const.HOMELAND_AREA_TYPE.BUILD
-
-		self.view.btnDisplayUButton:SetActive(not hide and displayButtonEnabled)
-	end
-
-	if NotNil(self.view.selectorMetreUSelector) then
-		self.view.selectorMetreUSelector:SetActive(not hide)
+		self.view.btnAreaUButton:SetActive(true)
 	end
 end
 
 function HomelandEditorCtrl:onNavFocusChange()
+	if self.viewCtrlComponent and not self.viewCtrlComponent:canUseGamepadCamera() then
+		self.viewCtrlComponent:resetGamepadCameraInput()
+	end
+
 	if self.itemListComponent then
 		self:onExpandChange(self.itemListComponent.isExpand, false)
 	end
@@ -1886,21 +1864,42 @@ function HomelandEditorCtrl:shopButtonClick(useItemSource)
 	})
 end
 
+function HomelandEditorCtrl:tryReturnFromGamepadGroup()
+	local nav = pg.global.navMgr
+	local group = nav and nav.CurrentFocusedGroupName
+
+	if not pg.game.input:isUsingGamepad() or not nav or nav:IsInModalGroup() then
+		return false
+	end
+
+	if group == "ListItemFold" and self.itemListComponent then
+		return self.itemListComponent:tryReturnFromGamepadFoldList()
+	end
+
+	if group ~= "CenterTop" and group ~= "LeftTop" then
+		return false
+	end
+
+	self.viewCtrlComponent:resetGamepadCameraInput()
+
+	if not nav:PopFocusGroup() then
+		nav:ClearFocus()
+	end
+
+	self:refreshGamepadCameraCursor()
+	self:refreshConsoleBarState(self.itemListComponent and self.itemListComponent.isExpand)
+
+	return true
+end
+
 function HomelandEditorCtrl:initConsoleKeys()
 	self.view.itemDescScroll:SetRightStickScrollConsoleBar("CONSOLE_BAR_SCROLL", 0)
 	self.view.btnBack:SetGamepadLongPress(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonEast, self.view.btnQuitHotKey.gameObject, 0)
 	self.view.btnBack:SetHotkeyBanRay(true)
-
-	local gamepadMoveBinding = KeyBindingPro.GetOrAddKeyBindingByName(self.view.gameObject, "gamepadMoveViewBinding")
-
-	gamepadMoveBinding.isVirtual = true
-	gamepadMoveBinding.actionPath = "Raw/GamepadDPad"
-
-	function gamepadMoveBinding.luaTrigger(inputInfo)
-		local deltaVec2 = inputInfo.valueVec2
-
-		self.editor:handleMove(deltaVec2[1], deltaVec2[2])
-	end
+	self.view.groupBackUButton:SetGamepadAction(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadButtonEast, nil, function()
+		return not self:tryReturnFromGamepadGroup()
+	end)
+	self.view.groupBackUButton:SetHotkeyBanRay(true)
 end
 
 return HomelandEditorCtrl

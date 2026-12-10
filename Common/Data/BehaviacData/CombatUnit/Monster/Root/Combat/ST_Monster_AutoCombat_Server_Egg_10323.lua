@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Server_Egg_10323.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Server_Egg_10323.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,76 +11,76 @@ local ST_Monster_AutoCombat_Server_Egg_10323 = {
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				name = "CurrentDistToTarget",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "CurrentBoxDistToTarget",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "goBackDist",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "skillStopDist",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "100",
 				name = "tWeight_Group_SideWalk",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
-				value = "100",
 				name = "tWeight_Group_Wait",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
-				value = "100",
 				name = "tWeight_Group_Angry",
+				type = "int",
 				const = 100,
-				type = "int"
+				value = "100"
 			},
 			{
-				value = "0",
 				name = "tSkillRecoverCount",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "CurrentHpPercent",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tSkillBuffCount",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tSkillControlCount",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0"
 			},
 			{
-				value = "0",
 				name = "tSkillFar",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -478,11 +478,11 @@ local ST_Monster_AutoCombat_Server_Egg_10323 = {
 															properties = {},
 															attachments = {
 																{
-																	transition = false,
 																	id = "417",
-																	precondition = true,
-																	class = "Precondition",
 																	effector = false,
+																	class = "Precondition",
+																	transition = false,
+																	precondition = true,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -3333,7 +3333,7 @@ local ST_Monster_AutoCombat_Server_Egg_10323 = {
 																																																		const = 8
 																																																	},
 																																																	{
-																																																		const = BaseEnum.SpeedRateType.Slow
+																																																		const = BaseEnum.SpeedRateType.Mid
 																																																	},
 																																																	{
 																																																		const = BaseEnum.PathFindType.Auto

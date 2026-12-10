@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20100230001.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_20100230001.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,75 +6,75 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 	behavior = {
 		useForRoute = false,
 		agenttype = "PetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20100230001",
 		version = 131,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_20100230001",
 		properties = {},
 		pars = {
 			{
-				name = "CurrentDistToTarget",
-				type = "float",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "CurrentDistToTarget"
 			},
 			{
-				name = "CurrentBoxDistToTarget",
-				type = "float",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "CurrentBoxDistToTarget"
 			},
 			{
-				name = "goBackDist",
-				type = "float",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "goBackDist"
 			},
 			{
-				name = "skillStopDist",
-				type = "float",
 				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				name = "skillStopDist"
 			},
 			{
-				name = "tWeight_Group_SideWalk",
-				type = "int",
 				const = 100,
-				value = "100"
+				type = "int",
+				value = "100",
+				name = "tWeight_Group_SideWalk"
 			},
 			{
-				name = "tWeight_Group_Wait",
-				type = "int",
 				const = 100,
-				value = "100"
+				type = "int",
+				value = "100",
+				name = "tWeight_Group_Wait"
 			},
 			{
-				name = "tWeight_Group_Angry",
-				type = "int",
 				const = 100,
-				value = "100"
+				type = "int",
+				value = "100",
+				name = "tWeight_Group_Angry"
 			},
 			{
-				name = "tSkillRecoverCount",
-				type = "int",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "tSkillRecoverCount"
 			},
 			{
-				name = "CurrentHpPercent",
+				const = 0,
 				type = "float",
-				const = 0,
-				value = "0"
+				value = "0",
+				name = "CurrentHpPercent"
 			},
 			{
-				name = "tSkillBuffCount",
-				type = "int",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "tSkillBuffCount"
 			},
 			{
-				name = "tSkillControlCount",
-				type = "int",
 				const = 0,
-				value = "0"
+				type = "int",
+				value = "0",
+				name = "tSkillControlCount"
 			}
 		},
 		attachments = {},
@@ -356,11 +356,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 									},
 									attachments = {
 										{
-											precondition = true,
 											id = "356",
 											class = "Precondition",
 											transition = false,
 											effector = false,
+											precondition = true,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -557,11 +557,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				precondition = true,
 																				id = "489",
 																				class = "Precondition",
 																				transition = false,
 																				effector = false,
+																				precondition = true,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -1472,11 +1472,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																														},
 																														attachments = {
 																															{
-																																precondition = true,
 																																id = "356",
 																																class = "Precondition",
 																																transition = false,
 																																effector = false,
+																																precondition = true,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -1683,11 +1683,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																		properties = {},
 																		attachments = {
 																			{
-																				precondition = true,
 																				id = "489",
 																				class = "Precondition",
 																				transition = false,
 																				effector = false,
+																				precondition = true,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -1737,11 +1737,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																								properties = {},
 																								attachments = {
 																									{
-																										precondition = true,
 																										id = "489",
 																										class = "Precondition",
 																										transition = false,
 																										effector = false,
+																										precondition = true,
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -2718,11 +2718,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																																							},
 																																							attachments = {
 																																								{
-																																									precondition = true,
 																																									id = "356",
 																																									class = "Precondition",
 																																									transition = false,
 																																									effector = false,
+																																									precondition = true,
 																																									properties = {
 																																										{
 																																											BinaryOperator = "And"
@@ -2932,11 +2932,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																								properties = {},
 																								attachments = {
 																									{
-																										precondition = true,
 																										id = "489",
 																										class = "Precondition",
 																										transition = false,
 																										effector = false,
+																										precondition = true,
 																										properties = {
 																											{
 																												BinaryOperator = "And"
@@ -3534,11 +3534,11 @@ local ST_Monster_AutoCombat_NpcChallenge_20100230001 = {
 																																	},
 																																	attachments = {
 																																		{
-																																			precondition = true,
 																																			id = "356",
 																																			class = "Precondition",
 																																			transition = false,
 																																			effector = false,
+																																			precondition = true,
 																																			properties = {
 																																				{
 																																					BinaryOperator = "And"

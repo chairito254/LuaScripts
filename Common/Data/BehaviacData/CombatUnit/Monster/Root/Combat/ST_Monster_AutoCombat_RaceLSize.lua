@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RaceLSize.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RaceLSize.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RaceLSize = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RaceLSize",
-		useForRoute = false,
-		version = 49,
 		agenttype = "PuppetAgent",
+		version = 49,
+		useForRoute = false,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RaceLSize",
 		properties = {},
 		pars = {
 			{
-				name = "skillWeightA",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightA"
 			},
 			{
-				name = "skillWeightB",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightB"
 			},
 			{
-				name = "skillWeightC",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightC"
 			},
 			{
-				name = "skillWeightD",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightD"
 			},
 			{
-				name = "skillWeightE",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightE"
 			},
 			{
-				name = "skillWeightF",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightF"
 			},
 			{
-				name = "skillWeightG",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightG"
 			},
 			{
-				name = "skillWeightH",
-				type = "int",
 				const = 1,
-				value = "1"
+				value = "1",
+				type = "int",
+				name = "skillWeightH"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "39",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -80,15 +80,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "4",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "49",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -110,8 +110,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 							},
 							{
 								node = {
-									class = "Condition",
 									id = "48",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -133,22 +133,22 @@ local ST_Monster_AutoCombat_RaceLSize = {
 							},
 							{
 								node = {
-									class = "IfElse",
 									id = "79",
+									class = "IfElse",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "And",
 												id = "80",
+												class = "And",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Condition",
 															id = "81",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -170,8 +170,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "82",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -193,8 +193,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "83",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -216,8 +216,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "89",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -239,8 +239,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "90",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -262,8 +262,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "91",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -285,8 +285,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "92",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -308,8 +308,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Condition",
 															id = "119",
+															class = "Condition",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -334,15 +334,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 										},
 										{
 											node = {
-												class = "Sequence",
 												id = "84",
+												class = "Sequence",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															class = "Assignment",
 															id = "85",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -364,8 +364,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "86",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -387,8 +387,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "87",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -410,8 +410,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "94",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -433,8 +433,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "95",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -456,8 +456,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "96",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -479,8 +479,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "97",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -502,8 +502,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "Assignment",
 															id = "118",
+															class = "Assignment",
 															properties = {
 																{
 																	CastRight = "false"
@@ -528,8 +528,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 										},
 										{
 											node = {
-												class = "Noop",
 												id = "88",
+												class = "Noop",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -540,15 +540,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 							},
 							{
 								node = {
-									class = "Selector",
 									id = "69",
+									class = "Selector",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "SelectorProbability",
 												id = "56",
+												class = "SelectorProbability",
 												properties = {
 													{
 														UntilSuccessOrEnd = true
@@ -558,8 +558,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 												children = {
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "54",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -574,15 +574,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "74",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "70",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -604,8 +604,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "59",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -651,8 +651,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "65",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -667,15 +667,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "75",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "76",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -697,8 +697,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "67",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -744,8 +744,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "55",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -760,15 +760,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "77",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "78",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -790,8 +790,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "61",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -837,8 +837,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "98",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -853,15 +853,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "99",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "101",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -883,8 +883,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "100",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -930,8 +930,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "102",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -946,15 +946,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "103",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "105",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -976,8 +976,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "104",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -1023,8 +1023,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "106",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -1039,15 +1039,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "107",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "109",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1069,8 +1069,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "108",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -1116,8 +1116,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "110",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -1132,15 +1132,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "111",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "113",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1162,8 +1162,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "112",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {
@@ -1209,8 +1209,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 													},
 													{
 														node = {
-															class = "DecoratorWeight",
 															id = "114",
+															class = "DecoratorWeight",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -1225,15 +1225,15 @@ local ST_Monster_AutoCombat_RaceLSize = {
 															children = {
 																{
 																	node = {
-																		class = "Sequence",
 																		id = "115",
+																		class = "Sequence",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					class = "Assignment",
 																					id = "116",
+																					class = "Assignment",
 																					properties = {
 																						{
 																							CastRight = "false"
@@ -1255,8 +1255,8 @@ local ST_Monster_AutoCombat_RaceLSize = {
 																			},
 																			{
 																				node = {
-																					class = "Action",
 																					id = "117",
+																					class = "Action",
 																					properties = {
 																						{
 																							Method = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NourishTribute\\NourishTributeCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NourishTribute\\NourishTributeCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -10,7 +10,7 @@ local HotkeyConst = require("Const.HotkeyConst")
 local NourishTributeCtrl = Class.LightClass("NourishTributeCtrl", UICtrl)
 
 function NourishTributeCtrl:getManagedBlurEffect()
-	return self.view and self.view.transform:GetComponentInChildren(typeof(CS.UIBlurEffect))
+	return self.view and self.view.bgBlurUIBlurEffect
 end
 
 function NourishTributeCtrl:onCreate(info)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\InputFieldUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Component\\InputFieldUIComponent.lua
 
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -6,6 +6,7 @@ local Class = require("Core.Framework.Class")
 local InputFieldUIComponent = Class.LightClass("InputFieldUIComponent", UIComponent)
 local Const = require("Common.Const.Const")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local LegacyPopupLoad = require("Guis.Panels.Tips.Component.LegacyPopupLoad")
 
 function InputFieldUIComponent:findObjects()
 	self.container = self.transform:GetComponent("UContainer")
@@ -29,6 +30,23 @@ function InputFieldUIComponent:initView()
 	self:hide()
 end
 
+function InputFieldUIComponent:hide()
+	LegacyPopupLoad.cancel(self)
+	UIComponent.hide(self)
+end
+
+function InputFieldUIComponent:onParentHide()
+	if self.popupLoading or not self._visible then
+		LegacyPopupLoad.cancel(self)
+	end
+
+	UIComponent.onParentHide(self)
+end
+
+function InputFieldUIComponent:onDestroy()
+	LegacyPopupLoad.cancel(self)
+end
+
 function InputFieldUIComponent:onHide()
 	self.ctrl:componentSetIsModel("InputField", false)
 end
@@ -38,22 +56,13 @@ function InputFieldUIComponent:onShow()
 end
 
 function InputFieldUIComponent:showInput(title, confirmCb, cancelCb, extraConfig, loadCb)
-	if not self.container:CheckURLLoaded() then
-		self.container:LoadDefaultUrlManually(function()
-			self:registerObjectInner()
-			self:showInputInternal(title, confirmCb, cancelCb, extraConfig)
-
-			if loadCb then
-				loadCb()
-			end
-		end)
-	else
+	LegacyPopupLoad.open(self, function(request)
 		self:showInputInternal(title, confirmCb, cancelCb, extraConfig)
 
-		if loadCb then
+		if loadCb and LegacyPopupLoad.isCurrent(self, request) then
 			loadCb()
 		end
-	end
+	end)
 end
 
 function InputFieldUIComponent:showInputInternal(title, confirmCb, cancelCb, extraConfig)
@@ -74,14 +83,22 @@ function InputFieldUIComponent:showInputInternal(title, confirmCb, cancelCb, ext
 	ClientTextUtils.setText(self.inputField, extraConfig.text or "")
 	LuaUIUtils.setUIViewVisible(self.errorTextUText, false)
 
+	local request = self.popupRequest
+
 	function self.btnConfirm.luaClick()
+		if not LegacyPopupLoad.isCurrent(self, request) then
+			return
+		end
+
 		local inputText = self.inputField.text
 
 		if confirmCb and confirmCb(inputText) then
 			return
 		end
 
-		self:hide()
+		if LegacyPopupLoad.isCurrent(self, request) then
+			self:hide()
+		end
 	end
 
 	function self.btnCancel.luaClick()

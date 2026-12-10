@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_MoveAndPlayAnimation.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Node\\PBT_Node_Com_MoveAndPlayAnimation.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,16 +11,16 @@ local PBT_Node_Com_MoveAndPlayAnimation = {
 		properties = {},
 		pars = {
 			{
-				const = 0,
+				value = "0",
 				name = "tTargetActorId",
-				type = "int",
-				value = "0"
+				const = 0,
+				type = "int"
 			},
 			{
-				const = "",
+				value = "",
 				name = "tAnimationKey",
-				type = "string",
-				value = ""
+				const = "",
+				type = "string"
 			}
 		},
 		attachments = {},

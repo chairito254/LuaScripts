@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10631followhappy.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_RandomCustomAnimation_10631followhappy.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_RandomCustomAnimation_10631followhappy = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_10631followhappy",
-		useForRoute = false,
-		version = 10,
 		agenttype = "PuppetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_RandomCustomAnimation_10631followhappy",
+		version = 10,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
 				const = 0,
 				name = "tFollowTgtId",
+				type = "int",
 				value = "0"
 			}
 		},
@@ -36,9 +36,9 @@ local PBT_RandomCustomAnimation_10631followhappy = {
 			},
 			attachments = {
 				{
-					effector = false,
-					transition = false,
 					id = "16",
+					transition = false,
+					effector = false,
 					precondition = true,
 					class = "Precondition",
 					properties = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCampComponent\\ClientCampCarPetsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\HomeCampComponent\\ClientCampCarPetsComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,11 +11,11 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local MessageName = require("Const.MessageName")
 local NoticeDef = require("Common.NoticeDef")
 local ItemUtils = require("Common.Utils.ItemUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local UIConst = require("Const.UIConst")
 local OpDef = require("Common.OpDef")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientUtils = require("Utils.ClientUtils")
 local PetDispatchData = require("Data.pet_dispatch_data")
@@ -124,7 +124,7 @@ function ClientCampCarPetsComponent:setCampPetIds(petIds, sucCb, failCb)
 			end
 		else
 			if LoggerManager.checkLogger(LoggerConst.WARN) then
-				logger:warn("HomeCampUtils.setCampPets fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
+				logger:warn("ClientHomeCampUtils.setCampPets fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
 			end
 
 			if failCb then
@@ -202,7 +202,7 @@ function ClientCampCarPetsComponent:requestDispatchPet(dispatchId, campId, reque
 			end)
 		else
 			if LoggerManager.checkLogger(LoggerConst.WARN) then
-				logger:warn("HomeCampUtils.setCampPets fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs and noticeArgs[1] or "nil")
+				logger:warn("ClientHomeCampUtils.setCampPets fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs and noticeArgs[1] or "nil")
 			end
 
 			local args = noticeArgs and noticeArgs[1]
@@ -254,14 +254,14 @@ function ClientCampCarPetsComponent:stopDispatch()
 		if noticeId == NoticeDef.SUCCESS then
 			facade:sendMsgToUI(MessageName.HOME_CAR_CAMP_DISPATCH_STOP)
 		elseif LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("HomeCampUtils.dispatchStop fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
+			logger:warn("ClientHomeCampUtils.dispatchStop fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
 		end
 	end)
 end
 
 function ClientCampCarPetsComponent:finishDispatch()
-	HomeCampUtils.setPreDispatchId(self:getDispatchId())
-	HomeCampUtils.setPreDispatchCampId(self:getDispatchCampId())
+	ClientHomeCampUtils.setPreDispatchId(self:getDispatchId())
+	ClientHomeCampUtils.setPreDispatchCampId(self:getDispatchCampId())
 	pg.me:requestHomeCampOp(OpDef.OP.CS_HC_DispatchFinish, {}, function(noticeId, noticeArgs)
 		if noticeId == NoticeDef.SUCCESS then
 			local idNumDict = noticeArgs and noticeArgs.resItems or {}
@@ -273,7 +273,7 @@ function ClientCampCarPetsComponent:finishDispatch()
 				idNumsListDict[#idNumsListDict + 1] = ItemUtils.getItemCountTable(v)
 			end
 
-			HomeCampUtils.setPreDispatchRewardItems(itemCountTable, idNumsListDict)
+			ClientHomeCampUtils.setPreDispatchRewardItems(itemCountTable, idNumsListDict)
 			facade:sendMsgToUI(MessageName.HOME_CAR_CAMP_DISPATCH_FINISH, noticeArgs)
 
 			if pg.global.eventEmitter then
@@ -282,9 +282,9 @@ function ClientCampCarPetsComponent:finishDispatch()
 				})
 			end
 
-			HomeCampUtils.tryOpenFinishDispatchDialog()
+			ClientHomeCampUtils.tryOpenFinishDispatchDialog()
 		elseif LoggerManager.checkLogger(LoggerConst.WARN) then
-			logger:warn("HomeCampUtils.dispatchFinish fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
+			logger:warn("ClientHomeCampUtils.dispatchFinish fail, noticeId: %s, noticeArgs: %s", noticeId or "nil", noticeArgs or "nil")
 		end
 	end)
 end

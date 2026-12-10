@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientVirtualEntityUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientVirtualEntityUtils.lua
 
 local AppearanceCustomOne = require("CustomTypes.AppearanceCustomOne")
 local ClientConst = require("Const.ClientConst")
@@ -156,14 +156,18 @@ function ClientVirtualEntityUtils.createTempVirtualNpc(virtualEntData)
 	return ent
 end
 
-function ClientVirtualEntityUtils.createVirtualPlayer(avatarConfig, curShow, avatarPresetKey)
+function ClientVirtualEntityUtils.createVirtualPlayer(avatarConfig, curShow, avatarPresetKey, isAppearancePreview)
 	local entity = ClientSimpleVirtualPlayer.new()
+
+	entity.isSnapshotAppearancePreview = isAppearancePreview == true
+
 	local curShowTable = createAppearanceCustomOne(curShow)
 	local dict = {
 		templateId = pg.game.avatar:getAvatarPresetData(avatarPresetKey).templateId,
 		avatarPresetKey = avatarPresetKey,
 		avatarConfig = avatarConfig,
-		curShow = curShowTable
+		curShow = curShowTable,
+		isAppearancePreview = isAppearancePreview
 	}
 
 	entity:init(dict)

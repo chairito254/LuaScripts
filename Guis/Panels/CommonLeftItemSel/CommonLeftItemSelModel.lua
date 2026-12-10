@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonLeftItemSel\\CommonLeftItemSelModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonLeftItemSel\\CommonLeftItemSelModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("CommonLeftItemSelModel")
 local Class = require("Core.Framework.Class")

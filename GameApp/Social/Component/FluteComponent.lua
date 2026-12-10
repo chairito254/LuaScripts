@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\FluteComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Social\\Component\\FluteComponent.lua
 
 local Class = require("Core.Framework.Class")
 local ClientConst = require("Const.ClientConst")
@@ -20,13 +20,12 @@ local AI_RECEIVE_FLUTE_ID = 39
 local AI_RECEIVE_REPLY_FLUTE_ID = 40
 local AI_NEW_FLUTE_PLAYED = 41
 local MAX_PLAY_FLUTE_TIME = 180
-local FLUTE_ICON_URL = "$UI_Icon_Dizi.png"
 local FLUTE_BENCH_ID = 46
 local FLUTE_EFFECT_TYPE = {
+	RECEIVE_FLUTE = 1,
 	PLAY_FLUTE = 0,
 	FLUTE_REPLY = 3,
-	RECEIVE_REPLY = 2,
-	RECEIVE_FLUTE = 1
+	RECEIVE_REPLY = 2
 }
 local FLUTE_SOUND = {
 	[Const.GENDER_TYPE_FEMALE] = {
@@ -154,11 +153,9 @@ function FluteComponent:onReceiveFluteNotify(uid, reqId, pos, fluteGender, playe
 		})
 		self:handleFluteEffect(true, reqId, FLUTE_EFFECT_TYPE.RECEIVE_FLUTE, playerGender)
 
-		if fluteGender then
-			pg.game.audio:playEvent(FLUTE_SOUND[fluteGender][1])
+		self.otherFluteType = playerGender
 
-			self.otherFluteType = fluteGender
-		end
+		pg.game.audio:playEvent(FLUTE_SOUND[self.otherFluteType][1])
 	else
 		self.inviteInfoOther = nil
 	end
@@ -294,7 +291,6 @@ function FluteComponent:onPlayFluteSuccess(reqId)
 
 	pg.me:serverMsg("RPC_CS_PlayAppearanceAction", pg.me:RIDING_ST() and ClientConst.PlayFluteSitActionId or ClientConst.PlayFluteStandActionId, "", false)
 	pg.global.ui.tips:showCountDown(MAX_PLAY_FLUTE_TIME, ClientConst.PlayFluteStandActionId, {
-		overrideIcon = FLUTE_ICON_URL,
 		closeFunc = function()
 			self:onStopFluteMatch()
 		end,

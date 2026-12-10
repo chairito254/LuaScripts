@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpToPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_JumpToPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_JumpToPos = {
 	behavior = {
-		useForRoute = true,
 		agenttype = "CombatAgent",
-		name = "PatrolTree/PatrolSubTree/ST_JumpToPos",
 		version = 7,
+		useForRoute = true,
+		name = "PatrolTree/PatrolSubTree/ST_JumpToPos",
 		properties = {},
 		pars = {
 			{
-				type = "float",
 				name = "tTimeout",
-				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				const = 0
 			},
 			{
-				type = "float",
 				name = "tTargetPosX",
-				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				const = 0
 			},
 			{
-				type = "float",
 				name = "tTargetPosY",
-				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				const = 0
 			},
 			{
-				type = "float",
 				name = "tTargetPosZ",
-				const = 0,
-				value = "0"
+				type = "float",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},

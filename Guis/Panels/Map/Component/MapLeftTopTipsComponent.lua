@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapLeftTopTipsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\Component\\MapLeftTopTipsComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -9,15 +9,15 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local UIConst = require("Const.UIConst")
 local Time = require("Core.Common.Time")
 local MapUtils = require("Guis.Utils.MapUtils")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local MapHelper = require("GameApp.Map.MapHelper")
 local PetData = require("Data.pet_data")
 local MapMarkResourceData = require("Data.map_mark_resource_data")
 local MapLeftTopTipsComponent = Class.LightClass("MapLeftTopTipsComponent", UIComponent)
 local FuncType = {
-	HomeDelegationFinish = 3,
 	EcoTrace = 2,
-	LeylineFlowerPlenty = 1
+	LeylineFlowerPlenty = 1,
+	HomeDelegationFinish = 3
 }
 local FuncRenderConfig = {
 	[FuncType.LeylineFlowerPlenty] = {

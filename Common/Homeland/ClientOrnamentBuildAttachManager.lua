@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\ClientOrnamentBuildAttachManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Homeland\\ClientOrnamentBuildAttachManager.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -114,6 +114,7 @@ function ClientOrnamentBuildAttachManager:setEnableBuildAttach(enable)
 	self.enableEditorAttach = enable
 
 	if not enable then
+		self:clearAttachGrids()
 		self:clearLinkPointEffects()
 	end
 end
@@ -255,8 +256,8 @@ function ClientOrnamentBuildAttachManager:getEditorBuildExtraData()
 			-- block empty
 		elseif virtualId and not buildExtraData.attachData[virtualId] then
 			buildExtraData.attachData[virtualId] = {
-				slotId = 0,
-				parentId = 0
+				parentId = 0,
+				slotId = 0
 			}
 		end
 	end

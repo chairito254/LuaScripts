@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventEcoTraceResearch\\EventEcoTraceResearchCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventEcoTraceResearch\\EventEcoTraceResearchCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local ClientTextUtils = require("Utils.ClientTextUtils")
@@ -23,8 +23,8 @@ EventEcoTraceResearchCtrl.messages = {
 local _stateNot = "Not"
 local _lineNot = "Not"
 local _proShowNum = {
-	List1 = 4,
-	List2 = 6
+	List2 = 6,
+	List1 = 4
 }
 
 function EventEcoTraceResearchCtrl:onCreate(eventId)

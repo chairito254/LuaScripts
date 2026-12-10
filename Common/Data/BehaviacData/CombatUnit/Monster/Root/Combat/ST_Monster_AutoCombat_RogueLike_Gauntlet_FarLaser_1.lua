@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_1.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_1.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_1 = {
 	behavior = {
-		useForRoute = false,
 		version = 83,
+		useForRoute = false,
 		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_RogueLike_Gauntlet_FarLaser_1",
 		properties = {},
 		pars = {
 			{
-				value = "0",
-				name = "disToTgtForSkillMon",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0",
+				name = "disToTgtForSkillMon"
 			},
 			{
-				value = "0",
-				name = "goBackDist",
+				type = "float",
 				const = 0,
-				type = "float"
+				value = "0",
+				name = "goBackDist"
 			}
 		},
 		attachments = {},

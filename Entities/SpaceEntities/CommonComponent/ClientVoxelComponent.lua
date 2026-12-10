@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVoxelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientVoxelComponent.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -99,16 +99,22 @@ function ClientVoxelComponent:setEnableVoxelUpdate(enable)
 end
 
 function ClientVoxelComponent:onVoxelChanged(customData, state, surfaceVoxelCustomData)
-	if self.voxelCustomData ~= customData or self.voxelState ~= state then
-		self.voxelCustomData = customData
-		self.voxelState = state
+	local contactChanged = self.voxelCustomData ~= customData or self.voxelState ~= state
+	local surfaceChanged = self.surfaceVoxelCustomData ~= surfaceVoxelCustomData
 
+	self.voxelCustomData = customData
+	self.voxelState = state
+	self.surfaceVoxelCustomData = surfaceVoxelCustomData
+
+	if surfaceChanged and self.refreshFootStepMaterial then
+		self:refreshFootStepMaterial(surfaceVoxelCustomData)
+	end
+
+	if contactChanged then
 		self:postComponentMethod("EVENT_ContactVoxelChanged", customData, state)
 	end
 
-	if self.surfaceVoxelCustomData ~= surfaceVoxelCustomData then
-		self.surfaceVoxelCustomData = surfaceVoxelCustomData
-
+	if surfaceChanged then
 		self:postComponentMethod("EVENT_ContactSurfaceVoxelChanged", surfaceVoxelCustomData)
 	end
 end

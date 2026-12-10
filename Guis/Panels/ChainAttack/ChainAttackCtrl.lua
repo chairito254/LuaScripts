@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChainAttack\\ChainAttackCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\ChainAttack\\ChainAttackCtrl.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -83,7 +83,7 @@ end
 function ChainAttackCtrl:setPetItem(qteBtn, index, data)
 	local keyBinding = qteBtn:GetComponent("KeyBindingPro")
 	local petId = data.petId
-	local qteIcon = qteBtn:Find("Mask/Icon"):GetComponent("UImage")
+	local qteIcon = qteBtn:GetComponent("ObjectReference"):GetRefValue("iconUImage")
 	local petEntity = pg.getEntity(petId)
 	local petInfo = petEntity and petEntity.getBattlePetInfo and petEntity:getBattlePetInfo() or pg.me:getPetInfo(petId)
 	local petData = PetData[petInfo.templateId] or {}

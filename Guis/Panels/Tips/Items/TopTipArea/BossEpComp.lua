@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossEpComp.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\TopTipArea\\BossEpComp.lua
 
 local Class = require("Core.Framework.Class")
 local SysConfigData = require("Data.sys_config_data")
@@ -31,7 +31,7 @@ function BossEpComp:onBind(objectReference)
 		function self.epListUList.luaRenderItem(button, index, data)
 			button:TryChangePage("state", data.state)
 
-			button:GetChild("Progress"):GetComponent("UImage").fillAmount = data.progress
+			button:GetComponent("ObjectReference"):GetRefValue("progressUImage").fillAmount = data.progress
 		end
 	end
 end

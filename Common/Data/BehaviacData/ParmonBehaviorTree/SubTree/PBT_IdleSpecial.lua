@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_IdleSpecial.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_IdleSpecial.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_IdleSpecial = {
 	behavior = {
+		version = 17,
 		useForRoute = false,
 		agenttype = "WxAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_IdleSpecial",
-		version = 17,
 		properties = {},
 		pars = {
 			{
+				type = "int",
 				value = "0",
-				const = 0,
 				name = "tSensorTgtId",
-				type = "int"
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "20",
 			class = "Sequence",
+			id = "20",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "57",
 						class = "Action",
+						id = "57",
 						properties = {
 							{
 								Method = {
@@ -61,8 +61,8 @@ local PBT_IdleSpecial = {
 				},
 				{
 					node = {
-						id = "58",
 						class = "Parallel",
+						id = "58",
 						properties = {
 							{
 								ChildFinishPolicy = "CHILDFINISH_LOOP"
@@ -81,8 +81,8 @@ local PBT_IdleSpecial = {
 						children = {
 							{
 								node = {
-									id = "56",
 									class = "Action",
+									id = "56",
 									properties = {
 										{
 											Method = {
@@ -125,8 +125,8 @@ local PBT_IdleSpecial = {
 							},
 							{
 								node = {
-									id = "59",
 									class = "Action",
+									id = "59",
 									properties = {
 										{
 											Method = {

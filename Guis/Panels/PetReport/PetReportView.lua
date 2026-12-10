@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetReport\\PetReportView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -9,6 +9,7 @@ function PetReportView:findObjects()
 
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
+	self.loadingPanelUWidget = objectReference:GetRefValue("loadingPanelUWidget")
 	self.getCoinsPanelUWidget = objectReference:GetRefValue("getCoinsPanelUWidget")
 	self.researchPointsPanelUWidget = objectReference:GetRefValue("researchPointsPanelUWidget")
 	self.btnEnterUButton = objectReference:GetRefValue("btnEnterUButton")

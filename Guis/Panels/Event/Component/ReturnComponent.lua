@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReturnComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\ReturnComponent.lua
 
 local Class = require("Core.Framework.Class")
 local EventContainerComponent = require("Guis.Panels.Event.Component.EventContainerComponent")
@@ -15,8 +15,8 @@ local RedDotConst = require("Const.RedDotConst")
 local ReturnComponent = Class.LightClass("ReturnComponent", EventContainerComponent)
 
 ReturnComponent.PAGE = {
-	Task = 2,
-	Sign = 1
+	Sign = 1,
+	Task = 2
 }
 
 function ReturnComponent:findObjects()

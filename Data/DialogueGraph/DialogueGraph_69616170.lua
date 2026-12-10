@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_69616170.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_69616170.lua
 
 return {
-	schema = 1,
 	startNodeId = 1,
 	dialogueId = 69616170,
+	schema = 1,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -19,8 +19,8 @@ return {
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 2,
+						portId = "In"
 					}
 				}
 			}
@@ -36,32 +36,32 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 3,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 9
+						nodeId = 9,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 13
+						nodeId = 13,
+						portId = "In"
 					}
 				},
 				["3"] = {
 					{
-						portId = "In",
-						nodeId = 17
+						nodeId = 17,
+						portId = "In"
 					}
 				},
 				["4"] = {
 					{
-						portId = "In",
-						nodeId = 18
+						nodeId = 18,
+						portId = "In"
 					}
 				}
 			}
@@ -77,16 +77,20 @@ return {
 				}
 			},
 			fields = {
-				disableCamera = false,
-				chatType = 6,
-				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 5
+				duration = 5,
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -94,8 +98,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 4,
+						portId = "In"
 					}
 				}
 			}
@@ -111,20 +115,20 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 6
+						nodeId = 6,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "In",
-						nodeId = 5
+						nodeId = 5,
+						portId = "In"
 					}
 				},
 				["2"] = {
 					{
-						portId = "In",
-						nodeId = 8
+						nodeId = 8,
+						portId = "In"
 					}
 				}
 			}
@@ -133,8 +137,8 @@ return {
 			kind = 28,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 22
+					nodeId = 22,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {
@@ -152,16 +156,20 @@ return {
 				}
 			},
 			fields = {
-				disableCamera = false,
-				chatType = 6,
-				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
-				duration = 8
+				duration = 8,
+				disableCamera = false,
+				chatType = 6,
+				blackScreenPlayType = 0
 			},
 			flowIn = {
 				In = 0
@@ -169,8 +177,8 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "0",
-						nodeId = 7
+						nodeId = 7,
+						portId = "0"
 					}
 				}
 			}
@@ -178,8 +186,8 @@ return {
 		{
 			kind = 35,
 			fields = {
-				portCount = 3,
-				maxAwaitTime = -1
+				maxAwaitTime = -1,
+				portCount = 3
 			},
 			flowIn = {
 				["2"] = 0,
@@ -189,8 +197,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 0,
+						portId = "End"
 					}
 				}
 			}
@@ -199,8 +207,8 @@ return {
 			kind = 28,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 23
+					nodeId = 23,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {
@@ -218,8 +226,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 10
+						nodeId = 10,
+						portId = "In"
 					}
 				}
 			}
@@ -241,34 +249,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 20
+					nodeId = 20,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							time = 0,
-							inWeight = 0,
 							outTangent = 1,
 							value = 0,
 							inTangent = 0,
+							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
-							weightedMode = 0
+							inWeight = 0
 						},
 						{
-							time = 1,
-							inWeight = 0,
 							outTangent = 0,
 							value = 1,
 							inTangent = 1,
+							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
-							weightedMode = 0
+							inWeight = 0
 						}
 					}
 				}
@@ -279,8 +286,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 11
+						nodeId = 11,
+						portId = "In"
 					}
 				}
 			}
@@ -296,8 +303,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 12
+						nodeId = 12,
+						portId = "In"
 					}
 				}
 			}
@@ -306,8 +313,8 @@ return {
 			kind = 20,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 20
+					nodeId = 20,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {
@@ -316,8 +323,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "1",
-						nodeId = 7
+						nodeId = 7,
+						portId = "1"
 					}
 				}
 			}
@@ -333,8 +340,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 14
+						nodeId = 14,
+						portId = "In"
 					}
 				}
 			}
@@ -356,34 +363,33 @@ return {
 			},
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 19
+					nodeId = 19,
+					portId = "EntityID"
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							time = 0,
-							inWeight = 0,
 							outTangent = 1,
 							value = 0,
 							inTangent = 0,
+							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
-							weightedMode = 0
+							inWeight = 0
 						},
 						{
-							time = 1,
-							inWeight = 0,
 							outTangent = 0,
 							value = 1,
 							inTangent = 1,
+							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
-							weightedMode = 0
+							inWeight = 0
 						}
 					}
 				}
@@ -394,8 +400,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 15
+						nodeId = 15,
+						portId = "In"
 					}
 				}
 			}
@@ -411,8 +417,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "In",
-						nodeId = 16
+						nodeId = 16,
+						portId = "In"
 					}
 				}
 			}
@@ -421,8 +427,8 @@ return {
 			kind = 20,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 19
+					nodeId = 19,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {
@@ -431,8 +437,8 @@ return {
 			flowOut = {
 				Out = {
 					{
-						portId = "2",
-						nodeId = 7
+						nodeId = 7,
+						portId = "2"
 					}
 				}
 			}
@@ -441,8 +447,8 @@ return {
 			kind = 28,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 21
+					nodeId = 21,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {
@@ -453,8 +459,8 @@ return {
 			kind = 28,
 			valueIn = {
 				entityIdVInput = {
-					portId = "EntityID",
-					nodeId = 24
+					nodeId = 24,
+					portId = "EntityID"
 				}
 			},
 			flowIn = {

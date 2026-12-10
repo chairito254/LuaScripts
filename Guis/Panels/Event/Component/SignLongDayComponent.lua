@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\SignLongDayComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\SignLongDayComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -8,7 +8,7 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local SignLongDayComponent = Class.LightClass("SignLongDayComponent", UIComponent)
 
 function SignLongDayComponent:findObjects()
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.ctrl.refUContainer.content:GetComponent("ObjectReference")
 
 	self.listUList = objectReference:GetRefValue("listUList")
 	self.txtAllSignDay = objectReference:GetRefValue("txtAllSignDay")

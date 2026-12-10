@@ -1,40 +1,40 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Alert.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Com_Alert.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Com_Alert = {
 	behavior = {
 		name = "ParmonBehaviorTree/SubTree/PBT_Com_Alert",
-		agenttype = "CombatAgent",
 		version = 7,
 		useForRoute = false,
+		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				name = "tTargetActorId",
-				value = "0",
-				type = "int"
+				type = "int",
+				const = 0,
+				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "8",
 			class = "Sequence",
+			id = "8",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "4",
 						class = "Sequence",
+						id = "4",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "2",
 									class = "Action",
+									id = "2",
 									properties = {
 										{
 											Method = {
@@ -95,8 +95,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "5",
 									class = "Action",
+									id = "5",
 									properties = {
 										{
 											Method = {
@@ -133,8 +133,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "6",
 									class = "Action",
+									id = "6",
 									properties = {
 										{
 											Method = {
@@ -168,8 +168,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "7",
 									class = "Action",
+									id = "7",
 									properties = {
 										{
 											Method = {
@@ -215,15 +215,15 @@ local PBT_Com_Alert = {
 				},
 				{
 					node = {
-						id = "21",
 						class = "Sequence",
+						id = "21",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "20",
 									class = "Action",
+									id = "20",
 									properties = {
 										{
 											Method = {
@@ -284,8 +284,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "22",
 									class = "Action",
+									id = "22",
 									properties = {
 										{
 											Method = {
@@ -322,8 +322,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "23",
 									class = "Action",
+									id = "23",
 									properties = {
 										{
 											Method = {
@@ -357,8 +357,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "24",
 									class = "Action",
+									id = "24",
 									properties = {
 										{
 											Method = {
@@ -404,15 +404,15 @@ local PBT_Com_Alert = {
 				},
 				{
 					node = {
-						id = "19",
 						class = "Sequence",
+						id = "19",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "25",
 									class = "Action",
+									id = "25",
 									properties = {
 										{
 											Method = {
@@ -473,8 +473,8 @@ local PBT_Com_Alert = {
 							},
 							{
 								node = {
-									id = "26",
 									class = "Action",
+									id = "26",
 									properties = {
 										{
 											Method = {

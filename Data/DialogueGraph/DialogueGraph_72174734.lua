@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72174734.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_72174734.lua
 
 return {
 	schema = 1,
@@ -133,8 +133,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "AI_IdleSpecial01",
-				staticIdVInput = 72161034
+				staticIdVInput = 72161034,
+				playableStateVInput = "AI_IdleSpecial01"
 			},
 			fields = {
 				templateId = 401033,
@@ -210,8 +210,8 @@ return {
 				staticIdVInput = 72161039
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -274,8 +274,8 @@ return {
 				staticIdVInput = 72161034
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -335,29 +335,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
-							inTangent = 0,
-							time = 0,
 							value = 0,
-							weightedMode = 0
+							weightedMode = 0,
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0
 						},
 						{
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							inTangent = 1,
-							time = 1,
 							value = 1,
-							weightedMode = 0
+							weightedMode = 0,
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1
 						}
 					}
 				}
@@ -377,8 +376,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "AI_IdleSpecial01",
-				staticIdVInput = 72161034
+				staticIdVInput = 72161034,
+				playableStateVInput = "AI_IdleSpecial01"
 			},
 			fields = {
 				templateId = 401033,
@@ -421,8 +420,8 @@ return {
 		{
 			kind = 30,
 			fields = {
-				portCount = 2,
-				executeOnce = false
+				executeOnce = false,
+				portCount = 2
 			},
 			flowIn = {
 				["1"] = 0,
@@ -454,29 +453,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1,
-							inTangent = 0,
-							time = 0,
 							value = 0,
-							weightedMode = 0
+							weightedMode = 0,
+							outWeight = 0,
+							time = 0,
+							outTangent = 1,
+							inTangent = 0
 						},
 						{
-							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0,
-							inTangent = 1,
-							time = 1,
 							value = 1,
-							weightedMode = 0
+							weightedMode = 0,
+							outWeight = 0,
+							time = 1,
+							outTangent = 0,
+							inTangent = 1
 						}
 					}
 				}
@@ -496,8 +494,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "AI_IdleSpecial01",
-				staticIdVInput = 72161039
+				staticIdVInput = 72161039,
+				playableStateVInput = "AI_IdleSpecial01"
 			},
 			fields = {
 				templateId = 401033,
@@ -541,8 +539,8 @@ return {
 				staticIdVInput = 72161039
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 3
+				duration = 3,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -551,8 +549,8 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_Happy",
-				staticIdVInput = 72161039
+				staticIdVInput = 72161039,
+				playableStateVInput = "Behav_Happy"
 			},
 			fields = {
 				templateId = 401033,
@@ -621,16 +619,20 @@ return {
 				}
 			},
 			fields = {
-				duration = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = -1,
+				portCount = 1,
+				duration = 2,
+				npcStaticId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -661,16 +663,20 @@ return {
 				}
 			},
 			fields = {
-				duration = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = 401002,
+				portCount = 1,
+				duration = 2,
+				npcStaticId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -690,8 +696,8 @@ return {
 				staticIdVInput = 72161034
 			},
 			fields = {
-				emojiName = "Happy",
-				duration = 4
+				duration = 4,
+				emojiName = "Happy"
 			},
 			flowIn = {
 				In = 0
@@ -753,16 +759,20 @@ return {
 				}
 			},
 			fields = {
-				duration = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = -1,
+				portCount = 1,
+				duration = 2,
+				npcStaticId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0
@@ -793,16 +803,20 @@ return {
 				}
 			},
 			fields = {
-				duration = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1,
 				npcId = 401002,
+				portCount = 1,
+				duration = 2,
+				npcStaticId = -1,
+				activePanelAnim = false,
 				matchAudioDuration = true,
 				disableCamera = false,
 				chatType = 6,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0

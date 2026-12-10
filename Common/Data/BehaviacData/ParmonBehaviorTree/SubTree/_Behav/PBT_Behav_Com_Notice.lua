@@ -1,39 +1,39 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Notice.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_Notice.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_Notice = {
 	behavior = {
-		version = 17,
-		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_Notice",
+		version = 17,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = 0,
+				name = "tTargetActorId",
 				type = "int",
-				value = "0",
-				name = "tTargetActorId"
+				value = "0"
 			},
 			{
 				const = true,
+				name = "tWait",
 				type = "bool",
-				value = "true",
-				name = "tWait"
+				value = "true"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "2",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Action",
 						id = "10",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -67,8 +67,8 @@ local PBT_Behav_Com_Notice = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "8",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -96,15 +96,15 @@ local PBT_Behav_Com_Notice = {
 				},
 				{
 					node = {
-						class = "IfElse",
 						id = "11",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "12",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -126,8 +126,8 @@ local PBT_Behav_Com_Notice = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "9",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -152,8 +152,8 @@ local PBT_Behav_Com_Notice = {
 							},
 							{
 								node = {
-									class = "True",
 									id = "13",
+									class = "True",
 									properties = {},
 									attachments = {},
 									children = {}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankOverview\\GrabEggsSeasonRankOverviewCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonRankOverview\\GrabEggsSeasonRankOverviewCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -15,6 +15,10 @@ GrabEggsSeasonRankOverviewCtrl.messages = {
 		true
 	},
 	[MessageName.GRAB_EGG_RANK_PROGRESS_CHANGED] = {
+		"refresh",
+		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
 		"refresh",
 		true
 	}

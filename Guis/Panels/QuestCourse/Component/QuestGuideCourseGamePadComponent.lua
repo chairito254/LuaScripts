@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestCourse\\Component\\QuestGuideCourseGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\QuestCourse\\Component\\QuestGuideCourseGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIConst = require("Const.UIConst")
@@ -71,11 +71,11 @@ end
 
 function QuestGuideCourseGamePadComponent:initAreas()
 	self.navigation.AREAS = {
-		GUIDE_COURSE_GRADE_REWARD = 2,
+		GUIDE_COURSE_LIST_COURSE = 4,
+		GUIDE_COURSE_GRADE = 1,
 		GUIDE_COURSE_LIST_COURSE_REWARD = 5,
 		GUIDE_COURSE_LIST_REWARD = 3,
-		GUIDE_COURSE_LIST_COURSE = 4,
-		GUIDE_COURSE_GRADE = 1
+		GUIDE_COURSE_GRADE_REWARD = 2
 	}
 	self.navigation.GUIDE_COURSE_GRADE = {
 		[self.navigation.MOVE_DIRECTION.LEFT] = self.navigation.AREAS.GUIDE_COURSE_GRADE,

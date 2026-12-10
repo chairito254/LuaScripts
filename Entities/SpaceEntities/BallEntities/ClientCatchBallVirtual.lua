@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientCatchBallVirtual.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientCatchBallVirtual.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -379,9 +379,9 @@ function ClientCatchBallVirtual:_pushOfflineCatchPetGot(puppetTemplateId)
 
 	local pData = PetData[petTemplateId] or {}
 	local petInfo = {
-		lv = 1,
 		isNew = true,
 		id = "",
+		lv = 1,
 		templateId = petTemplateId,
 		name = pData.name,
 		headIconName = pData.iconName,
@@ -461,8 +461,8 @@ function ClientCatchBallVirtual:onLuaNoticeFinished()
 	self._notifiedSettled = true
 
 	pg.global.eventEmitter:emit(MessageName.VIRTUAL_CAPTURE_FINISHED, {
-		reason = "interrupted",
 		success = false,
+		reason = "interrupted",
 		target = target,
 		targetId = targetId,
 		itemId = itemId,

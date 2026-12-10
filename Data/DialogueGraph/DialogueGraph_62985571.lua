@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62985571.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_62985571.lua
 
 return {
 	schema = 1,
@@ -51,11 +51,11 @@ return {
 				speedVInput = 1.5
 			},
 			fields = {
-				isLooping = false,
-				entityType = 0,
 				templateId = 4,
 				processingTime = 4.1,
 				playAniType = 1,
+				isLooping = false,
+				entityType = 0,
 				aniStateList = {
 					"Story_TouchMiddle_Start",
 					"Story_TouchMiddle_Loop",

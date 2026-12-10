@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPet.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientPet.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local GlobalData = require("Core.Client.GlobalData")
 local PetData = require("Data.pet_data")
 local RealPetRobotData = require("Data.real_pet_robot_data")
 local AbilityConst = require("Common.Const.AbilityConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Const = require("Common.Const.Const")
 local ClientConst = require("Const.ClientConst")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
@@ -28,11 +28,14 @@ local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
 local SceneData = require("Data.scene_data")
 local ClientUtils = require("Utils.ClientUtils")
 local Utils = require("Common.Utils.Utils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
+local PropertyTypes = require("Core.PropertySync.PropertyTypes")
 local Bitset = require("Common.Bitset")
 local TriggerConst = require("Common.Const.TriggerConst")
 local UIConst = require("Const.UIConst")
 local TagMask = CS.FunPlus.WorldX.Animations.TagMask
 local ToBool = ToBool
+local PET_SUMMON_SWITCH_EFFECT_RES_ID = "Eff_Common_Parmon_Switch"
 local ClientPet = class.Class("ClientPet", ClientPawnEntity)
 local ClientAuthorityComponent = require("Entities.SpaceEntities.CommonComponent.ClientAuthorityComponent")
 local ClientAbilityComponent = require("Entities.SpaceEntities.CommonComponent.ClientAbilityComponent")
@@ -61,7 +64,11 @@ local ClientResPointComponent = require("Entities.SpaceEntities.CommonComponent.
 local ClientRVOComponent = require("Entities.SpaceEntities.CommonComponent.ClientRVOComponent")
 local ClientDynamicFeatureComponent = require("Entities.SpaceEntities.CommonComponent.ClientDynamicFeatureComponent")
 local ClientAreaHandlerComponent = require("Entities.SpaceEntities.CommonComponent.ClientAreaHandlerComponent")
+local ClientColdWindRecipientComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindRecipientComponent")
+local ClientColdWindSettlementComponent = require("Entities.SpaceEntities.CommonComponent.ClientColdWindSettlementComponent")
 local ClientAttachComponent = require("Entities.SpaceEntities.CommonComponent.ClientAttachComponent")
+local ClientTrainFollowComponent = require("Entities.SpaceEntities.CommonComponent.ClientTrainFollowComponent")
+local ClientCarrierComponent = require("Entities.SpaceEntities.CommonComponent.ClientCarrierComponent")
 local ClientPetAccessoryComponent = require("Entities.SpaceEntities.CommonComponent.ClientPetAccessoryComponent")
 local ClientEntityCacheValComponent = require("Entities.SpaceEntities.CommonComponent.ClientEntityCacheValComponent")
 local ClientTrapComponent = require("Entities.SpaceEntities.CommonComponent.ClientTrapComponent")
@@ -109,7 +116,11 @@ local PetComponents = {
 	AIGroupBehaviorComponent,
 	ClientDynamicFeatureComponent,
 	ClientAreaHandlerComponent,
+	ClientColdWindRecipientComponent,
+	ClientColdWindSettlementComponent,
 	ClientAttachComponent,
+	ClientTrainFollowComponent,
+	ClientCarrierComponent,
 	ClientPetAccessoryComponent,
 	ClientBeCarryComponent,
 	ClientEntityCacheValComponent,
@@ -151,6 +162,8 @@ if EnableBotTest then
 		AIGroupBehaviorComponent,
 		ClientDynamicFeatureComponent,
 		ClientAreaHandlerComponent,
+		ClientColdWindRecipientComponent,
+		ClientColdWindSettlementComponent,
 		ClientPetAccessoryComponent,
 		ClientTeamFollowComponent
 	}
@@ -169,8 +182,40 @@ function ClientPet:ctor(entityId)
 	self.isClientEnt = false
 end
 
+local function ensureCustomPetNameCallback()
+	local callbacks = ClientPet.__PropertyCallbacks__
+
+	if callbacks == nil then
+		return
+	end
+
+	local changed = callbacks[PropertyTypes.OP_CHANGE]
+
+	if changed == nil then
+		changed = {}
+		callbacks[PropertyTypes.OP_CHANGE] = changed
+	end
+
+	if changed.customName == nil then
+		changed.customName = {
+			"string",
+			"on_customName_changed"
+		}
+	end
+end
+
+function ClientPet:m_stripCustomNameTags()
+	self.customName = ClientTextUtils.removeRichText(self.customName)
+end
+
+function ClientPet:on_customName_changed(oldValue, newValue)
+	self:m_stripCustomNameTags()
+end
+
 function ClientPet:init(bdict)
 	ClientPet.super.init(self, bdict)
+	ensureCustomPetNameCallback()
+	self:m_stripCustomNameTags()
 
 	if bdict.masterId ~= nil then
 		self.masterId = bdict.masterId
@@ -215,7 +260,7 @@ function ClientPet:init(bdict)
 	self.isMonsterAbilityMode = bdict.isMonsterAbilityMode
 	self.bodyMass = pdd.mass
 	self.bodyWeight = pdd.weight
-	self.playerName = bdict.playerName or ""
+	self.playerName = ClientTextUtils.stripPlayerNameTags(bdict.playerName or "")
 	self.topLogoType = ClientConst.TopLogoType.Pet
 	self.hungryState = Const.PET_HUNGRY_STATE.FirstHungry
 
@@ -254,7 +299,14 @@ function ClientPet:postInitializeComponents()
 
 	if self.authority == Const.AUTHORITY_MASTER then
 		self:addEModelComponent(Const.COMPONENT_INDEX_FOLLOW)
+	end
+
+	if self.authority == Const.AUTHORITY_MASTER or self.space and self.space:isPlayerDuel() then
 		self:refreshFollowState()
+	end
+
+	if not self.isMainPet and self.authority ~= Const.AUTHORITY_MASTER and self.space and self.space:isPlayerDuel() then
+		self:toggleLodTick(self:innerQueryLodTickEnable())
 	end
 
 	self:applyMotionProp()
@@ -262,6 +314,11 @@ end
 
 function ClientPet:onEnterSpace()
 	ClientPet.super.onEnterSpace(self)
+	self:refreshSupportPetPresentation()
+
+	if self.space:isPlayerDuel() then
+		self:refreshFollowState()
+	end
 
 	if SceneData[self.space.sceneId].enableCreateShadowEntity then
 		local ent = ClientUtils.createShadow(self, SceneData[self.space.sceneId].shadowEntityOffset)
@@ -271,12 +328,10 @@ function ClientPet:onEnterSpace()
 		end
 	end
 
-	if self.isMainPet then
-		local masterEnt = self:getMasterEntity()
+	local masterEnt = self:getMasterEntity()
 
-		if masterEnt and masterEnt.onPetReady then
-			masterEnt:onPetReady(self)
-		end
+	if masterEnt and masterEnt.onPetReady then
+		masterEnt:onPetReady(self)
 	end
 
 	self:refreshHpPercentTsMap()
@@ -295,6 +350,13 @@ function ClientPet:onEnterSpace()
 end
 
 function ClientPet:onLeaveSpace()
+	self:setLodTickEnable(Const.LOD_TICK_KEY.REMOTE_DUEL_FOLLOW, true)
+
+	if self.eModel and self.authority ~= Const.AUTHORITY_MASTER and self:hasEModelComponent(Const.COMPONENT_INDEX_FOLLOW) then
+		self.eModel.enableFollow = false
+		self.eModel.followEntity = nil
+	end
+
 	ClientPet.super.onLeaveSpace(self)
 
 	if self.virtualShadowEntity then
@@ -351,6 +413,46 @@ function ClientPet:setModelLayer()
 	end
 end
 
+function ClientPet:playSwitchAppearEffectWhenModelReady(duration, playerEnt)
+	local modelView = self.eModel and self.eModel.modelModelView
+
+	if modelView and modelView:IsAnimatorRead() then
+		self:playSwitchAppearEffect(duration)
+		self:playEffect(PET_SUMMON_SWITCH_EFFECT_RES_ID)
+
+		return
+	end
+
+	self.switchAppearDurationAfterModelReady = duration
+	self.switchAppearPlayerIdAfterModelReady = playerEnt and playerEnt.id
+end
+
+function ClientPet:playSwitchAppearEffectAfterModelReady()
+	local duration = self.switchAppearDurationAfterModelReady
+	local modelView = self.eModel and self.eModel.modelModelView
+
+	if not duration or not modelView or not modelView:IsAnimatorRead() then
+		return
+	end
+
+	local playerId = self.switchAppearPlayerIdAfterModelReady
+
+	self.switchAppearDurationAfterModelReady = nil
+	self.switchAppearPlayerIdAfterModelReady = nil
+
+	local playerEnt = pg.getEntity(playerId)
+
+	if playerEnt and playerEnt:getCurPetEntity() == self then
+		self:playSwitchAppearEffect(duration)
+		self:playEffect(PET_SUMMON_SWITCH_EFFECT_RES_ID)
+	end
+end
+
+function ClientPet:onAnimatorReady()
+	ClientPet.super.onAnimatorReady(self)
+	self:playSwitchAppearEffectAfterModelReady()
+end
+
 function ClientPet:onModelRefreshed()
 	if self.master == GlobalData.Player then
 		local collider = self.eModel:GetCollider(Const.COMPONENT_IDX_PHYSX)
@@ -369,6 +471,10 @@ function ClientPet:onModelRefreshed()
 	self:setNightShine()
 	self:setShinyStyle()
 	ClientPet.super.onModelRefreshed(self)
+
+	if self._supportPetPresentation then
+		self:playSupportPetFresnelEffect(true)
+	end
 
 	if self.attachTargetId then
 		local target = pg.getEntity(self.attachTargetId)
@@ -403,13 +509,18 @@ function ClientPet:refreshAppearance(forceRefreshPlayable)
 
 	modelInfo.height = configData.topbarHeight or configData.modelHeight or 1.5
 	modelInfo.physiqueModelInfo.modelPathID = configData.prefabResID or ""
-	modelInfo.physiqueModelInfo.modelInfoPathID = ""
+	modelInfo.physiqueModelInfo.modelInfoPathID = configData.modelInfoRef or ""
 	modelInfo.physiqueModelInfo.animControllerAssetID = ClientModelUtils.getAnimController(configData)
 	modelInfo.physiqueModelInfo.modelScale = configData.modelScale or 1
 	modelInfo.physiqueModelInfo.modelNeedBones = false
 	modelInfo.physiqueModelInfo.isAlwaysAnimate = true
 
 	self.eModel:AddShadowComp(ClientConst.ShadowPriority.Appearance)
+
+	if configData.accessory_config then
+		self:applyPetAccesses(modelView)
+	end
+
 	ClientModelUtils.refreshModels(self, modelView)
 end
 
@@ -520,7 +631,7 @@ function ClientPet:canBeLocked()
 	return true
 end
 
-function ClientPet:onBeControlled(oldEnt, skipRebuildFSM)
+function ClientPet:onBeControlled(oldEnt, seamlessSource)
 	self:calcAndRefreshModelScale()
 	self:refreshVisible()
 	self:setSoundRTPCValue(AudioConst.RTPC_PAMON_MOVEMENT, 1)
@@ -541,7 +652,7 @@ function ClientPet:onBeControlled(oldEnt, skipRebuildFSM)
 
 	self.master:refreshGhostEyeBuff()
 	self:postComponentMethod("checkSetPvPCollision")
-	ClientPawnEntity.onBeControlled(self, oldEnt, skipRebuildFSM)
+	ClientPawnEntity.onBeControlled(self, oldEnt, seamlessSource)
 	self.subject:notify(AbilityConst.COMBAT_EVENT_ON_PET_ENTER_CONTROL)
 end
 
@@ -730,6 +841,18 @@ function ClientPet:applyTransmogScheme(scheme, force)
 	self:setTransmogData(transmogData, shinyEffects, signature, force, effective)
 end
 
+function ClientPet:on_summonRole_changed(oldv, newv)
+	self:refreshSummonRolePresentation()
+end
+
+function ClientPet:refreshSummonRolePresentation()
+	self:refreshSupportPetPresentation()
+
+	if self == pg.pawn then
+		facade:SendMessageCommand(MessageName.PAWN_PET_SUMMON_ROLE_CHANGED)
+	end
+end
+
 function ClientPet:on_isSummon_changed(oldv, newv)
 	if newv == false then
 		self:getMasterEntity():recordLastPetInfo(self.id)
@@ -751,12 +874,23 @@ function ClientPet:refreshFollowState()
 		self:refreshPosSyncState()
 	end
 
-	if not self:hasEModelComponent(Const.COMPONENT_INDEX_FOLLOW) then
+	local isPlayerDuel = self.space ~= nil and self.space:isPlayerDuel()
+	local disableLod = isPlayerDuel and not self.isMainPet and self.authority ~= Const.AUTHORITY_MASTER and not self.isSummon
+
+	self:setLodTickEnable(Const.LOD_TICK_KEY.REMOTE_DUEL_FOLLOW, not disableLod)
+
+	if self.eModel and isPlayerDuel and not self:hasEModelComponent(Const.COMPONENT_INDEX_FOLLOW) then
+		self:addEModelComponent(Const.COMPONENT_INDEX_FOLLOW)
+	end
+
+	if not self.eModel or not self:hasEModelComponent(Const.COMPONENT_INDEX_FOLLOW) then
 		return
 	end
 
-	self.eModel.followEntity = self:getMasterEntity().eModel
-	self.eModel.enableFollow = not self.isSummon
+	local master = self:getMasterEntity()
+
+	self.eModel.followEntity = master and master.eModel or nil
+	self.eModel.enableFollow = master ~= nil and not self.isSummon and (self.authority == Const.AUTHORITY_MASTER or isPlayerDuel)
 end
 
 function ClientPet:RPC_SC_TestFunc(number)
@@ -1116,6 +1250,10 @@ function ClientPet:onMasterEntityReady(master)
 		if self.started and self.eModel then
 			self:refreshAttachEffects()
 		end
+	end
+
+	if self.eModel and self:hasEModelComponent(Const.COMPONENT_INDEX_FOLLOW) then
+		self:refreshFollowState()
 	end
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomeSeasonComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerHomeSeasonComponent.lua
 
 local class = require("Core.Framework.Class")
 local MessageName = require("Const.MessageName")
@@ -392,6 +392,50 @@ end
 
 function ClientPlayerHomeSeasonComponent:onHomeSeasonSubmitNextReceiveTs_changed()
 	self:notifyHomeSeasonStationTaskChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onSeasonBuildingAddCount_changed()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_BUILDING_ADD_COUNT_CHANGED)
+end
+
+function ClientPlayerHomeSeasonComponent:onSeasonBuildingDecorationMap_changed()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_BUILDING_REWARD_CHANGED)
+end
+
+function ClientPlayerHomeSeasonComponent:onSeasonBuildingRewardMap_changed()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_BUILDING_REWARD_CHANGED)
+end
+
+function ClientPlayerHomeSeasonComponent:notifyHomeSeasonVoteChanged()
+	facade:sendMsgToUI(MessageName.HOME_SEASON_VOTE_CHANGED)
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonVoteCountMap_changed()
+	self:notifyHomeSeasonVoteChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onCampVoteMap_changed()
+	self:notifyHomeSeasonVoteChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onCampVoteResultMap_changed()
+	self:notifyHomeSeasonVoteChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onVoteRewardMap_changed()
+	self:notifyHomeSeasonVoteChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:onHomeSeasonVoteSubmitDayKey_changed()
+	self:notifyHomeSeasonVoteChanged()
+end
+
+function ClientPlayerHomeSeasonComponent:reqSubmitHomeSeasonVote(moduleId, voteItemMap, callback)
+	self:serverMsg("RPC_CS_SubmitHomeSeasonVote", moduleId, voteItemMap, callback)
+end
+
+function ClientPlayerHomeSeasonComponent:reqReceiveHomeSeasonVoteReward(moduleId, rewardIndex, callback)
+	self:serverMsg("RPC_CS_ReceiveHomeSeasonVoteReward", moduleId, rewardIndex, callback)
 end
 
 return ClientPlayerHomeSeasonComponent

@@ -1,51 +1,51 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10041_Skippy\\PBT_Wild_10041_Perception_Mimicry.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10041_Skippy\\PBT_Wild_10041_Perception_Mimicry.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10041_Perception_Mimicry = {
 	behavior = {
-		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/10041_Skippy/PBT_Wild_10041_Perception_Mimicry",
 		version = 34,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				value = "0",
+				name = "tSensorTgtId",
 				const = 0,
-				name = "tSensorTgtId"
-			},
-			{
 				type = "int",
-				value = "0",
+				value = "0"
+			},
+			{
+				name = "tTgtId",
 				const = 0,
-				name = "tTgtId"
+				type = "int",
+				value = "0"
 			},
 			{
-				type = "string",
-				value = "",
+				name = "tAnimationKey",
 				const = "",
-				name = "tAnimationKey"
+				type = "string",
+				value = ""
 			},
 			{
-				type = "string",
-				value = "",
+				name = "tCharacterState",
 				const = "",
-				name = "tCharacterState"
+				type = "string",
+				value = ""
 			}
 		},
 		attachments = {},
 		node = {
-			id = "18",
 			class = "Sequence",
+			id = "18",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "24",
 						class = "Assignment",
+						id = "24",
 						properties = {
 							{
 								CastRight = "false"
@@ -67,8 +67,8 @@ local PBT_Wild_10041_Perception_Mimicry = {
 				},
 				{
 					node = {
-						id = "68",
 						class = "Action",
+						id = "68",
 						properties = {
 							{
 								Method = {
@@ -99,15 +99,15 @@ local PBT_Wild_10041_Perception_Mimicry = {
 				},
 				{
 					node = {
-						id = "87",
 						class = "IfElse",
+						id = "87",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "70",
 									class = "Condition",
+									id = "70",
 									properties = {
 										{
 											Operator = "GreaterEqual"
@@ -143,8 +143,8 @@ local PBT_Wild_10041_Perception_Mimicry = {
 							},
 							{
 								node = {
-									id = "72",
 									class = "Action",
+									id = "72",
 									properties = {
 										{
 											Method = {
@@ -175,8 +175,8 @@ local PBT_Wild_10041_Perception_Mimicry = {
 							},
 							{
 								node = {
-									id = "88",
 									class = "Noop",
+									id = "88",
 									properties = {},
 									attachments = {},
 									children = {}

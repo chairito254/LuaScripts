@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10291CrossRiver.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_10291CrossRiver.lua
 
 local data = {
 	minStartRoleNum = 2,
@@ -7,8 +7,8 @@ local data = {
 	CDAfterEnd = 0,
 	roleList = {
 		{
-			notMustNeed = true,
 			roleType = "跳耶1",
+			notMustNeed = true,
 			roleCondition = {
 				{
 					"petPrototypeId",
@@ -21,8 +21,8 @@ local data = {
 			}
 		},
 		{
-			notMustNeed = true,
 			roleType = "跳耶2",
+			notMustNeed = true,
 			roleCondition = {
 				{
 					"petPrototypeId",

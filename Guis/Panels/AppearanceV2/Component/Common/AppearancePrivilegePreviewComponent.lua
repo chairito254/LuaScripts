@@ -1,10 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearancePrivilegePreviewComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceV2\\Component\\Common\\AppearancePrivilegePreviewComponent.lua
 
+local PlayableConst = require("Common.Const.PlayableConst")
 local Class = require("Core.Framework.Class")
 local AvatarPreviewComponent = require("Guis.Panels.CashShop.Component.AvatarPreviewComponent")
 local ClientSimpleVirtualPet = require("Entities.ClientSimpleVirtualPet")
 local PetData = require("Data.pet_data")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local EffectConst = require("Const.EffectConst")
 local Preview = Class.LightClass("AppearancePrivilegePreviewComponent", AvatarPreviewComponent)
 
@@ -253,7 +254,13 @@ function Preview:previewPetIdle(functionData)
 			return
 		end
 
-		pet.eModel:SetOverrideIdleSpecial(component, CS.UnityEngine.Animator.StringToHash(functionData.petState))
+		local stateKey = PlayableConst[functionData.petState]
+
+		if not stateKey then
+			return
+		end
+
+		pet.eModel:SetOverrideIdleSpecial(component, stateKey)
 		pet:playAnimation(functionData.petState)
 	end)
 

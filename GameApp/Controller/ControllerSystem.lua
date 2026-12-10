@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ControllerSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Controller\\ControllerSystem.lua
 
 local MessageName = require("Const.MessageName")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -73,12 +73,12 @@ function ControllerSystem:onPlayerDestroy(player)
 	self:setPlayer(nil)
 end
 
-function ControllerSystem:setPlayer(player, force, skipRebuildFSM)
+function ControllerSystem:setPlayer(player, force, seamlessSource)
 	if self.me ~= player or force then
 		self.me = player
 		pg.me = player
 
-		self:controlEntity(player, nil, nil, nil, skipRebuildFSM)
+		self:controlEntity(player, nil, nil, nil, seamlessSource)
 	end
 end
 
@@ -90,7 +90,7 @@ function ControllerSystem:isInControlMainPlayer()
 	return self.me == self.pawn or self.pawn.isMainPlayer
 end
 
-function ControllerSystem:controlEntity(ent, inputEvent, params, inheritMotion, skipRebuildFSM)
+function ControllerSystem:controlEntity(ent, inputEvent, params, inheritMotion, seamlessSource)
 	if ent == nil then
 		ent = self.me
 	end
@@ -110,9 +110,9 @@ function ControllerSystem:controlEntity(ent, inputEvent, params, inheritMotion, 
 	self.autoCastController:setOwner(ent)
 
 	if ent == self.me then
-		self:switchController(PlayerController.new(ent), inheritMotion, skipRebuildFSM)
+		self:switchController(PlayerController.new(ent), inheritMotion, seamlessSource)
 	else
-		self:switchController(PawnController.new(ent), inheritMotion, skipRebuildFSM)
+		self:switchController(PawnController.new(ent), inheritMotion, seamlessSource)
 	end
 
 	if changed then
@@ -126,7 +126,7 @@ function ControllerSystem:resetController()
 	self:controlEntity(self.pawn, nil, nil, true)
 end
 
-function ControllerSystem:switchController(controller, inheritMotion, skipRebuildFSM)
+function ControllerSystem:switchController(controller, inheritMotion, seamlessSource)
 	if not controller then
 		return
 	end
@@ -139,7 +139,7 @@ function ControllerSystem:switchController(controller, inheritMotion, skipRebuil
 
 	self.curController = controller
 
-	controller:enter(oldController, inheritMotion, skipRebuildFSM)
+	controller:enter(oldController, inheritMotion, seamlessSource)
 end
 
 function ControllerSystem:onHandleOnCloseUI(uid)

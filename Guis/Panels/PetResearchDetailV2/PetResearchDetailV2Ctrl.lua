@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\PetResearchDetailV2Ctrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\PetResearchDetailV2Ctrl.lua
 
 local MessageName = require("Const.MessageName")
 local UISceneConst = require("GameApp.UIScene.UISceneConst")
 local PetResearchUtils = require("Guis.Utils.PetResearchUtils")
 local AbilityConst = require("Common.Const.AbilityConst")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local AbilityParamData = require("Data.ability_param_data")
 local PetData = require("Data.pet_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -774,23 +774,19 @@ function PetResearchDetailV2Ctrl:selectTab()
 	if self.tabList[self.tabCurNavIndex].luaClick then
 		self.tabList[self.tabCurNavIndex]:OnClickSimulate()
 	end
-
-	if self.curTabIdx ~= self.model.TAB_IDX.EVOLUTION then
-		-- block empty
-	end
 end
 
 function PetResearchDetailV2Ctrl:initMainFocus()
 	self.navigation = GamePadNavigation.new(self)
 	self.navigation.AREAS = {
+		PET_TRAIT = 4,
 		PET_EVOLUTION = 3,
 		PET_INFO_RIGHT = 2,
 		PET_INFO_LEFT = 1,
 		PET_TOPIC = 8,
 		PET_SKILL = 7,
 		PET_MOVE = 6,
-		PET_EXPLORE = 5,
-		PET_TRAIT = 4
+		PET_EXPLORE = 5
 	}
 	self.navigation.PET_INFO_LEFT = {
 		index = self.navigation.AREAS.PET_INFO_LEFT,
@@ -944,16 +940,17 @@ function PetResearchDetailV2Ctrl:setPetInfoArea(area, navMap)
 end
 
 function PetResearchDetailV2Ctrl:getCurActiveEle(parent)
-	local lock = parent.transform:Find("Lock")
+	local objectReference = parent:GetComponent("ObjectReference")
+	local lock = objectReference:GetRefValue("lockUButton")
 
 	if lock and lock.gameObject.activeSelf then
-		return lock:GetComponent("UButton")
+		return lock
 	end
 
-	local skeletonUnlock = parent.transform:Find("SkeletonUnlock")
+	local skeletonUnlock = objectReference:GetRefValue("skeletonUnlockUButton")
 
 	if skeletonUnlock and skeletonUnlock.gameObject.activeSelf then
-		return skeletonUnlock:GetComponent("UButton")
+		return skeletonUnlock
 	end
 end
 
@@ -1075,42 +1072,6 @@ function PetResearchDetailV2Ctrl:onInputDeviceChanged(deviceType)
 	return
 end
 
-function PetResearchDetailV2Ctrl:gamepadFocusDefault()
-	if not pg.game.input:isUsingGamepad() then
-		return
-	end
-
-	if self.curTabIdx == self.model.TAB_IDX.EVOLUTION then
-		if self.navigation.PET_EVOLUTION == nil or self.navigation.PET_EVOLUTION[1] == nil then
-			return
-		end
-
-		self.navigation:specificSet(self.navigation.AREAS.PET_EVOLUTION, 1, #self.navigation.PET_EVOLUTION[1])
-		self.navigation:reFocus()
-	elseif self.curTabIdx == self.model.TAB_IDX.ABILITY then
-		self.navigation:specificSet(self.navigation.AREAS.PET_TRAIT, 1, 1)
-		self.navigation:reFocus()
-	elseif self.curTabIdx == self.model.TAB_IDX.TOPIC then
-		self.navigation:specificSet(self.navigation.AREAS.PET_TOPIC, 1, 1)
-		self.navigation:reFocus()
-	else
-		self.navigation:specificSet(self.navigation.AREAS.PET_INFO_LEFT, 1, 1)
-		self.navigation:reFocus()
-		self:startTimer(function()
-			if self.focusDefault then
-				self.focusDefault:TryChangePage("button", 3)
-				self.focusDefault:TryChangePage("GamePadFocus", 1)
-
-				local console = self.focusDefault.transform:Find("ConsoleSelected")
-
-				if console then
-					console:GetComponent("UComponent"):TryChangePage("GamePadFocus", 1)
-				end
-			end
-		end, 2)
-	end
-end
-
 function PetResearchDetailV2Ctrl:getSkillItemById(abParm, researchPoint)
 	local item = {
 		icon = LuaUIUtils.getSkillIcon(abParm.icon),
@@ -1136,21 +1097,6 @@ function PetResearchDetailV2Ctrl:getSkillItemById(abParm, researchPoint)
 	end
 
 	return item
-end
-
-function PetResearchDetailV2Ctrl:setSkillAttrList(button, idx, data)
-	local name = button:Find("TxtName"):GetComponent("UBaseText")
-	local num = button:Find("Num"):GetComponent("UBaseText")
-
-	if data.attrType == 0 then
-		ClientTextUtils.setText(name, pg.getGameString(data.name))
-		ClientTextUtils.setText(num, data.num)
-		LuaUIUtils.setUIViewVisible(num, true)
-		button:TryChangePage("IconType", data.iconIdx)
-	elseif data.attrType == 1 then
-		ClientTextUtils.setText(name, pg.getLocalizationText(data.name))
-		LuaUIUtils.setUIViewVisible(num, false)
-	end
 end
 
 function PetResearchDetailV2Ctrl:renderSkillBtn(button, data)

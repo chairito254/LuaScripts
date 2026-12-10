@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DevelopHint\\DevelopHintCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DevelopHint\\DevelopHintCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -51,7 +51,10 @@ function DevelopHintCtrl:onShow()
 
 						obj:GetComponent("RectTransform").anchoredPosition = Vector2(curPosX, curposY)
 
-						ClientTextUtils.setText(obj.transform:Find("Text"):GetComponent("UBaseText"), LOCAL_IP_STR, "  ", LOCAL_MACHINE_NAME)
+						local objectReference = obj:GetComponent("ObjectReference")
+						local text = objectReference:GetRefValue("textUSDFText")
+
+						ClientTextUtils.setText(text, LOCAL_IP_STR, "  ", LOCAL_MACHINE_NAME)
 					end)
 				end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossMechanismProgressItem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Tips\\Items\\A2TipArea\\BossMechanismProgressItem.lua
 
 local Class = require("Core.Framework.Class")
 local BaseQueueItem = require("Guis.Panels.Tips.Items.BaseQueueItem")
@@ -36,6 +36,8 @@ function BossMechanismProgressItem:findDataByUniqueId(list, uniqueId)
 end
 
 function BossMechanismProgressItem:pushData(data)
+	data.sourceActorId = data.sourceActorId or 0
+
 	local runData = self:findDataByUniqueId(self.runList, data.uniqueId)
 
 	if runData and not runData.removing then
@@ -139,6 +141,12 @@ function BossMechanismProgressItem:updateDataTime(data, timePause)
 
 	if timePause then
 		return
+	end
+
+	if (data.sourceActorId or 0) ~= 0 then
+		local source = pg.getEntityByActorId(data.sourceActorId)
+
+		delta = delta * (source and source.authoritativeBehaviorTimeScale or 1)
 	end
 
 	data.endTime = data.endTime - delta

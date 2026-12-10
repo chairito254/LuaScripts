@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -34,7 +34,7 @@ local PetResearchData = require("Data.pet_research_content_data")
 local PetData = require("Data.pet_data")
 local PuppetData = require("Data.puppet_data")
 local PetBasePrototypeToPrototype = require("Data.pet_base_prototype_to_prototype_map")
-local ECSConst = require("Const.ECSConst")
+local ECSConst = require("Common.Const.ECSConst")
 local Utils = require("Common.Utils.Utils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemConst = require("Common.Const.ItemConst")
@@ -92,7 +92,7 @@ local CallbackHandlerNoGC = require("Core.Common.CallbackHandlerNoGC")
 local csXCloudPipeController = CS.FunPlus.WorldX.SDK.XCloudPipeController
 local csSDKManager = CS.FunPlus.WorldX.SDK.SDKManager
 local mapFogManager = CS.FunPlus.WorldX.GameApp.UIMap.MapFogManager
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local unpack = unpack
 local ClientUtils = {}
 local pg = pg
@@ -223,7 +223,7 @@ function ClientUtils.createClientEntity(entityType, entityId, entityContent)
 		exceptionError = err or "unknown error occurred"
 
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("%s %s createEntityLocally init failed, %s %s", entityId, entityType, exceptionError)
+			logger:error("%s %s createEntityLocally init failed, %s", entityId, entityType, exceptionError)
 		end
 	end
 
@@ -579,16 +579,19 @@ function ClientUtils.showStaminaAddFx()
 end
 
 function ClientUtils.showBattleUICountDown(time, useGameTime, type_, textKey, loopTime)
+	local isRogueBattle = pg.space and pg.space:isRogueEnv()
 	local param = {
 		useGameTime = useGameTime,
 		type = type_,
 		textKey = textKey,
-		loopTime = loopTime
+		loopTime = loopTime,
+		pauseOnTimeStop = isRogueBattle
 	}
 
-	if pg.space and pg.space:isRogueEnv() then
+	if isRogueBattle then
 		param.saveStartTime = Time.secondCache
 		param.saveDuration = time
+		param.saveStateRemainTime = pg.space:getStateRemainTime()
 
 		local paramStr = json.encode(param)
 
@@ -606,7 +609,7 @@ function ClientUtils.hideBattleUICountDown()
 	end
 end
 
-function ClientUtils.showBossMechanismTip(tipId, duration, hasCountDown)
+function ClientUtils.showBossMechanismTip(tipId, duration, hasCountDown, sourceActorId)
 	local tipData = BossMechanismTipData[tipId]
 
 	if not tipData then
@@ -626,6 +629,7 @@ function ClientUtils.showBossMechanismTip(tipId, duration, hasCountDown)
 		pg.global.ui.tips:showA2Tips({
 			id = "BossMechanismProgress",
 			uniqueId = tipId,
+			sourceActorId = sourceActorId,
 			text = tipData.text,
 			countDownBeginTime = countDownBeginTime,
 			countDownDuration = countDownDuration,
@@ -748,7 +752,7 @@ function ClientUtils.showLoginFailedConfirm(descKey)
 	local showAllButtons = canUploadLog and canOpenHelpCenter
 	local openHelpCenter = canOpenHelpCenter and function()
 		if canUploadLog then
-			ClientLogUploadUtils.uploadLog()
+			ClientLogUploadUtils.uploadLog("登录失败")
 		end
 
 		if SDKLoginConfig.isEnabled() then
@@ -761,7 +765,7 @@ function ClientUtils.showLoginFailedConfirm(descKey)
 	end
 
 	ClientUtils.showConfirmRaw(pg.getGameString("HINT"), pg.getGameString(descKey), canUploadLog and function()
-		ClientLogUploadUtils.uploadLog()
+		ClientLogUploadUtils.uploadLog("登录失败")
 		ClientUtils.clearLoginFailedState()
 	end or openHelpCenter or ClientUtils.clearLoginFailedState, not canUploadLog and not canOpenHelpCenter, showAllButtons and openHelpCenter or ClientUtils.clearLoginFailedState, showAllButtons, ClientUtils.clearLoginFailedState, {
 		nextBtnType = 1,
@@ -777,7 +781,7 @@ function ClientUtils.showLoginFailedConfirm(descKey)
 	})
 end
 
-function ClientUtils.showConfirmByConfig(config)
+function ClientUtils.showConfirmByConfig(config, closeCb)
 	if config == nil then
 		logger:error("showConfirmByConfig failed: config is nil")
 
@@ -786,7 +790,7 @@ function ClientUtils.showConfirmByConfig(config)
 
 	config.UseConfig = true
 
-	pg.global.ui.commonConfirm:open(config)
+	pg.global.ui.commonConfirm:open(config, nil, closeCb)
 end
 
 function ClientUtils.showConfirmRawTicking(title, desc, okCb, hideCancel, cancelCb, showNextBtn, nextBtnCb, extraInfo, tickFunc, tickInterval)
@@ -1196,11 +1200,17 @@ end
 
 function ClientUtils.checkCreateUser(presetKey)
 	if not ClientSwitch.OpenCreateUserProcess then
+		pg.global.sdkManager:reportLoadingStep("create_role_resource_gate", "skipped", {
+			reason = "creation_disabled"
+		})
 		ClientRepo.loginAgent:loginImp()
 
 		return
 	end
 
+	pg.global.sdkManager:reportLoadingStep("create_role_resource_gate", "", {
+		reason = "check_requested"
+	})
 	ClientUtils.openAvatarProcess(false, presetKey)
 end
 
@@ -1258,6 +1268,10 @@ function ClientUtils.openAvatarProcess(bPreload, presetKey, readyCallback)
 end
 
 function ClientUtils._callOpenAvatarProcess(bPreload, presetKey)
+	pg.global.sdkManager:reportLoadingStep("create_role_resource_gate", "success", {
+		reason = "gate_released"
+	})
+
 	local clientXPartUtil = require("Utils.ClientXPartUtil")
 
 	clientXPartUtil._setWaitMode(-1)
@@ -1269,10 +1283,15 @@ function ClientUtils._callOpenAvatarProcess(bPreload, presetKey)
 	local AvatarUtils = require("Guis.Utils.AvatarUtils")
 
 	if not AvatarUtils.hasCustomDataInDisk() then
+		pg.global.sdkManager:reportLoadingStep("create_role_timeline_prepare", "", {
+			source = "initial_create"
+		})
 		pg.global.ui.createRoleTimeline:showPreparedTimeline(presetKey)
 	else
+		pg.global.sdkManager:reportLoadingStep("create_role_restore", "")
 		pg.global.ui.createRoleTimeline:preloadTimeline(presetKey)
 		pg.global.ui:open(UIConst.UI_ID_AVATAR_MAIN, {
+			loadingPresetSource = "saved_data",
 			forcePresetKey = presetKey
 		})
 	end
@@ -1315,8 +1334,8 @@ function ClientUtils.showNetworkReconnectTip1(okCb)
 end
 
 ClientUtils.ConsoleDisconnectNoticeKeyByFamily = {
-	playstation = "PS_LIVE_UNAVAILABLE",
-	xbox = "XBOX_LIVE_UNAVAILABLE"
+	xbox = "XBOX_LIVE_UNAVAILABLE",
+	playstation = "PS_LIVE_UNAVAILABLE"
 }
 
 function ClientUtils.showConsoleDisconnectTip(family, retryCb, cancelCb)
@@ -1340,6 +1359,114 @@ function ClientUtils.showNetworkReconnectTip2(okCb)
 	end, false, nil, {
 		okBtnDesc = pg.getGameString("NET_RECONNECT_RETRY"),
 		cancelBtnDesc = pg.getGameString("BACK_HOME")
+	})
+end
+
+local function applyRoleTransformBlackScreenVisual()
+	local screen = pg.global.ui and pg.global.ui.blackScreen
+	local view = screen and screen.view
+
+	if not view or not view.mainPanel then
+		return
+	end
+
+	view.mainPanel:TryChangePage("Type", 0)
+	view.mainPanel:TryChangePage("ShowTxt", 0)
+
+	local LuaUIUtils = require("Utils.LuaUIUtils")
+
+	LuaUIUtils.setUIViewVisible(view.vxTrans, true)
+	LuaUIUtils.setUIViewVisible(view.layoutBtnRect, false)
+	LuaUIUtils.setUIViewVisible(view.btnNextUButton, false)
+	LuaUIUtils.setUIViewVisible(view.keyConsoleULayoutBox, false)
+
+	if view.consoleBar then
+		view.consoleBar:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
+	end
+
+	view.listUList:SetList({
+		{
+			plainText = pg.getGameString("GENDER_TRANSITION_BLACK_SCREEN")
+		}
+	})
+end
+
+function ClientUtils.showRoleTransformBlackScreen()
+	ClientUtils._roleTransformBlackScreen = true
+
+	pg.global.ui:open(UIConst.UI_ID_BLACK_SCREEN, {
+		blendTime = 0,
+		notAutoCloseOnSceneLoaded = true,
+		autoCloseByConfig = false,
+		isDialogueGraph = true,
+		context = {
+			roleTransform = true
+		}
+	}, applyRoleTransformBlackScreenVisual)
+end
+
+function ClientUtils.hideRoleTransformBlackScreen()
+	if not ClientUtils._roleTransformBlackScreen then
+		return
+	end
+
+	ClientUtils._roleTransformBlackScreen = false
+
+	local ui = pg.global.ui
+
+	if not ui or not ui:checkUIOpen(UIConst.UI_ID_BLACK_SCREEN) then
+		return
+	end
+
+	local screen = ui.blackScreen
+
+	if screen and screen.view and screen.startCloseScreen then
+		screen:startCloseScreen(0)
+
+		return
+	end
+
+	ui:closeImmediately(UIConst.UI_ID_BLACK_SCREEN)
+end
+
+function ClientUtils.showRoleTransformRelogin()
+	ClientRepo.notShowDisconnectStartTime = Time.realSecondCache
+
+	local PlatformPremiumFeatureService = require("SDK.Platform.PlatformPremiumFeatureService")
+
+	PlatformPremiumFeatureService:endSession(nil, 0)
+
+	local descKey = "GENDER_TRANSITION_RELOGIN_DESC"
+	local desc = pg.getGameString(descKey)
+
+	if desc == nil or desc == "" or desc == descKey then
+		desc = require("Common.Data.gamestrings_data")[descKey]
+	end
+
+	local backToHomeTriggered = false
+
+	local function backToHomeOnce()
+		if backToHomeTriggered then
+			return
+		end
+
+		backToHomeTriggered = true
+
+		pg.global.ui:closeImmediately(UIConst.UI_ID_GENDER_TRANSITION, true)
+		pg.global.ui:closeImmediately(UIConst.UI_ID_INVENTORY, true)
+		TimerManager.addTimer(0.1, function()
+			ClientUtils.backToHome(true)
+		end)
+	end
+
+	pg.global.ui.loadProgress:hide()
+	ClientUtils.showConfirmRaw(pg.getGameString("HINT"), desc, backToHomeOnce, true, nil, false, nil, {
+		okBtnType = 0,
+		textLocalized = true,
+		okBtnDesc = pg.getGameString("BACK_HOME"),
+		onSupersededCb = function()
+			TimerManager.addNextFrameCb(backToHomeOnce)
+		end
 	})
 end
 
@@ -1378,7 +1505,7 @@ function ClientUtils.showNetworkDisconnect(disconnectCode)
 	local showAllButtons = canUploadLog and canOpenHelpCenter
 	local openHelpCenter = canOpenHelpCenter and function()
 		if canUploadLog then
-			ClientLogUploadUtils.uploadLog()
+			ClientLogUploadUtils.uploadLog("网络断开")
 		end
 
 		if SDKLoginConfig.isEnabled() then
@@ -1391,7 +1518,7 @@ function ClientUtils.showNetworkDisconnect(disconnectCode)
 	end
 
 	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), msg, canUploadLog and function()
-		ClientLogUploadUtils.uploadLog()
+		ClientLogUploadUtils.uploadLog("网络断开")
 		backToHomeOnce()
 	end or openHelpCenter or backToHomeOnce, not canUploadLog and not canOpenHelpCenter, showAllButtons and openHelpCenter or backToHomeOnce, showAllButtons, backToHomeOnce, {
 		nextBtnType = 1,
@@ -1465,6 +1592,17 @@ end
 function ClientUtils.showNetworkForbid()
 	pg.global.ui.loadProgress:hide()
 	ClientUtils.backToHome()
+end
+
+function ClientUtils.showNeedKicked(msg)
+	pg.global.ui.loadProgress:hide()
+	ClientUtils.showConfirmRaw(pg.getGameString("WARNING"), msg, function()
+		ClientRepo.loginNeedKick = true
+
+		ClientRepo.loginAgent:loginClick()
+	end, false, function()
+		ClientUtils.backToHome()
+	end)
 end
 
 function ClientUtils.showKicked()
@@ -2173,26 +2311,26 @@ end
 
 function ClientUtils.ReSetSkill_Q(skillid)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "changeAbility", {
-		level = 1,
 		abilityType = 1,
+		level = 1,
 		abilityId = skillid
 	})
 end
 
 function ClientUtils.ReSetSkill_E(skillid)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "changeAbility", {
-		level = 1,
 		abilityType = 2,
+		level = 1,
 		abilityId = skillid
 	})
 end
 
 function ClientUtils.AddBuff(id)
 	pg.me:serverMsg("RPC_CS_DoPlayerGmCmd", "addBuff", {
-		tgtId = 0,
 		srcId = "1",
-		buffLv = "1",
 		duration = 10,
+		buffLv = "1",
+		tgtId = 0,
 		buffId = id
 	})
 end
@@ -2549,10 +2687,10 @@ local harmonyPCHiddenSettingFuncTypes
 
 if UNITY_OPENHARMONY then
 	harmonyPCHiddenSettingFuncTypes = {
-		setResolution = true,
 		setScreenMode = true,
 		frameGeneration = true,
-		vSync = true
+		vSync = true,
+		setResolution = true
 	}
 end
 
@@ -3501,8 +3639,34 @@ function ClientUtils.getSandboxPhase(sandboxId)
 	return owner:getSandboxPhase(sandboxId)
 end
 
+function ClientUtils.isSandboxAssetSwitchRestoring(sandboxId)
+	if not pg.space then
+		return false
+	end
+
+	local process = pg.space.sandboxAssetSwitchProcess
+
+	if not process then
+		return false
+	end
+
+	return process:isRestoringSettledControl(sandboxId)
+end
+
 function ClientUtils.setAudioState(stateGroup, stateId, reason, forceSet)
 	pg.game.audio:trySetState(stateGroup, stateId, reason, forceSet)
+end
+
+function ClientUtils.setAudioSwitch(switchGroup, switchState)
+	if string.isNilOrEmpty(switchGroup) or string.isNilOrEmpty(switchState) then
+		return
+	end
+
+	local success = pg.game.audio:setSwitch(switchGroup, switchState)
+
+	if not success then
+		logger:error("setAudioSwitch failed, switchGroup:%s, switchState:%s", switchGroup, switchState)
+	end
 end
 
 function ClientUtils.tryClientSysTrigger(triggerType, triggerId, count, params)
@@ -3825,22 +3989,6 @@ function ClientUtils.sortCanLinkedPetsInBag(result)
 	end)
 end
 
-function ClientUtils.quickLinkByPetId(petId, callback)
-	local petPrepareList = pg.me.petPrepareList
-	local inBattle = Lume.find(petPrepareList, petId)
-
-	if not inBattle then
-		inBattle = #petPrepareList + 1
-		inBattle = math.clamp(inBattle, 1, 4)
-	end
-
-	pg.me:serverMsg("RPC_CS_QuickBattlePet", petId, inBattle, function(result)
-		if callback then
-			callback(result)
-		end
-	end)
-end
-
 function ClientUtils.checkLinkedCondition()
 	if pg.game.social.interactGestureComponent:checkInteractGesturePlaying() or pg.me.invasionInputDisabled or not pg.me:checkPetControlUnlock() or not pg.game:checkModuleEnable(ClientConst.ModuleKey.PetLink) or pg.me:isInCatchMode() then
 		return false
@@ -4059,6 +4207,18 @@ function ClientUtils.isFullScreenVisible()
 	return pg.global.ui:isFullScreenVisible()
 end
 
+function ClientUtils.isInPowerSaveMode()
+	local powerSave = pg.game and pg.game.powerSave
+
+	return powerSave and powerSave.isInPowerSaveMode and powerSave:isInPowerSaveMode() or false
+end
+
+function ClientUtils.shouldKeepAfkOnInput()
+	local powerSave = pg.game and pg.game.powerSave
+
+	return powerSave and powerSave.shouldKeepAfkOnInput and powerSave:shouldKeepAfkOnInput() or false
+end
+
 function ClientUtils.inAfkMode()
 	return pg.game.camera.playerCameraMode.inAfk
 end
@@ -4260,12 +4420,23 @@ function ClientUtils.hasNpcHideShowTimeConfig(staticId)
 	return NpcHideShowConfigData[staticId] ~= nil
 end
 
-function ClientUtils.checkNpcVisibleByHideShowTime(staticId)
+function ClientUtils.checkNpcVisibleByHideShowTime(staticId, space)
 	if not ClientUtils.hasNpcHideShowTimeConfig(staticId) then
 		return true
 	end
 
 	local config = NpcHideShowConfigData[staticId]
+
+	if space and not Utils.isHomeland(space.spaceType) then
+		if config.condition and config.condition ~= 0 and not ClientUtils.checkCondition(config.condition) then
+			return false
+		end
+
+		if config.condition2 and config.condition2 ~= 0 and ClientUtils.checkCondition(config.condition2) then
+			return false
+		end
+	end
+
 	local startTime = Utils.getConfigTimeOfAreaByData(nil, config.startDayTimeRefId)
 	local endTime = Utils.getConfigTimeOfAreaByData(nil, config.endDayTimeRefId)
 
@@ -4898,6 +5069,129 @@ end
 
 local SafeCallback = require("Core.Framework.SafeCallback")
 
+function ClientUtils.getSeasonDataUrl(season, callback)
+	if type(callback) ~= "function" then
+		if LoggerManager.checkLogger(LoggerConst.WARN) then
+			logger:warn("getSeasonDataUrl rejected, season=%s reason=invalid_callback", type(season) == "number" and tostring(season) or type(season))
+		end
+
+		return
+	end
+
+	local player = pg.me
+	local uid = player and player.uid
+	local requestId
+	local completed = false
+
+	local function finish(url, expireAt, errorType, reason, errorAt)
+		if completed then
+			return
+		end
+
+		completed = true
+
+		if pg.me ~= player or player and player.uid ~= uid then
+			url, expireAt, errorType, reason = nil, nil, "role_changed", "role_changed"
+		end
+
+		if errorType and LoggerManager.checkLogger(LoggerConst.WARN) then
+			if errorType == "request timeout" then
+				reason = "timeout"
+			elseif errorType == "client ms call rate limited" then
+				reason = "rate_limited"
+			end
+
+			local code = type(errorType) == "string" and #errorType <= 96 and (string.match(errorType, "^TID_[A-Z0-9_]+$") or string.match(errorType, "^ERR_[A-Z0-9_]+$")) or ""
+
+			logger:warn("getSeasonDataUrl failed, season=%s uid=%s request_id=%s reason=%s code=%s at=%s", type(season) == "number" and tostring(season) or type(season), type(uid) == "string" and uid or "", tostring(requestId or 0), reason or errorType, code, errorAt or "")
+		end
+
+		SafeCallback(callback, season, url, expireAt, errorType)
+	end
+
+	if type(season) ~= "number" or season <= 0 or season % 1 ~= 0 then
+		finish(nil, nil, "invalid_season")
+
+		return
+	end
+
+	local ServiceUtils = require("Common.Utils.ServiceUtils")
+	local boundUid = GlobalData.LastBindMsUid
+
+	if ClientRepo.extraGlobalMsProxy ~= nil and ClientRepo.extraServiceMap.KvService ~= nil then
+		boundUid = GlobalData.LastBindExtraMsUid
+	end
+
+	if type(uid) ~= "string" or uid == "" then
+		finish(nil, nil, "not_bound", "missing_player")
+
+		return
+	end
+
+	if boundUid ~= uid then
+		finish(nil, nil, "not_bound", "binding_mismatch")
+
+		return
+	end
+
+	if not ServiceUtils.msProxyConected("KvService") then
+		finish(nil, nil, "not_bound", "disconnected")
+
+		return
+	end
+
+	local function onResponse(retStatus, response)
+		if completed then
+			return
+		end
+
+		if type(retStatus) ~= "table" or type(retStatus.status) ~= "boolean" then
+			finish(nil, nil, "rpc_error", "invalid_status")
+
+			return
+		end
+
+		if not retStatus.status then
+			local errorType = type(retStatus.errmsg) == "string" and retStatus.errmsg ~= "" and retStatus.errmsg or "rpc_error"
+
+			finish(nil, nil, errorType, "rpc_failed")
+
+			return
+		end
+
+		local url = type(response) == "table" and response.url
+		local expireAt = type(response) == "table" and tonumber(response.expire_at)
+
+		if type(url) ~= "string" or not string.match(url, "^https://[^/%s]+/[^%s]+%?[^%s]+$") then
+			finish(nil, nil, "invalid_response", "invalid_url")
+
+			return
+		end
+
+		if not expireAt or expireAt <= 0 or expireAt % 1 ~= 0 then
+			finish(nil, nil, "invalid_response", "invalid_expiration")
+
+			return
+		end
+
+		finish(url, expireAt, nil)
+	end
+
+	local ok, result = pcall(ServiceUtils.callService, "KvService", "getSeasonDataUrl", {
+		season
+	}, onResponse, {
+		timeout = 5
+	})
+
+	if not ok then
+		local source = type(result) == "string" and string.match(result, "([%w_.-]+%.lua:%d+):") or ""
+
+		finish(nil, nil, "rpc_error", "dispatch_failed", string.sub(source, 1, 96))
+	else
+		requestId = result
+	end
+end
+
 local function requestBinaryResource(resourceType, key, action, data, callback, directUrl, onUrl, onUrlContext, urlOnly, callbackContext, callbackContext2)
 	local isPull = action == "get"
 	local failedResult = false
@@ -5091,6 +5385,22 @@ function ClientUtils.checkModuleGrayEnabled(key)
 	end
 
 	return true
+end
+
+function ClientUtils.applySteamDeckGamepadOverride()
+	local isSteamDeck = csSDKManager.IsSteamDeck()
+
+	if not isSteamDeck then
+		return
+	end
+
+	local inputMgr = pg and pg.global and pg.global.inputMgr
+
+	if inputMgr == nil or inputMgr.LockDeviceTypeToGamepad == nil then
+		return
+	end
+
+	inputMgr:LockDeviceTypeToGamepad()
 end
 
 return ClientUtils

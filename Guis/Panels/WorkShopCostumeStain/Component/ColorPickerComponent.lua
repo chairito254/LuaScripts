@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\Component\\ColorPickerComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorkShopCostumeStain\\Component\\ColorPickerComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -17,6 +17,11 @@ function ColorPickerComponent:findObjects()
 	self.btnGradientL = self.objectReference:GetRefValue("btnGradientL")
 	self.btnGradientR = self.objectReference:GetRefValue("btnGradientR")
 	self.gradientUButton = self.objectReference:GetRefValue("gradientUButton")
+
+	local gradientObjectReference = self.gradientUButton:GetComponent("ObjectReference")
+
+	self.leftColorUImage = gradientObjectReference:GetRefValue("leftColorUImage")
+	self.rightColorUImage = gradientObjectReference:GetRefValue("rightColorUImage")
 	self.bubbleUComponent = self.objectReference:GetRefValue("bubbleUComponent")
 	self.rGBRectU2DSlider = self.objectReference:GetRefValue("rGBRectU2DSlider")
 	self.btnDesaturateUButton = self.objectReference:GetRefValue("btnDesaturateUButton")
@@ -33,7 +38,7 @@ function ColorPickerComponent:shouldHideGradientUi()
 		return false
 	end
 
-	return self.ctrl.selectMergeGroup ~= nil or self.ctrl.selectSecondUV ~= nil or self.ctrl.selectSimpleDye ~= nil
+	return self.ctrl.selectMergeGroup ~= nil or self.ctrl.selectSecondUV ~= nil or self.ctrl.selectSimpleDye ~= nil or self.ctrl.selectAreaIdx ~= nil and self.model:isMatAreaColorOnly(self.ctrl.selectAreaIdx)
 end
 
 function ColorPickerComponent:refreshGradientBtnOpacity()
@@ -136,7 +141,7 @@ function ColorPickerComponent:selectDefaultColorTab()
 		return
 	end
 
-	if self.ctrl.selectMergeGroup or self.ctrl.selectSimpleDye or self.ctrl.selectSecondUV then
+	if self:shouldHideGradientUi() then
 		self.isGradient = false
 
 		self.component:TryChangePage("HaveGradient", 1)
@@ -238,13 +243,13 @@ function ColorPickerComponent:setTabBtnColor(tab)
 				if tab == 0 or tab == 1 then
 					local color = self.model:getMatColor(firstNormal.areaIndex, false)
 
-					self.btnGradientL.transform:Find("Color"):GetComponent("UImage").color = color
+					self.leftColorUImage.color = color
 				end
 
 				if tab == 0 or tab == 2 then
 					local color = self.model:getMatColor(firstNormal.areaIndex, true)
 
-					self.btnGradientR.transform:Find("Color"):GetComponent("UImage").color = color
+					self.rightColorUImage.color = color
 				end
 
 				return
@@ -253,8 +258,8 @@ function ColorPickerComponent:setTabBtnColor(tab)
 
 		local color = self.model:getMergeGroupColor(self.ctrl.selectMergeGroup.groupIndex, self.ctrl.selectMergeGroup.members, false)
 
-		self.btnGradientL.transform:Find("Color"):GetComponent("UImage").color = color
-		self.btnGradientR.transform:Find("Color"):GetComponent("UImage").color = color
+		self.leftColorUImage.color = color
+		self.rightColorUImage.color = color
 
 		return
 	end
@@ -262,8 +267,8 @@ function ColorPickerComponent:setTabBtnColor(tab)
 	if self.ctrl.selectSimpleDye then
 		local color = self.model:getSimpleDyeColor(self.ctrl.selectSimpleDye.matName)
 
-		self.btnGradientL.transform:Find("Color"):GetComponent("UImage").color = color
-		self.btnGradientR.transform:Find("Color"):GetComponent("UImage").color = color
+		self.leftColorUImage.color = color
+		self.rightColorUImage.color = color
 
 		return
 	end
@@ -272,22 +277,22 @@ function ColorPickerComponent:setTabBtnColor(tab)
 		local s = self.ctrl.selectSecondUV
 		local color = self.model:getSecondUVDyeColor(s.matName, s.partIndex)
 
-		self.btnGradientL.transform:Find("Color"):GetComponent("UImage").color = color
-		self.btnGradientR.transform:Find("Color"):GetComponent("UImage").color = color
+		self.leftColorUImage.color = color
+		self.rightColorUImage.color = color
 
 		return
 	end
 
 	if tab == 0 or tab == 1 then
 		local color = self.model:getMatColor(self.ctrl.selectAreaIdx, false)
-		local image = self.btnGradientL.transform:Find("Color"):GetComponent("UImage")
+		local image = self.leftColorUImage
 
 		image.color = color
 	end
 
 	if tab == 0 or tab == 2 then
 		local color = self.model:getMatColor(self.ctrl.selectAreaIdx, true)
-		local image = self.btnGradientR.transform:Find("Color"):GetComponent("UImage")
+		local image = self.rightColorUImage
 
 		image.color = color
 	end

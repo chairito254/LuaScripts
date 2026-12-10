@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\BattlePassScene.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Scenes\\UIScenes\\BattlePassScene.lua
 
 local Class = require("Core.Framework.Class")
 local GlobalData = require("Core.Client.GlobalData")
@@ -51,9 +51,9 @@ BattlePassScene.BACKGROUND_IMAGE_PATH = "Assets/Res_BranchSync/Environment/UIsce
 BattlePassScene.BACKGROUND_PM_NAME = "Eff_Background_Lightsweep_01"
 BattlePassScene.BACKGROUND_MATERIAL_NAME = "MI_LVUIBP_BackGround_Plane_01_7C37ABA5"
 BattlePassScene.AREA = {
+	BOTTOM = 20,
 	MID = 0,
-	TOP = -20,
-	BOTTOM = 20
+	TOP = -20
 }
 BattlePassScene.GAMEPAD_PRESS = {
 	SWIPE_MODEL = 0,
@@ -62,9 +62,9 @@ BattlePassScene.GAMEPAD_PRESS = {
 BattlePassScene.SCROLL_DURATION = 0.1
 BattlePassScene.cameraDuration = 1
 BattlePassScene.CAMERA = {
-	SIMPLE = "simple",
+	FIXED = "fixed",
 	PET = "pet",
-	FIXED = "fixed"
+	SIMPLE = "simple"
 }
 BattlePassScene.CONFIG = {
 	[11] = {
@@ -101,12 +101,12 @@ BattlePassScene.CONFIG = {
 	}
 }
 BattlePassScene.PET_CONFIG = {
-	maxZoomOffsetY = 0.9,
-	minZoom = 2.5,
+	defaultZoom = 10,
 	maxZoom = 10,
+	minZoom = 2.5,
+	maxZoomOffsetY = 0.9,
 	scale = 1,
 	defaultY = 0.5,
-	defaultZoom = 10,
 	minZoomOffsetY = {
 		0.2,
 		1.2

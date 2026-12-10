@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggMyBagComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggMyBagComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggMyBagComponent")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local UIComponent = require("Guis.Helper.UIComponent")
 local GrabEggMyBagComponent = Class.LightClass("GrabEggMyBagComponent", UIComponent)
 local StringEx = require("Core.Framework.String")
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local UIConst = require("Const.UIConst")
@@ -13,9 +14,14 @@ local ItemUtils = require("Common.Utils.ItemUtils")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
 local TimerManager = require("Core.Timer.TimerManager")
+local CallbackHandler = require("Core.Common.CallbackHandler")
+local ClientUtils = require("Utils.ClientUtils")
 local ItemData = require("Data.item_data")
 local RobEggChipSlotData = require("Data.robegg_chip_slot_data")
 local SysConfigData = require("Data.sys_config_data")
+local repairCountdownLoads = setmetatable({}, {
+	__mode = "k"
+})
 local AnimWeight = "VX_Node_GrabEggs_Searching_Weight"
 local AnimCoin = "VX_Node_GrabEggs_Searching_Coin"
 local ROB_EGG_RECYCLE_TIP_KEY = "GRAB_EGG_PVP_TXT_1"
@@ -67,11 +73,16 @@ function GrabEggMyBagComponent:findObjects()
 	self.weightTipsUWidget = objectReference:GetRefValue("weightTipsUWidget")
 	self.robotEquipmentUContainer = objectReference:GetRefValue("robotEquipmentUContainer")
 	self.txtLoadStateUBaseText = objectReference:GetRefValue("txtLoadStateUBaseText")
-	self.bagMineUContainer.forceSyncLoad = true
+	self.bagMineUContainer.forceSyncLoad = false
+	self.robotEquipmentUContainer.forceSyncLoad = false
 
-	self.bagMineUContainer:LoadDefaultUrlManually()
+	self.bagMineUContainer:SetActive(false)
+	self.robotEquipmentUContainer:SetActive(false)
+end
 
-	objectReference = self.bagMineUContainer.content.transform:GetComponent("ObjectReference")
+function GrabEggMyBagComponent:findContentObjects()
+	local objectReference = self.bagMineUContainer.content.transform:GetComponent("ObjectReference")
+
 	self.listNormalItem = objectReference:GetRefValue("listNormalItem")
 	self.btnEgg = objectReference:GetRefValue("btnEgg")
 	self.btnBag = objectReference:GetRefValue("btnBag")
@@ -90,6 +101,8 @@ function GrabEggMyBagComponent:findObjects()
 		self:onRenderNormalItem(button, index, data)
 	end
 
+	self.listNormalItem.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
+
 	function self.listNormalItem.luaVirtualListRefreshCb()
 		self.ctrl:refreshHoverDataFromPointer(self.listNormalItem)
 	end
@@ -105,12 +118,9 @@ function GrabEggMyBagComponent:findObjects()
 		end
 	end
 
+	self.listSafeBoxUList.luaSetToPool = LuaUIUtils.stopGrabEggButtonDragEffect
 	self.listSafeBoxUList.poolMode = 0
 	self.dragCoverUComponent.gameObject.name = self.model.BAG_DRAG_AREA
-	self.robotEquipmentUContainer.forceSyncLoad = true
-
-	self.robotEquipmentUContainer:LoadDefaultUrlManually()
-
 	objectReference = self.robotEquipmentUContainer.content.transform:GetComponent("ObjectReference")
 	self.weaponUButton = objectReference:GetRefValue("weaponUButton")
 	self.weaponChip1UButton = objectReference:GetRefValue("weaponChip1UButton")
@@ -144,9 +154,109 @@ end
 
 function GrabEggMyBagComponent:onCtor(info)
 	self._weightRefreshFrameId = nil
+	self.contentLoading = false
+	self.contentReady = false
 end
 
-function GrabEggMyBagComponent:initView()
+function GrabEggMyBagComponent:loadContent()
+	if self.contentLoading or not self.view then
+		return
+	end
+
+	self.contentLoading = true
+
+	local ok = ClientUtils.tryWithLogErrorEx(self.requestContent, self)
+
+	if not ok and self.view and not self.ctrl:checkUIClosing() then
+		self:failContentLoad("request failed")
+	end
+end
+
+function GrabEggMyBagComponent:requestContent()
+	self.bagMineUContainer:LoadDefaultUrlManually(CallbackHandler(self, "onContentLoaded"))
+
+	if not self.contentLoading or not self.view then
+		return
+	end
+
+	self.robotEquipmentUContainer:LoadDefaultUrlManually(CallbackHandler(self, "onContentLoaded"))
+end
+
+function GrabEggMyBagComponent:onContentLoaded()
+	if not self.contentLoading or not self.view then
+		return
+	end
+
+	if self.ctrl:checkUIClosing() then
+		self:cancelContentLoad()
+
+		return
+	end
+
+	if not self.bagMineUContainer:CheckURLLoaded() or not self.robotEquipmentUContainer:CheckURLLoaded() then
+		return
+	end
+
+	local ok = ClientUtils.tryWithLogErrorEx(self.initLoadedContent, self)
+
+	if not ok and self.view and not self.ctrl:checkUIClosing() then
+		self:failContentLoad("initialization failed")
+	end
+end
+
+function GrabEggMyBagComponent:initLoadedContent()
+	self:findContentObjects()
+	self:initContentView()
+
+	self.contentReady = true
+	self.contentLoading = false
+
+	self:showUI()
+	self:refreshRecycleTips()
+	self.bagMineUContainer:SetActive(true)
+	self.robotEquipmentUContainer:SetActive(true)
+
+	if self.model:isInOperationState(self.model.STATE_DECOMPOSE) then
+		self:showDecomposeMask(true)
+	end
+
+	if self.pendingDragAreaActive ~= nil then
+		self:showDragArea(self.pendingDragAreaActive)
+
+		self.pendingDragAreaActive = nil
+	end
+
+	if self.pendingDragData then
+		self:refreshCanDragInState(self.pendingDragData, true)
+
+		self.pendingDragData = nil
+	end
+end
+
+function GrabEggMyBagComponent:cancelContentLoad()
+	local wasLoading = self.contentLoading
+
+	self.contentLoading = false
+	self.contentReady = false
+	self.pendingDragData = nil
+	self.pendingDragAreaActive = nil
+
+	if wasLoading then
+		self.bagMineUContainer:DestroyContent()
+		self.robotEquipmentUContainer:DestroyContent()
+	end
+end
+
+function GrabEggMyBagComponent:failContentLoad(reason)
+	logger:error("UI_Pb_BagSortPanel failed loading BagMine/RobotEquipment: ", reason)
+
+	self.ctrl.sceneViewReusable = false
+
+	self:cancelContentLoad()
+	self.ctrl:dismiss()
+end
+
+function GrabEggMyBagComponent:initContentView()
 	function self.btnTipsUButton.luaRenderTooltip(button, panel)
 		local objectReference = panel:GetComponent("ObjectReference")
 		local listWeightUList = objectReference:GetRefValue("listWeightUList")
@@ -289,6 +399,7 @@ function GrabEggMyBagComponent:onHide()
 end
 
 function GrabEggMyBagComponent:onDestroy()
+	self:cancelContentLoad()
 	self:onHide()
 
 	if self._weightRefreshFrameId then
@@ -302,7 +413,59 @@ function GrabEggMyBagComponent:onDestroy()
 	UIComponent.onDestroy(self)
 end
 
+function GrabEggMyBagComponent:onVisibleChange(visible)
+	if not visible then
+		LuaUIUtils.stopGrabEggListDragEffects(self.listNormalItem)
+		LuaUIUtils.stopGrabEggListDragEffects(self.listSafeBoxUList)
+		self:stopEquipDragEffects()
+	end
+end
+
+function GrabEggMyBagComponent:closeSession()
+	self:killAllTimer()
+
+	self.repairProgressTimerId = nil
+
+	if self._weightRefreshFrameId then
+		TimerManager.delFrameCb(self._weightRefreshFrameId)
+
+		self._weightRefreshFrameId = nil
+	end
+
+	self.pendingDragData = nil
+	self.pendingDragAreaActive = nil
+	self.curTipsData = nil
+
+	self:showDragArea(false)
+	self:showDecomposeMask(false)
+	self.weightTipsUWidget:SetActive(false)
+end
+
+function GrabEggMyBagComponent:stopEquipDragEffects()
+	if self.listEquipBtn then
+		for _, button in ipairs(self.listEquipBtn) do
+			if NotNil(button) then
+				LuaUIUtils.stopGrabEggButtonDragEffect(button)
+			end
+		end
+	end
+
+	if self.chipBtns then
+		for _, button in ipairs(self.chipBtns) do
+			if NotNil(button) then
+				LuaUIUtils.stopGrabEggButtonDragEffect(button)
+			end
+		end
+	end
+end
+
 function GrabEggMyBagComponent:showUI()
+	if not self.contentReady then
+		self:loadContent()
+
+		return
+	end
+
 	self:refreshNormalList()
 	self:refreshBagState()
 	self:refreshEgg()
@@ -320,6 +483,10 @@ function GrabEggMyBagComponent:showUI()
 end
 
 function GrabEggMyBagComponent:refreshRecycleTips()
+	if not self.contentReady then
+		return
+	end
+
 	local teamInfo = pg.me and pg.me:getCurTeamInfo()
 	local dungeonId = teamInfo and teamInfo.dungeonSceneId
 	local visible = (self.ctrl.settlement == true or self.ctrl.showRecycleTip == true) and pg.me ~= nil and pg.me:isInGrabEggTeamRoom() and tonumber(dungeonId) == Const.ROB_EGG_SCENE_ID
@@ -346,8 +513,12 @@ function GrabEggMyBagComponent:onRenderNormalItem(button, index, data)
 
 	button.draggable = haveData
 
+	local objectReference = button:GetComponent("ObjectReference")
+	local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
+
 	if not haveData then
 		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
 		self:refreshRepairProgressOnButton(button)
 		LuaUIUtils.refreshGrabEggSkillChipIcon(button, nil)
 
@@ -375,18 +546,22 @@ function GrabEggMyBagComponent:onRenderNormalItem(button, index, data)
 	local progressUProgress = objectReference:GetRefValue("progressUProgress")
 	local weightPanelUWidget = objectReference:GetRefValue("weightPanelUWidget")
 	local txtValueUBaseText = objectReference:GetRefValue("txtValueUBaseText")
-	local durableUContainer = objectReference:GetRefValue("durableUContainer")
+
+	LuaUIUtils.bindGrabEggSelectEffect(button, objectReference:GetRefValue("vXSelectUContainer"))
+
 	local itemId = data.itemId
 	local itemData = ItemData[itemId]
 
 	if not itemData then
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
+
 		return
 	end
 
 	itemIconUImage.url = data.icon
 
 	ClientTextUtils.setText(txtNumUBaseText, self.model:getItemCountText(data, false, true))
-	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
+	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, self.ctrl, button)
 	button:TryChangePage("Quality", data.quality)
 	LuaUIUtils.refreshGrabEggSkillChipIcon(button, itemId)
 
@@ -450,7 +625,10 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 
 	LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, data.genID, data.slotIndex, false)
 
+	local unlockUContainer = objectReference:GetRefValue("widget01UContainer")
 	local itemUButton = objectReference and objectReference:GetRefValue("itemUButton")
+	local itemRef = objectReference:GetRefValue("itemObjectReference")
+	local durableUContainer = itemRef and itemRef:GetRefValue("durableUContainer")
 
 	LuaUIUtils.refreshGrabEggAntiqueTags(itemUButton, data)
 
@@ -458,10 +636,12 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 
 	if not unlock then
 		LuaUIUtils.stopGrabEggButtonDragEffect(button)
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
+		LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, nil, data.slotIndex, false)
 
 		button.draggable = false
 
-		button:TryChangePage("Safebox", 2)
+		LuaUIUtils.changeGrabEggSafeBoxPage(button, unlockUContainer, data.slotIndex, 2)
 
 		function button.luaClick()
 			self:onClickLockedSafeBox()
@@ -477,7 +657,9 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 
 	if not haveData then
 		LuaUIUtils.stopGrabEggButtonDragEffect(button)
-		button:TryChangePage("Safebox", 0)
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
+		LuaUIUtils.refreshGrabEggDragEffect(button, buttonDragDropUContainer, nil, data.slotIndex, false)
+		LuaUIUtils.changeGrabEggSafeBoxPage(button, unlockUContainer, data.slotIndex, 0)
 
 		function button.luaHover()
 			self:onHover(button, false)
@@ -493,25 +675,27 @@ function GrabEggMyBagComponent:onRenderSafeBoxItem(button, index, data)
 		return
 	end
 
-	button:TryChangePage("Safebox", 1)
+	LuaUIUtils.changeGrabEggSafeBoxPage(button, unlockUContainer, data.slotIndex, 1)
 
-	objectReference = objectReference:GetRefValue("itemObjectReference")
+	local itemIconUImage = itemRef:GetRefValue("itemIconUImage")
+	local txtNumUText = itemRef:GetRefValue("txtNumUText")
+	local weightPanelUWidget = itemRef:GetRefValue("weightPanelUWidget")
 
-	local itemIconUImage = objectReference:GetRefValue("itemIconUImage")
-	local txtNumUText = objectReference:GetRefValue("txtNumUText")
-	local durableUContainer = objectReference:GetRefValue("durableUContainer")
-	local weightPanelUWidget = objectReference:GetRefValue("weightPanelUWidget")
+	LuaUIUtils.bindGrabEggSelectEffect(itemUButton, itemRef:GetRefValue("vXSelectUContainer"))
+
 	local itemId = data.itemId
 	local itemData = ItemData[itemId]
 
 	if not itemData then
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
+
 		return
 	end
 
 	itemIconUImage.url = data.icon
 
 	ClientTextUtils.setText(txtNumUText, self.model:getItemCountText(data, false, true))
-	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
+	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, self.ctrl, button)
 
 	if weightPanelUWidget then
 		weightPanelUWidget:TryChangePage("Type", self.model:getItemValuePanelType(data, 1))
@@ -666,9 +850,9 @@ function GrabEggMyBagComponent:onClickItem(button, data, btnDataList)
 	end
 
 	LuaUIUtils.popupPropTip({
-		fromParamCount = true,
 		showGrabEgg = true,
 		showLock = false,
+		fromParamCount = true,
 		id = data.itemId,
 		num = data.num,
 		targetRect = button,
@@ -700,6 +884,10 @@ function GrabEggMyBagComponent:refreshNormalList()
 end
 
 function GrabEggMyBagComponent:refreshSafeBox()
+	if not self.contentReady then
+		return
+	end
+
 	local dataList = self.model:getSafeBoxData()
 
 	self.listSafeBoxUList:SetList(dataList)
@@ -716,6 +904,10 @@ function GrabEggMyBagComponent:event_onEquipPropChanged(payload)
 end
 
 function GrabEggMyBagComponent:event_onRepairKitStart()
+	if not self.contentReady then
+		return
+	end
+
 	if self.repairProgressTimerId then
 		self:killTimer(self.repairProgressTimerId)
 	end
@@ -736,6 +928,10 @@ function GrabEggMyBagComponent:event_onRepairKitEnd()
 end
 
 function GrabEggMyBagComponent:refreshRepairProgress()
+	if not self.contentReady then
+		return
+	end
+
 	local normalList = self.listNormalItem
 
 	if normalList then
@@ -790,8 +986,19 @@ function GrabEggMyBagComponent:refreshRepairProgressOnButton(button, data, dragB
 	local objectReference = button:GetComponent("ObjectReference")
 	local repairCountdownUContainer = objectReference and objectReference:GetRefValue("repairCountdownUContainer")
 
-	if not repairCountdownUContainer then
+	if IsNil(repairCountdownUContainer) then
 		return
+	end
+
+	local pending = repairCountdownLoads[repairCountdownUContainer]
+	local session = self.ctrl.durableLoadSession
+
+	if pending and (not isRepairing or pending.session ~= session) then
+		repairCountdownLoads[repairCountdownUContainer] = nil
+
+		UIContainerAsyncUtils.hide(repairCountdownUContainer)
+
+		pending = nil
 	end
 
 	if not isRepairing then
@@ -809,11 +1016,31 @@ function GrabEggMyBagComponent:refreshRepairProgressOnButton(button, data, dragB
 
 	repairCountdownUContainer:SetActive(true)
 
-	if not repairCountdownUContainer:CheckURLLoaded() then
-		repairCountdownUContainer.forceSyncLoad = true
+	dragButton.draggable = false
+	dragButton.dropable = false
 
-		repairCountdownUContainer:LoadDefaultUrlManually(function()
-			self:refreshRepairProgressOnButton(button, data, dragButton, forceSetup)
+	if pending then
+		return
+	end
+
+	if not repairCountdownUContainer:CheckURLLoaded() then
+		pending = {
+			session = session
+		}
+		repairCountdownLoads[repairCountdownUContainer] = pending
+
+		UIContainerAsyncUtils.load(repairCountdownUContainer, nil, function()
+			return repairCountdownLoads[repairCountdownUContainer] == pending
+		end, function()
+			repairCountdownLoads[repairCountdownUContainer] = nil
+
+			if session ~= nil and self.ctrl.durableLoadSession == session and not self.ctrl:checkUIClosing() and NotNil(button) and NotNil(dragButton) then
+				self:refreshRepairProgressOnButton(button, dragButton.dataFromUList, dragButton, true)
+			else
+				repairCountdownUContainer:SetActive(false)
+			end
+		end, function()
+			repairCountdownLoads[repairCountdownUContainer] = nil
 		end)
 
 		return
@@ -830,8 +1057,6 @@ function GrabEggMyBagComponent:refreshRepairProgressOnButton(button, data, dragB
 	if forceSetup or data.repairSetupKey ~= setupKey then
 		self:setupRepairCountdown(innerRef, data)
 
-		dragButton.draggable = false
-		dragButton.dropable = false
 		data.repairSetupKey = setupKey
 	end
 
@@ -900,6 +1125,7 @@ function GrabEggMyBagComponent:refreshBagState()
 
 	LuaUIUtils.refreshGrabEggDragEffect(self.btnBag, dragDropUContainer, bagData.invId, bagData.genID, needPlayDragEffect)
 	self.btnBag:TryChangePage("BagState", 0)
+	LuaUIUtils.bindGrabEggSelectEffect(self.btnBag, objectReference:GetRefValue("vXSelectUContainer"))
 	self.btnBag:TryChangePage("Quality", bagData.quality)
 
 	local normalItemCount = self.model:getMyBagNormalItemCount()
@@ -975,6 +1201,10 @@ function GrabEggMyBagComponent:refreshEgg()
 	LuaUIUtils.refreshGrabEggDragEffect(self.btnEgg, dragDropUContainer, eggData.invId, eggData.genID, needPlayDragEffect)
 	self.btnEgg:TryChangePage("EggState", 0)
 	self.btnEgg:TryChangePage("Quality", eggData.quality)
+
+	local itemObjectReference = objectReference:GetRefValue("itemObjectReference")
+
+	LuaUIUtils.bindGrabEggSelectEffect(self.btnEgg, itemObjectReference:GetRefValue("vXSelectUContainer"))
 
 	self.iconEgg.url = eggData.icon
 
@@ -1089,10 +1319,7 @@ function GrabEggMyBagComponent:refreshEquipButton(btn, equipData, equipSlotIndex
 			ClientTextUtils.setText(textEmptyUBaseText, equipSlotIndex == ItemConst.ROB_EGG_EQUIP_SLOT.WEAPON and pg.getGameString("GRAB_EGG_EMPTY_WEAPON") or pg.getGameString("GRAB_EGG_EMPTY_ARMOR"))
 		end
 
-		if durableUContainer then
-			durableUContainer:SetActive(false)
-		end
-
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
 		self:refreshRepairProgressOnButton(btn, equipData, nil, true)
 
 		btn.luaClick = nil
@@ -1105,7 +1332,11 @@ function GrabEggMyBagComponent:refreshEquipButton(btn, equipData, equipSlotIndex
 
 	btn:TryChangePage("EggState", 0)
 	btn:TryChangePage("Quality", equipData.quality)
-	LuaUIUtils.refreshGrabEggDurable(durableUContainer, equipData)
+
+	local itemObjectReference = objectReference:GetRefValue("itemObjectReference")
+
+	LuaUIUtils.bindGrabEggSelectEffect(btn, itemObjectReference:GetRefValue("vXSelectUContainer"))
+	LuaUIUtils.refreshGrabEggDurable(durableUContainer, equipData, self.ctrl, btn)
 
 	if weightPanelUWidget then
 		weightPanelUWidget:TryChangePage("Type", self.model:getItemValuePanelType(equipData, 1))
@@ -1233,6 +1464,10 @@ function GrabEggMyBagComponent:refreshChipSlot(btn, equipData, slotIdx)
 	btn:TryChangePage("EggState", 0)
 	btn:TryChangePage("Quality", slotData.quality)
 
+	local itemObjectReference = objectReference:GetRefValue("itemObjectReference")
+
+	LuaUIUtils.bindGrabEggSelectEffect(btn, itemObjectReference:GetRefValue("vXSelectUContainer"))
+
 	if weightPanelUWidget then
 		weightPanelUWidget:TryChangePage("Type", self.model:getItemValuePanelType(slotData, 1))
 	end
@@ -1285,6 +1520,10 @@ function GrabEggMyBagComponent:refreshValue()
 end
 
 function GrabEggMyBagComponent:refreshWeight()
+	if not self.contentReady then
+		return
+	end
+
 	if self._weightRefreshFrameId then
 		return
 	end
@@ -1551,8 +1790,10 @@ function GrabEggMyBagComponent:onDragEnd(button, dropWidget, data)
 		local targetData = dropWidget.dataFromUList
 
 		if data.equipGenID then
-			if targetData and self:isChipSlotTarget(targetData) and targetData.equipGenID == data.equipGenID and targetData.chipSlotIdx ~= data.chipSlotIdx and targetData.chipSlotType == data.chipSlotType then
-				self.model:swapEquipChip(data.equipSlotIndex, data.chipSlotIdx, targetData.chipSlotIdx)
+			if self:isChipSlotTarget(targetData) then
+				if self:canDragChipIntoSlot(data, targetData) then
+					self.model:swapEquipChip(data.equipSlotIndex, data.chipSlotIdx, targetData.chipSlotIdx)
+				end
 
 				return
 			end
@@ -1891,6 +2132,10 @@ function GrabEggMyBagComponent:canDragChipIntoSlot(dragData, targetData)
 		return false
 	end
 
+	if dragData.equipGenID then
+		return dragData.equipGenID == targetData.equipGenID and dragData.chipSlotIdx ~= targetData.chipSlotIdx and self.model:canUseChip(dragData.itemId, targetData.chipSlotType) and (not targetData.itemId or self.model:canUseChip(targetData.itemId, dragData.chipSlotType))
+	end
+
 	local equipData
 
 	if targetData.equipSlotIndex == ItemConst.ROB_EGG_EQUIP_SLOT.WEAPON then
@@ -1921,6 +2166,12 @@ function GrabEggMyBagComponent:refreshCommonTips(data)
 end
 
 function GrabEggMyBagComponent:showDragArea(active)
+	if not self.contentReady then
+		self.pendingDragAreaActive = active
+
+		return
+	end
+
 	self.dragCoverUComponent:SetActive(active)
 end
 
@@ -1933,8 +2184,10 @@ function GrabEggMyBagComponent:setElementAndRestoreFocus(list, idx, newData)
 	list:SetElement(idx, newData)
 
 	if needRestoreFocus then
+		local searchSession = self.ctrl.searchComp.searchSession
+
 		TimerManager.addNextFrameCb(function()
-			if not self.view then
+			if not self.view or self.ctrl.searchComp.searchSession ~= searchSession then
 				return
 			end
 
@@ -1952,6 +2205,10 @@ function GrabEggMyBagComponent:setElementAndRestoreFocus(list, idx, newData)
 end
 
 function GrabEggMyBagComponent:onRefreshSlot(slotIndex, invId)
+	if not self.contentReady then
+		return
+	end
+
 	if invId == ItemConst.INV_TYPE_ROB_EGG then
 		if slotIndex >= ItemConst.ROB_EGG_BAG_SLOT.EGG_POS_BEGIN and slotIndex <= ItemConst.ROB_EGG_BAG_SLOT.EGG_POS_END then
 			self:refreshEgg()
@@ -2017,6 +2274,10 @@ function GrabEggMyBagComponent:onRefreshSlotByGenId(genId, invId)
 end
 
 function GrabEggMyBagComponent:showWeight(show)
+	if not self.contentReady then
+		return
+	end
+
 	local btnList = self.listNormalItem:GetAllButtons()
 
 	for i = 0, btnList.Length - 1 do
@@ -2046,6 +2307,12 @@ function GrabEggMyBagComponent:showWeight(show)
 end
 
 function GrabEggMyBagComponent:refreshCanDragInState(dragData, show)
+	if not self.contentReady then
+		self.pendingDragData = show and dragData or nil
+
+		return
+	end
+
 	local targetData
 
 	for k, btn in ipairs(self.listEquipBtn) do
@@ -2082,6 +2349,10 @@ function GrabEggMyBagComponent:refreshCanDragInState(dragData, show)
 end
 
 function GrabEggMyBagComponent:showDecomposeMask(show)
+	if not self.contentReady then
+		return
+	end
+
 	for k, btn in ipairs(self.listEquipBtn) do
 		local objectReference = btn:GetComponent("ObjectReference")
 		local imgGrayMaskUWidget = objectReference:GetRefValue("imgGrayMaskUWidget")

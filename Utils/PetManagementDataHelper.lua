@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementDataHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetManagementDataHelper.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Lume = require("Core.Common.lume")
@@ -21,6 +21,7 @@ local HomeAbilityData = require("Data.home_ability_data")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local Const = require("Common.Const.Const")
 local PetTransmogUtils = require("GameApp.PetTransmog.PetTransmogUtils")
+local PetTransmogDefaultSuitData = require("Data.pet_transmog_default_suit_data")
 local PetNatureData = require("Data.pet_nature_data")
 local PetLevelData = require("Data.pet_level_data")
 local PetTalentData = require("Data.pet_talent_data")
@@ -48,9 +49,9 @@ local PetManagementDataHelper = {}
 
 PetManagementDataHelper.PetCoreCarryContactHelpId = PetConfigData.PET_CORE_CARRY_CERT or 219
 PetManagementDataHelper.BuffInfoToolTipType = {
-	Cultivate = 3,
 	Quality = 2,
-	Buff = 1
+	Buff = 1,
+	Cultivate = 3
 }
 PetManagementDataHelper.PROP_KEYS = {
 	[Const.BASE_PROPERTY_HP_IDX] = {
@@ -86,8 +87,6 @@ PetManagementDataHelper.FULL_ROW_SLOT_COUNT = 6
 PetManagementDataHelper.FULL_PAGE_SLOT_COUNT = 30
 PetManagementDataHelper.MAX_EXPLORE_PETS_COUNT = 3
 PetManagementDataHelper.SORT_IDX = {
-	FUNCTION_ID = 10,
-	FAMILY = 9,
 	EXPLORE = 8,
 	FEATURE = 7,
 	TALENT = 6,
@@ -95,7 +94,9 @@ PetManagementDataHelper.SORT_IDX = {
 	CP = 4,
 	RARITY = 3,
 	BOOK_NUM = 2,
-	TIME = 1
+	TIME = 1,
+	FUNCTION_ID = 10,
+	FAMILY = 9
 }
 PetManagementDataHelper.RACING_EXPLORE_SCORE_TOP = 10000
 PetManagementDataHelper.RACING_EXPLORE_SCORE_NONE = -10000
@@ -103,11 +104,11 @@ PetManagementDataHelper.RACING_SPEED_BURST_ABILITY_TYPE = 1005
 PetManagementDataHelper.RACING_SPEED_BURST_FINAL_STAGE = 3
 PetManagementDataHelper.RACING_CLIMB_WATERFALL_ABILITY_TYPE = 1027
 PetManagementDataHelper.RACING_RARITY_SCORE = {
-	SHINY = 5,
 	DARK = 1,
 	NORMAL = 2,
 	BOSS = 3,
-	RAINBOW = 4
+	RAINBOW = 4,
+	SHINY = 5
 }
 PetManagementDataHelper.RACING_FORM_SORT_FALLBACK = 999
 PetManagementDataHelper.SORT_TIER_FIELD_MAP = {
@@ -148,21 +149,6 @@ PetManagementDataHelper.FILTER_LABEL_TYPE = {
 	[PetManagementDataHelper.SORT_IDX.FUNCTION_ID] = 4
 }
 PetManagementDataHelper.filter = {
-	isNotRareFeature = false,
-	isRareFeature = false,
-	isInHomeland = false,
-	isInExplore = false,
-	isNotInBattle = false,
-	isInBattle = false,
-	isNone = false,
-	isSwim = false,
-	isGlide = false,
-	isClimb = false,
-	isRating4 = false,
-	isRating3 = false,
-	isRating2 = false,
-	isRating1 = false,
-	isEnergy = false,
 	isBreak = false,
 	isHeal = false,
 	isSup = false,
@@ -184,6 +170,21 @@ PetManagementDataHelper.filter = {
 	isShiny = false,
 	isNormal = false,
 	keyword = "",
+	isNotRareFeature = false,
+	isRareFeature = false,
+	isInHomeland = false,
+	isInExplore = false,
+	isNotInBattle = false,
+	isInBattle = false,
+	isNone = false,
+	isSwim = false,
+	isGlide = false,
+	isClimb = false,
+	isRating4 = false,
+	isRating3 = false,
+	isRating2 = false,
+	isRating1 = false,
+	isEnergy = false,
 	elements = {}
 }
 PetManagementDataHelper.CUR_PROP = {
@@ -237,13 +238,13 @@ PetManagementDataHelper.SIMULATE_CAL_PROPS = {
 	}
 }
 PetManagementDataHelper.CoreCarryContactState = {
-	Unlocked = 0,
 	Contacted = 2,
-	NotContact = 1
+	NotContact = 1,
+	Unlocked = 0
 }
 PetManagementDataHelper.CoreCarryCertifyActivationState = {
-	Active = 0,
-	Inactive = 1
+	Inactive = 1,
+	Active = 0
 }
 
 local function getCoreCarryCertifyLevel(coreCarryInfo)
@@ -605,7 +606,7 @@ function PetManagementDataHelper.getGroupNameInfo(groupIdx)
 	local ret = {}
 
 	ret.idx = groupIdx
-	ret.customName = prepare.customName
+	ret.customName = prepare:getDisplayName()
 	ret.pets = {}
 
 	for i = 1, #prepare.formation do
@@ -714,6 +715,7 @@ function PetManagementDataHelper.showRename(inputId, renameType)
 		return
 	end, {
 		characterLimit = 14,
+		plainTextOnly = true,
 		text = text or ""
 	})
 end
@@ -917,7 +919,8 @@ function PetManagementDataHelper.filterTempProcess(baseFilter, reset)
 		isDPS = filter.isDPS,
 		isSup = filter.isSup,
 		isHeal = filter.isHeal,
-		isTank = filter.isTank,
+		isBreak = filter.isBreak,
+		isEnergy = filter.isEnergy,
 		isRating1 = filter.isRating1,
 		isRating2 = filter.isRating2,
 		isRating3 = filter.isRating3,
@@ -934,6 +937,14 @@ function PetManagementDataHelper.filterTempProcess(baseFilter, reset)
 		isNotRareFeature = filter.isNotRareFeature,
 		formFilters = PetManagementDataHelper.getActiveFormFilters(filter)
 	}
+
+	local record = PetManagementDataHelper.recordFilter[filter.filterType]
+
+	for i = 0, 10 do
+		local k = "isFavoriteType" .. i
+
+		record[k] = filter[k]
+	end
 
 	if not filter.isNormal and not filter.isShiny and not filter.isBoss and not filter.isRainbow and not filter.isDark then
 		filter.isNormal = true
@@ -1596,8 +1607,10 @@ function PetManagementDataHelper.normalizePetInfoNumberKeys(data)
 end
 
 function PetManagementDataHelper.getPetInfoTipSkillPresetName(petInfo)
-	if not string.isNilOrEmpty(petInfo.skillPresetName) then
-		return petInfo.skillPresetName
+	local skillPresetName = ClientTextUtils.removeRichText(petInfo.skillPresetName)
+
+	if not string.isNilOrEmpty(skillPresetName) then
+		return skillPresetName
 	end
 
 	local pet = petInfo._petInfo
@@ -1607,9 +1620,10 @@ function PetManagementDataHelper.getPetInfoTipSkillPresetName(petInfo)
 	end
 
 	local abilityPreset = pet.abilityPresetMap and pet.abilityPresetMap[pet.curAbilityPreset]
+	local presetName = ClientTextUtils.removeRichText(abilityPreset and abilityPreset.name)
 
-	if abilityPreset and not string.isNilOrEmpty(abilityPreset.name) then
-		return abilityPreset.name
+	if not string.isNilOrEmpty(presetName) then
+		return presetName
 	end
 
 	return ClientTextUtils.concatByLanguage(pg.getGameString("ABILITY_PLAN"), pet.curAbilityPreset)
@@ -2225,7 +2239,7 @@ function PetManagementDataHelper.getPetGroupPetsInModel(groupId)
 end
 
 function PetManagementDataHelper.getGroupInfoById(groupId)
-	if groupId > Const.MAX_FORMATION_COUNT then
+	if groupId > Utils.getMaxFormationCount() then
 		return
 	end
 
@@ -2313,8 +2327,8 @@ function PetManagementDataHelper.getFilteredPetsInfo()
 	if #ret < PetManagementDataHelper.FULL_PAGE_SLOT_COUNT then
 		for _ = #ret, PetManagementDataHelper.FULL_PAGE_SLOT_COUNT - 1 do
 			ret[#ret + 1] = {
-				tIndex = 1,
-				isEmpty = true
+				isEmpty = true,
+				tIndex = 1
 			}
 		end
 	else
@@ -2325,8 +2339,8 @@ function PetManagementDataHelper.getFilteredPetsInfo()
 
 			for _ = 1, (a + 1) * PetManagementDataHelper.FULL_ROW_SLOT_COUNT - #ret do
 				ret[#ret + 1] = {
-					tIndex = 1,
-					isEmpty = true
+					isEmpty = true,
+					tIndex = 1
 				}
 			end
 		end
@@ -2561,10 +2575,10 @@ function PetManagementDataHelper.containsAtLeastOneRarePet(petIds, fullPetInfos)
 end
 
 PetManagementDataHelper.RESONANCE_STATE = {
-	MAXED = 3,
 	NORMAL = 0,
+	WAIT_MIN_UP = 1,
 	WAIT_MAX_UP = 2,
-	WAIT_MIN_UP = 1
+	MAXED = 3
 }
 PetManagementDataHelper.TrainingConfig = {
 	UISliderSectionCount = 5
@@ -2609,9 +2623,9 @@ function PetManagementDataHelper.getTempLockPetBoxNoticeId(boxId)
 end
 
 PetManagementDataHelper.BoxLockState = {
-	UNLOCKED = 0,
 	TEMP_LOCKED = 2,
-	LOCKED = 1
+	LOCKED = 1,
+	UNLOCKED = 0
 }
 
 local function getItemTipInstance(invId, genID)
@@ -2750,7 +2764,11 @@ function PetManagementDataHelper.refreshPetModelAppearance(entity, petTId, extra
 	local dyeRefreshVersion = entity.parmonDyeRefreshVersion
 
 	if transmogPetId then
-		PetTransmogUtils.applyAppliedTransmog(entity, transmogPetId, true)
+		local applied = PetTransmogUtils.applyAppliedTransmog(entity, transmogPetId, true)
+
+		if not applied and extraData.useTemplateFallback then
+			PetTransmogUtils.applySchemeTransmog(entity, petTId, transmogScheme, true, true)
+		end
 	elseif extraData.useTransmogScheme or transmogScheme then
 		PetTransmogUtils.applySchemeTransmog(entity, petTId, transmogScheme, true, extraData.useTemplateFallback)
 	end
@@ -2811,6 +2829,20 @@ function PetManagementDataHelper.previewPetModel(petTId, parentTransform, inject
 	}
 	local scale = contentData and contentData.scale or 1
 	local fixedScale = scaleFT * scale
+
+	if not showData and not contentData then
+		local previewConfig = PetTransmogDefaultSuitData[petTId]
+
+		if previewConfig and previewConfig.previewScale then
+			fixedScale = previewConfig.previewScale
+			offset = {
+				previewConfig.previewOffsetX or 0,
+				previewConfig.previewOffsetY or 0,
+				0
+			}
+		end
+	end
+
 	local appearance = extraData and extraData.appearance
 	local appearanceData = extraData and extraData.appearanceData
 	local petInfo = extraData and extraData.petInfo
@@ -2842,7 +2874,14 @@ function PetManagementDataHelper.previewPetModel(petTId, parentTransform, inject
 		entity.eModel:SetTransformLocalPosition()
 		entity.eModel:SetTransformLocalRotation(0, 0, 0, 1)
 		entity.eModel:SetTransformLocalPosition(offset[1], offset[2], offset[3])
-		entity:setScaleNumber(fixedScale)
+
+		local previewScene = pg.game.uiScene:getPetPreviewOwner(parentTransform)
+
+		if previewScene and (previewScene.shouldFramePetPreview(petTId, fixedScale) or previewScene.petPreviewCameraPositions) then
+			fixedScale = previewScene:framePetPreview(petTId, fixedScale, entity.eModel.transform.position)
+		end
+
+		entity:setModelScale(ClientConst.MODEL_SCALE_KEY.DEFAULT, extraData and extraData.previewModelScale or fixedScale)
 		PetManagementDataHelper.refreshPetModelAppearance(entity, petTId, extraData)
 
 		if injectResultFunc then
@@ -3026,8 +3065,7 @@ function PetManagementDataHelper.setBoxSelectorLuaRenderPopup(boxSelector, optio
 				options.onRenderItemExtra(data.idx, button)
 			end
 
-			local boxNoTs = button.transform and button.transform:Find("Item/Icon/PetNum")
-			local boxNoUSDFText = boxNoTs and boxNoTs:GetComponent("USDFText")
+			local boxNoUSDFText = objectReference:GetRefValue("boxNumberUSDFText")
 
 			if NotNil(boxNoUSDFText) then
 				ClientTextUtils.setText(boxNoUSDFText, tostring(data.idx))

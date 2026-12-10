@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformUGCService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformUGCService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local PlatformIdentityUtils = require("SDK.Platform.PlatformIdentityUtils")
@@ -7,33 +7,33 @@ local PlatformBridgeLuaFacade = CS and CS.FunPlus and CS.FunPlus.WorldX and CS.F
 local PlatformUGCService = {}
 
 PlatformUGCService.LocalPolicy = {
-	FriendsOnly = "friends_only",
-	Blocked = "blocked",
 	Allow = "allow",
-	Fallback = "fallback"
+	FriendsOnly = "friends_only",
+	Fallback = "fallback",
+	Blocked = "blocked"
 }
 PlatformUGCService.TargetSwitch = {
-	Blocked = 2,
+	Allow = 0,
 	FriendOnly = 1,
-	Allow = 0
+	Blocked = 2
 }
 PlatformUGCService.Decision = {
+	Deny = "deny",
 	Fallback = "fallback",
 	Pending = "pending",
-	Allow = "allow",
-	Deny = "deny"
+	Allow = "allow"
 }
 PlatformUGCService.Reason = {
-	TargetPermissionFallback = "target_ugc_permission_fallback",
 	TargetSwitchMissing = "target_ugc_switch_missing",
-	TargetPermissionDenied = "target_ugc_permission_denied",
-	TargetSwitchUnknown = "target_ugc_switch_unknown"
+	TargetPermissionFallback = "target_ugc_permission_fallback",
+	TargetSwitchUnknown = "target_ugc_switch_unknown",
+	TargetPermissionDenied = "target_ugc_permission_denied"
 }
 PlatformUGCService.state = {
-	initialized = false,
 	deferredServerSyncVersion = 0,
 	deferredServerSyncInFlight = false,
-	deferredServerSyncPending = false
+	deferredServerSyncPending = false,
+	initialized = false
 }
 
 function PlatformUGCService.isBridgeSupported()
@@ -564,8 +564,8 @@ function PlatformUGCService:isVisibleForPlayer(playerInfo)
 
 	if policy == self.LocalPolicy.Blocked then
 		return false, {
-			ugcVisible = false,
 			ugcReason = "local_ugc_privacy_blocked",
+			ugcVisible = false,
 			ugcDecision = self.Decision.Deny
 		}
 	end
@@ -576,8 +576,8 @@ function PlatformUGCService:isVisibleForPlayer(playerInfo)
 		end
 
 		return false, {
-			ugcVisible = false,
 			ugcReason = "local_ugc_privacy_friends_only",
+			ugcVisible = false,
 			ugcDecision = self.Decision.Deny
 		}
 	end

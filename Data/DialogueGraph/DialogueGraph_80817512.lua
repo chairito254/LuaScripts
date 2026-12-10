@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80817512.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_80817512.lua
 
 return {
-	dialogueId = 80817512,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 80817512,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -29,11 +29,6 @@ return {
 			kind = 11,
 			fields = {
 				modeInfo = {
-					hideTopLogo = true,
-					hideMarkShare = true,
-					hideInteractionSign = true,
-					showHud = true,
-					hideAllUI = true,
 					disableSpaceFollow = true,
 					applyStateConflict = true,
 					pauseNearbyMonsterAI = true,
@@ -43,12 +38,12 @@ return {
 					blockEvent = true,
 					modeType = 2,
 					blockCameraZoom = true,
+					hideTopLogo = true,
+					hideMarkShare = true,
+					hideInteractionSign = true,
+					showHud = true,
+					hideAllUI = true,
 					toplogoComList = {
-						actionState = true,
-						vlog = true,
-						teamSpeech = true,
-						quest = true,
-						photo = true,
 						petFertility = true,
 						petExchange = true,
 						petChat = true,
@@ -58,7 +53,12 @@ return {
 						chat = true,
 						callFriends = true,
 						bubble = true,
-						alert = true
+						alert = true,
+						actionState = true,
+						vlog = true,
+						teamSpeech = true,
+						quest = true,
+						photo = true
 					}
 				}
 			},
@@ -94,14 +94,14 @@ return {
 				}
 			},
 			fields = {
+				recombineQuality = 0,
+				openDof = false,
 				focalDistance = 200,
 				fStop = 4,
 				cameraId = 88782617,
-				visualizeDOF = false,
-				squeezeFactor = 1,
 				sensorWidth = 360,
-				recombineQuality = 0,
-				openDof = false
+				squeezeFactor = 1,
+				visualizeDOF = false
 			},
 			flowIn = {
 				In = 0
@@ -160,9 +160,6 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			}
@@ -177,9 +174,6 @@ return {
 					0
 				}
 			},
-			fields = {
-				reset = false
-			},
 			flowIn = {
 				In = 0
 			}
@@ -193,9 +187,6 @@ return {
 					180.596,
 					0
 				}
-			},
-			fields = {
-				reset = false
 			},
 			flowIn = {
 				In = 0
@@ -239,9 +230,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085879
+				staticIdVInput = 86085879,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,
@@ -262,9 +253,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085878
+				staticIdVInput = 86085878,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,
@@ -293,8 +284,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 710008,
 				matchAudioDuration = true,
@@ -302,7 +291,13 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -354,9 +349,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085879
+				staticIdVInput = 86085879,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,
@@ -377,9 +372,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085878
+				staticIdVInput = 86085878,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,
@@ -400,9 +395,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085877
+				staticIdVInput = 86085877,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,
@@ -431,8 +426,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 710008,
 				matchAudioDuration = true,
@@ -440,7 +433,13 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -594,8 +593,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 710008,
 				matchAudioDuration = true,
@@ -603,7 +600,13 @@ return {
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -722,6 +725,9 @@ return {
 			inputs = {
 				blendTimeVInput = 0.25
 			},
+			fields = {
+				disableAllCameras = false
+			},
 			flowIn = {
 				In = 0
 			},
@@ -819,8 +825,6 @@ return {
 				}
 			},
 			fields = {
-				portCount = 1,
-				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400062,
 				matchAudioDuration = true,
@@ -828,7 +832,13 @@ return {
 				disableCamera = false,
 				chatType = 10,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				skipTime = 0,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				portCount = 1
 			},
 			flowIn = {
 				In = 0
@@ -837,9 +847,9 @@ return {
 		{
 			kind = 5,
 			inputs = {
-				playableStateVInput = "Behav_AngryStart",
 				playStartLoopEndVInput = true,
-				staticIdVInput = 86085877
+				staticIdVInput = 86085877,
+				playableStateVInput = "Behav_AngryStart"
 			},
 			fields = {
 				templateId = 710007,

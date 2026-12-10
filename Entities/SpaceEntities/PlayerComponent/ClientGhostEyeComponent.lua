@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGhostEyeComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientGhostEyeComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -230,8 +230,8 @@ function ClientGhostEyeComponent:_playGhostEyeDetectRangeEffect()
 	local effectName = self.GhostEye.isFirstPlay and GhostEyeConst.DETECT_SPREAD_EFFECT_SLOW or GhostEyeConst.DETECT_SPREAD_EFFECT_FAST
 
 	self.GhostEyeDetect.rangeEffectId = petEnt:playEffect(effectName, {
-		duration = -1,
 		neverHide = true,
+		duration = -1,
 		loadCallback = function(effectItem)
 			local delay = math.max(self.GhostEyeDetect.rangeEffectStartTime - Time.realtimeSinceStartup, 0)
 
@@ -447,8 +447,8 @@ function ClientGhostEyeComponent:_playGhostEyeBothEffect()
 	local effectName = self.GhostEye.isFirstPlay and GhostEyeConst.BOTH_SIDE_EFFECT_SLOW or GhostEyeConst.BOTH_SIDE_EFFECT_FAST
 
 	self.GhostEyeBothSide.effectId = petEnt:playEffect(effectName, {
-		duration = -1,
 		neverHide = true,
+		duration = -1,
 		loadCallback = function(effectItem)
 			if effectItem then
 				self.GhostEyeBothSide.effectManager = effectItem.effectTrans:GetComponent("BilateralVisionManager")
@@ -540,8 +540,8 @@ function ClientGhostEyeComponent:_playGhostEyeNightEffect()
 	self.GhostEyeNightVision.effectTimerId = self:addTimer(delayTime, function()
 		if petEnt then
 			self.GhostEyeNightVision.effectId = petEnt:playEffect(effectName, {
-				duration = -1,
 				neverHide = true,
+				duration = -1,
 				loadCallback = function(effectItem)
 					if effectItem then
 						effectItem:SetParentWorldCamera()
@@ -608,8 +608,8 @@ function ClientGhostEyeComponent:_playGhostEyeBlinkEffect()
 	local effectName = self.GhostEye.isFirstPlay and GhostEyeConst.COMMON_BLINK_EFFECT_SLOW or GhostEyeConst.COMMON_BLINK_EFFECT_FAST
 
 	self.GhostEye.blinkEffectId = petEnt:playEffect(effectName, {
-		duration = -1,
-		neverHide = true
+		neverHide = true,
+		duration = -1
 	})
 end
 

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetTransmog\\PetTransmogUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetTransmog\\PetTransmogUtils.lua
 
 local PetTransmogSoltData = require("Data.pet_transmog_solt_data")
 local PetTransmogBaseData = require("Data.pet_transmog_base_data")
@@ -368,8 +368,9 @@ function PetTransmogUtils.formatCompositeModelPath(templateId, partResource, col
 	return path
 end
 
-function PetTransmogUtils.formatTransmogEffectPath(templateId, partResource, colorResource, suffix)
-	local path = tostring(PetTransmogUtils.getBaseRaw("Effect_Mingguang") or "")
+function PetTransmogUtils.formatTransmogEffectPath(templateId, partResource, colorResource, suffix, effectUseEPrefab)
+	local templateKey = effectUseEPrefab == 1 and "Effect_Mingguang_Ep" or "Effect_Mingguang"
+	local path = tostring(PetTransmogUtils.getBaseRaw(templateKey) or "")
 
 	path = string.gsub(path, "{0}", tostring(templateId or ""))
 	path = string.gsub(path, "{1}", tostring(partResource or ""))
@@ -417,7 +418,7 @@ function PetTransmogUtils.buildPartTransmogEffects(modelTemplateId, partData, co
 
 		if suffix and suffix ~= "" then
 			effects[#effects + 1] = {
-				effectResId = PetTransmogUtils.formatTransmogEffectPath(modelTemplateId, partData.resources, colorResource, suffix),
+				effectResId = PetTransmogUtils.formatTransmogEffectPath(modelTemplateId, partData.resources, colorResource, suffix, cfg.effectUseEPrefab),
 				effectBone = item[2] or ""
 			}
 		end
@@ -587,11 +588,30 @@ function PetTransmogUtils.getSchemeSuitEff(templateId, scheme, flashEnabled)
 			local entry = suitMap[cfg.suitId]
 			local suitEff = entry and entry.suitEff
 
-			return Utils.isTable(suitEff) and next(suitEff) and suitEff or nil
+			return Utils.isTable(suitEff) and next(suitEff) and suitEff or nil, entry
 		end
 	end
 
 	return nil
+end
+
+local function buildExtraMountSkeleton(mount, modelTemplateId, colorResource)
+	if not Utils.isTable(mount) then
+		return nil
+	end
+
+	local resource = mount[modelTemplateId and 4 or 3]
+
+	if modelTemplateId then
+		resource = PetTransmogUtils.formatTransmogEffectPath(modelTemplateId, mount[3], colorResource, resource, 1)
+	end
+
+	return {
+		skeletonResource = mount[1],
+		bone = mount[2],
+		resId = resource,
+		stateSupport = mount[5]
+	}
 end
 
 function PetTransmogUtils.getSchemeTransmogData(templateId, scheme)
@@ -618,8 +638,11 @@ function PetTransmogUtils.getSchemeTransmogData(templateId, scheme)
 		if pointId and partData.resources and partData.resources ~= "" then
 			local resId = PetTransmogUtils.formatCompositeModelPath(modelTemplateId, partData.resources, colorResource)
 			local effects = PetTransmogUtils.buildPartTransmogEffects(modelTemplateId, partData, colorResource, flashEnabled)
+			local cfg = PetTransmogUtils.getSlotConfig(partData.slotId)
+			local mount = buildExtraMountSkeleton(cfg.extraMountSkeleton, modelTemplateId, colorResource)
 
 			transmogData[pointId] = {
+				extraMountSkeleton = mount,
 				resId = resId,
 				isLight = flashEnabled,
 				effects = effects
@@ -627,7 +650,31 @@ function PetTransmogUtils.getSchemeTransmogData(templateId, scheme)
 		end
 	end
 
-	local shinyEffectId = PetTransmogUtils.getSchemeSuitEff(templateId, scheme, flashEnabled)
+	local shinyEffectId, suitConfig = PetTransmogUtils.getSchemeSuitEff(templateId, scheme, flashEnabled)
+
+	if suitConfig then
+		if Utils.isTable(suitConfig.suitExtraMountSkeleton) then
+			for _, partData in ipairs(suitConfig.suitExtraMountSkeleton) do
+				local extraMountSkeleton = buildExtraMountSkeleton(partData)
+
+				if extraMountSkeleton then
+					transmogData[AppearancePointEnum[partData[4]]] = {
+						extraMountSkeleton = extraMountSkeleton,
+						isLight = flashEnabled
+					}
+				end
+			end
+		end
+
+		if Utils.isTable(suitConfig.suitEprefab) then
+			for _, partData in ipairs(suitConfig.suitEprefab) do
+				transmogData[AppearancePointEnum[partData[2]]] = {
+					resId = partData[1],
+					isLight = flashEnabled
+				}
+			end
+		end
+	end
 
 	return next(transmogData) and transmogData or nil, shinyEffectId
 end
@@ -1295,6 +1342,14 @@ function PetTransmogUtils.getSlotName(petId, scheme, holeIndex)
 end
 
 function PetTransmogUtils.getHoleName(petId, holeIndex)
+	local pet = PetTransmogUtils.getPetInfo(petId)
+	local data = pet and PetTransmogDefaultSuitData[pet.templateId]
+	local typeName = data and data["typeName" .. holeIndex]
+
+	if typeName then
+		return pg.getLocalizationText(typeName) or ""
+	end
+
 	local map = PetTransmogUtils.getPetSlotMap(petId)
 	local slotWeights = map and map[holeIndex]
 

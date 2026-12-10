@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformMailFilterService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformMailFilterService.lua
 
 local ClientRepo = require("Core.Client.ClientRepo")
 local PlatformCommunicationService = require("SDK.Platform.PlatformCommunicationService")
@@ -7,10 +7,10 @@ local logger = require("SDK.Platform.PlatformLogger")
 local PlatformMailFilterService = {}
 
 PlatformMailFilterService.Decision = {
-	Pending = "pending",
 	Block = "block",
-	Unknown = "unknown",
-	Allow = "allow"
+	Pending = "pending",
+	Allow = "allow",
+	Unknown = "unknown"
 }
 PlatformMailFilterService.REASON_NOT_GIFT_MAIL = "not_gift_mail"
 PlatformMailFilterService.REASON_NO_SENDER_UID = "no_sender_uid"

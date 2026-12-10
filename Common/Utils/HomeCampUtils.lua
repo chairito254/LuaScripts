@@ -1,7 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampUtils.lua
 
 local HomeCampConst = require("Common.Const.HomeCampConst")
 local lume = require("Core.Common.lume")
+local HomeCampVoteData = require("Data.homecamp_vote_data")
+local HomeCampVoteRewardData = require("Data.homecamp_vote_reward_data")
 local HomeCampUtils = {}
 
 function HomeCampUtils.buildLineSummary(lineInfo, overrides)
@@ -78,6 +80,72 @@ end
 
 function HomeCampUtils.checkCanUseCarSkin(player, skinId)
 	return player.unlockCarSkin[skinId]
+end
+
+function HomeCampUtils.getVoteConfig(moduleId)
+	return HomeCampVoteData[moduleId]
+end
+
+function HomeCampUtils.getVoteCategoryConfig(moduleId, voteCategory)
+	local config = HomeCampUtils.getVoteConfig(moduleId)
+
+	return config and config[voteCategory]
+end
+
+function HomeCampUtils.getVoteItemRewards(moduleId, voteCategory)
+	if not HomeCampUtils.getVoteCategoryConfig(moduleId, voteCategory) then
+		return nil
+	end
+
+	local moduleData = HomeCampVoteRewardData[moduleId]
+
+	return moduleData and moduleData[voteCategory]
+end
+
+function HomeCampUtils.getVoteItemReward(moduleId, voteCategory, itemId)
+	local items = HomeCampUtils.getVoteItemRewards(moduleId, voteCategory)
+
+	return items and items[itemId]
+end
+
+function HomeCampUtils.getCampVoteCountMap(player, moduleId)
+	local result = {
+		totalCount = 0,
+		categoryCountMap = {}
+	}
+	local config = HomeCampUtils.getVoteConfig(moduleId)
+
+	if not config then
+		return result
+	end
+
+	for _, modules in pairs(player.campVoteMap) do
+		local counts = modules[moduleId]
+
+		if counts then
+			for category in pairs(config) do
+				local count = counts[category] or 0
+
+				result.categoryCountMap[category] = (result.categoryCountMap[category] or 0) + count
+				result.totalCount = result.totalCount + count
+			end
+		end
+	end
+
+	return result
+end
+
+function HomeCampUtils.getModuleVoteTotalCount(moduleId, voteCountMap)
+	local totalCount = 0
+	local categoryCountMap = voteCountMap[moduleId]
+
+	if categoryCountMap then
+		for _, count in pairs(categoryCountMap) do
+			totalCount = totalCount + count
+		end
+	end
+
+	return totalCount
 end
 
 return HomeCampUtils

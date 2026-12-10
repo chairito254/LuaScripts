@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\CompactPropertySchema.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Core\\PropertySync\\CompactPropertySchema.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local PropertyTypes = require("Core.PropertySync.PropertyTypes")
@@ -7,13 +7,13 @@ local CompactPropertySchema = {
 	_customSchemaCache = {}
 }
 local PRIMITIVE_TYPES = {
+	string = true,
+	number = true,
 	boolean = true,
 	table = true,
-	string = true,
 	float = true,
 	double = true,
-	int = true,
-	number = true
+	int = true
 }
 local SCOPE_TO_STRING_MAP = {
 	ServerOnly = "ServerOnly",

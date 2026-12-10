@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AbilityUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\AbilityUtils.lua
 
 local AttributeConst = require("Common.Const.AttributeConst")
 local Utils = require("Common.Utils.Utils")
@@ -273,7 +273,7 @@ function AbilityUtils.getAbilityParamCd(abilityId, entity)
 	if cd == 0 and ToBool(entity.forceSetCDMap[abilityId]) then
 		local ability = entity.abilityMap[abilityId]
 
-		if ability.cdEndTime > entity:getGameTime() then
+		if ability.cdEndTime > entity:getAbilityCdTime() then
 			cd = entity.forceSetCDMap[abilityId]
 		end
 	end
@@ -560,11 +560,16 @@ function AbilityUtils.findInteractAbility(entity, interactTag)
 	return interactAbilityId
 end
 
-function AbilityUtils.searchClosestEntity(ownerEntity, radius, relation, heightDown, heightUp, filterCondition, checkValidLock, combatContext, checkValidPlayer)
+function AbilityUtils.searchClosestEntity(ownerEntity, radius, relation, heightDown, heightUp, filterCondition, checkValidLock, combatContext, checkValidPlayer, searchInteractor)
 	heightDown = heightDown or radius
 	heightUp = heightUp or radius
 
 	local searchUsrType = checkValidPlayer and Const.SEARCH_USR_TYPE_SENSOR or Const.SEARCH_USR_TYPE_ACTOR_CREATION
+
+	if searchInteractor then
+		searchUsrType = searchUsrType + Const.SEARCH_USR_TYPE_INTERACTOR
+	end
+
 	local actorIds = ListPool.getList(3)
 	local searchCnt = 0
 
@@ -626,11 +631,16 @@ function AbilityUtils.searchClosestEntity(ownerEntity, radius, relation, heightD
 	return resultEnt
 end
 
-function AbilityUtils.searchRandomEntity(ownerEntity, radius, relation, heightDown, heightUp, filterCondition, checkValidLock, combatContext, checkValidPlayer)
+function AbilityUtils.searchRandomEntity(ownerEntity, radius, relation, heightDown, heightUp, filterCondition, checkValidLock, combatContext, checkValidPlayer, searchInteractor)
 	heightDown = heightDown or radius
 	heightUp = heightUp or radius
 
 	local searchUsrType = checkValidPlayer and Const.SEARCH_USR_TYPE_SENSOR or Const.SEARCH_USR_TYPE_ACTOR_CREATION
+
+	if searchInteractor then
+		searchUsrType = searchUsrType + Const.SEARCH_USR_TYPE_INTERACTOR
+	end
+
 	local actorIds = ListPool.getList(3)
 	local randomList = ListPool.getList(3)
 	local searchCnt = 0
@@ -738,10 +748,10 @@ function AbilityUtils.getHitEventName(combatContext, projectileInsId, nodeStack)
 	local buffThinkCount = rawget(combatContext, "buffThinkCount")
 
 	if buffThinkCount ~= nil then
-		return string.format("%s_i%d_e%s_t%d_p%s_b%d", table.concat(nodeStack or combatContext.nodeStack or {}, ","), combatContext.iterNumber or -1, combatContext.timelineEventStr or "", combatContext.targetIndex or -1, projectileInsId or "", buffThinkCount)
+		return string.format("%s_i%d_e%s_p%s_b%d", table.concat(nodeStack or combatContext.nodeStack or {}, ","), combatContext.iterNumber or -1, combatContext.timelineEventStr or "", projectileInsId or "", buffThinkCount)
 	end
 
-	local eventName = string.format("%s_i%d_e%s_t%d_p%s", table.concat(nodeStack or combatContext.nodeStack or {}, ","), combatContext.iterNumber or -1, combatContext.timelineEventStr or "", combatContext.targetIndex or -1, projectileInsId or "")
+	local eventName = string.format("%s_i%d_e%s_p%s", table.concat(nodeStack or combatContext.nodeStack or {}, ","), combatContext.iterNumber or -1, combatContext.timelineEventStr or "", projectileInsId or "")
 
 	return eventName
 end
@@ -972,7 +982,7 @@ function AbilityUtils.isUseWaterExploreAbility(entity, abilityId)
 
 	local abilityParamData = pg.global.abilityMgr:getAbilityParamData(abilityId)
 
-	if abilityParamData and abilityParamData.skillType == Const.SkillType.Explore and petProtoTypeData.maxWater and petProtoTypeData.maxWater > 0 then
+	if abilityParamData and abilityParamData.skillType == Const.SkillType.Explore and (petProtoTypeData.water_max or 0) > 0 then
 		return true
 	end
 
@@ -980,23 +990,7 @@ function AbilityUtils.isUseWaterExploreAbility(entity, abilityId)
 end
 
 function AbilityUtils.isShowWaterStorage(entity)
-	if not Utils.isPet(entity) then
-		return false
-	end
-
-	local petInfo = entity:getBattlePetInfo()
-
-	if petInfo == nil then
-		return false
-	end
-
-	local petProtoTypeData = PetProtoTypeData[petInfo.petPrototypeId or 0]
-
-	if not petProtoTypeData then
-		return false
-	end
-
-	return petProtoTypeData and petProtoTypeData.maxWater and petProtoTypeData.maxWater > 0
+	return Utils.isPet(entity) and entity.actorCombatAttribute ~= nil and entity.actorCombatAttribute:getMaxWater() > 0
 end
 
 function AbilityUtils.getAbilityParamWaterCost(entity, abilityId)
@@ -1059,7 +1053,7 @@ function AbilityUtils.getAbilityParamCdForUI(abilityId, entity)
 	if ToBool(entity.forceSetCDMap[abilityId]) then
 		local ability = entity.abilityMap[abilityId]
 
-		if ability.cdEndTime > entity:getGameTime() then
+		if ability.cdEndTime > entity:getAbilityCdTime() then
 			cd = entity.forceSetCDMap[abilityId]
 
 			return cd
@@ -1199,6 +1193,39 @@ end
 
 function AbilityUtils.getPlayerVirtualAbilityId(abilityId)
 	return PlayerSexAbilityIdReverseData[abilityId] or abilityId
+end
+
+local petSkillSlots = {
+	AbilityConst.WEAPON_SKILL_ABILITY,
+	AbilityConst.WEAPON_SKILL_ABILITY2
+}
+
+function AbilityUtils.getEquippedCoreAbilityId(petEntity)
+	if not Utils.isPet(petEntity) then
+		return -1
+	end
+
+	if Utils.isSupportPet(petEntity) then
+		local abilityId = petEntity.coreAbilityId
+
+		return ToBool(abilityId) and abilityId or -1
+	end
+
+	local petInfo = petEntity:getBattlePetInfo()
+	local slots = petInfo and petInfo.curAbilityMap
+
+	if slots then
+		for _, slot in ipairs(petSkillSlots) do
+			local skill = slots[slot]
+			local abilityId = skill and skill.abilityId
+
+			if ToBool(abilityId) and AbilityUtils.isRareAbilityId(abilityId, petInfo.petPrototypeId) then
+				return abilityId
+			end
+		end
+	end
+
+	return -1
 end
 
 return AbilityUtils

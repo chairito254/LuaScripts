@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonMainPage\\HomelandSeasonMainPageView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomelandSeasonMainPage\\HomelandSeasonMainPageView.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("HomelandSeasonMainPageView")
 local Class = require("Core.Framework.Class")
@@ -20,6 +20,8 @@ function HomelandSeasonMainPageView:findObjects()
 	self.btn2UButton = objectReference:GetRefValue("btn2UButton")
 	self.btn3UButton = objectReference:GetRefValue("btn3UButton")
 	self.btn4UButton = objectReference:GetRefValue("btn4UButton")
+	self.btn5UButton = objectReference:GetRefValue("btn5UButton")
+	self.btn6UButton = objectReference:GetRefValue("btn6UButton")
 	self.btnInfoUButton = objectReference:GetRefValue("btnInfoUButton")
 	self.progressUWidget = objectReference:GetRefValue("progressUWidget")
 	self.rootComponent = self.transform:GetComponent("UComponent")

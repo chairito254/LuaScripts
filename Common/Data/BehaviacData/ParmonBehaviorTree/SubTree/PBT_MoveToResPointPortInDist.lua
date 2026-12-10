@@ -1,68 +1,68 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToResPointPortInDist.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_MoveToResPointPortInDist.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_MoveToResPointPortInDist = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_MoveToResPointPortInDist",
+		useForRoute = false,
 		version = 8,
 		agenttype = "CombatAgent",
-		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/PBT_MoveToResPointPortInDist",
 		properties = {},
 		pars = {
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "tPointId"
+				name = "tPointId",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "int",
-				name = "tPortId"
+				name = "tPortId",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "tTimeout"
+				name = "tTimeout",
+				const = 0,
+				value = "0"
 			},
 			{
-				value = "Slow",
 				type = "SpeedRateType",
 				name = "tSpeedRateType",
+				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
-				const = 0,
-				value = "0",
 				type = "float",
-				name = "tSpeed"
-			},
-			{
+				name = "tSpeed",
 				const = 0,
-				value = "0",
+				value = "0"
+			},
+			{
 				type = "float",
-				name = "tInteractDist"
+				name = "tInteractDist",
+				const = 0,
+				value = "0"
 			},
 			{
-				const = true,
-				value = "true",
 				type = "bool",
-				name = "tIgnoreSelfBodySize"
-			},
-			{
+				name = "tIgnoreSelfBodySize",
 				const = true,
-				value = "true",
-				type = "bool",
-				name = "tIgnorePointBodySize"
+				value = "true"
 			},
 			{
+				type = "bool",
+				name = "tIgnorePointBodySize",
+				const = true,
+				value = "true"
+			},
+			{
+				type = "bool",
+				name = "tUseAccurateArrive",
 				const = false,
-				value = "false",
-				type = "bool",
-				name = "tUseAccurateArrive"
+				value = "false"
 			}
 		},
 		attachments = {},

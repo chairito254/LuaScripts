@@ -1,152 +1,152 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10104750100.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_NpcChallenge_10104750100.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_NpcChallenge_10104750100 = {
 	behavior = {
-		agenttype = "PetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_NpcChallenge_10104750100",
 		version = 351,
 		useForRoute = false,
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
-				type = "bool",
-				value = "false",
 				name = "tShow50PCBubble",
-				const = false
-			},
-			{
-				type = "bool",
+				const = false,
 				value = "false",
+				type = "bool"
+			},
+			{
 				name = "tShow20PCBubble",
-				const = false
+				const = false,
+				value = "false",
+				type = "bool"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentDistToTarget",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentEP",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentHpPercent",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "Weight_JumpBack",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "Weight_RunBack",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "Weight_Skill",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "Weight_CommonAttack",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "Weight_NothingToDo",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "maxSkillDist",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "skillStopDist",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "goBackDist",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "tNewTargetForCatchMode",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "CurrentBoxDistToTarget",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "tAngryPrepare",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "tDrowningDepth",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "tFlyHeight",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "tVerticalDistToTgt",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			},
 			{
-				type = "string",
-				value = "0",
 				name = "tSkillPlan",
-				const = "0"
+				const = "0",
+				value = "0",
+				type = "string"
 			},
 			{
-				type = "int",
-				value = "0",
 				name = "tSkillUsed",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "int"
 			},
 			{
-				type = "string",
-				value = "0",
 				name = "tCurrentTactics",
-				const = "0"
+				const = "0",
+				value = "0",
+				type = "string"
 			},
 			{
-				type = "float",
-				value = "0",
 				name = "Skillcd",
-				const = 0
+				const = 0,
+				value = "0",
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -2949,11 +2949,11 @@ local ST_Monster_AutoCombat_NpcChallenge_10104750100 = {
 																								},
 																								attachments = {
 																									{
-																										effector = false,
-																										transition = false,
 																										id = "356",
-																										precondition = true,
 																										class = "Precondition",
+																										transition = false,
+																										effector = false,
+																										precondition = true,
 																										properties = {
 																											{
 																												BinaryOperator = "And"

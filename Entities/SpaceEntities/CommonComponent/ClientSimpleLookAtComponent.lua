@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientSimpleLookAtComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientSimpleLookAtComponent.lua
 
 local CommonConst = require("Common.Const.Const")
 local class = require("Core.Framework.Class")
@@ -160,10 +160,8 @@ function ClientSimpleLookAtComponent:lookAtRole(entity, disableAngleLimit, fadeT
 		disableAngleLimit = true
 	end
 
-	fadeTime = fadeTime or 0.2
-
 	self.simpleIKComp:LookAtEntity(entity.id, disableAngleLimit)
-	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime)
+	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime or -1)
 
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 		self.logger:debug("Trigger LookAtRole: %d -> %d", self.actorId, entity.actorId)
@@ -203,11 +201,9 @@ function ClientSimpleLookAtComponent:lookAtTemporaryRole(entity, fadeTime)
 		return
 	end
 
-	fadeTime = fadeTime or 0.2
-
 	self:disableDefaultLookAtComp(true)
 	self.simpleIKComp:LookAtTemporaryEntity(entity.actorId)
-	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime)
+	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime or -1)
 
 	if LoggerManager.checkLogger(LoggerConst.DEBUG) then
 		self.logger:debug("Trigger LookAtTemporaryRole: %d -> %d", self.actorId, entity.actorId)
@@ -233,10 +229,8 @@ function ClientSimpleLookAtComponent:lookAtCamera(camera, disableAngleLimit, fad
 		disableAngleLimit = true
 	end
 
-	fadeTime = fadeTime or 0.2
-
 	self.simpleIKComp:LookAtCamera(camera, disableAngleLimit)
-	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime)
+	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime or -1)
 end
 
 function ClientSimpleLookAtComponent:lookAtPos(pos, disableAngleLimit, fadeTime)
@@ -256,10 +250,16 @@ function ClientSimpleLookAtComponent:lookAtPos(pos, disableAngleLimit, fadeTime)
 		disableAngleLimit = true
 	end
 
-	fadeTime = fadeTime or 0.2
-
 	self:disableDefaultLookAtComp(true)
-	self.simpleIKComp:LookAtPos(pos, disableAngleLimit)
+
+	local continuing = self.simpleIKComp:LookAtPos(pos, disableAngleLimit)
+
+	fadeTime = fadeTime or -1
+
+	if continuing and fadeTime < 0 then
+		return
+	end
+
 	self.eModel:EnableRigComponent(CommonConst.COMPONENT_INDEX_IK, self.simpleIKComp, true, fadeTime)
 end
 

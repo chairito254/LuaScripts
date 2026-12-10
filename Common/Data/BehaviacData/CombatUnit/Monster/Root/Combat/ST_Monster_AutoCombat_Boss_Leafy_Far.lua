@@ -1,51 +1,51 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Far.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Leafy_Far.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 	behavior = {
-		useForRoute = false,
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Leafy_Far",
-		agenttype = "PuppetAgent",
 		version = 36,
+		useForRoute = false,
+		agenttype = "PuppetAgent",
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Leafy_Far",
 		properties = {},
 		pars = {
 			{
-				name = "creations",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0",
+				name = "creations"
 			},
 			{
-				name = "ID",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0",
+				name = "ID"
 			},
 			{
-				name = "creations2",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0",
+				name = "creations2"
 			},
 			{
-				name = "creations3",
-				value = "0",
+				type = "int",
 				const = 0,
-				type = "int"
+				value = "0",
+				name = "creations3"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "38",
 						class = "Action",
+						id = "38",
 						properties = {
 							{
 								Method = {
@@ -85,8 +85,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 				},
 				{
 					node = {
-						id = "2",
 						class = "DecoratorLoop",
+						id = "2",
 						properties = {
 							{
 								Count = {
@@ -104,15 +104,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 						children = {
 							{
 								node = {
-									id = "3",
 									class = "Sequence",
+									id = "3",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "32",
 												class = "Assignment",
+												id = "32",
 												properties = {
 													{
 														CastRight = "false"
@@ -134,8 +134,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 										},
 										{
 											node = {
-												id = "39",
 												class = "Assignment",
+												id = "39",
 												properties = {
 													{
 														CastRight = "false"
@@ -165,8 +165,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 										},
 										{
 											node = {
-												id = "40",
 												class = "Assignment",
+												id = "40",
 												properties = {
 													{
 														CastRight = "false"
@@ -196,8 +196,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 										},
 										{
 											node = {
-												id = "41",
 												class = "Assignment",
+												id = "41",
 												properties = {
 													{
 														CastRight = "false"
@@ -227,15 +227,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 										},
 										{
 											node = {
-												id = "36",
 												class = "IfElse",
+												id = "36",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "37",
 															class = "Condition",
+															id = "37",
 															properties = {
 																{
 																	Operator = "Equal"
@@ -262,22 +262,22 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 													},
 													{
 														node = {
-															id = "55",
 															class = "Sequence",
+															id = "55",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "44",
 																		class = "IfElse",
+																		id = "44",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "43",
 																					class = "Condition",
+																					id = "43",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -299,15 +299,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "56",
 																					class = "Sequence",
+																					id = "56",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "57",
 																								class = "Action",
+																								id = "57",
 																								properties = {
 																									{
 																										Method = {
@@ -332,8 +332,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																						},
 																						{
 																							node = {
-																								id = "46",
 																								class = "Action",
+																								id = "46",
 																								properties = {
 																									{
 																										Method = {
@@ -376,8 +376,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "45",
 																					class = "Action",
+																					id = "45",
 																					properties = {
 																						{
 																							Method = {
@@ -405,15 +405,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																},
 																{
 																	node = {
-																		id = "48",
 																		class = "IfElse",
+																		id = "48",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "47",
 																					class = "Condition",
+																					id = "47",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -435,15 +435,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "58",
 																					class = "Sequence",
+																					id = "58",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "59",
 																								class = "Action",
+																								id = "59",
 																								properties = {
 																									{
 																										Method = {
@@ -468,8 +468,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																						},
 																						{
 																							node = {
-																								id = "49",
 																								class = "Action",
+																								id = "49",
 																								properties = {
 																									{
 																										Method = {
@@ -512,8 +512,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "50",
 																					class = "Action",
+																					id = "50",
 																					properties = {
 																						{
 																							Method = {
@@ -541,15 +541,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																},
 																{
 																	node = {
-																		id = "52",
 																		class = "IfElse",
+																		id = "52",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "51",
 																					class = "Condition",
+																					id = "51",
 																					properties = {
 																						{
 																							Operator = "LessEqual"
@@ -571,15 +571,15 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "60",
 																					class = "Sequence",
+																					id = "60",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "61",
 																								class = "Action",
+																								id = "61",
 																								properties = {
 																									{
 																										Method = {
@@ -604,8 +604,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																						},
 																						{
 																							node = {
-																								id = "53",
 																								class = "Action",
+																								id = "53",
 																								properties = {
 																									{
 																										Method = {
@@ -648,8 +648,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 																			},
 																			{
 																				node = {
-																					id = "54",
 																					class = "Action",
+																					id = "54",
 																					properties = {
 																						{
 																							Method = {
@@ -680,8 +680,8 @@ local ST_Monster_AutoCombat_Boss_Leafy_Far = {
 													},
 													{
 														node = {
-															id = "26",
 															class = "Action",
+															id = "26",
 															properties = {
 																{
 																	Method = {

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendIntimacyExplain\\FriendIntimacyExplainCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FriendIntimacyExplain\\FriendIntimacyExplainCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -17,43 +17,43 @@ local PET_EXCHANGE_FUNCTION_ID = 8
 local VISIT_HOME_FUNCTION_ID = 10
 local DAILY_INTIMACY_LIST_DATA = {
 	{
-		buttonType = 0,
-		tIndex = 0,
 		actionHandler = "openFriendChat",
 		bg = "$UI_Img_Likability_Explain_ChatModule.png",
 		nameText = "CONSOLE_BAR_CHAT",
+		buttonType = 0,
+		tIndex = 0,
 		intimacyIndex = FriendshipEnumData.CHAT
 	},
 	{
-		buttonType = 0,
-		tIndex = 0,
 		actionHandler = "openDoubleActionPanel",
 		bg = "$UI_Img_Likability_Explain_InteractionModule.png",
 		nameText = "FRIEND_INTIMACY_EXPLAIN_DAILY_ACTION",
+		buttonType = 0,
+		tIndex = 0,
 		intimacyIndex = FriendshipEnumData.ACTION
 	},
 	{
-		buttonType = 0,
-		tIndex = 0,
 		actionHandler = "visitFriendHome",
 		bg = "$UI_Img_Likability_Explain_HomeModule.png",
 		nameText = "FRIEND_INTIMACY_EXPLAIN_DAILY_VISIT_HOME",
+		buttonType = 0,
+		tIndex = 0,
 		intimacyIndex = FriendshipEnumData.VIST_HOMELAND
 	},
 	{
-		buttonType = 1,
-		tIndex = 0,
 		bg = "$UI_Img_Likability_Explain_TeamModule.png",
 		tipText = "FRIEND_INTIMACY_EXPLAIN_DAILY_TEAM_DUNGEON_TIP",
 		nameText = "FRIEND_INTIMACY_EXPLAIN_DAILY_TEAM_DUNGEON",
+		buttonType = 1,
+		tIndex = 0,
 		intimacyIndex = FriendshipEnumData.TEAM_DUNGEON
 	},
 	{
-		buttonType = 1,
-		tIndex = 0,
 		bg = "$UI_Img_Likability_Explain_BossModule.png",
 		tipText = "FRIEND_INTIMACY_EXPLAIN_DAILY_TEAM_BOSS_TIP",
 		nameText = "FRIEND_INTIMACY_EXPLAIN_DAILY_TEAM_BOSS",
+		buttonType = 1,
+		tIndex = 0,
 		intimacyIndex = FriendshipEnumData.TEAM_BOSS
 	}
 }

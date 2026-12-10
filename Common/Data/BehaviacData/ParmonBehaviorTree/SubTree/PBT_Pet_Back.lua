@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Back.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Back.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Pet_Back = {
 	behavior = {
-		version = 21,
-		agenttype = "PetAgent",
 		name = "ParmonBehaviorTree/SubTree/PBT_Pet_Back",
+		version = 21,
 		useForRoute = false,
+		agenttype = "PetAgent",
 		properties = {},
 		pars = {
 			{
+				name = "tInWaterDepth",
 				const = 0,
 				type = "float",
-				name = "tInWaterDepth",
 				value = "0"
 			},
 			{
+				name = "tCurrentDistToMaster",
 				const = 0,
 				type = "float",
-				name = "tCurrentDistToMaster",
 				value = "0"
 			}
 		},
@@ -110,9 +110,9 @@ local PBT_Pet_Back = {
 						},
 						attachments = {
 							{
-								transition = false,
 								id = "67",
 								class = "Precondition",
+								transition = false,
 								effector = false,
 								precondition = true,
 								properties = {

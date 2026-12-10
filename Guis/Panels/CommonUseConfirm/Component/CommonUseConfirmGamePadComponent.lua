@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonUseConfirm\\Component\\CommonUseConfirmGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\CommonUseConfirm\\Component\\CommonUseConfirmGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -38,8 +38,8 @@ function CommonUseConfirmGamePadComponent:initAreas()
 	}
 	self.navigation.cursorArea = self.navigation.AREAS.LIST_AREA
 	self.navigation.cursorIndex = {
-		y = 1,
-		x = 1
+		x = 1,
+		y = 1
 	}
 end
 

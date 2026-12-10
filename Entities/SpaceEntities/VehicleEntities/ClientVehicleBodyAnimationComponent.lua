@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicleBodyAnimationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\VehicleEntities\\ClientVehicleBodyAnimationComponent.lua
 
 local Class = require("Core.Framework.Class")
 local Const = require("Common.Const.Const")
@@ -18,10 +18,10 @@ local function isVehicleBodyAnimationPassenger(passenger)
 end
 
 local VehicleBodyAnimationState = {
-	Move = 2,
 	Ride = 1,
 	Idle = 0,
-	StoppingAtEnd = 3
+	StoppingAtEnd = 3,
+	Move = 2
 }
 
 function ClientVehicleBodyAnimationComponent:ctor()
@@ -44,8 +44,51 @@ end
 
 function ClientVehicleBodyAnimationComponent:on_vehicleBodyAnimationPassengerCount_changed(oldValue, newValue)
 	if oldValue == 0 or newValue == 0 then
+		self:refreshVehicleRideSound()
 		self:refreshVehicleBodyPresentation()
+		self:refreshVehicleRideMaterials(newValue > 0)
 	end
+end
+
+function ClientVehicleBodyAnimationComponent:refreshVehicleRideMaterials(occupied)
+	if not self.vehicleBodyModelReady or IsNil(self.eModel) then
+		return
+	end
+
+	local appliedMaterials = self.vehicleRideMaterialsApplied
+
+	if occupied == (appliedMaterials ~= nil) then
+		return
+	end
+
+	local shaderView = self.eModel.shaderView
+
+	if not occupied then
+		for _, material in ipairs(appliedMaterials) do
+			shaderView:ReplaceMaterial(material.oldMaterialName, "")
+		end
+
+		self.vehicleRideMaterialsApplied = nil
+
+		return
+	end
+
+	local controllerData = self:getVehicleConfig().controllerData
+	local rideMaterials = controllerData and controllerData.rideMaterials
+
+	if not rideMaterials or #rideMaterials == 0 then
+		return
+	end
+
+	local isMobile = UNITY_ANDROID or UNITY_IOS or UNITY_OPENHARMONY
+
+	for _, material in ipairs(rideMaterials) do
+		local materialResId = isMobile and material.mobileMaterialResId or material.materialResId
+
+		shaderView:ReplaceMaterial(material.oldMaterialName, materialResId, false)
+	end
+
+	self.vehicleRideMaterialsApplied = rideMaterials
 end
 
 function ClientVehicleBodyAnimationComponent:refreshVehicleBodyPresentation()
@@ -299,6 +342,14 @@ function ClientVehicleBodyAnimationComponent:EVENT_onModelLoaded()
 			self.specialVehicleRideBodyGroups[motionState] = self:configureVehicleBodyAnimationGroup(nodes, animations, groupName)
 		end
 	end
+
+	self.vehicleBodyModelReady = true
+
+	self:refreshVehicleBodyPresentation()
+
+	self.vehicleRideMaterialsApplied = nil
+
+	self:refreshVehicleRideMaterials(self.vehicleBodyAnimationPassengerCount > 0)
 end
 
 function ClientVehicleBodyAnimationComponent:setSpecialVehicleRideBodyMotionState(motionState)
@@ -416,6 +467,8 @@ function ClientVehicleBodyAnimationComponent:canMountByBodyAnimation()
 end
 
 function ClientVehicleBodyAnimationComponent:preDestroy()
+	self:refreshVehicleRideMaterials(false)
+
 	self.vehicleBodyModelReady = false
 
 	self:finishVehicleBodyAnimationStop()

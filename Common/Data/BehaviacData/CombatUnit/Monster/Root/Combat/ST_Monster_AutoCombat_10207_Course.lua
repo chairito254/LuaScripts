@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10207_Course.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_10207_Course.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_10207_Course = {
 	behavior = {
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10207_Course",
 		agenttype = "PuppetAgent",
-		version = 46,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_10207_Course",
 		useForRoute = false,
+		version = 46,
 		properties = {},
 		pars = {
 			{
+				type = "bool",
 				name = "isInGround",
 				value = "false",
-				type = "bool",
 				const = false
 			}
 		},

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\Mobile3CUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\Mobile3CUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("Mobile3CUIComponent")
 local Class = require("Core.Framework.Class")
@@ -194,6 +194,10 @@ function Mobile3CUIComponent:initView()
 	end
 
 	self:refreshArkMode()
+
+	if self.ctrl.exploreBtn then
+		self.ctrl.exploreBtn:refreshRelatedControls()
+	end
 end
 
 function Mobile3CUIComponent:onTeammateViewChange()
@@ -221,6 +225,8 @@ function Mobile3CUIComponent:onDestroy()
 		self.ctrl.mobileSkill:unbindNormalAttackButton(self)
 	end
 
+	self.btnUButton = nil
+
 	HudBaseComponent.onDestroy(self)
 end
 
@@ -236,7 +242,7 @@ function Mobile3CUIComponent:refreshPanelVisible()
 	return visible
 end
 
-function Mobile3CUIComponent:refreshSkillUIVisible(excludeNormalAtk)
+function Mobile3CUIComponent:refreshSkillUIVisible(excludeNormalAtk, knownIsFlying, knownIsGliding)
 	if not self:refreshPanelVisible() then
 		return
 	end
@@ -252,7 +258,7 @@ function Mobile3CUIComponent:refreshSkillUIVisible(excludeNormalAtk)
 		dashVisible = false
 		jumpVisible = false
 	else
-		local isSwimming, isGliding, isFlying, isClimbing, isWaterClimb = self:getCurPawnExploreState()
+		local isSwimming, isGliding, isFlying, isClimbing, isWaterClimb = self:getCurPawnExploreState(knownIsFlying, knownIsGliding)
 
 		dashVisible, dashIcon, dashEnabled = self:getDashVisible(isSwimming, isGliding, isFlying, isClimbing, isWaterClimb)
 		jumpVisible, jumpIcon, jumpEnabled = self:getJumpVisible(isSwimming, isGliding, isFlying, isClimbing, isWaterClimb)
@@ -324,8 +330,9 @@ function Mobile3CUIComponent:refreshSkillCharacterState()
 end
 
 function Mobile3CUIComponent:refreshExploreBtnState()
-	self:refreshDashJumpBtnState()
-	self:refreshSkillUIVisible(true)
+	local isFlying, isGliding = self:refreshDashJumpBtnState()
+
+	self:refreshSkillUIVisible(true, isFlying, isGliding)
 end
 
 function Mobile3CUIComponent:refreshDashJumpBtnState()
@@ -366,9 +373,15 @@ function Mobile3CUIComponent:refreshDashJumpBtnState()
 			self:refreshNormalAttackBtn()
 		end
 	end
+
+	return isFlying, isGliding
 end
 
 function Mobile3CUIComponent:refreshNormalAttackFlyEmptyState()
+	if IsNil(self.btnUButton) then
+		return
+	end
+
 	local pawnCharacterState = pg.pawn and pg.pawn.characterState
 	local isFlying = pawnCharacterState and CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.FLYING)
 	local interactable = true
@@ -396,6 +409,14 @@ function Mobile3CUIComponent:refreshNormalAttackFlyEmptyState()
 		self.normalAtkBtnEmptyState = emptyState
 
 		self.btnUButton:TryChangePage("EmptyState", emptyState)
+	end
+
+	local intensityHidden = emptyState == 1
+
+	if self.normalAttackBtnRef.intensityHidden ~= intensityHidden then
+		self.normalAttackBtnRef.intensityHidden = intensityHidden
+
+		self:refreshNormalAttackIntensity()
 	end
 
 	interactable = interactable and emptyState == 0
@@ -531,7 +552,7 @@ function Mobile3CUIComponent:getDashJumpCommonVisible()
 	return true
 end
 
-function Mobile3CUIComponent:getCurPawnExploreState()
+function Mobile3CUIComponent:getCurPawnExploreState(knownIsFlying, knownIsGliding)
 	local pawnCharacterState = pg.pawn and pg.pawn.characterState
 	local isSwimming = false
 	local isGliding = false
@@ -542,9 +563,9 @@ function Mobile3CUIComponent:getCurPawnExploreState()
 	if pawnCharacterState then
 		if CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.SWIMMING) then
 			isSwimming = true
-		elseif CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.GLIDING) then
+		elseif knownIsGliding or knownIsGliding == nil and CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.GLIDING) then
 			isGliding = true
-		elseif CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.FLYING) then
+		elseif knownIsFlying or knownIsFlying == nil and CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.FLYING) then
 			isFlying = true
 		elseif CharacterStateConst.isChildOfState(pawnCharacterState, CharacterStateConst.CLIMBING) then
 			isClimbing = true
@@ -686,11 +707,14 @@ function Mobile3CUIComponent:onPetExploreStateChange()
 	self:refreshExploreBtnState()
 end
 
-function Mobile3CUIComponent:onExploreModeChanged(inExplore, exploreSkillOnly)
+function Mobile3CUIComponent:onExploreModeChanged(inExplore, exploreSkillOnly, normalAttackRefreshed)
 	self.isInExploreMode = inExplore
 	self.exploreSkillOnly = exploreSkillOnly
 
-	self:refreshNormalAttackBtn()
+	if not normalAttackRefreshed then
+		self:refreshNormalAttackBtn()
+	end
+
 	self:refreshExploreBtnState()
 end
 

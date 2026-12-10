@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\QuestCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Quest\\QuestCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -238,7 +238,11 @@ function QuestCtrl:onRenderTabItem(button, index, data)
 		self.curIndex = index
 		self.curSelMainType = data.mainType
 
-		SafeCallback(self.questMainComponent.onShow, self.questMainComponent, self.curSelMainType, self.curSelQuestId)
+		local selectQuestId = self.curSelQuestId
+
+		self.curSelQuestId = nil
+
+		SafeCallback(self.questMainComponent.onShow, self.questMainComponent, self.curSelMainType, selectQuestId)
 	end
 
 	if data then

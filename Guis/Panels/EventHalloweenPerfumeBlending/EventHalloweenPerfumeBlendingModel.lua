@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventHalloweenPerfumeBlending\\EventHalloweenPerfumeBlendingModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\EventHalloweenPerfumeBlending\\EventHalloweenPerfumeBlendingModel.lua
 
 local Class = require("Core.Framework.Class")
 local EventHalloweenModel = require("Guis.Panels.EventHalloween.EventHalloweenModel")
@@ -8,10 +8,10 @@ local EventHalloweenMaterialData = require("Data.event_halloween_material_data")
 local EventHalloweenPerfumeBlendingModel = Class.LightClass("EventHalloweenPerfumeBlendingModel", EventHalloweenModel)
 
 EventHalloweenPerfumeBlendingModel.SCENT_TYPE = {
-	LIGHT = 3,
-	RICH = 2,
 	SWEET = 1,
-	MATERIAL = 4
+	MATERIAL = 4,
+	LIGHT = 3,
+	RICH = 2
 }
 EventHalloweenPerfumeBlendingModel.FLAVOR_ICON_URL = {
 	[EventHalloweenPerfumeBlendingModel.SCENT_TYPE.SWEET] = "$UI_Img_Event_Halloween_PlayGame_Icon3.png",
@@ -19,9 +19,9 @@ EventHalloweenPerfumeBlendingModel.FLAVOR_ICON_URL = {
 	[EventHalloweenPerfumeBlendingModel.SCENT_TYPE.LIGHT] = "$UI_Img_Event_Halloween_PlayGame_Icon2.png"
 }
 EventHalloweenPerfumeBlendingModel.OPERATOR_SYMBOL = {
+	eq = "=",
 	le = "<=",
-	ge = ">=",
-	eq = "="
+	ge = ">="
 }
 EventHalloweenPerfumeBlendingModel.OPERATOR_ORDER = {
 	"ge",

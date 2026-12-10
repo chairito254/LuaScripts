@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PaymentDeduct\\PaymentDeductView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -14,7 +14,7 @@ function PaymentDeductView:findObjects()
 	self.minusBtn = objectReference:GetRefValue("minusBtn")
 	self.btnBack = objectReference:GetRefValue("btnBack")
 	self.titleText = objectReference:GetRefValue("titleText")
-	self.consoleBar = self.transform:Find("SafeBoxMobile/ConsoleBar")
+	self.consoleBar = objectReference:GetRefValue("consoleBar")
 
 	if self.consoleBar then
 		self.consoleBar.gameObject:SetActiveEx(true)

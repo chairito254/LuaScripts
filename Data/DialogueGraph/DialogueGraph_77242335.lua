@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77242335.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_77242335.lua
 
 return {
 	schema = 1,
@@ -45,11 +45,11 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 60,
 				targetZoomVInput = 0.15,
 				maxLockTimeVInput = 5,
 				fovBlendTimeVInput = 2,
-				fovBlendFuncVInput = "Linear",
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -111,10 +111,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 40,
 				maxLockTimeVInput = 1,
 				fovBlendTimeVInput = 2,
-				fovBlendFuncVInput = "Linear",
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -216,10 +216,10 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 40,
 				maxLockTimeVInput = 1,
 				fovBlendTimeVInput = 1,
-				fovBlendFuncVInput = "Linear",
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -264,9 +264,9 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				fovBlendOutFuncVInput = "Linear",
 				fovBlendOutTimeVInput = 2,
-				cancelFocusToTargetVInput = true,
-				fovBlendOutFuncVInput = "Linear"
+				cancelFocusToTargetVInput = true
 			},
 			flowIn = {
 				In = 0
@@ -283,11 +283,11 @@ return {
 		{
 			kind = 39,
 			inputs = {
+				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 60,
 				targetZoomVInput = 0.15,
 				maxLockTimeVInput = 999,
 				fovBlendTimeVInput = 2,
-				fovBlendFuncVInput = "Linear",
 				playerCamShoulderVInput = {
 					0.25,
 					-0.1,
@@ -340,17 +340,21 @@ return {
 				}
 			},
 			fields = {
-				matchAudioDuration = true,
-				duration = 2,
-				disableCamera = false,
-				chatType = 9,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				duration = 2,
+				animInName = "UI_Ani_Dialogue_Show",
+				disableCamera = false,
+				npcId = 400132,
 				portCount = 1,
 				anim = "Emotion_Anger_Start",
-				skipTime = 0,
+				activePanelAnim = false,
 				npcStaticId = 76707200,
-				npcId = 400132,
+				skipTime = 0,
+				chatType = 9,
 				animCfg = {
 					"Emotion_Anger_Start",
 					"Emotion_Anger_Loop",
@@ -393,16 +397,20 @@ return {
 				}
 			},
 			fields = {
-				matchAudioDuration = true,
-				duration = 3,
-				disableCamera = false,
-				chatType = 9,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				disableCamera = false,
+				duration = 3,
+				animInName = "UI_Ani_Dialogue_Show",
+				animLoopEInvoke = -1,
+				npcId = 0,
+				npcStaticId = 76878190,
 				portCount = 1,
 				skipTime = 0,
-				npcStaticId = 76878190,
-				npcId = 0
+				activePanelAnim = false,
+				chatType = 9
 			},
 			flowIn = {
 				In = 0

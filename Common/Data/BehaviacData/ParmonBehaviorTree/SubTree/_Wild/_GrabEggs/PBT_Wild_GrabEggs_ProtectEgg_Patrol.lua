@@ -1,25 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_ProtectEgg_Patrol.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\_GrabEggs\\PBT_Wild_GrabEggs_ProtectEgg_Patrol.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_GrabEggs_ProtectEgg_Patrol = {
 	behavior = {
-		useForRoute = false,
 		agenttype = "CombatAgent",
 		name = "ParmonBehaviorTree/SubTree/_Wild/_GrabEggs/PBT_Wild_GrabEggs_ProtectEgg_Patrol",
 		version = 18,
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = 0,
-				name = "EggActorId",
 				value = "0",
+				name = "EggActorId",
 				type = "int"
 			},
 			{
 				const = 0,
-				name = "tPatrolRange",
 				value = "0",
+				name = "tPatrolRange",
 				type = "float"
 			}
 		},

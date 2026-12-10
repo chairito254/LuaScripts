@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\Component\\EventBookComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\Component\\EventBookComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -142,7 +142,7 @@ function EventBookComponent:registerRightObjects()
 	self.textTagUSDFText = objectReference:GetRefValue("textTagUSDFText")
 	self.eventUSDFText = objectReference:GetRefValue("eventUSDFText")
 	self.scrollRect2RectTransform = objectReference:GetRefValue("scrollRect2RectTransform")
-	self.detailDescUSDText = self.scrollRect2RectTransform:Find("View/Content"):GetComponent("USDFText")
+	self.detailDescUSDText = self.scrollRect2RectTransform:GetComponent("UScrollRect").content:GetComponent("USDFText")
 
 	self.rightRootComponent:TryChangePage("Tab", 1)
 	ClientTextUtils.setText(self.txtTitleUBaseText, pg.getGameString("ROGUE_BOOK_FIRST_REWARD"))

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\VitalityContestComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\VitalityContestComponent.lua
 
 local Class = require("Core.Framework.Class")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
@@ -25,7 +25,7 @@ function VitalityContestComponent:findObjects()
 		return
 	end
 
-	local objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
+	local objectReference = self.refUContainer.content:GetComponent("ObjectReference")
 
 	self.rootWidget = objectReference:GetRefValue("rootWidget")
 	self.listRewardUList = objectReference:GetRefValue("listRewardUList")
@@ -168,7 +168,8 @@ function VitalityContestComponent:addListener()
 
 		self.view:onRenderRewardItem(button, index, data)
 
-		local txtName = button:Find("Text"):GetComponent("USDFText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txtName = objectReference:GetRefValue("txtNameUSDFText")
 
 		ClientTextUtils.setText(txtName, pg.getGameString("VITALITY_SCORE_" .. data.index))
 
@@ -389,15 +390,16 @@ function VitalityContestComponent:initTag(themeData)
 	end
 
 	function self.listTagUList.luaRenderItem(button, _, data)
-		local txtName = button:Find("Text"):GetComponent("USDFText")
+		local objectReference = button:GetComponent("ObjectReference")
+		local txtName = objectReference:GetRefValue("txtNameUSDFText")
 
 		ClientTextUtils.setText(txtName, data.name)
 
-		local imgIcon = button:Find("Icon"):GetComponent("UImage")
+		local imgIcon = objectReference:GetRefValue("iconUImage")
 
 		imgIcon.url = data.icon
 
-		local bgIcon = button:Find("BgIcon"):GetComponent("UImage")
+		local bgIcon = objectReference:GetRefValue("bgIconUImage")
 
 		bgIcon.gameObject:SetActiveEx(data.showBG)
 	end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryStrength\\PetCarryStrengthModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetCarryStrength\\PetCarryStrengthModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PetCarryStrengthModel")
 local Class = require("Core.Framework.Class")
@@ -281,8 +281,8 @@ function PetCarryStrengthModel:getSelectedCarries()
 	if selectCount < 6 then
 		for _ = 1, 6 - selectCount do
 			res[#res + 1] = {
-				tIndex = 1,
-				isEmpty = true
+				isEmpty = true,
+				tIndex = 1
 			}
 		end
 	end

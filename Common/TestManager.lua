@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\TestManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\TestManager.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local EntityManager = require("Core.Common.EntityManager")
@@ -926,12 +926,12 @@ if TEST_SOCIAL then
 			invitorPetCount = invitorPlayer and lume.count(invitorPlayer.pets) or 0,
 			inviteePetCount = inviteePlayer and lume.count(inviteePlayer.pets) or 0,
 			locked = {
-				invitor = 0,
-				invitee = 0
+				invitee = 0,
+				invitor = 0
 			},
 			noCfg = {
-				dst = 0,
-				src = 0
+				src = 0,
+				dst = 0
 			},
 			fail = {
 				srcRemove = {},
@@ -1426,8 +1426,8 @@ if TEST_SOCIAL then
 		end
 
 		local ret = {
-			confirm = "scheduled after choose",
 			final = "scheduled after confirm",
+			confirm = "scheduled after choose",
 			invitorChoose = TestManager.exchange_choose(data.invitorUid, data.srcPetId, socialId),
 			inviteeChoose = TestManager.exchange_choose(data.inviteeUid, data.dstPetId, socialId)
 		}
@@ -1848,9 +1848,9 @@ if TEST_SOCIAL then
 		count = tonumber(count) or 9999
 
 		local addContext = {
+			enableOverFlowMail = true,
 			overFlowMailReason = "tm_item_overflow",
 			sendOverFlowMail = true,
-			enableOverFlowMail = true,
 			recentAddGenIds = {}
 		}
 
@@ -1924,9 +1924,9 @@ if TEST_SOCIAL then
 		end
 
 		local addPetContext = {
+			enableOverFlowMail = true,
 			overFlowMailReason = "tm_pet_overflow",
 			sendOverFlowMail = true,
-			enableOverFlowMail = true,
 			petCreateRecord = {}
 		}
 
@@ -4900,16 +4900,16 @@ if TEST_TIPS_TIMELINE then
 			local queueItem = {
 				runList = {
 					{
-						endTime = 99,
-						timeOut = 100
+						timeOut = 100,
+						endTime = 99
 					},
 					{
-						endTime = 100,
-						timeOut = 99
+						timeOut = 99,
+						endTime = 100
 					},
 					{
-						endTime = 101,
-						timeOut = 102
+						timeOut = 102,
+						endTime = 101
 					}
 				}
 			}
@@ -4929,8 +4929,8 @@ if TEST_TIPS_TIMELINE then
 			local legacyQueueItem = {
 				runList = {
 					{
-						endTime = 100,
-						timeOut = 101
+						timeOut = 101,
+						endTime = 100
 					}
 				}
 			}
@@ -4976,9 +4976,9 @@ if TEST_TIPS_TIMELINE then
 			local startCount = 0
 			local updateCount = 0
 			local queueItemInCutscene = {
-				fix_state = 0,
 				itemKey = "tipsTimelineQueueItem",
 				__delayTime = 1,
+				fix_state = 0,
 				run_state = runState.RUN_QUEUE
 			}
 
@@ -5017,12 +5017,12 @@ if TEST_TIPS_TIMELINE then
 			end
 
 			local area = {
+				__CanRecycle = false,
+				preCount = 1,
+				visible = true,
 				dealtTime = 0,
 				maxRunNum = 1,
 				isWaitingOpenFullScreen = false,
-				__CanRecycle = false,
-				visible = true,
-				preCount = 1,
 				tmpFrame = {},
 				items = {
 					queueItemInCutscene

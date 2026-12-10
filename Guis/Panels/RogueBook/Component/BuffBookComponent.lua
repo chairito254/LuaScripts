@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\Component\\BuffBookComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RogueBook\\Component\\BuffBookComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -115,7 +115,7 @@ function BuffBookComponent:registerObjects()
 	self.listFirstPassUList = objectReference:GetRefValue("listFirstPassUList")
 	self.scrollRectRectTransform = objectReference:GetRefValue("scrollRectRectTransform")
 	self.buffBgUWidget = objectReference:GetRefValue("buffBgUWidget")
-	self.detailDescUSDText = self.scrollRectRectTransform:Find("View/Content"):GetComponent("USDFText")
+	self.detailDescUSDText = self.scrollRectRectTransform:GetComponent("UScrollRect").content:GetComponent("USDFText")
 
 	self.rootComponent:TryChangePage("Tab", 0)
 	ClientTextUtils.setText(self.txtTitleUBaseText, pg.getGameString("ROGUE_BOOK_FIRST_REWARD"))

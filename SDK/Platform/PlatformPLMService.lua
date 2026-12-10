@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPLMService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformPLMService.lua
 
 local logger = require("SDK.Platform.PlatformLogger")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -10,12 +10,12 @@ local PlatformBridgeLuaFacade = CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLua
 local PlatformPLMService = {}
 
 PlatformPLMService.state = {
-	initialized = false,
-	retryCount = 0,
 	pendingUnconstrainRefresh = false,
 	pendingResumeRefresh = false,
 	isSuspended = false,
-	callbackRegistered = false
+	callbackRegistered = false,
+	initialized = false,
+	retryCount = 0
 }
 PlatformPLMService.RETRY_DELAY = 1
 PlatformPLMService.RETRY_WARN_INTERVAL = 5

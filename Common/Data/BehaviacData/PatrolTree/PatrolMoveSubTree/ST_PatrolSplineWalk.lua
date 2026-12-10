@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolSplineWalk.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolSplineWalk.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolSplineWalk = {
 	behavior = {
 		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolSplineWalk",
-		useForRoute = false,
 		version = 23,
+		useForRoute = false,
 		agenttype = "WxAgent",
 		properties = {},
 		pars = {
 			{
+				value = "0:",
 				name = "patrolPosList",
 				type = "vector<float>",
-				value = "0:",
 				const = {}
 			},
 			{
+				value = "0",
 				const = 0,
 				name = "patrolMaxTime",
-				type = "float",
-				value = "0"
+				type = "float"
 			},
 			{
+				value = "0",
 				const = 0,
 				name = "tPatrolSpeed",
-				type = "float",
-				value = "0"
+				type = "float"
 			},
 			{
+				value = "Slow",
 				name = "tBehaviorSpeedRateType",
 				type = "SpeedRateType",
-				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
+				value = "0:",
 				name = "patrolStartPos",
 				type = "vector<float>",
-				value = "0:",
 				const = {}
 			},
 			{
+				value = "0:",
 				name = "tNormalList",
 				type = "vector<float>",
-				value = "0:",
 				const = {}
 			},
 			{
+				value = "false",
 				const = false,
 				name = "tUseAccurateArrive",
-				type = "bool",
-				value = "false"
+				type = "bool"
 			},
 			{
+				value = "false",
 				const = false,
 				name = "tIsFirstPoint",
-				type = "bool",
-				value = "false"
+				type = "bool"
 			}
 		},
 		attachments = {},
@@ -186,57 +186,57 @@ local ST_PatrolSplineWalk = {
 																			{
 																				subTreeProperties = {
 																					{
-																						Name = "patrolPosList",
 																						Type = "Self",
+																						Name = "patrolPosList",
 																						Value = {
 																							field = "patrolPosList"
 																						}
 																					},
 																					{
-																						Name = "patrolMaxTime",
 																						Type = "Self",
+																						Name = "patrolMaxTime",
 																						Value = {
 																							field = "patrolMaxTime"
 																						}
 																					},
 																					{
-																						Name = "tPatrolSpeed",
 																						Type = "Self",
+																						Name = "tPatrolSpeed",
 																						Value = {
 																							field = "tPatrolSpeed"
 																						}
 																					},
 																					{
-																						Name = "tBehaviorSpeedRateType",
 																						Type = "Self",
+																						Name = "tBehaviorSpeedRateType",
 																						Value = {
 																							field = "tBehaviorSpeedRateType"
 																						}
 																					},
 																					{
-																						Name = "patrolStartPos",
 																						Type = "Self",
+																						Name = "patrolStartPos",
 																						Value = {
 																							field = "patrolStartPos"
 																						}
 																					},
 																					{
-																						Name = "tNormalList",
 																						Type = "Self",
+																						Name = "tNormalList",
 																						Value = {
 																							field = "tNormalList"
 																						}
 																					},
 																					{
-																						Name = "tUseAccurateArrive",
 																						Type = "Self",
+																						Name = "tUseAccurateArrive",
 																						Value = {
 																							field = "tUseAccurateArrive"
 																						}
 																					},
 																					{
-																						Name = "tIsFirstPoint",
 																						Type = "Self",
+																						Name = "tIsFirstPoint",
 																						Value = {
 																							field = "tIsFirstPoint"
 																						}
@@ -271,57 +271,57 @@ local ST_PatrolSplineWalk = {
 																			{
 																				subTreeProperties = {
 																					{
-																						Name = "patrolPosList",
 																						Type = "Self",
+																						Name = "patrolPosList",
 																						Value = {
 																							field = "patrolPosList"
 																						}
 																					},
 																					{
-																						Name = "patrolMaxTime",
 																						Type = "Self",
+																						Name = "patrolMaxTime",
 																						Value = {
 																							field = "patrolMaxTime"
 																						}
 																					},
 																					{
-																						Name = "tPatrolSpeed",
 																						Type = "Self",
+																						Name = "tPatrolSpeed",
 																						Value = {
 																							field = "tPatrolSpeed"
 																						}
 																					},
 																					{
-																						Name = "tBehaviorSpeedRateType",
 																						Type = "Self",
+																						Name = "tBehaviorSpeedRateType",
 																						Value = {
 																							field = "tBehaviorSpeedRateType"
 																						}
 																					},
 																					{
-																						Name = "patrolStartPos",
 																						Type = "Self",
+																						Name = "patrolStartPos",
 																						Value = {
 																							field = "patrolStartPos"
 																						}
 																					},
 																					{
-																						Name = "tNormalList",
 																						Type = "Self",
+																						Name = "tNormalList",
 																						Value = {
 																							field = "tNormalList"
 																						}
 																					},
 																					{
-																						Name = "tUseAccurateArrive",
 																						Type = "Self",
+																						Name = "tUseAccurateArrive",
 																						Value = {
 																							field = "tUseAccurateArrive"
 																						}
 																					},
 																					{
-																						Name = "tIsFirstPoint",
 																						Type = "Self",
+																						Name = "tIsFirstPoint",
 																						Value = {
 																							field = "tIsFirstPoint"
 																						}
@@ -426,57 +426,57 @@ local ST_PatrolSplineWalk = {
 																			{
 																				subTreeProperties = {
 																					{
-																						Name = "patrolPosList",
 																						Type = "Self",
+																						Name = "patrolPosList",
 																						Value = {
 																							field = "patrolPosList"
 																						}
 																					},
 																					{
-																						Name = "patrolMaxTime",
 																						Type = "Self",
+																						Name = "patrolMaxTime",
 																						Value = {
 																							field = "patrolMaxTime"
 																						}
 																					},
 																					{
-																						Name = "tPatrolSpeed",
 																						Type = "Self",
+																						Name = "tPatrolSpeed",
 																						Value = {
 																							field = "tPatrolSpeed"
 																						}
 																					},
 																					{
-																						Name = "tBehaviorSpeedRateType",
 																						Type = "Self",
+																						Name = "tBehaviorSpeedRateType",
 																						Value = {
 																							field = "tBehaviorSpeedRateType"
 																						}
 																					},
 																					{
-																						Name = "patrolStartPos",
 																						Type = "Self",
+																						Name = "patrolStartPos",
 																						Value = {
 																							field = "patrolStartPos"
 																						}
 																					},
 																					{
-																						Name = "tNormalList",
 																						Type = "Self",
+																						Name = "tNormalList",
 																						Value = {
 																							field = "tNormalList"
 																						}
 																					},
 																					{
-																						Name = "tUseAccurateArrive",
 																						Type = "Self",
+																						Name = "tUseAccurateArrive",
 																						Value = {
 																							field = "tUseAccurateArrive"
 																						}
 																					},
 																					{
-																						Name = "tIsFirstPoint",
 																						Type = "Self",
+																						Name = "tIsFirstPoint",
 																						Value = {
 																							field = "tIsFirstPoint"
 																						}
@@ -543,57 +543,57 @@ local ST_PatrolSplineWalk = {
 																			{
 																				subTreeProperties = {
 																					{
-																						Name = "patrolPosList",
 																						Type = "Self",
+																						Name = "patrolPosList",
 																						Value = {
 																							field = "patrolPosList"
 																						}
 																					},
 																					{
-																						Name = "patrolMaxTime",
 																						Type = "Self",
+																						Name = "patrolMaxTime",
 																						Value = {
 																							field = "patrolMaxTime"
 																						}
 																					},
 																					{
-																						Name = "tPatrolSpeed",
 																						Type = "Self",
+																						Name = "tPatrolSpeed",
 																						Value = {
 																							field = "tPatrolSpeed"
 																						}
 																					},
 																					{
-																						Name = "tBehaviorSpeedRateType",
 																						Type = "Self",
+																						Name = "tBehaviorSpeedRateType",
 																						Value = {
 																							field = "tBehaviorSpeedRateType"
 																						}
 																					},
 																					{
-																						Name = "patrolStartPos",
 																						Type = "Self",
+																						Name = "patrolStartPos",
 																						Value = {
 																							field = "patrolStartPos"
 																						}
 																					},
 																					{
-																						Name = "tNormalList",
 																						Type = "Self",
+																						Name = "tNormalList",
 																						Value = {
 																							field = "tNormalList"
 																						}
 																					},
 																					{
-																						Name = "tUseAccurateArrive",
 																						Type = "Self",
+																						Name = "tUseAccurateArrive",
 																						Value = {
 																							field = "tUseAccurateArrive"
 																						}
 																					},
 																					{
-																						Name = "tIsFirstPoint",
 																						Type = "Self",
+																						Name = "tIsFirstPoint",
 																						Value = {
 																							field = "tIsFirstPoint"
 																						}
@@ -627,57 +627,57 @@ local ST_PatrolSplineWalk = {
 										{
 											subTreeProperties = {
 												{
-													Name = "patrolPosList",
 													Type = "Self",
+													Name = "patrolPosList",
 													Value = {
 														field = "patrolPosList"
 													}
 												},
 												{
-													Name = "patrolMaxTime",
 													Type = "Self",
+													Name = "patrolMaxTime",
 													Value = {
 														field = "patrolMaxTime"
 													}
 												},
 												{
-													Name = "tPatrolSpeed",
 													Type = "Self",
+													Name = "tPatrolSpeed",
 													Value = {
 														field = "tPatrolSpeed"
 													}
 												},
 												{
-													Name = "tBehaviorSpeedRateType",
 													Type = "Self",
+													Name = "tBehaviorSpeedRateType",
 													Value = {
 														field = "tBehaviorSpeedRateType"
 													}
 												},
 												{
-													Name = "patrolStartPos",
 													Type = "Self",
+													Name = "patrolStartPos",
 													Value = {
 														field = "patrolStartPos"
 													}
 												},
 												{
-													Name = "tNormalList",
 													Type = "Self",
+													Name = "tNormalList",
 													Value = {
 														field = "tNormalList"
 													}
 												},
 												{
-													Name = "tUseAccurateArrive",
 													Type = "Self",
+													Name = "tUseAccurateArrive",
 													Value = {
 														field = "tUseAccurateArrive"
 													}
 												},
 												{
-													Name = "tIsFirstPoint",
 													Type = "Self",
+													Name = "tIsFirstPoint",
 													Value = {
 														field = "tIsFirstPoint"
 													}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Dramotter.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Dramotter.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -13,26 +13,26 @@ local ST_Monster_AutoCombat_Boss_Dramotter = {
 			{
 				value = "0",
 				name = "creations",
-				type = "int",
-				const = 0
+				const = 0,
+				type = "int"
 			},
 			{
 				value = "0",
 				name = "disToTgtForSkillMon",
-				type = "float",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
 				value = "0",
 				name = "selfhp",
-				type = "float",
-				const = 0
+				const = 0,
+				type = "float"
 			},
 			{
 				value = "0",
 				name = "goBackDist",
-				type = "float",
-				const = 0
+				const = 0,
+				type = "float"
 			}
 		},
 		attachments = {},
@@ -3934,10 +3934,10 @@ local ST_Monster_AutoCombat_Boss_Dramotter = {
 																																				attachments = {
 																																					{
 																																						effector = false,
-																																						id = "135",
-																																						transition = false,
-																																						class = "Precondition",
 																																						precondition = true,
+																																						id = "135",
+																																						class = "Precondition",
+																																						transition = false,
 																																						properties = {
 																																							{
 																																								BinaryOperator = "And"
@@ -4338,10 +4338,10 @@ local ST_Monster_AutoCombat_Boss_Dramotter = {
 																														attachments = {
 																															{
 																																effector = false,
-																																id = "135",
-																																transition = false,
-																																class = "Precondition",
 																																precondition = true,
+																																id = "135",
+																																class = "Precondition",
+																																transition = false,
 																																properties = {
 																																	{
 																																		BinaryOperator = "And"
@@ -4436,10 +4436,10 @@ local ST_Monster_AutoCombat_Boss_Dramotter = {
 																																										attachments = {
 																																											{
 																																												effector = false,
-																																												id = "104",
-																																												transition = false,
-																																												class = "Precondition",
 																																												precondition = true,
+																																												id = "104",
+																																												class = "Precondition",
+																																												transition = false,
 																																												properties = {
 																																													{
 																																														BinaryOperator = "And"
@@ -4546,10 +4546,10 @@ local ST_Monster_AutoCombat_Boss_Dramotter = {
 																																										attachments = {
 																																											{
 																																												effector = false,
-																																												id = "109",
-																																												transition = false,
-																																												class = "Precondition",
 																																												precondition = true,
+																																												id = "109",
+																																												class = "Precondition",
+																																												transition = false,
 																																												properties = {
 																																													{
 																																														BinaryOperator = "And"

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\OpenWorldRacingComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\OpenWorldRacingComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("OpenWorldRacingComponent")
 local Class = require("Core.Framework.Class")
@@ -69,10 +69,6 @@ function OpenWorldRacingComponent:findObjects()
 	end
 
 	local objectReference = content:GetComponent("ObjectReference")
-
-	if not objectReference and self.transform.childCount > 0 then
-		objectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
-	end
 
 	if not objectReference then
 		logger:error("findObjects: ObjectReference not found, go=%s url=%s childCount=%s", content.gameObject.name, tostring(self.refUContainer.url), tostring(self.transform.childCount))

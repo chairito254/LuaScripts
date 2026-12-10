@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_PvP.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_PvP.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,27 +11,27 @@ local ST_Monster_AutoCombat_PvP = {
 		properties = {},
 		pars = {
 			{
+				type = "float",
 				name = "CurrentDistToTarget",
 				const = 0,
-				type = "float",
 				value = "0"
 			},
 			{
+				type = "float",
 				name = "CurrentBoxDistToTarget",
 				const = 0,
-				type = "float",
 				value = "0"
 			},
 			{
+				type = "float",
 				name = "goBackDist",
 				const = 0,
-				type = "float",
 				value = "0"
 			},
 			{
+				type = "float",
 				name = "skillStopDist",
 				const = 0,
-				type = "float",
 				value = "0"
 			}
 		},

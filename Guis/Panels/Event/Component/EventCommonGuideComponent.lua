@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EventCommonGuideComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\EventCommonGuideComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("EventCommonGuideComponent")
@@ -23,8 +23,10 @@ function EventCommonGuideComponent:findObjects()
 		return
 	end
 
-	self.rootObjectReference = self.transform:GetChild(0):GetComponent("ObjectReference")
-	self.rootUComponent = self.transform:GetChild(0):GetComponent("UComponent")
+	local content = self.refUContainer.content
+
+	self.rootObjectReference = content:GetComponent("ObjectReference")
+	self.rootUComponent = content:GetComponent("UComponent")
 	self.backgroundUImage = self.rootObjectReference:GetRefValue("backgroundUImage")
 	self.eventTitleUContainer = self.rootObjectReference:GetRefValue("eventTitleUContainer")
 	self.rewardPreviewUWidget = self.rootObjectReference:GetRefValue("rewardPreviewUWidget")
@@ -282,9 +284,15 @@ function EventCommonGuideComponent:onMoneyChanged()
 	end
 end
 
-function EventCommonGuideComponent:onMysteriousMerchantRefresh(err, idList)
+function EventCommonGuideComponent:onActivityDayUpdated()
+	if self.curHandler then
+		self.curHandler:onActivityDayUpdated()
+	end
+end
+
+function EventCommonGuideComponent:onMysteriousMerchantRefresh(err, idList, personalIds)
 	if self.curHandler and self.curHandler.onMysteriousMerchantRefresh then
-		self.curHandler:onMysteriousMerchantRefresh(err, idList)
+		self.curHandler:onMysteriousMerchantRefresh(err, idList, personalIds)
 	end
 end
 

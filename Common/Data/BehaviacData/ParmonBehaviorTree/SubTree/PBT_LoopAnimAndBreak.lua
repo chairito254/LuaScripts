@@ -1,94 +1,94 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LoopAnimAndBreak.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_LoopAnimAndBreak.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_LoopAnimAndBreak = {
 	behavior = {
-		agenttype = "CombatAgent",
 		version = 14,
-		name = "ParmonBehaviorTree/SubTree/PBT_LoopAnimAndBreak",
 		useForRoute = false,
+		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_LoopAnimAndBreak",
 		properties = {},
 		pars = {
 			{
-				value = "0",
+				type = "float",
+				const = 0,
 				name = "tWaitTime",
-				type = "float",
-				const = 0
+				value = "0"
 			},
 			{
-				value = "",
+				type = "string",
+				const = "",
 				name = "tEmojiBubbleKey",
-				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "5",
+				type = "float",
+				const = 5,
 				name = "tEmojiBubbleTimeout",
-				type = "float",
-				const = 5
+				value = "5"
 			},
 			{
-				value = "",
+				type = "string",
+				const = "",
 				name = "tAnimationStartKey",
-				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "",
+				type = "string",
+				const = "",
 				name = "tAnimationLoopKey",
-				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "",
+				type = "string",
+				const = "",
 				name = "tAnimationEndKey",
-				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "5",
-				name = "tAnimationTimeout",
 				type = "float",
-				const = 5
+				const = 5,
+				name = "tAnimationTimeout",
+				value = "5"
 			},
 			{
-				value = "",
+				type = "string",
+				const = "",
 				name = "tTimelineTag",
-				type = "string",
-				const = ""
+				value = ""
 			},
 			{
-				value = "false",
-				name = "tNeedLoop",
 				type = "bool",
-				const = false
+				const = false,
+				name = "tNeedLoop",
+				value = "false"
 			},
 			{
-				value = "AnimationEnd",
-				name = "tBreakTag",
 				type = "string",
-				const = "AnimationEnd"
+				const = "AnimationEnd",
+				name = "tBreakTag",
+				value = "AnimationEnd"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Selector",
 			id = "15",
+			class = "Selector",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "1",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "2",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -113,8 +113,8 @@ local PBT_LoopAnimAndBreak = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "3",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -148,8 +148,8 @@ local PBT_LoopAnimAndBreak = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "4",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -188,11 +188,11 @@ local PBT_LoopAnimAndBreak = {
 									},
 									attachments = {
 										{
-											effector = false,
-											precondition = true,
-											class = "Precondition",
 											transition = false,
 											id = "13",
+											precondition = true,
+											class = "Precondition",
+											effector = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -232,15 +232,15 @@ local PBT_LoopAnimAndBreak = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "10",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "11",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -283,8 +283,8 @@ local PBT_LoopAnimAndBreak = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "12",
+									class = "Action",
 									properties = {
 										{
 											Method = {

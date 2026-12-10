@@ -1,36 +1,36 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PerceptibilityConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PerceptibilityConst.lua
 
 local PerceptibilityConst = {}
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local EBTRootState = BaseEnum.EBTRootState
 
 PerceptibilityConst.ENTITY_TYPE = {
-	PET = 3,
 	PLAYER_PET = 2,
 	PLAYER = 1,
 	ITEM_ENTITY = 13,
-	PUPPET = 4
+	PUPPET = 4,
+	PET = 3
 }
 PerceptibilityConst.GENDER_RESPONSE = {
-	ALL_GENDER = 0,
 	DIFF_GENDER = 2,
-	SAME_GENDER = 1
+	SAME_GENDER = 1,
+	ALL_GENDER = 0
 }
 PerceptibilityConst.SensorState = {
-	Free = 0,
 	WaitFailCoolDown = 3,
 	WaitCoolDown = 2,
-	Active = 1
+	Active = 1,
+	Free = 0
 }
 PerceptibilityConst.SensorType = {
-	Other = 4,
 	EnvObj = 3,
 	Pamon = 2,
-	Player = 1
+	Player = 1,
+	Other = 4
 }
 PerceptibilityConst.VisionType = {
-	Sight = 1,
-	Audition = 2
+	Audition = 2,
+	Sight = 1
 }
 PerceptibilityConst.PropertyName = {
 	attenuationWait = "attenuationWait",
@@ -57,11 +57,10 @@ PerceptibilityConst.PropertyName = {
 	visionType = "visionType"
 }
 PerceptibilityConst.VisionState = {
-	addPerceivedValue = -1,
-	subPerceivedValue = 0
+	subPerceivedValue = 0,
+	addPerceivedValue = -1
 }
 PerceptibilityConst.VisionFilterReason = {
-	NotResponse = 1,
 	None = 0,
 	Affinity = 15,
 	ControllingPet = 14,
@@ -76,18 +75,20 @@ PerceptibilityConst.VisionFilterReason = {
 	SameSpecies = 5,
 	SneakTallGrass = 4,
 	Invisible = 3,
-	BlockedRayCast = 2
+	BlockedRayCast = 2,
+	NotResponse = 1
 }
 PerceptibilityConst.SenseState = {
-	Alert = 1,
 	None = 0,
-	Sensed = 2
+	Sensed = 2,
+	Alert = 1
 }
 PerceptibilityConst.PauseReason = {
-	AIPause = 2,
-	BeTrapped = 1,
+	BeAttach = 5,
 	GM = 4,
-	Authority = 3
+	Authority = 3,
+	AIPause = 2,
+	BeTrapped = 1
 }
 PerceptibilityConst.DontNeedClearAllPerceptibilityOnAgentRootState = {
 	[EBTRootState.ST_Root_Born] = true,

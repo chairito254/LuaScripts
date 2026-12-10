@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Command_MasterSelfieMode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Pet_Command_MasterSelfieMode.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -28,11 +28,11 @@ local PBT_Pet_Command_MasterSelfieMode = {
 						},
 						attachments = {
 							{
+								precondition = true,
 								id = "3",
+								class = "Precondition",
 								transition = false,
 								effector = false,
-								precondition = true,
-								class = "Precondition",
 								properties = {
 									{
 										BinaryOperator = "And"
@@ -56,11 +56,11 @@ local PBT_Pet_Command_MasterSelfieMode = {
 								}
 							},
 							{
+								precondition = true,
 								id = "4",
+								class = "Precondition",
 								transition = false,
 								effector = false,
-								precondition = true,
-								class = "Precondition",
 								properties = {
 									{
 										BinaryOperator = "And"

@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\BP_Wild_GroupBehav_Morphling_WolfChaseSheep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\BP_Wild_GroupBehav_Morphling_WolfChaseSheep.lua
 
 local data = {
-	CDAfterEnd = 1,
 	behavID = "BP_Wild_GroupBehav_WolfChaseSheep",
+	CDAfterEnd = 1,
 	roleList = {
 		{
 			roleType = "wolf",
@@ -110,8 +110,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -194,8 +194,8 @@ local data = {
 					}
 				},
 				{
-					para = "",
 					func = "goToNextStage",
+					para = "",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

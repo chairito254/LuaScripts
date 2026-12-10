@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformLoginAgent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\UIBridge\\ImpPlatformLoginAgent.lua
 
 local M = {
 	AUTH_TIMEOUT_MS = 10000
@@ -135,6 +135,9 @@ function M.loginClick(loginAgent)
 		loginCtrl:stopLoginStateWatchdog()
 	end
 
+	pg.global.sdkManager:reportLoadingStep("login_connect", "waiting", {
+		step = "platform_eligibility"
+	})
 	premium:checkEligibility(CallbackHandler(M, "onPremiumEligibilityResolved", loginAgent, loginCtrl))
 end
 
@@ -142,6 +145,11 @@ function M:onPremiumEligibilityResolved(loginAgent, loginCtrl, success, code, ms
 	loginAgent._platformPremiumEligibilityPending = nil
 
 	if success ~= true then
+		pg.global.sdkManager:reportLoadingStep("login_connect", "blocked", {
+			reason = "premium_denied",
+			step = "platform_eligibility",
+			error_code = code
+		})
 		logger:warn("premium eligibility check failed: code=%s msg=%s", tostring(code), tostring(msg))
 
 		local activity = require("SDK.Platform.PlatformShellActivityService")
@@ -164,11 +172,19 @@ function M:onPremiumEligibilityResolved(loginAgent, loginCtrl, success, code, ms
 		return
 	end
 
+	pg.global.sdkManager:reportLoadingStep("login_connect", "waiting", {
+		step = "platform_auth"
+	})
 	PlatformBridgeLuaFacade.FetchPlatformAuthorizationCode(M.AUTH_TIMEOUT_MS, CallbackHandler(M, "onPlatformAuthResolved", loginAgent))
 end
 
 function M:onPlatformAuthResolved(loginAgent, ok, code, msg)
 	if ok ~= true then
+		pg.global.sdkManager:reportLoadingStep("login_connect", "failed", {
+			reason = "auth_code_failed",
+			step = "platform_auth",
+			error_code = code
+		})
 		logger:warn("平台 AuthToken 获取失败: errCode=%s msg=%s", tostring(code), tostring(msg))
 		loginAgent:_showLoginFailedTip("LOGIN_PLATFORM_AUTH_FAILED")
 
@@ -187,6 +203,9 @@ function M.tryRefreshLoginTicket(loginAgent)
 	end
 
 	loginAgent:updateLoginDiagnostics("sdk_ticket_refresh")
+	pg.global.sdkManager:reportLoadingStep("login_precheck", "waiting", {
+		reason = "ticket_refresh"
+	})
 	pg.global.sdkManager:tryRefreshTicket(CallbackHandler(loginAgent, "verifySdk"))
 
 	return true

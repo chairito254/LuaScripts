@@ -1,8 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartUtil.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\ClientXPartUtil.lua
 
 local TimerManager = require("Core.Timer.TimerManager")
 local SceneUtils = require("Common.Utils.SceneUtils")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local LuaCSConst = require("Common.Const.LuaCSConst")
 local UIConst = require("Const.UIConst")
@@ -159,7 +159,7 @@ function ClientXPartUtil._setWaitMode(mode)
 	local oldMode = pg.global.resMgr:XPartWaitMode(mode)
 
 	if oldMode ~= mode and mode ~= 0 then
-		print(string.format("ClientXPartUtil._setWaitMode: old[%d] => new[%d], stk[%s]", oldMode, mode, debug.traceback()))
+		-- block empty
 	end
 
 	if oldMode ~= mode then
@@ -319,8 +319,6 @@ function ClientXPartUtil._doWaitXPartCallback(from, arrPartID, arg, cbFunc)
 end
 
 function ClientXPartUtil.hookAvatarOpenAvatarProcess(arg, cbFunc)
-	print(string.format("@fjs TrackXPart OpenAvatarProcess: arg[%s], stk[%s]", table.val_to_str(arg), debug.traceback()))
-
 	if ClientXPartUtil.needCheck() == false then
 		cbFunc()
 
@@ -339,8 +337,6 @@ function ClientXPartUtil.hookAvatarOpenAvatarProcess(arg, cbFunc)
 end
 
 function ClientXPartUtil.hookLoginAgentLoginImp(arg, cbFunc)
-	print(string.format("@fjs TrackXPart AgentLoginImp: arg[%s], stk[%s]", table.val_to_str(arg), debug.traceback()))
-
 	if arg == nil or ClientXPartUtil.needCheck() == false then
 		cbFunc()
 
@@ -361,8 +357,6 @@ function ClientXPartUtil.hookLoginAgentLoginImp(arg, cbFunc)
 end
 
 function ClientXPartUtil.hookMainPlayerTeleportToScene(arg, cbFunc)
-	print(string.format("@fjs TrackXPart TeleportToScene: arg[%s], stk[%s]", table.val_to_str(arg), debug.traceback()))
-
 	if arg == nil or ClientXPartUtil.needCheck() == false then
 		cbFunc()
 
@@ -384,8 +378,6 @@ function ClientXPartUtil.hookMainPlayerTeleportToScene(arg, cbFunc)
 end
 
 function ClientXPartUtil.hookMainPlayerTeleportToPhase(arg, cbFunc)
-	print(string.format("@fjs TrackXPart TeleportToPhase: arg[%s], stk[%s]", table.val_to_str(arg), debug.traceback()))
-
 	if arg == nil or ClientXPartUtil.needCheck() == false then
 		cbFunc()
 
@@ -1055,7 +1047,6 @@ function ClientXPartUtil.startDownAllPartID()
 
 	ClientXPartQuery._loginDownloadRunning = true
 
-	print(string.format("@fjs startDownAllPartID: ", debug.traceback()))
 	ClientXPartUtil._setWaitMode(1)
 	ClientXPartUtil.tryDownAllPartID()
 	facade:SendMessageCommand(MessageName.RESOURCE_DOWNLOAD_STATE_BEGIN)

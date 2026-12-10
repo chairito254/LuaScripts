@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoBubbleComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\Component\\TopLogoBubbleComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -10,7 +10,7 @@ local Const = require("Common.Const.Const")
 local TopLogoConst = require("Const.TopLogoConst")
 local Utils = require("Common.Utils.Utils")
 local AddressDataConst = require("Const.AddressDataConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local UIConst = require("Const.UIConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local SysConfigData = require("Data.sys_config_data")
@@ -667,8 +667,21 @@ function TopLogoBubbleComponent:showEmojiBubble(emojiName, duration)
 	if self.bubbleResMap[resId] then
 		self.curBubble = self.bubbleResMap[resId]
 
-		self.curBubble:SetActiveEx(true)
 		self:setBubbleVisible(true)
+		self.curBubble:SetActiveEx(false)
+		self.curBubble:SetActiveEx(true)
+
+		local particleSystems = self.curBubble:GetComponentsInChildren(typeof(CS.UnityEngine.ParticleSystem), true)
+
+		for i = 1, particleSystems.Length do
+			local particleSystem = particleSystems[i - 1]
+
+			if NotNil(particleSystem) then
+				particleSystem:Stop(false, CS.UnityEngine.ParticleSystemStopBehavior.StopEmittingAndClear)
+				particleSystem:Play(false)
+			end
+		end
+
 		self:setDuration(duration)
 	else
 		self:addBubblePrefabWithPathAsync(resId, function()
@@ -804,6 +817,20 @@ function TopLogoBubbleComponent:hideEmojiBubble(emojiName)
 	end
 
 	self.lastEmojiName = nil
+
+	if NotNil(self.curBubble) then
+		local particleSystems = self.curBubble:GetComponentsInChildren(typeof(CS.UnityEngine.ParticleSystem), true)
+
+		for i = 1, particleSystems.Length do
+			local particleSystem = particleSystems[i - 1]
+
+			if NotNil(particleSystem) then
+				particleSystem:Stop(false, CS.UnityEngine.ParticleSystemStopBehavior.StopEmittingAndClear)
+			end
+		end
+
+		self.curBubble:SetActiveEx(false)
+	end
 
 	self:setBubbleVisible(false)
 

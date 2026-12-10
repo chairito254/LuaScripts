@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampTenantUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Utils\\HomeCampTenantUtils.lua
 
 local HomeCampConst = require("Common.Const.HomeCampConst")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -20,24 +20,24 @@ function HomeCampTenantUtils.init()
 
 	local bridgeConfig = {
 		[83980508] = {
-			bucketCount = 4,
 			areaPrefix = "A1",
-			areaId = 1
+			areaId = 1,
+			bucketCount = 4
 		},
 		[84748009] = {
-			bucketCount = 4,
 			areaPrefix = "A2",
-			areaId = 2
+			areaId = 2,
+			bucketCount = 4
 		},
 		[84750948] = {
-			bucketCount = 4,
 			areaPrefix = "A3",
-			areaId = 3
+			areaId = 3,
+			bucketCount = 4
 		},
 		[84750989] = {
-			bucketCount = 4,
 			areaPrefix = "A4",
-			areaId = 4
+			areaId = 4,
+			bucketCount = 4
 		}
 	}
 	local ok, HomeCampData = pcall(require, "Data.home_camp_data")

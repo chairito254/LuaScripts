@@ -1,62 +1,62 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolSplineWalk_MoveToPos.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolMoveSubTree\\ST_PatrolSplineWalk_MoveToPos.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_PatrolSplineWalk_MoveToPos = {
 	behavior = {
-		useForRoute = false,
 		name = "PatrolTree/PatrolMoveSubTree/ST_PatrolSplineWalk_MoveToPos",
-		agenttype = "WxAgent",
 		version = 17,
+		useForRoute = false,
+		agenttype = "WxAgent",
 		properties = {},
 		pars = {
 			{
 				name = "patrolPosList",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
 				name = "patrolMaxTime",
 				const = 0,
-				value = "0",
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tPatrolSpeed",
 				const = 0,
-				value = "0",
-				type = "float"
+				type = "float",
+				value = "0"
 			},
 			{
 				name = "tBehaviorSpeedRateType",
-				value = "Slow",
 				type = "SpeedRateType",
+				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
 				name = "patrolStartPos",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
 				name = "tNormalList",
-				value = "0:",
 				type = "vector<float>",
+				value = "0:",
 				const = {}
 			},
 			{
 				name = "tUseAccurateArrive",
 				const = false,
-				value = "false",
-				type = "bool"
+				type = "bool",
+				value = "false"
 			},
 			{
 				name = "tIsFirstPoint",
 				const = false,
-				value = "false",
-				type = "bool"
+				type = "bool",
+				value = "false"
 			}
 		},
 		attachments = {},

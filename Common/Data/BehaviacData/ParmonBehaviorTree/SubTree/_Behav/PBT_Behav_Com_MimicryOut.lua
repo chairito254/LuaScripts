@@ -1,13 +1,13 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_MimicryOut.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Com_MimicryOut.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Com_MimicryOut = {
 	behavior = {
 		useForRoute = false,
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_MimicryOut",
 		agenttype = "CombatAgent",
 		version = 18,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Com_MimicryOut",
 		properties = {},
 		pars = {},
 		attachments = {},

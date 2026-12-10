@@ -1,52 +1,52 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFight.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_ReadyToFight.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_ReadyToFight = {
 	behavior = {
+		name = "ParmonBehaviorTree/SubTree/PBT_ReadyToFight",
 		version = 12,
 		useForRoute = true,
-		name = "ParmonBehaviorTree/SubTree/PBT_ReadyToFight",
 		agenttype = "CombatAgent",
 		properties = {},
 		pars = {
 			{
 				type = "int",
 				const = 0,
-				name = "tSensorTgtId",
-				value = "0"
+				value = "0",
+				name = "tSensorTgtId"
 			},
 			{
 				type = "float",
 				const = 0,
-				name = "tRandomWaitTime",
-				value = "0"
+				value = "0",
+				name = "tRandomWaitTime"
 			},
 			{
 				type = "bool",
 				const = false,
-				name = "tShowExclamation",
-				value = "false"
+				value = "false",
+				name = "tShowExclamation"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "1",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "IfElse",
 						id = "13",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "14",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -68,8 +68,8 @@ local PBT_ReadyToFight = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "12",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -91,8 +91,8 @@ local PBT_ReadyToFight = {
 							},
 							{
 								node = {
-									class = "Noop",
 									id = "15",
+									class = "Noop",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -103,8 +103,8 @@ local PBT_ReadyToFight = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "21",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -129,8 +129,8 @@ local PBT_ReadyToFight = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "11",
+						class = "Action",
 						properties = {
 							{
 								Method = {
@@ -164,15 +164,15 @@ local PBT_ReadyToFight = {
 				},
 				{
 					node = {
-						class = "IfElse",
 						id = "16",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "17",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Equal"
@@ -194,15 +194,15 @@ local PBT_ReadyToFight = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "23",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "24",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -222,8 +222,8 @@ local PBT_ReadyToFight = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "20",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -251,8 +251,8 @@ local PBT_ReadyToFight = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "22",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -280,8 +280,8 @@ local PBT_ReadyToFight = {
 							},
 							{
 								node = {
-									class = "Noop",
 									id = "18",
+									class = "Noop",
 									properties = {},
 									attachments = {},
 									children = {}
@@ -292,8 +292,8 @@ local PBT_ReadyToFight = {
 				},
 				{
 					node = {
-						class = "Action",
 						id = "5",
+						class = "Action",
 						properties = {
 							{
 								Method = {

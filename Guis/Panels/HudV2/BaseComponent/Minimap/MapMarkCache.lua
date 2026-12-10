@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\Minimap\\MapMarkCache.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\Minimap\\MapMarkCache.lua
 
 local UIConst = require("Const.UIConst")
 local Const = require("Common.Const.Const")
@@ -16,7 +16,7 @@ local MapUtils = require("Guis.Utils.MapUtils")
 local DefaultMapMarkData = require("Data.default_map_mark_data")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local MapHelper = require("GameApp.Map.MapHelper")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local GrabEggMapMarkUtils = require("GameApp.GrabEgg.GrabEggMapMarkUtils")
 local GrabEggPvpNestMark = require("GameApp.GrabEgg.GrabEggPvpNestMark")
@@ -54,6 +54,10 @@ end
 function MapMarkCache:getCommonIconData(spawnerTable)
 	if not self:canRenderCommonIcon(spawnerTable) then
 		return false, nil
+	end
+
+	if spawnerTable.type == Const.MAP_CONST.TYPE.ALLY and spawnerTable.replaceIcon then
+		return true, spawnerTable.replaceIcon
 	end
 
 	if spawnerTable.type == Const.MAP_CONST.TYPE.NORMAL then
@@ -278,6 +282,8 @@ function MapMarkCache:loadData(spawnerId, spawnerTable, isTrack)
 			self.miniMap.minimapDynamicMarkComponent:renderDynamicMarkIcon(self, spawnerId, spawnerTable, self.root, isTrack)
 		elseif spawnerTable.type == Const.MAP_CONST.TYPE.ALLY then
 			self:updateTypeAlly(spawnerTable)
+
+			imgPath = spawnerTable.replaceIcon
 		elseif spawnerTable.type == Const.MAP_CONST.TYPE.ENEMY then
 			self:updateTypeEnemy(spawnerTable)
 		elseif spawnerTable.type == Const.MAP_CONST.TYPE.FAST_TARGET then
@@ -600,6 +606,11 @@ end
 
 function MapMarkCache:renderTeamTrack(spawnerId, spawnerTable)
 	local isTrack, firstTrackUid = pg.game.map:getTrackInfo(pg.game.map.mainSceneId, spawnerTable.type, spawnerId)
+	local fallenPlayerUid = spawnerTable.type == Const.MAP_CONST.TYPE.ALLY and GrabEggMapMarkUtils.getFallenEggPlayerMarkUid(spawnerId, spawnerTable.replaceIcon)
+
+	if fallenPlayerUid then
+		isTrack, firstTrackUid = true, fallenPlayerUid
+	end
 
 	if isTrack then
 		if self.teamTrackObj then
@@ -1153,6 +1164,13 @@ function MapMarkCache:updateTypeMarkShare(spawnerTable)
 end
 
 function MapMarkCache:updateTypeAlly(spawnerTable)
+	if spawnerTable.replaceIcon then
+		self:bindCommonIcon(spawnerTable.replaceIcon)
+		self.root.gameObject:SetActiveEx(true)
+
+		return
+	end
+
 	if MapHelper.IsPlayerDotStyle(spawnerTable.relationStyle) then
 		local style = spawnerTable.relationStyle
 

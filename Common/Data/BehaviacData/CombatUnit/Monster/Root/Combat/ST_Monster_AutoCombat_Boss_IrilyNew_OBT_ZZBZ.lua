@@ -1,104 +1,104 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 	behavior = {
 		agenttype = "PuppetAgent",
-		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ",
 		version = 100,
+		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ",
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				const = 0,
+				name = "creations",
 				type = "int",
-				value = "0",
-				name = "creations"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "disToTgtForSkillMon",
 				type = "float",
-				value = "0",
-				name = "disToTgtForSkillMon"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "selfhp",
 				type = "float",
-				value = "0",
-				name = "selfhp"
+				value = "0"
 			},
 			{
 				const = false,
+				name = "hasUsedEx",
 				type = "bool",
-				value = "false",
-				name = "hasUsedEx"
+				value = "false"
 			},
 			{
 				const = 0,
+				name = "goBackDist",
 				type = "float",
-				value = "0",
-				name = "goBackDist"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Slj",
 				type = "int",
-				value = "0",
-				name = "Slj"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Rclj",
 				type = "int",
-				value = "0",
-				name = "Rclj"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Cc",
 				type = "int",
-				value = "0",
-				name = "Cc"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Ydfh",
 				type = "int",
-				value = "0",
-				name = "Ydfh"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Qgsx",
 				type = "int",
-				value = "0",
-				name = "Qgsx"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "Zzdm",
 				type = "int",
-				value = "0",
-				name = "Zzdm"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "disToBornPos",
 				type = "float",
-				value = "0",
-				name = "disToBornPos"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "TgtDisToBornPos",
 				type = "float",
-				value = "0",
-				name = "TgtDisToBornPos"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "green",
 				type = "int",
-				value = "0",
-				name = "green"
+				value = "0"
 			},
 			{
 				const = 0,
+				name = "blue",
 				type = "int",
-				value = "0",
-				name = "blue"
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -985,11 +985,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 															properties = {},
 															attachments = {
 																{
-																	effector = false,
-																	id = "2230",
-																	transition = false,
-																	class = "Precondition",
 																	precondition = true,
+																	id = "2230",
+																	effector = false,
+																	class = "Precondition",
+																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -1026,11 +1026,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 																		properties = {},
 																		attachments = {
 																			{
-																				effector = false,
-																				id = "2473",
-																				transition = false,
-																				class = "Precondition",
 																				precondition = true,
+																				id = "2473",
+																				effector = false,
+																				class = "Precondition",
+																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -1213,11 +1213,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 															properties = {},
 															attachments = {
 																{
-																	effector = false,
-																	id = "2230",
-																	transition = false,
-																	class = "Precondition",
 																	precondition = true,
+																	id = "2230",
+																	effector = false,
+																	class = "Precondition",
+																	transition = false,
 																	properties = {
 																		{
 																			BinaryOperator = "And"
@@ -1254,11 +1254,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 																		properties = {},
 																		attachments = {
 																			{
-																				effector = false,
-																				id = "2473",
-																				transition = false,
-																				class = "Precondition",
 																				precondition = true,
+																				id = "2473",
+																				effector = false,
+																				class = "Precondition",
+																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -1282,11 +1282,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 																				}
 																			},
 																			{
-																				effector = false,
-																				id = "2482",
-																				transition = false,
-																				class = "Precondition",
 																				precondition = true,
+																				id = "2482",
+																				effector = false,
+																				class = "Precondition",
+																				transition = false,
 																				properties = {
 																					{
 																						BinaryOperator = "And"
@@ -2517,11 +2517,11 @@ local ST_Monster_AutoCombat_Boss_IrilyNew_OBT_ZZBZ = {
 																					properties = {},
 																					attachments = {
 																						{
-																							effector = false,
-																							id = "2173",
-																							transition = false,
-																							class = "Precondition",
 																							precondition = true,
+																							id = "2173",
+																							effector = false,
+																							class = "Precondition",
+																							transition = false,
 																							properties = {
 																								{
 																									BinaryOperator = "And"

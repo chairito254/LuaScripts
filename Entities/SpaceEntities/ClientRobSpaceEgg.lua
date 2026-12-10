@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRobSpaceEgg.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\ClientRobSpaceEgg.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -19,6 +19,7 @@ local EggIdToModelResData = require("Data.egg_id_to_model_res_data")
 local RigidbodyData = require("Data.rigidbody_data")
 local InteractData = require("Data.interact_data")
 local SysConfigData = require("Data.sys_config_data")
+local RobEggConst = require("Common.Const.RobEggConst")
 local ConflictTypes = require("Common.ConflictTypes")
 local NoticeDef = require("Common.NoticeDef")
 local Utils = require("Common.Utils.Utils")
@@ -27,6 +28,7 @@ local lume = require("Core.Common.lume")
 local ListPool = require("Common.Container.ListPool")
 local AddressDataConst = require("Const.AddressDataConst")
 local ClientPrefabModelComponent = require("Entities.SpaceEntities.CommonComponent.ClientPrefabModelComponent")
+local ROB_EGG_COLLISION_DETECTION_MODE = 3
 local ClientRobSpaceEgg = class.Class("ClientRobSpaceEgg", ClientInteractor)
 local RobSpaceEggComponents = {
 	ClientAttachComponent,
@@ -53,6 +55,9 @@ function ClientRobSpaceEgg:init(bdict)
 	local randomCfgData = EggRandomModelIdData[self.templateId]
 
 	self.subType = bdict.subType
+
+	self:setEnableTopLogo(not ToBool(self.fallenPlayerId))
+
 	self.bodyMass = randomCfgData.weight or 30
 	self.bodyDrag = randomCfgData.drag or 0.2
 	self.carryEggType = randomCfgData.carryEggType or self.subType
@@ -103,9 +108,10 @@ function ClientRobSpaceEgg:init(bdict)
 	self.carryInteractionData = {
 		{
 			actionPrototypeId = carryEggActionId,
+			actionName = ToBool(self.fallenPlayerId) and pg.getGameString("FALLEN_EGG_CARRY_TEXT") or nil,
 			interactionType = InteractionConst.INTERACTION_TYPE_ENT_FUNC,
 			globalId = self:getGlobalId(),
-			name = cdd.name or "",
+			name = not ToBool(self.fallenPlayerId) and cdd.name or "",
 			interactFunc = function()
 				self:move(pg.me)
 			end
@@ -229,6 +235,10 @@ function ClientRobSpaceEgg:getInteractionListData()
 		return nil
 	end
 
+	if ToBool(self.fallenPlayerId) then
+		return self:isBeControlled() and self.controller ~= player.id and player.life == Const.LIFE_ALIVE and self.carryInteractionData or nil
+	end
+
 	if player.enableDebugCarryEgg then
 		return not self:isCarryForbiddenByConfig() and self.carryInteractionData or nil
 	end
@@ -267,7 +277,7 @@ function ClientRobSpaceEgg:checkCanInteract(unit)
 end
 
 function ClientRobSpaceEgg:refreshModel(configData, extraData)
-	local modelRes = self.modelDataInfo and self.modelDataInfo.model
+	local modelRes = ToBool(self.fallenPlayerId) and RobEggConst.FALLEN_EGG_MODEL or self.modelDataInfo and self.modelDataInfo.model
 
 	if modelRes then
 		self.eModel.itemModelView.forceColliderLayer = ClientConst.LayerDefine.LAYER_NOACROSS
@@ -290,7 +300,9 @@ function ClientRobSpaceEgg:onPrefabModelLoaded()
 		self.effectId = self:playEffect(self.effect)
 	end
 
-	ClientModelUtils.applyEggModelMaterialEffect(self, modelView, randomCfgData, self.patternColorType)
+	if not ToBool(self.fallenPlayerId) then
+		ClientModelUtils.applyEggModelMaterialEffect(self, modelView, randomCfgData, self.patternColorType)
+	end
 
 	if self.bornPreset then
 		for _, presetName in pairs(self.bornPreset) do
@@ -305,6 +317,32 @@ function ClientRobSpaceEgg:onPrefabModelLoaded()
 	self:genRobEggCollider()
 	self:applyCrackEffect(self.crackLevel)
 	self:refreshEffectAfterModelLoaded()
+
+	if ToBool(self.fallenPlayerId) and not self.fallenAidRangeEffect then
+		self.fallenAidRangeEffect = self:playEffect(RobEggConst.FALLEN_EGG_EFFECT)
+		self.fallenEggTipTimer = self:addRepeatTimer(0.5, function()
+			self:tryShowFallenEggTeamTip()
+		end)
+	end
+end
+
+function ClientRobSpaceEgg:tryShowFallenEggTeamTip()
+	local player = pg.me
+	local owner = self:getMasterEntity()
+
+	if self.fallenEggTeamTipShown or not player or not owner or owner == player or player.life ~= Const.LIFE_ALIVE or not player:isEggCarrierTeammate(owner.actorId) then
+		return
+	end
+
+	local position, playerPosition = self:getPosition(), player:getPosition()
+	local range = SysConfigData.DEATH_EGG_SELF_RESCUE_RANGE or 5
+	local heightLimit = SysConfigData.fallenEggselfrescueheightlimit or 6
+
+	if heightLimit >= math.abs(position.y - playerPosition.y) * 2 and Utils.squareDistNoYAxis(position, playerPosition) <= range^2 then
+		self.fallenEggTeamTipShown = true
+
+		player:tryRefreshAiIds(true, RobEggConst.FALLEN_EGG_TEAM_AI_GROUP_ID, false)
+	end
 end
 
 function ClientRobSpaceEgg:onEnterSpace()
@@ -449,6 +487,14 @@ function ClientRobSpaceEgg:move(serverProxy)
 		elseif pg.me then
 			pg.me.carryEggEntId = self.id
 
+			if ToBool(self.fallenPlayerId) then
+				local owner = self:getMasterEntity()
+
+				if owner and pg.me:isEggCarrierTeammate(owner.actorId) then
+					pg.global.showBubbleMessage(NoticeDef.FALLEN_EGG_CARRY_TOAST)
+				end
+			end
+
 			if self.eModel then
 				self.eModel.itemModelView:SetForceColliderLayer(ClientConst.LayerDefine.LAYER_NO_COLLISION)
 			end
@@ -477,6 +523,43 @@ function ClientRobSpaceEgg:RPC_SC_RobEggForceSetPosition(posX, posY, posZ)
 	end
 
 	self:forceSetPosEx(posX, posY, posZ, true)
+end
+
+function ClientRobSpaceEgg:RPC_SC_RobEggRecoverFromUnderground(posX, posY, posZ, rotX, rotY, rotZ, rotW)
+	if self.eModel then
+		self:forceSetPosRotEx(posX, posY, posZ, rotX, rotY, rotZ, rotW, true)
+		self.eModel:ClearRigidbodyVelocity()
+	end
+end
+
+function ClientRobSpaceEgg:RPC_SC_RobEggReleaseTransform(playerId, eggX, eggY, eggZ, rotX, rotY, rotZ, rotW, playerX, playerY, playerZ)
+	local player = pg.getEntity(playerId)
+
+	if ToBool(self.controller) and self.controller ~= playerId or player and ToBool(player.controlEggId) and player.controlEggId ~= self.id then
+		return
+	end
+
+	if self.eModel then
+		self:forceSetPosRotEx(eggX, eggY, eggZ, rotX, rotY, rotZ, rotW, true)
+		self.eModel:ClearRigidbodyVelocity()
+	end
+
+	if player and player.eModel then
+		if player.isMainPlayer then
+			if player.controlEggId == self.id then
+				self:delEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
+			end
+		else
+			local actor = player.aoi
+
+			if actor and not actor.isSender then
+				actor.isSender = true
+				actor.isSender = false
+			end
+		end
+
+		player:forceSetPosEx(playerX, playerY, playerZ)
+	end
 end
 
 function ClientRobSpaceEgg:beAttached()
@@ -650,6 +733,27 @@ function ClientRobSpaceEgg:getEggHp()
 	return self.eggHp or 0
 end
 
+function ClientRobSpaceEgg:restoreControlledEggCamera()
+	local player = pg.me
+	local camera = pg.game and pg.game.camera
+
+	if not player or not camera or player.controlEggId ~= self.id or self.controller ~= player.id then
+		return
+	end
+
+	if self.space ~= player.space or pg.getEntity(self.id) ~= self or not self.eModel or not self.eModel.modelView.firstLoaded then
+		return
+	end
+
+	local previousTarget = camera.finalTargetPlayer
+
+	camera:setTargetPlayer(self, 0)
+
+	if previousTarget == self then
+		camera:applyTargetPlayer(camera:getTargetPlayer(), 0)
+	end
+end
+
 function ClientRobSpaceEgg:genRobEggCollider()
 	if not self.eModel then
 		return
@@ -659,13 +763,7 @@ function ClientRobSpaceEgg:genRobEggCollider()
 
 	if radius and self:hasEModelComponent(Const.COMPONENT_IDX_PHYSX) then
 		self.eModel:GenCapsule(Const.COMPONENT_IDX_PHYSX, radius, height, center, isTrigger, not isTrigger, true)
-
-		local rigidbody = self.eModel.rigidbody
-
-		if rigidbody and rigidbody.isKinematic then
-			rigidbody.isKinematic = false
-			rigidbody.isKinematic = true
-		end
+		self.eModel:SetCollisionDetectionMode(Const.COMPONENT_IDX_PHYSX, ROB_EGG_COLLISION_DETECTION_MODE)
 
 		local randomCfgData = EggRandomModelIdData[self.templateId]
 		local waterDrag = randomCfgData.waterDrag or 5
@@ -678,6 +776,8 @@ function ClientRobSpaceEgg:genRobEggCollider()
 		self:addEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
 		self.eModel:SetupController(Const.COMPONENT_PHYSIC_CONTROLLER, pg.me.eModel, 0)
 	end
+
+	self:restoreControlledEggCamera()
 end
 
 function ClientRobSpaceEgg:isCurrentPlayableHasTag()
@@ -701,7 +801,27 @@ function ClientRobSpaceEgg:onLeaveScene()
 end
 
 function ClientRobSpaceEgg:preDestroy()
-	self:playBreakEffect()
+	local camera = pg.game and pg.game.camera
+
+	if pg.me and pg.me.controlEggId == self.id and camera and camera.targetPlayer == self then
+		camera:setTargetPlayer(pg.me, 0)
+	end
+
+	if not ToBool(self.fallenPlayerId) then
+		self:playBreakEffect()
+	end
+
+	if self.fallenAidRangeEffect then
+		self:stopEffectById(self.fallenAidRangeEffect)
+
+		self.fallenAidRangeEffect = nil
+	end
+
+	if self.fallenEggTipTimer then
+		self:removeTimer(self.fallenEggTipTimer)
+
+		self.fallenEggTipTimer = nil
+	end
 
 	if self.effectId then
 		self:stopEffectById(self.effectId)
@@ -728,6 +848,10 @@ function ClientRobSpaceEgg:preDestroy()
 end
 
 function ClientRobSpaceEgg:receiveFallToGroundDamage(height)
+	if ToBool(self.fallenPlayerId) then
+		return
+	end
+
 	if self:isBeCarried() then
 		return
 	end
@@ -824,6 +948,10 @@ function ClientRobSpaceEgg:onEggDashCollision(targetActorId, speed)
 end
 
 function ClientRobSpaceEgg:reportEggHurt(times, reason)
+	if ToBool(self.fallenPlayerId) then
+		return
+	end
+
 	if not times or times <= 0 then
 		return
 	end
@@ -846,6 +974,11 @@ function ClientRobSpaceEgg:onControllerChange(ov, nv)
 		self:delEModelComponent(Const.COMPONENT_PHYSIC_CONTROLLER)
 	end
 
+	if ToBool(ov) and not self.isInControl and self.eModel then
+		self.eModel:ClearRigidbodyVelocity()
+	end
+
+	self:restoreControlledEggCamera()
 	self:refreshInteractTriggerEvent()
 
 	if pg.game.grabEgg then

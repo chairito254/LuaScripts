@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\BossCatchContext.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Capture\\Context\\BossCatchContext.lua
 
 local Class = require("Core.Framework.Class")
 local logger = require("Core.Log.LoggerManager").getLogger("BossCatchContext")
@@ -9,7 +9,7 @@ local ThrowBallContext = require("GameApp.Capture.Context.ThrowBallContext")
 local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
 local InputCommand = require("GameApp.Input.InputCommand")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ClientConst = require("Const.ClientConst")
 local SysConfigData = require("Data.sys_config_data")
 local CallbackHandler = require("Core.Common.CallbackHandler")

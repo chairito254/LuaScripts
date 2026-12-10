@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UICameraUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UICameraUtils.lua
 
 local ClientSwitch = require("Common.ClientSwitch")
+local Const = require("Common.Const.Const")
 local PlayableConst = require("Common.Const.PlayableConst")
 local VirtualCameraBlendFunction = CS.FunPlus.WorldX.VirtualCamera.VirtualCameraBlendFunction
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
@@ -162,27 +163,15 @@ return function(LuaUIUtils)
 
 		if pg.game.controller:isInControlMainPlayer() then
 			if me.eModel and not me:getCurrentPlayableState(PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY) then
-				me.eModel.InSocialAnim = true
-
 				if not useCommonAnim then
-					local state = me:playAnimation(PlayableConst.MainMenu_Idle_Start, true, nil, nil, 0)
+					local state = me.eModel:PlaySleAnimation(Const.COMPONENT_IDX_PLAYABLE, PlayableConst.MainMenu_Idle_Start, PlayableConst.MainMenu_Idle_Loop, 0, false, math.maxFloat, nil, PlayableConst.AnimationLayer.HUMAN_LAYER_BASE, 1, PlayableConst.ReplayMode.Continue)
 
 					if not state then
 						return false
 					end
-
-					me:setAnimationSequence(state, math.max(state.Length - 0.2, 0), function(stateTime)
-						if stateTime > 0 then
-							local loopState = me:playAnimation(PlayableConst.MainMenu_Idle_Loop, true, nil, true, 0)
-
-							if loopState then
-								loopState:SetLogicLoop(true)
-							end
-						end
-
-						return true
-					end)
 				end
+
+				me.eModel.InSocialAnim = true
 
 				me:refreshAppearanceCollideMenu(true)
 

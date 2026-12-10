@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareEdit\\MarkShareEditModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\MarkShareEdit\\MarkShareEditModel.lua
 
 local Class = require("Core.Framework.Class")
 local UIModel = require("Guis.UIModel")
@@ -12,9 +12,9 @@ local Utils = require("Common.Utils.Utils")
 local MarkShareEditModel = Class.LightClass("MarkShareEditModel", UIModel)
 
 MarkShareEditModel.CONTENT_TYPE = {
-	SENTENCE = 1,
 	CONJ = 3,
-	WORD = 2
+	WORD = 2,
+	SENTENCE = 1
 }
 
 function MarkShareEditModel:getSentenceData()

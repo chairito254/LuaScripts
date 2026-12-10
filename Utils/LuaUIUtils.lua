@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils.lua
 
 local PetPrototypeData = require("Data.pet_prototype_data")
 local Mathf = require("Common.Math.Mathf")
@@ -11,6 +11,7 @@ local ActivityConst = require("Common.Const.ActivityConst")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local ItemConst = require("Common.Const.ItemConst")
 local ClientConst = require("Const.ClientConst")
+local HotkeyConst = require("Const.HotkeyConst")
 local AnimationUtils = require("Common.Utils.AnimationUtils")
 local Const = require("Common.Const.Const")
 local PlatformUtils = require("Common.Utils.PlatformUtils")
@@ -53,6 +54,7 @@ require("Utils.LuaUIUtils.UIFormatUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UITimeUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UIInputUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UIItemUtils")(LuaUIUtils)
+require("Utils.LuaUIUtils.UIPetHeadAddonUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UIPetUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UISkillUtils")(LuaUIUtils)
 require("Utils.LuaUIUtils.UIAppearanceUtils")(LuaUIUtils)
@@ -250,71 +252,6 @@ function LuaUIUtils.getThreatLevelState(targetLevel)
 			return levelConfig.color
 		end
 	end
-end
-
-function LuaUIUtils.getBattlePassSeasonTransform(rootTransform, phase)
-	if not rootTransform then
-		return nil
-	end
-
-	local objectReference = rootTransform:GetComponent("ObjectReference")
-
-	if not objectReference then
-		return rootTransform
-	end
-
-	local battlePass1 = objectReference:GetRefValue("battlePass_1")
-	local battlePass2 = objectReference:GetRefValue("battlePass_2")
-
-	if not battlePass1 and not battlePass2 then
-		return rootTransform
-	end
-
-	if not phase then
-		local activityData = ActivityUtils.getActivityData(pg.me, ActivityConst.EventType.BattlePass)
-
-		phase = activityData and activityData.activityBase and activityData.activityBase.activityPhase
-	end
-
-	phase = tonumber(phase)
-
-	local selectedBattlePass
-
-	if phase == 1 then
-		selectedBattlePass = battlePass1
-	elseif phase == 2 then
-		selectedBattlePass = battlePass2
-	else
-		logger:error("LuaUIUtils.getBattlePassSeasonTransform invalid phase:%s", tostring(phase))
-	end
-
-	if battlePass1 and battlePass1.gameObject then
-		battlePass1.gameObject:SetActiveEx(phase == 1)
-	end
-
-	if battlePass2 and battlePass2.gameObject then
-		battlePass2.gameObject:SetActiveEx(phase == 2)
-	end
-
-	if not selectedBattlePass then
-		logger:error("LuaUIUtils.getBattlePassSeasonTransform container not found, phase:%s", tostring(phase))
-
-		return nil
-	end
-
-	if not selectedBattlePass:CheckURLLoaded() then
-		selectedBattlePass.forceSyncLoad = true
-
-		selectedBattlePass:LoadDefaultUrlManually()
-	end
-
-	if not selectedBattlePass.content then
-		logger:error("LuaUIUtils.getBattlePassSeasonTransform content load failed, phase:%s", tostring(phase))
-
-		return nil
-	end
-
-	return selectedBattlePass.content.transform
 end
 
 function LuaUIUtils.tryOpenBattlePassUnlockPopup(data)
@@ -570,9 +507,9 @@ function LuaUIUtils.getPlayerDisplayName(playerId, playerName, forceOriginName)
 			playerName = playerInfo and not string.isNilOrEmpty(playerInfo.playerName) and playerInfo.playerName or ""
 		end
 
-		return playerName
+		return ClientTextUtils.removeRichText(playerName)
 	else
-		return friendCustomInfo.remark
+		return ClientTextUtils.removeRichText(friendCustomInfo.remark)
 	end
 end
 
@@ -582,12 +519,6 @@ function LuaUIUtils.getMeDisplayName()
 	else
 		return pg.getGameString("PLAYER_NO_NAME")
 	end
-end
-
-function LuaUIUtils.setKeyboard(uWidget, keyWord)
-	local hotKeyText = uWidget:Find("panel_key/panel_character/Text"):GetComponent("UBaseText")
-
-	ClientTextUtils.setText(hotKeyText, pg.getLocalizationText(keyWord))
 end
 
 function LuaUIUtils.tryTruncateArray(ret, maxCount)
@@ -829,7 +760,9 @@ function LuaUIUtils.getStarTitleName(star, isFull)
 			name, nameLast = nameLast, name
 		end
 
-		name = ClientTextUtils.getFormatText(ClientTextUtils.getGameString("STAR_TITLE_FORMAT"), name, nameLast)
+		local separator = ClientConst.STAR_TITLE_SEPARATOR_BY_LANGUAGE[language] or ""
+
+		name = name .. separator .. nameLast
 	end
 
 	return name
@@ -1217,67 +1150,28 @@ function LuaUIUtils.waitHotKeyContentObjectReference(owner, hotKeyContent, callb
 		return
 	end
 
-	local keyContainer = hotKeyContent:GetComponent("UContainer")
+	hotKeyContent:WaitForContent(function()
+		if not owner.view or IsNil(hotKeyContent) then
+			return
+		end
 
-	if not keyContainer then
-		local objectReference = hotKeyContent:GetComponent("ObjectReference")
+		local keyContainer = hotKeyContent:GetComponent("UContainer")
+		local content = hotKeyContent
+
+		if keyContainer then
+			content = keyContainer.content
+		end
+
+		if IsNil(content) then
+			return
+		end
+
+		local objectReference = content:GetComponent("ObjectReference")
 
 		if objectReference and not IsNil(objectReference) then
 			callback(objectReference)
 		end
-
-		return
-	end
-
-	local function getLoadedObjectReference()
-		if IsNil(hotKeyContent) or IsNil(keyContainer) then
-			return true, nil
-		end
-
-		if not keyContainer:CheckURLLoaded() then
-			return false, nil
-		end
-
-		local keyContent = keyContainer.content
-
-		if IsNil(keyContent) then
-			return true, nil
-		end
-
-		return true, keyContent:GetComponent("ObjectReference")
-	end
-
-	local loaded, objectReference = getLoadedObjectReference()
-
-	if loaded then
-		if objectReference then
-			callback(objectReference)
-		end
-
-		return
-	end
-
-	if not owner.startTimer or not owner.killTimer then
-		return
-	end
-
-	local timerId
-
-	timerId = owner:startTimer(function()
-		local isLoaded, loadedObjectReference = getLoadedObjectReference()
-
-		if not isLoaded then
-			return
-		end
-
-		owner:killTimer(timerId)
-
-		if loadedObjectReference then
-			callback(loadedObjectReference)
-		end
-	end, 0.05, true)
-
-	return timerId
+	end)
 end
 
 function LuaUIUtils.bindFuncBtnHotKey(gameObject, keyBindingName, actionPath, callback)
@@ -1307,6 +1201,8 @@ function LuaUIUtils.getLimitTitleString(limitType)
 		str = pg.getGameString("SHOP_ITEM_LIMIT_MONTH")
 	elseif limitType == 4 then
 		str = pg.getGameString("SHOP_ITEM_LIMIT_SCENE")
+	elseif limitType == 5 then
+		str = pg.getGameString("SHOP_ITEM_LIMIT_ONCE")
 	else
 		str = pg.getGameString("SHOP_ITEM_LIMIT_FOREVER")
 	end
@@ -1458,6 +1354,12 @@ function LuaUIUtils.renderPlayerAvatarButton(button, data)
 	LuaUIUtils.refreshPlayerAvatarTeamInfo(button, data.playerId, data.showTeamInfo)
 
 	if playerInfo == nil then
+		LuaUIUtils.renderPlayerAvatarImages(playerHeadUWidget, {
+			showAvatar = false,
+			showAvatarFrame = false
+		}, true)
+		ClientTextUtils.setText(textLvUSDFText, "")
+
 		return
 	end
 
@@ -1552,7 +1454,7 @@ function LuaUIUtils.bindViewCtrlKeyBind(obj, triggerCallback)
 	viewAxisBind.actionPath = "Camera/ViewAxis"
 
 	function viewAxisBind.luaTrigger(inputInfo)
-		pg.game.input.cameraProcessor:handleViewAxisAction(inputInfo)
+		pg.game.input.cameraProcessor:handleViewAxisAction(inputInfo, HotkeyConst.INPUT_PHASE_ID[inputInfo.phase], inputInfo:GetValueVec2Ex())
 	end
 
 	local viewAxisGamepadBind = KeyBindingPro.GetOrAddKeyBindingByName(obj, "viewAxisGamepad")
@@ -1562,7 +1464,7 @@ function LuaUIUtils.bindViewCtrlKeyBind(obj, triggerCallback)
 	viewAxisGamepadBind.actionPath = "Camera/ViewAxisGamepad"
 
 	function viewAxisGamepadBind.luaTrigger(inputInfo)
-		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo)
+		pg.game.input.cameraProcessor:handleViewAxisGamepadAction(inputInfo, HotkeyConst.INPUT_PHASE_ID[inputInfo.phase], inputInfo:GetValueVec2Ex())
 	end
 end
 
@@ -1852,25 +1754,17 @@ function LuaUIUtils.openPhotoFolder()
 	pgUtils.OpenFolder(picturesPath)
 end
 
-function LuaUIUtils.renderPlayerInfo(button, playerId)
+function LuaUIUtils.renderPlayerInfo(senderNameUSDFText, playerId)
 	local playerInfo = pg.game.chat:getPlayerInfo(playerId)
 
 	if playerInfo == nil then
 		return
 	end
 
-	local playerLevel = button.transform:Find("Emblem/TxtName")
-
-	if playerLevel and playerInfo.level then
-		ClientTextUtils.setText(playerLevel:GetComponent("UBaseText"), "")
-	end
-
-	local playerName = button:GetChild("TxtName"):GetComponent("UBaseText")
-
-	ClientTextUtils.setText(playerName, LuaUIUtils.getPlayerDisplayName(playerId, playerInfo.playerName))
+	ClientTextUtils.setText(senderNameUSDFText, LuaUIUtils.getPlayerDisplayName(playerId, playerInfo.playerName))
 
 	if playerId == pg.me.uid then
-		ClientTextUtils.setText(playerName, pg.me.playerName)
+		ClientTextUtils.setText(senderNameUSDFText, ClientTextUtils.removeRichText(pg.me.playerName))
 	end
 end
 
@@ -1896,12 +1790,12 @@ function LuaUIUtils.resetPlayerState()
 		return
 	end
 
-	if not me:SWIM_ST() and not me:DEAD_ST() then
-		local state = me:playAnimation(PlayableConst.MainMenu_Operate_End, true, nil, nil, 0)
+	if me.eModel then
+		me.eModel:StopSleAnimation(Const.COMPONENT_IDX_PLAYABLE, true, PlayableConst.MainMenu_Idle_Start)
+	end
 
-		if not state then
-			return
-		end
+	if not me:SWIM_ST() and not me:DEAD_ST() then
+		me:playAnimation(PlayableConst.MainMenu_Operate_End, true, nil, nil, 0)
 	end
 
 	if me.eModel then

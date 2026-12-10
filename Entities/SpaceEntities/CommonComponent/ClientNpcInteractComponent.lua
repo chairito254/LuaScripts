@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientNpcInteractComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientNpcInteractComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,7 +11,7 @@ local logger = LoggerManager.getLogger("ClientNpcInteractComponent")
 local MessageName = require("Const.MessageName")
 local Const = require("Common.Const.Const")
 local InteractionConst = require("Common.Const.InteractionConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local Utils = require("Common.Utils.Utils")
 local HomeEventTextData = require("Data.home_event_text_data")
 local HomeEventTypeData = require("Data.home_event_type_data")
@@ -107,6 +107,10 @@ function ClientNpcInteractComponent:getInteractiveDist()
 
 	if self.getBeHoldDistance then
 		interactiveDist = math.max(interactiveDist, self:getBeHoldDistance() or 0)
+	end
+
+	if self.getBeTakeDistance then
+		interactiveDist = math.max(interactiveDist, self:getBeTakeDistance() or 0)
 	end
 
 	return interactiveDist
@@ -291,6 +295,14 @@ function ClientNpcInteractComponent:onEnterInteractTrigger()
 		end
 	end
 
+	if self.getTakeInteractionListData then
+		self._takeInteractionData = self:getTakeInteractionListData()
+
+		if self._takeInteractionData then
+			facade:SendMessageCommand(MessageName.ENTER_TRIGGER, self._takeInteractionData)
+		end
+	end
+
 	QuestInteract.onEnter(self)
 
 	if self._interactionData then
@@ -332,6 +344,8 @@ function ClientNpcInteractComponent:onLeaveInteractTrigger()
 
 		self._carryInteractionData = nil
 	end
+
+	self:clearTakeInteraction()
 end
 
 function ClientNpcInteractComponent:getNpcInteractionData()
@@ -578,6 +592,18 @@ function ClientNpcInteractComponent:checkLeylineFlowerConfirmInteract(interactUn
 	end
 
 	return true
+end
+
+function ClientNpcInteractComponent:clearTakeInteraction()
+	local data = self._takeInteractionData
+
+	if not data then
+		return
+	end
+
+	self._takeInteractionData = nil
+
+	facade:SendMessageCommand(MessageName.LEAVE_TRIGGER, data)
 end
 
 function ClientNpcInteractComponent:doLeylineFlowerInteractConfirmMsg(confirmCallback)

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphUtils.lua
 
 local LoggerConst = require("Core.Log.LoggerConst")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -440,7 +440,7 @@ function DialogueGraphUtils.stopSimpleNpcCallAnim(cmd)
 	pg.game.communication:stopSimpleNpcCallAnim()
 end
 
-function DialogueGraphUtils.enterDialoguePreset(cmd, mode, npcIdStr, param, callback)
+function DialogueGraphUtils.enterDialoguePreset(cmd, nodeId, mode, npcIdStr, param, callback)
 	local entityId = npcIdStr
 
 	if npcIdStr ~= nil then
@@ -454,6 +454,8 @@ function DialogueGraphUtils.enterDialoguePreset(cmd, mode, npcIdStr, param, call
 			DialogueGraphUtils.pauseBt(cmd, npcIdStr)
 		end
 	end
+
+	param.nodeId = nodeId
 
 	pg.game.communication:prepareDialogue(cmd.id, mode, entityId, param, callback)
 end
@@ -874,8 +876,14 @@ function DialogueGraphUtils.startEntityMove(cmd, moveConfig)
 
 	local ret = callGraphItem(cmd, "StartEntityMove", moveConfig)
 
-	if ret and moveConfig.speed ~= nil and moveConfig.speed ~= 1 then
-		DialogueGraphUtils.setEntityAnimSpeed(cmd, entity.id, moveConfig.speed)
+	if ret == true then
+		if moveConfig.speed ~= nil and moveConfig.speed ~= 1 then
+			DialogueGraphUtils.setEntityAnimSpeed(cmd, entity.id, moveConfig.speed)
+		end
+
+		if moveConfig.targetPosition ~= nil then
+			cmd:recordPendingPlayerPosition(entity.id, moveConfig.taskId)
+		end
 	end
 
 	return ret
@@ -995,6 +1003,34 @@ local function playResolvedEntityVisibilityEffect(cmd, entity, isFadeIn, duratio
 	end
 
 	return ret
+end
+
+function DialogueGraphUtils.playEntityPMPreset(cmd, param)
+	if param == nil then
+		return false
+	end
+
+	local entity = DialogueGraphUtils.getEntity(param.entityId)
+
+	if entity == nil then
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("对话图播放PM预设失败，找不到实体 entityId=%s", tostring(param.entityId))
+		end
+
+		return false
+	end
+
+	local presetName = param.presetName
+
+	if string.isNilOrEmpty(presetName) then
+		if LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error("对话图播放PM预设失败，预设名称为空 entityId=%s", tostring(param.entityId))
+		end
+
+		return false
+	end
+
+	return callGraphItem(cmd, "PlayEntityPMPreset", entity.id, presetName, param.duration or 0, param.disableWhenFinished == true, param.loopCount or 0, param.playType or DialogueGraphConst.PM_PRESET_PLAY_TYPE.DEFAULT)
 end
 
 function DialogueGraphUtils.playEntityVisibilityEffect(cmd, param, callback)
@@ -1147,8 +1183,8 @@ function DialogueGraphUtils.setEntityVisible(cmd, entId, visible)
 	end
 
 	if ent == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("对话图设置实体显隐失败，找不到实体 entityId=%s", tostring(entId))
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("<color=red>对话图设置实体显隐失败，找不到实体 entityId=%s</color>", tostring(entId))
 		end
 
 		return
@@ -1205,7 +1241,8 @@ function DialogueGraphUtils.tryAttachOnVehicle(cmd, entId, vehicleEntId, seatId)
 		actorId = vehicleEnt.actorId,
 		targetHP = seatData.seatHP,
 		selfHP = seatData.passengerHP,
-		freeRotation = vehicleEnt:isFreeRotation()
+		freeRotation = vehicleEnt:isFreeRotation(),
+		keepGrounder = seatData.keepGrounder == true
 	}
 
 	ent:attachByTable(attachData)
@@ -1282,6 +1319,7 @@ function DialogueGraphUtils.entAutoPathFinding(cmd, param)
 		DialogueGraphUtils.pauseEntityBt(cmd, ent)
 		cmd:setEntityTakeOver(param.entityId)
 		ent:pawnAutoPathFinding(param.toPos, arriveCallback, param.pathFindingType, nil, param.moveState, true)
+		cmd:recordPendingPlayerPosition(param.entityId, param.nodeId)
 	elseif LoggerManager.checkLogger(LoggerConst.ERROR) then
 		logger:error("%s DialogueItemCmd.entAutoPathFinding failed ent.pawnAutoPathFinding == nil!, %s", param.entityId)
 	end
@@ -1525,13 +1563,13 @@ function DialogueGraphUtils.delayPausePetAoi(cmd, curPet)
 		return
 	end
 
-	local petCacheInfo = cmd.cacheActorInfo[1]
+	local petCacheInfo = cmd.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID]
 
 	if petCacheInfo == nil then
 		petCacheInfo = {
 			entityId = curPet.id
 		}
-		cmd.cacheActorInfo[1] = petCacheInfo
+		cmd.cacheActorInfo[DialogueGraphConst.ENTITY_PET_STATICID] = petCacheInfo
 	end
 
 	if petCacheInfo.pausePositionSync or petCacheInfo.pauseAoiTimerId ~= nil then
@@ -1771,7 +1809,7 @@ function DialogueGraphUtils.entityShowBubbleEmoji(cmd, entId, emojiName, duratio
 		return
 	end
 
-	local EventConst = require("Const.EventConst")
+	local EventConst = require("Common.Const.EventConst")
 
 	ent.eventEmitter:emit(EventConst.TOPLOGO_BUBBLE, true, emojiName, duration, nil, true)
 end
@@ -1961,8 +1999,8 @@ function DialogueGraphUtils.createRefVirtualEntity(cmd, refVirtualEntity)
 					refVirtualEntity.callback(nil)
 				end
 
-				if LoggerManager.checkLogger(LoggerConst.ERROR) then
-					logger:error("虚拟实体已经创建，请勿我重复创建 ", refVirtualEntity.entityId)
+				if LoggerManager.checkLogger(LoggerConst.INFO) then
+					logger:info("虚拟实体已经创建，请勿重复创建 ", refVirtualEntity.entityId)
 				end
 
 				return
@@ -1982,8 +2020,8 @@ function DialogueGraphUtils.createRefVirtualEntity(cmd, refVirtualEntity)
 	end
 
 	if DialogueGraphUtils.isVirtualEntityExist(cmd, refVirtualEntity.entityId) then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("虚拟实体已经创建，请勿我重复创建 ", refVirtualEntity.entityId)
+		if LoggerManager.checkLogger(LoggerConst.INFO) then
+			logger:info("虚拟实体已经创建，请勿重复创建 ", refVirtualEntity.entityId)
 		end
 
 		callback(nil)
@@ -2263,10 +2301,10 @@ function DialogueGraphUtils.playCutscene(cmd, name)
 
 	local valleyCutscene
 
-	if cmd.id == DialogueGraphConst.DIALOGUE_GRAPH_ID_NAMING and not cmd._valleyTimelineBITagged then
+	if cmd.id == DialogueGraphConst.DIALOGUE_GRAPH_ID_NAMING and not cmd._valleyTimelineBITagged and pg.me and not pg.me.playerNameFirstChanged and pg.me.space and pg.me.space.sceneId == SysConfigData.sceneInit then
 		local cutscene = pg.game.cutscene:getPreloadCutscene(name)
 
-		if cutscene then
+		if cutscene and not cutscene:isPlaying() then
 			cmd._valleyTimelineBITagged = true
 			cutscene.extraData.loadingTimelineValley = true
 			valleyCutscene = cutscene
@@ -2449,13 +2487,7 @@ function DialogueGraphUtils.enterDialogset(cmd, param)
 		return
 	end
 
-	DialogueGraphUtils.applyDialogsetSlot(cmd, param, function()
-		if param.cancelled then
-			return
-		end
-
-		DialogueGraphUtils.applyDialogsetCamera(cmd, param)
-	end)
+	DialogueGraphUtils.applyDialogsetSlot(cmd, param, DialogueGraphUtils.applyDialogsetCamera)
 end
 
 local function finishDialogsetTask(cmd, param, task, stopMove)
@@ -2527,6 +2559,11 @@ local function applyDialogsetEntity(cmd, param, ent, slotInfo, callback, task)
 	local targetPos = DialogueGraphUtils.toVector3(targetPosData)
 	local targetRot = DialogueGraphUtils.toQuaternion(targetRotationData)
 	local targetEuler = targetRot:ToEulerAngles()
+
+	if param.recordEntityCallback ~= nil then
+		param.recordEntityCallback(ent.id)
+	end
+
 	local curPos = ent:getPosition()
 
 	if DialogueGraphUtils.ApproximatelyVector3(curPos, targetPos, 0.1) then
@@ -2537,22 +2574,27 @@ local function applyDialogsetEntity(cmd, param, ent, slotInfo, callback, task)
 	end
 
 	if param.enterType == DialogueGraphConst.DialogsetEnterType.Teleport then
-		DialogueGraphUtils.setEntityPositionAndRotation(ent, targetPos, targetRot)
+		if slotInfo.type == DialogueGraphConst.DialogsetSlotType.MainPlayer then
+			cmd:setPlayerPosition(param.taskId, targetPos, targetRot)
+		else
+			DialogueGraphUtils.setEntityPositionAndRotation(ent, targetPos, targetRot)
+		end
+
 		callback(true)
 
 		return
 	end
 
 	local moveConfig = {
-		moveMode = 0,
+		moveType = 1,
 		staticId = 0,
-		speed = 1,
-		duration = 0,
 		maxLimitTime = -1,
 		finishToSteer = true,
 		faceMoveDirection = true,
 		autoPathfinding = false,
-		moveType = 1,
+		moveMode = 0,
+		speed = 1,
+		duration = 0,
 		taskId = param.taskId,
 		entityId = ent.id,
 		targetPosition = targetPos,
@@ -2586,53 +2628,48 @@ function DialogueGraphUtils.applyDialogsetSlot(cmd, param, callback)
 
 	param.pendingTasks = param.pendingTasks or {}
 
-	local sceneId = cmd.config.sceneId
-	local dialogsetId = cmd.config.dialogsetId
+	local slotCount = 0
+	local slotList
 
-	if sceneId == nil or dialogsetId == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("[DialogueGraphUtils] enterDialogset failed, sceneId or dialogsetId is nil")
+	if param.nodeType == nil then
+		local sceneId = cmd.config.sceneId
+		local dialogsetId = cmd.config.dialogsetId
+		local dialogsetData
+
+		if sceneId == nil or dialogsetId == nil then
+			if LoggerManager.checkLogger(LoggerConst.ERROR) then
+				logger:error("[DialogueGraphUtils] enterDialogset failed, sceneId or dialogsetId is nil")
+			end
+		else
+			dialogsetData = DialogueGraphUtils.getDialogsetData(sceneId, dialogsetId)
+
+			if dialogsetData == nil and LoggerManager.checkLogger(LoggerConst.ERROR) then
+				logger:error("[DialogueGraphUtils] enterDialogset failed, sceneDialogsetData[%d] is nil", sceneId)
+			end
 		end
 
-		if callback then
-			callback()
-		end
+		if dialogsetData and dialogsetData.slotIds then
+			slotCount = #dialogsetData.slotIds
+			slotList = {}
 
-		return
+			for i = 1, slotCount do
+				slotList[i] = dialogsetData.slots[dialogsetData.slotIds[i]]
+			end
+		end
+	elseif param.nodeType == 2 then
+		slotList = param.slotList
+		slotCount = slotList == nil and 0 or #slotList
 	end
 
-	local dialogsetData = DialogueGraphUtils.getDialogsetData(sceneId, dialogsetId)
-
-	if not dialogsetData then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("[DialogueGraphUtils] enterDialogset failed, sceneDialogsetData[%d] is nil", sceneId)
-		end
-
+	if slotCount == 0 then
 		if callback then
-			callback()
-		end
-
-		return
-	end
-
-	if dialogsetData.slotIds == nil then
-		if callback then
-			callback()
+			callback(cmd, param)
 		end
 
 		return
 	end
 
 	local moveFinishedCount = 0
-	local slotCount = #dialogsetData.slotIds
-
-	if slotCount == 0 then
-		if callback then
-			callback()
-		end
-
-		return
-	end
 
 	local function checkFinished()
 		if param.cancelled then
@@ -2642,7 +2679,7 @@ function DialogueGraphUtils.applyDialogsetSlot(cmd, param, callback)
 		moveFinishedCount = moveFinishedCount + 1
 
 		if moveFinishedCount >= slotCount and callback then
-			callback()
+			callback(cmd, param)
 		end
 	end
 
@@ -2652,12 +2689,10 @@ function DialogueGraphUtils.applyDialogsetSlot(cmd, param, callback)
 		end
 
 		local ent
-		local slotInfo = dialogsetData.slots[dialogsetData.slotIds[i]]
+		local slotInfo = slotList[i]
 
 		if slotInfo.type == DialogueGraphConst.DialogsetSlotType.MainPlayer then
 			ent = pg.pawn
-
-			cmd:forbidPositionCheck(slotInfo.position)
 		elseif slotInfo.type == DialogueGraphConst.DialogsetSlotType.MainPlayerPet then
 			ent = pg.me:getCurPetEntity()
 		elseif slotInfo.type == DialogueGraphConst.DialogsetSlotType.VirtualNpc then
@@ -2686,11 +2721,15 @@ function DialogueGraphUtils.applyDialogsetSlot(cmd, param, callback)
 						return
 					end
 
+					local targetPosition = DialogueGraphUtils.toVector3(slotInfo.position)
+					local targetRotation = DialogueGraphUtils.toQuaternion(slotInfo.rotation)
+
 					if slotInfo.type == DialogueGraphConst.DialogsetSlotType.MainPlayer then
-						cmd:forbidPositionCheck(slotInfo.position)
+						cmd:setPlayerPosition(param.taskId, targetPosition, targetRotation)
+					else
+						DialogueGraphUtils.setEntityPositionAndRotation(ent, targetPosition, targetRotation)
 					end
 
-					DialogueGraphUtils.setEntityPositionAndRotation(ent, DialogueGraphUtils.toVector3(slotInfo.position), DialogueGraphUtils.toQuaternion(slotInfo.rotation))
 					checkFinished()
 				end)
 
@@ -2725,55 +2764,124 @@ function DialogueGraphUtils.setEntityPositionAndRotation(entity, position, rotat
 	end
 end
 
+function DialogueGraphUtils.applyDialogsetTargetSlot(targetData, slots, zeroBasedIndex)
+	if targetData == nil or slots == nil or targetData.type ~= DialogueGraphConst.DialogsetSlotType.MainPlayer then
+		return
+	end
+
+	if targetData.bindingMode ~= 0 and targetData.bindingMode ~= 1 then
+		return
+	end
+
+	local slotIndex = zeroBasedIndex == true and targetData.slotIndex or targetData.slotId
+
+	if slotIndex == nil then
+		return
+	end
+
+	if zeroBasedIndex == true then
+		slotIndex = slotIndex + 1
+	end
+
+	local slot = slots[slotIndex]
+
+	if slot == nil or slot.position == nil or slot.rotation == nil then
+		return
+	end
+
+	targetData.position = DialogueGraphUtils.toVector3(slot.position)
+	targetData.rotation = DialogueGraphUtils.toQuaternion(slot.rotation)
+	targetData.useSlotTransform = true
+end
+
+function DialogueGraphUtils.applyDialogsetCameraSlots(cameraData, slots, zeroBasedIndex)
+	if cameraData == nil then
+		return
+	end
+
+	local applyTargetSlot = DialogueGraphUtils.applyDialogsetTargetSlot
+
+	applyTargetSlot(cameraData.followVirtualTarget, slots, zeroBasedIndex)
+	applyTargetSlot(cameraData.lookAtVirtualTarget, slots, zeroBasedIndex)
+
+	for _, fieldName in ipairs({
+		"followTargetGroup",
+		"lookAtTargetGroup"
+	}) do
+		local group = cameraData[fieldName]
+
+		if group ~= nil and group.targets ~= nil then
+			for _, target in ipairs(group.targets) do
+				applyTargetSlot(target, slots, zeroBasedIndex)
+			end
+		end
+	end
+end
+
 function DialogueGraphUtils.applyDialogsetCamera(cmd, param)
 	if param.cancelled then
 		return
 	end
 
-	local cameraId = param.cameraId
-
-	if not cameraId or cameraId == 0 then
-		if param.applyCameraFinishCallback then
+	local function onCameraFinished()
+		if not param.cancelled and param.applyCameraFinishCallback then
 			param.applyCameraFinishCallback()
 		end
-
-		return
 	end
 
-	local sceneId = cmd.config.sceneId
-	local dialogsetId = cmd.config.dialogsetId
+	local dialogsetCameraData
 
-	if sceneId == nil or dialogsetId == nil then
-		if param.applyCameraFinishCallback then
-			param.applyCameraFinishCallback()
+	if param.nodeType == nil then
+		local dialogsetData
+		local sceneId = cmd.config.sceneId
+		local dialogsetId = cmd.config.dialogsetId
+
+		if sceneId and dialogsetId then
+			dialogsetData = DialogueGraphUtils.getDialogsetData(sceneId, dialogsetId)
 		end
 
-		return
+		if dialogsetData == nil then
+			if sceneId ~= nil and dialogsetId ~= nil and LoggerManager.checkLogger(LoggerConst.ERROR) then
+				if UNITY_EDITOR then
+					logger:error("[DialogueGraphUtils] 场景[%s] 站位ID [%d] 不存在", sceneId, dialogsetId)
+				else
+					logger:error("[DialogueGraphUtils] enterDialogset failed, sceneDialogsetData[%d] is nil", sceneId)
+				end
+			end
+		else
+			dialogsetCameraData = DialogueGraphUtils.getCameraData(cmd, param, dialogsetData, onCameraFinished)
+		end
+	elseif param.nodeType == 2 and param.runtime ~= nil then
+		local runtimeCameraData = param.runtime.dialogsetCameraData
+
+		if runtimeCameraData ~= nil then
+			dialogsetCameraData = Utils.deepCopyTable(runtimeCameraData)
+
+			DialogueGraphUtils.applyDialogsetCameraSlots(dialogsetCameraData, param.runtime.slotList or param.slotList, true)
+
+			dialogsetCameraData.openDof = dialogsetCameraData.openDof == true and DialogueGraphUtils.canApplyDof(cmd)
+		end
 	end
 
-	local dialogsetData = DialogueGraphUtils.getDialogsetData(sceneId, dialogsetId)
+	if dialogsetCameraData then
+		cmd.graphItem:ApplayDialogsetCamera(dialogsetCameraData, onCameraFinished)
+	else
+		onCameraFinished()
+	end
+end
 
-	if not dialogsetData then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("[DialogueGraphUtils] enterDialogset failed, sceneDialogsetData[%d] is nil", sceneId)
-		end
+function DialogueGraphUtils.getCameraData(cmd, param, dialogsetData, onCameraFinished)
+	local cameraData
 
-		if param.applyCameraFinishCallback then
-			param.applyCameraFinishCallback()
-		end
-
+	if param.cameraId and param.cameraId ~= 0 then
+		cameraData = dialogsetData.cameras[param.cameraId]
+	else
 		return
 	end
-
-	local cameraData = dialogsetData.cameras[cameraId]
 
 	if cameraData == nil then
-		if LoggerManager.checkLogger(LoggerConst.ERROR) then
-			logger:error("[DialogueGraphUtils] applyDialogsetCamera failed, dialogsetData.cameras[%d] is nil", cameraId)
-		end
-
-		if param.applyCameraFinishCallback then
-			param.applyCameraFinishCallback()
+		if param.cameraId and param.cameraId ~= 0 and LoggerManager.checkLogger(LoggerConst.ERROR) then
+			logger:error("[DialogueGraphUtils] applyDialogsetCamera failed, dialogsetData.cameras[%d] is nil", param.cameraId)
 		end
 
 		return
@@ -2799,6 +2907,7 @@ function DialogueGraphUtils.applyDialogsetCamera(cmd, param)
 			local virtualEnt = dialogsetData.virtualTargets[target.virtualTargetId]
 			local slotInfo = slots[virtualEnt.slotId]
 
+			target.slotId = virtualEnt.slotId
 			target.type = slotInfo and slotInfo.type
 			target.entityId = slotInfo and slotInfo.entityId
 			target.bindingBoneName = virtualEnt.bindingBoneName
@@ -2828,6 +2937,7 @@ function DialogueGraphUtils.applyDialogsetCamera(cmd, param)
 			local virtualEnt = dialogsetData.virtualTargets[target.virtualTargetId]
 			local slotInfo = slots[virtualEnt.slotId]
 
+			target.slotId = virtualEnt.slotId
 			target.type = slotInfo and slotInfo.type
 			target.entityId = slotInfo and slotInfo.entityId
 			target.bindingBoneName = virtualEnt.bindingBoneName
@@ -2841,22 +2951,17 @@ function DialogueGraphUtils.applyDialogsetCamera(cmd, param)
 	end
 
 	dialogsetCameraData.openDof = param.cameraOpenDOF and DialogueGraphUtils.canApplyDof(cmd)
-
-	local function onCameraFinished()
-		if not param.cancelled and param.applyCameraFinishCallback then
-			param.applyCameraFinishCallback()
-		end
-	end
-
 	dialogsetCameraData.blendData = {
 		blendInTime = param.cameraBlendInTime,
 		blendOutTime = param.cameraBlendOutTime,
-		BlendFunc = param.cameraBlendFunction,
+		blendFunc = param.cameraBlendFunction,
 		finishCallback = onCameraFinished
 	}
 	dialogsetCameraData.movementData = param.movementData
 
-	cmd.graphItem:ApplayDialogsetCamera(dialogsetCameraData, onCameraFinished)
+	DialogueGraphUtils.applyDialogsetCameraSlots(dialogsetCameraData, slots, false)
+
+	return dialogsetCameraData
 end
 
 function DialogueGraphUtils.exitDialogset(cmd, param)

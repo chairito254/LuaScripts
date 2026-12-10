@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\state_conflict_data.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\state_conflict_data.lua
 
 local data = {
 	CMD_NAME_TABLE = {
@@ -32,6 +32,10 @@ local data = {
 		},
 		BE_STOP_CONTROL_PET = {
 			"被解除联结",
+			0
+		},
+		BE_TAKE = {
+			"被携带",
 			0
 		},
 		BREAK = {
@@ -132,7 +136,7 @@ local data = {
 		},
 		ENTER_FLUTE_MATCH = {
 			"使用笛子",
-			1
+			0
 		},
 		ENTER_GM_OBSERVE = {
 			"进入GM观察模式",
@@ -140,7 +144,7 @@ local data = {
 		},
 		ENTER_HORN_MATCH = {
 			"使用号角",
-			1
+			0
 		},
 		ENTER_VEHICLE = {
 			"进入载具",
@@ -186,6 +190,10 @@ local data = {
 			"飞行骑乘",
 			0
 		},
+		FOLLOW_HIDE_MODEL = {
+			"同游 隐藏模型",
+			0
+		},
 		FORCE_DISPLACEMENT = {
 			"强制位移",
 			0
@@ -201,6 +209,10 @@ local data = {
 		FUNC_MENU = {
 			"ESC菜单",
 			0
+		},
+		GENDER_SWITCH = {
+			"体型转换",
+			1
 		},
 		GLIDE = {
 			"滑翔",
@@ -300,6 +312,10 @@ local data = {
 		},
 		PATHFINDING = {
 			"寻路",
+			0
+		},
+		PHY_FROZEN = {
+			"物理冰冻",
 			0
 		},
 		PICK_UP_EGG = {
@@ -406,6 +422,10 @@ local data = {
 			"切换技能组",
 			1
 		},
+		TAKE = {
+			"携带",
+			1
+		},
 		TELEPORT = {
 			"传送",
 			0
@@ -416,6 +436,10 @@ local data = {
 		},
 		THORNS_HIT_IN_WATER = {
 			"荆棘受击-水中",
+			0
+		},
+		TRAIN_FOLLOW = {
+			"迷惑",
 			0
 		},
 		ULTIMATE = {
@@ -475,6 +499,10 @@ local data = {
 		BE_FORCE_CONTROL_ST = {
 			"",
 			1
+		},
+		BE_TAKE_ST = {
+			"",
+			0
 		},
 		BEGG_ST = {
 			"搬蛋状态",
@@ -680,6 +708,10 @@ local data = {
 			"",
 			0
 		},
+		GENDER_SWITCH_ST = {
+			"",
+			0
+		},
 		GLIDE_DISABLE_ST = {
 			"当前状态",
 			0
@@ -840,6 +872,10 @@ local data = {
 			"",
 			0
 		},
+		PHY_FROZEN_ST = {
+			"物理冰冻状态",
+			0
+		},
 		PLAY_ANIMATION_SCRIPT = {
 			"",
 			0
@@ -992,6 +1028,10 @@ local data = {
 			"",
 			0
 		},
+		TAKE_ST = {
+			"",
+			0
+		},
 		TE_PLOT_ST = {
 			"",
 			0
@@ -1000,9 +1040,17 @@ local data = {
 			"",
 			0
 		},
+		TIME_FROZEN_ST = {
+			"完全时停",
+			0
+		},
 		TMP_PET_TEAM_ST = {
 			"当前状态",
 			1
+		},
+		TRAIN_FOLLOW_ST = {
+			"",
+			0
 		},
 		TRIVIAL_ACTION_ST = {
 			"不重要动画",
@@ -1049,6 +1097,7 @@ local data = {
 		block = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST2",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -1083,6 +1132,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1096,6 +1146,9 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -1127,6 +1180,7 @@ local data = {
 		block = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST2",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -1161,6 +1215,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1174,6 +1229,9 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -1205,6 +1263,7 @@ local data = {
 		block = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST2",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -1239,6 +1298,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1252,6 +1312,9 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -1322,6 +1385,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1335,6 +1399,8 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_CALLPALS",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
@@ -1379,7 +1445,9 @@ local data = {
 			"FALLEN_AID_ST",
 			"FALLEN_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"SKILL_ST",
+			"TIME_FROZEN_ST",
 			"ULTIMATE_CAST_ST"
 		},
 		cancel = {
@@ -1411,12 +1479,14 @@ local data = {
 			"INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"SLEEP_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -1472,6 +1542,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1481,6 +1552,8 @@ local data = {
 			"STRUGGLE_ST",
 			"STUN_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_PLAYER_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -1541,6 +1614,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"NPCDUEL_STATE_1",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1551,6 +1625,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"WORLDRACING_STUN_ST"
@@ -1573,6 +1649,95 @@ local data = {
 		group = {
 			"SKILL_GLIDING_ST",
 			"SKILL_ST"
+		}
+	},
+	BE_TAKE = {
+		block = {
+			"ABILITY_FOLLOW_TARGET_ST",
+			"ABILITY_INDICATOR_AIM_ST",
+			"ABILITY_INDICATOR_AIM_WALK_ST",
+			"ABILITY_INDICATOR_SEL_POS_ST",
+			"ABILITY_ST",
+			"APPEAR_DASH_ST",
+			"ATTACK_ST",
+			"BE_TAKE_ST",
+			"BOSS_CAPTURE_ST",
+			"BREAK_ST",
+			"BURROW_ST",
+			"CATCH_MODE_ST",
+			"CHARM_ST",
+			"CLIMB_ACROSS_ST",
+			"CLIMB_ST",
+			"CLOUD_CONFINE_ST",
+			"COMBAT_ST",
+			"CONFUSE_ST",
+			"CROUCH_ST",
+			"CUTSCENE_ST",
+			"DEAD_ST",
+			"DIG_EGG_ST",
+			"DITTO_ENTER_ST",
+			"EGG_BE_CARRIED_ST",
+			"EGG_MAN_ST",
+			"EXPLORE_DELAY_CANCEL_SWITCH_ST",
+			"FAKE_DEAD_ST",
+			"FALL_ST",
+			"FALLEN_AID_ST",
+			"FALLEN_ST",
+			"FLY_CHARGING_ST",
+			"FLY_ST",
+			"FLYRIDE_ST",
+			"FORCE_DISPLACEMENT_ST",
+			"GAMEPLAY_PVP_ING",
+			"GLIDE_ST",
+			"HOME_INTERACT_ST",
+			"IN_BALL_ST",
+			"INTERACT_ST",
+			"KNOCK_BACK_ST",
+			"KNOCK_UP_END_ST",
+			"KNOCK_UP_ST",
+			"KNOCK_UP_START_LOOP_ST",
+			"LIFT_ST",
+			"MAGNESIS_READY_ST",
+			"MAGNESIS_ST",
+			"MULTI_INTERACT_ST",
+			"NEAR_DEAD_ST",
+			"PEEP_ST",
+			"PET_SPECIAL_VISION_ST",
+			"PLAY_ANIMATION_SCRIPT",
+			"PLAY_SLOT_MACHINE_ST",
+			"REVIVE_ST",
+			"RIDING_ST",
+			"SHAPE_SHIFT_ST",
+			"SINGLEBOSS_ST",
+			"SKILL_AIM_ST",
+			"SKILL_GLIDING_ST",
+			"SKILL_ST",
+			"SPECIAL_RIDE_BOSS_ST",
+			"STORY_WALK_ST",
+			"STRUGGLE_ST",
+			"SWIM_ST",
+			"SWITCH_ANIM_ST",
+			"TAKE_ROOT_IN_ST",
+			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
+			"ULTIMATE_CAST_ST"
+		},
+		cancel = {
+			"DASH_ST",
+			"FIRST_AID_ST",
+			"HIT_BACKSWING_ST",
+			"HIT_H_ST",
+			"HIT_L_ST",
+			"MOVE_STOP_ST",
+			"PATHFINDING_ST",
+			"REPAIR_GEAR_ST",
+			"ROGUE_ST",
+			"SOCIAL_ANIM_ST",
+			"SPRINT_ST",
+			"TE_PLOT_ST",
+			"TRIVIAL_ACTION_ST",
+			"TRIVIAL_UPPER_ACTION_ST"
 		}
 	},
 	BREAK = {
@@ -1598,7 +1763,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -1611,6 +1777,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CHARM_ST",
@@ -1642,6 +1809,7 @@ local data = {
 			"MAGNESIS_ST",
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SEGG_ST",
 			"SKILL_AIM_ST",
@@ -1658,6 +1826,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST",
@@ -1667,6 +1836,7 @@ local data = {
 	CARRY_END = {
 		block = {
 			"APPEAR_DASH_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -1705,6 +1875,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1718,6 +1889,9 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -1740,6 +1914,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -1777,6 +1952,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -1792,6 +1968,9 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -1831,7 +2010,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -1844,6 +2024,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -1884,6 +2065,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -1894,6 +2076,7 @@ local data = {
 			"ABILITY_FOLLOW_TARGET_ST",
 			"ATTACK_ST2",
 			"ATTACK_ST3",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -1918,6 +2101,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -1929,6 +2113,9 @@ local data = {
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -1965,6 +2152,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -1975,6 +2163,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
 			"SWITCH_ANIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -2003,6 +2193,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2012,13 +2203,15 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"ATTACK_ST2",
 			"ATTACK_ST3",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CLIMB_ACROSS_ST",
@@ -2046,6 +2239,7 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
@@ -2069,13 +2263,15 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -2087,6 +2283,7 @@ local data = {
 			"ATTACK_ST",
 			"ATTACK_ST2",
 			"ATTACK_ST3",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CLIMB_ACROSS_ST",
@@ -2117,6 +2314,7 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
@@ -2145,7 +2343,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -2158,6 +2357,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -2198,6 +2398,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -2249,6 +2450,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2260,6 +2462,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_PLAYER_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -2288,6 +2492,7 @@ local data = {
 		block = {
 			"ABILITY_FOLLOW_TARGET_ST",
 			"APPEAR_DASH_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -2325,6 +2530,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2339,6 +2545,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -2400,6 +2609,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2415,6 +2625,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -2514,6 +2726,7 @@ local data = {
 			"ABILITY_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -2561,6 +2774,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PATHFINDING_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"RIDING_ST",
 			"SEGG_ST",
@@ -2579,7 +2793,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST",
@@ -2592,6 +2808,7 @@ local data = {
 			"ABILITY_INDICATOR_AIM_ST",
 			"ABILITY_INDICATOR_AIM_WALK_ST",
 			"ABILITY_INDICATOR_SEL_POS_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_RECOVER_ST",
@@ -2646,6 +2863,7 @@ local data = {
 			"PATHFINDING_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REBOUND_DASH_ST",
@@ -2662,7 +2880,10 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -2687,6 +2908,7 @@ local data = {
 	DROP_EGG = {
 		block = {
 			"APPEAR_DASH_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -2725,6 +2947,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2738,6 +2961,9 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -2760,6 +2986,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -2768,7 +2995,6 @@ local data = {
 			"CLIMB_ACROSS_ST",
 			"CLIMB_ST",
 			"CLOUD_CONFINE_ST",
-			"COMBAT_ST",
 			"CONFUSE_ST",
 			"CONTROLLING_PET_ST",
 			"CROUCH_ST",
@@ -2803,6 +3029,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -2822,6 +3049,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -2850,6 +3079,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"BE_FORCE_CONTROL_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -2914,6 +3144,7 @@ local data = {
 			"PATHFINDING_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -2940,8 +3171,11 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"THORNS_HIT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"TUTORIAL_CALLPALS",
@@ -2966,6 +3200,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"BE_FORCE_CONTROL_ST",
+			"BE_TAKE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
 			"CATCH_TUTORIAL_2",
@@ -3013,6 +3248,7 @@ local data = {
 			"PATHFINDING_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REBOUND_DASH_ST",
@@ -3037,8 +3273,10 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"TMP_PET_TEAM_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -3090,6 +3328,7 @@ local data = {
 		},
 		cancel = {
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BURROW_ST",
 			"CHARM_ST",
 			"CLIMB_ACROSS_ST",
@@ -3121,6 +3360,7 @@ local data = {
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SKILL_MOTION_ST",
@@ -3133,7 +3373,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"WORLDRACING_STUN_ST"
@@ -3191,6 +3433,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REPORTER_ST",
@@ -3210,6 +3453,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"TUTORIAL_CALLPALS",
 			"ULTIMATE_CAST_ST",
@@ -3257,13 +3502,11 @@ local data = {
 			"ATTACK_ST",
 			"DASH_ST",
 			"DIG_EGG_ST",
-			"EXPLORE_DELAY_CANCEL_SWITCH_ST",
 			"FIRST_AID_ST",
 			"HIT_BACKSWING_ST",
 			"HIT_ST",
 			"HUG_ENT_ST",
 			"PATHFINDING_ST",
-			"PET_SPECIAL_VISION_ST",
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SKILL_MOTION_ST",
@@ -3288,6 +3531,7 @@ local data = {
 			"ABILITY_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -3335,6 +3579,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PATHFINDING_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"RIDING_ST",
 			"SEGG_ST",
@@ -3352,7 +3597,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST",
@@ -3367,6 +3614,7 @@ local data = {
 			"ABILITY_INDICATOR_SEL_POS_ST",
 			"APPEAR_DASH_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BURROW_ST",
@@ -3413,6 +3661,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3428,8 +3677,10 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -3452,6 +3703,7 @@ local data = {
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
 			"BE_FORCE_CONTROL_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_RECOVER_ST",
@@ -3539,6 +3791,7 @@ local data = {
 			"PATHFINDING_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -3572,9 +3825,11 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"THORNS_HIT_ST",
 			"TMP_PET_TEAM_ST",
+			"TRAIN_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"TUTORIAL_BATTLE_ST",
@@ -3598,6 +3853,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -3647,6 +3903,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3665,8 +3922,10 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -3717,6 +3976,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3731,11 +3991,13 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
+			"BE_TAKE_ST",
 			"BURROW_ST",
 			"CLIMB_ACROSS_ST",
 			"CLIMB_ST",
@@ -3761,6 +4023,7 @@ local data = {
 			"SPRINT_ST",
 			"SURF_ST",
 			"SWIM_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		}
@@ -3806,6 +4069,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3813,6 +4077,8 @@ local data = {
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -3863,6 +4129,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3870,6 +4137,8 @@ local data = {
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -3924,6 +4193,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -3934,6 +4204,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STORY_WALK_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -3977,12 +4249,15 @@ local data = {
 			"FORCE_CONTROL_ST",
 			"FROZEN_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"RIDING_ST",
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4032,6 +4307,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4045,6 +4321,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -4105,6 +4383,7 @@ local data = {
 			"SOCIAL_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		}
@@ -4117,6 +4396,7 @@ local data = {
 			"ABILITY_INDICATOR_SEL_POS_ST",
 			"ABILITY_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_RECOVER_ST",
@@ -4169,6 +4449,7 @@ local data = {
 			"PATHFINDING_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REBOUND_DASH_ST",
@@ -4186,7 +4467,10 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -4236,6 +4520,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4249,6 +4534,8 @@ local data = {
 			"STORY_WALK_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4303,6 +4590,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4315,6 +4603,8 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4342,6 +4632,13 @@ local data = {
 			"ATTACK_ST3",
 			"SKILL_GLIDING_ST",
 			"SKILL_ST"
+		}
+	},
+	FOLLOW_HIDE_MODEL = {
+		block = {},
+		cancel = {
+			"BE_TAKE_ST",
+			"TAKE_ST"
 		}
 	},
 	FORCE_DISPLACEMENT = {
@@ -4373,7 +4670,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -4444,7 +4742,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"AUTO_CAST_ST",
@@ -4462,6 +4761,7 @@ local data = {
 	},
 	FROZEN = {
 		block = {
+			"BREAK_ST",
 			"BURROW_ST",
 			"CLOUD_CONFINE_ST",
 			"CLOUD_ST",
@@ -4482,7 +4782,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -4495,6 +4796,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -4518,6 +4820,7 @@ local data = {
 			"MAGNESIS_ST",
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SEGG_ST",
 			"SKILL_AIM_ST",
@@ -4532,6 +4835,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -4559,6 +4863,109 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST"
+		}
+	},
+	GENDER_SWITCH = {
+		block = {
+			"ABILITY_ST",
+			"APPEAR_DASH_ST",
+			"ATTACK_ST",
+			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
+			"BEGG_ST",
+			"BOSS_CAPTURE_ST",
+			"BREAK_ST",
+			"BURROW_ST",
+			"CATCH_MODE_ST",
+			"CHAIN_ATTACK_ST",
+			"CHARM_ST",
+			"CLIMB_ACROSS_ST",
+			"CLIMB_ST",
+			"CLOUD_CONFINE_ST",
+			"COMBAT_ST",
+			"CONDUCT_HIT_ST",
+			"CONFUSE_ST",
+			"CONTROL_EGG_ST",
+			"CROUCH_ST",
+			"CUTSCENE_ST",
+			"DASH_ST",
+			"DEAD_ST",
+			"DIG_EGG_ST",
+			"DITTO_ENTER_ST",
+			"DUNGEON_MATCHING_ST",
+			"EGG_BE_CARRIED_ST",
+			"EXPLORE_DELAY_CANCEL_SWITCH_ST",
+			"FAKE_DEAD_ST",
+			"FALL_ST",
+			"FALLEN_AID_ST",
+			"FALLEN_ST",
+			"FIRST_AID_ST",
+			"FLY_CHARGING_ST",
+			"FLY_ST",
+			"FLYRIDE_ST",
+			"FORCE_DISPLACEMENT_NOT_BLOCK_INPUT_ST",
+			"FORCE_DISPLACEMENT_ST",
+			"FROZEN_ST",
+			"GAMEPLAY_PVP_ING",
+			"GAMEPLAY_PVP_PRE",
+			"GLIDE_ST",
+			"HIT_BACKSWING_ST",
+			"HIT_H_ST",
+			"HIT_L_ST",
+			"HIT_ST",
+			"IN_BALL_ST",
+			"KNOCK_BACK_ST",
+			"KNOCK_UP_END_ST",
+			"KNOCK_UP_ST",
+			"KNOCK_UP_START_LOOP_ST",
+			"LIFT_ST",
+			"MAGNESIS_READY_ST",
+			"MAGNESIS_ST",
+			"MIMICRY_ST",
+			"MULTI_INTERACT_ST",
+			"MULTIPLE_BATTLE_ST",
+			"NEAR_DEAD_ST",
+			"PALSY_ST",
+			"PEEP_ST",
+			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
+			"PLAY_ANIMATION_SCRIPT",
+			"PLAY_SLOT_MACHINE_ST",
+			"PVP_ST",
+			"RIDING_ST",
+			"ROGUE_ST",
+			"SEGG_ST",
+			"SILENT_ST",
+			"SINGLEBOSS_ST",
+			"SKILL_AIM_ST",
+			"SKILL_GLIDING_ST",
+			"SKILL_MOTION_ST",
+			"SKILL_ST",
+			"SLEEP_ST",
+			"SPECIAL_RIDE_BOSS_ST",
+			"SPEED_BURST_ST",
+			"SPRINT_ST",
+			"STRUGGLE_ST",
+			"STUN_ST",
+			"SURF_ST",
+			"SWIM_ST",
+			"TAKE_ROOT_IN_ST",
+			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TE_PLOT_ST",
+			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
+			"ULTIMATE_CAST_ST",
+			"WORLDRACING_STUN_ST"
+		},
+		cancel = {
+			"FLUTE_MATCHING_ST",
+			"HORN_MATCHING_ST",
+			"HUG_ENT_ST",
+			"INTERACT_ST",
+			"SOCIAL_ANIM_ST",
+			"TRIVIAL_ACTION_ST",
+			"TRIVIAL_UPPER_ACTION_ST"
 		}
 	},
 	GLIDE = {
@@ -4590,6 +4997,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -4601,6 +5009,8 @@ local data = {
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4642,6 +5052,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4649,6 +5060,7 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4681,6 +5093,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -4689,7 +5102,6 @@ local data = {
 			"CLIMB_ACROSS_ST",
 			"CLIMB_ST",
 			"CLOUD_CONFINE_ST",
-			"COMBAT_ST",
 			"CONDUCT_HIT_ST",
 			"CONFUSE_ST",
 			"CONTROLLING_PET_ST",
@@ -4728,6 +5140,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4747,7 +5160,9 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"THORNS_HIT_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -4816,6 +5231,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4823,6 +5239,7 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -4877,6 +5294,7 @@ local data = {
 			"MAGNESIS_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4890,15 +5308,19 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"FIRST_AID_ST",
 			"HUG_ENT_ST",
 			"LIFT_ST",
 			"PATHFINDING_ST",
-			"SOCIAL_ANIM_ST"
+			"SOCIAL_ANIM_ST",
+			"TAKE_ST"
 		},
 		group = {
 			"ABILITY_INDICATOR_AIM_ST",
@@ -4938,6 +5360,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -4946,6 +5369,8 @@ local data = {
 			"STRUGGLE_ST",
 			"STUN_ST",
 			"SWITCH_ANIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5008,6 +5433,7 @@ local data = {
 			"MAGNESIS_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5021,6 +5447,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5071,6 +5499,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5080,10 +5509,13 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"SWITCH_ANIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BURROW_ST",
 			"CLIMB_ACROSS_ST",
 			"CLIMB_ST",
@@ -5100,6 +5532,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		},
@@ -5148,6 +5581,7 @@ local data = {
 			"MAGNESIS_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5163,6 +5597,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5217,6 +5653,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5226,6 +5663,8 @@ local data = {
 			"STRUGGLE_ST",
 			"STUN_ST",
 			"SWITCH_ANIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5304,6 +5743,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5317,6 +5757,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5380,7 +5822,8 @@ local data = {
 			"STRUGGLE_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -5393,6 +5836,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CROUCH_ST",
@@ -5410,6 +5854,7 @@ local data = {
 			"MAGNESIS_ST",
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SKILL_GLIDING_ST",
@@ -5417,6 +5862,7 @@ local data = {
 			"SOCIAL_ANIM_ST",
 			"SPRINT_ST",
 			"STATICSPAWN_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -5456,7 +5902,8 @@ local data = {
 			"STRUGGLE_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -5469,6 +5916,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CROUCH_ST",
@@ -5485,6 +5933,7 @@ local data = {
 			"MAGNESIS_ST",
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SKILL_GLIDING_ST",
@@ -5492,6 +5941,7 @@ local data = {
 			"SOCIAL_ANIM_ST",
 			"SPRINT_ST",
 			"STATICSPAWN_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -5523,6 +5973,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5532,7 +5983,8 @@ local data = {
 			"STRUGGLE_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -5607,7 +6059,8 @@ local data = {
 			"STRUGGLE_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -5618,6 +6071,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CROUCH_ST",
@@ -5638,6 +6092,7 @@ local data = {
 			"MAGNESIS_ST",
 			"MOVE_STOP_ST",
 			"PATHFINDING_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SKILL_AIM_ST",
 			"SKILL_GLIDING_ST",
@@ -5647,6 +6102,7 @@ local data = {
 			"SPRINT_ST",
 			"STATICSPAWN_ST",
 			"SURF_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -5663,6 +6119,7 @@ local data = {
 			"ATTACK_ST",
 			"ATTACK_ST2",
 			"ATTACK_ST3",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -5702,6 +6159,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5718,6 +6176,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -5754,6 +6215,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5789,14 +6251,17 @@ local data = {
 			"MULTIPLE_BATTLE_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"TMP_PET_TEAM_ST"
 		},
 		cancel = {
+			"BE_TAKE_ST",
 			"HIT_BACKSWING_ST",
 			"HUG_ENT_ST",
-			"SOCIAL_ANIM_ST"
+			"SOCIAL_ANIM_ST",
+			"TAKE_ST"
 		}
 	},
 	MOVE = {
@@ -5827,6 +6292,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -5835,6 +6301,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5880,6 +6348,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REPAIR_GEAR_ST",
@@ -5887,6 +6356,7 @@ local data = {
 			"SLEEP_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -5923,9 +6393,13 @@ local data = {
 	},
 	PALSY = {
 		block = {
-			"CLOUD_ST"
+			"CLOUD_ST",
+			"TRAIN_FOLLOW_ST"
 		},
-		cancel = {}
+		cancel = {
+			"BE_TAKE_ST",
+			"TAKE_ST"
+		}
 	},
 	PATHFINDING = {
 		block = {
@@ -5966,6 +6440,7 @@ local data = {
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"SKILL_AIM_ST",
@@ -5976,6 +6451,8 @@ local data = {
 			"STRUGGLE_ST",
 			"STUN_ST",
 			"SWIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -5988,6 +6465,89 @@ local data = {
 			"SOCIAL_ANIM_ST"
 		}
 	},
+	PHY_FROZEN = {
+		block = {
+			"BREAK_ST",
+			"BURROW_ST",
+			"CLOUD_CONFINE_ST",
+			"CLOUD_ST",
+			"CUTSCENE_ST",
+			"DEAD_ST",
+			"DITTO_ENTER_ST",
+			"EGG_BE_CARRIED_ST",
+			"FAKE_DEAD_ST",
+			"FALLEN_ST",
+			"FROZEN_ST",
+			"GAMEPLAY_PVP_PRE",
+			"HOME_INTERACT_ST",
+			"INTERACT_ST",
+			"MULTI_INTERACT_ST",
+			"NEAR_DEAD_ST",
+			"PEEP_ST",
+			"PET_SPECIAL_VISION_ST",
+			"PLAY_ANIMATION_SCRIPT",
+			"PLAY_SLOT_MACHINE_ST",
+			"REVIVE_ST",
+			"STRUGGLE_ST",
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
+		},
+		cancel = {
+			"ABILITY_FOLLOW_TARGET_ST",
+			"ABILITY_INDICATOR_AIM_ST",
+			"ABILITY_INDICATOR_AIM_WALK_ST",
+			"ABILITY_INDICATOR_SEL_POS_ST",
+			"ABILITY_ST",
+			"APPEAR_DASH_ST",
+			"ATTACK_ST",
+			"ATTACK_ST2",
+			"ATTACK_ST3",
+			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
+			"BEGG_ST",
+			"BOSS_CAPTURE_ST",
+			"CATCH_MODE_ST",
+			"CLIMB_ACROSS_ST",
+			"CLIMB_ST",
+			"CROUCH_ST",
+			"DASH_ST",
+			"DIG_EGG_ST",
+			"FALL_ST",
+			"FALLEN_AID_ST",
+			"FIRST_AID_ST",
+			"FLY_CHARGING_ST",
+			"FLY_ST",
+			"GLIDE_ST",
+			"HIT_BACKSWING_ST",
+			"HIT_ST",
+			"HOOK_SPRINT_ST",
+			"HUG_ENT_ST",
+			"LIFT_ST",
+			"MAGNESIS_READY_ST",
+			"MAGNESIS_ST",
+			"MOVE_STOP_ST",
+			"PATHFINDING_ST",
+			"REPAIR_GEAR_ST",
+			"RIDING_ST",
+			"SEGG_ST",
+			"SKILL_AIM_ST",
+			"SKILL_GLIDING_ST",
+			"SKILL_MOTION_ST",
+			"SKILL_ST",
+			"SOCIAL_ANIM_ST",
+			"SPECIAL_DEFENSE_ST",
+			"SPECIAL_RIDE_BOSS_ST",
+			"SPEED_BURST_ST",
+			"SPRINT_ST",
+			"SURF_ST",
+			"TAKE_ROOT_IN_ST",
+			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRIVIAL_ACTION_ST",
+			"TRIVIAL_UPPER_ACTION_ST",
+			"ULTIMATE_CAST_ST"
+		}
+	},
 	PICK_UP_EGG = {
 		block = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -5997,6 +6557,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -6034,6 +6595,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6048,6 +6610,9 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6080,13 +6645,16 @@ local data = {
 			"FALLEN_ST",
 			"FROZEN_ST",
 			"HUG_ENT_ST",
-			"NEAR_DEAD_ST"
+			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST"
 		},
 		cancel = {
+			"BE_TAKE_ST",
 			"HIT_ST",
 			"LIFT_ST",
 			"REPAIR_GEAR_ST",
-			"SANDBOX_SPECIAL_ST"
+			"SANDBOX_SPECIAL_ST",
+			"TAKE_ST"
 		}
 	},
 	PUSH = {
@@ -6100,6 +6668,7 @@ local data = {
 			"ATTACK_ST",
 			"ATTACK_ST2",
 			"ATTACK_ST3",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -6142,6 +6711,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6158,6 +6728,9 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6203,6 +6776,7 @@ local data = {
 			"MULTIPLE_BATTLE_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"SEGG_ST",
@@ -6212,6 +6786,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
 			"SURF_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"TUTORIAL_CALLPALS",
 			"WORLDRACING_STUN_ST"
@@ -6277,6 +6853,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -6314,6 +6891,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REBOUND_DASH_ST",
@@ -6334,6 +6912,8 @@ local data = {
 			"SWITCH_ANIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6361,6 +6941,7 @@ local data = {
 			"PEEP_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
+			"TIME_FROZEN_ST",
 			"TUTORIAL_BATTLE_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"TUTORIAL_CALLPALS",
@@ -6393,7 +6974,8 @@ local data = {
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
-			"STRUGGLE_ST"
+			"STRUGGLE_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -6403,6 +6985,7 @@ local data = {
 			"ABILITY_ST",
 			"APPEAR_DASH_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CROUCH_ST",
 			"DIG_EGG_ST",
@@ -6415,6 +6998,7 @@ local data = {
 			"SKILL_AIM_ST",
 			"SKILL_ST",
 			"SOCIAL_ANIM_ST",
+			"TAKE_ST",
 			"ULTIMATE_CAST_ST"
 		}
 	},
@@ -6456,6 +7040,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6469,6 +7054,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6503,6 +7090,7 @@ local data = {
 		block = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST2",
+			"BE_TAKE_ST",
 			"BREAK_ST",
 			"CATCH_MODE_ST",
 			"CATCH_TUTORIAL_2",
@@ -6535,6 +7123,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6547,6 +7136,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6596,7 +7187,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -6609,6 +7201,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -6645,6 +7238,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -6660,6 +7254,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -6706,9 +7301,11 @@ local data = {
 			"MIMICRY_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
+			"RIDING_ST",
 			"SEGG_ST",
 			"SKILL_AIM_ST",
 			"SKILL_GLIDING_ST",
@@ -6716,6 +7313,7 @@ local data = {
 			"SKILL_ST",
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
+			"SPECIAL_VEHICLE_RIDE_ST",
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"STRUGGLE_ST",
@@ -6724,6 +7322,8 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6743,6 +7343,7 @@ local data = {
 			"APPEAR_DASH_ST",
 			"ATTACK_ST",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
@@ -6789,6 +7390,7 @@ local data = {
 			"MIMICRY_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6806,6 +7408,8 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
 		},
@@ -6837,6 +7441,7 @@ local data = {
 			"NPCDUEL_STATE_1",
 			"PAINT_AREA_CAM_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REPAIR_GEAR_ST",
 			"RIDING_ST",
@@ -6867,6 +7472,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -6884,6 +7490,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BURROW_ST",
 			"CATCH_MODE_ST",
@@ -6916,6 +7523,7 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		}
@@ -6940,6 +7548,7 @@ local data = {
 			"HOME_INTERACT_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -6951,6 +7560,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STORY_WALK_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -6991,6 +7602,7 @@ local data = {
 			"KNOCK_UP_START_LOOP_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REPAIR_GEAR_ST",
@@ -6998,6 +7610,7 @@ local data = {
 			"SLEEP_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -7076,6 +7689,7 @@ local data = {
 			"GAMEPLAY_PVP_ING",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"PVP_ST",
@@ -7083,6 +7697,8 @@ local data = {
 			"SLEEP_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -7114,6 +7730,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"NPCDUEL_STATE_1",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"RIDING_ST",
@@ -7121,6 +7738,8 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STORY_WALK_ST",
 			"STUN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_BATTLE_ST_2",
 			"WORLDRACING_STUN_ST"
 		},
@@ -7152,7 +7771,8 @@ local data = {
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"STRUGGLE_ST",
-			"SWIM_ST"
+			"SWIM_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -7165,6 +7785,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -7202,6 +7823,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -7242,6 +7864,7 @@ local data = {
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"STUN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -7262,6 +7885,7 @@ local data = {
 			"LIFT_ST",
 			"MAGNESIS_READY_ST",
 			"MAGNESIS_ST",
+			"PHY_FROZEN_ST",
 			"REPAIR_GEAR_ST",
 			"SEGG_ST",
 			"SKILL_GLIDING_ST",
@@ -7313,6 +7937,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -7322,6 +7947,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"SWITCH_ANIM_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"WORLDRACING_STUN_ST"
 		},
 		cancel = {
@@ -7357,14 +7984,18 @@ local data = {
 			"MULTIPLE_BATTLE_ST",
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
+			"TIME_FROZEN_ST",
 			"TMP_PET_TEAM_ST",
 			"TUTORIAL_BATTLE_ST_2"
 		},
 		cancel = {
+			"BE_TAKE_ST",
 			"HIT_BACKSWING_ST",
-			"HUG_ENT_ST"
+			"HUG_ENT_ST",
+			"TAKE_ST"
 		}
 	},
 	SWITCH_SKILL_GROUP = {
@@ -7373,6 +8004,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"BE_FORCE_CONTROL_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"BREAK_ST",
 			"BURROW_ST",
@@ -7423,6 +8055,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -7441,9 +8074,12 @@ local data = {
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TE_PLOT_ST",
 			"THORNS_HIT_ST",
+			"TIME_FROZEN_ST",
 			"TMP_PET_TEAM_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_CALLPALS",
 			"TUTORIAL_NOBATTLE",
 			"WORLDRACING_STUN_ST"
@@ -7455,6 +8091,101 @@ local data = {
 			"HIT_BACKSWING_ST",
 			"SOCIAL_ANIM_ST",
 			"SPRINT_ST",
+			"TRIVIAL_ACTION_ST",
+			"TRIVIAL_UPPER_ACTION_ST"
+		}
+	},
+	TAKE = {
+		block = {
+			"ABILITY_FOLLOW_TARGET_ST",
+			"ABILITY_INDICATOR_AIM_ST",
+			"ABILITY_INDICATOR_AIM_WALK_ST",
+			"ABILITY_INDICATOR_SEL_POS_ST",
+			"ABILITY_ST",
+			"APPEAR_DASH_ST",
+			"ATTACK_ST",
+			"BE_TAKE_ST",
+			"BOSS_CAPTURE_ST",
+			"BREAK_ST",
+			"BURROW_ST",
+			"CATCH_MODE_ST",
+			"CHARM_ST",
+			"CLIMB_ACROSS_ST",
+			"CLIMB_ST",
+			"CLOUD_CONFINE_ST",
+			"COMBAT_ST",
+			"CONFUSE_ST",
+			"CROUCH_ST",
+			"CUTSCENE_ST",
+			"DEAD_ST",
+			"DIG_EGG_ST",
+			"DITTO_ENTER_ST",
+			"EGG_BE_CARRIED_ST",
+			"EGG_MAN_ST",
+			"EXPLORE_DELAY_CANCEL_SWITCH_ST",
+			"FAKE_DEAD_ST",
+			"FALL_ST",
+			"FALLEN_AID_ST",
+			"FALLEN_ST",
+			"FLY_CHARGING_ST",
+			"FLY_ST",
+			"FLYRIDE_ST",
+			"FORCE_DISPLACEMENT_ST",
+			"FROZEN_ST",
+			"GAMEPLAY_PVP_ING",
+			"GLIDE_ST",
+			"HIT_ST",
+			"HOME_INTERACT_ST",
+			"IN_BALL_ST",
+			"INTERACT_ST",
+			"KNOCK_BACK_ST",
+			"KNOCK_UP_END_ST",
+			"KNOCK_UP_ST",
+			"KNOCK_UP_START_LOOP_ST",
+			"LIFT_ST",
+			"MAGNESIS_READY_ST",
+			"MAGNESIS_ST",
+			"MULTI_INTERACT_ST",
+			"NEAR_DEAD_ST",
+			"PEEP_ST",
+			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
+			"PLAY_ANIMATION_SCRIPT",
+			"PLAY_SLOT_MACHINE_ST",
+			"REVIVE_ST",
+			"RIDING_ST",
+			"SHAPE_SHIFT_ST",
+			"SINGLEBOSS_ST",
+			"SKILL_AIM_ST",
+			"SKILL_GLIDING_ST",
+			"SKILL_ST",
+			"SLEEP_ST",
+			"SPECIAL_RIDE_BOSS_ST",
+			"STORY_WALK_ST",
+			"STRUGGLE_ST",
+			"STUN_ST",
+			"SWIM_ST",
+			"SWITCH_ANIM_ST",
+			"TAKE_ROOT_IN_ST",
+			"TAKE_ROOT_ST",
+			"TAKE_ST",
+			"TRAIN_FOLLOW_ST",
+			"ULTIMATE_CAST_ST",
+			"WORLDRACING_STUN_ST"
+		},
+		cancel = {
+			"DASH_ST",
+			"FIRST_AID_ST",
+			"HIT_BACKSWING_ST",
+			"HIT_H_ST",
+			"HIT_L_ST",
+			"MOVE_STOP_ST",
+			"PATHFINDING_ST",
+			"REPAIR_GEAR_ST",
+			"ROGUE_ST",
+			"SOCIAL_ANIM_ST",
+			"SPRINT_ST",
+			"TE_PLOT_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		}
@@ -7473,7 +8204,6 @@ local data = {
 			"FALLEN_ST",
 			"GAMEPLAY_PVP_ING",
 			"GAMEPLAY_PVP_PRE",
-			"HOME_INTERACT_ST",
 			"INTERACT_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
@@ -7552,6 +8282,7 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -7561,6 +8292,7 @@ local data = {
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST",
 			"ULTIMATE_CAST_ST"
 		},
 		cancel = {
@@ -7569,6 +8301,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CLIMB_ACROSS_ST",
@@ -7600,6 +8333,7 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST"
 		}
@@ -7622,13 +8356,15 @@ local data = {
 			"METAVERSE_ST",
 			"MULTI_INTERACT_ST",
 			"NEAR_DEAD_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
 			"SPECIAL_RIDE_BOSS_ST",
 			"STRUGGLE_ST",
 			"TAKE_ROOT_IN_ST",
-			"TAKE_ROOT_ST"
+			"TAKE_ROOT_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -7641,6 +8377,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
 			"CLIMB_ACROSS_ST",
@@ -7673,6 +8410,105 @@ local data = {
 			"SPEED_BURST_ST",
 			"SPRINT_ST",
 			"SURF_ST",
+			"TAKE_ST",
+			"TRIVIAL_ACTION_ST",
+			"TRIVIAL_UPPER_ACTION_ST",
+			"ULTIMATE_CAST_ST"
+		}
+	},
+	TRAIN_FOLLOW = {
+		block = {
+			"BREAK_ST",
+			"BURROW_ST",
+			"CHARM_ST",
+			"CLOUD_CONFINE_ST",
+			"CLOUD_ST",
+			"CONDUCT_HIT_ST",
+			"CONFUSE_ST",
+			"CUTSCENE_ST",
+			"DEAD_ST",
+			"DITTO_ENTER_ST",
+			"EGG_BE_CARRIED_ST",
+			"FAKE_DEAD_ST",
+			"FALLEN_ST",
+			"FORCE_DISPLACEMENT_NOT_BLOCK_INPUT_ST",
+			"FORCE_DISPLACEMENT_ST",
+			"FROZEN_ST",
+			"GAMEPLAY_PVP_PRE",
+			"HIT_BACKSWING_ST",
+			"HIT_H_ST",
+			"HIT_L_ST",
+			"HIT_ST",
+			"HOME_INTERACT_ST",
+			"INTERACT_ST",
+			"KNOCK_BACK_ST",
+			"KNOCK_UP_END_ST",
+			"KNOCK_UP_ST",
+			"KNOCK_UP_START_LOOP_ST",
+			"MULTI_INTERACT_ST",
+			"NEAR_DEAD_ST",
+			"PALSY_ST",
+			"PEEP_ST",
+			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
+			"PLAY_ANIMATION_SCRIPT",
+			"PLAY_SLOT_MACHINE_ST",
+			"REVIVE_ST",
+			"SILENT_ST",
+			"SLEEP_ST",
+			"STRUGGLE_ST",
+			"STUN_ST",
+			"SWIM_ST",
+			"THORNS_HIT_ST",
+			"WORLDRACING_STUN_ST"
+		},
+		cancel = {
+			"ABILITY_FOLLOW_TARGET_ST",
+			"ABILITY_INDICATOR_AIM_ST",
+			"ABILITY_INDICATOR_AIM_WALK_ST",
+			"ABILITY_INDICATOR_SEL_POS_ST",
+			"ABILITY_ST",
+			"APPEAR_DASH_ST",
+			"ATTACK_ST",
+			"ATTACK_ST2",
+			"ATTACK_ST3",
+			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
+			"BEGG_ST",
+			"BOSS_CAPTURE_ST",
+			"CATCH_MODE_ST",
+			"CLIMB_ACROSS_ST",
+			"CLIMB_ST",
+			"CROUCH_ST",
+			"DASH_ST",
+			"DIG_EGG_ST",
+			"FALL_ST",
+			"FALLEN_AID_ST",
+			"FIRST_AID_ST",
+			"FLY_CHARGING_ST",
+			"FLY_ST",
+			"GLIDE_ST",
+			"HOOK_SPRINT_ST",
+			"HUG_ENT_ST",
+			"LIFT_ST",
+			"MAGNESIS_READY_ST",
+			"MAGNESIS_ST",
+			"MOVE_STOP_ST",
+			"PATHFINDING_ST",
+			"REPAIR_GEAR_ST",
+			"SEGG_ST",
+			"SKILL_AIM_ST",
+			"SKILL_GLIDING_ST",
+			"SKILL_ST",
+			"SOCIAL_ANIM_ST",
+			"SPECIAL_DEFENSE_ST",
+			"SPECIAL_RIDE_BOSS_ST",
+			"SPEED_BURST_ST",
+			"SPRINT_ST",
+			"SURF_ST",
+			"TAKE_ROOT_IN_ST",
+			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"
@@ -7718,6 +8554,7 @@ local data = {
 			"NEAR_DEAD_ST",
 			"PEEP_ST",
 			"PET_SPECIAL_VISION_ST",
+			"PHY_FROZEN_ST",
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
@@ -7731,6 +8568,8 @@ local data = {
 			"STUN_ST",
 			"SWIM_ST",
 			"TAKE_ROOT_IN_ST",
+			"TIME_FROZEN_ST",
+			"TRAIN_FOLLOW_ST",
 			"TUTORIAL_NOBATTLE",
 			"ULTIMATE_CAST_ST",
 			"WORLDRACING_STUN_ST"
@@ -7785,7 +8624,8 @@ local data = {
 			"PLAY_ANIMATION_SCRIPT",
 			"PLAY_SLOT_MACHINE_ST",
 			"REVIVE_ST",
-			"STRUGGLE_ST"
+			"STRUGGLE_ST",
+			"TRAIN_FOLLOW_ST"
 		},
 		cancel = {
 			"ABILITY_FOLLOW_TARGET_ST",
@@ -7798,6 +8638,7 @@ local data = {
 			"ATTACK_ST2",
 			"ATTACK_ST3",
 			"AUTO_CAST_ST",
+			"BE_TAKE_ST",
 			"BEGG_ST",
 			"BOSS_CAPTURE_ST",
 			"CATCH_MODE_ST",
@@ -7835,6 +8676,7 @@ local data = {
 			"SURF_ST",
 			"TAKE_ROOT_IN_ST",
 			"TAKE_ROOT_ST",
+			"TAKE_ST",
 			"TRIVIAL_ACTION_ST",
 			"TRIVIAL_UPPER_ACTION_ST",
 			"ULTIMATE_CAST_ST"

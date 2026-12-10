@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Map\\MapCtrl.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local MessageName = require("Const.MessageName")
@@ -16,7 +16,7 @@ local MapMarkResourceData = require("Data.map_mark_resource_data")
 local LevelRewardLinkedData = require("Data.level_reward_linked_data")
 local Const = require("Common.Const.Const")
 local MapUtils = require("Guis.Utils.MapUtils")
-local LeylineFlowerConst = require("Const.LeylineFlowerConst")
+local LeylineFlowerConst = require("Common.Const.LeylineFlowerConst")
 local GrabEggMapMarkUtils = require("GameApp.GrabEgg.GrabEggMapMarkUtils")
 local GrabEggPvpNestMark = require("GameApp.GrabEgg.GrabEggPvpNestMark")
 local AddressDataConst = require("Const.AddressDataConst")
@@ -24,10 +24,8 @@ local ClientConst = require("Const.ClientConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local DungeonRewardDisplayUtils = require("Utils.DungeonRewardDisplayUtils")
 local ClientActivityUtils = require("Utils.ClientActivityUtils")
-local MapLevelConfigLoadData = require("Data.map_level_config_load_data")
 local UIConst = require("Const.UIConst")
 local KeyBindingPro = CS.FunPlus.WorldX.GUIS.Panels.Utils.KeyBindingPro
-local HotKeyContent = CS.FunPlus.WorldX.GUIS.Panels.HotKeyContent
 local mapFogManager = CS.FunPlus.WorldX.GameApp.UIMap.MapFogManager
 local HotkeyConst = require("Const.HotkeyConst")
 local UIObjectPool = require("Utils.UIObjectPool")
@@ -50,10 +48,8 @@ local json = require("json")
 local AbilityParamData = require("Data.ability_param_data")
 local TeleportMarkEventData = require("Data.teleport_mark_event_data")
 local ClientTextUtils = require("Utils.ClientTextUtils")
-local MapLevelConfigData = require("Data.map_level_config_data")
 local MapBlockConfigData = require("Data.map_block_config_data")
 local MapSmallAreaIdToIndex = require("Data.map_small_area_id_to_index")
-local SceneLeylineTreeAreaData = require("Data.scene_leylineTree_area_data")
 local QuestUtils = require("GameApp.Quest.QuestUtils")
 local ItemUtils = require("Common.Utils.ItemUtils")
 local ItemData = require("Data.item_data")
@@ -64,18 +60,21 @@ local GmToolUtils = require("Utils.GmToolUtils")
 local HomeCampData = require("Data.home_camp_data")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local Utils = require("Common.Utils.Utils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local TeamUtils = require("Utils.TeamUtils")
 local NoticeDef = require("Common.NoticeDef")
 local MapHelper = require("GameApp.Map.MapHelper")
 local CustomMapMarkHelper = require("GameApp.Map.CustomMapMarkHelper")
 local PuppetData = require("Data.puppet_data")
 local Time = require("Core.Common.Time")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local ActivityConst = require("Common.Const.ActivityConst")
 local ActivityUtils = require("Common.Utils.ActivityUtils")
 local SocialPartyData = require("Data.social_party_data")
 local TimeUtils = require("Common.Utils.TimeUtils")
+local LevelData = require("Data.level_data")
+local LevelDataMap = require("Data.level_data_mapping")
+local CustomTriggerData = require("Data.custom_trigger_data")
 
 require("Guis.Panels.Map.Partials.MapCtrlPartial1")(MapCtrl)
 require("Guis.Panels.Map.Partials.MapCtrlPartialInputLockFallback")(MapCtrl)
@@ -85,6 +84,7 @@ require("Guis.Panels.Map.Partials.MapCtrlPartialZoom")(MapCtrl)
 local SceneUtils = require("Common.Utils.SceneUtils")
 local AudioConst = require("Const.AudioConst")
 local SocialConst = require("Common.Const.SocialConst")
+local MARK_LAYER_STATE = UIConst.MAP_CONST.MARK_LAYER_STATE
 local MAP_SCROLL_SCALE_TWEEN_ID = "mapScrollRectRectTransformScale"
 local ANCHOR_POSITION_MOVE_TWEEN_ID = "anchorPositionMove"
 local MAP_GAMEPAD_MOVE_SPEED = UIConst.MAP_CONST.GAMEPAD_MOVE_PIXELS_PER_FRAME_AT_60_FPS * 60
@@ -123,6 +123,14 @@ local function getPlatformMaxActiveMarks()
 end
 
 MapCtrl.messages = {
+	[MessageName.UI_MAP_SYSTEM_TRACE_QUEST_MARK] = {
+		"queueQuestHostRefresh",
+		true
+	},
+	[MessageName.UI_MAP_SYSTEM_UNTRACE_QUEST_MARK] = {
+		"queueQuestHostRefresh",
+		true
+	},
 	[MessageName.SCENE_MARK_DATA_ALLY_CHANGED] = {
 		"syncMovingTargetMark",
 		true
@@ -481,7 +489,7 @@ function MapCtrl:generateFog()
 		return
 	end
 
-	local fogTrans = self.view.mapScrollContent:Find("Fog")
+	local fogTrans = self.view.fogTransform
 
 	if not fogTrans then
 		return
@@ -528,6 +536,7 @@ function MapCtrl:create(info, sceneId)
 
 	self.markMap = pg.me:getSpaceOwnerMapMarkStatusMap() or pg.me.mapMarkStatusMap
 	self.curSelectedBtn = {}
+	self.coordinateQuestMarkId = nil
 	self.mapLayerData = pg.game.map:getMapLayerData(self.sceneId)
 
 	self:generateFog()
@@ -535,6 +544,9 @@ function MapCtrl:create(info, sceneId)
 	self.tempVec2MarkPosTemp = Vector2.zero
 	self.onMarkLoaded = info and info.onMarkLoaded
 	self.openLocateIntent = info and (info.onMarkLoaded ~= nil or info.tempFilter ~= nil or info.focusSmallArea ~= nil) or false
+
+	pg.game.map:loadMarkFilterPreferences(sceneId)
+
 	self.mapMarkFilterComponent = MapMarkFilterComponent.new(self)
 	self.grabEggAreaComponent = GrabEggAreaComponent.new(self)
 	self.dynamicMarkComponent = DynamicMarkComponent.new(self)
@@ -547,7 +559,7 @@ function MapCtrl:create(info, sceneId)
 	self.mapVirtualMouseField = self.view.virtualMouseField
 
 	if self.mapVirtualMouseField then
-		self.Handle = self.mapVirtualMouseField.transform:GetChild(0)
+		self.Handle = self.view.virtualMouseHandleRectTransform
 		self.HandleAnim = self.Handle and self.Handle:GetComponent("Animation")
 		self.HoverInAnimClip = "VX_Prefab_WorldMap_VirtualMouseField_Hover_In"
 		self.HoverOutAnimClip = "VX_Prefab_WorldMap_VirtualMouseField_Hover_Out"
@@ -599,7 +611,7 @@ function MapCtrl:create(info, sceneId)
 		self.mapFogBlock = true
 	end
 
-	self.layerComponent:setListData(self.sceneId, nil, true)
+	self.layerComponent:restore(self.sceneId)
 
 	self.isUnlockArea = info and info.isUnlockArea or nil
 	self.showDistribution = info and info.showDistribution or nil
@@ -754,10 +766,16 @@ end
 
 function MapCtrl:_refreshGameTimeStatusOnClose()
 	self:_stopMapMarkLoads()
+
+	if self.view then
+		self.view:cancelMapContainerRenders()
+	end
+
 	UICtrl._refreshGameTimeStatusOnClose(self)
 end
 
 function MapCtrl:onDestroy()
+	self:releaseLocationPresetImg()
 	self:clearKeyBindings()
 	self.view.mapScroll:SetDragEventEnabled(true)
 	self:destroyGesture()
@@ -801,6 +819,16 @@ function MapCtrl:onDestroy()
 	self.centralizingMarkId = nil
 	self.petCollectEffect = nil
 	self.playerEModel = nil
+end
+
+function MapCtrl:releaseLocationPresetImg()
+	local photoModel = pg.global.ui.photo and pg.global.ui.photo.model
+
+	if self.locationPresetImgKey and photoModel then
+		photoModel:releasePresetImg(self.locationPresetImgKey)
+
+		self.locationPresetImgKey = nil
+	end
 end
 
 function MapCtrl:destroy()
@@ -919,8 +947,7 @@ function MapCtrl:destroy()
 	self.robEggPvpMapSpace = nil
 
 	self:openLocationPanel(false)
-	self.view.chooseList.gameObject:SetActiveEx(false)
-	self:onChooseListSetActive(false)
+	self:setChooseListActive(false)
 	self:clearAllChooseListEggNodes()
 	self:renderMultiIconSelectBox(false)
 
@@ -961,6 +988,7 @@ function MapCtrl:destroy()
 	self.view.mapScroll.luaBeginDrag = nil
 	self.view.mapScroll.luaEndDrag = nil
 	self.view.chooseList.luaRenderItem = nil
+	self.view.chooseList.luaSelectedChanged = nil
 	self.view.chooseList.luaClick = nil
 
 	if self.view.mapInputEventHandler then
@@ -977,6 +1005,7 @@ function MapCtrl:destroy()
 	self.curStage = nil
 	self.currentZoom = nil
 	self.sceneId = nil
+	self.unlockedFilterMarks = nil
 	self.markMap = nil
 	self._markPoolGenerations = nil
 	self.pendingMarkLoads = nil
@@ -1095,8 +1124,58 @@ function MapCtrl:isMapGlobalLayer()
 	return self.currentZoom == self.view.scales[1]
 end
 
+function MapCtrl:isTrackedQuestHostAtScale(spawnerId, scaleKey)
+	local map = pg.game.map
+	local quest = map:getQuestMarkByAssocSpawnerId(spawnerId)
+
+	if not quest or not QuestUtils.isMainQuestType(quest.questId) or not QuestUtils.isCurQuestTracing(quest.questId) or not self:isMarkSceneAllowed(quest) then
+		return false
+	end
+
+	if map:isContainMarkSpawnerId(quest.questId, quest.objId) ~= spawnerId then
+		return false
+	end
+
+	local questMarkId = QuestUtils.getCombinedId(quest.questId, quest.objId)
+
+	if not self.tempMarkPointData or not self.tempMarkPointData[questMarkId] or not self:isMarkShownByMapFilters(questMarkId, quest, Const.MAP_MARK_STATUS_UNLOCKED) then
+		return false
+	end
+
+	scaleKey = scaleKey or "scale" .. self:curStageScaleConvertor(self.curStage)
+
+	return quest[scaleKey] == 1 or map:shouldForceVisibleMark(questMarkId)
+end
+
 function MapCtrl:shouldShowMarkOnLoad(scale, spawnerId)
-	return scale == 1 or pg.game.map:shouldForceVisibleMark(spawnerId)
+	return scale == 1 or pg.game.map:shouldForceVisibleMark(spawnerId) or self:isTrackedQuestHostAtScale(spawnerId)
+end
+
+function MapCtrl:queueQuestHostRefresh(info)
+	if not self.markCaches then
+		return
+	end
+
+	local map = pg.game.map
+	local markId = info.questId or info.id
+	local quest = map.sceneMarkQuestPointData and map.sceneMarkQuestPointData[markId]
+	local hostId = quest and map:isContainMarkSpawnerId(quest.questId, quest.objId)
+
+	if not hostId then
+		return
+	end
+
+	map:markTrackFilterDirty(self.sceneId, hostId)
+
+	if not self.pointsTasks or not self.tempMarkPointData or self.tempMarkPointData[markId] ~= quest then
+		return
+	end
+
+	if info.type == "delete" and (self.markCaches[markId] or self.pointsTasks[markId]) then
+		self:_removeMapMark(markId)
+	elseif info.type == "addOrUpdate" and not self.markCaches[markId] and not self.pointsTasks[markId] then
+		self:prepareMarkLoad(quest, markId)
+	end
 end
 
 function MapCtrl:refreshPetAreaRedDot(areaId, redDotUButton)
@@ -1127,6 +1206,28 @@ function MapCtrl:scaleMap(value, fromSlider)
 	self:endScale(#self.view.scales + 1 - index, self.view.scales[index])
 end
 
+function MapCtrl:openAreaPanelOnGlobalLayer(areaId)
+	local panel = self.mapPetAreaComponent
+
+	if not panel or panel.smallAreaId or self.curStage ~= #self.view.scaleBasicTable then
+		return
+	end
+
+	if areaId then
+		if not pg.game.map:isPetAreaRewardUnlocked(areaId) then
+			return
+		end
+	else
+		areaId = pg.game.map.curBlockId
+
+		if not areaId or not self:getPlayerSceneIdOnMap() then
+			return
+		end
+	end
+
+	panel:setPetAreaProgressTipInfo(nil, false, areaId)
+end
+
 function MapCtrl:refreshMapScaleContent()
 	if self.mapAreaOverlayComponent then
 		self.mapAreaOverlayComponent:setVisible(self.curStage == #self.view.scaleBasicTable)
@@ -1142,9 +1243,9 @@ function MapCtrl:refreshMapScaleContent()
 		end
 
 		if self.curStage ~= #self.view.scaleBasicTable then
-			self.mapPetAreaComponent:closePanel()
-		elseif pg.game.map.curBlockId and not self.focusSmallArea then
-			self.mapPetAreaComponent:setPetAreaProgressTipInfo(nil, false, pg.game.map.curBlockId)
+			self.mapPetAreaComponent:dismissPanel()
+		elseif not self.focusSmallArea then
+			self:openAreaPanelOnGlobalLayer()
 		end
 	end
 
@@ -1163,14 +1264,27 @@ end
 
 function MapCtrl:cancelMultiSelect()
 	self:deselectAll()
-	self.view.chooseList.gameObject:SetActiveEx(false)
-	self:onChooseListSetActive(false)
+	self:setChooseListActive(false)
 	self:clearAllChooseListEggNodes()
 	self:renderMultiIconSelectBox(false)
 end
 
+function MapCtrl:onPetAreaClick(eventData, smallAreaId)
+	local opened = self.mapPetAreaComponent:setPetAreaProgressTipInfo(eventData, false, smallAreaId)
+
+	if opened and not self.enableMultiDeleteMode then
+		self.chooseListClick = false
+
+		self:cancelMultiSelect()
+	end
+end
+
 function MapCtrl:onMapScaleValueMin()
 	if self.curStage == #self.view.scaleBasicTable then
+		if next(self.curSelectedBtn) or self:isLocationDetailOpened() then
+			self.layerComponent:restore(self.sceneId)
+		end
+
 		self:openLocationPanel(false)
 		self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 		self:cancelMultiSelect()
@@ -1182,9 +1296,22 @@ function MapCtrl:onMapScaleValueMin()
 	self:refreshCoordinate()
 end
 
-function MapCtrl:onChooseListSetActive(active)
+function MapCtrl:setChooseListActive(active)
+	local listObject = self.view.chooseList.gameObject
+	local changed = listObject.activeSelf ~= active
+
+	listObject:SetActiveEx(active)
+
+	if active and changed then
+		self:refreshChooseListLayerBadges()
+	end
+
 	self:RefreshMapVirtualMouseState()
 	self:refreshConsoleBarState()
+
+	if changed then
+		self:refreshCoordinate()
+	end
 end
 
 function MapCtrl:closeCurrentLocationInfo()
@@ -1196,7 +1323,7 @@ function MapCtrl:closeCurrentLocationInfo()
 		return
 	end
 
-	self:openLocationPanel(false)
+	self:onLocationInfoCloseBtnClick()
 end
 
 function MapCtrl:listener()
@@ -1223,15 +1350,13 @@ function MapCtrl:listener()
 
 		if inputInfo.phase == "Performed" then
 			if self:isLocationDetailOpened() then
-				self.view:setLocationInfoActive(false)
-				self.view:setTaskPerformanceActive(false)
-				self:refreshMapLayerSwitchHotkeyVisible()
+				self:closeCurrentLocationInfo()
 
 				return
 			end
 
-			if self.view:isPetAreaFloatActive() then
-				self.view:setPetAreaFloatActive(false)
+			if self.view:isPetAreaFloatActive() and self.mapPetAreaComponent then
+				self.mapPetAreaComponent:dismissPanel()
 
 				return
 			end
@@ -1324,7 +1449,7 @@ function MapCtrl:listener()
 
 			if self.view:isPetAreaFloatActive() then
 				if self.mapPetAreaComponent then
-					self.mapPetAreaComponent:closePanel()
+					self.mapPetAreaComponent:dismissPanel()
 				end
 
 				return
@@ -1403,10 +1528,20 @@ function MapCtrl:listener()
 		self:renderChooseList(button, data)
 	end
 
-	function self.view.chooseList.luaClick(_, data)
+	function self.view.chooseList.luaSelectedChanged(list, selected)
+		if selected and list.gameObject.activeSelf then
+			self:refreshCoordinate()
+		end
+	end
+
+	function self.view.chooseList.luaClick(row, data)
+		row.isSelected = true
 		self.manualClick = false
 
 		data.button.luaClick()
+
+		self.manualClick = true
+		self.chooseListClick = not self.view.chooseList.gameObject.activeSelf
 	end
 
 	if self.mapVirtualMouseField then
@@ -1684,10 +1819,13 @@ end
 function MapCtrl:renderChooseList(button, data)
 	button.name = data.spawnerId
 
+	function button.luaHover()
+		button.isSelected = true
+	end
+
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	local icon = objectReference:GetRefValue("iconUImage")
-	local layerUImage = objectReference:GetRefValue("layerUImage")
 
 	icon:SetActive(true)
 	button:TryChangePage("stage", 1)
@@ -1706,19 +1844,11 @@ function MapCtrl:renderChooseList(button, data)
 
 		icon:SetActive(false)
 		self:renderChooseListEggNode(button, icon, data.spawnerId, k)
+
+		local layerUImage = objectReference:GetRefValue("layerUImage")
+
 		layerUImage.gameObject:SetActiveEx(false)
 		ClientTextUtils.setText(txtNameUSDFText, textContent)
-
-		function button.luaClick()
-			local btns = self.view.chooseList:GetAllButtons()
-
-			for i = 0, btns.Length - 1 do
-				if btns[i].name == tostring(data.spawnerId) then
-					self.chooseListClick = true
-					self.chooseListIndex = i
-				end
-			end
-		end
 
 		return
 	end
@@ -1743,7 +1873,9 @@ function MapCtrl:renderChooseList(button, data)
 			end
 		end
 
-		icon.url = string.format("$Img_Map_Mark_GrabEgg_Position%s.png", sort)
+		local markInfo = self:getMarkInfo(data.spawnerId)
+
+		icon.url = markInfo and markInfo.replaceIcon or string.format("$Img_Map_Mark_GrabEgg_Position%s.png", sort)
 		textContent = LuaUIUtils.getPlayerDisplayName(data.spawnerId, nil)
 	else
 		local k = self:getMarkInfo(data.spawnerId)
@@ -1774,31 +1906,29 @@ function MapCtrl:renderChooseList(button, data)
 		textContent = data.markType == Const.MAP_MARK_CLUE and QuestUtils.getClueQuestTitle(data.spawnerId) or textContent
 	end
 
-	local inAreaRange = pg.game.map.extraSharedInfoByMarkId[data.spawnerId].inAreaRange
-
-	if inAreaRange == 0 then
-		layerUImage.gameObject:SetActiveEx(false)
-	elseif inAreaRange == 1 then
-		layerUImage.gameObject:SetActiveEx(true)
-
-		layerUImage.url = AddressDataConst.UI_MARK_IMG_LAYER_INACTIVE
-	else
-		layerUImage.gameObject:SetActiveEx(true)
-
-		layerUImage.url = AddressDataConst.UI_MARK_IMG_LAYER_ACTIVE
-	end
-
+	self:renderChooseListLayerBadge(button, data.spawnerId)
 	ClientTextUtils.setText(txtNameUSDFText, textContent)
+end
 
-	function button.luaClick()
-		local btns = self.view.chooseList:GetAllButtons()
+function MapCtrl:renderChooseListLayerBadge(button, spawnerId)
+	local image = button:GetComponent("ObjectReference"):GetRefValue("layerUImage")
+	local mark = self.markCaches[spawnerId]
+	local state = mark and mark.inAreaRange or MARK_LAYER_STATE.NONE
 
-		for i = 0, btns.Length - 1 do
-			if btns[i].name == tostring(data.spawnerId) then
-				self.chooseListClick = true
-				self.chooseListIndex = i
-			end
-		end
+	image.gameObject:SetActiveEx(state ~= MARK_LAYER_STATE.NONE)
+
+	if state ~= MARK_LAYER_STATE.NONE then
+		image.url = self.model:getLayerIconUrl(state)
+	end
+end
+
+function MapCtrl:refreshChooseListLayerBadges()
+	local buttons = self.view.chooseList:GetAllButtons()
+
+	for i = 0, buttons.Length - 1 do
+		local button = buttons[i]
+
+		self:renderChooseListLayerBadge(button, button.dataFromUList.spawnerId)
 	end
 end
 
@@ -1987,10 +2117,6 @@ function MapCtrl:preprocessingData()
 	end
 
 	self.markMap = player:getSpaceOwnerMapMarkStatusMap() or player.mapMarkStatusMap
-
-	pg.game.map:loadTotalEnabledMarkTypes(self.sceneId)
-	pg.game.map:loadEnabledMarkTypes(self.sceneId)
-
 	self.playerEModel = player.eModel
 
 	if not self:isDifferentScene() then
@@ -2028,7 +2154,7 @@ function MapCtrl:preprocessingData()
 		self.teamMarkPointData = nil
 	end
 
-	pg.game.map:calculateMarkNumsByConfigId(self.sceneId, self.sceneMarkPointData, self.tempMarkPointData, self.markMap)
+	self.unlockedFilterMarks = pg.game.map:calculateMarkNumsByConfigId(self.sceneId, self.sceneMarkPointData, self.tempMarkPointData, self.markMap)
 
 	if self._switchingMap then
 		local function delayFunc()
@@ -2052,10 +2178,8 @@ function MapCtrl:preprocessing()
 	end
 
 	self.chooseListClick = false
-	self.chooseListIndex = nil
 
-	self.view.chooseList.gameObject:SetActiveEx(false)
-	self:onChooseListSetActive(false)
+	self:setChooseListActive(false)
 	self:renderMultiIconSelectBox(false)
 
 	local halfVec2 = Vector2(0.5, 0.5)
@@ -2083,13 +2207,16 @@ function MapCtrl:preprocessing()
 	self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 
 	self.manualClick = true
-	self.templateNode = self.view.mapScrollContent.transform:Find("TemplateNode")
-	self.pinButton = self.view.mapScrollContent.transform:Find("PinButton"):GetComponent("UButton")
+
+	local objectReference = self.view.mapScrollContent:GetComponent("ObjectReference")
+
+	self.templateNode = objectReference:GetRefValue("templateNodeRectTransform")
+	self.pinButton = objectReference:GetRefValue("pinButtonUButton")
 	self.pinButton.enableVirtualMouseHoverFunc = false
 
 	function self.pinButton.luaClickWithEventData(eventData)
 		if self.curStage == #self.view.scaleBasicTable and self.mapPetAreaComponent then
-			self.mapPetAreaComponent:setPetAreaProgressTipInfo(eventData)
+			self:onPetAreaClick(eventData)
 		else
 			self:onPinBtnClick(eventData)
 		end
@@ -2192,6 +2319,28 @@ function MapCtrl:preprocessing()
 	end
 end
 
+function MapCtrl:getSmallAreaAtMapPos(mapX, mapY)
+	local sceneId = pg.game.map:convertSceneId(self.sceneId)
+
+	for _, childSceneId in ipairs(MapHelper.getAllChildrenScene(sceneId)) do
+		local offset = MapHelper.getMapOffsetUI(childSceneId)
+		local pos = {
+			x = mapX,
+			y = mapY
+		}
+
+		if offset then
+			pos.x, pos.y = mapX - offset[1], mapY - offset[2]
+		end
+
+		local smallAreaId = pg.game.map:inWhichBlock(childSceneId, true, pos)
+
+		if smallAreaId then
+			return smallAreaId
+		end
+	end
+end
+
 function MapCtrl:checkMapAreaHover()
 	if self.curStage == #self.view.scaleBasicTable then
 		local x, y
@@ -2202,28 +2351,7 @@ function MapCtrl:checkMapAreaHover()
 			x, y = self:getPointerPos(UnityInput.mousePosition)
 		end
 
-		local allChildrenScenes = MapHelper.getAllChildrenScene(self.sceneId)
-		local hoverAreaId
-		local newX = x
-		local newY = y
-
-		for _, sceneId in pairs(allChildrenScenes) do
-			local mapOffsetUI = MapHelper.getMapOffsetUI(sceneId)
-
-			if mapOffsetUI then
-				newX = x - mapOffsetUI[1]
-				newY = y - mapOffsetUI[2]
-			end
-
-			hoverAreaId = pg.game.map:inWhichBlock(sceneId, true, {
-				x = newX,
-				y = newY
-			})
-
-			if hoverAreaId then
-				break
-			end
-		end
+		local hoverAreaId = self:getSmallAreaAtMapPos(x, y)
 
 		if self.mapAreaOverlayComponent then
 			self.mapAreaOverlayComponent:setHover(hoverAreaId)
@@ -2235,26 +2363,21 @@ function MapCtrl:isIdyllWorld()
 	return self.sceneId == self.model.MAPS.IDYLL or self.sceneId == self.model.MAPS.IDYLL_WATER
 end
 
-function MapCtrl:renderLeylineTreeBtn()
-	local largeBlockId = pg.game.map:getCurLargeBlockId()
-	local currentSceneId = self:_getCurrentSpaceSceneId()
-	local mainSceneId = currentSceneId and pg.game.map:convertSceneId(currentSceneId)
-
-	if currentSceneId ~= mainSceneId then
-		for _, areaData in pairs(SceneLeylineTreeAreaData) do
-			if areaData.sceneId == mainSceneId then
-				largeBlockId = areaData.areaId
-
-				break
-			end
+function MapCtrl:openLeylineTree(treeId)
+	pg.game.leylineTree:openTreePanel({
+		leylineTreeId = treeId
+	}, function()
+		if pg.global.ui:checkUIOpen(UIConst.UI_ID_LEYLINE_TREE) then
+			pg.global.ui:close(UIConst.UI_ID_MAP)
 		end
-	end
+	end)
+end
 
-	local isUnlockleylin = pg.game.map:checkBlockLeylineTreeUnlocked(largeBlockId)
+function MapCtrl:renderLeylineTreeBtn()
+	local treeId = Utils.getLeylineTreeIdBySceneId(self.sceneId)
+	local treeInfo = treeId and pg.me.leylineTreeInfoMap[treeId]
 
-	if isUnlockleylin and self:isIdyllWorld() and largeBlockId and MapAreaConfigData[largeBlockId] and MapAreaConfigData[largeBlockId].treeId then
-		local treeId = MapAreaConfigData[largeBlockId].treeId
-
+	if self:isIdyllWorld() and treeInfo and treeInfo.leylineTreeLevel >= 0 then
 		self.view.btnNourish:SetActive(true)
 
 		local objectReference = self.view.btnNourish:GetComponent("ObjectReference")
@@ -2277,10 +2400,7 @@ function MapCtrl:renderLeylineTreeBtn()
 		pg.global.setRedDot(RedDotConst.RedDotPath.FUNC_MENU_MAP_NOURISH_ICON, self.view.btnNourish, pg.game.leylineTree:getLeylineTreeTotalRewardState(), RedDotConst.RedDotStyle.REWARD)
 
 		function self.view.btnNourish.luaClick()
-			pg.me:event_interactLeylineTree({
-				treeId
-			})
-			self:closePanel()
+			self:openLeylineTree(treeId)
 		end
 	else
 		self.view.btnNourish:SetActive(false)
@@ -2470,18 +2590,7 @@ end
 
 function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
 	if self:isLocationDetailOpened() then
-		local closeHandler = self.currentLocationInfoCloseHandler
-
-		if closeHandler == nil then
-			local objectReference = self.view:getLocationInfoObjectReference()
-			local closeBtn = NotNil(objectReference) and objectReference:GetRefValue("closeBtn")
-
-			closeHandler = closeBtn and closeBtn.luaClick
-		end
-
-		if closeHandler then
-			closeHandler()
-		end
+		self:closeCurrentLocationInfo()
 
 		if forceWorldX == nil or forceWorldZ == nil then
 			return
@@ -2492,8 +2601,7 @@ function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
 		return
 	end
 
-	self.view.chooseList.gameObject:SetActiveEx(false)
-	self:onChooseListSetActive(false)
+	self:setChooseListActive(false)
 	self:renderMultiIconSelectBox(false)
 
 	local x, y
@@ -2534,24 +2642,7 @@ function MapCtrl:onPinBtnClick(eventData, forceWorldX, forceWorldZ)
 		self:setPinInfo(nil, nil, 0, nil, x, y)
 	end
 
-	local anchoredPosition = self.view.fakeCustomMarkUButton.transform.anchoredPosition
-	local forceX, forceY = pg.game.map:convertPos(anchoredPosition.x, anchoredPosition.y, self.sceneId, false)
-	local offset
-
-	if MapOverlapScene[self.sceneId] and SceneData[self.sceneId] then
-		local markWholemapOffset = SceneData[self.sceneId].wholemapOffset
-
-		if markWholemapOffset and #markWholemapOffset == 3 then
-			offset = markWholemapOffset
-		end
-	end
-
-	if offset then
-		forceX = forceX + offset[1]
-		forceY = forceY + offset[3]
-	end
-
-	self:refreshCoordinate(forceX, forceY)
+	self:refreshCoordinate(nil, x, y)
 end
 
 function MapCtrl:scrollMap(isLarger)
@@ -2765,6 +2856,8 @@ function MapCtrl:refreshPlayerPosInMap()
 		self.view.mineMarkTrans.rotation = Quaternion.Euler(rot.x, rot.y, -_pry)
 
 		local hideForEgg = pg.space and pg.space:isGrabEgg() and pg.me and ToBool(pg.me.controlEggId) and pg.game.grabEgg and pg.game.grabEgg:shouldHidePlayerMarkForEgg(pg.me.id)
+
+		hideForEgg = hideForEgg or GrabEggMapMarkUtils.getFallenEggPlayerMarkIcon(pg.me.id) ~= nil
 
 		self.view.mineMarkTrans.gameObject:SetActiveEx(not hideForEgg)
 
@@ -3080,13 +3173,27 @@ function MapCtrl:canLoadMark(markPointData, spawnerId)
 		return false
 	end
 
+	return self:canLoadMarkByStatus(markPointData, spawnerId)
+end
+
+function MapCtrl:canLoadMarkByStatus(markPointData, spawnerId)
 	if markPointData.ShoworNot ~= 1 then
 		return false
 	end
 
 	local status = self:markTypeProcessed(spawnerId, markPointData.markType)
 
-	return status ~= Const.MAP_MARK_STATUS_HIDE or markPointData.markType == Const.MAP_MARK_QUEST or markPointData.markType == Const.MAP_MARK_CLUE or markPointData.markType == Const.MAP_MARK_CUSTOM or markPointData.markType == Const.MAP_MARK_SHARE or markPointData.markType == Const.MAP_MARK_TRACE or markPointData.markType == Const.MAP_MARK_ALLY or markPointData.markType == Const.MAP_MARK_ENEMY or markPointData.markType == Const.MAP_MARK_FAST_TARGET or markPointData.markType == Const.MAP_MARK_GOLD_MONSTER or pg.game.map:getTempWhiteListMarkData(spawnerId)
+	if status ~= Const.MAP_MARK_STATUS_HIDE then
+		return true
+	end
+
+	local loadHidden = markPointData.markType == Const.MAP_MARK_QUEST or markPointData.markType == Const.MAP_MARK_CLUE or markPointData.markType == Const.MAP_MARK_CUSTOM or markPointData.markType == Const.MAP_MARK_SHARE or markPointData.markType == Const.MAP_MARK_TRACE or markPointData.markType == Const.MAP_MARK_ALLY or markPointData.markType == Const.MAP_MARK_ENEMY or markPointData.markType == Const.MAP_MARK_FAST_TARGET or markPointData.markType == Const.MAP_MARK_GOLD_MONSTER or pg.game.map:getTempWhiteListMarkData(spawnerId)
+
+	if loadHidden and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[markPointData.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, markPointData.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return false
+	end
+
+	return loadHidden
 end
 
 function MapCtrl:ensureStartMarkLoaded(startSpawnerId)
@@ -3164,7 +3271,7 @@ function MapCtrl:isMarkInCurrentView(markPointData, spawnerId)
 
 	local scaleKey = string.format("scale%s", self:curStageScaleConvertor(self.curStage))
 
-	if markPointData[scaleKey] ~= 1 and not self:shouldPreloadMark(markPointData, spawnerId) then
+	if markPointData[scaleKey] ~= 1 and not self:shouldPreloadMark(markPointData, spawnerId) and not self:isTrackedQuestHostAtScale(spawnerId, scaleKey) then
 		return false
 	end
 
@@ -3207,8 +3314,8 @@ function MapCtrl:isMarkPinned(spawnerId)
 	end
 
 	if self.curSelectedBtn then
-		for btn in pairs(self.curSelectedBtn) do
-			if NotNil(btn) and self.model:getSpawnerIdByMarkName(btn.name) == spawnerId then
+		for btn, selectedId in pairs(self.curSelectedBtn) do
+			if selectedId == spawnerId and NotNil(btn) then
 				return true
 			end
 		end
@@ -3530,7 +3637,7 @@ function MapCtrl:addMarks(markPointData, spawnerId)
 
 	self:processMarkQuestOverlap(markPointData, spawnerId)
 
-	if markPointData.ShoworNot == 1 and (self:markTypeProcessed(spawnerId, markPointData.markType) ~= Const.MAP_MARK_STATUS_HIDE or markPointData.markType == Const.MAP_MARK_QUEST or markPointData.markType == Const.MAP_MARK_CLUE or markPointData.markType == Const.MAP_MARK_CUSTOM or markPointData.markType == Const.MAP_MARK_SHARE or markPointData.markType == Const.MAP_MARK_TRACE or markPointData.markType == Const.MAP_MARK_ALLY or markPointData.markType == Const.MAP_MARK_ENEMY or markPointData.markType == Const.MAP_MARK_FAST_TARGET or markPointData.markType == Const.MAP_MARK_GOLD_MONSTER or pg.game.map:getTempWhiteListMarkData(spawnerId)) then
+	if self:canLoadMarkByStatus(markPointData, spawnerId) then
 		if self.pendingMarkLoads then
 			self.pendingMarkLoads[spawnerId] = nil
 		end
@@ -3540,6 +3647,10 @@ function MapCtrl:addMarks(markPointData, spawnerId)
 end
 
 function MapCtrl:diffSceneTrack(spawnerId, spawnerTable, isSwitchingMap)
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerTable.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, spawnerTable.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	if self.differentSceneTrackMark and self.differentSceneTrackMark == spawnerId and not isSwitchingMap then
 		return
 	end
@@ -3647,6 +3758,16 @@ function MapCtrl:addCustomMapMark(mapX, mapY, markTex)
 end
 
 function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, mapY, spawnerTable)
+	self:loadLocationInfoForMark(spawnerId, function(objectReference)
+		if NotNil(markButton) or spawnerId == nil then
+			self:renderPinInfo(objectReference, markButton, spawnerId, selectedPin, objInfo, mapX, mapY, spawnerTable)
+		else
+			self:onLocationInfoCloseBtnClick()
+		end
+	end)
+end
+
+function MapCtrl:loadLocationInfoForMark(spawnerId, render)
 	if self.mapMarkFilterComponent.panelOpened then
 		self.mapMarkFilterComponent:closePanel()
 	end
@@ -3655,14 +3776,24 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 		self.mapPetAreaComponent:closePanel()
 	end
 
+	self:releaseLocationPresetImg()
+
 	self.locationInfoPanelCurMarkId = spawnerId
+	self.currentLocationInfoCloseBtn = nil
+	self.currentLocationInfoCloseHandler = nil
 
-	local objectReference = self.view:getLocationInfoObjectReference()
+	self.view:loadMapContainer(self.view.locationInfoUContainer, function(content)
+		local objectReference = NotNil(content) and content:GetComponent("ObjectReference") or nil
 
-	if IsNil(objectReference) then
-		return
-	end
+		if NotNil(objectReference) then
+			render(objectReference)
+		else
+			self:onLocationInfoCloseBtnClick()
+		end
+	end)
+end
 
+function MapCtrl:renderPinInfo(objectReference, markButton, spawnerId, selectedPin, objInfo, mapX, mapY, spawnerTable)
 	local closeBtn = objectReference:GetRefValue("closeBtn")
 	local iconList = objectReference:GetRefValue("iconList")
 	local pinTrackBtn = objectReference:GetRefValue("pinTrackBtn")
@@ -3688,11 +3819,7 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 
 		local txt = inputFilterUInputField.text
 
-		if string.isNilOrEmpty(txt) then
-			txt = inputFilterUInputField.placeHolder.text
-		end
-
-		if string.isNilOrEmpty(txt) then
+		if string.isNilOrEmpty(txt) or not ClientTextUtils.checkPlainTextInput(txt) then
 			return
 		end
 
@@ -3704,26 +3831,7 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 
 	local function closeHandler()
 		commitCustomMarkName()
-		self:openLocationPanel(false)
-		self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
-		self:deselectAll()
-
-		if self.chooseListClick then
-			self.view.chooseList.gameObject:SetActiveEx(true)
-			self:onChooseListSetActive(true)
-
-			local btns = self.view.chooseList:GetAllButtons()
-
-			btns[self.chooseListIndex or 0].isSelected = true
-
-			if not self.enableMultiDeleteMode then
-				self:renderMultiIconSelectBox(true, self.stackIcons)
-			end
-		end
-
-		self.chooseListClick = false
-
-		self.layerComponent:setListData(self.sceneId, true)
+		self:onLocationInfoCloseBtnClick()
 	end
 
 	closeBtn.luaClick = closeHandler
@@ -3782,7 +3890,7 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 	end
 
 	function pinStickBtn.luaClick()
-		if spawnerId == nil then
+		if spawnerId == nil and ClientTextUtils.checkPlainTextInput(inputFilterUInputField.text) then
 			self:addCustomMapMark(mapX, mapY, inputFilterUInputField.text)
 		end
 	end
@@ -3915,6 +4023,7 @@ function MapCtrl:setPinInfo(markButton, spawnerId, selectedPin, objInfo, mapX, m
 		self:enableMultiDeletePanel(true)
 		commitCustomMarkName()
 		self:openLocationPanel(false)
+		self.layerComponent:restore(self.sceneId)
 
 		self.chooseListClick = false
 
@@ -4001,18 +4110,6 @@ function MapCtrl:renderEggPoiInfo(objectReference, spawnerId, spawnerTable)
 	local robEggUContainer = objectReference:GetRefValue("robEgg")
 
 	if IsNil(robEggUContainer) then
-		local selectIconUComponent = objectReference:GetRefValue("selectIconUComponent")
-
-		if NotNil(selectIconUComponent) then
-			local robEggTransform = selectIconUComponent.transform:Find("Title/GetEggPoi")
-
-			if NotNil(robEggTransform) then
-				robEggUContainer = robEggTransform:GetComponent("UContainer")
-			end
-		end
-	end
-
-	if IsNil(robEggUContainer) then
 		return
 	end
 
@@ -4044,14 +4141,10 @@ function MapCtrl:onLocationInfoCloseBtnClick()
 	self:openLocationPanel(false)
 	self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 	self:deselectAll()
+	self.layerComponent:restore(self.sceneId)
 
 	if self.chooseListClick then
-		self.view.chooseList.gameObject:SetActiveEx(true)
-		self:onChooseListSetActive(true)
-
-		local btns = self.view.chooseList:GetAllButtons()
-
-		btns[self.chooseListIndex or 0].isSelected = true
+		self:setChooseListActive(true)
 
 		if not self.enableMultiDeleteMode then
 			self:renderMultiIconSelectBox(true, self.stackIcons)
@@ -4059,8 +4152,6 @@ function MapCtrl:onLocationInfoCloseBtnClick()
 	end
 
 	self.chooseListClick = false
-
-	self.layerComponent:setListData(self.sceneId, true)
 end
 
 function MapCtrl:renderRainbowPetPoiInfo(objectReference, spawnerId, spawnerTable)
@@ -4099,22 +4190,16 @@ function MapCtrl:renderRainbowPetPoiInfo(objectReference, spawnerId, spawnerTabl
 end
 
 function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle, infoImage, infoText, enableTeleportBtn, rewardTableForce)
-	if self.mapMarkFilterComponent.panelOpened then
-		self.mapMarkFilterComponent:closePanel()
-	end
+	self:loadLocationInfoForMark(spawnerId, function(objectReference)
+		if NotNil(markButton) and self.markCaches[spawnerId] then
+			self:renderLocationInfo(objectReference, markButton, spawnerId, spawnerTable, infoTitle, infoImage, infoText, enableTeleportBtn, rewardTableForce)
+		else
+			self:onLocationInfoCloseBtnClick()
+		end
+	end)
+end
 
-	if self.mapPetAreaComponent then
-		self.mapPetAreaComponent:closePanel()
-	end
-
-	self.locationInfoPanelCurMarkId = spawnerId
-
-	local objectReference = self.view:getLocationInfoObjectReference()
-
-	if IsNil(objectReference) then
-		return
-	end
-
+function MapCtrl:renderLocationInfo(objectReference, markButton, spawnerId, spawnerTable, infoTitle, infoImage, infoText, enableTeleportBtn, rewardTableForce)
 	local iconImg = objectReference:GetRefValue("iconImg")
 	local titleTxt = objectReference:GetRefValue("titleTxt")
 	local txtTitleNameUSDFText = objectReference:GetRefValue("txtTitleNameUSDFText")
@@ -4242,11 +4327,15 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 			previewImgImg.gameObject:SetActiveEx(true)
 
 			if havePhotoSprite then
-				pg.global.ui.photo.model:queryPresetImg(photoData.imgKey, function(sprite, id)
+				local photoModel = pg.global.ui.photo.model
+
+				self.locationPresetImgKey = photoData.imgKey
+
+				photoModel:queryPresetImg(photoData.imgKey, function(sprite, id)
 					if id == havePhotoSprite then
 						previewImgImg.sprite = sprite
 					end
-				end, havePhotoSprite)
+				end, havePhotoSprite, photoModel.PRESET_IMG_CACHE_POLICY.TRANSIENT)
 			else
 				previewImgImg.url = spawnerTable.infoImageNot
 			end
@@ -4272,11 +4361,15 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 			previewImgImg.gameObject:SetActiveEx(true)
 
 			if havePhotoSprite then
-				pg.global.ui.photo.model:queryPresetImg(photoData.imgKey, function(sprite, id)
+				local photoModel = pg.global.ui.photo.model
+
+				self.locationPresetImgKey = photoData.imgKey
+
+				photoModel:queryPresetImg(photoData.imgKey, function(sprite, id)
 					if id == havePhotoSprite then
 						previewImgImg.sprite = sprite
 					end
-				end, havePhotoSprite)
+				end, havePhotoSprite, photoModel.PRESET_IMG_CACHE_POLICY.TRANSIENT)
 			else
 				previewImgImg.url = infoImage
 			end
@@ -4363,8 +4456,120 @@ function MapCtrl:setLocationInfo(markButton, spawnerId, spawnerTable, infoTitle,
 	self.locationUnTrackBtn = locationUnTrackBtn
 end
 
+function MapCtrl:renderTaskCondition(button, data)
+	local objectReference = button:GetComponent("ObjectReference")
+	local txtNameUBaseText = objectReference:GetRefValue("txtNameUBaseText")
+	local triggerData = CustomTriggerData[data.id]
+	local note = triggerData.note
+	local curCnt = pg.me.triggerMap:getConditionFinishCount(data.id, 1)
+	local finishCnt = pg.me.triggerMap:getConditionTargetCount(data.id, 1)
+
+	ClientTextUtils.setText(txtNameUBaseText, pg.getFormatText(pg.getLocalizationText(note), curCnt, finishCnt))
+	button:TryChangePage("Lock", data.isFinished and 1 or 0)
+
+	function button.luaClick()
+		if triggerData.condition[1][1] == "DUNGEON_PASS" then
+			local dungeonId = triggerData.condition[1][2]
+			local levelId = LevelDataMap[dungeonId]
+			local levelData = LevelData[levelId]
+
+			for _, eventData in pairs(levelData.events) do
+				if eventData[1] == "setMarkStateClose" then
+					local sceneId = eventData[2][1]
+					local markId = eventData[2][2]
+
+					if sceneId and markId then
+						local markData = SceneUtils.getSceneMarkPointData(sceneId)[markId]
+
+						if markData then
+							pg.game.map:openMapAndLocateMark(sceneId, markData.markType, markId, true, nil, nil, true)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+function MapCtrl:findDungeonBySpawnerId(spawnerId)
+	for levelId, levelData in pairs(LevelData) do
+		for _, eventData in ipairs(levelData.events or EMPTY_TABLE) do
+			if eventData[1] == "setMarkStateClose" and eventData[2] and eventData[2][2] == spawnerId then
+				return levelId
+			end
+		end
+	end
+
+	return nil
+end
+
+function MapCtrl:refreshConditionInfo(spawnerId, taskConditionUWidget, taskConditionUList)
+	local levelId = self:findDungeonBySpawnerId(spawnerId)
+
+	if levelId then
+		local levelData = LevelData[levelId]
+		local conditionIds = levelData.templeUnlockCondition
+
+		taskConditionUWidget:SetActive(conditionIds ~= nil and #conditionIds > 0)
+
+		if conditionIds and #conditionIds > 0 then
+			local listDatas = {}
+			local isFinished = true
+
+			for _, conditionId in ipairs(conditionIds) do
+				local listData = {}
+
+				listData.id = conditionId
+				listData.isFinished = false
+
+				local triggerMap = pg.me.triggerMap
+				local conditionConfig = CustomTriggerData[conditionId]
+
+				if triggerMap:isCompleteOrMeetCondition(conditionId) then
+					listData.isFinished = true
+				end
+
+				if not listData.isFinished then
+					isFinished = false
+				end
+
+				table.insert(listDatas, listData)
+			end
+
+			self.view:changeLocationInfoPage("Lock", isFinished and 1 or 0)
+
+			local taskConditionTransform = taskConditionUWidget.transform
+
+			if self._taskConditionTransform ~= taskConditionTransform then
+				self._taskConditionTransform = taskConditionTransform
+				self._taskConditionOriginalSiblingIndex = taskConditionTransform:GetSiblingIndex()
+			end
+
+			if isFinished then
+				taskConditionTransform:SetAsLastSibling()
+			else
+				taskConditionTransform:SetSiblingIndex(self._taskConditionOriginalSiblingIndex)
+			end
+
+			taskConditionUList:SetList(listDatas)
+		end
+	else
+		taskConditionUWidget:SetActive(false)
+	end
+end
+
 function MapCtrl:changeTrackedMarkButtonState(spawnerTable, enableTeleportBtn)
-	local lockUntrack = spawnerTable.markType == Const.MAP_MARK_TRACE and spawnerTable.markConfigId ~= Const.MAP_MARK_DAILY_SURVEY or spawnerTable.markType == Const.MAP_MARK_QUEST and spawnerTable.questId and QuestUtils.isMainQuestType(spawnerTable.questId)
+	local function canManuallyUntrackTraceMark(markConfigId)
+		return markConfigId == Const.MAP_MARK_DAILY_SURVEY or markConfigId == Const.MAP_MARK_FESTIVAL_TRACE
+	end
+
+	local lockUntrack = false
+
+	if spawnerTable.markType == Const.MAP_MARK_TRACE then
+		lockUntrack = not canManuallyUntrackTraceMark(spawnerTable.markConfigId)
+	elseif spawnerTable.markType == Const.MAP_MARK_QUEST and spawnerTable.questId then
+		lockUntrack = QuestUtils.isMainQuestType(spawnerTable.questId)
+	end
 
 	self.view:changeLocationInfoPage("MapMarkButtonStates", lockUntrack and 5 or enableTeleportBtn and 0 or 3)
 end
@@ -4391,22 +4596,16 @@ function MapCtrl:getTeammateUidByMark(spawnerId)
 end
 
 function MapCtrl:setTeammateLocationInfo(spawnerId, playerId)
-	if self.mapMarkFilterComponent.panelOpened then
-		self.mapMarkFilterComponent:closePanel()
-	end
+	self:loadLocationInfoForMark(spawnerId, function(objectReference)
+		if self:getTeammateUidByMark(spawnerId) == playerId then
+			self:renderTeammateLocationInfo(objectReference, spawnerId, playerId)
+		else
+			self:onLocationInfoCloseBtnClick()
+		end
+	end)
+end
 
-	if self.mapPetAreaComponent then
-		self.mapPetAreaComponent:closePanel()
-	end
-
-	self.locationInfoPanelCurMarkId = spawnerId
-
-	local objectReference = self.view:getLocationInfoObjectReference()
-
-	if IsNil(objectReference) then
-		return
-	end
-
+function MapCtrl:renderTeammateLocationInfo(objectReference, spawnerId, playerId)
 	local bossInfoUWidget = objectReference:GetRefValue("bossInfoUWidget")
 
 	bossInfoUWidget.gameObject:SetActiveEx(false)
@@ -4527,6 +4726,10 @@ function MapCtrl:trackMark(spawnerId, spawnerTable, enableTeleportBtn)
 		return
 	end
 
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerTable.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, spawnerTable.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	if self:checkFogBlocked(markCache.mapX, markCache.mapY) then
 		return
 	end
@@ -4599,6 +4802,7 @@ function MapCtrl:unTrackMark(markButton, spawnerId, spawnerTable, enableTeleport
 
 		if spawnerTable.showOntrail == 1 then
 			self:openLocationPanel(false)
+			self.layerComponent:restore(self.sceneId)
 			self.view.fakeCustomMarkUButton.gameObject:SetActiveEx(false)
 
 			self.chooseListClick = false
@@ -4802,7 +5006,7 @@ function MapCtrl:renderLocationInfoPanelRewards(objectReference, spawnerId, mark
 
 		if #rewardTableForce > 0 then
 			firstPassUWidget.gameObject:SetActiveEx(true)
-			HomeCampUtils.trySetUnknownDispatchItem(rewardTableForce, self:getIsHomeCampMark(spawnerId))
+			ClientHomeCampUtils.trySetUnknownDispatchItem(rewardTableForce, self:getIsHomeCampMark(spawnerId))
 			listFirstPassUList:SetList(rewardTableForce)
 		else
 			firstPassUWidget.gameObject:SetActiveEx(false)
@@ -4830,7 +5034,7 @@ function MapCtrl:renderLocationInfoPanelRewards(objectReference, spawnerId, mark
 
 			if rewardTable and #rewardTable > 0 then
 				firstPassUWidget.gameObject:SetActiveEx(true)
-				HomeCampUtils.trySetUnknownDispatchItem(rewardTable, self:getIsHomeCampMark(spawnerId))
+				ClientHomeCampUtils.trySetUnknownDispatchItem(rewardTable, self:getIsHomeCampMark(spawnerId))
 				listFirstPassUList:SetList(rewardTable)
 
 				hasFirstPassReward = true
@@ -4946,8 +5150,22 @@ function MapCtrl:getMaxStageByConfigStage(configStage)
 	return self.view.mapLevelBreakdown[configStage][2]
 end
 
+function MapCtrl:getOperationTaskMarkStatus(spawnerId)
+	local spawnerTable = self.sceneMarkPointData and self.sceneMarkPointData[spawnerId]
+
+	return spawnerTable and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerTable.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, spawnerTable.markConfigId)
+end
+
 function MapCtrl:markTypeProcessed(spawnerId, markType)
 	local spawnerTable = self.sceneMarkPointData and self.sceneMarkPointData[spawnerId]
+
+	if spawnerTable and Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerTable.markConfigId] then
+		local markStatusOverride = pg.game.map:getOperationTaskMarkStatus(spawnerId, spawnerTable.markConfigId)
+
+		if markStatusOverride ~= nil then
+			return markStatusOverride
+		end
+	end
 
 	if spawnerTable and spawnerTable.markConfigId == LeylineFlowerConst.RAINBOW_PET_POINT_CONFIG_ID then
 		return MapHelper.getRainbowPetMarkStatus(spawnerId, spawnerTable.realSceneId or self.sceneId)
@@ -4970,6 +5188,22 @@ function MapCtrl:tryHandleGrabEggMarkUpdate(updateInfo)
 	local spawnerId = updateInfo.id
 	local markInfo = self:getMarkInfo(spawnerId)
 	local cache = self.markCaches and self.markCaches[spawnerId]
+	local puppetMarks = pg.game.grabEgg and pg.game.grabEgg.teamPuppetMarks
+	local puppetMark = puppetMarks and puppetMarks[spawnerId]
+
+	if puppetMark and pg.game.map:convertSceneId(puppetMark.sceneId) == self.sceneId then
+		if updateInfo.type == "delete" then
+			if self.locationInfoPanelCurMarkId == spawnerId then
+				self:onLocationInfoCloseBtnClick()
+			end
+
+			self:_removeMapMark(spawnerId)
+		elseif markInfo and not cache then
+			self:prepareMarkLoad(markInfo, spawnerId)
+		end
+
+		return true
+	end
 
 	if markInfo and markInfo.type == Const.MAP_CONST.TYPE.GOLD or cache and cache.type == Const.MAP_CONST.TYPE.GOLD then
 		if updateInfo.type == "delete" then
@@ -5039,11 +5273,50 @@ function MapCtrl:onMapMarkStatusUpdated(updateInfo)
 		return
 	end
 
+	self:queueQuestHostRefresh(updateInfo)
+
 	local spawnerId = updateInfo.id
 	local cache = self.markCaches and self.markCaches[spawnerId]
 	local spawnerTable = self.sceneMarkPointData and self.sceneMarkPointData[spawnerId]
 
 	if not spawnerTable then
+		return
+	end
+
+	local markStatusOverride = Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[spawnerTable.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, spawnerTable.markConfigId)
+
+	if pg.game.map:getContainMarkSpawnerId(spawnerId) then
+		if cache and markStatusOverride == nil then
+			cache.markStatus = self:markTypeProcessed(spawnerId, spawnerTable.markType)
+		end
+
+		pg.game.map:markTrackFilterDirty(self.sceneId, spawnerId)
+	end
+
+	if self.unlockedFilterMarks then
+		local markStatus = markStatusOverride or self.markMap:getStatus(self.sceneId, spawnerTable.markType, spawnerId)
+		local unlocked = markStatus >= Const.MAP_MARK_STATUS_UNLOCKED
+
+		if unlocked ~= (self.unlockedFilterMarks[spawnerId] == true) then
+			self.unlockedFilterMarks[spawnerId] = unlocked or nil
+
+			local count = pg.game.map.sceneMarkPointConfigCountData[self.sceneId][spawnerTable.markConfigId]
+			local wasKnown = count.active > 0
+
+			count.active = count.active + (unlocked and 1 or -1)
+
+			local filter = self.mapMarkFilterComponent
+
+			if filter.panelOpened and wasKnown ~= (count.active > 0) then
+				filter:refreshNormalList()
+				filter:refreshSearchList(filter.searchedText)
+			end
+		end
+	end
+
+	if markStatusOverride ~= nil then
+		self:refreshOperationTaskMark(spawnerId, spawnerTable, markStatusOverride)
+
 		return
 	end
 
@@ -5155,88 +5428,119 @@ function MapCtrl:onMapMarkStatusUpdated(updateInfo)
 	end
 end
 
-function MapCtrl:changeMapLayerTemporary(scene, layerId, layerLevel, layerArea)
-	local areaId = 0
-
-	if layerId ~= 0 then
-		local sceneCfg = MapLevelConfigData[scene]
-		local layerCfg = sceneCfg and sceneCfg[layerId]
-		local levelCfg = layerCfg and layerCfg[layerLevel]
-		local areaCfg = levelCfg and levelCfg[layerArea]
-
-		areaId = areaCfg and areaCfg.areaId or 0
+function MapCtrl:refreshOperationTaskMark(spawnerId, point, markStatusOverride)
+	if not self.pointsTasks then
+		return
 	end
 
-	self.mapLayerData = {
-		scene,
-		layerId,
-		layerLevel,
-		layerArea,
-		areaId
-	}
+	local canLoad = markStatusOverride ~= Const.MAP_MARK_STATUS_HIDE and self:canLoadMark(point, spawnerId)
+	local cache = self.markCaches[spawnerId]
 
-	self.view.chunkingLoad:UpdateMapLayerTemporary(scene, layerId, layerLevel, layerArea, pg.game.map:getLayerAreaIndexes(scene, layerId, layerLevel, layerArea))
+	if not canLoad or cache and cache.markStatus ~= markStatusOverride then
+		if self.locateSpawnerId == spawnerId then
+			self.locateSpawnerId = nil
+			self.guideFocusFlag = nil
+
+			self:bumpFocusGen()
+		end
+
+		if self.centralizingMarkId == spawnerId then
+			self.centralizingMarkId = nil
+		end
+
+		if self.locationInfoPanelCurMarkId == spawnerId then
+			self.locationInfoPanelCurMarkId = nil
+
+			if self.view:isLocationInfoActive() then
+				self:onLocationInfoCloseBtnClick()
+			end
+		end
+
+		if cache or self.pointsTasks[spawnerId] or self.pendingMarkLoads and self.pendingMarkLoads[spawnerId] then
+			self:_removeMapMark(spawnerId)
+		end
+	end
+
+	if canLoad and not self.markCaches[spawnerId] and not self.pointsTasks[spawnerId] then
+		self:prepareMarkLoad(point, spawnerId)
+		self:requestLoadVisibleMarks()
+	end
+end
+
+function MapCtrl:changeMapLayerTemporary(layer)
+	self.mapLayerData = layer
+
+	local scene, layerId, level, slice = unpack(layer)
+	local sceneData = SceneData[layerId == 0 and self.sceneId or scene]
+
+	if sceneData and sceneData.mapImage and NotNil(self.view.chunkingLoad) then
+		local indexes = pg.game.map:getLayerAreaIndexes(scene, layerId, level, slice)
+
+		self.view.chunkingLoad:UpdateMapLayerTemporary(sceneData.mapImage, layerId, level, slice, indexes)
+	end
 
 	if not self.markCaches then
 		return
 	end
 
-	for id, v in pairs(self.markCaches) do
-		self:renderInAreaRange(id, v)
+	for id, mark in pairs(self.markCaches) do
+		self:renderInAreaRange(id, mark)
+	end
+
+	if self.view.chooseList.gameObject.activeSelf then
+		self:refreshChooseListLayerBadges()
+	end
+
+	local reference = self.view:isLocationInfoActive() and self.view:getLocationInfoObjectReference()
+
+	if reference then
+		local mark = self.markCaches[self.locationInfoPanelCurMarkId]
+
+		reference:GetRefValue("selectIconUComponent"):TryChangePage("LayerState", mark and mark.inAreaRange or MARK_LAYER_STATE.NONE)
 	end
 end
 
-function MapCtrl:renderInAreaRange(spawnerId, table)
-	local inSpecificAreaRange = 0
+function MapCtrl:renderInAreaRange(spawnerId, mark)
+	local state = self.model:getMarkLayerState(mark, self.mapLayerData)
 
-	if self.sceneId ~= self.mapLayerData[1] then
+	if state == mark.inAreaRange then
 		return
 	end
 
-	if table.type == Const.MAP_CONST.TYPE.AREA then
-		return
+	mark.inAreaRange = state
+
+	pg.game.map:storeExtraSharedInfoToMarkId(spawnerId, "inAreaRange", state)
+
+	if self.markBubbleComponent then
+		self.markBubbleComponent:refreshLayerBadge(spawnerId, mark)
 	end
 
-	if table.type == Const.MAP_CONST.TYPE.GRAB_EGG then
-		return
+	if state == MARK_LAYER_STATE.NONE then
+		self:clearMarkLayerBadge(mark)
+	elseif mark.layerState then
+		mark.layerState:GetComponent("UImage").url = self.model:getLayerIconUrl(state)
+	elseif not mark.layerStateTaskId then
+		mark.layerStateTaskId = self.view:addPrefabWithPathAsync(mark.upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_LAYER_ICON, function(obj)
+			mark.layerStateTaskId = nil
+			mark.layerState = obj.gameObject
+			obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_LOC2
+			obj.gameObject:GetComponent("UImage").url = self.model:getLayerIconUrl(mark.inAreaRange)
+		end, false, false, 0)
+	end
+end
+
+function MapCtrl:clearMarkLayerBadge(mark)
+	if mark.layerStateTaskId then
+		self.view:cancelUIAsyncTask(mark.layerStateTaskId)
+
+		mark.layerStateTaskId = nil
 	end
 
-	if table.belongAreaId and MapLevelConfigLoadData[self.sceneId] and MapLevelConfigLoadData[self.sceneId][table.belongAreaId] and MapLevelConfigLoadData[self.sceneId][table.belongAreaId].isGround ~= 1 then
-		if table.belongAreaId == self.mapLayerData[5] or MapLevelConfigLoadData[self.sceneId] and MapLevelConfigLoadData[self.sceneId][self.mapLayerData[5]] and LuaUIUtils.tableContains(MapLevelConfigLoadData[self.sceneId][self.mapLayerData[5]].relevantAreaIds, table.belongAreaId) then
-			inSpecificAreaRange = 2
-			table.layerStateTaskId = self.view:addPrefabWithPathAsync(table.upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_LAYER_ICON, function(obj)
-				obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_LOC2
-				obj.gameObject:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_LAYER_ACTIVE
-				table.layerState = obj.gameObject
-			end, false, false, 0)
-		else
-			inSpecificAreaRange = 1
-			table.layerStateTaskId = self.view:addPrefabWithPathAsync(table.upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_LAYER_ICON, function(obj)
-				obj.gameObject:GetComponent("RectTransform").anchoredPosition = MapHelper.LAYER_ICON_LOC2
-				obj.gameObject:GetComponent("UImage").url = AddressDataConst.UI_MARK_IMG_LAYER_INACTIVE
-				table.layerState = obj.gameObject
-			end, false, false, 0)
-		end
+	if mark.layerState then
+		self.view:destroyInstance(mark.layerState)
 
-		table.inAreaRange = inSpecificAreaRange
-	else
-		inSpecificAreaRange = 0
-		table.inAreaRange = inSpecificAreaRange
-
-		if not self.markCaches[spawnerId] then
-			return
-		end
-
-		if self.markCaches[spawnerId].layerStateTaskId then
-			self.view:cancelUIAsyncTask(self.markCaches[spawnerId].layerStateTaskId)
-		end
-
-		if self.markCaches[spawnerId].layerState and self.view:checkInstanceExists(self.markCaches[spawnerId].layerState) then
-			self.view:destroyInstance(self.markCaches[spawnerId].layerState)
-		end
+		mark.layerState = nil
 	end
-
-	pg.game.map:storeExtraSharedInfoToMarkId(spawnerId, "inAreaRange", table.inAreaRange)
 end
 
 function MapCtrl:renderCompleteIcon(spawnerId, table, force)
@@ -5280,6 +5584,11 @@ end
 
 function MapCtrl:renderTeamTrack(spawnerId, cache)
 	local isTrack, firstTrackUid = pg.game.map:getTrackInfo(self.sceneId, cache.type, spawnerId)
+	local fallenPlayerUid = cache.type == Const.MAP_CONST.TYPE.ALLY and GrabEggMapMarkUtils.getFallenEggPlayerMarkUid(spawnerId, cache.replaceIcon)
+
+	if fallenPlayerUid then
+		isTrack, firstTrackUid = true, fallenPlayerUid
+	end
 
 	if isTrack then
 		if cache.teamTrackObj then
@@ -5420,13 +5729,7 @@ function MapCtrl:clearPreviousTask(spawnerId)
 		cache.commonIconRequest = nil
 	end
 
-	if cache.layerStateTaskId then
-		self.view:cancelUIAsyncTask(self.markCaches[spawnerId].layerStateTaskId)
-	end
-
-	if self.markCaches[spawnerId].layerState then
-		self.view:destroyInstance(self.markCaches[spawnerId].layerState)
-	end
+	self:clearMarkLayerBadge(cache)
 
 	if self.markCaches[spawnerId].resTaskId then
 		self.view:cancelUIAsyncTask(self.markCaches[spawnerId].resTaskId)
@@ -5591,100 +5894,63 @@ function MapCtrl:selectMark(markName, click)
 	end
 
 	if not markName then
-		for btn, v in pairs(self.curSelectedBtn) do
-			if v == "FakeCustomMark" then
-				btn.transform:GetComponent("ObjectReference"):GetRefValue("selectedUImage").gameObject:SetActiveEx(false)
-			else
-				local spawnerId = self.model:getSpawnerIdByMarkName(btn.name)
-
-				if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedTaskId then
-					self.view:cancelUIAsyncTask(self.markCaches[spawnerId].selectedTaskId)
-				end
-
-				if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedObj then
-					self.view:destroyInstance(self.markCaches[spawnerId].selectedObj)
-				end
-			end
-
-			self.curSelectedBtn[btn] = nil
-
-			self:onMarkSelectedChanged(btn, false)
-		end
+		self:deselectAll()
 
 		return
 	end
 
-	local mark, btn
+	if markName ~= "FakeCustomMark" then
+		self:selectMarkById(self.model:getSpawnerIdByMarkName(markName), click)
 
-	if markName == "FakeCustomMark" then
-		mark = self.view.markerListTransform:Find(markName)
-
-		if mark == nil then
-			return
-		end
-
-		btn = mark:GetComponent("UButton")
-	else
-		mark = self.markCaches[self.model:getSpawnerIdByMarkName(markName)]
-
-		if mark == nil then
-			return
-		end
-
-		btn = mark.button
-	end
-
-	if self.curSelectedBtn[btn] then
 		return
 	end
 
-	for button, v in pairs(self.curSelectedBtn) do
-		if v == "FakeCustomMark" then
-			button.transform:GetComponent("ObjectReference"):GetRefValue("selectedUImage").gameObject:SetActiveEx(false)
-		else
-			local spawnerId = self.model:getSpawnerIdByMarkName(button.name)
+	local btn = self.view.fakeCustomMarkUButton
 
-			if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedTaskId then
-				self.view:cancelUIAsyncTask(self.markCaches[spawnerId].selectedTaskId)
-			end
-
-			if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedObj then
-				self.view:destroyInstance(self.markCaches[spawnerId].selectedObj)
-			end
-		end
-
-		self.curSelectedBtn[button] = nil
-
-		self:onMarkSelectedChanged(button, false)
+	if btn.transform.parent ~= self.view.markerListTransform or self.curSelectedBtn[btn] then
+		return
 	end
 
-	if markName == "FakeCustomMark" then
-		btn.transform:GetComponent("ObjectReference"):GetRefValue("selectedUImage").gameObject:SetActiveEx(true)
+	self:deselectAll()
+	btn.transform:GetComponent("ObjectReference"):GetRefValue("selectedUImage").gameObject:SetActiveEx(true)
 
-		self.curSelectedBtn[btn] = "FakeCustomMark"
-	else
-		local id = self.model:getSpawnerIdByMarkName(btn.name)
-
-		self.markCaches[id].selectedTaskId = self.view:addPrefabWithPathAsync(self.markCaches[id].upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_SELECTED, function(obj)
-			self.markCaches[id].selectedObj = obj.gameObject
-		end, false, false, 0)
-		self.curSelectedBtn[btn] = true
-	end
-
-	self:onMarkSelectedChanged(btn, true)
+	self.curSelectedBtn[btn] = markName
 
 	if click then
 		btn:OnClickSimulate()
 	end
 end
 
+function MapCtrl:selectMarkById(spawnerId, click)
+	if self.enableMultiDeleteMode then
+		return
+	end
+
+	local mark = self.markCaches[spawnerId]
+
+	if not mark or self.curSelectedBtn[mark.button] then
+		return
+	end
+
+	self:deselectAll()
+
+	mark.selectedTaskId = self.view:addPrefabWithPathAsync(mark.upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_SELECTED, function(obj)
+		mark.selectedObj = obj.gameObject
+	end, false, false, 0)
+	self.curSelectedBtn[mark.button] = spawnerId
+
+	self:onMarkSelectedChanged(mark.button, true, spawnerId)
+
+	if click then
+		mark.button:OnClickSimulate()
+	end
+end
+
 function MapCtrl:deselectAll()
-	for button, v in pairs(self.curSelectedBtn) do
-		if v == "FakeCustomMark" then
+	for button, spawnerId in pairs(self.curSelectedBtn) do
+		if button == self.view.fakeCustomMarkUButton then
 			button.transform:GetComponent("ObjectReference"):GetRefValue("selectedUImage").gameObject:SetActiveEx(false)
 		else
-			local spawnerId = self.model:getSpawnerIdByMarkName(button.name)
-
 			if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedTaskId then
 				self.view:cancelUIAsyncTask(self.markCaches[spawnerId].selectedTaskId)
 			end
@@ -5696,8 +5962,24 @@ function MapCtrl:deselectAll()
 
 		self.curSelectedBtn[button] = nil
 
-		self:onMarkSelectedChanged(button, false)
+		self:onMarkSelectedChanged(button, false, spawnerId)
 	end
+end
+
+function MapCtrl:isMarkShownByMapFilters(spawnerId, data, status)
+	local map = pg.game.map
+
+	if self.tempFilter and self.tempFilter.configIds and #self.tempFilter.configIds > 0 then
+		if not LuaUIUtils.tableContains(self.tempFilter.configIds, data.markConfigId) and not map:isSpawnerTracked(spawnerId) then
+			return false
+		end
+	elseif not map:isEnabledByFilter(self.sceneId, data.markConfigId, status, spawnerId, {
+		finishStateAlwaysShow = data.finishStateAlwaysShow
+	}) then
+		return false
+	end
+
+	return map:isEnabledByTotalFilter(self.sceneId, data.markConfigId)
 end
 
 function MapCtrl:isMarkVisibleForStack(spawnerId, markCache)
@@ -5719,17 +6001,7 @@ function MapCtrl:isMarkVisibleForStack(spawnerId, markCache)
 		return false
 	end
 
-	if self.tempFilter and self.tempFilter.configIds and #self.tempFilter.configIds > 0 then
-		if not LuaUIUtils.tableContains(self.tempFilter.configIds, markCache.markConfigId) and not pg.game.map:isSpawnerTracked(spawnerId) then
-			return false
-		end
-	elseif not pg.game.map:isEnabledByFilter(self.sceneId, markCache.markConfigId, markCache.markStatus, spawnerId, {
-		finishStateAlwaysShow = markCache.finishStateAlwaysShow
-	}) then
-		return false
-	end
-
-	if not pg.game.map:isEnabledByTotalFilter(self.sceneId, markCache.markConfigId) then
+	if not self:isMarkShownByMapFilters(spawnerId, markCache, markCache.markStatus) then
 		return false
 	end
 
@@ -5798,11 +6070,29 @@ function MapCtrl:checkIfIconStack(button)
 	return btns
 end
 
-local function findStackIconIndex(stackIcons, spawnerId)
+function MapCtrl:findStackIconIndex(stackIcons, spawnerId)
 	for i, info in ipairs(stackIcons) do
 		if info.spawnerId == spawnerId then
 			return i
 		end
+	end
+end
+
+function MapCtrl:setChooseListItems(stackIcons, selectedIndex)
+	for i, item in ipairs(stackIcons) do
+		item.selected = i == selectedIndex
+	end
+
+	self.stackIcons = stackIcons
+
+	self:clearAllChooseListEggNodes()
+
+	local list = self.view.chooseList
+
+	list:SetList(stackIcons)
+
+	if list.gameObject.activeSelf then
+		self:refreshCoordinate()
 	end
 end
 
@@ -5820,7 +6110,8 @@ function MapCtrl:refreshChooseListMarks(spawnerId, isRemoved)
 		return
 	end
 
-	local index = findStackIconIndex(stackIcons, spawnerId)
+	local selectedItem = chooseList.selectedItem
+	local index = self:findStackIconIndex(stackIcons, spawnerId)
 
 	if isRemoved then
 		if not index then
@@ -5835,13 +6126,14 @@ function MapCtrl:refreshChooseListMarks(spawnerId, isRemoved)
 
 		stackIcons = self:checkIfIconStack(stackIcons[1].button)
 
-		if not findStackIconIndex(stackIcons, spawnerId) then
+		if not self:findStackIconIndex(stackIcons, spawnerId) then
 			return
 		end
 	end
 
-	self.stackIcons = stackIcons
-	self.chooseListIndex = 0
+	local selectedIndex = selectedItem and self:findStackIconIndex(stackIcons, selectedItem.spawnerId)
+
+	self:setChooseListItems(stackIcons, selectedIndex or 1)
 
 	if #stackIcons == 0 then
 		self.chooseListClick = false
@@ -5850,9 +6142,6 @@ function MapCtrl:refreshChooseListMarks(spawnerId, isRemoved)
 
 		return
 	end
-
-	self:clearAllChooseListEggNodes()
-	chooseList:SetList(stackIcons)
 
 	if isActive and not self.enableMultiDeleteMode then
 		self:renderMultiIconSelectBox(true, stackIcons)
@@ -5965,19 +6254,19 @@ function MapCtrl:centralizeMark(markName, instant, cb)
 	local mark, trans, anchoredPositionX, anchoredPositionY
 
 	if markName == "BtnMine" then
-		mark = self.view.markerListTransformLayer100.transform:Find(markName)
+		mark = self.view.mineMarkTrans
 
-		if mark == nil then
+		if mark.parent ~= self.view.markerListTransformLayer100.transform then
 			return
 		end
 
-		trans = mark:GetComponent("RectTransform")
+		trans = mark
 		anchoredPositionX = trans.anchoredPosition.x
 		anchoredPositionY = trans.anchoredPosition.y
 	elseif markName == "FakeCustomMark" then
-		mark = self.view.markerListTransform:Find(markName)
+		mark = self.view.fakeCustomMarkUButton.transform
 
-		if mark == nil then
+		if mark.parent ~= self.view.markerListTransform then
 			return
 		end
 
@@ -5986,6 +6275,10 @@ function MapCtrl:centralizeMark(markName, instant, cb)
 		anchoredPositionY = trans.anchoredPosition.y
 	else
 		local markId = self.model:getSpawnerIdByMarkName(markName)
+
+		if self:getOperationTaskMarkStatus(markId) == Const.MAP_MARK_STATUS_HIDE then
+			return
+		end
 
 		mark = self.markCaches[markId]
 
@@ -6017,6 +6310,10 @@ function MapCtrl:centralizeMark(markName, instant, cb)
 end
 
 function MapCtrl:centralizeMarkByMarkId(markId, instant, cb)
+	if self:getOperationTaskMarkStatus(markId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	local mark = self.markCaches[markId]
 	local anchoredPositionX, anchoredPositionY
 
@@ -6176,7 +6473,7 @@ function MapCtrl:endScale(stage, currentZoom, continuous)
 end
 
 function MapCtrl:hideOrShowMarkByMarkTypeExcept(exceptMarkTypeTable, hide)
-	for _, v in pairs(self.markCaches) do
+	for spawnerId, v in pairs(self.markCaches) do
 		if NotNil(v.button) then
 			if hide then
 				if not LuaUIUtils.tableContains(exceptMarkTypeTable, v.markType) then
@@ -6188,42 +6485,48 @@ function MapCtrl:hideOrShowMarkByMarkTypeExcept(exceptMarkTypeTable, hide)
 				v.button:TryChangePage("hideAllChildren", 0)
 			end
 
-			local spawnerId = self.model:getSpawnerIdByMarkName(v.button.name)
-
-			if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedTaskId then
-				self.view:cancelUIAsyncTask(self.markCaches[spawnerId].selectedTaskId)
+			if v.selectedTaskId then
+				self.view:cancelUIAsyncTask(v.selectedTaskId)
 			end
 
-			if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedObj then
-				self.view:destroyInstance(self.markCaches[spawnerId].selectedObj)
+			if v.selectedObj then
+				self.view:destroyInstance(v.selectedObj)
 			end
 
-			if self.curSelectedBtn then
+			if self.curSelectedBtn[v.button] then
 				self.curSelectedBtn[v.button] = nil
 
-				self:onMarkSelectedChanged(v.button, false)
+				self:onMarkSelectedChanged(v.button, false, spawnerId)
+			else
+				self:refreshMarkVisibility(spawnerId)
 			end
 		end
 	end
 end
 
 function MapCtrl:addToCustomMarkMultiDeleteGroup(button, spawnerId)
-	if self.customMarkMultiDeleteGroup[spawnerId] == nil then
+	local group = self.customMarkMultiDeleteGroup
+	local _, selectedIndex = lume.match(group, {
+		spawnerId = spawnerId
+	})
+
+	if not selectedIndex then
 		self.markCaches[spawnerId].selectedTaskId = self.view:addPrefabWithPathAsync(self.markCaches[spawnerId].upperDynamicLoadTransform, AddressDataConst.UI_MARK_NODE_SELECTED, function(obj)
 			self.markCaches[spawnerId].selectedObj = obj.gameObject
 		end, false, false, 0)
-		self.curSelectedBtn[button] = true
-
-		self:onMarkSelectedChanged(button, true)
+		self.curSelectedBtn[button] = spawnerId
 
 		local markInfo = self:getMarkInfo(spawnerId)
 		local markSceneId = markInfo and markInfo.realSceneId or self.sceneId
 
-		self.customMarkMultiDeleteGroup[spawnerId] = {
+		group[#group + 1] = {
+			spawnerId = spawnerId,
 			button = button,
 			sceneId = markSceneId,
 			genId = MapHelper.getCustomMarkGenId(spawnerId, markSceneId)
 		}
+
+		self:onMarkSelectedChanged(button, true, spawnerId)
 	else
 		if self.markCaches[spawnerId] and self.markCaches[spawnerId].selectedTaskId then
 			self.view:cancelUIAsyncTask(self.markCaches[spawnerId].selectedTaskId)
@@ -6235,12 +6538,11 @@ function MapCtrl:addToCustomMarkMultiDeleteGroup(button, spawnerId)
 
 		self.curSelectedBtn[button] = nil
 
-		self:onMarkSelectedChanged(button, false)
-
-		self.customMarkMultiDeleteGroup[spawnerId] = nil
+		table.remove(group, selectedIndex)
+		self:onMarkSelectedChanged(button, false, spawnerId)
 	end
 
-	ClientTextUtils.setText(self.view.multiDeletePanelCount, lume.count(self.customMarkMultiDeleteGroup) .. "/" .. self:countCustomMark())
+	ClientTextUtils.setText(self.view.multiDeletePanelCount, #group .. "/" .. self:countCustomMark())
 end
 
 function MapCtrl:enableMultiDeletePanel(enable)
@@ -6248,7 +6550,12 @@ function MapCtrl:enableMultiDeletePanel(enable)
 	self.view.btnNourish:SetHotkeyForceHidden(enable)
 
 	if enable then
+		self.customMarkMultiDeleteGroup = {}
 		self.enableMultiDeleteMode = true
+
+		if self.mapPetAreaComponent and self.mapPetAreaComponent.smallAreaId then
+			self.mapPetAreaComponent:closePanel()
+		end
 
 		self:hideOrShowMarkByMarkTypeExcept({
 			Const.MAP_MARK_CUSTOM,
@@ -6260,36 +6567,22 @@ function MapCtrl:enableMultiDeletePanel(enable)
 		end
 
 		function self.view.multiDeletePanelDeleteBtn.luaClick()
-			for k, v in pairs(self.customMarkMultiDeleteGroup) do
-				local markSceneId = v.sceneId or self.sceneId
-				local genId = v.genId or MapHelper.getCustomMarkGenId(k, markSceneId)
+			for _, mark in ipairs(self.customMarkMultiDeleteGroup) do
+				pg.me:serverMsg("RPC_CS_DelCustomMapMark", mark.sceneId, mark.genId)
 
-				pg.me:serverMsg("RPC_CS_DelCustomMapMark", markSceneId, genId)
-
-				if self.differentSceneTrackMark and self.differentSceneTrackMark == k then
+				if self.differentSceneTrackMark == mark.spawnerId then
 					self.mapNavLineComponent:drawNavEffLine()
 
 					self.differentSceneTrackMark = nil
 				end
 			end
 
-			self.enableMultiDeleteMode = false
-
-			self:hideOrShowMarkByMarkTypeExcept(nil, false)
-
-			self.customMarkMultiDeleteGroup = {}
-
-			self.view.deleteUWidget.gameObject:SetActiveEx(false)
-			self.view.btnNourish:SetHotkeyForceHidden(false)
-		end
-
-		if not self.customMarkMultiDeleteGroup then
-			self.customMarkMultiDeleteGroup = {}
+			self:enableMultiDeletePanel(false)
 		end
 
 		local totalCustomMarkCount = self:countCustomMark()
 
-		ClientTextUtils.setText(self.view.multiDeletePanelCount, lume.count(self.customMarkMultiDeleteGroup) .. "/" .. totalCustomMarkCount)
+		ClientTextUtils.setText(self.view.multiDeletePanelCount, "0/" .. totalCustomMarkCount)
 	else
 		self.enableMultiDeleteMode = false
 
@@ -6297,6 +6590,7 @@ function MapCtrl:enableMultiDeletePanel(enable)
 
 		self.customMarkMultiDeleteGroup = {}
 
+		self:openAreaPanelOnGlobalLayer(self.focusSmallArea)
 		self:refreshCoordinate()
 	end
 end
@@ -6318,6 +6612,10 @@ function MapCtrl:isMarkActiveByData(spawnerId, info, scaleKey)
 		return false
 	end
 
+	if Const.MAP_MARK_OPERATION_TASK_CONFIG_IDS[info.markConfigId] and pg.game.map:getOperationTaskMarkStatus(spawnerId, info.markConfigId) == Const.MAP_MARK_STATUS_HIDE then
+		return false
+	end
+
 	if self.robEggPvpMapSpace and not self:isMarkInRobEggPvpOpenArea(info, spawnerId) then
 		return false
 	end
@@ -6328,7 +6626,7 @@ function MapCtrl:isMarkActiveByData(spawnerId, info, scaleKey)
 	local forceVisible = pg.game.map:shouldForceVisibleMark(spawnerId)
 	local active = false
 
-	if info[scaleKey] == 1 or selected or forceVisible then
+	if info[scaleKey] == 1 or selected or forceVisible or self:isTrackedQuestHostAtScale(spawnerId, scaleKey) then
 		if info.UsableState and LuaUIUtils.tableContains(info.UsableState, info.markStatus) or selected then
 			active = true
 
@@ -6360,42 +6658,31 @@ function MapCtrl:refreshMarkVisibility(spawnerId, scaleKey)
 
 	info.gameObject:SetActiveEx(active)
 
+	if info.questId then
+		self:updateQuestTagHost(info, scaleKey)
+	end
+
 	if active then
 		self:updateMarkZoomGeometry(info)
 	end
 end
 
-function MapCtrl:onMarkSelectedChanged(btn, isSelect)
-	if btn == self.view.fakeCustomMarkUButton then
-		if isSelect then
-			-- block empty
-		elseif not next(self.curSelectedBtn) then
-			self:refreshCoordinate()
-		end
-
-		return
+function MapCtrl:onMarkSelectedChanged(btn, isSelect, spawnerId)
+	if btn ~= self.view.fakeCustomMarkUButton then
+		self:refreshMarkVisibility(spawnerId)
 	end
 
-	local spawnerId = self.model:getSpawnerIdByMarkName(btn.name)
-	local info = self.markCaches[spawnerId]
-
-	self:refreshMarkVisibility(spawnerId)
-
-	if isSelect then
-		self:refreshCoordinate(info.markPos[1], info.markPos[3], info.realSceneId)
-	elseif not next(self.curSelectedBtn) then
-		self:refreshCoordinate()
-	end
+	self:refreshCoordinate(isSelect and spawnerId or nil)
 end
 
 function MapCtrl:removeSelectedBtn(spawnerId)
 	local info = self.markCaches[spawnerId]
 
-	if not info then
-		return
-	end
+	if info and self.curSelectedBtn[info.button] then
+		self.curSelectedBtn[info.button] = nil
 
-	self.curSelectedBtn[info.button] = nil
+		self:refreshCoordinate()
+	end
 end
 
 function MapCtrl:closePanel(force)
@@ -6419,7 +6706,7 @@ function MapCtrl:displayMapFog(flag)
 		return
 	end
 
-	local fog = self.view.mapScrollContent:Find("Fog")
+	local fog = self.view.fogTransform
 
 	if not fog then
 		return
@@ -6707,7 +6994,7 @@ function MapCtrl:onPlentyCircleChanged(info)
 end
 
 function MapCtrl:onRequestSelfMarkInfo(info)
-	if not info.result then
+	if not info.result or not self.view:isLocationInfoActive() then
 		return
 	end
 
@@ -6858,7 +7145,11 @@ function MapCtrl:renderDetailScrollRect(scrollRect, info)
 	local emptyEcoTrack = objectReference:GetRefValue("emptyEcoTrack")
 	local homeCampIDText = objectReference:GetRefValue("homeCampIDText")
 	local bossEffectTransform = objectReference:GetRefValue("bossEffectTransform")
+	local taskConditionUWidget = objectReference:GetRefValue("taskConditionUWidget")
+	local taskConditionUList = objectReference:GetRefValue("taskConditionUList")
+	local txtLcokUBaseText = objectReference:GetRefValue("txtLcokUBaseText")
 
+	ClientTextUtils.setText(txtLcokUBaseText, pg.getGameString("TEMPLE_UNLOCK_CONDITION"))
 	self:renderBossChallengeInfo(objectReference, info.spawnerId, info.spawnerTable and info.spawnerTable.markConfigId)
 
 	local description = pg.getLocalizationText(info.desc)
@@ -6880,6 +7171,12 @@ function MapCtrl:renderDetailScrollRect(scrollRect, info)
 	if info.locationInfo and info.spawnerTable then
 		self:renderBossPanelPropertyInfo(objectReference, info.locationInfo, info.spawnerTable)
 	end
+
+	function taskConditionUList.luaRenderItem(button, index, data)
+		self:renderTaskCondition(button, data)
+	end
+
+	self:refreshConditionInfo(info.spawnerId, taskConditionUWidget, taskConditionUList)
 
 	local isEcoTrack = info.markType and info.markType == Const.MAP_MARK_EcoTrace_Search
 
@@ -7000,9 +7297,9 @@ function MapCtrl:renderDetailLocationInfo(objectReference, locationInfo, spawner
 	bossInfoUWidget.gameObject:SetActiveEx(false)
 
 	local markCache = self.markCaches[spawnerId]
-	local inAreaRange = markCache and markCache.inAreaRange or 0
+	local inAreaRange = markCache and markCache.inAreaRange or MARK_LAYER_STATE.NONE
 
-	selectIconUComponent:TryChangePage("LayerState", inAreaRange > 0 and 2 or 0)
+	selectIconUComponent:TryChangePage("LayerState", inAreaRange)
 	selectIconUComponent:TryChangePage("Inject", 0)
 
 	local leylineTreeId = pg.game.map:getLeylineTreeIdByMarkId(spawnerId)
@@ -7011,10 +7308,7 @@ function MapCtrl:renderDetailLocationInfo(objectReference, locationInfo, spawner
 		selectIconUComponent:TryChangePage("Inject", 1)
 
 		function btnInjectUButton.luaClick()
-			pg.me:event_interactLeylineTree({
-				SceneLeylineTreeAreaData[spawnerId].treeId
-			})
-			self:closePanel()
+			self:openLeylineTree(leylineTreeId)
 		end
 	end
 
@@ -7167,6 +7461,10 @@ function MapCtrl:shouldCenterOnTrackStart(trackedSpawnerId, isSwitchingMap)
 end
 
 function MapCtrl:focusMark(param)
+	if self:getOperationTaskMarkStatus(spawnerId) == Const.MAP_MARK_STATUS_HIDE then
+		return
+	end
+
 	local gen = self:bumpFocusGen()
 
 	self.openLocateIntent = true
@@ -7232,7 +7530,15 @@ function MapCtrl:focusMark(param)
 		end
 
 		if param[4] then
-			param[4]()
+			if param[3] and self.view then
+				self.view:afterMapSidebarRender(function()
+					if self:isFocusGenCurrent(gen) then
+						param[4]()
+					end
+				end)
+			else
+				param[4]()
+			end
 		end
 	end
 
@@ -7320,13 +7626,15 @@ function MapCtrl:refreshNotInteractPointsInView()
 		return
 	end
 
+	local scaleKey = "scale" .. self:curStageScaleConvertor(self.curStage)
+
 	for _, markId in pairs(self.notInteractPoints) do
 		local markInfo = self:getMarkInfo(markId)
 
 		if markInfo then
 			local mapX, mapY = pg.game.map:convertPos(markInfo.markPosition[1], markInfo.markPosition[3], self.sceneId, true)
 
-			if not self.markBubbleComponent:isOutOfViewPort(mapX, mapY) and markInfo[string.format("scale%s", self:curStageScaleConvertor(self.curStage))] == 1 then
+			if not self.markBubbleComponent:isOutOfViewPort(mapX, mapY) and (markInfo[scaleKey] == 1 or self:isTrackedQuestHostAtScale(markId, scaleKey)) then
 				if not self.notInteractPointsInViewGroup[markId] then
 					self:onNotInteractPointAdded(markId)
 
@@ -7394,17 +7702,14 @@ function MapCtrl:refreshMapLayerSwitchHotkeyVisible()
 	if tipsOpened then
 		self.mapLayerSwitchHotkeyActiveStates = self.mapLayerSwitchHotkeyActiveStates or {}
 
-		local hotkeyContents = self.view.btnDistributionUButton.gameObject:GetComponentsInChildren(typeof(HotKeyContent), true)
+		local objectReference = self.view.btnDistributionUButton:GetComponent("ObjectReference")
+		local hotkeyContent = objectReference:GetRefValue("keyHotKeyContent")
 
-		for i = 0, hotkeyContents.Length - 1 do
-			local hotkeyContent = hotkeyContents[i]
-
-			if self.mapLayerSwitchHotkeyActiveStates[hotkeyContent] == nil then
-				self.mapLayerSwitchHotkeyActiveStates[hotkeyContent] = hotkeyContent.gameObject.activeSelf
-			end
-
-			hotkeyContent.gameObject:SetActiveEx(false)
+		if self.mapLayerSwitchHotkeyActiveStates[hotkeyContent] == nil then
+			self.mapLayerSwitchHotkeyActiveStates[hotkeyContent] = hotkeyContent.gameObject.activeSelf
 		end
+
+		hotkeyContent.gameObject:SetActiveEx(false)
 	else
 		self:restoreMapLayerSwitchHotkeyDisplay()
 	end
@@ -7474,6 +7779,8 @@ end
 
 function MapCtrl:openLocationPanel(enable)
 	if not enable then
+		self:releaseLocationPresetImg()
+
 		self.currentLocationInfoCloseBtn = nil
 		self.currentLocationInfoCloseHandler = nil
 	end
@@ -7669,19 +7976,29 @@ function MapCtrl:_processOneDynamicTempMarkStatus(markId)
 		spawner = self.markCaches[markId]
 	end
 
-	if spawner then
-		local x, y = self:getEffectiveMarkMapPos(markId, markPointData)
+	if not spawner then
+		return
+	end
 
-		if x then
-			spawner.mapX = x
-			spawner.mapY = y
+	local x, y = self:getEffectiveMarkMapPos(markId, markPointData)
 
-			if spawner.anchoredPositionX ~= x or spawner.anchoredPositionY ~= y then
-				spawner.anchoredPositionX = x
-				spawner.anchoredPositionY = y
+	if not x then
+		return
+	end
 
-				spawner.recTrans:SetAnchoredPositionEx(x, y)
-			end
+	spawner.mapX, spawner.mapY = x, y
+
+	if spawner.anchoredPositionX ~= x or spawner.anchoredPositionY ~= y then
+		spawner.anchoredPositionX, spawner.anchoredPositionY = x, y
+
+		spawner.recTrans:SetAnchoredPositionEx(x, y)
+	end
+
+	if self.coordinateQuestMarkId == markId then
+		local shareX, shareZ = self:getGatherMarkPosition(markId, spawner, markPointData)
+
+		if self:formatMapCoordinate(shareX) ~= self.coordinateShareX or self:formatMapCoordinate(shareZ) ~= self.coordinateShareZ then
+			self:refreshCoordinate(markId)
 		end
 	end
 end
@@ -7691,30 +8008,20 @@ function MapCtrl:processDynamicTempMarkStatus()
 end
 
 function MapCtrl:onAllyChanged(info)
+	if not info.entryAdd or info.iconChanged then
+		self:_removeMapMark(info.refEntityId)
+
+		local bubbles = self.markBubbleComponent
+
+		if bubbles and bubbles.bubbleMarks[info.refEntityId] then
+			bubbles:onBubbleMarksDeleted(info.refEntityId)
+
+			bubbles.bubbleMarks[info.refEntityId] = nil
+		end
+	end
+
 	if info.entryAdd then
 		self:prepareMarkLoad(self:getMarkInfo(info.refEntityId), info.refEntityId, true)
-	else
-		self:clearPreviousTask(info.refEntityId)
-
-		if self.pointsTasks[info.refEntityId] then
-			if self.pointsTasks[info.refEntityId].taskId then
-				self.view:cancelUIAsyncTask(self.pointsTasks[info.refEntityId].taskId)
-			end
-
-			if self.pointsTasks[info.refEntityId].taskObj then
-				self.view:destroyInstance(self.pointsTasks[info.refEntityId].taskObj)
-			end
-
-			self.pointsTasks[info.refEntityId] = nil
-		end
-
-		if self.pendingMarkLoads then
-			self.pendingMarkLoads[info.refEntityId] = nil
-		end
-
-		if self.activeNormalMarks then
-			self.activeNormalMarks[info.refEntityId] = nil
-		end
 	end
 end
 
@@ -8003,55 +8310,14 @@ end
 function MapCtrl:initPetAreaProgressInfo()
 	self.view.gatherInfoUComponent:SetActive(false)
 
-	local showGlobalBtn = true
-	local curSmallAreaId = pg.game.map.curBlockId
-
-	if self:isIdyllWorld() and not self:isDifferentScene() then
-		-- block empty
-	else
-		curSmallAreaId = 0
-	end
-
-	if not curSmallAreaId then
-		showGlobalBtn = false
-	end
-
-	local areaProgressStr = ""
-	local smallAreaCfg = MapBlockConfigData[curSmallAreaId]
-
-	if not smallAreaCfg then
-		showGlobalBtn = false
-	elseif self.mapPetAreaComponent then
-		areaProgressStr = self.mapPetAreaComponent:getAreaPetProgressStr(smallAreaCfg.mapAreaId)
-	end
-
-	local areaName = pg.game.map:getSceneName(self.sceneId)
-
-	if smallAreaCfg then
-		local areaCfg = MapAreaConfigData[smallAreaCfg.mapAreaId]
-
-		if not areaCfg then
-			showGlobalBtn = false
-		else
-			areaName = pg.getLocalizationText(areaCfg.areaName)
-		end
-
-		if not pg.game.map:checkBlockLeylineTreeUnlocked(smallAreaCfg.mapAreaId) then
-			showGlobalBtn = false
-		end
-	else
-		showGlobalBtn = false
-	end
+	local smallAreaCfg = MapBlockConfigData[pg.game.map.curBlockId]
+	local showGlobalBtn = self:isIdyllWorld() and not self:isDifferentScene() and smallAreaCfg and MapAreaConfigData[smallAreaCfg.mapAreaId] and pg.game.map:checkAtLeastOneLeylineTreeUnlocked()
 
 	self.view.gatherInfoUComponent:SetActive(true)
 
 	local objectReference = self.view.gatherInfoUComponent:GetComponent("ObjectReference")
 	local iDyllUButton = objectReference:GetRefValue("iDyllUButton")
 	local aRKUButton = objectReference:GetRefValue("aRKUButton")
-	local areaNameUBaseText = objectReference:GetRefValue("areaNameUBaseText")
-	local areaProgressUBaseText = objectReference:GetRefValue("areaProgressUBaseText")
-	local areaName2UBaseText = objectReference:GetRefValue("areaName2UBaseText")
-	local areaProgress2UBaseText = objectReference:GetRefValue("areaProgress2UBaseText")
 	local btnCopyUButton = objectReference:GetRefValue("btnCopyUButton")
 	local popUButton = objectReference:GetRefValue("popUButton")
 	local detailsUWidget = objectReference:GetRefValue("detailsUWidget")
@@ -8130,10 +8396,6 @@ function MapCtrl:initPetAreaProgressInfo()
 		local function delayFunc()
 			detailsUWidget:InvokeCallbackWithCallback(CS.XGUI.EInvokeTime.Custom4, function()
 				self.view.gatherInfoUComponent:TryChangePage("State", self.sceneId == self.model.MAPS.ARK and 1 or 0)
-				ClientTextUtils.setText(areaNameUBaseText, areaName)
-				ClientTextUtils.setText(areaProgressUBaseText, areaProgressStr)
-				ClientTextUtils.setText(areaName2UBaseText, areaName)
-				ClientTextUtils.setText(areaProgress2UBaseText, areaProgressStr)
 				self:refreshCoordinate()
 				self.mapBlockListComponent:renderPopup()
 				detailsUWidget:InvokeCallback(CS.XGUI.EInvokeTime.Custom3)
@@ -8143,146 +8405,173 @@ function MapCtrl:initPetAreaProgressInfo()
 		self.mapSwitchDelayCallbacks[#self.mapSwitchDelayCallbacks + 1] = delayFunc
 	else
 		self.view.gatherInfoUComponent:TryChangePage("State", self.sceneId == self.model.MAPS.ARK and 1 or 0)
-		ClientTextUtils.setText(areaNameUBaseText, areaName)
-		ClientTextUtils.setText(areaProgressUBaseText, areaProgressStr)
-		ClientTextUtils.setText(areaName2UBaseText, areaName)
-		ClientTextUtils.setText(areaProgress2UBaseText, areaProgressStr)
 		self:refreshCoordinate()
 		self.mapBlockListComponent:renderPopup()
 	end
 end
 
-function MapCtrl:refreshCoordinate(forceX, forceZ, markRealSceneId)
-	local objectReference = self.view.gatherInfoUComponent:GetComponent("ObjectReference")
-	local textUSDFText = objectReference:GetRefValue("textUSDFText")
-	local btnCopyUButton = objectReference:GetRefValue("btnCopyUButton")
-	local objectReference1 = self.view.gatherInfoUComponent:GetComponent("ObjectReference")
-	local areaNameUBaseText = objectReference1:GetRefValue("areaNameUBaseText")
-	local areaProgressUBaseText = objectReference1:GetRefValue("areaProgressUBaseText")
-	local areaName2UBaseText = objectReference1:GetRefValue("areaName2UBaseText")
-	local areaProgress2UBaseText = objectReference1:GetRefValue("areaProgress2UBaseText")
-
-	local function formatNumber(num)
-		if num < 0 then
-			num = math.ceil(num - 0.5)
-
-			return string.format("-%04d", math.abs(num))
-		else
-			num = math.floor(num + 0.5)
-
-			return string.format("%04d", num)
-		end
+function MapCtrl:getSelectedGatherLocation(spawnerId, mapX, mapY)
+	if spawnerId then
+		return self:getGatherMarkLocation(spawnerId)
 	end
 
-	local x, z, offset
+	if not mapX then
+		local list = self.view.chooseList
+		local candidate = list.gameObject.activeSelf and list.selectedItem
 
-	if MapOverlapScene[self.sceneId] and SceneData[self.sceneId] then
-		local wholemapOffset = SceneData[self.sceneId].wholemapOffset
-
-		if wholemapOffset and #wholemapOffset == 3 then
-			offset = wholemapOffset
+		if candidate then
+			return self:getGatherMarkLocation(candidate.spawnerId)
 		end
-	end
 
-	if forceX and forceZ then
-		offset = nil
+		if self.enableMultiDeleteMode then
+			local group = self.customMarkMultiDeleteGroup
 
-		if markRealSceneId and MapOverlapScene[markRealSceneId] and SceneData[markRealSceneId] then
-			local markWholemapOffset = SceneData[markRealSceneId].wholemapOffset
+			for i = #group, 1, -1 do
+				local mark = group[i]
 
-			if markWholemapOffset and #markWholemapOffset == 3 then
-				offset = markWholemapOffset
+				if self.curSelectedBtn[mark.button] == mark.spawnerId then
+					return self:getGatherMarkLocation(mark.spawnerId)
+				end
 			end
+
+			return
 		end
 
-		if offset then
-			forceX = forceX + offset[1]
-			forceZ = forceZ + offset[3]
+		local btn, selectedId = next(self.curSelectedBtn)
+
+		if IsNil(btn) then
+			return
 		end
 
-		x = formatNumber(forceX)
-		z = formatNumber(forceZ)
-
-		ClientTextUtils.setText(textUSDFText, string.format("<u>%s</u>, <u>%s</u>", x, z))
-		btnCopyUButton.gameObject:SetActiveEx(true)
-	elseif self:isDifferentScene() then
-		ClientTextUtils.setText(textUSDFText, string.format("<u>----</u>, <u>----</u>"))
-		btnCopyUButton.gameObject:SetActiveEx(false)
-
-		local areaName = pg.game.map:getSceneName(self.sceneId)
-
-		ClientTextUtils.setText(areaNameUBaseText, areaName)
-		ClientTextUtils.setText(areaName2UBaseText, areaName)
-		ClientTextUtils.setText(areaProgressUBaseText, "")
-		ClientTextUtils.setText(areaProgress2UBaseText, "")
-	else
-		local pos = pg.me:getPosition()
-
-		if offset then
-			x = formatNumber(pos.x + offset[1])
-			z = formatNumber(pos.z + offset[3])
-		else
-			x = formatNumber(pos.x)
-			z = formatNumber(pos.z)
+		if btn ~= self.view.fakeCustomMarkUButton then
+			return self:getGatherMarkLocation(selectedId)
 		end
 
-		ClientTextUtils.setText(textUSDFText, string.format("<u>%s</u>, <u>%s</u>", x, z))
-		btnCopyUButton.gameObject:SetActiveEx(true)
+		local pos = btn.transform.anchoredPosition
+
+		mapX, mapY = pos.x, pos.y
 	end
 
-	self.coordinateShareX = x
-	self.coordinateShareZ = z
+	local sceneId = pg.game.map:convertSceneId(self.sceneId)
+	local x, z = MapHelper.convertPos(mapX, mapY, sceneId, false, true)
+	local markType = LuaUIUtils.checkFastTargetMark() and Const.MAP_MARK_FAST_TARGET or Const.MAP_MARK_CUSTOM
 
-	if #self.view.mapLevelBreakdown == 4 and self.curStage == #self.view.scaleBasicTable then
-		self.recordPreCoordinateState = {
-			btnCopyUButtonActive = btnCopyUButton.gameObject.activeSelf,
-			textUSDFTextContent = textUSDFText.text
-		}
+	return x, z, self:getSmallAreaAtMapPos(mapX, mapY), sceneId, markType
+end
 
-		local pos = pg.me:getPosition()
+function MapCtrl:getGatherMarkPosition(spawnerId, cache, mark)
+	local map = pg.game.map
+	local sceneId = map:convertSceneId(cache.realSceneId or self.sceneId)
+	local pos = cache.markPos
+	local dynamicQuestId
 
-		if offset then
-			x = formatNumber(pos.x + offset[1])
-			z = formatNumber(pos.z + offset[3])
-		else
-			x = formatNumber(pos.x)
-			z = formatNumber(pos.z)
+	if cache.markType == Const.MAP_MARK_QUEST and mark and mark.dynamicTrack then
+		dynamicQuestId = spawnerId
+
+		if not cache.questTagHostId then
+			pos = map:getEffectiveMarkPos(spawnerId, pos, mark)
 		end
-
-		ClientTextUtils.setText(textUSDFText, string.format("<u>%s</u>, <u>%s</u>", x, z))
-		btnCopyUButton.gameObject:SetActiveEx(true)
-	elseif self.recordPreCoordinateState then
-		btnCopyUButton.gameObject:SetActiveEx(self.recordPreCoordinateState.btnCopyUButtonActive)
-		ClientTextUtils.setText(textUSDFText, self.recordPreCoordinateState.textUSDFTextContent)
-
-		self.recordPreCoordinateState = nil
 	end
 
-	local inWhichBlock = pg.game.map:inWhichBlock(self.sceneId, false, {
-		x = self.coordinateShareX,
-		z = self.coordinateShareZ
-	})
-	local smallAreaCfg = MapBlockConfigData[inWhichBlock]
+	local offsetX, offsetZ = MapHelper.GetSceneOffset(sceneId)
 
-	if not smallAreaCfg then
-		local areaName = pg.game.map:getSceneName(self.sceneId)
+	return pos[1] + offsetX, pos[3] + offsetZ, sceneId, pos, dynamicQuestId
+end
 
-		ClientTextUtils.setText(areaNameUBaseText, areaName)
-		ClientTextUtils.setText(areaName2UBaseText, areaName)
-		ClientTextUtils.setText(areaProgressUBaseText, "")
-		ClientTextUtils.setText(areaProgress2UBaseText, "")
+function MapCtrl:getGatherMarkLocation(spawnerId)
+	local cache = self.markCaches[spawnerId]
 
+	if not cache then
 		return
 	end
 
-	local areaCfg = MapAreaConfigData[smallAreaCfg.mapAreaId]
-	local areaName = pg.getLocalizationText(areaCfg.areaName)
-	local progress = self.mapPetAreaComponent ~= nil and self.mapPetAreaComponent:getAreaPetProgressStr(smallAreaCfg.mapAreaId) or "0%"
+	local mark = self:getMarkInfo(spawnerId)
+	local x, z, sceneId, pos, dynamicQuestId = self:getGatherMarkPosition(spawnerId, cache, mark)
+	local smallAreaId = mark and mark.largeAreaId
 
-	ClientTextUtils.setText(areaNameUBaseText, areaName)
-	ClientTextUtils.setText(areaName2UBaseText, areaName)
-	ClientTextUtils.setText(areaProgressUBaseText, progress)
-	ClientTextUtils.setText(areaProgress2UBaseText, progress)
+	if not MapBlockConfigData[smallAreaId] then
+		smallAreaId = pg.game.map:inWhichBlock(sceneId, false, {
+			x = pos[1],
+			z = pos[3]
+		}, true)
+	end
+
+	return x, z, smallAreaId, sceneId, cache.markType, dynamicQuestId
+end
+
+function MapCtrl:formatMapCoordinate(num)
+	if num < 0 then
+		return string.format("-%04d", math.abs(math.ceil(num - 0.5)))
+	end
+
+	return string.format("%04d", math.floor(num + 0.5))
+end
+
+function MapCtrl:refreshCoordinate(spawnerId, mapX, mapY)
+	if self.mapMarkLoadStopped then
+		return
+	end
+
+	local x, z, smallAreaId, pointSceneId, markType, dynamicQuestId = self:getSelectedGatherLocation(spawnerId, mapX, mapY)
+	local global = #self.view.mapLevelBreakdown == 4 and self.curStage == #self.view.scaleBasicTable
+
+	self.coordinateQuestMarkId = not global and dynamicQuestId or nil
+
+	if not pointSceneId or global then
+		local playerSceneId = self:getPlayerSceneIdOnMap()
+
+		if playerSceneId then
+			local pos = pg.me:getPosition()
+			local offsetX, offsetZ = MapHelper.GetSceneOffset(playerSceneId)
+
+			x, z = pos.x + offsetX, pos.z + offsetZ
+
+			if not pointSceneId then
+				pointSceneId = playerSceneId
+				smallAreaId = pg.game.map.curBlockId
+
+				if not MapBlockConfigData[smallAreaId] then
+					smallAreaId = pg.game.map:inWhichBlock(playerSceneId, false, pos, true)
+				end
+			end
+		else
+			x, z = nil
+		end
+	end
+
+	local refs = self.view.gatherInfoUComponent:GetComponent("ObjectReference")
+
+	self.coordinateShareX = x and self:formatMapCoordinate(x)
+	self.coordinateShareZ = z and self:formatMapCoordinate(z)
+
+	local coordText = string.format("<u>%s</u>, <u>%s</u>", self.coordinateShareX or "----", self.coordinateShareZ or "----")
+
+	ClientTextUtils.setText(refs:GetRefValue("textUSDFText"), coordText)
+	refs:GetRefValue("btnCopyUButton").gameObject:SetActiveEx(x ~= nil)
+
+	local petArea = self.mapPetAreaComponent
+	local block = MapBlockConfigData[petArea and petArea.smallAreaId or smallAreaId]
+	local area = block and MapAreaConfigData[block.mapAreaId]
+	local name
+	local progress = ""
+
+	if area then
+		name = pg.getLocalizationText(area.areaName)
+		progress = petArea and petArea:getAreaPetProgressStr(block.mapAreaId) or ClientTextUtils.concatByLanguage(0, "%")
+	else
+		local sceneId = pointSceneId or self.sceneId
+
+		if markType == Const.MAP_MARK_CUSTOM and self:isIdyllWorld() then
+			sceneId = MapHelper.getRootScene(self.sceneId)
+		end
+
+		name = pg.game.map:getSceneName(sceneId)
+	end
+
+	ClientTextUtils.setText(refs:GetRefValue("areaNameUBaseText"), name)
+	ClientTextUtils.setText(refs:GetRefValue("areaName2UBaseText"), name)
+	ClientTextUtils.setText(refs:GetRefValue("areaProgressUBaseText"), progress)
+	ClientTextUtils.setText(refs:GetRefValue("areaProgress2UBaseText"), progress)
 end
 
 function MapCtrl:renderMultiIconSelectBox(enable, stackIcons)

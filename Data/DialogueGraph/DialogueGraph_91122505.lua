@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91122505.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91122505.lua
 
 return {
-	dialogueId = 91122505,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 91122505,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -88,16 +88,20 @@ return {
 				}
 			},
 			fields = {
-				npcStaticId = -1,
-				npcId = 0,
-				matchAudioDuration = true,
-				duration = 2,
 				disableCamera = false,
 				chatType = 2,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0,
+				npcStaticId = -1,
+				npcId = 0,
+				matchAudioDuration = true,
+				duration = 2
 			},
 			flowIn = {
 				In = 0
@@ -128,13 +132,13 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				cancelFocusToTargetVInput = true,
+				cancelBlendFovVInput = true,
+				fovBlendOutTimeVInput = 2,
 				fovBlendOutFuncVInput = "Linear",
 				cancelSetPlayerCamShoulderVInput = true,
 				cancelModifyYawSpeedRatioVInput = true,
-				cancelModifyPitchSpeedRatioVInput = true,
-				cancelFocusToTargetVInput = true,
-				cancelBlendFovVInput = true,
-				fovBlendOutTimeVInput = 2
+				cancelModifyPitchSpeedRatioVInput = true
 			},
 			flowIn = {
 				In = 0

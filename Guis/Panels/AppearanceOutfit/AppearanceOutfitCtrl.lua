@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\AppearanceOutfit\\AppearanceOutfitCtrl.lua
 
 local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
 local AppearanceOwnershipUIUtils = require("Utils.AppearanceOwnershipUIUtils")
@@ -225,7 +225,9 @@ function AppearanceOutfitCtrl:addListener()
 			local isShowBag = pg.me.appearanceCustom[slotItem.slotId].isShowBag
 
 			pg.me:serverMsg("RPC_CS_SetCustomNameAndBag", "appearanceCustom", slotItem.slotId, newName, isShowBag, CallbackHandler(self, "refreshOutfitList", param))
-		end)
+		end, nil, {
+			plainTextOnly = true
+		})
 	end
 
 	function self.view.saveSuitUButton.luaClick()
@@ -258,12 +260,19 @@ function AppearanceOutfitCtrl:addListener()
 	function self.view.saveUButton.luaClick()
 		local slotItem = self.view.outfitUList.selectedItem
 		local isShowBag = pg.me.curShow.isShowBag
-		local name = self.view.nameUInputField.text
 		local entity = self.avatarScene:getEntity(self.entityId)
 
 		if self.opType == self.model.OP_TYPE.USE_FROM_OUTFIT then
 			self:confirmApplyOutfit(slotItem.slotId)
 		else
+			local name = self.view.nameUInputField.text
+
+			if name == pg.getLocalizationText(slotItem.name) then
+				name = ""
+			elseif not ClientTextUtils.checkPlainTextInput(name) then
+				return
+			end
+
 			self.view.rootUComponent:TryChangePage("switchPreset", "hide")
 
 			local captureEntityId = self.entityId

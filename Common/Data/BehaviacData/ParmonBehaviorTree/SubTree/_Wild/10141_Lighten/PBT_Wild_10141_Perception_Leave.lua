@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10141_Perception_Leave.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10141_Lighten\\PBT_Wild_10141_Perception_Leave.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -11,36 +11,36 @@ local PBT_Wild_10141_Perception_Leave = {
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				name = "tSensorTgtId",
-				value = "0"
+				type = "int",
+				value = "0",
+				const = 0
 			},
 			{
-				type = "int",
-				const = 0,
 				name = "tTgtId",
-				value = "0"
+				type = "int",
+				value = "0",
+				const = 0
 			}
 		},
 		attachments = {},
 		node = {
-			id = "84",
 			class = "Sequence",
+			id = "84",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "119",
 						class = "Sequence",
+						id = "119",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "121",
 									class = "Action",
+									id = "121",
 									properties = {
 										{
 											Method = {
@@ -68,15 +68,15 @@ local PBT_Wild_10141_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "122",
 									class = "IfElse",
+									id = "122",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "124",
 												class = "Condition",
+												id = "124",
 												properties = {
 													{
 														Operator = "Equal"
@@ -98,8 +98,8 @@ local PBT_Wild_10141_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "120",
 												class = "Assignment",
+												id = "120",
 												properties = {
 													{
 														CastRight = "false"
@@ -121,8 +121,8 @@ local PBT_Wild_10141_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "123",
 												class = "True",
+												id = "123",
 												properties = {},
 												attachments = {},
 												children = {}
@@ -136,15 +136,15 @@ local PBT_Wild_10141_Perception_Leave = {
 				},
 				{
 					node = {
-						id = "83",
 						class = "IfElse",
+						id = "83",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									id = "82",
 									class = "Condition",
+									id = "82",
 									properties = {
 										{
 											Operator = "Equal"
@@ -171,15 +171,15 @@ local PBT_Wild_10141_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "18",
 									class = "Sequence",
+									id = "18",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "19",
 												class = "Action",
+												id = "19",
 												properties = {
 													{
 														Method = {
@@ -213,8 +213,8 @@ local PBT_Wild_10141_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "47",
 												class = "SelectorProbability",
+												id = "47",
 												properties = {
 													{
 														UntilSuccessOrEnd = false
@@ -224,8 +224,8 @@ local PBT_Wild_10141_Perception_Leave = {
 												children = {
 													{
 														node = {
-															id = "49",
 															class = "DecoratorWeight",
+															id = "49",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -240,15 +240,15 @@ local PBT_Wild_10141_Perception_Leave = {
 															children = {
 																{
 																	node = {
-																		id = "73",
 																		class = "Sequence",
+																		id = "73",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "115",
 																					class = "Action",
+																					id = "115",
 																					properties = {
 																						{
 																							Method = {
@@ -276,15 +276,15 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "74",
 																					class = "Selector",
+																					id = "74",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "77",
 																								class = "Action",
+																								id = "77",
 																								properties = {
 																									{
 																										Method = {
@@ -317,11 +317,11 @@ local PBT_Wild_10141_Perception_Leave = {
 																								},
 																								attachments = {
 																									{
+																										class = "Effector",
 																										transition = false,
 																										effector = true,
 																										precondition = false,
 																										id = "75",
-																										class = "Effector",
 																										properties = {
 																											{
 																												Operator = "Invalid"
@@ -350,8 +350,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																						},
 																						{
 																							node = {
-																								id = "75",
 																								class = "Action",
+																								id = "75",
 																								properties = {
 																									{
 																										Method = {
@@ -374,8 +374,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "76",
 																					class = "Action",
+																					id = "76",
 																					properties = {
 																						{
 																							Method = {
@@ -401,8 +401,8 @@ local PBT_Wild_10141_Perception_Leave = {
 													},
 													{
 														node = {
-															id = "50",
 															class = "DecoratorWeight",
+															id = "50",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -417,15 +417,15 @@ local PBT_Wild_10141_Perception_Leave = {
 															children = {
 																{
 																	node = {
-																		id = "68",
 																		class = "Sequence",
+																		id = "68",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "118",
 																					class = "Action",
+																					id = "118",
 																					properties = {
 																						{
 																							Method = {
@@ -453,8 +453,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "69",
 																					class = "True",
+																					id = "69",
 																					properties = {},
 																					attachments = {},
 																					children = {}
@@ -474,15 +474,15 @@ local PBT_Wild_10141_Perception_Leave = {
 							},
 							{
 								node = {
-									id = "89",
 									class = "Sequence",
+									id = "89",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "100",
 												class = "Action",
+												id = "100",
 												properties = {
 													{
 														Method = {
@@ -502,8 +502,8 @@ local PBT_Wild_10141_Perception_Leave = {
 										},
 										{
 											node = {
-												id = "101",
 												class = "SelectorProbability",
+												id = "101",
 												properties = {
 													{
 														UntilSuccessOrEnd = false
@@ -513,8 +513,8 @@ local PBT_Wild_10141_Perception_Leave = {
 												children = {
 													{
 														node = {
-															id = "112",
 															class = "DecoratorWeight",
+															id = "112",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -529,15 +529,15 @@ local PBT_Wild_10141_Perception_Leave = {
 															children = {
 																{
 																	node = {
-																		id = "109",
 																		class = "Sequence",
+																		id = "109",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "114",
 																					class = "Action",
+																					id = "114",
 																					properties = {
 																						{
 																							Method = {
@@ -565,15 +565,15 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "105",
 																					class = "Selector",
+																					id = "105",
 																					properties = {},
 																					attachments = {},
 																					children = {
 																						{
 																							node = {
-																								id = "104",
 																								class = "Action",
+																								id = "104",
 																								properties = {
 																									{
 																										Method = {
@@ -606,11 +606,11 @@ local PBT_Wild_10141_Perception_Leave = {
 																								},
 																								attachments = {
 																									{
+																										class = "Effector",
 																										transition = false,
 																										effector = true,
 																										precondition = false,
 																										id = "75",
-																										class = "Effector",
 																										properties = {
 																											{
 																												Operator = "Invalid"
@@ -639,8 +639,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																						},
 																						{
 																							node = {
-																								id = "106",
 																								class = "Action",
+																								id = "106",
 																								properties = {
 																									{
 																										Method = {
@@ -663,8 +663,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "103",
 																					class = "Action",
+																					id = "103",
 																					properties = {
 																						{
 																							Method = {
@@ -690,8 +690,8 @@ local PBT_Wild_10141_Perception_Leave = {
 													},
 													{
 														node = {
-															id = "107",
 															class = "DecoratorWeight",
+															id = "107",
 															properties = {
 																{
 																	DecorateWhenChildEnds = "false"
@@ -706,15 +706,15 @@ local PBT_Wild_10141_Perception_Leave = {
 															children = {
 																{
 																	node = {
-																		id = "110",
 																		class = "Sequence",
+																		id = "110",
 																		properties = {},
 																		attachments = {},
 																		children = {
 																			{
 																				node = {
-																					id = "113",
 																					class = "Action",
+																					id = "113",
 																					properties = {
 																						{
 																							Method = {
@@ -742,8 +742,8 @@ local PBT_Wild_10141_Perception_Leave = {
 																			},
 																			{
 																				node = {
-																					id = "108",
 																					class = "True",
+																					id = "108",
 																					properties = {},
 																					attachments = {},
 																					children = {}

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerLvReward\\PlayerLvRewardModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PlayerLvReward\\PlayerLvRewardModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PlayerLvRewardModel")
 local Class = require("Core.Framework.Class")
@@ -18,14 +18,14 @@ PlayerLvRewardModel.LEVEL_STATE = {
 	LEVEL_MATCH = 0
 }
 PlayerLvRewardModel.REWARD_STATE = {
-	NOT_REWARD = 0,
-	HAS_REWARD = 1
+	HAS_REWARD = 1,
+	NOT_REWARD = 0
 }
 PlayerLvRewardModel.ASSESS_STATE = {
+	CAN_ASSESS = 1,
 	NONE_ASSESS = 0,
 	FINISHED = 3,
-	CANT_ASSESS = 2,
-	CAN_ASSESS = 1
+	CANT_ASSESS = 2
 }
 
 function PlayerLvRewardModel:ctor()

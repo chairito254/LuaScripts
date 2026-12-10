@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityGot\\VitalityGotCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\VitalityGot\\VitalityGotCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("VitalityGotCtrl")
 local MessageName = require("Const.MessageName")
@@ -111,6 +111,8 @@ function VitalityGotCtrl:addListener()
 end
 
 function VitalityGotCtrl:onDestroy()
+	self.rogueExchangeReturnInfo = nil
+
 	UICtrl.onDestroy(self)
 
 	if self.timer then
@@ -122,9 +124,21 @@ function VitalityGotCtrl:onOpen(info)
 	UICtrl.onOpen(self, info)
 
 	self.itemId = info and info.itemId
+	self.rogueExchangeReturnInfo = nil
 
 	if not self.itemId then
 		return
+	end
+
+	if self.itemId == Const.CommonEnergyType_Stamina and pg.me then
+		local commonUseConfirm = pg.global.ui:tryGetCtrlByUid(UIConst.UI_ID_COMMON_USE_CONFIRM)
+
+		if commonUseConfirm and not commonUseConfirm:checkUIClosing() and commonUseConfirm.iData and commonUseConfirm.iData.type == commonUseConfirm.ShowType.RogueExchangeReward then
+			self.rogueExchangeReturnInfo = {
+				openInfo = commonUseConfirm.iData,
+				layer = pg.me.curRogueLayer
+			}
+		end
 	end
 
 	self.restoreData = LuaUIUtils.getVitalityData(self.itemId)
@@ -312,6 +326,10 @@ function VitalityGotCtrl:onBtnConfirm()
 			selectData.costNum
 		}, 1, nil, nil, function(retStatus)
 			if retStatus == 0 then
+				if self.rogueExchangeReturnInfo and pg.space and pg.space:isRogueEnv() and pg.me.curRogueLayer == self.rogueExchangeReturnInfo.layer then
+					pg.global.ui:open(UIConst.UI_ID_COMMON_USE_CONFIRM, self.rogueExchangeReturnInfo.openInfo)
+				end
+
 				self:close()
 			end
 		end)

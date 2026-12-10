@@ -1,38 +1,38 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Dialogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\10501_Cubbo\\PBT_Wild_10501_Dialogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Wild_10501_Dialogue = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/PBT_Wild_10501_Dialogue",
-		useForRoute = true,
 		version = 6,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Wild/10501_Cubbo/PBT_Wild_10501_Dialogue",
+		useForRoute = true,
 		properties = {},
 		pars = {
 			{
 				const = 0,
 				type = "int",
-				name = "firstDialogueId",
-				value = "0"
+				value = "0",
+				name = "firstDialogueId"
 			},
 			{
 				const = 0,
 				type = "int",
-				name = "lastDialogueId",
-				value = "0"
+				value = "0",
+				name = "lastDialogueId"
 			},
 			{
 				const = 0,
 				type = "int",
-				name = "dialogueId",
-				value = "0"
+				value = "0",
+				name = "dialogueId"
 			},
 			{
 				const = 0,
 				type = "float",
-				name = "tWaitTime",
-				value = "0"
+				value = "0",
+				name = "tWaitTime"
 			}
 		},
 		attachments = {},

@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Clouster_SummonFleeci.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Boss_Clouster_SummonFleeci.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Boss_Clouster_SummonFleeci = {
 	behavior = {
 		agenttype = "PuppetAgent",
-		version = 16,
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Boss_Clouster_SummonFleeci",
+		version = 16,
 		useForRoute = false,
 		properties = {},
 		pars = {
 			{
+				const = 7,
 				name = "disToTgtForSkillMon",
 				type = "float",
-				value = "7",
-				const = 7
+				value = "7"
 			},
 			{
+				const = 0,
 				name = "goBackDist",
 				type = "float",
-				value = "0",
-				const = 0
+				value = "0"
 			}
 		},
 		attachments = {},

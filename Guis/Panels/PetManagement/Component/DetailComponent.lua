@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\DetailComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetManagement\\Component\\DetailComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -46,6 +46,7 @@ local PetBalanceResetUtils = require("Common.Utils.PetBalanceResetUtils")
 local PetBalanceResetText = require("Utils.PetBalanceResetText")
 local EMPTY_EVO_BRANCH_ID = "emptyEvoBID"
 local PET_VARIANT_DETAIL_GUIDE_TEXT_KEY = "PET_VARIANT_DETAIL_GUIDE"
+local STAR_ARROW_LAYOUT_EPSILON = 0.0001
 
 DetailComponent.messages = {
 	[MessageName.HOMELAND_WISH_STAR_CHANGED] = {
@@ -79,6 +80,7 @@ function DetailComponent:findObjects()
 
 	self.btnMultiFuncUButton:SetActive(false)
 
+	self.multiFunctionRayBoxRectTransform = self.view.objectReference:GetRefValue("multiFunctionRayBoxRectTransform")
 	self.btnMultiFuncUButtonUText = self.btnMultiFuncUButton:GetComponent("ObjectReference"):GetRefValue("txtNameUText")
 	self.panelControlUComponent = objectReference:GetRefValue("panelControlUComponent")
 	self.homeTipsTextUSDFText = objectReference:GetRefValue("homeTipsTextUSDFText")
@@ -500,8 +502,8 @@ function DetailComponent:getOperationDatas(intimacy)
 			}
 		else
 			ret[#ret + 1] = {
-				disVisualInteractable = false,
 				name = "PET_INFO_TAKE_OUT",
+				disVisualInteractable = false,
 				luaClick = function()
 					pg.global.showBubbleMessageRaw(pg.getGameString("SCENE_CANNOT_HUG_PET_TIPS"))
 				end,
@@ -536,8 +538,8 @@ function DetailComponent:getOperationDatas(intimacy)
 	local ret1 = {}
 
 	ret1[#ret1 + 1] = {
-		checkDistribution = true,
 		name = "SHOW_DISTRIBUTION_AREA",
+		checkDistribution = true,
 		icon = AddressDataConst.UI_PET_BOX_PET_INFO_DISTRIBUTION
 	}
 
@@ -589,7 +591,7 @@ function DetailComponent:refreshMultiFuncButton()
 					return
 				end
 
-				local rayBox = self.btnMultiFuncUButton.transform:Find("RayBox")
+				local rayBox = self.multiFunctionRayBoxRectTransform
 
 				if rayBox and rayBox.gameObject then
 					rayBox.gameObject:SetActiveEx(true)
@@ -763,6 +765,13 @@ function DetailComponent:reSortTabContainer(startIdx)
 	self.iconTab2.url = self.tabIconList[3]
 end
 
+function DetailComponent:refreshPetBanControls()
+	local isBanned = self.ctrl:isPetBanned(self.templateId)
+
+	self.panelControlUComponent:TryChangePage("DisableTips", isBanned and 1 or 0)
+	self.panelControlUComponent:TryChangePage("tabInfo", isBanned and 3 or self.ctrl:getRightPanelCurrentPage())
+end
+
 function DetailComponent:switchPetInfoTopPages(index, loadFinishCb)
 	loadFinishCb = loadFinishCb or function()
 		return
@@ -772,6 +781,7 @@ function DetailComponent:switchPetInfoTopPages(index, loadFinishCb)
 	local container = self.tabContainerList[pageIdx + 1]
 
 	self.rightPanelUComponent:TryChangePage("tabInfo", pageIdx)
+	self:refreshPetBanControls()
 
 	if pageIdx == 0 then
 		if not container:CheckURLLoaded() then
@@ -885,6 +895,7 @@ function DetailComponent:refreshPetInfoDetail(data, force)
 
 		self:refreshHomeState(false)
 		self.rightPanelUComponent:TryChangePage("tabInfo", 3)
+		self:refreshPetBanControls()
 		self.rightPanelUComponent:TryChangePage("Inherit", 0)
 		self:refreshMultiFuncButton()
 
@@ -1269,9 +1280,7 @@ function DetailComponent:showSkillLearnPop(petId)
 		return
 	end
 
-	PetManagementUtils.onEvolveClick(petId, self.templateId, {
-		toPage = Const.PetCulPageIndex2Name[Const.PetCulPages.SKILL]
-	})
+	PetManagementUtils.onEvolveClick(petId, self.templateId, self:getCultivateOpenInfo(Const.PetCulPageIndex2Name[Const.PetCulPages.SKILL]))
 end
 
 function DetailComponent:onInputDeviceChanged()
@@ -1289,9 +1298,7 @@ function DetailComponent:onCultivateClick(petId)
 		return
 	end
 
-	PetManagementUtils.onEvolveClick(petId, self.templateId, {
-		toPage = Const.PetCulPageIndex2Name[Const.PetCulPages.STARUP]
-	})
+	PetManagementUtils.onEvolveClick(petId, self.templateId, self:getCultivateOpenInfo(Const.PetCulPageIndex2Name[Const.PetCulPages.STARUP]))
 end
 
 function DetailComponent:openEvolution()
@@ -1315,9 +1322,11 @@ function DetailComponent:openEvolution()
 		return
 	end
 
-	pg.global.ui.petEvolution:open({
-		petId = self.petId
-	})
+	local openInfo = self:getCultivateOpenInfo()
+
+	openInfo.petId = self.petId
+
+	pg.global.ui.petEvolution:open(openInfo)
 end
 
 function DetailComponent:onPetLvUpClick()
@@ -1466,7 +1475,7 @@ function DetailComponent:refreshSkillList(petId)
 		end
 
 		local abilityPresetMap = petInfo.abilityPresetMap[petInfo.curAbilityPreset]
-		local presetName = abilityPresetMap and abilityPresetMap.name or ""
+		local presetName = ClientTextUtils.removeRichText(abilityPresetMap and abilityPresetMap.name)
 
 		if presetName and presetName ~= "" then
 			ClientTextUtils.setText(self.skillPresetName, presetName)
@@ -1780,9 +1789,7 @@ function DetailComponent:openPetCarryPanel()
 	end
 
 	if pg.me:isFunctionAndSwitchEnable(FunctionEnum.PETEQUIPMENT, true) then
-		PetManagementUtils.onEvolveClick(self.petId, self.templateId, {
-			toPage = Const.PetCulPageIndex2Name[Const.PetCulPages.CARRY]
-		})
+		PetManagementUtils.onEvolveClick(self.petId, self.templateId, self:getCultivateOpenInfo(Const.PetCulPageIndex2Name[Const.PetCulPages.CARRY]))
 	end
 end
 
@@ -1826,22 +1833,95 @@ function DetailComponent:m_refreshStarUpContainer(petId, uiObj, starUContainer)
 	local level = curResonanceInfo.resonanceLevel or 0
 	local curStageStarUrl = PetManagementUtils.getStarItemUrl(stage, true)
 
-	starUContainer:SetUrlWithCallback(curStageStarUrl, function()
-		if not petId or not uiObj then
+	starUContainer:SetUrlWithCallback(curStageStarUrl, function(starContent)
+		if IsNil(starContent) or IsNil(uiObj.model) or uiObj.petId ~= petId or uiObj.starUContainer ~= starUContainer then
 			return
 		end
 
-		local starUCont = uiObj.starUContainer.content
-
-		uiObj.m_starComp = PetResonaceStarComponent.new(starUCont)
+		uiObj.m_starComp = PetResonaceStarComponent.new(starContent)
 
 		if uiObj.m_starComp then
 			uiObj.m_starComp:updateAndRefresh(petId, {
 				stage = stage,
 				lv = level
 			})
+			uiObj:_bindStarArrowFocus()
 		end
 	end)
+end
+
+function DetailComponent:_bindStarArrowFocus()
+	local navMgr = pg.global.navMgr
+
+	if navMgr and not self._starArrowFocusListenerName then
+		self._starArrowFocusListenerName = "PetManagementDetailStarArrow_" .. self.starUContainer:GetInstanceID()
+
+		navMgr:AddLuaFocusCursorMovedListener(self._starArrowFocusListenerName, function()
+			self:_refreshStarArrow()
+		end)
+	end
+
+	self:_refreshStarArrow()
+end
+
+function DetailComponent:_refreshStarArrow()
+	local navMgr = pg.global.navMgr
+	local button = self.m_starComp and self.m_starComp.rootUButton
+	local container = self.starUContainer
+
+	if not self.petId or not navMgr or IsNil(button) or IsNil(container) or navMgr.CurrentFocusedUContent ~= button then
+		self:_stopStarArrowRefresh()
+
+		return
+	end
+
+	if not self._starArrowFrameId then
+		self._starArrowFrameId = TimerManager.addRepeatNextFrameCb(function()
+			self:_refreshStarArrow()
+		end)
+	end
+
+	local arrowReference = navMgr:GetFocusedArrowReference(button)
+
+	if IsNil(arrowReference) then
+		return
+	end
+
+	local arrowRect = arrowReference.transform
+	local buttonRect = button.rectTransform
+
+	if arrowRect.parent ~= buttonRect then
+		return
+	end
+
+	local scaleX, scaleY = container.transform:GetLocalScaleEx()
+
+	if scaleX <= STAR_ARROW_LAYOUT_EPSILON or scaleY <= STAR_ARROW_LAYOUT_EPSILON then
+		return
+	end
+
+	local buttonBounds = buttonRect.rect
+	local deltaX = buttonBounds.width * (scaleX - 1)
+	local deltaY = buttonBounds.height * (scaleY - 1)
+	local currentDeltaX, currentDeltaY = arrowRect:GetSizeDeltaEx()
+
+	if math.abs(currentDeltaX - deltaX) > STAR_ARROW_LAYOUT_EPSILON or math.abs(currentDeltaY - deltaY) > STAR_ARROW_LAYOUT_EPSILON then
+		arrowRect:SetSizeDeltaEx(deltaX, deltaY)
+	end
+
+	local currentScaleX, currentScaleY = arrowRect:GetLocalScaleEx()
+
+	if math.abs(currentScaleX * scaleX - 1) > STAR_ARROW_LAYOUT_EPSILON or math.abs(currentScaleY * scaleY - 1) > STAR_ARROW_LAYOUT_EPSILON then
+		arrowRect:SetLocalScaleEx(1 / scaleX, 1 / scaleY, 1)
+	end
+end
+
+function DetailComponent:_stopStarArrowRefresh()
+	if self._starArrowFrameId then
+		TimerManager.delFrameCb(self._starArrowFrameId)
+
+		self._starArrowFrameId = nil
+	end
 end
 
 function DetailComponent:m_newRefreshBtnState(data)
@@ -1955,6 +2035,18 @@ function DetailComponent:clickBtnPetChange()
 end
 
 function DetailComponent:onDestroy()
+	self:_stopStarArrowRefresh()
+
+	if self._starArrowFocusListenerName then
+		local navMgr = pg.global.navMgr
+
+		if navMgr then
+			navMgr:RemoveLuaFocusCursorMovedListener(self._starArrowFocusListenerName)
+		end
+
+		self._starArrowFocusListenerName = nil
+	end
+
 	self:_stopBalanceResetCountdown()
 
 	if self.m_petCarryInfoComp then
@@ -1962,6 +2054,19 @@ function DetailComponent:onDestroy()
 
 		self.m_petCarryInfoComp = nil
 	end
+end
+
+function DetailComponent:getCultivateOpenInfo(toPage)
+	local openInfo = {
+		toPage = toPage
+	}
+	local fightPets = self.ctrl and self.ctrl.fightPets
+
+	if fightPets and fightPets.isRogueMode then
+		openInfo.displayPetList = fightPets.rogueBattlePetIds
+	end
+
+	return openInfo
 end
 
 function DetailComponent:refreshGotoCultivateUIBtnsActive()

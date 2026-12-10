@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorldRacingPropDetails\\WorldRacingPropDetailsCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\WorldRacingPropDetails\\WorldRacingPropDetailsCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("WorldRacingPropDetailsCtrl")
 local Class = require("Core.Framework.Class")
@@ -297,7 +297,7 @@ function WorldRacingPropDetailsCtrl:refreshConsoleBarState()
 	end
 
 	if self.view.descUScrollRect then
-		local scrollbar = self.view.descUScrollRect.gameObject.transform:GetComponentInChildren(typeof(CS.XGUI.UScrollbar))
+		local scrollbar = self.view.descUScrollRect.scrollTool.verticalbar
 
 		CS.XGUI.Navigation.ConsoleBar.SetStateForAll("UI_WorldRacingPropDetails_Scroll", scrollbar and scrollbar.renderOpacity > 0)
 	end

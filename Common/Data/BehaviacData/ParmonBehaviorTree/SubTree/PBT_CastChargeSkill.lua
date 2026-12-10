@@ -1,55 +1,55 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastChargeSkill.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_CastChargeSkill.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_CastChargeSkill = {
 	behavior = {
-		agenttype = "CombatAgent",
-		name = "ParmonBehaviorTree/SubTree/PBT_CastChargeSkill",
-		useForRoute = false,
 		version = 8,
+		name = "ParmonBehaviorTree/SubTree/PBT_CastChargeSkill",
+		agenttype = "CombatAgent",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
 				type = "int",
-				name = "tSkillTargetActorId",
 				value = "0",
+				name = "tSkillTargetActorId",
 				const = 0
 			},
 			{
 				type = "int",
-				name = "tSkillId",
 				value = "0",
+				name = "tSkillId",
 				const = 0
 			},
 			{
 				type = "bool",
-				name = "tAutoCast",
 				value = "true",
+				name = "tAutoCast",
 				const = true
 			},
 			{
 				type = "float",
-				name = "tChargeTime",
 				value = "0",
+				name = "tChargeTime",
 				const = 0
 			},
 			{
 				type = "int",
-				name = "tPartId",
 				value = "0",
+				name = "tPartId",
 				const = 0
 			},
 			{
 				type = "bool",
-				name = "tSkipBackswing",
 				value = "false",
+				name = "tSkipBackswing",
 				const = false
 			},
 			{
 				type = "CastAbilitySourceType",
-				name = "tCastAbilitySource",
 				value = "Normal",
+				name = "tCastAbilitySource",
 				const = BaseEnum.CastAbilitySourceType.Normal
 			}
 		},

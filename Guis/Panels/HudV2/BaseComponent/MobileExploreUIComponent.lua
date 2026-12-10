@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileExploreUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\MobileExploreUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("MobileExploreUIComponent")
 local Class = require("Core.Framework.Class")
@@ -24,6 +24,14 @@ MobileExploreUIComponent.messages = {
 		"refreshSkillList",
 		true
 	},
+	[MessageName.CHARACTER_STATE_CHANGED] = {
+		"refreshSkillList",
+		true
+	},
+	[MessageName.ON_CONTROL_ENT_CHANGED] = {
+		"refreshSkillList",
+		true
+	},
 	[MessageName.PLAYER_COMBAT_STATUS_UPDATE] = {
 		"onCombatStatusChange",
 		true
@@ -34,97 +42,155 @@ MobileExploreUIComponent.messages = {
 	}
 }
 
+function MobileExploreUIComponent:onCtor(info)
+	if info and info.isAutoLoad == false then
+		self.messagesRegistered = true
+
+		pg.global.ui:registerComponentMessages(self)
+	end
+end
+
+function MobileExploreUIComponent:onRootNodeLoaded(trans)
+	self._resLoading = false
+
+	if not self.view then
+		return
+	end
+
+	if IsNil(trans) then
+		logger:error("Failed to load HUD component, component, parent: ", self.compName, self.extInfo and self.extInfo.parentTrans)
+
+		return
+	end
+
+	if self.messagesRegistered then
+		pg.global.ui:unRegisterComponentMessages(self)
+
+		self.messagesRegistered = false
+	end
+
+	HudBaseComponent.onRootNodeLoaded(self, trans)
+
+	for reason, hidden in pairs(self.hideState) do
+		if hidden then
+			self:tryHide(reason)
+		end
+	end
+end
+
 function MobileExploreUIComponent:findObjects()
 	local objectReference = self.transform:GetComponent("ObjectReference")
 
 	self.btn1UButton = objectReference:GetRefValue("btn1UButton")
 	self.btn2UButton = objectReference:GetRefValue("btn2UButton")
-	self.btn3UButton = objectReference:GetRefValue("btn3UButton")
+	self.exploreBtnRefs = {
+		{
+			textKey = "HUD_FLOAT_BUTTON_DOWN",
+			button = self.btn1UButton,
+			iconUrl = AddressDataConst.EXPORE_SKILL_FLY_DROP
+		},
+		{
+			textKey = "HUD_FLOAT_BUTTON_UP",
+			button = self.btn2UButton,
+			iconUrl = AddressDataConst.EXPORE_SKILL_FLY_RISE
+		}
+	}
+
+	for _, ref in ipairs(self.exploreBtnRefs) do
+		local buttonReference = ref.button:GetComponent("ObjectReference")
+
+		ref.text = buttonReference:GetRefValue("txtNameUText")
+		ref.icon = buttonReference:GetRefValue("iconUImage")
+	end
+
+	self.exploreButtonsVisible = nil
+	self.exploreButtonsInteractable = nil
 end
 
 function MobileExploreUIComponent:initView()
 	self.hudDistanceComponent = HudDistanceUIComponent.new(self, self.transform, {
 		group = HudDistanceConst.GROUPS[2]
 	})
+	self.btn1UButton.luaPress = MobileExploreUIComponent.onDownPress
+	self.btn1UButton.luaRelease = MobileExploreUIComponent.onDownRelease
+	self.btn2UButton.luaPress = MobileExploreUIComponent.onUpPress
+	self.btn2UButton.luaRelease = MobileExploreUIComponent.onUpRelease
 
 	self:refreshSkillList()
 end
 
-function MobileExploreUIComponent:refreshSkillList()
-	local btnDatas = {}
+function MobileExploreUIComponent.onDownPress()
+	pg.pawn:beginStraightDown()
+end
 
-	if pg.game:checkModuleEnable(ClientConst.ModuleKey.Skill) and pg.me and pg.pawn and CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.FLYING) then
+function MobileExploreUIComponent.onDownRelease()
+	pg.pawn:endStraightDown()
+end
+
+function MobileExploreUIComponent.onUpPress()
+	pg.pawn:beginStraightUp()
+end
+
+function MobileExploreUIComponent.onUpRelease()
+	pg.pawn:endStraightUp()
+end
+
+function MobileExploreUIComponent:refreshSkillList()
+	local visible = not not pg.game:checkModuleEnable(ClientConst.ModuleKey.Skill) and not not pg.me and not not pg.pawn and not not CharacterStateConst.isChildOfState(pg.pawn.characterState, CharacterStateConst.FLYING) and not not not pg.me:isInCombat()
+
+	if not self.transform then
+		if visible then
+			self:tryShowComponent()
+		end
+
+		return
+	end
+
+	local interactable = false
+
+	if visible then
 		local playerSpace = pg.me and pg.me.space
 		local curSceneCfg = playerSpace and SceneData[playerSpace.sceneId] or Const.CACHED_EMPTY_TABLE
-		local inCombat = pg.me:isInCombat()
 
-		if not inCombat then
-			local downBtn = {}
+		interactable = curSceneCfg.canFlyVerticalAndSprint == 1
+	end
 
-			downBtn.btnText = pg.getGameString("HUD_FLOAT_BUTTON_DOWN")
-			downBtn.btnIcon = AddressDataConst.EXPORE_SKILL_FLY_DROP
+	local visibilityChanged = self.exploreButtonsVisible ~= visible
 
-			function downBtn.luaPress()
-				pg.pawn:beginStraightDown()
+	for _, ref in ipairs(self.exploreBtnRefs) do
+		local button = ref.button
+
+		if visible then
+			local text = pg.getGameString(ref.textKey)
+
+			if ref.appliedText ~= text then
+				ref.appliedText = text
+
+				ClientTextUtils.setText(ref.text, text)
 			end
 
-			function downBtn.luaRelease()
-				pg.pawn:endStraightDown()
+			if ref.appliedIconUrl ~= ref.iconUrl then
+				ref.appliedIconUrl = ref.iconUrl
+				ref.icon.url = ref.iconUrl
 			end
 
-			downBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
-
-			table.insert(btnDatas, downBtn)
-
-			local upBtn = {}
-
-			upBtn.btnText = pg.getGameString("HUD_FLOAT_BUTTON_UP")
-			upBtn.btnIcon = AddressDataConst.EXPORE_SKILL_FLY_RISE
-
-			function upBtn.luaPress()
-				pg.pawn:beginStraightUp()
+			if visibilityChanged then
+				button:SetActive(true)
 			end
 
-			function upBtn.luaRelease()
-				pg.pawn:endStraightUp()
+			if visibilityChanged or self.exploreButtonsInteractable ~= interactable then
+				button:TryChangePage("button", interactable and 0 or 4)
+
+				button.interactable = interactable
 			end
-
-			upBtn.isDisabled = inCombat or curSceneCfg.canFlyVerticalAndSprint ~= 1
-
-			table.insert(btnDatas, upBtn)
+		elseif visibilityChanged then
+			button:TryChangePage("button", 0)
+			button:SetActive(false)
 		end
 	end
 
-	local btns = {
-		self.btn1UButton,
-		self.btn2UButton,
-		self.btn3UButton
-	}
-
-	for i = 1, 3 do
-		local btn = btns[i]
-		local data = btnDatas[i]
-
-		if data then
-			local objectReference = btn:GetComponent("ObjectReference")
-			local txtNameUText = objectReference:GetRefValue("txtNameUText")
-			local iconUImage = objectReference:GetRefValue("iconUImage")
-
-			ClientTextUtils.setText(txtNameUText, data.btnText)
-
-			iconUImage.url = data.btnIcon or ""
-			btn.luaPress = data.luaPress
-			btn.luaRelease = data.luaRelease
-
-			btn:SetActive(true)
-			btn:TryChangePage("button", data.isDisabled and 4 or 0)
-
-			btn.interactable = not data.isDisabled
-		else
-			btn:TryChangePage("button", 0)
-			btn:SetActive(false)
-		end
-	end
+	self.exploreButtonsVisible = visible
+	self.exploreButtonsInteractable = interactable
 end
 
 function MobileExploreUIComponent:onCombatStatusChange()

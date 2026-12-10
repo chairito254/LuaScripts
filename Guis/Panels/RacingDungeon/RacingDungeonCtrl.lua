@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RacingDungeon\\RacingDungeonCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\RacingDungeon\\RacingDungeonCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -6,6 +6,7 @@ local UICtrl = require("Guis.UICtrl")
 local Const = require("Common.Const.Const")
 local SandboxConst = require("Common.Const.SandboxConst")
 local Time = require("Core.Common.Time")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local LuaUIUtils = require("Utils.LuaUIUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local RacingEvaluateComponent = require("Guis.Panels.RacingDungeon.Component.RacingEvaluateComponent")
@@ -33,10 +34,12 @@ function RacingDungeonCtrl:onCreate(info)
 	UICtrl.onCreate(self, info)
 
 	self.view = self.view
-	self.evaluateComponent = RacingEvaluateComponent.new(self, self.view.evaluateWidget)
 	self.restartCount = 0
 	self.hasReachS = false
 	self.hasReachB = false
+	self.evaluateComponent = RacingEvaluateComponent.new(self, nil, {
+		needLoadRes = true
+	})
 	self.racingTimer = self:startTimer(function()
 		self:onRacingTick()
 	end, 0.1, true)
@@ -118,7 +121,12 @@ function RacingDungeonCtrl:onDestroy()
 end
 
 function RacingDungeonCtrl:startCountDown()
-	self.view.widget:TryChangePage("State", 1)
+	self:cancelFinishTimer()
+
+	self.evaluateComponent.pendingGradePage = nil
+	self.evaluateComponent.pendingGradeText = nil
+
+	self.view:showCountDown(self, self.refRacingPlay.countdown)
 	pg.game.audio:triggerEvent("SFX_UI_RacingGame_321GO")
 end
 
@@ -132,7 +140,9 @@ function RacingDungeonCtrl:onRacingTick()
 			self.evaluateComponent:updateRacingEvaluate()
 		end
 
-		ClientTextUtils.setText(self.view.countDownText, self:getTotalTimeText(Time.secondCache - self.refRacingPlay.startTime))
+		if self.view.countDownText then
+			ClientTextUtils.setText(self.view.countDownText, self:getTotalTimeText(Time.secondCache - self.refRacingPlay.startTime))
+		end
 	end
 end
 
@@ -144,10 +154,33 @@ function RacingDungeonCtrl:onStageChange(curStage)
 	end
 
 	if curStage > 0 then
-		self.view.widget:TryChangePage("State", 2)
+		self:cancelFinishTimer()
+
+		local container = self.view.beginContainerUContainer
+
+		if self.view:selectContent(container) or not self.view.countDownText then
+			self.view:loadContent(self, container, self.onBeginContentLoaded)
+		end
 	end
 
 	self:onRacingTick()
+end
+
+function RacingDungeonCtrl:onBeginContentLoaded(content)
+	local view = self.view
+
+	if not view.countDownText then
+		view:bindBeginContent(content)
+		self.evaluateComponent:bindView(view.evaluateWidget)
+	end
+
+	if view.activeContainer ~= view.beginContainerUContainer then
+		return
+	end
+
+	view:showBeginContent()
+	self.evaluateComponent:refreshView()
+	ClientTextUtils.setText(view.countDownText, self:getTotalTimeText(Time.secondCache - self.refRacingPlay.startTime))
 end
 
 function RacingDungeonCtrl:initState()
@@ -177,14 +210,12 @@ function RacingDungeonCtrl:onFinishRacing(totalTime)
 	local finalScore = "S"
 
 	if finalStage <= 1 then
-		self.view.widget:TryChangePage("Medal", 0)
+		self.finishMedal = 0
 	elseif finalStage <= 2 then
-		self.view.widget:TryChangePage("Medal", 1)
-
+		self.finishMedal = 1
 		finalScore = "A"
 	else
-		self.view.widget:TryChangePage("Medal", 2)
-
+		self.finishMedal = 2
 		finalScore = "B"
 	end
 
@@ -199,24 +230,47 @@ function RacingDungeonCtrl:onFinishRacing(totalTime)
 		RacingTemple_ScoreB = self.hasReachB
 	})
 
-	local totalTimeText = self:getTotalTimeText(totalTime)
+	self.finishTimeText = self:getTotalTimeText(totalTime)
 
-	ClientTextUtils.setText(self.view.resultText1, totalTimeText)
-	ClientTextUtils.setText(self.view.resultText2, totalTimeText)
-	ClientTextUtils.setText(self.view.resultText3, totalTimeText)
-	self.view.widget:TryChangePage("State", 3)
+	self:cancelFinishTimer()
 
+	local container = self.view.finishContainerUContainer
+
+	self.view:selectContent(container)
+	self.view:loadContent(self, container, self.onFinishContentLoaded)
+end
+
+function RacingDungeonCtrl:onFinishContentLoaded(content)
+	local view = self.view
+
+	if view.activeContainer ~= view.finishContainerUContainer then
+		return
+	end
+
+	view:bindFinishContent(content)
+	view.finishWidget:TryChangePage("Medal", self.finishMedal)
+	ClientTextUtils.setText(view.resultText1, self.finishTimeText)
+	ClientTextUtils.setText(view.resultText2, self.finishTimeText)
+	ClientTextUtils.setText(view.resultText3, self.finishTimeText)
+	view:showFinishContent()
+
+	self.finishTimer = self:startTimer(CallbackHandler(self, "onFinishDisplayEnd"), 5)
+
+	pg.game.audio:triggerEvent("SFX_UI_RacingGame_Settlement")
+end
+
+function RacingDungeonCtrl:cancelFinishTimer()
 	if self.finishTimer then
 		self:killTimer(self.finishTimer)
 
 		self.finishTimer = nil
 	end
+end
 
-	self.finishTimer = self:startTimer(function()
-		self.view.widget:TryChangePage("State", 0)
-	end, 5)
+function RacingDungeonCtrl:onFinishDisplayEnd()
+	self.finishTimer = nil
 
-	pg.game.audio:triggerEvent("SFX_UI_RacingGame_Settlement")
+	self.view:selectContent(nil)
 end
 
 return RacingDungeonCtrl

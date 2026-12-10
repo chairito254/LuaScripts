@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Config\\ConfigCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Config\\ConfigCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -226,19 +226,22 @@ function ConfigCtrl:RefreshFuncTypeListState(curTypeIndex)
 end
 
 function ConfigCtrl:luaRenderItem(button, index, data)
-	local subList = button:GetChild("List")
+	local objectReference = button:GetComponent("ObjectReference")
+	local subList = objectReference and objectReference:GetRefValue("listUList")
 
 	if subList then
 		local ulist = subList:GetComponent("UList")
 
 		if data.tIndex == 1 and #data.items > 0 then
 			function ulist.luaRenderItem(button, index, data)
+				local objectReference = button:GetComponent("ObjectReference")
+
 				if data.state == 3 then
 					self:setItemInteractable(button, false)
 				end
 
 				if data.tIndex == 0 then
-					local switchButton = button:GetChild("BtnSwitch"):GetComponent("UButton")
+					local switchButton = objectReference:GetRefValue("btnSwitchUButton")
 
 					switchButton:TryChangePage("active", data.selected and 0 or 1)
 
@@ -250,7 +253,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 						end
 					end
 				elseif data.tIndex == 1 then
-					local selectorIns = button:GetChild("SelectorSort")
+					local selectorIns = objectReference:GetRefValue("selectorSortUSelector")
 
 					if selectorIns then
 						local selector = selectorIns:GetComponent("USelector")
@@ -277,14 +280,14 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 						else
 							selector.selectedIndex = -1
 
-							ClientTextUtils.setText(selector:GetChild("PlaceHolder"):GetComponent("UBaseText"), "")
+							ClientTextUtils.setText(objectReference:GetRefValue("selectorPlaceHolderUSDFText"), "")
 						end
 					end
 				elseif data.tIndex == 2 then
-					local confirmButton = button:GetChild("BtnConfirm"):GetComponent("UButton")
+					local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 					if data.buttonText then
-						ClientTextUtils.setText(confirmButton:GetChild("TxtName"), data.buttonText)
+						ClientTextUtils.setText(objectReference:GetRefValue("confirmTxtNameUSDFText"), data.buttonText)
 					end
 
 					function confirmButton.luaClick()
@@ -314,15 +317,17 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 			ulist:SetList(data.items)
 		elseif data.tIndex == 2 and #data.items > 0 then
 			function ulist.luaRenderItem(button2, index2, data2)
+				local objectReference = button2:GetComponent("ObjectReference")
+
 				if data2.tIndex == 0 then
-					local input = button2:GetChild("InputField"):GetComponent("UTMPInputField")
+					local input = GmToolUtils.getInputField(button2)
 
 					input.luaValueChanged = nil
 
-					ClientTextUtils.setText(input:Find("PlaceHolder"), data2.tips or "")
+					ClientTextUtils.setText(input:GetComponent("ObjectReference"):GetRefValue("placeHolderUSDFText"), data2.tips or "")
 					ClientTextUtils.setText(input, data2.defaultValue or "")
 
-					local confirmButton = button2:GetChild("BtnConfirm"):GetComponent("UButton")
+					local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 					function input.luaValueChanged(value)
 						local canExec = self:CheckInput({
@@ -378,7 +383,8 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 			ulist:SetList(data.items)
 		elseif data.tIndex == 4 and data.itemData then
 			local function renderImageItem(button2, index2, data2)
-				local icon = button2:Find("Mask/Icon"):GetComponent("UImage")
+				local objectReference = button2:GetComponent("ObjectReference")
+				local icon = objectReference:GetRefValue("iconUImage")
 
 				if UNITY_EDITOR and data2.prefabResId then
 					pgUtils.SetPrefabPreview(icon, data2.prefabResId)
@@ -386,18 +392,19 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 					icon.url = data2.iconUrl
 				end
 
-				ClientTextUtils.setText(button2:Find("TxtID"):GetComponent("UBaseText"), data2.id)
+				ClientTextUtils.setText(objectReference:GetRefValue("txtIDUSDFText"), data2.id)
 
 				function button2.luaRenderTooltip(subButton, popup)
-					local popUList = popup:GetChild("List"):GetComponent("UList")
+					local popupReference = popup:GetComponent("ObjectReference")
+					local popUList = popupReference:GetRefValue("listUList")
 
 					function popUList.luaRenderItem(subButton2, subIndex, subData2)
 						if subData2.tIndex == 0 then
-							local input = subButton2:GetChild("InputField"):GetComponent("UTMPInputField")
+							local input = GmToolUtils.getInputField(subButton2)
 
 							input.luaValueChanged = nil
 
-							ClientTextUtils.setText(input:Find("PlaceHolder"), subData2.tips or "")
+							ClientTextUtils.setText(input:GetComponent("ObjectReference"):GetRefValue("placeHolderUSDFText"), subData2.tips or "")
 							ClientTextUtils.setText(input, subData2.defaultValue or "")
 
 							function input.luaValueChanged(value)
@@ -414,7 +421,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 					popUList:SetList(data.subItems)
 					self:setItemInteractable(popup, self:CheckInput(popUList:GetAllButtons(), data.subItems))
 
-					popup:GetChild("BtnConfirm"):GetComponent("UButton").luaClick = function()
+					popupReference:GetRefValue("btnConfirmUButton").luaClick = function()
 						if data.func then
 							GmToolUtils.execFunc(data, data2, popUList:GetAllButtons())
 						end
@@ -434,7 +441,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 				end, 0.1)
 			end
 
-			local uListSearch = button:GetChild("ListSearch"):GetComponent("UList")
+			local uListSearch = objectReference:GetRefValue("listSearchUList")
 
 			uListSearch.luaRenderItem = renderImageItem
 
@@ -455,11 +462,13 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 				ulist:SetList(data.itemData)
 			end
 		elseif data.tIndex == 3 and #data.subItems > 0 then
-			local confirmButton = button:GetChild("BtnConfirm"):GetComponent("UButton")
+			local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 			function ulist.luaRenderItem(subButton, index, data2)
+				local objectReference = subButton:GetComponent("ObjectReference")
+
 				if data2.tIndex == 1 then
-					local selectorIns = subButton:GetChild("SelectorSort")
+					local selectorIns = objectReference:GetRefValue("selectorSortUSelector")
 
 					if selectorIns then
 						local selector = selectorIns:GetComponent("USelector")
@@ -488,11 +497,11 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 						end
 					end
 				elseif data2.tIndex == 0 or data2.tIndex == 4 or data2.tIndex == 7 then
-					local input = subButton:GetChild("InputField"):GetComponent("UTMPInputField")
+					local input = GmToolUtils.getInputField(subButton)
 
 					input.luaValueChanged = nil
 
-					ClientTextUtils.setText(input:Find("PlaceHolder"), data2.tips or "")
+					ClientTextUtils.setText(input:GetComponent("ObjectReference"):GetRefValue("placeHolderUSDFText"), data2.tips or "")
 					ClientTextUtils.setText(input, data2.defaultValue or "")
 
 					function input.luaValueChanged(value)
@@ -504,7 +513,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 
 					self:registerInputFieldEvent(input, data2)
 
-					local configButton = subButton:GetChild("BtnConfirm")
+					local configButton = objectReference:GetRefValue("btnConfirmUButton")
 
 					if configButton and data2.func then
 						configButton = configButton:GetComponent("UButton")
@@ -518,7 +527,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 						configButton.gameObject:SetActiveEx(false)
 					end
 				elseif data2.tIndex == 2 then
-					local switchButton = subButton:GetChild("BtnSwitch"):GetComponent("UButton")
+					local switchButton = objectReference:GetRefValue("btnSwitchUButton")
 
 					switchButton:TryChangePage("active", data2.selected and 0 or 1)
 
@@ -530,15 +539,15 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 						end
 					end
 				elseif data2.tIndex == 3 then
-					local confirmButton = subButton:GetChild("BtnConfirm"):GetComponent("UButton")
-					local input = subButton:GetChild("InputField"):GetComponent("UTMPInputField")
+					local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
+					local input = GmToolUtils.getInputField(subButton)
 
 					function confirmButton.luaClick()
 						UIUtils.ClipboardWriter(input.text)
 						pg.global.ui.tips:showTextTip(GmToolUtils.getGmGameString("GM_TOAST_COPY_SUCCESS"))
 					end
 				elseif data2.tIndex == 5 then
-					local bugImageList = subButton:GetChild("List"):GetComponent("UList")
+					local bugImageList = objectReference:GetRefValue("listUList")
 
 					local function refreshBugImageList()
 						local bugImages = {}
@@ -558,8 +567,8 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 
 					function bugImageList.luaRenderItem(button3, index3, data3)
 						if data3.tIndex == 0 then
-							button3:GetChild("BugImage"):GetComponent("UImage").sprite = data3.sprite
-							button3:GetChild("Del"):GetComponent("UButton").luaClick = function()
+							button3:GetComponent("ObjectReference"):GetRefValue("bugImageUImage").sprite = data3.sprite
+							button3:GetComponent("ObjectReference"):GetRefValue("delUButton").luaClick = function()
 								local sprite = table.remove(GmToolUtils.bugReportImageList, index3 + 1)
 
 								if sprite then
@@ -569,7 +578,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 								refreshBugImageList()
 							end
 						elseif data3.tIndex == 1 then
-							button3:GetChild("AddButton"):GetComponent("UButton").luaClick = function()
+							button3:GetComponent("ObjectReference"):GetRefValue("addButtonUButton").luaClick = function()
 								self:dismiss()
 								pg.global.ui:open(UIConst.UI_ID_CONFIG_TOPPING, {
 									showCapture = true
@@ -580,8 +589,8 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 
 					refreshBugImageList()
 				elseif data2.tIndex == 6 then
-					local slider = subButton:GetChild("Slider"):GetComponent("USlider")
-					local sliderText = subButton:GetChild("Text"):GetComponent("UBaseText")
+					local slider = objectReference:GetRefValue("sliderUSlider")
+					local sliderText = objectReference:GetRefValue("sliderTextUSDFText")
 
 					slider.luaValueChanged = nil
 					slider.minValue = data2.minValue
@@ -624,7 +633,7 @@ function ConfigCtrl:luaRenderItem(button, index, data)
 			end
 
 			if data.buttonText then
-				ClientTextUtils.setText(confirmButton:GetChild("TxtName"), data.buttonText)
+				ClientTextUtils.setText(objectReference:GetRefValue("confirmTxtNameUSDFText"), data.buttonText)
 			end
 
 			button:TryChangePage("State", data.state)
@@ -929,6 +938,8 @@ function ConfigCtrl:itemDragEnd(button, data)
 end
 
 function ConfigCtrl:itemLongPressHandle(button, data)
+	local objectReference = button:GetComponent("ObjectReference")
+
 	function button.luaBeginLongPress()
 		local hasAdd = false
 
@@ -943,7 +954,7 @@ function ConfigCtrl:itemLongPressHandle(button, data)
 		button:TryChangePage("Favorite", hasAdd and 2 or 0)
 	end
 
-	button:GetChild("BtnFavorite"):GetComponent("UButton").luaClick = function()
+	objectReference:GetRefValue("btnFavoriteUButton").luaClick = function()
 		GmToolUtils.gmFuncMap[2].funcList[#GmToolUtils.gmFuncMap[2].funcList + 1] = data.originInfo
 
 		local key = data.cmdName or data.label
@@ -953,7 +964,7 @@ function ConfigCtrl:itemLongPressHandle(button, data)
 		button:TryChangePage("Favorite", 1)
 		pg.global.ui.tips:showTextTip(GmToolUtils.getGmGameString("GM_TOAST_ADD_SUCCESS"))
 	end
-	button:GetChild("BtnUnFavorite"):GetComponent("UButton").luaClick = function()
+	objectReference:GetRefValue("btnUnFavoriteUButton").luaClick = function()
 		local dataIndex = -1
 
 		for index, info in ipairs(GmToolUtils.gmFuncMap[2].funcList) do
@@ -983,19 +994,20 @@ function ConfigCtrl:itemLongPressHandle(button, data)
 end
 
 function ConfigCtrl:setItemInteractable(button, interactable)
-	local confirmButton = button:GetChild("BtnConfirm")
+	local objectReference = button:GetComponent("ObjectReference")
+	local confirmButton = objectReference:GetRefValue("btnConfirmUButton")
 
 	if confirmButton then
 		confirmButton:GetComponent("UButton").interactable = interactable
 	end
 
-	local switchButton = button:GetChild("BtnSwitch")
+	local switchButton = objectReference:GetRefValue("btnSwitchUButton")
 
 	if switchButton then
 		switchButton:GetComponent("UButton").interactable = interactable
 	end
 
-	local selector = button:GetChild("SelectorSort")
+	local selector = objectReference:GetRefValue("selectorSortUSelector")
 
 	if selector then
 		selector:GetComponent("USelector").interactable = interactable
@@ -1007,7 +1019,7 @@ function ConfigCtrl:CheckInput(inputButtons, dataList)
 
 	for index, data in ipairs(dataList) do
 		if data.tIndex == 0 then
-			local input = inputButtons[index - 1]:GetChild("InputField"):GetComponent("UTMPInputField")
+			local input = GmToolUtils.getInputField(inputButtons[index - 1])
 			local canExec = self:CheckInputSingle(input.text, data)
 
 			res = res and canExec

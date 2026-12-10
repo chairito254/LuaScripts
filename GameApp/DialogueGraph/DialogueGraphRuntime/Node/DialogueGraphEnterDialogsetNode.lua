@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEnterDialogsetNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEnterDialogsetNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local DialogueGraphUtils = require("GameApp.DialogueGraph.DialogueGraphUtils")
@@ -60,11 +60,7 @@ local function reset(ctx)
 
 	if resetEntities ~= nil then
 		for _, data in pairs(resetEntities) do
-			if data.entity ~= nil then
-				if data.entity == pg.pawn then
-					ctx:callCmd(NodeFunc.ENTITY_FORBID_POSITION_CHECK, data.position)
-				end
-
+			if data.entity ~= nil and data.entity ~= pg.pawn then
 				DialogueGraphUtils.setEntityPosition(data.entity, data.position)
 
 				local rotation = Quaternion.Euler(data.euler.x or 0, data.euler.y or 0, data.euler.z or 0)
@@ -140,7 +136,7 @@ function DialogueGraphEnterDialogsetNode.run(ctx)
 
 		local entity = DialogueGraphUtils.getEntityByGlobalId(entityId)
 
-		if entity == nil then
+		if entity == nil or entity == pg.pawn then
 			return
 		end
 
@@ -155,7 +151,7 @@ function DialogueGraphEnterDialogsetNode.run(ctx)
 		param.cameraId = cameraId
 		param.cameraBlendInTime = ctx:getInput("blendInTimeVInput", -1)
 		param.cameraBlendOutTime = ctx:getInput("blendOutTimeVInput", -1)
-		param.cameraBlendFuction = enumValue(ctx:getInput("blendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2)
+		param.cameraBlendFunction = enumValue(ctx:getInput("blendFuctionVInput", 2), DialogueGraphConst.BlendFunction, 2)
 		param.cameraOpenDOF = ctx:getInput("openDOFVInput", true)
 		param.movementData = buildMovementData(ctx)
 

@@ -1,46 +1,46 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PetActionMode_Invade.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_PetActionMode_Invade.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_PetActionMode_Invade = {
 	behavior = {
 		useForRoute = false,
-		name = "ParmonBehaviorTree/SubTree/PBT_PetActionMode_Invade",
 		version = 15,
 		agenttype = "PetAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_PetActionMode_Invade",
 		properties = {},
 		pars = {
 			{
-				const = 0,
 				name = "tTargetID",
+				const = 0,
 				type = "int",
 				value = "0"
 			},
 			{
-				const = 0,
 				name = "CurrentDistToTarget",
+				const = 0,
 				type = "float",
 				value = "0"
 			}
 		},
 		attachments = {},
 		node = {
-			class = "Sequence",
 			id = "6",
+			class = "Sequence",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						class = "Sequence",
 						id = "27",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Assignment",
 									id = "7",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -62,8 +62,8 @@ local PBT_PetActionMode_Invade = {
 							},
 							{
 								node = {
-									class = "Assignment",
 									id = "28",
+									class = "Assignment",
 									properties = {
 										{
 											CastRight = "false"
@@ -102,8 +102,8 @@ local PBT_PetActionMode_Invade = {
 				},
 				{
 					node = {
-						class = "Assignment",
 						id = "11",
+						class = "Assignment",
 						properties = {
 							{
 								CastRight = "false"
@@ -125,15 +125,15 @@ local PBT_PetActionMode_Invade = {
 				},
 				{
 					node = {
-						class = "IfElse",
 						id = "22",
+						class = "IfElse",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "20",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "Greater"
@@ -155,15 +155,15 @@ local PBT_PetActionMode_Invade = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "23",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "24",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -221,8 +221,8 @@ local PBT_PetActionMode_Invade = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "25",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -265,8 +265,8 @@ local PBT_PetActionMode_Invade = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "26",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -302,11 +302,11 @@ local PBT_PetActionMode_Invade = {
 									},
 									attachments = {
 										{
-											precondition = true,
 											class = "Precondition",
-											transition = false,
 											id = "356",
 											effector = false,
+											precondition = true,
+											transition = false,
 											properties = {
 												{
 													BinaryOperator = "And"
@@ -338,15 +338,15 @@ local PBT_PetActionMode_Invade = {
 				},
 				{
 					node = {
-						class = "Sequence",
 						id = "16",
+						class = "Sequence",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Condition",
 									id = "17",
+									class = "Condition",
 									properties = {
 										{
 											Operator = "NotEqual"
@@ -373,8 +373,8 @@ local PBT_PetActionMode_Invade = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "18",
+									class = "Action",
 									properties = {
 										{
 											Method = {

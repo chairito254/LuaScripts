@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetEvolutionGraphComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetResearchDetailV2\\Component\\PetEvolutionGraphComponent.lua
 
 local Time = require("Core.Common.Time")
 local Const = require("Common.Const.Const")
@@ -99,6 +99,10 @@ function PetEvolutionGraphComponent:renderFormList(button, idx, data)
 	if data.isGot then
 		formItemUWidget:SetActiveFastest(true)
 		PetResearchUtils.renderFormItem(formItemUWidget, data.petTemplateId)
+
+		local formTags = LuaUIUtils.getPetTagInfo(data.petTemplateId, Const.PET_LABEL_MASK.NORMAL)
+
+		LuaUIUtils.setPetTagLabelToolTip(formItemUWidget, formTags)
 	else
 		formItemUWidget:SetActiveFastest(false)
 	end
@@ -390,14 +394,14 @@ function PetEvolutionGraphComponent:showEvolveCondition(templateId, subStage)
 
 		targetPos = Vector3(targetPos[1], targetPos[2] + playerHeight / 2 * scale, targetPos[3])
 
-		local selectedTransform = self.selectedUWidget.transform
-		local screenPos = self.ctrl.petScene.uiSceneCamera:WorldToScreenPoint(targetPos)
+		local selected = self.selectedUWidget.transform
+		local sceneCamera = self.ctrl.petScene.uiSceneCamera
 
-		selectedTransform.position = UIUtils.ScreenPointToUIPoint(selectedTransform.parent, screenPos)
+		if UIUtils.TrySetRectLocalPosByRenderProjection(targetPos, selected, sceneCamera) then
+			local anchoredPosition = selected.anchoredPosition
 
-		local anchoredPosition = selectedTransform.anchoredPosition
-
-		selectedTransform.anchoredPosition = Vector2.New(anchoredPosition.x, anchoredPosition.y + 100)
+			selected.anchoredPosition = Vector2.New(anchoredPosition.x, anchoredPosition.y + 100)
+		end
 
 		function self.selectedUWidget.luaRenderTooltip(button, component)
 			self:renderEvolveDetail(component, templateId, subStage)

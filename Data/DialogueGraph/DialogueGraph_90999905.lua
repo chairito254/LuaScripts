@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90999905.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_90999905.lua
 
 return {
-	dialogueId = 90999905,
 	schema = 1,
 	startNodeId = 1,
+	dialogueId = 90999905,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -36,16 +36,20 @@ return {
 				}
 			},
 			fields = {
-				matchAudioDuration = true,
-				npcId = 880854,
-				npcStaticId = -1,
-				portCount = 1,
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
+				portCount = 1,
+				npcStaticId = -1,
+				npcId = 880854,
+				matchAudioDuration = true,
 				duration = 2,
 				disableCamera = false,
 				chatType = 3,
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2
+				blackScreenIntervalTime = 2,
+				animOutName = "UI_Ani_Dialogue_Hide"
 			},
 			flowIn = {
 				In = 0

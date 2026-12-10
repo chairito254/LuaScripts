@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTFlow.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\ConditionTrigger\\CTFlow.lua
 
 local lume = require("Core.Common.lume")
 local AiConst = require("Common.Const.AiConst")
@@ -9,7 +9,6 @@ local PlanPool = require("Common.AI.BehaviacAgent.Unit.Plan.PlanPool")
 local CTRPool = require("Common.AICt.CTRPool")
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local CTUtils = require("Common.AI.ConditionTrigger.CTUtils")
-local AIUtils = require("Common.Utils.AIUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local LoggerManager = require("Core.Log.LoggerManager")
 local logger = LoggerManager.getLogger("CTFlow")

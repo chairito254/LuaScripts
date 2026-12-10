@@ -1,32 +1,32 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_IdlePatrol.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Behav\\PBT_Behav_Home_IdlePatrol.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Behav_Home_IdlePatrol = {
 	behavior = {
-		version = 53,
-		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_IdlePatrol",
 		useForRoute = false,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/_Behav/PBT_Behav_Home_IdlePatrol",
+		version = 53,
 		properties = {},
 		pars = {
 			{
-				type = "int",
-				const = 0,
 				name = "tTargetActorId",
+				const = 0,
+				type = "int",
 				value = "0"
 			},
 			{
-				type = "vector<float>",
 				name = "tBornPos",
+				type = "vector<float>",
 				value = "0:",
 				const = {}
 			}
 		},
 		attachments = {},
 		node = {
-			class = "DecoratorLoop",
 			id = "85",
+			class = "DecoratorLoop",
 			properties = {
 				{
 					Count = {
@@ -44,22 +44,22 @@ local PBT_Behav_Home_IdlePatrol = {
 			children = {
 				{
 					node = {
-						class = "Selector",
 						id = "55",
+						class = "Selector",
 						properties = {},
 						attachments = {},
 						children = {
 							{
 								node = {
-									class = "Sequence",
 									id = "84",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "42",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -93,8 +93,8 @@ local PBT_Behav_Home_IdlePatrol = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "13",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -119,15 +119,15 @@ local PBT_Behav_Home_IdlePatrol = {
 							},
 							{
 								node = {
-									class = "Sequence",
 									id = "69",
+									class = "Sequence",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												class = "Action",
 												id = "74",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -152,8 +152,8 @@ local PBT_Behav_Home_IdlePatrol = {
 										},
 										{
 											node = {
-												class = "Assignment",
 												id = "82",
+												class = "Assignment",
 												properties = {
 													{
 														CastRight = "false"
@@ -175,8 +175,8 @@ local PBT_Behav_Home_IdlePatrol = {
 										},
 										{
 											node = {
-												class = "Action",
 												id = "73",
+												class = "Action",
 												properties = {
 													{
 														Method = {
@@ -213,8 +213,8 @@ local PBT_Behav_Home_IdlePatrol = {
 							},
 							{
 								node = {
-									class = "Action",
 									id = "77",
+									class = "Action",
 									properties = {
 										{
 											Method = {

@@ -1,10 +1,12 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_QuestNPC_SaveHelmonFallWater.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_QuestNPC_SaveHelmonFallWater.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 8
+
 local _C = CTHelper.SafeCall
 local _A = CTHelper.DoAction
-local _B = CTHelper.BeginBehaviourV2
 
 function _M.executeTickLodTrigger(flow)
 	return _M._to_2_0(flow)
@@ -12,7 +14,7 @@ end
 
 function _M.executeContinue(flow, nodeId)
 	if nodeId == 2 then
-		return _M._to_4_0(flow)
+		return true
 	end
 
 	if nodeId == 9 then
@@ -43,30 +45,12 @@ function _M._to_2_0(flow)
 	end
 end
 
-function _M._to_4_0(flow)
-	flow:addTimer(1, _M, "_to_5_0", flow)
-
-	return true
-end
-
 function _M._to_5_0(flow)
 	flow:setActive()
 
 	local _0 = _C(6, "GetSelfId", flow)
 
 	_A(flow, "PlayEffectOnTarget", _0, "Eff_Parmon_Die", 5)
-
-	return _M._to_9_0(flow)
-end
-
-function _M._to_9_0(flow)
-	if not _B(flow, "PBT_TriggerBlueprint") then
-		return
-	end
-
-	flow.__agent:clearSubTreeLocalParams()
-	flow.__agent:addSubTreeLocalParam("tEventName", "HelmonFallWater")
-	flow:setContinue(9)
 
 	return true
 end

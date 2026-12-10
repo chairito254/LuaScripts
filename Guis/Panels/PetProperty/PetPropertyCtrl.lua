@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetProperty\\PetPropertyCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetProperty\\PetPropertyCtrl.lua
 
 local MessageName = require("Const.MessageName")
 local Class = require("Core.Framework.Class")
@@ -85,12 +85,9 @@ function PetPropertyCtrl:renderItem(button, index, data)
 		local iconUImage = objectReference:GetRefValue("iconUImage")
 		local txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 		local txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
-		local txtNumExtraPropTs = button.transform:Find("Widget/LayoutBox/TxtNumAdd")
-		local txtNumExtraPropUsdftxt = txtNumExtraPropTs and txtNumExtraPropTs:GetComponent("USDFText")
-		local btnInfoTx = button.transform:Find("Widget/BtnInfo")
-		local btnInfoUButton = btnInfoTx and btnInfoTx:GetComponent("UButton")
-		local element96Ts = button.transform:Find("Widget/LayoutBox/Element96")
-		local element96TsUButton = element96Ts and element96Ts:GetComponent("UButton")
+		local txtNumExtraPropUsdftxt = objectReference:GetRefValue("txtNumAddUSDFText")
+		local btnInfoUButton = objectReference:GetRefValue("btnInfoUButton")
+		local element96TsUButton = objectReference:GetRefValue("element96UButton")
 
 		iconUImage.url = data.icon
 

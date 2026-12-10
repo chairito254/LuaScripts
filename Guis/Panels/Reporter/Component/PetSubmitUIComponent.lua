@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Reporter\\Component\\PetSubmitUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Reporter\\Component\\PetSubmitUIComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local UIConst = require("Const.UIConst")

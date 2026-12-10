@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMagneticComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientMagneticComponent.lua
 
 local Class = require("Core.Framework.Class")
+local Const = require("Common.Const.Const")
 local ClientMagneticComponent = Class.Component("ClientMagneticComponent")
 
 function ClientMagneticComponent:ctor()
@@ -44,7 +45,7 @@ end
 function ClientMagneticComponent:RPC_SC_OnMagnesisThrow(targetPos)
 	targetPos = Vector3.Convert(targetPos)
 
-	local magneticObj = CSEntityManager:GetPositionAgentByActorId(self.actorId):GetComponent(typeof(CS.FunPlus.WorldX.Entities.EnvObj.MagneticObject))
+	local magneticObj = self.eModel and self.eModel:GetMagneticObject(Const.COMPONENT_ECS)
 
 	if magneticObj then
 		magneticObj:Fire(targetPos)

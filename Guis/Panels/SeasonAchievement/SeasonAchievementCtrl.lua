@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonAchievement\\SeasonAchievementCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\SeasonAchievement\\SeasonAchievementCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
 local ActivityConst = require("Common.Const.ActivityConst")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local RedDotConst = require("Const.RedDotConst")
 local UIConst = require("Const.UIConst")
@@ -67,6 +67,16 @@ function SeasonAchievementCtrl:addListener()
 	function self.view.listManualUList.luaClick(button, data)
 		self:_showManual(data.manualIndex)
 	end
+end
+
+function SeasonAchievementCtrl:closePanel()
+	if self.view and self._currentManualIndex then
+		self:_showOverview()
+
+		return
+	end
+
+	UICtrl.closePanel(self)
 end
 
 function SeasonAchievementCtrl:_addSubManualListener()

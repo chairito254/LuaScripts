@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BlackScreen\\BlackScreenView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\BlackScreen\\BlackScreenView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -19,13 +19,13 @@ function BlackScreenView:findObjects()
 	self.mainAni = self.objectReference:GetRefValue("mainAni")
 	self.nextConsoleKey = self.keyConsoleOR:GetRefValue("keyHotKeyContent")
 	self.bgImage = self.objectReference:GetRefValue("bgImage")
-	self.consoleBar = self.transform:Find("ConsoleBar"):GetComponent("UWidget")
+	self.consoleBar = self.objectReference:GetRefValue("consoleBarUWidget")
 
 	if self.bgImage then
 		self.bgImage.forceSyncLoad = true
 	end
 
-	self.vxTrans = self.transform:Find("SafeboxMobile/Window/Figure")
+	self.vxTrans = self.objectReference:GetRefValue("vxTransform")
 end
 
 function BlackScreenView:registerObjects()

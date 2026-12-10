@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientTeamComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientTeamComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -12,7 +12,7 @@ local TimerManager = require("Core.Timer.TimerManager")
 local LevelData = require("Data.level_data")
 local DungeonDifficultLevelData = require("Data.dungeon_difficult_level_data")
 local MatchConfigData = require("Data.match_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local MessageName = require("Const.MessageName")
 local SysConfigData = require("Data.sys_config_data")
 local UIConst = require("Const.UIConst")
@@ -88,7 +88,23 @@ function ClientTeamComponent:ctor()
 	self.speechRoomJoinOptions = nil
 end
 
+local function stripTeamMemberNames(teamInfo)
+	local membersInfo = Utils.isTable(teamInfo) and teamInfo.membersInfo or nil
+
+	if not Utils.isTable(membersInfo) then
+		return
+	end
+
+	for _, memberInfo in pairs(membersInfo) do
+		if Utils.isTable(memberInfo) and type(memberInfo.playerName) == "string" then
+			memberInfo.playerName = ClientTextUtils.stripPlayerNameTags(memberInfo.playerName)
+		end
+	end
+end
+
 function ClientTeamComponent:init(dict)
+	stripTeamMemberNames(dict.teamInfo)
+
 	self.teamInfo = dict.teamInfo or {}
 	self.inviterInfoMap = dict.inviterInfoMap or self.inviterInfoMap or {}
 	self.applicantInfoMap = dict.applicantInfoMap or self.applicantInfoMap or {}
@@ -122,6 +138,8 @@ function ClientTeamComponent:setSpaceDungeonTeamInfo(dungeonTeamInfo)
 	if not space then
 		return
 	end
+
+	stripTeamMemberNames(dungeonTeamInfo)
 
 	space.dungeonTeamInfo = ClientTeamComponent.isValidTeamInfo(dungeonTeamInfo) and dungeonTeamInfo or nil
 end
@@ -322,6 +340,28 @@ function ClientTeamComponent:getCurTeamMemberInfo()
 	local teamInfo = self:getCurTeamInfo()
 
 	return teamInfo and teamInfo.membersInfo or {}
+end
+
+function ClientTeamComponent:getCurTeammatePlayerName()
+	local teammateInfo
+
+	for uid, memberInfo in pairs(self:getCurTeamMemberInfo()) do
+		if uid ~= self.uid then
+			if teammateInfo then
+				return nil
+			end
+
+			teammateInfo = memberInfo
+		end
+	end
+
+	local teammateName = teammateInfo and teammateInfo.playerName
+
+	if string.isNilOrEmpty(teammateName) then
+		return nil
+	end
+
+	return teammateName
 end
 
 function ClientTeamComponent:isFollowing()
@@ -887,6 +927,7 @@ function ClientTeamComponent:RPC_SC_SyncTeamInfo(teamInfo)
 	local oldTeamInfo = self.teamInfo
 
 	self:setSpaceFollowInfo(teamInfo.followInfo)
+	stripTeamMemberNames(teamInfo)
 
 	self.teamInfo = teamInfo
 
@@ -969,8 +1010,8 @@ function ClientTeamComponent:tryShowLeaderChangePreEquipDungeonTargetNotice(oldT
 	end, function()
 		return
 	end, {
-		tIndex = 1,
 		overrideYesText = "GO_TO_PREPARE",
+		tIndex = 1,
 		type = 0,
 		dungeonSceneId = newDungeonSceneId,
 		hardLv = newHardLv,
@@ -991,6 +1032,8 @@ function ClientTeamComponent:onTeamLeaderChanged(oldLeaderPlayer, newLeaderPlaye
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("team leader changed, oldLeader=%s, newLeader=%s", oldLeaderPlayer and oldLeaderPlayer:repr() or "", newLeaderPlayer and newLeaderPlayer:repr() or "")
 	end
+
+	facade:sendMsgToUI(MessageName.TEAM_LEADER_CHANGE, {})
 end
 
 function ClientTeamComponent:handleFirstEnterTeam()
@@ -1085,7 +1128,7 @@ end
 function ClientTeamComponent:isInTeamDungeonScene()
 	local dungeonSceneId = pg.me:getCurTeamInfo().dungeonSceneId
 
-	return pg.me.space and pg.me.space.sceneId == dungeonSceneId
+	return pg.me.space and (pg.me.space.sceneId == dungeonSceneId or Utils.isRobEggUnderGround(pg.me.space.spaceType))
 end
 
 function ClientTeamComponent:inviteTeamMember(uid, extraInfo)
@@ -1376,6 +1419,22 @@ function ClientTeamComponent:RPC_SC_ReceiveEnterWorldInvite(uid, playerInfo, inv
 	pg.game.chat:recvEnterWorldInvite(uid, playerInfo, inviteWorldParams)
 end
 
+function ClientTeamComponent:RPC_SC_DungeonChestStates(states)
+	local stateCount = 0
+
+	if Utils.isTable(states) then
+		for _ in pairs(states) do
+			stateCount = stateCount + 1
+		end
+	end
+
+	if self ~= pg.me or not self.space or self.space.destroyed or self.space.spaceType ~= Const.SPACE_TYPE_TEAM_PVE_DUNGEON then
+		return
+	end
+
+	self.space:setDungeonChestStates(states)
+end
+
 function ClientTeamComponent:RPC_SC_SyncDungeonTeamInfo(dungeonTeamInfo)
 	self.logger:debug("RPC_SC_SyncDungeonTeamInfo")
 
@@ -1447,6 +1506,11 @@ end
 
 function ClientTeamComponent:RPC_SC_DungeonEnterTips(dungeonSceneId, hardLv, tipsInfo)
 	self.logger:debug("RPC_SC_DungeonEnterTips", dungeonSceneId, hardLv, inspect(tipsInfo))
+end
+
+function ClientTeamComponent:RPC_SC_CheckTeamMemberConditionRet(dungeonSceneId, hardLv, status, failedMembers, failedPlayers)
+	self.logger:debug("RPC_SC_CheckTeamMemberConditionRet", dungeonSceneId, hardLv, status, inspect(failedMembers), inspect(failedPlayers))
+	facade:sendMsgToUI(MessageName.TEAM_MEMBER_CONDITION_CHECK, status)
 end
 
 function ClientTeamComponent:createSingleTeam(dungeonSceneId, difficultLv)
@@ -1537,6 +1601,23 @@ end
 function ClientTeamComponent:startMatch(dungeonSceneId, difficultLv, matchType)
 	if self:isInTeam() and not self:isTeamLeader() then
 		pg.global.showBubbleMessageById(11101)
+
+		return
+	end
+
+	if self:isInQuickLinkFormation() or self.quickLinkFormationRequest then
+		local teamInfo = self.teamInfo
+		local teamId = teamInfo and teamInfo.teamId
+		local targetId = teamInfo and teamInfo.dungeonSceneId
+		local targetHardLv = teamInfo and (teamInfo.hardLv or 0)
+
+		self:requestSavedPetFormation(function(ok)
+			local current = self.teamInfo
+
+			if ok and (current and current.teamId) == teamId and (current and current.dungeonSceneId) == targetId and (current and (current.hardLv or 0)) == targetHardLv then
+				self:startMatch(dungeonSceneId, difficultLv, matchType)
+			end
+		end, "match")
 
 		return
 	end
@@ -1668,6 +1749,23 @@ function ClientTeamComponent:RPC_SC_SyncTeamDungeonConfirm(dungeonSceneId, dunge
 end
 
 function ClientTeamComponent:prepareTeamDungeon()
+	if self:isInQuickLinkFormation() or self.quickLinkFormationRequest then
+		local teamInfo = self.teamInfo
+		local teamId = teamInfo and teamInfo.teamId
+		local dungeonId = teamInfo and teamInfo.dungeonSceneId
+		local hardLv = teamInfo and (teamInfo.hardLv or 0)
+
+		self:requestSavedPetFormation(function(ok)
+			local current = self.teamInfo
+
+			if ok and (current and current.teamId) == teamId and (current and current.dungeonSceneId) == dungeonId and (current and (current.hardLv or 0)) == hardLv then
+				self:prepareTeamDungeon()
+			end
+		end, "prepare")
+
+		return
+	end
+
 	self:serverMsg("RPC_CS_PrepareTeam")
 end
 
@@ -1803,10 +1901,6 @@ function ClientTeamComponent:on_matchState_changed(oldVal, newVal)
 		if dungeonConfig then
 			local startMatchText = pg.getFormatText(pg.getGameString("LEADER_START_MATCH"), pg.getLocalizationText(dungeonConfig.name))
 
-			if self:isInTeam(true) then
-				startMatchText = ClientTextUtils.concatByLanguage(pg.getGameString("TEAM_LEADER"), startMatchText)
-			end
-
 			pg.global.showBubbleMessageRaw(startMatchText)
 		end
 	end
@@ -1932,6 +2026,10 @@ function ClientTeamComponent:refreshCurTeamInfo()
 end
 
 function ClientTeamComponent:getShowTeamInfo(curTeam)
+	if self == pg.me and not curTeam and self.space and Utils.isSceneSingleWorld(self.space.sceneId) and not self:getSpaceDungeonTeamInfo() then
+		return self.teamInfo
+	end
+
 	local teamInfo = self:getCurTeamInfo()
 
 	return (self:isInTeamDungeonScene() or pg.global.ui.grabEggBag.model:isInGrabEggSpace() or curTeam) and teamInfo or self.teamInfo

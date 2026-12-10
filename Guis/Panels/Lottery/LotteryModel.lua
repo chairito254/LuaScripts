@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\LotteryModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Lottery\\LotteryModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("LotteryModel")
 local Class = require("Core.Framework.Class")
@@ -20,7 +20,6 @@ local ShopClassifyData = require("Data.shop_classify_data")
 local ShopTagMappingData = require("Common.Data.shop_tag_mapping_data")
 local ShopCommodityData = require("Data.shop_commodity_data")
 local ShopMallCommodityData = require("Data.shopmall_commodity_data")
-local ShopMallRecommendationData = require("Data.shopmall_recommendation_data")
 local ShopMallAppearance = require("Data.shopmall_appearance")
 local ShopConstantData = require("Data.shopmall_constant_data")
 local AppearanceData = require("Data.appearance_data")
@@ -113,7 +112,7 @@ function LotteryModel:getAvatarVideoUrl(entryConfig)
 	local configuredUrl
 
 	if Utils.isOverseas() then
-		configuredUrl = entryConfig.avatarVideoUrlINT
+		configuredUrl = entryConfig.avatarVideoUrINT
 	else
 		configuredUrl = entryConfig.avatarVideoUrl
 	end
@@ -1132,13 +1131,7 @@ function LotteryModel:getLotteryCommodityId(drawId, preferredCommodityId)
 		return preferredCommodityId
 	end
 
-	for _, recommendationConfig in pairs(ShopMallRecommendationData) do
-		if recommendationConfig.drawId == drawId and recommendationConfig.commodityId then
-			return recommendationConfig.commodityId
-		end
-	end
-
-	return nil
+	return LotteryUtils.getRecommendedCommodityId(drawId)
 end
 
 function LotteryModel:getBodyMappedValue(map, body)
@@ -1227,6 +1220,7 @@ function LotteryModel:getSuitDisplayInfo(drawId, preferredCommodityId, entryConf
 		shopAction = shopAction,
 		canSwitchMakeup = suitItemId ~= nil and templatePresetKey ~= nil,
 		logo = suitConfig and suitConfig.logo or nil,
+		isGlassSuit = itemConfig ~= nil and itemConfig.quality == 6,
 		name = itemConfig and itemConfig.itemName or entryConfig.name
 	}
 end
@@ -1313,7 +1307,7 @@ function LotteryModel:getInteractionList(suitItemId, sourceSuitItemId)
 	return interactionList
 end
 
-function LotteryModel:getBannerList(entryConfig)
+function LotteryModel:getBannerList(entryConfig, drawId)
 	local shopTagId = Utils.isTable(entryConfig) and tonumber(entryConfig.shopItemId) or nil
 	local shopMapping = shopTagId and ShopTagMappingData[shopTagId] or nil
 
@@ -1339,7 +1333,7 @@ function LotteryModel:getBannerList(entryConfig)
 				icon = commodityBanner or itemConfig and itemConfig.icon or nil,
 				name = itemConfig and itemConfig.itemName or nil,
 				quality = itemConfig and itemConfig.quality or 0,
-				owned = self:isRewardShowItemOwned(commodityConfig) or ShopCommonHelper.isShopItemSoldOut(commodityConfig, commodityId, pg.me)
+				owned = LotteryUtils.hasDrawnShopCommodity(drawId, commodityConfig, pg.me) or self:isRewardShowItemOwned(commodityConfig) or ShopCommonHelper.isShopItemSoldOut(commodityConfig, commodityId, pg.me)
 			}
 		end
 	end
@@ -1392,7 +1386,7 @@ function LotteryModel:buildMainViewData(drawId, entryConfig, openInfo, displaySc
 		suitDisplayInfo = suitDisplayInfo,
 		acquiredCount = acquiredCount,
 		totalCount = totalCount,
-		bannerList = self:getBannerList(entryConfig),
+		bannerList = self:getBannerList(entryConfig, drawId),
 		interactionList = self:getInteractionList(suitDisplayInfo.suitItemId, suitDisplayInfo.sourceSuitItemId),
 		rewardViewData = rewardViewData,
 		drawCostInfo = {

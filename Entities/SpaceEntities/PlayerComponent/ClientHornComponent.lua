@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientHornComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientHornComponent.lua
 
 local class = require("Core.Framework.Class")
 local GlobalData = require("Core.Client.GlobalData")
@@ -9,6 +9,7 @@ local Const = require("Common.Const.Const")
 local NoticeDef = require("Common.NoticeDef")
 local ClientUtils = require("Utils.ClientUtils")
 local SocialTypeData = require("Data.social_type_data")
+local ItemUtils = require("Common.Utils.ItemUtils")
 local ClientHornComponent = class.Component("ClientHornComponent")
 
 function ClientHornComponent:ctor()
@@ -84,7 +85,7 @@ function ClientHornComponent:hornNotify(hornInfo)
 		return
 	end
 
-	if self.space == nil or self.space.sceneId ~= 3000 and Utils.isSpacePhase(self.space.sceneId) ~= 3000 then
+	if not pg.me.space or not ItemUtils.canUseHornInScene(pg.me.space.sceneId) then
 		if LoggerManager.checkLogger(LoggerConst.ERROR) then
 			self.logger:error("hornNotify failed player is not in main scene!", self:repr())
 		end

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SwitchChannelComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Chat\\Component\\SwitchChannelComponent.lua
 
 local UIComponent = require("Guis.Helper.UIComponent")
 local Class = require("Core.Framework.Class")
@@ -11,11 +11,10 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local Utils = require("Common.Utils.Utils")
-local LanguageAssociateData = require("Data.language_associate_data")
 local ChannelStatus = {
+	Busy = 1,
 	Free = 0,
-	Full = 2,
-	Busy = 1
+	Full = 2
 }
 local HistoryListCapacity = 5
 local HistoryCacheCapacity = HistoryListCapacity + 1
@@ -224,13 +223,8 @@ function SwitchChannelComponent:chatChannelStatus(requestSerial, channelType, cu
 			classNo
 		}
 	elseif channelType == Const.CHAT_ATTR_LANGUAGE.group_base then
-		local areaNo, languageNo = Utils.parseClassId(pg.me.uid)
-		local languageConfig = LanguageAssociateData[areaNo][languageNo]
-		local mainLanguageNo = languageConfig.mainLanguageId or languageNo
-		local mainLanguageConfig = LanguageAssociateData[areaNo][mainLanguageNo]
-
 		groupTags = {
-			mainLanguageConfig.language
+			Utils.getMainLanguageByUid(pg.me.uid)
 		}
 	end
 

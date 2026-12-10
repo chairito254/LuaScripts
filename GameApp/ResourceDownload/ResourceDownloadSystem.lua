@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ResourceDownload\\ResourceDownloadSystem.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\ResourceDownload\\ResourceDownloadSystem.lua
 
 local Class = require("Core.Framework.Class")
 local SystemBase = require("GameApp.Core.SystemBase")
@@ -13,12 +13,12 @@ local ResourceDownloadSystem = Class.LightClass("ResourceDownloadSystem", System
 
 ResourceDownloadSystem.READY_STATUS_DONE = 2
 ResourceDownloadSystem.DOWN_STATUS = {
-	HALT = 7,
-	PEND = 6,
-	RECV = 5,
 	PART = 4,
 	WAIT = 3,
-	DONE = 2
+	DONE = 2,
+	HALT = 7,
+	PEND = 6,
+	RECV = 5
 }
 ResourceDownloadSystem.BYTE_UNIT = 1024
 ResourceDownloadSystem.MIN_VALID_DOWNLOAD_RATE = 4

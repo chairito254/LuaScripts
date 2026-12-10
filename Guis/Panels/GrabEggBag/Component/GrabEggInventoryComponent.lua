@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggInventoryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggBag\\Component\\GrabEggInventoryComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("GrabEggInventoryComponent")
 local Class = require("Core.Framework.Class")
@@ -31,6 +31,13 @@ local function checkCanBringItem(data)
 	end
 
 	return true
+end
+
+local function canDecomposeProp(data)
+	local item = data.itemId and ItemData[data.itemId]
+	local isEquipped = data.bindCatchBallSlot and data.bindCatchBallSlot > 0
+
+	return item and item.resolveGetItem and not isEquipped and data.packSlot and not data.packSlot:hasStatus(ItemConst.ITEM_STATUS_LOCKED) or false
 end
 
 function GrabEggInventoryComponent:findObjects()
@@ -112,6 +119,26 @@ function GrabEggInventoryComponent:onDestroy()
 	UIComponent.onDestroy(self)
 end
 
+function GrabEggInventoryComponent:closeSession()
+	if self.isContainerLoading then
+		self.isContainerLoading = false
+
+		self.container:DestroyContent()
+	end
+
+	local decompose = self.decomposeComp
+
+	if decompose then
+		if decompose.isContainerLoading then
+			decompose.isContainerLoading = false
+
+			decompose.container:DestroyContent()
+		end
+
+		decompose:onExitDecomposeSate()
+	end
+end
+
 function GrabEggInventoryComponent:initView()
 	self.mainTabSelectIdx = 0
 	self.thirdTabSelectIdx = 0
@@ -124,6 +151,8 @@ function GrabEggInventoryComponent:initContainer(callback)
 	end
 
 	if self.container:CheckURLLoaded() then
+		self.container:SetActive(true)
+
 		if callback then
 			callback()
 		end
@@ -149,6 +178,7 @@ function GrabEggInventoryComponent:showInventory(settlement)
 	self.settlement = settlement
 
 	self:initContainer(function()
+		self.sortSelector:ForceSelect(self.model:getInventorySortType(), false)
 		self:refreshMainTabList()
 
 		local allData = self.listTabMain.itemData
@@ -163,15 +193,13 @@ function GrabEggInventoryComponent:showInventory(settlement)
 
 		self.listTabMain:SelectItem(self.mainTabSelectIdx)
 		self.listTabMain:SetActive(false)
-
-		self.sortSelector.selectedIndex = self.model:getInventorySortType()
-
 		self.rootUComponent:TryChangePage("PlayerBagWidget", settlement and 1 or 0)
 	end)
 end
 
 function GrabEggInventoryComponent:showTransfer()
 	self:initContainer(function()
+		self.sortSelector:ForceSelect(self.model:getInventorySortType(), false)
 		self:refreshMainTabList()
 
 		local allData = self.listTabMain.itemData
@@ -186,9 +214,6 @@ function GrabEggInventoryComponent:showTransfer()
 
 		self.listTabMain:SelectItem(self.mainTabSelectIdx)
 		self.listTabMain:SetActive(false)
-
-		self.sortSelector.selectedIndex = self.model:getInventorySortType()
-
 		self.rootUComponent:TryChangePage("PlayerBagWidget", 1)
 	end)
 end
@@ -283,27 +308,31 @@ function GrabEggInventoryComponent:onRenderPropItem(button, index, data)
 	LuaUIUtils.updateGrabEggBtnDragMode(self.listProp, button)
 	LuaUIUtils.refreshGrabEggAntiqueTags(button, data)
 
+	local objectReference = button:GetComponent("ObjectReference")
+	local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
+
 	if not data.itemId then
 		button.draggable = false
 
+		LuaUIUtils.refreshGrabEggDurable(durableUContainer, nil)
 		LuaUIUtils.refreshGrabEggSkillChipIcon(button, nil)
 
 		return
 	end
 
-	local objectReference = button:GetComponent("ObjectReference")
 	local itemIconUImage = objectReference:GetRefValue("itemIconUImage")
 	local txtNumUText = objectReference:GetRefValue("txtNumUText")
-	local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
 	local weightPanelUWidget = objectReference and objectReference:GetRefValue("weightPanelUWidget")
+
+	LuaUIUtils.bindGrabEggSelectEffect(button, objectReference:GetRefValue("vXSelectUContainer"))
+
 	local itemId = data.itemId
-	local itemData = ItemData[itemId]
 	local isDecomposeState = self.model:isInOperationState(self.model.STATE_DECOMPOSE)
 
 	itemIconUImage.url = data.icon
 
 	ClientTextUtils.setText(txtNumUText, self.model:getItemCountText(data))
-	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
+	LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, self.ctrl, button)
 
 	if weightPanelUWidget then
 		weightPanelUWidget:TryChangePage("Type", self.model:getItemValuePanelType(data, 1))
@@ -312,18 +341,12 @@ function GrabEggInventoryComponent:onRenderPropItem(button, index, data)
 	button:TryChangePage("Quality", data.quality)
 	LuaUIUtils.refreshGrabEggSkillChipIcon(button, itemId)
 
-	button.draggable = not isDecomposeState
-
 	local isLock = data.packSlot:hasStatus(ItemConst.ITEM_STATUS_LOCKED)
 
-	if isDecomposeState then
-		local isEquipped = data.bindCatchBallSlot and data.bindCatchBallSlot > 0
+	button.draggable = not isDecomposeState and not isLock
 
-		if isLock or not itemData.resolveGetItem or isEquipped then
-			button.interactable = false
-		else
-			button.interactable = true
-		end
+	if isDecomposeState then
+		button.interactable = canDecomposeProp(data)
 	elseif isLock then
 		button.interactable = false
 	else
@@ -401,9 +424,9 @@ function GrabEggInventoryComponent:onRenderPropItem(button, index, data)
 		self.ctrl:refreshCanDragInState(button.dataFromUList, true)
 	end
 
-	function button.luaClick()
+	function button.luaClick(isFromNavigation)
 		if self.model:isInOperationState(self.model.STATE_DECOMPOSE) then
-			self.decomposeComp:tryAddDecompose(button, data)
+			self.decomposeComp:tryAddDecompose(button, data, isFromNavigation)
 		else
 			self:onClickItem(button, data, self:getHoverBtnDataList(data))
 		end
@@ -415,10 +438,6 @@ function GrabEggInventoryComponent:onRenderPropItem(button, index, data)
 
 	function button.luaHover()
 		self.model:setHoverData(data)
-
-		if pg.game.input:isUsingGamepad() and self.model:isInOperationState(self.model.STATE_DECOMPOSE) and not pg.global.ui:checkUIOpen(UIConst.UI_ID_INVENTORY_DECOMPOSE) and button.luaClick then
-			button.luaClick()
-		end
 	end
 
 	function button.luaUnhover()
@@ -431,6 +450,7 @@ function GrabEggInventoryComponent:onRenderPropItem(button, index, data)
 		self.model:setHoverData(data)
 
 		if self.model:isInOperationState(self.model.STATE_DECOMPOSE) then
+			self.decomposeComp:onNavToDisabled()
 			self.ctrl:clearBottomBarGamepad()
 		else
 			self.ctrl:refreshBottomBarGamepad(self:getHoverBtnDataList(data))
@@ -634,8 +654,8 @@ function GrabEggInventoryComponent:onClickItem(button, data, btnDataList)
 	local itemCount = (data.type == ItemConst.ITEM_TYPE.BAG or data.type == ItemConst.ITEM_TYPE.EGG) and 1 or data.packSlot.count
 
 	LuaUIUtils.popupPropTip({
-		showLock = false,
 		showGrabEgg = true,
+		showLock = false,
 		fromParamCount = true,
 		id = data.itemId,
 		num = data.num,
@@ -714,7 +734,7 @@ function GrabEggInventoryComponent:event_onEquipPropChanged(payload)
 				local objectReference = button:GetComponent("ObjectReference")
 				local durableUContainer = objectReference and objectReference:GetRefValue("durableUContainer")
 
-				LuaUIUtils.refreshGrabEggDurable(durableUContainer, data)
+				LuaUIUtils.refreshGrabEggDurable(durableUContainer, data, self.ctrl, button)
 			end
 
 			return
@@ -799,25 +819,15 @@ function GrabEggInventoryComponent:switchListBtnState(flag)
 			local objectReference = btns[i]:GetComponent("ObjectReference")
 			local stateLockUWidget = objectReference:GetRefValue("stateLockUWidget")
 			local imgDisableUImage = objectReference:GetRefValue("imgDisableUImage")
-			local isEquipped = data.bindCatchBallSlot and data.bindCatchBallSlot > 0
-			local itemData = ItemData[itemId]
 
 			if flag then
-				local isLock = data.packSlot:hasStatus(ItemConst.ITEM_STATUS_LOCKED)
-
-				if isLock or not itemData.resolveGetItem or isEquipped then
-					btns[i].interactable = false
-				else
-					btns[i].interactable = true
-				end
-
+				btns[i].interactable = canDecomposeProp(data)
 				btns[i].draggable = false
 			else
-				btns[i].interactable = true
-				btns[i].draggable = true
-
 				local disable = self.model:checkItemDisable(data)
 
+				btns[i].interactable = not disable
+				btns[i].draggable = not disable
 				btns[i].visualInteractable = not disable
 			end
 		end
@@ -831,9 +841,27 @@ function GrabEggInventoryComponent:switchListBtnState(flag)
 
 	if flag then
 		self.ctrl:clearBottomBarGamepad()
+
+		if pg.game.input:isUsingGamepad() and pg.global.navMgr then
+			local items = self.listProp.itemData
+
+			for i = 0, items.Count - 1 do
+				if canDecomposeProp(items[i]) then
+					self.listProp:GoToIndex(i, true)
+
+					local found, button = self.listProp:TryGetChildAt(i)
+
+					if found and pg.global.navMgr:FocusItem(button) then
+						break
+					end
+				end
+			end
+		end
 	else
 		self.ctrl:refreshBottomBarByFocus()
 	end
+
+	self.ctrl:refreshConsoleBarState()
 end
 
 function GrabEggInventoryComponent:refreshBtnDecomposeState(selectedGensTable)
@@ -874,6 +902,8 @@ function GrabEggInventoryComponent:refreshBtnDecomposeState(selectedGensTable)
 			end
 		end
 	end
+
+	self.ctrl:refreshConsoleBarState()
 end
 
 function GrabEggInventoryComponent:onClickTransfer()

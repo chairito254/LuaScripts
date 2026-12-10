@@ -1,19 +1,19 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Assist_MoveAround.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\PBT_Assist_MoveAround.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local PBT_Assist_MoveAround = {
 	behavior = {
-		name = "ParmonBehaviorTree/SubTree/PBT_Assist_MoveAround",
 		useForRoute = false,
 		version = 11,
 		agenttype = "CombatAgent",
+		name = "ParmonBehaviorTree/SubTree/PBT_Assist_MoveAround",
 		properties = {},
 		pars = {},
 		attachments = {},
 		node = {
-			class = "SelectorProbability",
 			id = "14",
+			class = "SelectorProbability",
 			properties = {
 				{
 					UntilSuccessOrEnd = false
@@ -23,8 +23,8 @@ local PBT_Assist_MoveAround = {
 			children = {
 				{
 					node = {
-						class = "DecoratorWeight",
 						id = "13",
+						class = "DecoratorWeight",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -39,8 +39,8 @@ local PBT_Assist_MoveAround = {
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "12",
+									class = "Action",
 									properties = {
 										{
 											Method = {
@@ -83,8 +83,8 @@ local PBT_Assist_MoveAround = {
 				},
 				{
 					node = {
-						class = "DecoratorWeight",
 						id = "15",
+						class = "DecoratorWeight",
 						properties = {
 							{
 								DecorateWhenChildEnds = "false"
@@ -99,8 +99,8 @@ local PBT_Assist_MoveAround = {
 						children = {
 							{
 								node = {
-									class = "Action",
 									id = "16",
+									class = "Action",
 									properties = {
 										{
 											Method = {

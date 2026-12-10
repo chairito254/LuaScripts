@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEducationComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientEducationComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -71,6 +71,10 @@ end
 function ClientEducationComponent:on_playerName_changed(oldV, newV)
 	if LoggerManager.checkLogger(LoggerConst.INFO) then
 		self.logger:info("on_playerName_changed>>> ov", oldV, newV)
+	end
+
+	if self.m_stripPlayerNameTags then
+		self:m_stripPlayerNameTags()
 	end
 
 	facade:SendMessageCommand(MessageName.PLAYER_NAME_CHANGE)

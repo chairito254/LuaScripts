@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RogueUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RogueUtils.lua
 
 local Class = require("Core.Framework.Class")
 local Utils = require("Common.Utils.Utils")
@@ -41,7 +41,7 @@ local SkillTagData = require("Data.skill_tag_data")
 local json = require("json")
 local ClientConst = require("Const.ClientConst")
 local RougeSeasonData = require("Data.rogue_season_data")
-local TimeUtils = require("Utils.TimeUtils")
+local TimeUtils = require("Common.Utils.TimeUtils")
 local NoticeDef = require("Common.NoticeDef")
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local ID_ROGUE_RADAR = "rogueRadar"
@@ -201,9 +201,16 @@ function RogueUtils.getRedDotWeeklyRewardBtnState(index)
 end
 
 function RogueUtils.getWeeklyTime()
-	local week = 604800
+	if pg.me.rogueWeeklyRefreshTimestampNext and pg.me.rogueWeeklyRefreshTimestampNext > 0 then
+		return pg.me.rogueWeeklyRefreshTimestampNext
+	end
 
-	return pg.me.lastWeekUpdateTs + week
+	local week = 604800
+	local nextWeek = pg.me.lastWeekUpdateTs + week
+	local season = RogueUtils.getCurrentSeasonStage(pg.me.rogueSeasonId)
+	local time = season.endDayTime or 0
+
+	return math.min(nextWeek, time)
 end
 
 function RogueUtils.isInRogueSpace()
@@ -517,14 +524,16 @@ function RogueUtils.renderBuffSelectList(uList, buffIds, extraInfo)
 		return
 	end
 
+	local isRefreshingBuffList = false
+
 	RogueUtils.curBuffSelectExtraInfo = extraInfo or {}
 
 	function uList.luaRenderItem(button, index, data)
 		RogueUtils.renderBuffItem(button, index, data)
 	end
 
-	function uList.luaClick(button, data)
-		if IsNil(uList) then
+	function uList.luaClick(button, data, isFromNavigation)
+		if IsNil(uList) or isRefreshingBuffList and isFromNavigation then
 			return
 		end
 
@@ -536,7 +545,11 @@ function RogueUtils.renderBuffSelectList(uList, buffIds, extraInfo)
 			RogueUtils.curSelectedBuffId = data.buffId
 		end
 
+		isRefreshingBuffList = true
+
 		uList:RefreshList()
+
+		isRefreshingBuffList = false
 	end
 
 	function uList.luaFinishRender(uList)
@@ -547,7 +560,11 @@ function RogueUtils.renderBuffSelectList(uList, buffIds, extraInfo)
 
 	local buffData, hasRare = RogueUtils.parserBuffData(buffIds, extraInfo)
 
+	isRefreshingBuffList = true
+
 	uList:SetList(buffData)
+
+	isRefreshingBuffList = false
 
 	if hasRare then
 		pg.game.audio:triggerEvent(AudioConst.EVENT_SHOW_RARE_BUFF)
@@ -567,16 +584,16 @@ function RogueUtils.renderBuffSelectList(uList, buffIds, extraInfo)
 			buff.showRayBox = not buff.disabled
 		end
 
+		isRefreshingBuffList = true
+
 		uList:SetList(buffData)
+
+		isRefreshingBuffList = false
 
 		if extraInfo.needSelect then
 			RogueUtils.focusDefaultItem(uList, buffData)
 		end
 	end)
-
-	if extraInfo.needSelect then
-		RogueUtils.focusDefaultItem(uList, buffData)
-	end
 end
 
 function RogueUtils.focusDefaultItem(uList, buffData)
@@ -628,7 +645,7 @@ function RogueUtils.renderBuffItem(button, index, data)
 		rayBoxUWidget:SetActive(true)
 	end
 
-	local buffDesc = buffDetail.transform:Find("View/Content"):GetComponent("UBaseText")
+	local buffDesc = buffDetail:GetComponent("UScrollRect").content:GetComponent("UBaseText")
 
 	if data.isShow and data.curCount then
 		ClientTextUtils.setText(buffSeriesCountUBaseText, data.curCount)
@@ -1502,8 +1519,8 @@ end
 
 function RogueUtils.setMoneyText(txt, needNum, ownNum)
 	local enough = needNum <= ownNum
-	local formatStr = enough and "%s/%s" or "<style=Debuff>%s/%s</style>"
-	local str = string.format(formatStr, needNum, ownNum)
+	local formatStr = enough and "%s/%s" or "<style=Debuff>%s</style>/%s"
+	local str = string.format(formatStr, ownNum, needNum)
 
 	ClientTextUtils.setText(txt, str)
 end
@@ -1579,8 +1596,8 @@ function RogueUtils.refreshSelectedStyleInfo(uiCtrl, styleId, showReal)
 			local buffQuality = buffCfg.buffRarity or buffCfg.buffLv
 
 			table.insert(items, {
-				num = 1,
 				hideCount = true,
+				num = 1,
 				type = 0,
 				id = Const.ROGUE_SERIES_SELECT_DELAY_SHOW_ITEMS[buffQuality + 1],
 				typeText = pg.getGameString("ROGUE_RANDOM_STYLE_BATTLE")
@@ -1589,9 +1606,9 @@ function RogueUtils.refreshSelectedStyleInfo(uiCtrl, styleId, showReal)
 	else
 		for _, buffId in ipairs(styleInfo.buffInfo) do
 			table.insert(items, {
-				num = 1,
 				hideCount = true,
 				type = 2,
+				num = 1,
 				id = buffId
 			})
 		end
@@ -1631,6 +1648,10 @@ function RogueUtils.recoverBossCountDownTip()
 		local duration = param.saveDuration
 		local tipType = tonumber(param.type) or 0
 		local elapsed = math.max(0, Time.secondCache - startTime)
+
+		if param.saveStateRemainTime and pg.space and pg.space:isRogueEnv() then
+			elapsed = math.max(0, param.saveStateRemainTime - pg.space:getStateRemainTime())
+		end
 
 		if tipType == 0 then
 			if duration <= elapsed then
@@ -1725,8 +1746,8 @@ function RogueUtils.getMonsterEffect()
 end
 
 local _lastSeasonStage = {
-	seasonId = 1,
-	stageId = 1
+	stageId = 1,
+	seasonId = 1
 }
 
 function RogueUtils.getCurrentSeasonStage(seasonId)
@@ -1896,6 +1917,99 @@ function RogueUtils.getRogueLevelIdsBySeason(seasonId)
 	local seasonData = RougeSeasonData[seasonId]
 
 	return seasonData and seasonData.levelIds or EMPTY_TABLE
+end
+
+function RogueUtils.getCurRogueShopId()
+	if not RogueUtils.isInRogueSpace() then
+		return nil
+	end
+
+	local rogueData = RoguelikeData[pg.me.curRogueLayer]
+	local shopId = rogueData and rogueData.shopId
+
+	if type(shopId) ~= "number" or shopId <= 0 then
+		return nil
+	end
+
+	return shopId
+end
+
+function RogueUtils.isCurRogueShopClassifyId(classifyId)
+	return classifyId ~= nil and classifyId == RogueUtils.getCurRogueShopId()
+end
+
+local _elementMaxLevelCache = {}
+
+function RogueUtils.getRogueMaxLevelIdsByElement()
+	local seasonId = pg.me and tonumber(pg.me.rogueSeasonId) or 0
+
+	if seasonId <= 0 then
+		return EMPTY_TABLE
+	end
+
+	if _elementMaxLevelCache.seasonId == seasonId then
+		return _elementMaxLevelCache.maxLevelIds
+	end
+
+	local levelIds = RogueUtils.getRogueLevelIdsBySeason(seasonId)
+	local maxLevelIds = {}
+
+	for _, levelId in ipairs(levelIds) do
+		local levelData = RogueDifficultyData[levelId]
+
+		if levelData then
+			local maxLevelId = maxLevelIds[levelData.elementType]
+
+			if maxLevelId == nil or levelData.difficultyLabel > RogueDifficultyData[maxLevelId].difficultyLabel then
+				maxLevelIds[levelData.elementType] = levelId
+			end
+		end
+	end
+
+	_elementMaxLevelCache = {
+		seasonId = seasonId,
+		maxLevelIds = maxLevelIds
+	}
+
+	return maxLevelIds
+end
+
+function RogueUtils.checkElementMaxDifficultyPass()
+	local passInfo = pg.me and pg.me.rogueSeasonLevelPassInfo
+
+	for _, levelId in pairs(RogueUtils.getRogueMaxLevelIdsByElement()) do
+		if isRogueLevelStateMarked(passInfo, levelId) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function RogueUtils.checkAnyDifficultyPass()
+	local passInfo = pg.me and pg.me.rogueSeasonLevelPassInfo
+
+	for _, levelId in pairs(RogueUtils.getRogueLevelIdsBySeason()) do
+		if isRogueLevelStateMarked(passInfo, levelId) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function RogueUtils.getWeeklyStartTime()
+	if not pg.me then
+		return 0
+	end
+
+	local refreshTime = pg.me.rogueWeeklyRefreshTimestampLast or 0
+
+	if refreshTime > 0 then
+		return refreshTime
+	end
+
+	return pg.me.lastWeekUpdateTs or 0
 end
 
 return RogueUtils

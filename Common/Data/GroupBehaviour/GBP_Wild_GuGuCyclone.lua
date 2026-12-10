@@ -1,10 +1,10 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GuGuCyclone.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GuGuCyclone.lua
 
 local data = {
-	GroupBehavVisionArea = "visionAreaLow",
-	CDAfterEnd = 0,
 	minHoldRoleNum = 1,
 	behavID = "BP_Wild_GroupBehav_GuGuCyclone",
+	GroupBehavVisionArea = "visionAreaLow",
+	CDAfterEnd = 0,
 	roleList = {
 		{
 			roleType = "Moto",

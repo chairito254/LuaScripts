@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\Component\\FuncMenuGamePadComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\FuncMenu\\Component\\FuncMenuGamePadComponent.lua
 
 local Class = require("Core.Framework.Class")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -7,8 +7,8 @@ local FuncMenuGamePadComponent = Class.LightClass("FuncMenuGamePadComponent", Ba
 local GamePadConst = require("Guis.GamePad.GamePadConst")
 
 FuncMenuGamePadComponent.AREAS = {
-	FUNCTION_AREA = 2,
-	CHOICE_AREA = 1
+	CHOICE_AREA = 1,
+	FUNCTION_AREA = 2
 }
 
 function FuncMenuGamePadComponent:onRegisterListener()
@@ -92,38 +92,12 @@ function FuncMenuGamePadComponent:bind_ChoiceArea(xBtnList)
 	self:focusImmediate(self.AREAS.CHOICE_AREA, 1, 1)
 end
 
-function FuncMenuGamePadComponent:startCountDown()
-	if self.xKeyButton == nil then
-		return
-	end
-
-	local countDown = self.xKeyButton:GetChild("CountDown"):GetComponent("UCountDown")
-
-	function countDown.luaFinished()
-		countDown:SetActive(false)
-	end
-
-	countDown:SetActive(true)
-	countDown:Play(self.navigation.longPressDelay)
-end
-
-function FuncMenuGamePadComponent:endCountDown()
-	if self.xKeyButton == nil then
-		return
-	end
-
-	local countDown = self.xKeyButton:GetChild("CountDown"):GetComponent("UCountDown")
-
-	countDown:SetActive(false)
-end
-
 function FuncMenuGamePadComponent:onDestroy()
 	self.root = nil
 	self.functionUList = nil
 	self.choiceUList = nil
 	self.navigation = nil
 	self.disableLeftStickMove = true
-	self.xKeyButton = nil
 end
 
 return FuncMenuGamePadComponent

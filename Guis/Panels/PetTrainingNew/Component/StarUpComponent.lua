@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\StarUpComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetTrainingNew\\Component\\StarUpComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Utils = require("Common.Utils.Utils")
@@ -9,6 +9,7 @@ local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
 local StarUpComponent = Class.LightClass("StarUpComponent", UIComponent)
 local LuaUIUtils = require("Utils.LuaUIUtils")
+local UIContainerAsyncUtils = require("Utils.UIContainerAsyncUtils")
 local Const = require("Common.Const.Const")
 local PetLevelData = require("Data.pet_level_data")
 local PetData = require("Data.pet_data")
@@ -68,6 +69,7 @@ function StarUpComponent:findObjects()
 	self.newRatioNodeUComp = LuaUIUtils.safeGetRefValue(objectReference, "newRatioNodeUComp")
 	self.noQualityUWidget = LuaUIUtils.safeGetRefValue(objectReference, "noQualityUWidget")
 	self.btnUpgradeUButton = LuaUIUtils.safeGetRefValue(objectReference, "btnUpgradeUButton")
+	self.upgradeRayBoxRectTransform = objectReference:GetRefValue("upgradeRayBoxRectTransform")
 	self.btnUpgradNameUSDFText = LuaUIUtils.safeGetRefValue(objectReference, "btnUpgradNameUSDFText")
 	self.btnSpecialCostUButton = LuaUIUtils.safeGetRefValue(objectReference, "btnSpecialCostUButton")
 	self.btnSpecialCostUSDFText = LuaUIUtils.safeGetRefValue(objectReference, "btnSpecialCostUSDFText")
@@ -205,6 +207,7 @@ function StarUpComponent:m_getPreAttributeList(stage, lv)
 end
 
 function StarUpComponent:onDestroy()
+	self:cancelStarPreview()
 	UIComponent.onDestroy(self)
 	self:killTimer(self.onItemChangedDelayRefreshTimer)
 
@@ -220,6 +223,7 @@ function StarUpComponent:onDestroy()
 	self.m_isUpgradeReqPending = nil
 	self.m_isConfirmPopPending = nil
 	self.petId = nil
+	self.upgradeRayBoxRectTransform = nil
 end
 
 function StarUpComponent:refreshStarUp(msg)
@@ -336,6 +340,12 @@ function StarUpComponent:renderRatio()
 end
 
 function StarUpComponent:refresStarUpUI(msg)
+	local ctrl = self.ctrl
+
+	if not ctrl or ctrl:checkUIClosing() or ctrl._visible == false or ctrl.oldTab ~= Const.PetCulPages.STARUP then
+		return
+	end
+
 	local nextResonanceCfg, nextStage, nextLevel = PetManagementUtils.getPetNextResonanceCfg(self.petId, self.m_curStage, self.m_curLevel)
 	local EState = PetManagementDataHelper.RESONANCE_STATE
 
@@ -367,40 +377,11 @@ function StarUpComponent:refresStarUpUI(msg)
 		end
 	end
 
-	local curStageStarUrl = self.model:getStarItemUrl(self.m_curStage)
-	local nextStageStarUrl = self.model:getStarItemUrl(self.m_nextStage, self.m_resonanceState)
-
-	if self.m_resonanceState == EState.MAXED then
-		self.m_starMaxUContainer:SetUrlWithCallback(curStageStarUrl, function()
-			self:m_refreshRMaxStar()
-		end)
-	else
-		if curStageStarUrl == self.m_curStageStarUrl then
-			self:m_refreshRCurStar(msg)
-		else
-			self.n_starBeforeUContainer:SetUrlWithCallback(curStageStarUrl, function()
-				self:m_refreshRCurStar(msg)
-
-				self.m_curStageStarUrl = curStageStarUrl
-			end)
-		end
-
-		if nextStageStarUrl == self.m_nextStageStarUrl then
-			self:m_refreshRNextStar(msg)
-		else
-			self.n_starAfterUContainer:SetUrlWithCallback(nextStageStarUrl, function()
-				self:m_refreshRNextStar(msg)
-
-				self.m_nextStageStarUrl = nextStageStarUrl
-			end)
-		end
-
-		self.n_listAttributeUList:SetList(self.m_curAttributeList or {})
-	end
-
 	local infoState = RINFO_STATE[self.m_resonanceState]
+	local curStageStarUrl = self.model:getStarItemUrl(self.m_curStage)
+	local nextStageStarUrl = self.m_resonanceState ~= EState.MAXED and self.model:getStarItemUrl(self.m_nextStage, self.m_resonanceState)
 
-	local function innerRefreshFunc()
+	local function innerRefreshFunc(intent)
 		self:m_refreshSpecialCostButton()
 
 		local checkRet, isCanUp = self:m_getCheckCanUpRet()
@@ -454,13 +435,17 @@ function StarUpComponent:refresStarUpUI(msg)
 					self.notAchievedUWidget:SetActive(false)
 
 					self.delayTimer = TimerManager.addTimer(0.1, function()
-						self.btnUpgradeUButton:SetActive(true)
+						if self:isStarPreviewCurrent(intent) then
+							self.btnUpgradeUButton:SetActive(true)
+						end
 					end)
 				else
 					self.notAchievedUWidget:SetActive(true)
 
 					self.delayTimer = TimerManager.addTimer(0.1, function()
-						self.btnUpgradeUButton:SetActive(false)
+						if self:isStarPreviewCurrent(intent) then
+							self.btnUpgradeUButton:SetActive(false)
+						end
 					end)
 				end
 			end
@@ -470,7 +455,7 @@ function StarUpComponent:refresStarUpUI(msg)
 		local btnState = (isCanUp or canUseUniversalCost) and not self.ctrl:isInRogueDungeon() and 0 or 4
 
 		LuaUIUtils.tryAddDelayTimer(self, "delayRefreshBtnUpgradeUButtonState", 0.1, function()
-			if not NotNil(self.btnUpgradeUButton) then
+			if not self:isStarPreviewCurrent(intent) or IsNil(self.btnUpgradeUButton) then
 				return
 			end
 
@@ -492,13 +477,13 @@ function StarUpComponent:refresStarUpUI(msg)
 			self.btnUpgradeUButton.interactable = true
 
 			TimerManager.addNextFrameCb(function()
-				if self.m_itemLackClickToken ~= lackToken or not NotNil(self.btnUpgradeUButton) then
+				if not self:isStarPreviewCurrent(intent) or self.m_itemLackClickToken ~= lackToken or IsNil(self.btnUpgradeUButton) then
 					return
 				end
 
 				self.btnUpgradeUButton.interactable = true
 
-				local rayBox = self.btnUpgradeUButton.transform:Find("RayBox")
+				local rayBox = self.upgradeRayBoxRectTransform
 
 				if NotNil(rayBox) and NotNil(rayBox.gameObject) then
 					rayBox.gameObject:SetActiveEx(true)
@@ -507,12 +492,37 @@ function StarUpComponent:refresStarUpUI(msg)
 		end)
 	end
 
-	if msg then
+	local function applyInfoState(intent, playAnimations)
+		local function refreshInfoState()
+			if not self:isStarPreviewCurrent(intent) then
+				return
+			end
+
+			self.rightPanelUComponent:TryChangePage("InfoState", infoState)
+
+			if playAnimations then
+				self:m_switchInfoStateAni(infoState, intent)
+			end
+
+			innerRefreshFunc(intent)
+		end
+
+		local upgrade = playAnimations and intent.msg
+
+		if not upgrade then
+			refreshInfoState()
+
+			return
+		end
+
 		TimerManager.addNextFrameCb(function()
-			local oldStage = msg.oldStage
-			local oldLv = msg.oldLv
-			local newStage = msg.newStage
-			local newLv = msg.newLv
+			if not self:isStarPreviewCurrent(intent) then
+				return
+			end
+
+			local oldStage = upgrade.oldStage
+			local newStage = upgrade.newStage
+			local newLv = upgrade.newLv
 			local playAniSecond = 0
 			local newStageMaxLv = PetManagementUtils.getResonanceStageMaxLv(newStage)
 
@@ -529,28 +539,159 @@ function StarUpComponent:refresStarUpUI(msg)
 			end
 
 			if playAniSecond > 0 then
-				self:killTimer(self.delaySwitchInfoStateTimer)
-
-				self.delaySwitchInfoStateTimer = self:startTimer(function()
-					self.rightPanelUComponent:TryChangePage("InfoState", infoState)
-					self:m_switchInfoStateAni(infoState)
-					innerRefreshFunc()
-				end, playAniSecond)
+				self.delaySwitchInfoStateTimer = self:startTimer(refreshInfoState, playAniSecond)
 			else
-				self.rightPanelUComponent:TryChangePage("InfoState", infoState)
-				self:m_switchInfoStateAni(infoState)
-				innerRefreshFunc()
+				refreshInfoState()
 			end
 		end)
+	end
+
+	local previous = self.starPreviewIntent
+	local intent = {
+		petId = self.petId,
+		beforeUrl = curStageStarUrl,
+		afterUrl = nextStageStarUrl,
+		msg = msg,
+		applyInfoState = applyInfoState
+	}
+
+	if not msg and previous and not previous.applied and previous.petId == self.petId and previous.beforeUrl == curStageStarUrl and previous.afterUrl == nextStageStarUrl then
+		intent.msg = previous.msg
+	end
+
+	self:killTimer(self.delaySwitchInfoStateTimer)
+
+	self.delaySwitchInfoStateTimer = nil
+	self.starPreviewIntent = intent
+
+	if self.m_resonanceState == EState.MAXED then
+		self:cancelStarPreviewLoads()
+		self.m_starMaxUContainer:SetUrlWithCallback(curStageStarUrl, function(content)
+			if NotNil(content) and self:isStarPreviewCurrent(intent) then
+				self:m_refreshRMaxStar()
+			end
+		end)
+
+		intent.applied = true
+
+		applyInfoState(intent, true)
 	else
-		self.rightPanelUComponent:TryChangePage("InfoState", infoState)
-		self:m_switchInfoStateAni(infoState)
-		innerRefreshFunc()
+		self.n_listAttributeUList:SetList(self.m_curAttributeList or {})
+		self:loadStarPreview("beforeUrl", self.n_starBeforeUContainer)
+		self:loadStarPreview("afterUrl", self.n_starAfterUContainer)
+		self:tryApplyStarPreview()
 	end
 end
 
-function StarUpComponent:m_switchInfoStateAni(infoState)
+function StarUpComponent:isStarPreviewCurrent(intent)
+	local ctrl = self.ctrl
+
+	return intent and self.starPreviewIntent == intent and self.petId == intent.petId and ctrl and ctrl.view == self.view and not self.view._destroyed and not ctrl:checkUIClosing() and ctrl._visible ~= false and ctrl.oldTab == Const.PetCulPages.STARUP
+end
+
+function StarUpComponent:cancelStarPreviewLoads()
+	local loads = self.starPreviewLoads
+
+	self.starPreviewLoads = nil
+
+	if not loads then
+		return
+	end
+
+	for _, load in pairs(loads) do
+		UIContainerAsyncUtils.hide(load.container)
+	end
+end
+
+function StarUpComponent:cancelStarPreview()
+	self.starPreviewIntent = nil
+
+	self:cancelStarPreviewLoads()
+	self:killTimer(self.delaySwitchInfoStateTimer)
+
+	self.delaySwitchInfoStateTimer = nil
+end
+
+function StarUpComponent:loadStarPreview(key, container)
+	local intent = self.starPreviewIntent
+	local url = intent[key]
+
+	if container:CheckURLLoaded(url) then
+		return
+	end
+
+	self.btnUpgradeUButton.visualInteractable = false
+	self.starPreviewLoads = self.starPreviewLoads or {}
+
+	local loads = self.starPreviewLoads
+
+	if loads[key] and loads[key].url == url then
+		return
+	end
+
+	local load = {
+		url = url,
+		container = container
+	}
+
+	loads[key] = load
+
+	UIContainerAsyncUtils.load(container, url, function()
+		local current = self.starPreviewIntent
+
+		return self:isStarPreviewCurrent(current) and self.starPreviewLoads == loads and loads[key] == load and current[key] == url
+	end, function(content)
+		loads[key] = nil
+
+		content.gameObject:SetActiveEx(false)
+		self:tryApplyStarPreview()
+	end, function()
+		loads[key] = nil
+		self.starPreviewIntent[key .. "Failed"] = true
+
+		self:tryApplyStarPreview()
+	end)
+end
+
+function StarUpComponent:tryApplyStarPreview()
+	local intent = self.starPreviewIntent
+
+	if not self:isStarPreviewCurrent(intent) or intent.applied then
+		return
+	end
+
+	local before = self.n_starBeforeUContainer
+	local after = self.n_starAfterUContainer
+	local beforeReady = before:CheckURLLoaded(intent.beforeUrl)
+	local afterReady = after:CheckURLLoaded(intent.afterUrl)
+
+	if not beforeReady and not intent.beforeUrlFailed or not afterReady and not intent.afterUrlFailed then
+		return
+	end
+
+	intent.applied = true
+
+	local upgrade = beforeReady and afterReady and intent.msg or nil
+
+	if beforeReady then
+		self:m_refreshRCurStar(upgrade)
+		before.content.gameObject:SetActiveEx(true)
+	end
+
+	if afterReady then
+		self:m_refreshRNextStar(upgrade)
+		after.content.gameObject:SetActiveEx(true)
+	end
+
+	intent.applyInfoState(intent, beforeReady and afterReady)
+end
+
+function StarUpComponent:m_switchInfoStateAni(infoState, intent)
 	TimerManager.addNextFrameCb(function()
+		if not self:isStarPreviewCurrent(intent) then
+			return
+		end
+
 		if infoState == 0 then
 			self.normalUWidget:InvokeCallback(switchInfoStateTo0Ani)
 		else
@@ -1146,6 +1287,10 @@ function StarUpComponent:m_isNextUpgradeBreak()
 end
 
 function StarUpComponent:m_isUpgradeActionLocked()
+	if self.starPreviewIntent and not self.starPreviewIntent.applied then
+		return true
+	end
+
 	if self.m_isUpgradeReqPending then
 		return true
 	end

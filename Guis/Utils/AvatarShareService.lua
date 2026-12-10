@@ -1,6 +1,7 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarShareService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\AvatarShareService.lua
 
 local AppearanceOwnershipUtils = require("Common.Utils.AppearanceOwnershipUtils")
+local AppearanceMakeupAuthorization = require("Common.Utils.AppearanceMakeupAuthorization")
 local GlobalData = require("Core.Client.GlobalData")
 local TimerManager = require("Core.Timer.TimerManager")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
@@ -24,8 +25,8 @@ local avatarMgr = pg.global.avatarMgr
 local AvatarShareService = {}
 
 AvatarShareService.SHARE_TYPE = {
-	CLOTHES = "clothes",
 	HAIR = "hair",
+	CLOTHES = "clothes",
 	FACE = "face"
 }
 
@@ -170,22 +171,6 @@ function AvatarShareService.validateFaceImportPreconditions(customData)
 		end
 
 		return true
-	end
-
-	if suitId <= 0 then
-		return true
-	end
-
-	local preset = AppearanceMakeupPresetData[suitId]
-
-	if not preset then
-		return false, "INVALID_ID"
-	end
-
-	local showStatus = preset.showStatus or 1
-
-	if showStatus == 3 and ItemUtils.getItemCountById(pg.me, suitId, true) <= 0 then
-		return false, "APPEARANCE_PAY_FAIL"
 	end
 
 	return true
@@ -395,16 +380,16 @@ end
 local function buildUnitDesignFromStainUnit(stainUnit)
 	if isStainUnitEmpty(stainUnit) then
 		return buildUnitDesignWrapper({
-			isChange = false,
 			decalMatMap = "",
+			name = "",
 			stainMatMap = "",
-			name = ""
+			isChange = false
 		})
 	end
 
 	local raw = {
-		isChange = true,
 		name = "",
+		isChange = true,
 		stainMatMap = compressToStr(table.tostring(stainUnit.stainMatMap or {})),
 		decalMatMap = compressToStr(table.tostring(stainUnit.decalMatMap or {}))
 	}
@@ -1265,7 +1250,7 @@ local function refreshFacePreviewModelInfo(modelInfo)
 	local partModelInfo = modelInfo.partModelInfo
 	local clothesBySlot, clothesByRes = {}, {}
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local resId = partModelInfo:GetPartResId(slotId)
 
 		clothesBySlot[slotId] = resId
@@ -1296,7 +1281,7 @@ local function refreshFacePreviewModelInfo(modelInfo)
 
 	local clothesChanged = false
 
-	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		if partModelInfo:GetPartResId(slotId) ~= clothesBySlot[slotId] then
 			clothesChanged = true
 
@@ -1305,7 +1290,7 @@ local function refreshFacePreviewModelInfo(modelInfo)
 	end
 
 	if clothesChanged then
-		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for slotId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local resId = partModelInfo:GetPartResId(slotId)
 
 			if not string.isNilOrEmpty(resId) then
@@ -1931,6 +1916,10 @@ function AvatarShareService.applyClothesPreview(customData)
 end
 
 function AvatarShareService.rollbackPreview()
+	if lastPreviewShareType == AvatarShareService.SHARE_TYPE.FACE then
+		originFaceImportSnapshot = nil
+	end
+
 	local _, entity = AvatarShareService.getAvatarContext()
 
 	logClothesShare("rollbackPreview lastPreviewShareType=%s entity=%s clothesSnapshot=%s", tostring(lastPreviewShareType), tostring(entity ~= nil), tostring(originClothesSnapshot ~= nil))
@@ -1968,14 +1957,171 @@ function AvatarShareService.rollbackPreview()
 	entity.avatarConfig = compressToStr(pg.game.avatar.originAvatarConfig)
 end
 
+function AvatarShareService.confirmImport(customData, callback, cancelCallback, isCurrent)
+	if getShareType(customData) ~= AvatarShareService.SHARE_TYPE.FACE or not pg.me then
+		AvatarShareService.commitImport(customData, callback)
+
+		return
+	end
+
+	local snapshot = originFaceImportSnapshot
+	local player = pg.me
+	local cancelled, completed, dialog
+
+	local function validContext()
+		local scene, entity = AvatarShareService.getAvatarContext()
+		local owner = pg.global.ui.avatar
+
+		return not cancelled and not completed and (not isCurrent or isCurrent()) and snapshot and originFaceImportSnapshot == snapshot and pg.me == player and snapshot.player == player and scene == snapshot.scene and scene and not scene.expire and entity == snapshot.entity and snapshot.importAvatarConfig == customData.avatarConfig and snapshot.owner == owner and (not owner or snapshot.ownerOpenData == owner.openData)
+	end
+
+	local function finish(success, err)
+		if cancelled or completed then
+			return
+		end
+
+		completed = true
+
+		if err then
+			pg.global.showBubbleMessageRaw(pg.getGameString(err), 3)
+		end
+
+		if callback then
+			callback(success)
+		end
+	end
+
+	local function cleanup()
+		cancelled = true
+
+		if not completed and originFaceImportSnapshot == snapshot then
+			originFaceImportSnapshot = nil
+		end
+
+		local tip = pg.global.ui.commonUseConfirm
+
+		if dialog and tip and tip.iData == dialog then
+			tip:close()
+		end
+	end
+
+	local function accept()
+		if not validContext() then
+			return
+		end
+
+		local filtered = AppearanceMakeupAuthorization.filterConfig(player, customData.avatarConfig)
+
+		if not filtered then
+			finish(false, "INVALID_ID")
+
+			return
+		end
+
+		if filtered ~= customData.avatarConfig then
+			local acceptedData = Utils.deepCopyTable(customData)
+
+			acceptedData.avatarConfig = filtered
+
+			local ok, applied, err = pcall(AvatarShareService.applyFacePreview, acceptedData)
+
+			if not ok or not applied then
+				finish(false, ok and err or "INVALID_ID")
+
+				return
+			end
+
+			snapshot.importAvatarConfig = filtered
+			customData.avatarConfig = filtered
+		end
+
+		AvatarShareService.commitImport(customData, function(success)
+			if cancelled or isCurrent and not isCurrent() then
+				return
+			end
+
+			finish(success)
+		end)
+	end
+
+	if not validContext() then
+		finish(false, "INVALID_ID")
+
+		return cleanup
+	end
+
+	local filtered, lockedItemIds = AppearanceMakeupAuthorization.filterConfig(player, customData.avatarConfig)
+
+	if not filtered then
+		finish(false, "INVALID_ID")
+
+		return cleanup
+	end
+
+	if #lockedItemIds == 0 then
+		accept()
+
+		return cleanup
+	end
+
+	local items = {}
+
+	for _, itemId in ipairs(lockedItemIds) do
+		items[#items + 1] = {
+			itemId,
+			1,
+			ownNum = 1,
+			hideNum = true
+		}
+	end
+
+	local answered = false
+
+	dialog = {
+		muteCheckEnough = true,
+		hideCurrency = true,
+		title = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_TITLE"),
+		tipTop = pg.getGameString("PHOTO_STUDIO_LOCKED_CONTENT_DESC"),
+		data = items,
+		confirmCb = function()
+			if answered or not validContext() then
+				return
+			end
+
+			answered = true
+
+			accept()
+		end,
+		cancelCb = function()
+			if answered or not validContext() then
+				return
+			end
+
+			answered = true
+
+			if cancelCallback then
+				cancelCallback()
+			end
+		end
+	}
+
+	pg.global.ui.commonUseConfirm:open(dialog)
+
+	return cleanup
+end
+
 function AvatarShareService.openImportConfirmPanel(id, customData)
 	pg.global.ui:open(UIConst.UI_ID_AVATAR_IMPORT_CONFIRM, {
-		confirmCb = function()
-			AvatarShareService.commitImport(customData, function(success)
+		confirmCb = function(callback, cancelCallback, isCurrent)
+			return AvatarShareService.confirmImport(customData, function(success)
 				if success and pg.global.ui.avatarImport then
 					pg.global.ui.avatarImport:close()
 				end
-			end)
+
+				if callback then
+					callback(success)
+				end
+			end, cancelCallback, isCurrent)
 		end,
 		cancelCb = function()
 			logClothesShare("openImportConfirmPanel cancelCb")

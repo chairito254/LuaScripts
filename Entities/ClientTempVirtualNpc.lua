@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientTempVirtualNpc.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientTempVirtualNpc.lua
 
 local CommonConst = require("Common.Const.Const")
 local Class = require("Core.Framework.Class")
@@ -15,7 +15,7 @@ local PuppetData = require("Data.puppet_data")
 local SysConfigData = require("Data.sys_config_data")
 local NpcAvatarData = require("Data.npc_avatar_data")
 local EModelUtils = require("Entities.Utils.EModelUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local ClientTempVirtualNpc = Class.Class("ClientTempVirtualNpc", ClientVirtualEntity)
 local ClientPhysicsComponent = require("Entities.SpaceEntities.CommonComponent.ClientPhysicsComponent")
 local ClientRVOComponent = require("Entities.SpaceEntities.CommonComponent.ClientRVOComponent")
@@ -93,7 +93,8 @@ function ClientTempVirtualNpc:initializeComponents()
 	self:setCollideEnable(ClientConst.MODEL_VISIBLE_KEY.DEFAULT, false)
 
 	if self.dic.ignoreGravity and self.eModel then
-		self.eModel:SetComputeGravity(CommonConst.COMPONENT_MOTION, ClientConst.GravityMask.DialogueGraph, false)
+		self.eModel:SetComputeGravity(CommonConst.COMPONENT_MOTION, ClientConst.GravityMask.TempVirtualNpc, false)
+		self.eModel:AlwaysForceUnGround(CommonConst.COMPONENT_MOTION, true, CommonConst.ForceUnGroundReasons.TempVirtualNpc)
 	end
 end
 

@@ -1,26 +1,17 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91650324.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_91650324.lua
 
 return {
 	schema = 1,
-	startNodeId = 1,
+	startNodeId = 0,
 	dialogueId = 91650324,
 	nodes = {
 		[0] = {
-			kind = 6,
-			fields = {
-				retFlag = 0
-			},
-			flowIn = {
-				End = 0
-			}
-		},
-		{
 			kind = 8,
 			flowOut = {
 				Start = {
 					{
-						portId = "In",
-						nodeId = 2
+						nodeId = 1,
+						portId = "In"
 					}
 				}
 			}
@@ -36,14 +27,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "In",
-						nodeId = 3
+						nodeId = 2,
+						portId = "In"
 					}
 				},
 				["1"] = {
 					{
-						portId = "Play",
-						nodeId = 5
+						nodeId = 4,
+						portId = "Play"
 					}
 				}
 			}
@@ -62,8 +53,8 @@ return {
 			flowOut = {
 				CloseOut = {
 					{
-						portId = "In",
-						nodeId = 4
+						nodeId = 3,
+						portId = "In"
 					}
 				}
 			}
@@ -79,14 +70,14 @@ return {
 			flowOut = {
 				["0"] = {
 					{
-						portId = "End",
-						nodeId = 0
+						nodeId = 5,
+						portId = "End"
 					}
 				},
 				["1"] = {
 					{
-						portId = "Stop",
-						nodeId = 5
+						nodeId = 4,
+						portId = "Stop"
 					}
 				}
 			}
@@ -98,14 +89,23 @@ return {
 				audioEventVInput = "BGM_Story_SongOfSilence"
 			},
 			fields = {
-				enableFadeIn = false,
-				fadeOutTime = 0,
 				fadeInTime = 0,
-				enableFadeOut = false
+				enableFadeOut = false,
+				enableFadeIn = false,
+				fadeOutTime = 0
 			},
 			flowIn = {
-				Stop = 1,
-				Play = 0
+				Play = 0,
+				Stop = 1
+			}
+		},
+		{
+			kind = 6,
+			fields = {
+				retFlag = 0
+			},
+			flowIn = {
+				End = 0
 			}
 		}
 	}

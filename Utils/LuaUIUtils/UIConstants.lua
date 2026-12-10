@@ -1,16 +1,16 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIConstants.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\LuaUIUtils\\UIConstants.lua
 
 return function(LuaUIUtils)
 	LuaUIUtils.EXPLORE_SKILL_NAME = {
-		canSwim = "SWIM",
 		canGlide = "GLIDE",
 		canFly = "FLY",
+		canSwim = "SWIM",
 		canClimb = "CLIMB"
 	}
 	LuaUIUtils.SP_CODE = {
-		SP_ATTR = 2,
 		SP_FEATURE = 1,
-		SP_SKILL = 0
+		SP_SKILL = 0,
+		SP_ATTR = 2
 	}
 	LuaUIUtils.ELEMENT_BTN_DATA_TABLE = {}
 	LuaUIUtils.PET_CARD_ILLUSTRATE_BOOK = 8
@@ -21,8 +21,8 @@ return function(LuaUIUtils)
 	LuaUIUtils.PET_IMG_FLASH = 4
 	LuaUIUtils.PET_FIRST_SHOW = 5
 	LuaUIUtils.PLAYER_AVATAR_TYPE = {
-		DEFAULT = 0,
-		CHAT = 1
+		CHAT = 1,
+		DEFAULT = 0
 	}
 	LuaUIUtils.ITEM_SOURCE_TYPE_NONINTERACTIVE = 0
 	LuaUIUtils.ITEM_SOURCE_TYPE_TIPS = 1
@@ -38,38 +38,38 @@ return function(LuaUIUtils)
 	LuaUIUtils.COUNTRY_ICON = 1
 	LuaUIUtils.COUNTRY_IMG = 2
 	LuaUIUtils.PetInfoState = {
-		Find = 1,
 		Catch = 0,
 		None = 4,
-		FriendCatch = 3
+		FriendCatch = 3,
+		Find = 1
 	}
 	LuaUIUtils.ITEM_ICON_TYPE = {
-		ICON_NORMAL = 0,
 		ICON_BIG = 2,
-		ICON_SMALL = 1
+		ICON_SMALL = 1,
+		ICON_NORMAL = 0
 	}
 	LuaUIUtils.SLOT_STATE = {
-		HAVE = "Have",
 		LOCKED = "Locked",
 		EMPTY = "Empty",
-		EMPTY_NO_WORD = "EmptyNoWord"
+		EMPTY_NO_WORD = "EmptyNoWord",
+		HAVE = "Have"
 	}
 	LuaUIUtils.SELECT_STATE = {
+		PET_WEAR = "PetWear",
+		TRY = "Try",
+		ROLE_WEAR = "RoleWear",
 		LOCKED = "Locked",
 		NULL = "Null",
-		TRY = "Try",
 		BLANK = "Blank",
-		HAVE = "Have",
-		PET_WEAR = "PetWear",
-		ROLE_WEAR = "RoleWear"
+		HAVE = "Have"
 	}
 	LuaUIUtils.ArkForbidenOperation = {
 		"Hud/BallMenu",
 		"Hud/NormalAttack"
 	}
 	LuaUIUtils.HYPERLINK_EFFECT = {
-		OTHER = "other",
-		TOOLTIP = "tooltip"
+		TOOLTIP = "tooltip",
+		OTHER = "other"
 	}
 	LuaUIUtils.AbilityActionPath = {
 		["Skill/CancelGrab"] = true

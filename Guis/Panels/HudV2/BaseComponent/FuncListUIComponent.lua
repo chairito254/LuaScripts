@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FuncListUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HudV2\\BaseComponent\\FuncListUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("FuncListUIComponent")
 local Class = require("Core.Framework.Class")
+local CallbackHandler = require("Core.Common.CallbackHandler")
 local ClientUtils = require("Utils.ClientUtils")
 local TimerManager = require("Core.Timer.TimerManager")
 local Time = require("Core.Common.Time")
@@ -202,6 +203,14 @@ FuncListUIComponent.messages = {
 		"onHomeSeasonRedDotChanged",
 		true
 	},
+	[MessageName.HOME_SEASON_BUILDING_REWARD_CHANGED] = {
+		"onHomeSeasonRedDotChanged",
+		true
+	},
+	[MessageName.HOME_SEASON_VOTE_CHANGED] = {
+		"onHomeSeasonRedDotChanged",
+		true
+	},
 	[MessageName.HOME_SEASON_STATION_BUILD_CHANGED] = {
 		"onHomeSeasonRedDotChanged",
 		true
@@ -271,48 +280,28 @@ function FuncListUIComponent:findObjects()
 		end
 	end
 
-	self.towerProgressPressContainerUContainer = objectReference:GetRefValue("towerProgressPressContainerUContainer")
+	LuaUIUtils.waitHotKeyContentObjectReference(self, self.towerKeyHotKeyContent, function(keyObjectReference)
+		local progressPressContainer = keyObjectReference:GetRefValue("progressPressContainerUContainer")
 
-	if self.towerProgressPressContainerUContainer then
-		self.towerProgressPressContainerUContainer:SetActive(true)
-		self.towerProgressPressContainerUContainer:LoadDefaultUrlManually(function(content)
+		if not progressPressContainer then
+			logger:error("UI_Com_Key.prefab TowerKey/Key missing ObjectReference field progressPressContainerUContainer")
+
+			return
+		end
+
+		LuaUIUtils.loadGamepadProgress(self, progressPressContainer, function(content)
 			self.gamepadMenuKeyProgressPress = content
 
 			self.gamepadMenuKeyProgressPress:ProgressToValue(0, nil)
 		end)
-	end
+	end)
 
 	self.downloadBtnUContainer = objectReference:GetRefValue("downloadBtnUContainer")
-	self.downloadKeyGameObject = nil
-	self.downloadKeyHotKeyContent = nil
-	self.downloadKeyProgressPress = nil
+	self.downloadKeyHotKeyContent = objectReference:GetRefValue("downloadKeyHotKeyContent")
+	self.downloadKeyGameObject = self.downloadKeyHotKeyContent and self.downloadKeyHotKeyContent.gameObject
 
-	if self.downloadBtnUContainer and self.downloadBtnUContainer.transform then
-		local downloadBtnParent = self.downloadBtnUContainer.transform.parent
-		local downloadKeyTransform = downloadBtnParent and downloadBtnParent:Find("Key")
-
-		if downloadKeyTransform then
-			self.downloadKeyGameObject = downloadKeyTransform.gameObject
-			self.downloadKeyHotKeyContent = downloadKeyTransform:GetComponent("HotKeyContent")
-
-			self.downloadKeyHotKeyContent:SetHotKeyPaths(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadDown)
-			LuaUIUtils.waitHotKeyContentObjectReference(self, self.downloadKeyHotKeyContent, function(keyObjectReference)
-				local progressPressContainer = keyObjectReference:GetRefValue("progressPressContainerUContainer")
-
-				if not progressPressContainer then
-					return
-				end
-
-				progressPressContainer:SetActive(true)
-				progressPressContainer:LoadDefaultUrlManually(function(progress)
-					self.downloadKeyProgressPress = progress
-
-					self.downloadKeyProgressPress:ProgressToValue(0, nil, 0)
-					self:initDownloadGamepadKey()
-					self:setDownloadKeyVisible(self.downloadVisible)
-				end)
-			end)
-		end
+	if self.downloadKeyHotKeyContent then
+		self.downloadKeyHotKeyContent:SetHotKeyPaths(HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadDown)
 	end
 
 	self.equipmentUContainer = objectReference:GetRefValue("equipmentUContainer")
@@ -433,6 +422,12 @@ function FuncListUIComponent:initDownloadProgressComponent()
 		return
 	end
 
+	if not self.downloadProgressComponent and not self:hasActiveResourceDownload() then
+		self:stopDownloadProgressComponent()
+
+		return
+	end
+
 	self:stopDownloadProgressInitRetry()
 	self:refreshDownloadLayout()
 	self:setDownloadRootVisible(true)
@@ -453,29 +448,64 @@ function FuncListUIComponent:initDownloadProgressComponent()
 		return
 	end
 
+	self.downloadBtnUContainer:SetActive(true)
+
+	if self.downloadBtnUContainer:CheckURLLoaded() then
+		self:onDownloadProgressLoaded(self.downloadBtnUContainer.content)
+
+		return
+	end
+
 	self.downloadProgressLoading = true
 
-	self.downloadBtnUContainer:SetActive(true)
 	self.downloadBtnUContainer:LoadDefaultUrlManually(function(content)
 		self.downloadProgressLoading = false
 
-		if not self.downloadBtnUContainer or not pg.game.resourceDownload or not pg.game.resourceDownload:isXPartEnabled() then
-			self:stopDownloadProgressComponent()
-
+		if not self.view then
 			return
 		end
 
-		self.downloadProgressComponent = DownloadProgressComponent.new(self, content, {
-			visibleChanged = function(visible)
-				self:setDownloadRootVisible(visible)
-				self:setDownloadKeyVisible(visible)
-			end
-		})
-
-		self:initDownloadGamepadKey()
-		self.downloadProgressComponent:startRefresh()
-		self.downloadProgressComponent:refreshDownloadProgress()
+		self:onDownloadProgressLoaded(content)
 	end)
+end
+
+function FuncListUIComponent:hasActiveResourceDownload()
+	local download = pg.game.resourceDownload
+
+	if not download or not download:isXPartEnabled() then
+		return false
+	end
+
+	self.hudDownloadDetails = self.hudDownloadDetails or {}
+
+	local details = download:getAllDownloadDetails(self.hudDownloadDetails, true)
+
+	return details ~= nil and #details > 0
+end
+
+function FuncListUIComponent:onDownloadProgressLoaded(content)
+	if IsNil(content) then
+		logger:error("Failed to load HUD download button, component, url: ", self.compName, self.downloadBtnUContainer.defaultUrl)
+
+		return
+	end
+
+	if not pg.game.resourceDownload or not pg.game.resourceDownload:isXPartEnabled() then
+		self:stopDownloadProgressComponent()
+
+		return
+	end
+
+	self.downloadProgressComponent = DownloadProgressComponent.new(self, content, {
+		visibleChanged = function(visible)
+			self:setDownloadRootVisible(visible)
+			self:setDownloadKeyVisible(visible)
+		end
+	})
+
+	self:initDownloadGamepadKey()
+	self.downloadProgressComponent:startRefresh()
+	self.downloadProgressComponent:refreshDownloadProgress()
 end
 
 function FuncListUIComponent:stopDownloadProgressInitRetry()
@@ -492,22 +522,29 @@ function FuncListUIComponent:initDownloadGamepadKey()
 	local downloadButton = self.downloadProgressComponent and self.downloadProgressComponent.downloadBtnUButton
 	local hudCtrl = self.ctrl and self.ctrl.ctrl
 
-	if not downloadButton or not self.downloadKeyHotKeyContent or not self.downloadKeyProgressPress or not hudCtrl then
+	if not downloadButton or not self.downloadKeyHotKeyContent or not hudCtrl or self.downloadKeyBoundButton == downloadButton then
 		return
 	end
 
 	local actionPath = HotkeyConst.INPUT_MAP_ACTION_KEY.GamepadDPadDown
-	local progress = self.downloadKeyProgressPress
 
 	self.downloadKeyHotKeyContent:SetHotKeyPaths(actionPath)
-	hudCtrl:bindHotKeyWithProgress(actionPath, function()
-		self:openResourceDownloadSetting()
-		progress:ProgressToValue(0, nil, 0)
-	end, downloadButton.gameObject, progress, function()
-		progress:ProgressToValue(0, nil, 0)
-	end, {
-		passThrough = true
+
+	self.downloadKeyLongPressHandle = hudCtrl:bindGamepadLongPress({
+		loadOnDemand = true,
+		path = actionPath,
+		obj = downloadButton.gameObject,
+		owner = self,
+		hotKeyContent = self.downloadKeyHotKeyContent,
+		canLoadProgress = self.canLoadDownloadGamepadProgress,
+		func = CallbackHandler(self, "openResourceDownloadSetting"),
+		extraInfo = {
+			passThrough = true
+		}
 	})
+	self.downloadKeyBoundButton = downloadButton
+
+	self:setDownloadKeyVisible(self.downloadVisible)
 end
 
 function FuncListUIComponent:refreshDownloadGamepadKeyDisplay()
@@ -541,16 +578,17 @@ function FuncListUIComponent:setDownloadRootVisible(visible)
 	end
 end
 
+function FuncListUIComponent:canLoadDownloadGamepadProgress()
+	return self.downloadVisible == true and self:isGamepadInteraction()
+end
+
 function FuncListUIComponent:setDownloadKeyVisible(visible)
 	self.downloadVisible = visible == true
 
-	if not self.downloadKeyGameObject and self.downloadBtnUContainer and self.downloadBtnUContainer.transform then
-		local downloadBtnParent = self.downloadBtnUContainer.transform.parent
-		local downloadKeyTransform = downloadBtnParent and downloadBtnParent:Find("Key")
+	LuaUIUtils.refreshGamepadProgress(self)
 
-		if downloadKeyTransform then
-			self.downloadKeyGameObject = downloadKeyTransform.gameObject
-		end
+	if not self.downloadKeyGameObject and self.downloadKeyHotKeyContent then
+		self.downloadKeyGameObject = self.downloadKeyHotKeyContent.gameObject
 	end
 
 	if self.downloadKeyGameObject then
@@ -843,6 +881,8 @@ function FuncListUIComponent:onHide()
 end
 
 function FuncListUIComponent:onHomeSeasonChanged()
+	self.cachedFuncIds = nil
+
 	self:refreshFuncListBtn()
 end
 
@@ -900,6 +940,7 @@ function FuncListUIComponent:onFuncSwitchBtnClick()
 end
 
 function FuncListUIComponent:onInputDeviceChanged()
+	LuaUIUtils.refreshGamepadProgress(self)
 	self:refreshDownloadGamepadKeyDisplay()
 
 	if self:isGamepadInteraction() and self.hasSpecialFunc and not self.useSpecialFunc then
@@ -960,6 +1001,7 @@ function FuncListUIComponent:bindSeasonLobbyRedDot()
 	pg.global.setPreViewRedDot(RedDotConst.RedDotPath.FUNC_MENU_SEASON_LOBBY, self.seasonBtnUButton, function()
 		return pg.global.ui.SeasonLobby.model:getEntryRedDotStyle()
 	end)
+	pg.global.bindCurvedUI(RedDotConst.RedDotPath.FUNC_MENU_SEASON_LOBBY)
 end
 
 function FuncListUIComponent:refreshSeasonLobbyRedDot()
@@ -1635,6 +1677,7 @@ function FuncListUIComponent:refreshSpecialTrainRedDot()
 		pg.global.setPreViewRedDot(RedDotConst.RedDotPath.SPECIAL_TRAIN_BTN, self.funcButton[Const.FUNCTION_IDS.SPECIALTRAIN], function()
 			return pg.global.ui.SpecialTrainNew.model:redDot_GetSpecialTrainState()
 		end)
+		pg.global.bindCurvedUI(RedDotConst.RedDotPath.SPECIAL_TRAIN_BTN)
 	end
 end
 
@@ -1694,7 +1737,6 @@ function FuncListUIComponent:onDestroy()
 	self:setEquipmentVisible(false)
 
 	self.gamepadMenuKeyProgressPress = nil
-	self.downloadKeyProgressPress = nil
 
 	self:stopDownloadProgressInitRetry()
 

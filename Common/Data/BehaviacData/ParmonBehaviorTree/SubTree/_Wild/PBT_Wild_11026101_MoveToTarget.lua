@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\PBT_Wild_11026101_MoveToTarget.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\ParmonBehaviorTree\\SubTree\\_Wild\\PBT_Wild_11026101_MoveToTarget.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
@@ -6,69 +6,69 @@ local PBT_Wild_11026101_MoveToTarget = {
 	behavior = {
 		agenttype = "CombatAgent",
 		version = 20,
-		useForRoute = false,
 		name = "ParmonBehaviorTree/SubTree/_Wild/PBT_Wild_11026101_MoveToTarget",
+		useForRoute = false,
 		properties = {},
 		pars = {
 			{
-				type = "int",
+				const = 0,
 				name = "tTargetActorId",
-				value = "0",
-				const = 0
+				type = "int",
+				value = "0"
 			},
 			{
-				type = "float",
+				const = 0.2,
 				name = "tStopDist",
-				value = "0.2",
-				const = 0.2
+				type = "float",
+				value = "0.2"
 			},
 			{
-				type = "float",
+				const = 5,
 				name = "tMaxTimeout",
-				value = "5",
-				const = 5
-			},
-			{
-				type = "bool",
-				name = "tFaceTarget",
-				value = "true",
-				const = true
-			},
-			{
 				type = "float",
-				name = "tSpeed",
-				value = "0",
-				const = 0
+				value = "5"
 			},
 			{
-				type = "MoveUpdateLevel",
+				const = true,
+				name = "tFaceTarget",
+				type = "bool",
+				value = "true"
+			},
+			{
+				const = 0,
+				name = "tSpeed",
+				type = "float",
+				value = "0"
+			},
+			{
 				name = "tMoveUpdateLevel",
+				type = "MoveUpdateLevel",
 				value = "Once",
 				const = BaseEnum.MoveUpdateLevel.Once
 			},
 			{
-				type = "PathFindType",
 				name = "tPathFindType",
+				type = "PathFindType",
 				value = "Auto",
 				const = BaseEnum.PathFindType.Auto
 			},
 			{
-				type = "SpeedRateType",
 				name = "tSpeedRateType",
+				type = "SpeedRateType",
 				value = "Slow",
 				const = BaseEnum.SpeedRateType.Slow
 			},
 			{
-				type = "bool",
+				const = false,
 				name = "tUseAccurateArrive",
-				value = "false",
-				const = false
+				type = "bool",
+				value = "false"
 			},
 			{
-				type = "bool",
+				const = false,
 				name = "tNoBodySize",
-				value = "false",
-				const = false
+				type = "bool",
+				value = "false"
 			}
 		},
 		attachments = {},

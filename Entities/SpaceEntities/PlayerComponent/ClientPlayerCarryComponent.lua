@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerCarryComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerCarryComponent.lua
 
 local class = require("Core.Framework.Class")
 local CallbackHandler = require("Core.Common.CallbackHandler")
@@ -236,8 +236,8 @@ function ClientPlayerCarryComponent:attachCarryItemToShowOffBone()
 	end
 
 	ent:attachByTable({
-		ignoreEntityCollide = 1,
 		selfHP = "",
+		ignoreEntityCollide = 1,
 		targetHP = "Bip001 Prop2",
 		entId = self.id,
 		offset = {
@@ -254,12 +254,18 @@ function ClientPlayerCarryComponent:attachCarryItemToShowOffBone()
 end
 
 function ClientPlayerCarryComponent:playCarryItemShowOff(showOffAction)
+	local key = PlayableConst[showOffAction]
+
+	if not key then
+		return
+	end
+
 	self.eModel.InSocialAnim = true
 
 	self.eModel:EnableIK(Const.COMPONENT_INDEX_IK, 7, false)
 	self:attachCarryItemToShowOffBone()
 
-	self.carryItemShowOffAction = CS.UnityEngine.Animator.StringToHash(showOffAction)
+	self.carryItemShowOffAction = key
 
 	return self:playAnimation(self.carryItemShowOffAction, true, nil, true, PlayableConst.AnimationLayer.HUMAN_LAYER_FULLBODY)
 end

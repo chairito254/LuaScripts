@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Accusation\\AccusationModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Accusation\\AccusationModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("AccusationModel")
 local Class = require("Core.Framework.Class")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\GamepadManualResolver.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\Input\\GamepadManualResolver.lua
 
 local InputDeviceType = CS.FunPlus.WorldX.Manager.InputDeviceType
 local Utils = require("Common.Utils.Utils")
@@ -46,15 +46,8 @@ function GamepadManualResolver.resolvePath(path, deviceType)
 	end
 
 	local placeholderName = string.sub(path, PLACEHOLDER_PREFIX_LEN + 1)
-	local entry = KeyMap[placeholderName]
 
-	if not entry then
-		return path
-	end
-
-	local devName = toDeviceName(deviceType or getCurDeviceType())
-
-	return entry[devName] or entry.XBox or path
+	return GamepadManualResolver.resolvePlaceholderName(placeholderName, deviceType) or path
 end
 
 function GamepadManualResolver.resolveBindingList(list, deviceType)
@@ -133,7 +126,7 @@ function GamepadManualResolver.getPathToPlaceholderMap()
 
 		for placeholderName, deviceMap in pairs(KeyMap) do
 			for k, path in pairs(deviceMap) do
-				if string.sub(k, 1, 1) ~= "_" then
+				if k == "_genericPath" or string.sub(k, 1, 1) ~= "_" then
 					_pathToPlaceholderCache[path] = placeholderName
 				end
 			end
@@ -151,6 +144,10 @@ function GamepadManualResolver.resolvePlaceholderName(placeholderName, deviceTyp
 	end
 
 	local devName = toDeviceName(deviceType or getCurDeviceType())
+
+	if UNITY_OPENHARMONY and devName == "SwitchPad" and entry._genericPath then
+		return entry._genericPath
+	end
 
 	return entry[devName] or entry.XBox
 end

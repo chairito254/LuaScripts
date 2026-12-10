@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\TradeMarketGoodsDetailModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TradeMarketGoodsDetail\\TradeMarketGoodsDetailModel.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TradeMarketGoodsDetailModel")
 local Class = require("Core.Framework.Class")
@@ -7,8 +7,8 @@ local ShopConstantData = require("Data.shopmall_constant_data")
 local TradeMarketGoodsDetailModel = Class.LightClass("TradeMarketGoodsDetailModel", UIModel)
 
 TradeMarketGoodsDetailModel.EllipsesType = {
-	SwitchGender = 1,
-	HideUI = 2
+	HideUI = 2,
+	SwitchGender = 1
 }
 
 function TradeMarketGoodsDetailModel:initData()

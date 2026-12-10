@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\DialogReview\\DialogReviewView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\DialogueModule\\DialogReview\\DialogReviewView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -9,7 +9,7 @@ function DialogReviewView:findObjects()
 	self.returnBtn = self.objectReference:GetRefValue("returnBtn")
 	self.contentList = self.objectReference:GetRefValue("contentList")
 	self.consoleBarUWidget = self.objectReference:GetRefValue("consoleBarUWidget")
-	self.blurUWidget = self.objectReference.transform:Find("Blur"):GetComponent("UWidget")
+	self.blurUWidget = self.objectReference:GetRefValue("blurUWidget")
 end
 
 function DialogReviewView:registerObjects()

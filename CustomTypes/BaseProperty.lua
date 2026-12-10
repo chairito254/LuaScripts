@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\BaseProperty.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\CustomTypes\\BaseProperty.lua
 
 local CustomDict = require("Core.PropertySync.CustomDict")
 local class = require("Core.Framework.Class")
@@ -6,7 +6,7 @@ local BaseProperty = class.LiteClass("BaseProperty", CustomDict)
 local math_max = math.max
 
 function BaseProperty.getBaseAndLearnIndividualLevel(selfInfo)
-	local baseAndLearn = (selfInfo.indLv or 0) - (selfInfo.iLvEv or 0) - (selfInfo.enhancedCount or 0)
+	local baseAndLearn = (selfInfo.indLv or 0) - (selfInfo.iLvEv or 0) - (selfInfo.enhancedCount or 0) - (selfInfo.iLvMk or 0)
 
 	return baseAndLearn
 end
@@ -15,7 +15,7 @@ function BaseProperty.getBaseIndividualLevel(selfInfo, excludeEnhanced, excludeE
 	local baseLevel = selfInfo.indLv - (selfInfo.iLvLn or 0)
 
 	if excludeEnhanced then
-		baseLevel = baseLevel - (selfInfo.enhancedCount or 0)
+		baseLevel = baseLevel - (selfInfo.enhancedCount or 0) - (selfInfo.iLvMk or 0)
 		baseLevel = math_max(baseLevel, 0)
 	end
 

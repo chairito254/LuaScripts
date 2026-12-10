@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FirstTopupCardRenderer.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Event\\Component\\FirstTopupCardRenderer.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("FirstTopupCardRenderer")
 local Class = require("Core.Framework.Class")
@@ -11,10 +11,10 @@ local HotkeyConst = require("Const.HotkeyConst")
 local FirstTopupCardRenderer = Class.LightClass("FirstTopupCardRenderer")
 
 FirstTopupCardRenderer.CardState = {
+	LOCKED = 0,
 	RECEIVED = 3,
 	CAN_RECEIVE = 2,
-	UNLOCKED = 1,
-	LOCKED = 0
+	UNLOCKED = 1
 }
 
 function FirstTopupCardRenderer:ctor(rootUComponent, callbacks)

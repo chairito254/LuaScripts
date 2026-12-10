@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformFriendListService.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformFriendListService.lua
 
 local Time = require("Core.Common.Time")
 local TimerManager = require("Core.Timer.TimerManager")
@@ -18,8 +18,8 @@ PlatformFriendListService.PLATFORM_UID_MAPPING_MAX_CACHE_SECONDS = 14400
 PlatformFriendListService.PLATFORM_UID_MAPPING_INTERVAL = 0.25
 PlatformFriendListService.PLATFORM_UID_MAPPING_TIMEOUT = 125
 PlatformFriendListService.state = {
-	subscribed = false,
 	buildDepth = 0,
+	subscribed = false,
 	uidMappingCache = {},
 	uidMappingPending = {},
 	uidMappingLogAt = {}
@@ -620,10 +620,10 @@ function PlatformFriendListService.buildPlatformFriendEntryInternal(friend, mapp
 
 		friend.isOnline = false
 		playerInfo = {
-			headIcon = 1,
-			hasMappedGameUid = false,
 			isPlatformFriend = true,
+			hasMappedGameUid = false,
 			level = "-",
+			headIcon = 1,
 			playerName = PlatformFriendListService.buildPlatformPlayerName(friend),
 			platformDisplayName = PlatformFriendListService.buildPlatformPlayerName(friend),
 			online = friend.isOnline == true,

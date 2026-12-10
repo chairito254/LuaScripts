@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookFurnitureSet\\HomeBookFurnitureSetModel.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeBookFurnitureSet\\HomeBookFurnitureSetModel.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local Class = require("Core.Framework.Class")
@@ -177,9 +177,9 @@ function HomeBookFurnitureSetModel:buildContentData(entry, redData)
 	end
 
 	return {
-		totalCount = 0,
 		progressText = "",
 		collectedCount = 0,
+		totalCount = 0,
 		id = entry.id,
 		sourceType = entry.sourceType,
 		name = name,
@@ -213,7 +213,7 @@ function HomeBookFurnitureSetModel:getContentLists(thirdType)
 	local redData = HomeBookRedDotUtils.getUnreadSnapshot()
 
 	for _, entry in ipairs(HomeBookDataUtils.getEntriesByThirdType(thirdType)) do
-		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) then
+		if HomeBookDataUtils.isEntryReleased(entry.id, entry.sourceType) and not HomeBookDataUtils.isEntryBlacklisted(entry.id, entry.sourceType) then
 			local data = self:buildContentData(entry, redData)
 
 			if entry.sourceType == "compose" then

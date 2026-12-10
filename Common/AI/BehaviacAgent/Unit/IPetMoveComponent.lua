@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IPetMoveComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\AI\\BehaviacAgent\\Unit\\IPetMoveComponent.lua
 
 local Class = require("Core.Framework.Class")
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
@@ -572,10 +572,10 @@ function IPetMoveComponent:petMoveWithMasterSelfieMode(speed, speedRateType)
 		if AiConst.AI_DEBUG.SELFIE then
 			local shape_kind = 7
 			local dirColor = {
+				r = 0,
 				g = 0,
-				a = 0.6274509803921569,
 				b = 1,
-				r = 0
+				a = 0.6274509803921569
 			}
 			local LxGeometryMesh = CS.FunPlus.WorldX.Physx.LxGeometryMesh
 

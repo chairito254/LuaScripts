@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformIdentityUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\Platform\\PlatformIdentityUtils.lua
 
 local PlatformUtils = require("Common.Utils.PlatformUtils")
 local PlatformBridgeLuaFacade = CS and CS.FunPlus and CS.FunPlus.WorldX and CS.FunPlus.WorldX.SDK and CS.FunPlus.WorldX.SDK.Platform and CS.FunPlus.WorldX.SDK.Platform.PlatformBridgeLuaFacade or nil

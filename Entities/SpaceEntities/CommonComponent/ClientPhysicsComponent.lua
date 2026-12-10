@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPhysicsComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientPhysicsComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -7,7 +7,7 @@ local ClientConst = require("Const.ClientConst")
 local Utils = require("Common.Utils.Utils")
 local RigidbodyData = require("Data.rigidbody_data")
 local Const = require("Common.Const.Const")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
 local EModelUtils = require("Entities.Utils.EModelUtils")
 local SysConfigData = require("Data.sys_config_data")
@@ -166,20 +166,17 @@ function ClientPhysicsComponent:refreshCapsuleScale(scale, characterState)
 
 	if (Utils.isPuppet(self) and not self.isServerAI or self.isMainPlayer or self.isMainPet) and not self.isDummyClone then
 		local state = characterState or self.characterState or CharacterStateConst.None
-		local radius, height, centerX, centerY, centerZ, isTrigger = self:getPhysxDataByState(state)
+		local radius, height, _, centerY = self:getPhysxDataByState(state)
 
 		if not radius or not height then
 			return
 		end
 
-		radius = radius * scale
-		height = height * scale
+		local padding = SysConfigData.enemyExtraCollideRadiusMin
+		local combatRadius = radius * scale + padding
+		local combatHeight = math.max(height, radius * 2) * scale + padding * 2
 
-		local minR = SysConfigData.enemyExtraCollideRadiusMin
-		local bR = radius + minR
-		local bH = height + minR * 2
-
-		self.eModel:GenCombatCollider(Const.COMPONENT_IDX_PHYSX, bR, bH, centerY)
+		self.eModel:GenCombatCollider(Const.COMPONENT_IDX_PHYSX, combatRadius, combatHeight, centerY * scale)
 	end
 end
 
@@ -328,7 +325,7 @@ function ClientPhysicsComponent:refreshPhysicsState()
 		if rigidbody and not Utils.isCatchBall(self) then
 			local x, y, z = 0, 0, 0
 
-			if self.aoi then
+			if not self.isRobSpaceEgg and self.aoi then
 				x, y, z = self.aoi:getVelocity()
 			end
 

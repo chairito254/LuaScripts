@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncPetPoseUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\PhotoFuncPetPoseUIComponent.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("PhotoFuncPetPoseUIComponent")
 local Class = require("Core.Framework.Class")
@@ -22,13 +22,13 @@ local PetAppearanceAction = require("Data.pet_appearance_action_data")
 local PetTalentData = require("Data.pet_talent_data")
 local PhotoPetAction = require("Guis.Panels.Photo.Component.PhotoPetAction")
 local SysConfigData = require("Data.sys_config_data")
-local EventConst = require("Const.EventConst")
+local EventConst = require("Common.Const.EventConst")
 local PetPhotoReactionData = require("Data.pet_photo_reaction_data")
 local defaultAnim = PlayableConst.Idle
 
 PhotoFuncPetPoseUIComponent.CameraPoseType = {
-	Dynamic = 2,
-	Static = 1
+	Static = 1,
+	Dynamic = 2
 }
 PhotoFuncPetPoseUIComponent.CameraPoseTabs = {
 	{
@@ -41,9 +41,9 @@ PhotoFuncPetPoseUIComponent.CameraPoseTabs = {
 	}
 }
 PhotoFuncPetPoseUIComponent.ViewMode = {
+	Camera = 1,
 	Player = 3,
-	Pet = 2,
-	Camera = 1
+	Pet = 2
 }
 PhotoFuncPetPoseUIComponent.ViewModeConfig = {
 	{
@@ -68,6 +68,16 @@ function PhotoFuncPetPoseUIComponent:findObjects()
 	self.listPoseUList = self.objectReference:GetRefValue("listPoseUList")
 	self.btnJumpUButton = self.objectReference:GetRefValue("btnJumpUButton")
 	self.listPetModeUList = self.objectReference:GetRefValue("listPetModeUList")
+
+	if self.listPetModeUList then
+		self.petModeWidget = self.listPetModeUList
+	else
+		self.petModeTabUComponent = self.objectReference:GetRefValue("petModeTabUComponent")
+		self.btnCameraModeUButton = self.objectReference:GetRefValue("btnCameraModeUButton")
+		self.btnPetModeUButton = self.objectReference:GetRefValue("btnPetModeUButton")
+		self.petModeWidget = self.petModeTabUComponent
+	end
+
 	self.listPetUList = self.objectReference:GetRefValue("listPetUList")
 	self.focalLengthSliderUWidget = self.objectReference:GetRefValue("focalLengthSliderUWidget")
 	self.btnPlayOrStopUButton = self.objectReference:GetRefValue("btnPlayOrStopUButton")
@@ -125,7 +135,7 @@ function PhotoFuncPetPoseUIComponent:onDeselected()
 
 	self.curViewMode = self.ViewMode.Camera
 
-	self.listPetModeUList:SelectItem(0)
+	self:refreshViewModeSelection()
 
 	self.selected = false
 
@@ -194,11 +204,12 @@ function PhotoFuncPetPoseUIComponent:setupPetListRender()
 		end
 
 		function btnReleaseUButton.luaClick()
+			local gazeComp = self.ctrl.funcComps[self.ctrl.Funcs.Gaze]
 			local entity = self.petEntities[index]
 
 			if entity then
 				self.placePetComp:setPetVisible(data.entityId, true)
-				entity:lookAtCamera(pg.game.camera.photoCameraMode.cameraMode:GetPhotoCamera(), false)
+				gazeComp:onPetPlaced(entity)
 			else
 				self.petEntities[index] = self.placePetComp:selectPetEntity(data.entityId)
 
@@ -210,7 +221,7 @@ function PhotoFuncPetPoseUIComponent:setupPetListRender()
 					local petEntity = self.petEntities[index]
 
 					if petEntity and not petEntity.isDestroyed then
-						petEntity:lookAtCamera(pg.game.camera.photoCameraMode.cameraMode:GetPhotoCamera(), false)
+						gazeComp:onPetPlaced(petEntity)
 					end
 				end, 0.1)
 			end
@@ -267,33 +278,44 @@ function PhotoFuncPetPoseUIComponent:initPhotoAction()
 	self:initDefaultPets()
 	self:setupPetListRender()
 
-	function self.listPetModeUList.luaRenderItem(button, index, data)
-		button:TryChangePage("type", data.id - 1)
+	if self.listPetModeUList then
+		function self.listPetModeUList.luaRenderItem(button, index, data)
+			button:TryChangePage("type", data.id - 1)
 
-		function button.luaSelectChanged(isSelected)
-			if not isSelected then
-				return
+			function button.luaSelectChanged(isSelected)
+				if not isSelected then
+					return
+				end
+
+				if data.id == self.ViewMode.Pet and not self.ctrl:checkCanPetChangePos() then
+					self.listPetModeUList:SelectItem(0)
+					pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
+
+					return
+				end
+
+				self:switchViewMode(data.id)
 			end
+		end
+	else
+		self.btnCameraModeUButton.buttonType = CS.XGUI.EButtonType.Default
+		self.btnPetModeUButton.buttonType = CS.XGUI.EButtonType.Default
 
-			if data.id == self.ViewMode.Pet and not self.ctrl:checkCanPetChangePos() then
-				self.listPetModeUList:SelectItem(0)
+		function self.btnCameraModeUButton.luaClick()
+			self:switchViewMode(self.ViewMode.Camera)
+		end
+
+		function self.btnPetModeUButton.luaClick()
+			if not self.ctrl:checkCanPetChangePos() then
 				pg.global.showBubbleMessageRaw(pg.getGameString("FUNCTION_CANT_STATE"))
 
 				return
 			end
 
-			if self.curViewMode == data.id then
-				return
-			end
-
-			self.curViewMode = data.id
-
-			if data.id == self.ViewMode.Camera then
-				self:onChangeToCameraMode()
-			elseif data.id == self.ViewMode.Pet then
-				self:onChangeToPetMode()
-			end
+			self:switchViewMode(self.ViewMode.Pet)
 		end
+
+		self:refreshViewModeSelection()
 	end
 
 	function self.listTabUList.luaRenderItem(button, index, data)
@@ -456,8 +478,8 @@ function PhotoFuncPetPoseUIComponent:initPhotoAction()
 		self:applyPreset(self.preset)
 	end
 
-	if pg.game.input:isUsingGamepad() and self.listPetModeUList then
-		self.listPetModeUList:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
+	if pg.game.input:isUsingGamepad() then
+		self.petModeWidget:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
 	end
 end
 
@@ -534,25 +556,26 @@ function PhotoFuncPetPoseUIComponent:refreshUI()
 
 	self.view.widget:TryChangePage("PetMode", 0)
 	self.placePetComp:onPageChange(true)
-	self.listPetModeUList:SetList(self.ViewModeConfig)
-
-	local lastIndex = math.max(0, self.listPetModeUList.selectedIndex)
-
-	self.listPetModeUList:DeselectAll()
 
 	if self.ctrl:checkCanPetChangePos() and pg.game.input:isUsingGamepad() then
 		self:switchViewMode(self.ViewMode.Pet)
 	elseif self.ctrl:checkCanPetChangePos() then
-		self.listPetModeUList:SelectItem(0)
+		self:switchViewMode(self.ViewMode.Camera)
 	else
 		self.placePetComp:showUI(false)
-		self.listPetModeUList:SelectItem(0)
+		self:switchViewMode(self.ViewMode.Camera)
 	end
+
+	self:refreshViewModeSelection()
 
 	self.selected = true
 end
 
 function PhotoFuncPetPoseUIComponent:applyPreset(preset)
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.PetPose) then
+		return
+	end
+
 	local linkPetId = self.model.templateLinkPetId
 	local linkPet = linkPetId and self.placePetComp:getPetEntity(linkPetId)
 
@@ -592,7 +615,15 @@ function PhotoFuncPetPoseUIComponent:applyPreset(preset)
 		end
 
 		entity:stopCfgAnimation()
-		self:applyPetPose(entity.id, data.petPoseId)
+
+		if data.petPoseId then
+			self:applyPetPose(entity.id, data.petPoseId)
+		elseif not self:isPetBeingCarried(entity) then
+			self:clearCurPlayingPetAni(entity)
+
+			self.curPlayPetPoseId[entity.id] = nil
+			self.curPlayPoseAni[entity.id] = nil
+		end
 
 		if type(data) == "table" then
 			self:applyPetPoseStop(entity, data.petPoseStop)
@@ -716,6 +747,10 @@ function PhotoFuncPetPoseUIComponent:applyPetPose(petId, petPoseId)
 end
 
 function PhotoFuncPetPoseUIComponent:getPetPoseStop(petId)
+	if self.autoPlayDynamicPose then
+		return nil
+	end
+
 	local poseState = self.dynamicPoseEntityMap[petId] and self.curDynamicPoseState[petId]
 
 	if not poseState or poseState.Length <= 0 then
@@ -794,7 +829,7 @@ function PhotoFuncPetPoseUIComponent:refreshListVisible()
 
 	self.listTabUList:SetActive(visibleCount > 0)
 	self.listPoseUList:SetActive(visibleCount > 0)
-	self.listPetModeUList:SetActive(visibleCount > 0)
+	self.petModeWidget:SetActive(visibleCount > 0)
 end
 
 function PhotoFuncPetPoseUIComponent:refreshGuide()
@@ -923,10 +958,6 @@ function PhotoFuncPetPoseUIComponent:clearCurPlayingPetAni(ent, skipPlayDefault)
 
 	if not skipPlayDefault then
 		ent:playAnimation(defaultAnim, nil, nil, nil, self:getAnimLayer(ent.id))
-	end
-
-	if self.curPetDynamicPoseState[ent.id] then
-		self.curPetDynamicPoseState[ent.id]:SetLogicLoop(false)
 	end
 
 	self.curPlayPetPoseAni[ent.id] = nil
@@ -1102,6 +1133,21 @@ function PhotoFuncPetPoseUIComponent:getPhotoActionData(tableData, curId)
 	return actionData
 end
 
+function PhotoFuncPetPoseUIComponent:refreshViewModeSelection()
+	local modeId = self.curViewMode or self.ViewMode.Camera
+
+	if self.listPetModeUList then
+		self.listPetModeUList:SelectItem(modeId - 1)
+
+		return
+	end
+
+	self.btnCameraModeUButton:SetSelected(modeId == self.ViewMode.Camera)
+	self.btnPetModeUButton:SetSelected(modeId == self.ViewMode.Pet)
+	self.btnCameraModeUButton:TryChangePage("BgState", modeId == self.ViewMode.Camera and 1 or 0)
+	self.btnPetModeUButton:TryChangePage("BgState", modeId == self.ViewMode.Pet and 1 or 0)
+end
+
 function PhotoFuncPetPoseUIComponent:switchViewMode(modeId)
 	if modeId == self.ViewMode.Pet and not self.ctrl:checkCanPetChangePos() then
 		return
@@ -1117,6 +1163,10 @@ function PhotoFuncPetPoseUIComponent:switchViewMode(modeId)
 		self:onChangeToCameraMode()
 	elseif modeId == self.ViewMode.Pet then
 		self:onChangeToPetMode()
+	end
+
+	if not self.listPetModeUList then
+		self:refreshViewModeSelection()
 	end
 end
 
@@ -1162,12 +1212,20 @@ function PhotoFuncPetPoseUIComponent:onChangeToPetMode()
 end
 
 function PhotoFuncPetPoseUIComponent:tryTriggerAllPetsAction()
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.PetPose) then
+		return
+	end
+
 	for k, entity in pairs(self.petEntities) do
 		self:tryTriggerPetAction(entity)
 	end
 end
 
 function PhotoFuncPetPoseUIComponent:tryTriggerPetAction(ent)
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.PetPose) then
+		return
+	end
+
 	if not ent then
 		return
 	end
@@ -1229,6 +1287,10 @@ function PhotoFuncPetPoseUIComponent:tryTriggerPetAction(ent)
 end
 
 function PhotoFuncPetPoseUIComponent:triggerPetAction(ent, natures, actionIndex, petAction)
+	if self.ctrl:isMusicianPhotoFunctionBlocked(self.ctrl.Funcs.PetPose) then
+		return
+	end
+
 	if not ent then
 		return
 	end
@@ -1250,9 +1312,10 @@ function PhotoFuncPetPoseUIComponent:triggerPetAction(ent, natures, actionIndex,
 	end
 
 	local aniAction = PetPhotoReactionData[actionIndex]
+	local animLayer = self:getAnimLayer(ent.id)
 
 	if aniAction then
-		ent:playSleAnimation(PlayableConst[aniAction.actStart], PlayableConst[aniAction.actLoop], PlayableConst[aniAction.actEnd], false, duration, nil, self:getAnimLayer(ent.id))
+		ent:playSleAnimation(PlayableConst[aniAction.actStart], PlayableConst[aniAction.actLoop], PlayableConst[aniAction.actEnd], false, duration, nil, animLayer)
 	end
 
 	if self.resumeBtTimer[ent.id] then
@@ -1263,7 +1326,13 @@ function PhotoFuncPetPoseUIComponent:triggerPetAction(ent, natures, actionIndex,
 		self.resumeBtTimer[ent.id] = nil
 
 		ent:stopCfgAnimation()
-		ent:playAnimation(defaultAnim, nil, nil, nil, self:getAnimLayer(ent.id))
+
+		if animLayer == PlayableConst.AnimationLayer.LAYER_FULLBODY then
+			ent:stopLayerAnimation(animLayer)
+		else
+			ent:playAnimation(defaultAnim, nil, nil, nil, animLayer)
+		end
+
 		self:entResumeBt(ent)
 
 		if self.nextPetAction[ent.id] then
@@ -1280,7 +1349,6 @@ function PhotoFuncPetPoseUIComponent:entResumeBt(ent)
 	end
 
 	AIUtils.resumeBt(ent, AiConst.PauseBtReason.Photo)
-	ent:playAnimation(defaultAnim, nil, nil, nil, self:getAnimLayer(ent.id))
 
 	local removeIndex = -1
 
@@ -1635,27 +1703,23 @@ function PhotoFuncPetPoseUIComponent:resetAllPetAction()
 end
 
 function PhotoFuncPetPoseUIComponent:onInputDeviceChanged(deviceType)
-	if pg.game.input:isUsingGamepad() then
-		if self.listPetModeUList then
-			self.listPetModeUList:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, true)
-		end
-	else
-		if self.listPetModeUList then
-			self.listPetModeUList:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, false)
-		end
+	local isUsingGamepad = pg.game.input:isUsingGamepad()
 
-		self.listPetModeUList:SelectItem(0)
-	end
+	self.petModeWidget:SetForceInactive(CS.XGUI.ForceInactiveSource.Business, isUsingGamepad)
 
 	if not self.selected then
+		if not isUsingGamepad then
+			self:refreshViewModeSelection()
+		end
+
 		return
 	end
 
-	if pg.game.input:isUsingGamepad() then
+	if isUsingGamepad then
 		self:switchViewMode(self.ViewMode.Pet)
 	else
 		self:switchViewMode(self.ViewMode.Camera)
-		self.listPetModeUList:SelectItem(0)
+		self:refreshViewModeSelection()
 	end
 end
 

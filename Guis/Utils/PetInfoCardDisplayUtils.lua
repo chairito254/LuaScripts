@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\PetInfoCardDisplayUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Utils\\PetInfoCardDisplayUtils.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local AbilityConst = require("Common.Const.AbilityConst")
@@ -35,7 +35,10 @@ local function buildPetSkillInfo(skillAbilityMap, fieldName, abilityType)
 end
 
 local function normalizePetInfo(petInfo)
-	petInfo.name = petInfo.name or LuaUIUtils.getPetNameByPetInfo(petInfo)
+	if string.isNilOrEmpty(petInfo.name) then
+		petInfo.name = LuaUIUtils.getPetNameByPetInfo(petInfo)
+	end
+
 	petInfo.level = petInfo.level or 1
 	petInfo.exp = petInfo.exp or 0
 	petInfo.cp = petInfo.cp or 0
@@ -154,7 +157,7 @@ local function renderPetSkillPanel(content, petInfo)
 	end
 
 	ClientTextUtils.setText(txtUniqueUSDFText, pg.getGameString("PETSKILL_ULTIMATE"))
-	ClientTextUtils.setText(skillPresetName, petInfo.skillPresetName or "")
+	ClientTextUtils.setText(skillPresetName, ClientTextUtils.removeRichText(petInfo.skillPresetName))
 	PetManagementUtils._renderSkillCmp(btnUniqueSkillUButton, getPetSkillInfo(skillInfoMap, "ultimate", AbilityConst.ULTIMATE_ABILITY), false, true)
 	PetManagementUtils._renderSkillCmp(btnNormalSkill1UButton, getPetSkillInfo(skillInfoMap, "q", AbilityConst.WEAPON_SKILL_ABILITY))
 
@@ -190,8 +193,8 @@ function PetInfoCardDisplayUtils.bindPetHomeInfoClick(rootObjectReference, detai
 
 	function btnAbilityUButton.luaClick()
 		pg.global.ui:open(UIConst.UI_ID_PET_GIFT_TIPS, {
-			autoHor = true,
 			hierarchyMode = 2,
+			autoHor = true,
 			targetRect = targetRect,
 			showType = UIConst.GIFT_SHOW_TYPE.ABILITY,
 			abilityData = LuaUIUtils.getHomeAbilityData(petInfo.templateId)

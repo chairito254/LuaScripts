@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartPetDetail.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\NpcDuelStart\\NpcDuelStartPetDetail.lua
 
 local Class = require("Core.Framework.Class")
 local LuaUIUtils = require("Utils.LuaUIUtils")
@@ -777,7 +777,7 @@ function NpcDuelStartPetDetail:refreshSkillList(petId)
 		end
 
 		local abilityPresetMap = petInfo.abilityPresetMap[petInfo.curAbilityPreset]
-		local presetName = abilityPresetMap and abilityPresetMap.name or ""
+		local presetName = ClientTextUtils.removeRichText(abilityPresetMap and abilityPresetMap.name)
 
 		if presetName and presetName ~= "" then
 			ClientTextUtils.setText(self.skillPresetName, presetName)
@@ -977,9 +977,10 @@ function NpcDuelStartPetDetail:setCarryItem(petId, forbidToolTip)
 		ClientTextUtils.setText(txtStrengthenUSDFText, "+" .. carryData.cLevel)
 		LuaUIUtils.refreshCarryAssistInfo(listGemsUList, nil, carryData, true)
 
-		local contactTransform = self.carryItemUComponent.transform:Find("Normal/LayoutName/Contact")
+		local contactTransform = objectReference:GetRefValue("contactRectTransform")
+		local iconPetContactUImage = objectReference:GetRefValue("iconPetContactUImage")
 
-		LuaUIUtils.generalRefreshCarryCertifyComp(contactTransform, carryData.certifiedBaseFormPet)
+		LuaUIUtils.generalRefreshCarryCertifyComp(contactTransform, carryData.certifiedBaseFormPet, iconPetContactUImage)
 
 		if rootUButton then
 			rootUButton.enabledTooltip = not forbidToolTip

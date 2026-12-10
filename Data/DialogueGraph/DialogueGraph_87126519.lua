@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87126519.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_87126519.lua
 
 return {
 	schema = 1,
@@ -65,29 +65,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							time = 0,
 							weightedMode = 0,
-							value = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							value = 0,
+							time = 0
 						},
 						{
-							inTangent = 1,
-							time = 1,
 							weightedMode = 0,
-							value = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							value = 1,
+							time = 1
 						}
 					}
 				}
@@ -144,29 +143,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							time = 0,
 							weightedMode = 0,
-							value = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							value = 0,
+							time = 0
 						},
 						{
-							inTangent = 1,
-							time = 1,
 							weightedMode = 0,
-							value = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							value = 1,
+							time = 1
 						}
 					}
 				}
@@ -223,29 +221,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = false,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
-							time = 0,
 							weightedMode = 0,
-							value = 0,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 1
+							outTangent = 1,
+							inTangent = 0,
+							value = 0,
+							time = 0
 						},
 						{
-							inTangent = 1,
-							time = 1,
 							weightedMode = 0,
-							value = 1,
 							outWeight = 0,
 							inWeight = 0,
-							outTangent = 0
+							outTangent = 0,
+							inTangent = 1,
+							value = 1,
+							time = 1
 						}
 					}
 				}
@@ -361,16 +358,20 @@ return {
 				}
 			},
 			fields = {
+				activePanelAnim = false,
+				portCount = 1,
+				skipTime = 0,
+				npcStaticId = 76707208,
+				npcId = 401052,
+				matchAudioDuration = true,
 				duration = 3.5,
 				disableCamera = false,
 				chatType = 9,
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
-				portCount = 1,
-				skipTime = 0,
-				npcStaticId = 76707208,
-				npcId = 401052,
-				matchAudioDuration = true
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show"
 			},
 			flowIn = {
 				In = 0

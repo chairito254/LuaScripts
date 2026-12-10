@@ -1,9 +1,9 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60370252.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_60370252.lua
 
 return {
+	dialogueId = 60370252,
 	schema = 1,
 	startNodeId = 1,
-	dialogueId = 60370252,
 	nodes = {
 		[0] = {
 			kind = 6,
@@ -47,29 +47,28 @@ return {
 				}
 			},
 			fields = {
-				reset = false,
 				finishToSteer = true,
 				speedCurve = {
 					postWrapMode = 8,
 					preWrapMode = 8,
 					keys = {
 						{
-							inTangent = 0,
 							value = 0,
 							weightedMode = 0,
+							time = 0,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 1,
-							time = 0
+							inTangent = 0
 						},
 						{
-							inTangent = 1,
 							value = 1,
 							weightedMode = 0,
+							time = 1,
 							outWeight = 0,
 							inWeight = 0,
 							outTangent = 0,
-							time = 1
+							inTangent = 1
 						}
 					}
 				}
@@ -145,11 +144,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 1,
 				templateId = 1020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 1
 			},
 			flowIn = {
 				In = 0
@@ -175,11 +174,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 1,
 				templateId = 1020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 1
 			},
 			flowIn = {
 				In = 0
@@ -210,6 +209,7 @@ return {
 				}
 			},
 			fields = {
+				npcStaticId = -1,
 				npcId = -1,
 				matchAudioDuration = true,
 				duration = 5,
@@ -218,8 +218,11 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
-				skipTime = 0,
-				npcStaticId = -1
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
+				skipTime = 0
 			},
 			flowIn = {
 				In = 0
@@ -237,11 +240,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -267,11 +270,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -297,11 +300,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -319,11 +322,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -349,11 +352,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -379,11 +382,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -401,11 +404,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -431,11 +434,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -461,11 +464,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -483,11 +486,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -513,11 +516,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -543,11 +546,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -565,11 +568,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -595,11 +598,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0
@@ -625,11 +628,11 @@ return {
 				}
 			},
 			fields = {
-				entityType = 2,
 				templateId = 11020100,
 				processingTime = 0,
 				playAniType = 1,
-				isLooping = false
+				isLooping = false,
+				entityType = 2
 			},
 			flowIn = {
 				In = 0

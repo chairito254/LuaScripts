@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RpcDebugHelper.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\RpcDebugHelper.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -7,10 +7,10 @@ local Time = require("Core.Common.Time")
 local TimeUtils = require("Common.Utils.TimeUtils")
 local logger = LoggerManager.getLogger("RpcDebugHelper")
 local RpcDebugHelper = {
-	TmpClosed = false,
-	RpcMsg = "",
 	Reset = false,
-	RpcDebug = false
+	RpcDebug = false,
+	TmpClosed = false,
+	RpcMsg = ""
 }
 local CLIENT_CHECK_INTERVAL = 5
 local DEBUG_LOG_REPORT_IP = "10.8.45.66"

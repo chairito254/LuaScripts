@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerDailyReward\\TowerDailyRewardCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TowerDailyReward\\TowerDailyRewardCtrl.lua
 
 local logger = require("Core.Log.LoggerManager").getLogger("TowerDailyRewardCtrl")
 local MessageName = require("Const.MessageName")

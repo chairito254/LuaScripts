@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\NormalPhotoUIComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\Photo\\Component\\NormalPhotoUIComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -38,6 +38,7 @@ NormalPhotoUIComponent.PhotoType = {
 	Selfie = "Selfie"
 }
 NormalPhotoUIComponent.PHOTO_EVENT_REFRESH_INTERVAL = 0.2
+NormalPhotoUIComponent.GAMEPAD_FOCUS_MOVE_SPEED = 0.5
 NormalPhotoUIComponent.messages = {
 	[MessageName.RAINBOW_PHOTO_CHANGED] = {
 		"onRainbowPhotoChanged",
@@ -59,9 +60,12 @@ end
 
 function NormalPhotoUIComponent:ctor(ctrl, trans)
 	UIComponent.ctor(self, ctrl, trans)
-	LuaUIUtils.setUIViewVisible(self.view.boxSlider.content:Find("RayBox"):GetComponent("URayBox"), false)
 
-	self.view.boxSlider.content:Find("TxtName"):GetComponent("UBaseText").text = "0°"
+	local objectReference = self.view.boxSlider.content:GetComponent("ObjectReference")
+
+	LuaUIUtils.setUIViewVisible(objectReference:GetRefValue("rayBoxURayBox"), false)
+
+	self.degreeText.text = "0°"
 	self.needShowDialogue = false
 	self.autoSaveRemainTime = 3
 	self.petReportData = {}
@@ -138,7 +142,9 @@ function NormalPhotoUIComponent:ctor(ctrl, trans)
 end
 
 function NormalPhotoUIComponent:findObjects()
-	self.degreeText = self.view.boxSlider.content:Find("TxtName"):GetComponent("UBaseText")
+	local objectReference = self.view.boxSlider.content:GetComponent("ObjectReference")
+
+	self.degreeText = objectReference:GetRefValue("degreeTextUSDFText")
 end
 
 function NormalPhotoUIComponent:onShow()
@@ -415,6 +421,25 @@ function NormalPhotoUIComponent:tryUpdateFocusDis()
 	pg.game.camera.photoCameraMode.cameraMode:TryChangeFocusDistance(self.curForcePos)
 end
 
+function NormalPhotoUIComponent:applyFocusPosition(screenPosition)
+	self.curForcePos = screenPosition
+
+	self:tryUpdateFocusDis()
+
+	local _, pos = CS.UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle(self.view.rootWindowsRectTransform, screenPosition, CS.XGUI.UWidget.uiCamera)
+
+	self.view.center2Transform.anchoredPosition = pos
+end
+
+function NormalPhotoUIComponent:moveFocusPosition(x, y, deltaTime)
+	local distance = Screen.height * self.GAMEPAD_FOCUS_MOVE_SPEED * deltaTime
+	local position = self.curForcePos
+	local screenX = math.clamp(position.x + x * distance, 0, Screen.width)
+	local screenY = math.clamp(position.y + y * distance, 0, Screen.height)
+
+	self:applyFocusPosition(Vector2(screenX, screenY))
+end
+
 function NormalPhotoUIComponent:findMinAndMaxDistance(entityId)
 	local ent = pg.getEntity(entityId)
 	local photoIds = ent:getConfigData().photoIdentifyIds
@@ -512,7 +537,7 @@ function NormalPhotoUIComponent:initView()
 	end
 
 	self.ctrl:bindHotKeyPerform("Photo/Space", function()
-		if pg.game.input:isUsingGamepad() then
+		if self.ctrl.isSnapshot or pg.game.input:isUsingGamepad() then
 			return true
 		end
 
@@ -727,24 +752,29 @@ function NormalPhotoUIComponent:initView()
 		end
 	end
 
-	local function tryChangeFocusDis()
+	local function tryChangeFocusDis(eventData)
 		self.ctrl:deselectAllDIY()
 
 		if self.isDraging then
 			return
 		end
 
-		self.curForcePos = UnityInput.mousePosition
+		local screenPosition = ClientSettingUtils.isCloudGame() and eventData and eventData.isValid and eventData.position or UnityInput.mousePosition
 
-		self:tryUpdateFocusDis()
-
-		local _, pos = CS.UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle(self.view.rootWindowsRectTransform, UnityInput.mousePosition, CS.XGUI.UWidget.uiCamera)
-
-		self.view.center2Transform.anchoredPosition = pos
+		self:applyFocusPosition(screenPosition)
 	end
 
-	self.view.bgClickUButton.luaClick = tryChangeFocusDis
-	self.view.mobileCameraCtrlUButton.luaClick = tryChangeFocusDis
+	if ClientSettingUtils.isCloudGame() then
+		self.view.bgClickUButton.luaClick = nil
+		self.view.bgClickUButton.luaClickWithEventData = tryChangeFocusDis
+		self.view.mobileCameraCtrlUButton.luaClick = nil
+		self.view.mobileCameraCtrlUButton.luaClickWithEventData = tryChangeFocusDis
+	else
+		self.view.bgClickUButton.luaClickWithEventData = nil
+		self.view.bgClickUButton.luaClick = tryChangeFocusDis
+		self.view.mobileCameraCtrlUButton.luaClickWithEventData = nil
+		self.view.mobileCameraCtrlUButton.luaClick = tryChangeFocusDis
+	end
 
 	if ClientSettingUtils.isCloudGame() then
 		ClientTextUtils.setText(self.view.captureTip, "")
@@ -864,6 +894,7 @@ function NormalPhotoUIComponent:refreshPhotoType(needDelay)
 
 	self.ctrl:refreshFishEyeEffect(self.curPhotoType)
 	self.ctrl:refreshLockState()
+	self.ctrl:refreshCanMoveCameraState()
 end
 
 function NormalPhotoUIComponent:refreshPhotoTypeUI()
@@ -893,17 +924,28 @@ function NormalPhotoUIComponent:applyPreset(preset, skipTimePause)
 		self.curPhotoType = preset.photoType
 	end
 
+	local function refreshFocusDistance()
+		if Screen.width <= 0 or Screen.height <= 0 then
+			return
+		end
+
+		self:applyFocusPosition(Vector2(Screen.width / 2, Screen.height / 2))
+	end
+
 	local _pxa, _pya, _pza = pg.me.eModel:GetPositionAgentPosEx()
 	local playerPos = Vector3.New(_pxa, _pya, _pza)
 
-	if self.curPhotoType == self.PhotoType.Normal and preset.cameraPos and preset.cameraRot then
+	if (self.curPhotoType == self.PhotoType.Normal or self.curPhotoType == self.PhotoType.Selfie) and preset.cameraPos and preset.cameraRot then
 		if preset.playerRot then
 			EModelUtils.setAgentRotation(pg.me, Quaternion.Euler(preset.playerRot.x, preset.playerRot.y, preset.playerRot.z))
 		end
 
 		self:startTimer(function()
 			pg.game.camera.photoCameraMode:AsyncTrans(preset.cameraPos.x + playerPos.x, preset.cameraPos.y + playerPos.y, preset.cameraPos.z + playerPos.z, preset.cameraRot.x, preset.cameraRot.y, preset.cameraRot.z)
+			self:startTimer(refreshFocusDistance, 0)
 		end, 0.2)
+	elseif self.curPhotoType ~= self.PhotoType.Follow then
+		self:startTimer(refreshFocusDistance, 0)
 	end
 
 	if not skipTimePause and type(preset) == "table" and preset.timeFreeze ~= nil then

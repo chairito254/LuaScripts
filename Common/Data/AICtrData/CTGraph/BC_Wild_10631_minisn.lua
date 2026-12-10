@@ -1,26 +1,25 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10631_minisn.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_10631_minisn.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local _M = {}
+
+_M.version = 13
+
 local _C = CTHelper.SafeCall
 local _A = CTHelper.DoAction
 local _B = CTHelper.BeginBehaviourV2
 
 function _M.executeTickLodTrigger(flow)
-	return _M._to_13_0(flow)
+	return _M._to_40_0(flow)
 end
 
 function _M.executeContinue(flow, nodeId)
-	if nodeId == 14 then
+	if nodeId == 38 then
 		return true
 	end
 
-	if nodeId == 15 then
-		return true
-	end
-
-	if nodeId == 16 then
-		return _M._to_15_0(flow)
+	if nodeId == 39 then
+		return _M._to_38_0(flow)
 	end
 end
 
@@ -28,25 +27,25 @@ function _M.checkInterrupt(flow, nodeId)
 	return
 end
 
-function _M._to_13_0(flow)
-	local _0 = _C(10, "IsChildOfCharState", flow, 0, "SNEAK")
+function _M._to_37_0(flow)
+	local _0 = _C(34, "IsChildOfCharState", flow, 0, "SNEAK")
 
 	if _0 then
 		flow:setActive()
 		_A(flow, "SetVisionAreaOverride", "visionAreaNone")
 
-		return _M._to_16_0(flow)
+		return _M._to_39_0(flow)
 	else
 		flow:setActiveFail()
 	end
 end
 
-function _M._to_15_0(flow)
+function _M._to_38_0(flow)
 	if not _B(flow, "PBT_Behav_GamePlay_Leave") then
 		return
 	end
 
-	local _0 = _M._get_12_1(flow)
+	local _0 = _M._get_36_1(flow)
 
 	flow.__agent:clearSubTreeLocalParams()
 	flow.__agent:addSubTreeLocalParam("tTargetActorId", _0)
@@ -54,21 +53,21 @@ function _M._to_15_0(flow)
 	flow.__agent:addSubTreeLocalParam("tSpeed", 4)
 	flow.__agent:addSubTreeLocalParam("tSpeedRateType", 1)
 	flow.__agent:addSubTreeLocalParam("tMaxTime", 5)
-	flow:setContinue(15)
+	flow:setContinue(38)
 
 	return true
 end
 
-function _M._to_16_0(flow)
+function _M._to_39_0(flow)
 	if flow.__isAdditive then
 		return
 	end
 
-	local _0 = _M._get_6_1(flow)
+	local _0 = _M._get_30_1(flow)
 
 	if _0 then
 		flow:setActive()
-		_C(16, "DoBehaviour", flow, "PBT_CustomAnimation")
+		_C(39, "DoBehaviour", flow, "PBT_CustomAnimation")
 		flow.__agent:clearSubTreeLocalParams()
 		flow.__agent:addSubTreeLocalParam("tWaitTime", 0)
 		flow.__agent:addSubTreeLocalParam("tAnimationKey", "SneakInGround")
@@ -79,7 +78,7 @@ function _M._to_16_0(flow)
 		flow.__agent:addSubTreeLocalParam("tNeedLoop", false)
 		flow.__agent:addSubTreeLocalParam("tAnimationPlayOnce", false)
 		flow.__agent:addSubTreeLocalParam("tEmojiBubbleMustPlayFull", false)
-		flow:setContinue(16)
+		flow:setContinue(39)
 
 		return true
 	else
@@ -87,18 +86,27 @@ function _M._to_16_0(flow)
 	end
 end
 
-function _M._get_0_2(flow)
-	return flow:getCache(0, "__iterItem")
+function _M._to_40_0(flow)
+	local _1 = _C(41, "RandomInteger", flow, 0, 100)
+	local _0 = _1 > 50
+
+	if _0 then
+		return _M._to_37_0(flow)
+	end
 end
 
-function _M._get_0_3(flow)
-	local _0 = _C(1, "GetAoiEntityTableByLevel", flow, 0, 10, 2)
+function _M._get_24_2(flow)
+	return flow:getCache(24, "__iterItem")
+end
+
+function _M._get_24_3(flow)
+	local _0 = _C(25, "GetAoiEntityTableByLevel", flow, 0, 10, 2)
 	local _1 = flow:getTempList()
 
 	for k, v in pairs(_0) do
-		flow:setCache(0, "__iterItem", v)
+		flow:setCache(24, "__iterItem", v)
 
-		if _M._get_2_2(flow) then
+		if _M._get_26_2(flow) then
 			_1[#_1 + 1] = v
 		end
 	end
@@ -106,28 +114,28 @@ function _M._get_0_3(flow)
 	return _1
 end
 
-function _M._get_2_2(flow)
-	local _1 = _M._get_0_2(flow)
-	local _0 = _C(3, "GetDistance", flow, _1, 0, false)
+function _M._get_26_2(flow)
+	local _1 = _M._get_24_2(flow)
+	local _0 = _C(27, "GetDistance", flow, _1, 0, false)
 
 	return _0 <= 5
 end
 
-function _M._get_6_1(flow)
-	local _1 = _M._get_0_3(flow)
+function _M._get_30_1(flow)
+	local _1 = _M._get_24_3(flow)
 	local _0 = not _1 or next(_1) == nil
 
 	return not _0
 end
 
-function _M._get_8_3(flow)
-	local _0 = flow:getCache(9, "__iterItem")
+function _M._get_32_3(flow)
+	local _0 = flow:getCache(33, "__iterItem")
 
-	return _C(8, "GetDistance", flow, _0, 0, false)
+	return _C(32, "GetDistance", flow, _0, 0, false)
 end
 
-function _M._get_9_2(flow)
-	local _0 = _M._get_0_3(flow)
+function _M._get_33_2(flow)
+	local _0 = _M._get_24_3(flow)
 
 	if _0 == nil then
 		return
@@ -136,9 +144,9 @@ function _M._get_9_2(flow)
 	local _1, _2, _3
 
 	for _, v in ipairs(_0) do
-		flow:setCache(9, "__iterItem", v)
+		flow:setCache(33, "__iterItem", v)
 
-		_1 = _M._get_8_3(flow)
+		_1 = _M._get_32_3(flow)
 
 		if _3 == nil then
 			_2, _3 = v, _1
@@ -152,16 +160,16 @@ function _M._get_9_2(flow)
 	return _2
 end
 
-function _M._get_12_1(flow)
-	local _0 = flow:getCache(12, "TargetId")
+function _M._get_36_1(flow)
+	local _0 = flow:getCache(36, "TargetId")
 
 	if _0 ~= nil then
 		return _0
 	end
 
-	_0 = _M._get_9_2(flow)
+	_0 = _M._get_33_2(flow)
 
-	flow:setCache(12, "TargetId", _0)
+	flow:setCache(36, "TargetId", _0)
 
 	return _0
 end

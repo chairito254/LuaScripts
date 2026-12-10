@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEntityStateMachineMoveNode.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\DialogueGraph\\DialogueGraphRuntime\\Node\\DialogueGraphEntityStateMachineMoveNode.lua
 
 local DialogueGraphFlowNode = require("GameApp.DialogueGraph.DialogueGraphRuntime.Node.DialogueGraphFlowNode")
 local DialogueGraphUtils = require("GameApp.DialogueGraph.DialogueGraphUtils")
@@ -12,11 +12,11 @@ local MoveState = {
 	CharacterStateConst.SPRINT
 }
 local MoveType = {
-	EMT_SPRINT = 4,
-	EMT_CROUCH = 3,
 	EMT_RUN = 2,
 	EMT_WALK = 1,
-	EMT_NONE = 0
+	EMT_NONE = 0,
+	EMT_SPRINT = 4,
+	EMT_CROUCH = 3
 }
 local Quaternion = Quaternion
 
@@ -151,6 +151,7 @@ function DialogueGraphEntityStateMachineMoveNode.run(ctx)
 		end
 
 		local param = {
+			nodeId = ctx:nodeId(),
 			entityId = entityId,
 			toPos = targetPosition,
 			pathFindingType = ctx:getInput("autoPathfindingVInput", false) and 5 or 3,

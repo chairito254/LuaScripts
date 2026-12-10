@@ -1,8 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_VisionValue_Full_CatchTutorial.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\AICtrData\\CTGraph\\BC_Wild_VisionValue_Full_CatchTutorial.lua
 
 local CTHelper = require("Common.AI.ConditionTrigger.CTHelper")
 local CTRConst = require("Common.AICt.CTRConst")
 local _M = {}
+
+_M.version = 19
+
 local _C = CTHelper.SafeCall
 local _A = CTHelper.DoAction
 

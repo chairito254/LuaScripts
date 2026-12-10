@@ -1,26 +1,26 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Dialogue.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\PatrolTree\\PatrolSubTree\\ST_Dialogue.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Dialogue = {
 	behavior = {
+		useForRoute = true,
+		agenttype = "CombatAgent",
 		version = 5,
 		name = "PatrolTree/PatrolSubTree/ST_Dialogue",
-		agenttype = "CombatAgent",
-		useForRoute = true,
 		properties = {},
 		pars = {
 			{
-				value = "0",
 				type = "int",
-				name = "tDialogueId",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "tDialogueId"
 			},
 			{
-				value = "0",
 				type = "float",
-				name = "tWaitTime",
-				const = 0
+				const = 0,
+				value = "0",
+				name = "tWaitTime"
 			}
 		},
 		attachments = {},

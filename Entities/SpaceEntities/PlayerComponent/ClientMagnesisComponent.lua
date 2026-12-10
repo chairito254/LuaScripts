@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientMagnesisComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientMagnesisComponent.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -13,19 +13,17 @@ local SysConfigData = require("Data.sys_config_data")
 local PlayableEventConst = require("Const.PlayableEventConst")
 local VolumeEffectConst = require("Const.VolumeEffectConst")
 local Const = require("Common.Const.Const")
-local MagneticObject = CS.FunPlus.WorldX.Entities.EnvObj.MagneticObject
 local MagnesisControlState = CS.FunPlus.WorldX.Entities.Components.MagnesisControlState
 local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local SandboxConst = require("Common.Const.SandboxConst")
 local Vector3 = Vector3
-local typeof = typeof
 local NotNil = NotNil
 local ToBool = ToBool
 local unpack = unpack
 local MAGNESIS_GRAB_RESULT = {
+	FAILED_NO_TARGET = -1,
 	SUCCESS = 1,
-	FAILED_KINEMATIC_TARGET = 0,
-	FAILED_NO_TARGET = -1
+	FAILED_KINEMATIC_TARGET = 0
 }
 local ClientMagnesisComponent = Class.Component("ClientMagnesisComponent")
 
@@ -369,12 +367,11 @@ function ClientMagnesisComponent:tryGetMagnesisTargets()
 
 	for envId, _ in pairs(all) do
 		local ent = all[envId]
-		local physxComponent = ent.getEModelMonoComponent and ent:getEModelMonoComponent(Const.COMPONENT_IDX_PHYSX)
 
-		if NotNil(physxComponent) then
-			local magneticObj = physxComponent.gameObject:GetComponent(typeof(MagneticObject))
+		if ent.eModel then
+			local magneticObj = ent.eModel:GetMagneticObject(Const.COMPONENT_ECS)
 
-			if NotNil(magneticObj) then
+			if NotNil(magneticObj) and ToBool(magneticObj:IsMagnesisEnabled()) then
 				local targetPos = ent:getPosition()
 				local targetDistance = Vector3.Distance(playerPos, targetPos)
 

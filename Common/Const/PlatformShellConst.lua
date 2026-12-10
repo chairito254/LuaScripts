@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlatformShellConst.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Const\\PlatformShellConst.lua
 
 local PlatformShellConst = {}
 
 PlatformShellConst.TokenType = {
-	RequestJoinTeam = "RequestJoinTeam",
-	InviteJoinTeam = "InviteJoinTeam",
-	JoinGameByShell = "JoinGameByShell",
-	RequestHomeCamp = "RequestHomeCamp",
-	InviteHomeCamp = "InviteHomeCamp",
 	InviteQuickSpaceFollow = "InviteQuickSpaceFollow",
 	ReuquestSpaceFollow = "ReuquestSpaceFollow",
 	InviteSpaceFollow = "InviteSpaceFollow",
 	InviteEnterPhotoWorld = "InviteEnterPhotoWorld",
 	InviteExchangePet = "InviteExchangePet",
 	RequestEnterWorld = "RequestEnterWorld",
-	InviteEnterWorld = "InviteEnterWorld"
+	InviteEnterWorld = "InviteEnterWorld",
+	RequestJoinTeam = "RequestJoinTeam",
+	InviteJoinTeam = "InviteJoinTeam",
+	JoinGameByShell = "JoinGameByShell",
+	RequestHomeCamp = "RequestHomeCamp",
+	InviteHomeCamp = "InviteHomeCamp"
 }
 PlatformShellConst.KnownTokenTypes = {}
 

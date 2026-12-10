@@ -1,20 +1,20 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Ripzor_Threeday.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Test_Ripzor_Threeday.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Test_Ripzor_Threeday = {
 	behavior = {
 		useForRoute = false,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Test_Ripzor_Threeday",
+		agenttype = "PuppetAgent",
 		version = 26,
 		properties = {},
 		pars = {
 			{
-				value = "0",
+				name = "bubbleCount",
 				const = 0,
 				type = "int",
-				name = "bubbleCount"
+				value = "0"
 			}
 		},
 		attachments = {},
@@ -24,21 +24,6 @@ local ST_Monster_AutoCombat_Test_Ripzor_Threeday = {
 			properties = {},
 			attachments = {},
 			children = {
-				{
-					node = {
-						id = "0",
-						class = "Wait",
-						properties = {
-							{
-								Time = {
-									const = 0
-								}
-							}
-						},
-						attachments = {},
-						children = {}
-					}
-				},
 				{
 					node = {
 						id = "18",

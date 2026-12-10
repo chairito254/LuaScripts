@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientCashShopFurniturePreviewEntity.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\ClientCashShopFurniturePreviewEntity.lua
 
 local Class = require("Core.Framework.Class")
 local ClientHomeFurnitureStoreEntity = require("Entities.SpaceEntities.Home.ClientHomeFurnitureStoreEntity")

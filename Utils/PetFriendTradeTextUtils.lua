@@ -1,7 +1,8 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetFriendTradeTextUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\PetFriendTradeTextUtils.lua
 
 local Const = require("Common.Const.Const")
 local PetFriendTradeUtils = require("Common.Utils.PetFriendTradeUtils")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local LimitData = require("Data.limit_data")
 local PetFriendTradeTextUtils = {}
 
@@ -39,6 +40,27 @@ function PetFriendTradeTextUtils.getGiveLimitExceededText(limitId, credentialTie
 	local limitTypeText = pg.getGameString(Const.LimitType2TextKeyMap[limitType])
 
 	return pg.getFormatText(pg.getGameString("FRIEND_PET_GIVE_LIMIT_EXCEEDED"), credentialTier, limitTypeText)
+end
+
+function PetFriendTradeTextUtils.stripPetSocialNames(socialInfo)
+	if not socialInfo.players then
+		return
+	end
+
+	for _, playerInfo in pairs(socialInfo.players) do
+		local petInfo = playerInfo.petInfo
+
+		if petInfo and petInfo.customName ~= nil then
+			petInfo.customName = ClientTextUtils.removeRichText(petInfo.customName)
+		end
+
+		local result = playerInfo.addPetInfo or playerInfo.variantPetInfo
+		local resultPetInfo = result and (result[1] or result["1"])
+
+		if resultPetInfo and resultPetInfo.customName ~= nil then
+			resultPetInfo.customName = ClientTextUtils.removeRichText(resultPetInfo.customName)
+		end
+	end
 end
 
 return PetFriendTradeTextUtils

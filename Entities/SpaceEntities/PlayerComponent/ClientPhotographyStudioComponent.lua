@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPhotographyStudioComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPhotographyStudioComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local class = require("Core.Framework.Class")
@@ -6,9 +6,11 @@ local CallbackHandler = require("Core.Common.CallbackHandler")
 local ServiceUtils = require("Common.Utils.ServiceUtils")
 local MessageName = require("Const.MessageName")
 local PhotographyStudioUtils = require("Utils.PhotographyStudioUtils")
+local PhotographyStudioSettingService = require("Guis.Panels.PhotographyStudioSetting.PhotographyStudioSettingService")
 local NoticeDef = require("Common.NoticeDef")
 local Time = require("Core.Common.Time")
 local Const = require("Common.Const.Const")
+local ClientTextUtils = require("Utils.ClientTextUtils")
 local json = require("json")
 local PlatformNameMaskService = require("SDK.Platform.PlatformNameMaskService")
 local PlatformNoticeUtils = require("SDK.Platform.PlatformNoticeUtils")
@@ -635,12 +637,20 @@ end
 function ClientPhotographyStudioComponent:RPC_SC_SyncPhotographyStudios(studioMap)
 	self.studioMap = studioMap or {}
 
+	for _, info in pairs(self.studioMap) do
+		info.name = ClientTextUtils.removeRichText(info.name)
+	end
+
 	self:notifyStudioChanged()
 end
 
 function ClientPhotographyStudioComponent:RPC_SC_SyncPhotographyStudio(studioUid, info)
 	if not studioUid then
 		return
+	end
+
+	if info then
+		info.name = ClientTextUtils.removeRichText(info.name)
 	end
 
 	local oldInfo = self.studioMap[studioUid]
@@ -673,7 +683,7 @@ function ClientPhotographyStudioComponent:RPC_SC_SyncPhotographyStudio(studioUid
 
 	self.studioMap[studioUid] = info
 
-	if createdStudioUid then
+	if not oldInfo and self:isStudioMaster(studioUid) then
 		self:initializeStudioMasterSegment(studioUid)
 	end
 
@@ -706,7 +716,7 @@ function ClientPhotographyStudioComponent:RPC_SC_UpdatePhotographyStudioName(stu
 	local info = self.studioMap[studioUid]
 
 	if info then
-		info.name = name
+		info.name = ClientTextUtils.removeRichText(name)
 	end
 
 	self:notifyStudioChanged()
@@ -806,23 +816,23 @@ function ClientPhotographyStudioComponent:initializeSelfStudioSegment(studioUid,
 				return
 			end
 
-			local players
+			local delta = {}
+			local players = content and content.players
 
-			if type(content) == "table" and type(content.players) == "table" then
-				players = content.players
-
-				if players[self.uid] or players[tostring(self.uid)] then
-					return
-				end
+			if type(players) ~= "table" or not players[self.uid] and not players[tostring(self.uid)] then
+				delta.players = {
+					[self.uid] = self:buildSelfDefaultSegment(defaultPos)
+				}
 			end
 
-			local playerDelta = {}
+			if self:isStudioMaster(studioUid) and (not content or not content.profileDisplay) then
+				delta.masterUid = self.uid
+				delta.profileDisplay = PhotographyStudioSettingService.getProfileDisplay()
+			end
 
-			playerDelta[self.uid] = self:buildSelfDefaultSegment(defaultPos)
-
-			self:saveStudioIncrementalContent(studioUid, {
-				players = playerDelta
-			})
+			if next(delta) then
+				self:saveStudioIncrementalContent(studioUid, delta)
+			end
 		end)
 	end
 
@@ -976,6 +986,7 @@ function ClientPhotographyStudioComponent:saveStudioContent(studioUid, contentTa
 
 		currentVersion = type(cachedContent) == "table" and tonumber(cachedContent.version) or currentVersion
 		contentTable.version = currentVersion + 1
+		contentTable.profileDisplay = PhotographyStudioSettingService.getProfileDisplay()
 	end
 
 	if showSuccessTip then
@@ -1001,6 +1012,23 @@ end
 
 function ClientPhotographyStudioComponent:saveStudioIncrementalContent(studioUid, contentTable, callback, showSuccessTip)
 	self:saveStudioContent(studioUid, contentTable, callback, showSuccessTip, true)
+end
+
+function ClientPhotographyStudioComponent:syncOwnedStudioProfileDisplay()
+	local studioUids = {}
+
+	for studioUid in pairs(self.studioMap) do
+		if self:isStudioMaster(studioUid) then
+			studioUids[#studioUids + 1] = studioUid
+		end
+	end
+
+	if #studioUids > 0 then
+		self:serverMsg("RPC_CS_BatchSyncPhotographyStudioContent", studioUids, json.encode({
+			masterUid = self.uid,
+			profileDisplay = PhotographyStudioSettingService.getProfileDisplay()
+		}))
+	end
 end
 
 function ClientPhotographyStudioComponent:reqPhotographyStudioUnlock(callback)

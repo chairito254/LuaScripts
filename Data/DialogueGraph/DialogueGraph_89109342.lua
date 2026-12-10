@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89109342.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_89109342.lua
 
 return {
 	startNodeId = 1,
@@ -54,8 +54,8 @@ return {
 						callFriends = true,
 						bubble = true,
 						alert = true,
-						vlog = true,
 						actionState = true,
+						vlog = true,
 						teamSpeech = true,
 						quest = true,
 						photo = true,
@@ -107,12 +107,12 @@ return {
 				}
 			},
 			fields = {
-				cameraPreset = 0,
 				resetOrientation = true,
 				reactPreset = 0,
 				nodeMode = 0,
 				enableGroupLookAt = true,
-				enableDefaultLookAt = true
+				enableDefaultLookAt = true,
+				cameraPreset = 0
 			},
 			flowIn = {
 				In = 0
@@ -143,17 +143,21 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
 				duration = 2,
-				disableCamera = false,
-				chatType = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				anim = "EnvBehav_ScreenShowStart",
+				activePanelAnim = false,
+				chatType = 3,
+				disableCamera = false,
+				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				npcId = 202068,
 				skipTime = 0.5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 202068,
-				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "EnvBehav_ScreenShowStart",
 					[2] = {
@@ -191,17 +195,21 @@ return {
 				}
 			},
 			fields = {
+				animLoopEInvoke = -1,
 				duration = 6,
-				disableCamera = false,
-				chatType = 3,
+				animInName = "UI_Ani_Dialogue_Show",
 				blackScreenPlayType = 0,
-				blackScreenIntervalTime = 2,
 				anim = "Behav_Love",
+				activePanelAnim = false,
+				chatType = 3,
+				disableCamera = false,
+				blackScreenIntervalTime = 2,
+				matchAudioDuration = true,
+				npcId = 202068,
 				skipTime = 0.5,
 				portCount = 1,
 				npcStaticId = -1,
-				npcId = 202068,
-				matchAudioDuration = true,
+				animOutName = "UI_Ani_Dialogue_Hide",
 				animCfg = {
 					[1] = "Behav_Love",
 					[2] = {
@@ -225,8 +233,8 @@ return {
 		{
 			kind = 17,
 			inputs = {
-				boneNameVInput = "Bip001 Head",
-				staticIdVInput = 89265996
+				staticIdVInput = 89265996,
+				boneNameVInput = "Bip001 Head"
 			},
 			fields = {
 				entityType = 2

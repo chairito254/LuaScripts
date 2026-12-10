@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\RazerWyvrnUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\SDK\\RazerWyvrnUtils.lua
 
 local LoggerManager = require("Core.Log.LoggerManager")
 local LoggerConst = require("Core.Log.LoggerConst")
@@ -11,7 +11,13 @@ local RazerWyvrnUtils = {
 }
 
 RazerWyvrnUtils.EventType = {
-	Combat_Break_Self = 10,
+	Catch_Switch_NormalBall = 39,
+	Catch_Off = 38,
+	Catch_On = 37,
+	Switch_Pet = 36,
+	Connect_Off = 35,
+	Connect_On = 34,
+	Surf_Off = 33,
 	Surf_On = 32,
 	SpeedBurst_Off = 31,
 	SpeedBurst_On = 30,
@@ -32,18 +38,20 @@ RazerWyvrnUtils.EventType = {
 	Combat_Hit_Fly = 15,
 	Combat_Hit_H = 14,
 	Combat_Revive = 13,
-	System_LoginUI_Off = 2,
-	Combat_Attack = 3,
-	Combat_Skill = 4,
-	Combat_ExSkill = 5,
-	Combat_On = 6,
-	Combat_Off = 7,
-	Combat_Break_Enemy_Normal = 8,
+	Combat_Team_Die = 12,
+	Combat_Pet_Die = 11,
+	Combat_Break_Self = 10,
 	Combat_Break_Enemy_Boss = 9,
+	Combat_Break_Enemy_Normal = 8,
+	Combat_Off = 7,
+	Combat_On = 6,
+	Combat_ExSkill = 5,
+	Combat_Skill = 4,
+	Combat_Attack = 3,
+	System_LoginUI_Off = 2,
 	System_LoginUI_On = 1,
-	Surf_Off = 33,
-	Connect_On = 34,
-	Connect_Off = 35,
+	Combat_Skill_Off = 52,
+	Combat_Skill_On = 51,
 	Catch_Success_RainbowPet = 50,
 	Catch_Success_ShinyPet = 49,
 	Catch_Success_DarkPet = 48,
@@ -54,13 +62,7 @@ RazerWyvrnUtils.EventType = {
 	Catch_Throw_BigBall = 43,
 	Catch_Throw_PaidBall = 42,
 	Catch_Throw_NormalBall = 41,
-	Catch_Switch_PaidBall = 40,
-	Catch_Switch_NormalBall = 39,
-	Catch_Off = 38,
-	Catch_On = 37,
-	Switch_Pet = 36,
-	Combat_Team_Die = 12,
-	Combat_Pet_Die = 11
+	Catch_Switch_PaidBall = 40
 }
 
 function RazerWyvrnUtils.checkSDKEnabled()
@@ -90,6 +92,8 @@ function RazerWyvrnUtils.init()
 
 	if not sdkEnabled then
 		logger:warn("[RazerWyvrn] 雷蛇SDK未启用，跳过雷蛇SDK调用")
+
+		RazerWyvrnUtils.isInit = false
 
 		return false
 	end

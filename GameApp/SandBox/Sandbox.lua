@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Sandbox.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\SandBox\\Sandbox.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -17,8 +17,9 @@ local AIControllerUtils = require("Common.Utils.AIControllerUtils")
 local SandboxConst = require("Common.Const.SandboxConst")
 local AIUtils = require("Common.Utils.AIUtils")
 local AiConst = require("Common.Const.AiConst")
-local EventConst = require("Const.EventConst")
-local Const = require("Const.Const")
+local EventConst = require("Common.Const.EventConst")
+local MessageName = require("Const.MessageName")
+local Const = require("Common.Const.Const")
 local RandomMapBatchUtils = require("Common.Utils.RandomMapBatchUtils")
 local SandboxHotfixSystem = require("GameApp.Sandbox.SandboxHotfixSystem")
 
@@ -173,7 +174,7 @@ function Sandbox:buildGraph(dataOnly)
 		local builder = self.shell:SetGraphBuilderMode(GRAPH_BUILDER_MODE_HOTFIX)
 
 		builder:SetGraphResId(graphRef)
-		builder:SetLuaHotfix(hotfix.modifyNodes, hotfix.removeNodeUIDs, hotfix.addConnections, hotfix.removeConnections)
+		builder:SetLuaHotfix(hotfix.modifyNodes, hotfix.removeNodeUIDs, hotfix.addConnections, hotfix.removeConnections, hotfix.baselineHash)
 	else
 		local builder = self.shell:SetGraphBuilderMode(GRAPH_BUILDER_MODE_RESOURCE)
 
@@ -213,10 +214,26 @@ function Sandbox:addGameplay(ent)
 	end
 end
 
+function Sandbox:shouldWaitForEntityReady()
+	if self.ready then
+		return false
+	end
+
+	if self.enabled or not pg.me or not self.space:ownerExist() or self.space:isSpaceOwner() then
+		return true
+	end
+
+	local sceneData = SceneUtils.getSceneSandboxIdData(self.space.sceneId, self.id, self.space.id)
+	local config = sceneData and sandbox_config_data[sceneData.sandboxType]
+	local roles = SandboxConst.getSyncRoles(config and config.syncMode)
+
+	return roles.syncLevelItemRole ~= SandboxConst.Role.Owner or roles.syncEntityRole ~= SandboxConst.Role.All
+end
+
 function Sandbox:addEntity(ent)
 	self.entities[ent.id] = ent
 
-	if not self.ready then
+	if self:shouldWaitForEntityReady() then
 		if ent.setIsKinematic then
 			ent:setIsKinematic(true, ClientConst.IsKinematicKey.SandboxLoading)
 		end
@@ -343,6 +360,18 @@ function Sandbox:onSandboxReady()
 	end
 
 	pg.global.eventEmitter:addEventListener(EventConst.SANDBOX_PLAYER_PROPERTY_CHANGED, self.onPlayerPropertyChanged)
+
+	if self.space.sandboxAssetSwitchProcess then
+		self.space.sandboxAssetSwitchProcess:onSandboxReady(self)
+	end
+
+	facade:sendMsgToUI(MessageName.SANDBOX_READY, {
+		sandboxId = self.id
+	})
+
+	if self.space.initialSandboxLoadingTask then
+		self.space.initialSandboxLoadingTask:checkComplete()
+	end
 end
 
 function Sandbox:serverMsgSb(levelItemId, name, ignoreAuthority, args)

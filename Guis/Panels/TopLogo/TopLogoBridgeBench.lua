@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoBridgeBench.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\TopLogo\\TopLogoBridgeBench.lua
 
 local File = require("Core.Common.File")
 local TopLogoBridgeBench = {}
@@ -124,9 +124,9 @@ function TopLogoBridgeBench.run(n, outputPath)
 	local function ensure(name)
 		if not accum[name] then
 			accum[name] = {
-				total_us = 0,
 				rounds = 0,
 				max_us = 0,
+				total_us = 0,
 				min_us = math.huge
 			}
 		end

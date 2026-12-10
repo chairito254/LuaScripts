@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseManager.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\GameApp\\PetManage\\PetWarehouseManager.lua
 
 local Class = require("Core.Framework.Class")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -248,13 +248,14 @@ function PetWarehouseManager:_startPetOperation(action, petIds, options)
 
 	operation.waitingSystem = waiting
 
+	local totalCount = #operation.batches > 1 and #operation.petIds or nil
 	local handle = waiting:openUntilClosed(nil, function(readyHandle)
 		if coordinator.activeOperation == operation and operation.waitingHandle == readyHandle and waiting:isReady(readyHandle) then
 			coordinator:startSending(operation)
 		end
 	end, function()
 		coordinator:stop(operation, PetWarehouseConst.REASON.TRANSPORT_ERROR)
-	end)
+	end, totalCount)
 
 	if coordinator.activeOperation ~= operation then
 		if handle then

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DungeonRewardDisplayUtils.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Utils\\DungeonRewardDisplayUtils.lua
 
 local GameplayTargetData = require("Data.gameplay_target_data")
 local ItemData = require("Data.item_data")

@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRogueComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\PlayerComponent\\ClientPlayerRogueComponent.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local LoggerManager = require("Core.Log.LoggerManager")
@@ -494,7 +494,9 @@ function ClientPlayerRogueComponent:getCurSelectPetsInner(levelId)
 		return data
 	end
 
-	for index, value in ipairs(self.petPrepareList) do
+	local defaultPets = self:isInQuickLinkFormation() and self:getSavedPetFormation() or self.petPrepareList
+
+	for index, value in ipairs(defaultPets) do
 		data[index] = value
 	end
 

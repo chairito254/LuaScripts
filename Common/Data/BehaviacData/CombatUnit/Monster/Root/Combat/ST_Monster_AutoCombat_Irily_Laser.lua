@@ -1,33 +1,33 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Irily_Laser.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\BehaviacData\\CombatUnit\\Monster\\Root\\Combat\\ST_Monster_AutoCombat_Irily_Laser.lua
 
 local BaseEnum = require("Common.Data.BehaviacData.BaseEnum.BaseEnum")
 local Enums = require("Common.AI.Behaviac.Enums")
 local ST_Monster_AutoCombat_Irily_Laser = {
 	behavior = {
-		version = 21,
-		agenttype = "PuppetAgent",
 		name = "CombatUnit/Monster/Root/Combat/ST_Monster_AutoCombat_Irily_Laser",
 		useForRoute = false,
+		version = 21,
+		agenttype = "PuppetAgent",
 		properties = {},
 		pars = {
 			{
-				const = 7,
-				type = "float",
 				name = "disToTgtForSkillMon",
-				value = "7"
+				value = "7",
+				const = 7,
+				type = "float"
 			}
 		},
 		attachments = {},
 		node = {
-			id = "1",
 			class = "Sequence",
+			id = "1",
 			properties = {},
 			attachments = {},
 			children = {
 				{
 					node = {
-						id = "2",
 						class = "Action",
+						id = "2",
 						properties = {
 							{
 								Method = {
@@ -52,8 +52,8 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 				},
 				{
 					node = {
-						id = "3",
 						class = "DecoratorLoop",
+						id = "3",
 						properties = {
 							{
 								Count = {
@@ -71,22 +71,22 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 						children = {
 							{
 								node = {
-									id = "116",
 									class = "Sequence",
+									id = "116",
 									properties = {},
 									attachments = {},
 									children = {
 										{
 											node = {
-												id = "4",
 												class = "Sequence",
+												id = "4",
 												properties = {},
 												attachments = {},
 												children = {
 													{
 														node = {
-															id = "5",
 															class = "Assignment",
+															id = "5",
 															properties = {
 																{
 																	CastRight = "false"
@@ -108,15 +108,15 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 													},
 													{
 														node = {
-															id = "194",
 															class = "IfElse",
+															id = "194",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "196",
 																		class = "Condition",
+																		id = "196",
 																		properties = {
 																			{
 																				Operator = "LessEqual"
@@ -143,8 +143,8 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 																},
 																{
 																	node = {
-																		id = "198",
 																		class = "True",
+																		id = "198",
 																		properties = {},
 																		attachments = {},
 																		children = {}
@@ -152,8 +152,8 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 																},
 																{
 																	node = {
-																		id = "197",
 																		class = "Action",
+																		id = "197",
 																		properties = {
 																			{
 																				Method = {
@@ -176,15 +176,15 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 													},
 													{
 														node = {
-															id = "178",
 															class = "Sequence",
+															id = "178",
 															properties = {},
 															attachments = {},
 															children = {
 																{
 																	node = {
-																		id = "177",
 																		class = "Action",
+																		id = "177",
 																		properties = {
 																			{
 																				Method = {
@@ -224,8 +224,8 @@ local ST_Monster_AutoCombat_Irily_Laser = {
 																},
 																{
 																	node = {
-																		id = "179",
 																		class = "Action",
+																		id = "179",
 																		properties = {
 																			{
 																				Method = {

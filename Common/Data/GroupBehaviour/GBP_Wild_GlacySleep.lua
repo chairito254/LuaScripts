@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GlacySleep.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Common\\Data\\GroupBehaviour\\GBP_Wild_GlacySleep.lua
 
 local data = {
 	minStartRoleNum = 4,
@@ -21,8 +21,8 @@ local data = {
 			}
 		},
 		{
+			notMustNeed = true,
 			roleType = "顽皮鱼1",
-			notMustNeed = true,
 			roleCondition = {
 				{
 					"petPrototypeId",
@@ -36,8 +36,8 @@ local data = {
 			}
 		},
 		{
+			notMustNeed = true,
 			roleType = "顽皮鱼2",
-			notMustNeed = true,
 			roleCondition = {
 				{
 					"petPrototypeId",
@@ -51,8 +51,8 @@ local data = {
 			}
 		},
 		{
-			roleType = "顽皮鱼3",
 			notMustNeed = true,
+			roleType = "顽皮鱼3",
 			roleCondition = {
 				{
 					"petPrototypeId",
@@ -71,8 +71,8 @@ local data = {
 			timeout = 60,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonGlacyGoSleep",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -84,8 +84,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonDoPatrol",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -100,8 +100,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonHappy1",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -113,8 +113,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -133,8 +133,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonHappy2",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -146,8 +146,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonHappy3",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -159,8 +159,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -179,8 +179,8 @@ local data = {
 			timeout = 20,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonHappy",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -193,8 +193,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonHappy",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -206,8 +206,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -226,8 +226,8 @@ local data = {
 			timeout = 60,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonPlay1",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -239,8 +239,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonPlay2",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -252,8 +252,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonPlay3",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -265,8 +265,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonGlacyWakeUp",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -278,8 +278,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonScare",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -293,8 +293,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -313,8 +313,8 @@ local data = {
 			timeout = 15,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonCry",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -328,8 +328,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonLookAround",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -341,8 +341,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -361,8 +361,8 @@ local data = {
 			timeout = 60,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonBack1",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -374,8 +374,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonBack2",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -387,8 +387,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonBack3",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -400,8 +400,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {
@@ -420,8 +420,8 @@ local data = {
 			timeout = 30,
 			functions = {
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonGlacyGoSleep",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -433,8 +433,8 @@ local data = {
 					}
 				},
 				{
-					func = "sendTrigger_Common",
 					para = "GBPMsg_CommonDoPatrol",
+					func = "sendTrigger_Common",
 					condition = {
 						conditionName = "delayTime",
 						conditionParamObject = {
@@ -448,8 +448,8 @@ local data = {
 					}
 				},
 				{
-					func = "goToNextStage",
 					para = "",
+					func = "goToNextStage",
 					condition = {
 						conditionName = "behavEnd",
 						conditionParamList = {

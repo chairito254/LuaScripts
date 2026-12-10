@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\Component\\GrabEggsSeasonInfoComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsMode\\Component\\GrabEggsSeasonInfoComponent.lua
 
 local Class = require("Core.Framework.Class")
 local UIComponent = require("Guis.Helper.UIComponent")
@@ -8,6 +8,7 @@ local ClientTextUtils = require("Utils.ClientTextUtils")
 local MessageName = require("Const.MessageName")
 local UIConst = require("Const.UIConst")
 local RedDotConst = require("Const.RedDotConst")
+local GrabEggsRankUtils = require("Guis.Utils.GrabEggsRankUtils")
 local GrabEggsSeasonChallengeUtils = require("Guis.Utils.GrabEggsSeasonChallengeUtils")
 
 GrabEggsSeasonInfoComponent.messages = {
@@ -26,6 +27,10 @@ GrabEggsSeasonInfoComponent.messages = {
 	[MessageName.GRAB_EGG_SEASON_CHALLENGE_CHANGED] = {
 		"refreshChallengeRedDot",
 		true
+	},
+	[MessageName.GRAB_EGG_SEASON_CHANGED] = {
+		"onRobEggSeasonChanged",
+		true
 	}
 }
 
@@ -43,6 +48,12 @@ function GrabEggsSeasonInfoComponent:findContainerObjects()
 	self.rankProgressUList = objectReference:GetRefValue("rankProgressUList")
 	self.txtNameUSDFText = objectReference:GetRefValue("txtNameUSDFText")
 	self.numUSDFText = objectReference:GetRefValue("numUSDFText")
+	self.seasonBannerUImage = objectReference:GetRefValue("seasonBannerUImage")
+	self.seasonCountdownUWidget = objectReference:GetRefValue("seasonCountdownUWidget")
+	self.seasonCountdownUSDFText = objectReference:GetRefValue("seasonCountdownUSDFText")
+	self.seasonCountdownBgUImage = GrabEggsRankUtils.getSeasonCountdownBgImage(self.seasonCountdownUWidget)
+	self._lastSeasonCountdownVisible = nil
+	self._lastSeasonCountdownText = nil
 	self.challengeBtnUWidget = objectReference:GetRefValue("challengeBtnUWidget")
 	self.challengeUButton = objectReference:GetRefValue("buttonUButton")
 
@@ -90,6 +101,7 @@ function GrabEggsSeasonInfoComponent:findContainerObjects()
 end
 
 function GrabEggsSeasonInfoComponent:onDestroy()
+	self:stopSeasonCountdown()
 	self:killBoxTimer()
 
 	self.currentSlots = nil
@@ -118,6 +130,10 @@ function GrabEggsSeasonInfoComponent:initContainer(callback)
 	self.isContainerLoading = true
 
 	self.container:LoadDefaultUrlManually(function()
+		if not self.ctrl then
+			return
+		end
+
 		self.isContainerLoading = false
 
 		self:findContainerObjects()
@@ -136,18 +152,97 @@ function GrabEggsSeasonInfoComponent:refresh()
 		self:refreshRankRewardRedDot()
 		self:refreshChallengeRedDot()
 		self:refreshBoxList()
+		self:startSeasonCountdown()
 	end)
 end
 
 function GrabEggsSeasonInfoComponent:refreshSeasonInfo()
 	local info = self.model:getSeasonDisplayInfo()
 
-	if not info then
+	ClientTextUtils.setText(self.numUSDFText, info and info.numText or "")
+	ClientTextUtils.setText(self.txtNameUSDFText, info and info.name or "")
+
+	local banner = self.seasonBannerUImage
+
+	if banner then
+		local url = info and info.mainBanner or ""
+
+		banner:SetActive(url ~= "")
+
+		if banner.url ~= url then
+			banner.url = url
+		end
+	end
+
+	self:refreshSeasonCountdown(info)
+end
+
+function GrabEggsSeasonInfoComponent:refreshSeasonCountdown(info)
+	local visible = info ~= nil and info.countdownVisible == true
+	local text = visible and info.countdownText or ""
+
+	if self.seasonCountdownUWidget and self._lastSeasonCountdownVisible ~= visible then
+		self.seasonCountdownUWidget:SetActive(visible)
+
+		self._lastSeasonCountdownVisible = visible
+	end
+
+	GrabEggsRankUtils.refreshSeasonCountdownBackground(self.seasonCountdownBgUImage, info)
+
+	if self.seasonCountdownUSDFText and self._lastSeasonCountdownText ~= text then
+		ClientTextUtils.setText(self.seasonCountdownUSDFText, text)
+
+		self._lastSeasonCountdownText = text
+	end
+end
+
+function GrabEggsSeasonInfoComponent:startSeasonCountdown()
+	if self.seasonCountdownTimer or not self.seasonCountdownUWidget or not self:checkUIShow() then
 		return
 	end
 
-	ClientTextUtils.setText(self.numUSDFText, info.numText)
-	ClientTextUtils.setText(self.txtNameUSDFText, info.name)
+	self.seasonCountdownTimer = self:startTimer(function()
+		if not self:checkUIShow() or not self.container:CheckURLLoaded() then
+			return
+		end
+
+		self:refreshSeasonCountdown(self.model:getSeasonDisplayInfo())
+	end, 1, true)
+end
+
+function GrabEggsSeasonInfoComponent:stopSeasonCountdown()
+	if self.seasonCountdownTimer then
+		self:killTimer(self.seasonCountdownTimer)
+
+		self.seasonCountdownTimer = nil
+	end
+end
+
+function GrabEggsSeasonInfoComponent:onShow()
+	if not self.container:CheckURLLoaded() then
+		return
+	end
+
+	self:refreshSeasonInfo()
+	self:startSeasonCountdown()
+end
+
+function GrabEggsSeasonInfoComponent:onHide()
+	self:stopSeasonCountdown()
+end
+
+function GrabEggsSeasonInfoComponent:onRobEggSeasonChanged()
+	if not self.ctrl or not self.ctrl:checkUIShow() then
+		return
+	end
+
+	if not self.container:CheckURLLoaded() then
+		return
+	end
+
+	self:refreshSeasonInfo()
+	self:onRankChanged()
+	self:refreshChallengeRedDot()
 end
 
 function GrabEggsSeasonInfoComponent:refreshRankInfo()

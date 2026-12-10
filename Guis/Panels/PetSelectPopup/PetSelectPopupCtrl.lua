@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSelectPopup\\PetSelectPopupCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\PetSelectPopup\\PetSelectPopupCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -12,6 +12,7 @@ local PetData = require("Data.pet_data")
 local PetManagementDataHelper = require("Utils.PetManagementDataHelper")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local AddressDataConst = require("Const.AddressDataConst")
+local PetSlotAsyncUtils = require("Utils.PetSlotAsyncUtils")
 local PetManagementUtils = require("Utils.PetManagementUtils")
 local OpDef = require("Common.OpDef")
 local SceneData = require("Data.scene_data")
@@ -184,8 +185,10 @@ function PetSelectPopupCtrl:initPetSelectPanel()
 	self.selectedPetBtn = nil
 	self.boxPetNewListContainers = {}
 
+	local slotReferences = self.view.transform:GetComponent("ObjectReference"):GetRefValue("mainPetListUwidget"):GetComponent("ObjectReference")
+
 	for i = 0, 23 do
-		self.boxPetNewListContainers[i] = self.view.petListUWidget.transform:GetChild(i).transform:GetComponent("UContainer")
+		self.boxPetNewListContainers[i] = slotReferences:GetRefValue("slot" .. i .. "UContainer")
 	end
 
 	self.curBoxIndex = 1
@@ -197,6 +200,11 @@ function PetSelectPopupCtrl:initPetSelectPanel()
 end
 
 function PetSelectPopupCtrl:refreshSearchedPetList(index)
+	self.selectedPetData = nil
+
+	self.view.widget:TryChangePage("ShowPetInfo", 0)
+	self.view.widget:TryChangePage("Selected", 0)
+
 	if math.floor(#self.searchedPetList / 24) == 0 then
 		self.view.btnLeftUButton:SetActive(false)
 		self.view.btnRightUButton:SetActive(false)
@@ -211,26 +219,7 @@ function PetSelectPopupCtrl:refreshSearchedPetList(index)
 		self.view.btnRightUButton:SetActive(true)
 	end
 
-	for i = 0, #self.boxPetNewListContainers do
-		local data = self.searchedPetList[i + 1 + index * 24]
-
-		if not data or data.isEmpty then
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_EMPTY_SLOT
-		else
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_NORMAL_SLOT
-		end
-
-		if data and not data.isEmpty then
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
-			local petData = PetManagementDataHelper.setUpPetInfo(data)
-
-			self:setBoxPetListData(uBtn, i, petData)
-
-			uBtn.dataFromUList = data
-		else
-			self:setEmptyButton(self.boxPetNewListContainers[i].content)
-		end
-	end
+	self:renderPetSlots(self.searchedPetList, index * 24, true)
 end
 
 function PetSelectPopupCtrl:refreshPetList(index)
@@ -246,25 +235,7 @@ function PetSelectPopupCtrl:refreshPetList(index)
 	local boxId = pg.me.petBoxMap.sequence[index]
 	local extraPetInfo = PetManagementDataHelper.getBoxInfoById(boxId)
 
-	for i = 0, #self.boxPetNewListContainers do
-		local data = extraPetInfo[i + 1]
-
-		if not data or data.isEmpty then
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_EMPTY_SLOT
-		else
-			self.boxPetNewListContainers[i].url = AddressDataConst.PET_NORMAL_SLOT
-		end
-
-		if data and not data.isEmpty then
-			local uBtn = self.boxPetNewListContainers[i].content:GetComponent("UButton")
-
-			self:setBoxPetListData(uBtn, i, data)
-
-			uBtn.dataFromUList = data
-		else
-			self:setEmptyButton(self.boxPetNewListContainers[i].content)
-		end
-	end
+	self:renderPetSlots(extraPetInfo, 0, false)
 
 	if self.boxInfos[index].customName and self.boxInfos[index].customName ~= "" then
 		ClientTextUtils.setText(self.view.selectorNameUSDFText, self.boxInfos[index].customName)
@@ -273,10 +244,44 @@ function PetSelectPopupCtrl:refreshPetList(index)
 	end
 end
 
-function PetSelectPopupCtrl:setBoxPetListData(button, index, data)
-	button.dataFromUList = data
+function PetSelectPopupCtrl:renderPetSlots(rows, offset, searched)
+	if NotNil(self.selectedPetBtn) then
+		self.selectedPetBtn.isSelected = false
+	end
 
-	LuaUIUtils.renderPetHead(button, data)
+	self.selectedPetBtn = nil
+
+	local view, containers = self.view, self.boxPetNewListContainers
+	local batch = {}
+
+	self.petSlotBatch = batch
+
+	local function isCurrent()
+		return self.view == view and self.petSlotBatch == batch and not self:checkUIClosing()
+	end
+
+	for i = 0, #containers do
+		local row = rows[i + 1 + offset]
+		local empty = not row or row.isEmpty
+		local url = empty and AddressDataConst.PET_EMPTY_SLOT or AddressDataConst.PET_NORMAL_SLOT
+
+		PetSlotAsyncUtils.load(containers[i], url, isCurrent, function(content)
+			if empty then
+				self:setEmptyButton(content)
+			else
+				local button = content:GetComponent("UButton")
+				local data = searched and PetManagementDataHelper.setUpPetInfo(row) or row
+
+				self:setBoxPetListData(button, i, data, searched and row or nil)
+
+				button.dataFromUList = row
+			end
+		end)
+	end
+end
+
+function PetSelectPopupCtrl:setBoxPetListData(button, index, data, rowData)
+	button.dataFromUList = rowData or data
 
 	local objectReference = button:GetComponent("ObjectReference")
 	local txtBoxUImage = objectReference:GetRefValue("txtBoxUImage")
@@ -311,6 +316,11 @@ function PetSelectPopupCtrl:setBoxPetListData(button, index, data)
 			battleNumUContainer:SetActive(false)
 		end
 	end
+
+	LuaUIUtils.renderPetHead(button, data, {
+		addonOwner = self,
+		addonRowData = button.dataFromUList
+	})
 
 	button.isSelected = false
 
@@ -393,6 +403,10 @@ function PetSelectPopupCtrl:setEmptyButton(button)
 end
 
 function PetSelectPopupCtrl:onDestroy()
+	self.petSlotBatch = nil
+
+	PetSlotAsyncUtils.cancel(self.boxPetNewListContainers)
+
 	self.selectedPetBtn = nil
 
 	PetManagementUtils.destroyTemplate()

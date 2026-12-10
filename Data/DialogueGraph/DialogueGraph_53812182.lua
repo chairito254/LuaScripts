@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_53812182.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Data\\DialogueGraph\\DialogueGraph_53812182.lua
 
 return {
 	startNodeId = 1,
@@ -121,10 +121,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 20,
-				autoPathfindingVInput = true,
 				speedVInput = 1.25,
 				moveTypeVInput = 2,
+				maxLimitTimeVInput = 20,
+				autoPathfindingVInput = true,
 				targetEulerAngleVInput = {
 					0,
 					163.4,
@@ -144,28 +144,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outTangent = 1,
-							value = 0,
 							inTangent = 0,
-							outWeight = 0,
+							value = 0,
+							time = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							inWeight = 0,
-							outTangent = 0,
-							value = 1,
 							inTangent = 1,
-							outWeight = 0,
+							value = 1,
+							time = 1,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -177,12 +176,12 @@ return {
 		{
 			kind = 39,
 			inputs = {
-				pitchSpeedRatioVInput = 0.25,
 				fovBlendTimeVInput = 1.5,
 				fovBlendFuncVInput = "Linear",
 				blendToFovVInput = 30,
 				transitionSpeedVInput = 0,
 				targetZoomVInput = 0.5,
+				pitchSpeedRatioVInput = 0.25,
 				shoulderVInput = {
 					0,
 					0,
@@ -196,10 +195,10 @@ return {
 		{
 			kind = 19,
 			inputs = {
-				maxLimitTimeVInput = 20,
-				autoPathfindingVInput = true,
 				speedVInput = 1.25,
 				moveTypeVInput = 2,
+				maxLimitTimeVInput = 20,
+				autoPathfindingVInput = true,
 				targetEulerAngleVInput = {
 					0,
 					163.4,
@@ -219,28 +218,27 @@ return {
 			},
 			fields = {
 				finishToSteer = true,
-				reset = false,
 				speedCurve = {
-					postWrapMode = 8,
 					preWrapMode = 8,
+					postWrapMode = 8,
 					keys = {
 						{
-							inWeight = 0,
-							outTangent = 1,
-							value = 0,
 							inTangent = 0,
-							outWeight = 0,
+							value = 0,
+							time = 0,
 							weightedMode = 0,
-							time = 0
+							outWeight = 0,
+							inWeight = 0,
+							outTangent = 1
 						},
 						{
-							inWeight = 0,
-							outTangent = 0,
-							value = 1,
 							inTangent = 1,
-							outWeight = 0,
+							value = 1,
+							time = 1,
 							weightedMode = 0,
-							time = 1
+							outWeight = 0,
+							inWeight = 0,
+							outTangent = 0
 						}
 					}
 				}
@@ -265,6 +263,10 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400061,
@@ -345,6 +347,10 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 0,
@@ -426,41 +432,41 @@ return {
 			fields = {
 				shakeType = 0,
 				cameraShakeItem = {
+					initPhase = 0,
+					random = false,
+					shakeAmplitude = 0.3,
+					holdForever = false,
+					playSpace = 0,
+					shakeType = 0,
+					shakeFrequency = 6,
+					shakeDissipation = 28,
 					shakeRadius = -1,
 					decayTime = 4,
 					sustainTime = 3,
 					attackTime = 0,
-					holdForever = false,
-					playSpace = 0,
-					shakeType = 0,
-					random = false,
-					flags = 0,
-					initPhase = 0,
 					shakeBias = 0,
-					shakeAmplitude = 0.3,
-					shakeFrequency = 6,
-					shakeDissipation = 28,
+					flags = 0,
 					shakeRadiusCurve = {
-						postWrapMode = 8,
 						preWrapMode = 8,
+						postWrapMode = 8,
 						keys = {
 							{
-								inWeight = 0,
-								outTangent = 0,
-								value = 1,
 								inTangent = 0,
-								outWeight = 0,
+								value = 1,
+								time = 0,
 								weightedMode = 0,
-								time = 0
+								outWeight = 0,
+								inWeight = 0,
+								outTangent = 0
 							},
 							{
-								inWeight = 0,
-								outTangent = 0,
-								value = 1,
 								inTangent = 0,
-								outWeight = 0,
+								value = 1,
+								time = 1,
 								weightedMode = 0,
-								time = 1
+								outWeight = 0,
+								inWeight = 0,
+								outTangent = 0
 							}
 						}
 					},
@@ -470,26 +476,26 @@ return {
 						0
 					},
 					shakeFrequencyCurve = {
-						postWrapMode = 8,
 						preWrapMode = 8,
+						postWrapMode = 8,
 						keys = {
 							{
-								inWeight = 0,
-								outTangent = 0,
-								value = 1,
 								inTangent = 0,
-								outWeight = 0,
+								value = 1,
+								time = 0,
 								weightedMode = 0,
-								time = 0
+								outWeight = 0,
+								inWeight = 0,
+								outTangent = 0
 							},
 							{
-								inWeight = 0,
-								outTangent = 0,
-								value = 1,
 								inTangent = 0,
-								outWeight = 0,
+								value = 1,
+								time = 1,
 								weightedMode = 0,
-								time = 1
+								outWeight = 0,
+								inWeight = 0,
+								outTangent = 0
 							}
 						}
 					},
@@ -511,8 +517,8 @@ return {
 			},
 			fields = {
 				enableFadeIn = false,
-				fadeOutTime = 0,
 				fadeInTime = 0,
+				fadeOutTime = 0,
 				enableFadeOut = false
 			},
 			flowIn = {
@@ -535,6 +541,10 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400109,
@@ -592,6 +602,10 @@ return {
 				blackScreenPlayType = 0,
 				blackScreenIntervalTime = 2,
 				portCount = 1,
+				animOutName = "UI_Ani_Dialogue_Hide",
+				animLoopEInvoke = -1,
+				animInName = "UI_Ani_Dialogue_Show",
+				activePanelAnim = false,
 				skipTime = 0,
 				npcStaticId = -1,
 				npcId = 400061,
@@ -627,10 +641,10 @@ return {
 		{
 			kind = 47,
 			inputs = {
+				cancelModifyPitchSpeedRatioVInput = true,
 				cancelBlendFovVInput = true,
 				fovBlendOutFuncVInput = "Linear",
-				cancelModifyYawSpeedRatioVInput = true,
-				cancelModifyPitchSpeedRatioVInput = true
+				cancelModifyYawSpeedRatioVInput = true
 			},
 			flowIn = {
 				In = 0

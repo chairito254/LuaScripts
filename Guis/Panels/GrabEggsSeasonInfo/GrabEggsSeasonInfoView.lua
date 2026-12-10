@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonInfo\\GrabEggsSeasonInfoView.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\GrabEggsSeasonInfo\\GrabEggsSeasonInfoView.lua
 
 local Class = require("Core.Framework.Class")
 local UIView = require("Guis.UIView")
@@ -9,7 +9,12 @@ function GrabEggsSeasonInfoView:findObjects()
 
 	self.txtNumUSDFText = objectReference:GetRefValue("txtNumUSDFText")
 	self.text2USDFText = objectReference:GetRefValue("text2USDFText")
+	self.seasonBannerUImage = objectReference:GetRefValue("seasonBannerUImage")
 	self.txtTimeUSDFText = objectReference:GetRefValue("txtTimeUSDFText")
+	self.seasonTimeCountdownUWidget = objectReference:GetRefValue("seasonTimeCountdownUWidget")
+	self.seasonCountdownUWidget = objectReference:GetRefValue("seasonCountdownUWidget")
+	self.seasonCountdownUSDFText = objectReference:GetRefValue("seasonCountdownUSDFText")
+	self.seasonCountdownBgUImage = objectReference:GetRefValue("seasonCountdownBgUImage")
 	self.txtTitleUSDFText = objectReference:GetRefValue("txtTitleUSDFText")
 	self.txtSubUSDFText = objectReference:GetRefValue("txtSubUSDFText")
 	self.txtResetUSDFText = objectReference:GetRefValue("txtResetUSDFText")

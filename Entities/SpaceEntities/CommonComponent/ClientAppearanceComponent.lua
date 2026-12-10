@@ -1,11 +1,11 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAppearanceComponent.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\CommonComponent\\ClientAppearanceComponent.lua
 
 local AppearanceExpiryUIService = require("Utils.AppearanceExpiryUIService")
 local AppearanceCustomizationComponent = require("Entities.SpaceEntities.CommonComponent.AppearanceCustomization.AppearanceCustomizationComponent")
 local Class = require("Core.Framework.Class")
 local ClientModelUtils = require("Utils.ClientModelUtils")
 local AppearanceEffectUtils = require("Utils.AppearanceEffectUtils")
-local Const = require("Const.Const")
+local Const = require("Common.Const.Const")
 local MessageName = require("Const.MessageName")
 local PlayableConst = require("Common.Const.PlayableConst")
 local CharacterStateConst = require("Common.Const.CharacterStateConst")
@@ -14,6 +14,7 @@ local AvatarUtils = require("Guis.Utils.AvatarUtils")
 local AppearancePointEnum = require("Data.appearance_point_enum")
 local WeaponData = require("Data.weapon_data")
 local AppearanceFunctionData = require("Data.appearance_function_data")
+local AppearanceVariableData = require("Data.appearance_variable_data")
 local AppearanceData = require("Data.appearance_data")
 local AppearanceSuitData = require("Data.appearance_suit_data")
 local AvatarPresetData = require("Data.avatar_preset_data")
@@ -22,7 +23,6 @@ local ItemConstSourceData = require("Data.item_const_source_data")
 local vehicle_seat_data = require("Data.vehicle_seat_data")
 local Utils = require("Common.Utils.Utils")
 local GameConst = CS.FunPlus.WorldX.Const.GameConst
-local Animator = CS.UnityEngine.Animator
 local NotNil = NotNil
 local pg = pg
 local ToBool = ToBool
@@ -249,7 +249,7 @@ function ClientAppearanceComponent:on_curShow_customShow_changed(ov, nv, key)
 	self.suitFormSyncDirty = true
 
 	local modelInfo = self.eModel.modelViewModelInfo
-	local isClothes = key >= AppearancePointEnum.Coat and key <= AppearancePointEnum.Shoes
+	local isClothes = key >= AppearancePointEnum.Coat and key <= AppearancePointEnum.Cloak
 	local isHair = key >= AppearancePointEnum.Fringe and key <= AppearancePointEnum.Plait
 
 	if isClothes or isHair then
@@ -309,9 +309,9 @@ end
 
 function ClientAppearanceComponent:applyVehicleSeatAppearanceToModel(modelInfo)
 	if self.vehicleSeatShowDefaultModel then
-		AppearanceEffectUtils.replaceRange(self, AppearancePointEnum.Coat, AppearancePointEnum.Shoes)
+		AppearanceEffectUtils.replaceRange(self, AppearancePointEnum.Coat, AppearancePointEnum.Cloak)
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			local partResId = modelInfo.partModelInfo:GetPartResId(partId)
 
 			if not string.isNilOrEmpty(partResId) then
@@ -642,7 +642,7 @@ function ClientAppearanceComponent:refreshAppearanceFunction()
 			self:innerRefreshAppearanceFunction(partId)
 		end
 
-		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+		for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 			self:innerRefreshAppearanceFunction(partId)
 		end
 	end
@@ -727,9 +727,9 @@ function ClientAppearanceComponent:applyIdleSpecialOverride(suitPowerFunctionDat
 	end
 
 	local petState = suitPowerFunctionData and suitPowerFunctionData.petState
-	local stateKey = string.isNilOrEmpty(petState) and 0 or Animator.StringToHash(petState)
+	local stateKey = PlayableConst[petState]
 
-	if stateKey == 0 then
+	if not stateKey or stateKey == 0 then
 		stateKey = self:getSuitIdleSpecialStateKey()
 	end
 
@@ -865,7 +865,7 @@ function ClientAppearanceComponent:onEnterCombat()
 		end
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local configId = self.curShow.customShow[partId]
 
 		if configId and configId ~= 0 then
@@ -887,7 +887,7 @@ function ClientAppearanceComponent:onLeaveCombat()
 		end
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local configId = self.curShow.customShow[partId]
 
 		if configId and configId ~= 0 then
@@ -921,7 +921,7 @@ function ClientAppearanceComponent:refreshAppearanceCollideMenu(value)
 		self:innerRefreshAppearanceCollideMenu(partId, value)
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		self:innerRefreshAppearanceCollideMenu(partId, value)
 	end
 end
@@ -1057,7 +1057,7 @@ function ClientAppearanceComponent:applyPlayerClothStain()
 		self._stainPendingSlots = {}
 	end
 
-	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Shoes do
+	for partId = AppearancePointEnum.Coat, AppearancePointEnum.Cloak do
 		local clothesId = self.curShow.customShow[partId]
 
 		if clothesId and clothesId ~= 0 and not self._stainInitializedSlots[partId] then
@@ -1140,6 +1140,40 @@ end
 
 function ClientAppearanceComponent:getFashionSwitchToPlayerEffectResId()
 	return self.fashionSwitchToPlayerEffectResId
+end
+
+function ClientAppearanceComponent:requestGenderTransition(presetKey, onResult)
+	local result = AvatarUtils.getCreatePlayerAppearanceData(presetKey)
+
+	if not result then
+		return false
+	end
+
+	if onResult then
+		return self:serverMsg("RPC_CS_RoleTransform", result, onResult) ~= nil
+	end
+
+	self:serverMsg("RPC_CS_RoleTransform", result)
+
+	return true
+end
+
+function ClientAppearanceComponent:on_roleTransformCDEndTime_changed(oldVal, newVal)
+	if self == pg.me then
+		self:notifyItemCanUseTime(AppearanceVariableData.BODY_TRANSFORM_ITEM, newVal)
+	end
+end
+
+function ClientAppearanceComponent:RPC_SC_GmRoleTransform(presetKey)
+	self:requestGenderTransition(presetKey)
+end
+
+function ClientAppearanceComponent:RPC_SC_RoleTransformComplete()
+	local ClientUtils = require("Utils.ClientUtils")
+
+	ClientUtils._roleTransformBlackScreen = false
+
+	ClientUtils.showRoleTransformRelogin()
 end
 
 function ClientAppearanceComponent:destroy()

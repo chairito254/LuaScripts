@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientBallBase.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Entities\\SpaceEntities\\BallEntities\\ClientBallBase.lua
 
 local EMPTY_TABLE = require("Core.Common.EmptyTable")
 local castItemData = require("Data.cast_item_data")
@@ -256,12 +256,16 @@ function ClientBallBase:onCaptureSecondAnimStart(entityIds, timelineId, timeline
 	end
 end
 
-function ClientBallBase:onCaptureAnimEnd(entityIds, results, timelineId, luckyResult, rainbowEnergyLevel)
+function ClientBallBase:onCaptureAnimEnd(entityIds, results, timelineId, luckyResult, rainbowEnergyLevel, luckyFinalPos)
 	if self:checkEModel() then
 		self.entityIds = entityIds
 		self.results = results
 		self.luckyResult = luckyResult
 		self.rainbowEnergyLevel = rainbowEnergyLevel
+
+		if luckyFinalPos then
+			ClientCaptureUtils.fillCatchBallHitConfig(self.timelineInputConfig, self, Vector3.New(luckyFinalPos[1], luckyFinalPos[2], luckyFinalPos[3]))
+		end
 
 		self:_logLuckyGuestPresentationReceived(entityIds, timelineId, luckyResult)
 		self:playTimeline(timelineId, pg.getEntity(self.entityIds and self.entityIds[1]))
@@ -303,6 +307,10 @@ function ClientBallBase:onLuaNoticeFinished(entIds)
 	self.eModel:OnNoticeFinished()
 
 	self.entityIds = nil
+
+	if self._isDestroyingEntity and self.clientDestroyed then
+		return
+	end
 
 	self:clientDestroy()
 end

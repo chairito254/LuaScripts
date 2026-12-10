@@ -1,4 +1,4 @@
-﻿-- chunkname: @E:\\dev\\jkroot\\ws\\workspace\\WinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampDispatchRewards\\HomeCampDispatchRewardsCtrl.lua
+﻿-- chunkname: @C:\\dev\\jkroot\\ws\\workspace\\XWinPublish\\proj\\p4dir\\client\\LuaScripts\\Guis\\Panels\\HomeCampDispatchRewards\\HomeCampDispatchRewardsCtrl.lua
 
 local Class = require("Core.Framework.Class")
 local UICtrl = require("Guis.UICtrl")
@@ -6,7 +6,7 @@ local HomeCampDispatchRewardsCtrl = Class.LightClass("HomeCampDispatchRewardsCtr
 local UIConst = require("Const.UIConst")
 local HotkeyConst = require("Const.HotkeyConst")
 local LuaUIUtils = require("Utils.LuaUIUtils")
-local HomeCampUtils = require("Utils.HomeCampUtils")
+local ClientHomeCampUtils = require("Utils.ClientHomeCampUtils")
 local HomeLandUtils = require("Common.Utils.HomeLandUtils")
 local ClientTextUtils = require("Utils.ClientTextUtils")
 local HomeCampData = require("Data.home_camp_data")
@@ -92,13 +92,13 @@ function HomeCampDispatchRewardsCtrl:refreshUI()
 end
 
 function HomeCampDispatchRewardsCtrl:refreshAreaText()
-	local campData = HomeCampData[HomeCampUtils.getPreDispatchCampId()]
+	local campData = HomeCampData[ClientHomeCampUtils.getPreDispatchCampId()]
 
 	ClientTextUtils.setText(self.view.txtAreaUSDFText, ClientTextUtils.getLocalizationText(campData and campData.name))
 end
 
 function HomeCampDispatchRewardsCtrl:refreshAgainText()
-	local dispatchData = PetDispatchData[HomeCampUtils.getPreDispatchId()]
+	local dispatchData = PetDispatchData[ClientHomeCampUtils.getPreDispatchId()]
 
 	if not dispatchData then
 		ClientTextUtils.setText(self.view.againText, "")
@@ -144,7 +144,7 @@ function HomeCampDispatchRewardsCtrl:onClickAgain()
 		return
 	end
 
-	campCarEnt:dispatchPet(HomeCampUtils.getPreDispatchId(), HomeCampUtils.getPreDispatchCampId(), function()
+	campCarEnt:dispatchPet(ClientHomeCampUtils.getPreDispatchId(), ClientHomeCampUtils.getPreDispatchCampId(), function()
 		self:close()
 	end)
 end
